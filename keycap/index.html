@@ -376,6 +376,33 @@ h1{font-size:30px;color:var(--ink)}
   var sb=document.getElementById('kpadSound');
   if(sb) sb.addEventListener('click', function(){ soundOn=!soundOn;
     sb.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; sb.setAttribute('aria-pressed', String(soundOn)); });
+  fetch('../data/keycap-themes.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !Array.isArray(j.themes) || !j.themes.length) return;
+      var newOrder = [], newT = {};
+      j.themes.forEach(function (t) {
+        newOrder.push(t.id);
+        newT[t.id] = {
+          label: t.label, copy: t.copy, vol: t.vol != null ? t.vol : .14,
+          make: { fruit: fruitSvg, animal: animalSvg, car: carSvg, dessert: dessertSvg, office: officeSvg }[t.svg] || fruitSvg,
+          items: (t.items || []).map(function (x) {
+            return { n: x.name, c1: x.c1, c2: x.c2, f: x.f, d: x.d, t: x.t, v: x.v };
+          })
+        };
+      });
+      if (!newOrder.length) return;
+      ORDER = newOrder;
+      T = newT;
+      theme = (j.default && T[j.default]) ? j.default : ORDER[0];
+      try {
+        var q = (location.search.match(/[?&]theme=(\w+)/) || [])[1];
+        if (q && T[q]) theme = q;
+      } catch (e) {}
+      render();
+    })
+    .catch(function () {});
+
   render();
   window.__kpad={themes:ORDER, map:function(){ var o={}; ORDER.forEach(function(k){ o[k]=T[k].items.map(function(f){ return {n:f.n,f:f.f,d:Math.round(f.d*1000),t:f.t,v:f.v.join('-')}; }); }); return o; }, theme:function(){ return theme; }};
 })();
