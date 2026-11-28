@@ -269,7 +269,6 @@ h1{font-family:var(--font-d);font-weight:400;font-size:34px;line-height:1.2;lett
     btn.classList.add('done');
     try { if (window.ParisTrack) ParisTrack.track('feedback', { page: '/feedback/' }); } catch (e) {}
     $('undoBtn').hidden = false;
-    try { if (window.ParisTrack) ParisTrack.track('feedback', { page: '/feedback/' }); } catch (e) {}
     showUndo({ item: r.item, pts: r.points });
     renderMine(); paintMeta();
     setTimeout(function () { btn.classList.remove('done', 'sending'); }, 1800);
