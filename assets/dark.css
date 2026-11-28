@@ -1,0 +1,40 @@
+/* PARIS STUDIO — 다크 모드 보정 (v6.2)
+   페이지가 쓰는 토큰만 반전한다. 크림/종이 계열 배경과 잉크 글자를 뒤집고,
+   흰 카드·그림자·테두리를 어두운 톤으로 바꾼다. 대비는 4.5:1 이상을 목표로 한다. */
+@media (prefers-color-scheme: dark) {
+  :root{
+    --cream:#17131B; --paper:#221C27; --blush:#3A2A34;
+    --ink:#F4EDE6; --ink2:#D9CFC9; --dim:#A99CA4;
+    --line:rgba(255,235,225,.16); --line2:rgba(255,235,225,.30);
+    --rose:#D98BA6; --rose-d:#E7A8BE; --gold:#D8B26A; --sage:#7FB79A;
+  }
+  body{background:var(--cream) !important;color:var(--ink)}
+  body::after{opacity:.18}
+  .card,.panel,.box,.rel,.sec,.stat,.rate-box,.rev,.fb,.write,.chip,.btn,.mk,.other,.table,.model,.card2,.form-card,.safe,.faq,.player,.rp,.tea-card,.br-card,.info,.toc,.row,.item,.tl-row{
+    background:var(--paper) !important;color:var(--ink) !important;border-color:var(--line) !important;
+  }
+  .chip{background:#2A2230 !important}
+  .chip:hover{background:#312736 !important}
+  input,textarea,select{background:#241E29 !important;color:var(--ink) !important;border-color:var(--line2) !important}
+  .bar,.chart i,.dist .bar{background:#3A2E36}
+  img{filter:brightness(.94)}
+  .hero-video,.rp,.cs-media{filter:none}
+  .btn.primary,.chip.done,.st.반영됨{color:#FFF9F0}
+  .site-guide,.modal .card{background:var(--paper) !important;color:var(--ink) !important;border-color:var(--line)}
+  .foot,.sitefoot{color:var(--dim)}
+}
+
+/* 페이지별 보정 — 밝은 반투명 박스가 남지 않게 */
+@media (prefers-color-scheme: dark) {
+  .how,.rwbar,.explain,.meta-line,.cur div,.cs,.more-card,.mk,.road,.cta,.tea-card,.br-card,
+  .player,.rp,.sec,.box,.rel,.stat,.card,.form-card,.safe,.faq,.info,.table,.model,.empty,.tl-row{
+    background:#221C27 !important;border-color:var(--line) !important;color:var(--ink2) !important;
+  }
+  .how b,.explain b,.rwbar b,.meta-line b,.note b{color:var(--ink)}
+  .rwbar a,.write-toggle,.more a,.mk span,.other span,.cap .src,.rev .mine{color:#E7A8BE !important}
+  .cta{background:#241C2A !important}
+  .tl::before{background:linear-gradient(180deg,#D98BA6,rgba(217,139,166,.12))}
+  .item b,.tl-row span,.cap b,.cs h3,.mk b{color:var(--ink)}
+  .lead,.desc p,.note p,.how{color:#D9CFC9}
+  .h1sub,.sub,.dim,.note,.cap p,.cs-body .desc{color:#B7AAB1}
+}

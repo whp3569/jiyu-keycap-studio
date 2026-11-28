@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function () {
+  var KEY = 'paris-view-mode'; var q = null;
+  try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web'; if (q !== 'mobile' && q !== 'web') q = null;
+  var s = null; try { s = localStorage.getItem(KEY); } catch (e) {}
+  if (s !== 'mobile' && s !== 'web') s = null;
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var m = q || s || (w <= 820 ? 'mobile' : 'web');
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+  document.documentElement.setAttribute('data-view', m);
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', m === 'web' ? 'width=1280'
+    : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+})();
+</script>
+<meta name="theme-color" content="#FBF4EA">
+<title>협업 노트 · Making of | PARIS STUDIO</title>
+<meta name="description" content="요청과 만든 것을 시각까지 그대로 남긴 협업 노트. 이 사이트가 어떻게 바뀌어 왔는지 한눈에.">
+<meta property="og:title" content="협업 노트 — Making of">
+<meta property="og:description" content="요청 → 만든 것. 사이트가 바뀌어 온 기록.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.30);--gold:#C99A3F;
+  --font-d:"Jua",-apple-system,sans-serif;--font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.7;letter-spacing:-.2px;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.5px;line-height:1.25}
+p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;padding:11px 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800}
+.top .vws{margin-left:auto}
+.hero{padding:30px 0 8px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-size:36px;margin:10px 0 10px}
+h1 em{font-style:normal;color:var(--rose-d)}
+.lead{font-size:14px;color:var(--ink2);max-width:52ch}
+.note{font-size:11px;color:var(--dim);margin-top:10px}
+.sec{margin-top:28px}
+.sec h2{font-size:21px;margin-bottom:10px}
+.tl{position:relative;margin-top:6px;padding-left:18px}
+.tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--rose),rgba(180,87,122,.12))}
+.item{position:relative;padding:9px 0 11px;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.item::before{content:"";position:absolute;left:-18px;top:16px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--rose)}
+.item time{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.item b{display:block;font-size:13.5px;margin-top:2px;font-weight:700;color:var(--ink)}
+.item span{display:inline-block;font-size:10px;font-weight:800;color:var(--rose-d);background:var(--blush);border-radius:5px;padding:2px 6px;margin-top:5px}
+.more{margin-top:12px;font-size:12px;color:var(--dim)}
+.more a{color:var(--rose-d);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.box p{font-size:12.5px;color:var(--ink2);line-height:1.7}
+.box b{color:var(--rose-d)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 14px;border-radius:11px;
+  font-size:12.5px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.foot{margin:26px auto 0;padding:16px 18px 40px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);max-width:860px}
+.foot a{color:var(--rose-d);font-weight:700}
+.empty{font-size:12px;color:var(--dim);padding:10px 0}
+@media (max-width:520px){h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+<link rel="stylesheet" href="../assets/dark.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <a href="../changelog/" style="color:var(--dim);font-weight:700">변경 내역</a>
+    <a href="../feedback/" style="color:var(--dim);font-weight:700">제안하기</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" role="switch" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="hero">
+    <div class="kick">MAKING OF · 협업 노트</div>
+    <h1>요청이 오면, <em>그날</em> 만듭니다.</h1>
+    <p class="lead">사장님이 던진 요청과 그때 만든 것을 시각까지 그대로 남깁니다. 이 사이트가 왜 이 모양인지, 다음에 무엇을 할지 여기서 이어집니다.</p>
+    <p class="note">※ 이 페이지는 매일 업데이트 작업이 <code>data/notes.json</code>에 한 줄씩 붙여 자동으로 길어집니다.</p>
+  </header>
+
+  <section class="sec">
+    <h2>요청 타임라인</h2>
+    <div class="tl" id="timeline"><div class="empty">아직 기록 없음</div></div>
+    <p class="more">전체 변경 내역은 <a href="../changelog/">변경 내역</a>에서 버전별로 볼 수 있어요.</p>
+  </section>
+
+  <section class="sec">
+    <div class="box">
+      <p><b>이 사이트는 매일 바뀝니다.</b> 요청이 오면 그날 안에 만들고, 만든 것은 버전(v6.x)으로 남깁니다. 무엇이 바뀌었는지는 <a href="../changelog/" style="color:var(--rose-d);font-weight:800">변경 내역</a>과 <a href="../status/" style="color:var(--rose-d);font-weight:800">사이트 상태</a>에 쌓입니다.</p>
+      <div class="links">
+        <a class="btn primary" href="../feedback/">업데이트 제안하기</a>
+        <a class="btn" href="../changelog/">변경 내역</a>
+        <a class="btn" href="../status/">사이트 상태</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="foot"><a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a><a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a>
+  <span>© 2026 파리(PARIS) 목동점</span>
+  <a href="../cafe/">홈</a><a href="../about/">스토리</a><a href="../app/">앱 소개</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  function get(p) {
+    return fetch(p, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]; }); }
+  get('../data/notes.json').then(function (j) {
+    var box = document.getElementById('timeline');
+    if (!j || !Array.isArray(j.items) || !j.items.length) return;
+    box.innerHTML = j.items.slice().reverse().map(function (it) {
+      var t = String(it.at || '').replace('T', ' ').slice(5, 16);
+      return '<div class="item"><time>' + esc(t) + '</time><b>' + esc(it.ask) + '</b>' +
+        (it.made ? '<span>' + esc(it.made) + '</span>' : '') + '</div>';
+    }).join('');
+  });
+})();
+</script>
+<script src="../viewswitch.js"></script>
+<script src="../assets/share.js"></script>
+</body>
+</html>

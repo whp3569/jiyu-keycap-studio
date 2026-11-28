@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function () {
+  var KEY = 'paris-view-mode'; var q = null;
+  try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web'; if (q !== 'mobile' && q !== 'web') q = null;
+  var s = null; try { s = localStorage.getItem(KEY); } catch (e) {}
+  if (s !== 'mobile' && s !== 'web') s = null;
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var m = q || s || (w <= 820 ? 'mobile' : 'web');
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+  document.documentElement.setAttribute('data-view', m);
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', m === 'web' ? 'width=1280'
+    : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+})();
+</script>
+<meta name="theme-color" content="#FBF4EA">
+<title>PARIS STUDIO — 우리가 만드는 이유 · Why we build</title>
+<meta name="description" content="한 사람의 가게에서 시작해, 작은 가게가 자기 이야기를 갖게 돕습니다. 지금 만드는 것과 다음에 갈 곳.">
+<meta property="og:title" content="PARIS STUDIO — 우리가 만드는 이유">
+<meta property="og:description" content="작은 가게가 자기 이야기를 갖게 돕습니다.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/cafe/why-paris-studio.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.30);--gold:#C99A3F;
+  --font-d:"Jua",-apple-system,sans-serif;--font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:15.5px;line-height:1.8;letter-spacing:-.2px;word-break:keep-all;
+  background-image:radial-gradient(760px 420px at 86% -6%, rgba(255,236,214,.75), transparent 62%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.6px;line-height:1.25}
+p{margin:0}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800}
+.top .vws{margin-left:auto}
+.hero{padding:40px 0 8px;max-width:760px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--rose-d)}
+h1{font-size:44px;margin:12px 0 12px;letter-spacing:-1.4px}
+h1 em{font-style:normal;color:var(--rose-d)}
+.sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.lead{font-size:16px;color:var(--ink2);max-width:56ch}
+.block{margin-top:44px;opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.block.in{opacity:1;transform:none}
+.block .num{font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--rose)}
+.block h2{font-size:27px;margin:8px 0 10px}
+.block p{font-size:14px;color:var(--ink2);line-height:1.85;margin-bottom:9px}
+.block p b{color:var(--rose-d)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.two img{border-radius:16px;border:1px solid var(--line2);box-shadow:0 24px 44px -40px rgba(80,30,55,.9)}
+.makes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (max-width:700px){.makes{grid-template-columns:1fr}}
+.mk{display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.mk b{font-size:13.5px;font-family:var(--font-d)}
+.mk p{font-size:11.5px;color:var(--dim);line-height:1.6;margin:4px 0 6px}
+.mk span{font-size:10.5px;font-weight:800;color:var(--rose-d)}
+.road{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 14px 8px}
+.road svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:14px;font-size:10.5px;color:var(--dim);padding:0 4px 6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.cta{margin-top:44px;background:linear-gradient(160deg,#FFF9F2,#F6E6DA);border:1px solid var(--line2);border-radius:20px;padding:22px}
+.cta h2{font-size:24px}
+.cta p{font-size:13px;color:var(--ink2);margin-top:8px}
+.cta .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border-radius:12px;
+  font-size:13px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.foot{margin:30px auto 0;padding:18px 20px 44px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;
+  font-size:10.5px;color:var(--dim);max-width:900px}
+.foot a{color:var(--rose-d);font-weight:700}
+@media (max-width:560px){h1{font-size:32px}.block h2{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.block{opacity:1;transform:none;transition:none}}
+</style>
+<link rel="stylesheet" href="../assets/dark.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <a href="../brand/" style="color:var(--dim);font-weight:700">브랜드</a>
+    <a href="../notes/" style="color:var(--dim);font-weight:700">협업 노트</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="hero">
+    <div class="kick">PARIS STUDIO</div>
+    <div class="sub">Why we build</div>
+    <h1>작은 가게가<br><em>자기 이야기</em>를 갖게 돕습니다.</h1>
+    <p class="lead">이 사이트는 한 사람의 가게에서 시작했습니다. 매장의 얼굴을 만들고, 가르치고, 데이터로 이어지는 일을 한 곳에서 해 봅니다.</p>
+  </header>
+
+  <section class="block">
+    <div class="num">01</div>
+    <h2>한 사람의 가게에서 시작했다</h2>
+    <div class="two">
+      <div>
+        <p>파리(PARIS) 목동점은 작은 카페입니다. 사장님은 매장을 알릴 홈페이지가 없어 늘 손으로 설명했습니다. 메뉴판을 다시 만들고, 사진을 찍고, 클래스를 열어도 그 기록이 남지 않았습니다.</p>
+        <p>그래서 직접 만들었습니다. <b>홈페이지 하나에 매장의 얼굴·콘텐츠·교육·데이터를 모두 담는 것</b>이 이 스튜디오의 출발입니다.</p>
+      </div>
+      <img src="../cafe/why-paris-studio.png" alt="PARIS STUDIO 취지 카드 — 만들고, 연결하고, 키운다" width="1080" height="1350" loading="lazy">
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="num">02</div>
+    <h2>지금 만드는 것</h2>
+    <p>다섯 가지가 같은 브랜드 안에서 서로를 받칩니다.</p>
+    <div class="makes">
+      <a class="mk" href="../app/"><b>피아노 게임</b><p>32곡·진도 게이지·매장 모드. 대기하는 손님에게 한 곡.</p><span>앱 소개 →</span></a>
+      <a class="mk" href="../academy/"><b>파리 아카데미</b><p>매장 기술을 라이브와 다시보기로 가르칩니다.</p><span>강의 보기 →</span></a>
+      <a class="mk" href="../brand/"><b>브랜드 킷</b><p>로고·컬러·사진 톤을 한 장 기준으로 정리.</p><span>가이드 보기 →</span></a>
+      <a class="mk" href="../paris-data/"><b>파리 데이터</b><p>매장 촬영 → 비식별화 → AI 데이터셋.</p><span>사업 소개 →</span></a>
+      <a class="mk" href="../taste/"><b>오늘 뭐 먹지</b><p>취향·알레르기·시간으로 메뉴를 고르는 데모.</p><span>써 보기 →</span></a>
+      <a class="mk" href="../feedback/"><b>업데이트 제안</b><p>한 번 누르면 접수. 채택되면 포인트·쿠폰.</p><span>제안하기 →</span></a>
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-top:8px">※ 일부 화면은 영업용 데모이며, 실제 결제·예약·촬영은 계약 후 진행합니다.</p>
+  </section>
+
+  <section class="block">
+    <div class="num">03</div>
+    <h2>왜 이걸 만드는가</h2>
+    <p>좋은 가게는 이야기가 있는데, 그 이야기를 담을 곳이 없습니다. 블로그는 흩어지고, 인스타는 흘러가고, 홈페이지를 만들려면 견적부터 막힙니다.</p>
+    <p>우리는 <b>가게가 자기 콘텐츠를 갖고, 그 콘텐츠가 교육과 데이터로 이어지는 구조</b>를 만들고 있습니다. 한 번 만든 것이 매일 조금씩 자라도록 — 코드가 아니라 <b>설정 파일</b>을 고치면 바뀌는 구조로요.</p>
+  </section>
+
+  <section class="block">
+    <div class="num">04</div>
+    <h2>다음에 갈 곳</h2>
+    <div class="road">
+      <svg viewBox="0 0 840 190" role="img" aria-label="로드맵 타임라인 — 2026년 4분기 콘텐츠·교육, 2027년 상반기 매장 데이터·AI, 2027년 하반기 지역 상권, 2028년 이후 다른 분야">
+        <defs>
+          <linearGradient id="ln" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#B4577A"/><stop offset="1" stop-color="#F3DDE4"/>
+          </linearGradient>
+        </defs>
+        <line x1="60" y1="96" x2="780" y2="96" stroke="url(#ln)" stroke-width="4" stroke-linecap="round"/>
+        <g font-family="sans-serif">
+          <circle cx="150" cy="96" r="11" fill="#8F4162"/>
+          <text x="150" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8F4162">2026 Q4</text>
+          <text x="150" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#33242C">콘텐츠 · 교육</text>
+          <text x="150" y="154" text-anchor="middle" font-size="11" fill="#7A6470">확정</text>
+
+          <circle cx="360" cy="96" r="11" fill="#B4577A"/>
+          <text x="360" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8F4162">2027 상반기</text>
+          <text x="360" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#33242C">매장 데이터 · AI</text>
+          <text x="360" y="154" text-anchor="middle" font-size="11" fill="#7A6470">계획</text>
+
+          <circle cx="570" cy="96" r="11" fill="#D89AB2"/>
+          <text x="570" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8F4162">2027 하반기</text>
+          <text x="570" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#33242C">지역 상권으로</text>
+          <text x="570" y="154" text-anchor="middle" font-size="11" fill="#7A6470">계획</text>
+
+          <circle cx="760" cy="96" r="11" fill="#F3DDE4"/>
+          <text x="760" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8F4162">2028~</text>
+          <text x="760" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#33242C">다른 분야로</text>
+          <text x="760" y="154" text-anchor="middle" font-size="11" fill="#7A6470">계획</text>
+        </g>
+      </svg>
+      <div class="legend"><span><i style="background:#8F4162"></i>확정</span><span><i style="background:#D89AB2"></i>계획(변경될 수 있음)</span></div>
+    </div>
+    <p>이 경험을 다른 분야에도 옮길 수 있다고 봅니다. 콘텐츠를 만들고, 가르치고, 데이터로 연결하는 일은 요식업만의 것이 아닙니다.</p>
+  </section>
+
+  <section class="block cta">
+    <div class="num">05</div>
+    <h2>함께 만들 사람을 찾습니다</h2>
+    <p>매장·교육·데이터·AI 어느 쪽이든, 같이 해 볼 수 있는 분과 이야기하고 싶습니다. 제휴·인수 제안도 정중히 받습니다. 확정된 내용 없이 사실처럼 쓰지 않습니다 — 조건은 대화로 정합니다.</p>
+    <div class="btns">
+      <a class="btn primary" href="tel:01081823375">전화 문의</a>
+      <a class="btn" href="mailto:whp3569@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98">메일 문의</a>
+      <a class="btn" href="../paris-data/">데이터 제휴</a>
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-top:10px">박현욱 · 010-8182-3375 · whp3569@gmail.com</p>
+  </section>
+</div>
+
+<footer class="foot"><a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a><a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a>
+  <span>© 2026 파리(PARIS) 목동점</span>
+  <a href="../cafe/">홈</a><a href="../brand/">브랜드</a><a href="../academy/">아카데미</a><a href="../paris-data/">데이터</a><a href="../taste/">취향</a><a href="../changelog/">변경 내역</a>
+</footer>
+
+<script>
+(function () {
+  var blocks = document.querySelectorAll('.block');
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (reduce || !('IntersectionObserver' in window)) {
+    Array.prototype.forEach.call(blocks, function (b) { b.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (rows) {
+    rows.forEach(function (r) { if (r.isIntersecting) { r.target.classList.add('in'); io.unobserve(r.target); } });
+  }, { threshold: 0.12 });
+  Array.prototype.forEach.call(blocks, function (b) { io.observe(b); });
+})();
+</script>
+<script src="../viewswitch.js"></script>
+<script src="../assets/share.js"></script>
+</body>
+</html>

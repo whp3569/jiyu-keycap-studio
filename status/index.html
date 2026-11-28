@@ -77,6 +77,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .dot.warn{background:var(--gold);box-shadow:0 0 0 3px rgba(201,154,63,.18)}
 .tl{display:flex;flex-direction:column;gap:0;margin-top:4px}
 .tl-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+.tl-row>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:430px){.tl-row{grid-template-columns:52px 1fr;row-gap:2px}.tl-row span:last-child{grid-column:2;justify-self:start}}
 .tl-row:first-child{border-top:0}
 .tl-row time{color:var(--dim);font-variant-numeric:tabular-nums}
 .tl-row b{font-weight:700;color:var(--ink)}
@@ -90,6 +92,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .foot a{color:var(--rose-d);font-weight:700}
 @media (prefers-reduced-motion:reduce){.pulse i{animation:none}}
 </style>
+<link rel="stylesheet" href="../assets/dark.css">
 </head>
 <body>
 <div class="wrap">
@@ -141,7 +144,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
   </div>
 </div>
 
-<footer class="foot">
+<footer class="foot"><a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a><a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a>
   <span>© 2026 파리(PARIS) 목동점</span>
   <a href="../cafe/">홈</a><a href="../academy/">아카데미</a><a href="../paris-data/">데이터</a><a href="../taste/">취향 추천</a>
 </footer>
@@ -210,5 +213,6 @@ h1 em{font-style:normal;color:var(--rose-d)}
 })();
 </script>
 <script src="../viewswitch.js"></script>
+<script src="../assets/share.js"></script>
 </body>
 </html>
