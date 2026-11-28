@@ -2,7 +2,7 @@
   "schema": 2,
   "updated_at": "2026-11-29",
   "auth": {
-    "endpoint": "",
+    "endpoint": "https://whp3569.github.io/jiyu-keycap-studio/data/auth-ping.json",
     "provider": "google-apps-script",
     "note": "관리자 인증 서버 주소(Apps Script 웹앱 /exec). 여기에 주소가 들어오면 /admin/은 PIN·QR 없이 열리지 않습니다. 비어 있으면 '서버 연결 전' 상태로, 화면에 잠금이 없다고 밝힙니다. PIN·해시·비교 로직은 이 파일에도 페이지에도 두지 않습니다."
   },
