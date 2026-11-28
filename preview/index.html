@@ -148,7 +148,7 @@ svg{display:block}
 .tb-spacer{flex:1;min-width:8px}
 .seg{display:flex;background:var(--panel-2);border:1px solid var(--line-2);border-radius:var(--r-s);padding:2px;gap:2px}
 .seg button{
-  height:22px;padding:0 10px;border-radius:4px;font-size:11.5px;color:var(--txt-3);
+  height:22px;padding:0 10px;white-space:nowrap;border-radius:4px;font-size:11.5px;color:var(--txt-3);
   transition:background .14s var(--ease),color .14s var(--ease);
 }
 .seg button.on{background:var(--panel-4);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -578,6 +578,15 @@ body[data-view="gallery"] .sheet-panel{display:block}
 @media (max-width:959px){
   body[data-view="gallery"] .main{grid-template-columns:1fr}
   .sheet-panel{display:none !important}
+}
+
+@media (max-width:959px){
+  .stage-wrap{inset:0 0 54px 0}
+  .seg{flex:none}
+  .seg button{padding:0 7px}
+  .zoomval{min-width:44px;white-space:nowrap}
+  .tb-group{flex:none}
+  .menubar .brand-name{max-width:132px;overflow:hidden;text-overflow:ellipsis}
 }
 
 /* ---------- 보완 ---------- */
@@ -1399,10 +1408,10 @@ function drawCap(ctx, slot, th) {
   var fc = hexToRgb(st.face || '#FFFFFF');
   var fade = ctx.createRadialGradient(0, -fs * 0.02, fs * 0.30, 0, -fs * 0.02, fs * 0.76);
   fade.addColorStop(0, rgbAlpha(fc, 0));
-  fade.addColorStop(0.52, rgbAlpha(fc, 0));
-  fade.addColorStop(0.80, rgbAlpha(fc, 0.34));
-  fade.addColorStop(0.94, rgbAlpha(fc, 0.80));
-  fade.addColorStop(1, rgbAlpha(fc, 0.96));
+  fade.addColorStop(0.58, rgbAlpha(fc, 0));
+  fade.addColorStop(0.84, rgbAlpha(fc, 0.22));
+  fade.addColorStop(0.96, rgbAlpha(fc, 0.62));
+  fade.addColorStop(1, rgbAlpha(fc, 0.9));
   ctx.fillStyle = fade;
   ctx.fillRect(-fs / 2, -fs / 2, fs, fs);
 
