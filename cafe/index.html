@@ -1339,7 +1339,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .kb-act.is-danger{color:#C0506E}
 
 /* bottom + footer */
-.kb-bottom{position:relative;z-index:1;flex:none;display:flex;gap:6px}
+.kb-bottom{flex-wrap:wrap;position:relative;z-index:1;flex:none;display:flex;gap:6px}
 .kb-btn{
   flex:1 1 auto;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:5px;
   background:var(--kb-card);border:1px solid var(--kb-card-line);
@@ -1348,7 +1348,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 }
 .kb-btn:active{transform:scale(.97)}
 .kb-btn .em{font-size:13px;line-height:1}
-.kb-btn.is-ghost{flex:0 0 104px;color:var(--kb-dim2);font-size:11.5px}
+.kb-btn.is-ghost{flex:1 1 120px;min-width:0;white-space:normal;line-height:1.25;color:var(--kb-dim2);font-size:11.5px}
 .kb-btn.is-primary{color:#fff;border-color:transparent;
   background:linear-gradient(150deg,var(--kb-acc1),var(--kb-acc2));
   box-shadow:0 12px 22px -10px var(--kb-acc-shadow),inset 0 1px 0 rgba(255,255,255,.4)}
@@ -1535,7 +1535,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
   .kb-mstats{padding:5px 8px;gap:5px}
   .kb-row{padding:6px 8px;border-radius:13px}
   .kb-btn{height:38px;font-size:12px}
-  .kb-btn.is-ghost{flex:0 0 88px;font-size:11px}
+  .kb-btn.is-ghost{flex:1 1 110px;min-width:0;white-space:normal;line-height:1.25;font-size:11px}
   .kb-foot{height:12px;font-size:8px}
   .kb-dt-body{font-size:12px}
   .kb-dt-imgs img{width:62px;height:62px}
@@ -1554,7 +1554,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
   .kb-secret{padding:0 6px;font-size:9.5px}
   .kb-send{padding:0 9px;font-size:11.5px}
   .kb-grid{gap:5px}
-  .kb-btn.is-ghost{flex:0 0 86px;font-size:11px}
+  .kb-btn.is-ghost{flex:1 1 110px;min-width:0;white-space:normal;line-height:1.25;font-size:11px}
   .kb-edhint{display:none}
   .kb-adminlink{font-size:8px;padding:2px 4px}
 }
@@ -1952,7 +1952,7 @@ html[data-view="web"] body.vw-page .kb-app{overflow:visible}
 [data-view="web"] .kb-stat i{font-size:11px}
 [data-view="web"] .kb-qrrow{padding:8px 12px;font-size:12px}
 [data-view="web"] .kb-write{border-radius:22px;padding:12px 14px 12px}
-[data-view="web"] .kb-bottom{gap:8px}
+[data-view="web"] .kb-bottom{flex-wrap:wrap;gap:8px}
 [data-view="web"] .kb-btn{height:46px;font-size:13.5px}
 [data-view="web"] .kb-foot{grid-area:foot;margin-top:6px;padding-top:10px;
   border-top:1px solid rgba(140,110,160,.16);font-size:10px}
@@ -1993,7 +1993,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 /* ---------- 모바일: .kb-side 는 투명, DOM 순서 보정 ---------- */
 .kb-side{display:contents}
 [data-view="mobile"] .kb-feed{order:1}
-[data-view="mobile"] .kb-bottom{order:2}
+[data-view="mobile"] .kb-bottom{flex-wrap:wrap;order:2}
 [data-view="mobile"] .kb-foot{order:3}
 
 /* ---------- 모바일: 리스트형 1열 ---------- */
@@ -3131,7 +3131,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
               <span>🎹 놀이 3가지</span><span>🎵 피아노 32곡</span><span>🪙 포인트 적립</span>
             </div>
             <a class="cf-hero-play" href="game.html" aria-label="지유의 피아노 강습 바로 플레이">
-              <span class="shot"><img src="shots/game-home.jpg" alt="지유의 피아노 게임 시작 화면" width="900" height="1947"><span class="pl" aria-hidden="true">▶</span></span>
+              <span class="shot"><img src="shots/game-home.jpg" alt="지유의 피아노 게임 시작 화면"><span class="pl" aria-hidden="true">▶</span></span>
               <span class="tx"><b>지유의 피아노 강습 <em data-ver-label>v7.0</em></b>
                 <i>동요·클래식 32곡 · 진도 게이지 · 매장 모드</i></span>
               <span class="go">바로 플레이</span>
@@ -3150,7 +3150,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <div class="cf-gamecard-bar">
             <span class="lbl">파리 키캡 <em>PARIS KEYCAP</em></span>
             <span class="hint">곡을 고르고, 크게 놀기로 연주해요</span>
-            <a class="big" id="cfGameBig" href="game.html" target="_blank" rel="noopener">크게 놀기 <span aria-hidden="true">↗</span></a>
+            <a class="big" id="cfGameBig" href="game.html?from=cafe" target="_blank" rel="noopener">크게 놀기 <span aria-hidden="true">↗</span></a>
           </div>
           <div class="cf-gamebox">
             <iframe id="gameFrame" src="game.html?embed=1" title="파리 키캡 플레이" allow="autoplay" loading="lazy"></iframe>

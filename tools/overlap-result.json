@@ -1,0 +1,1155 @@
+{
+ "pages": {
+  "/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/keycap/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/keycap/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/keycap/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/piano/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/piano/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/piano/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contest/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contest/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contest/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/wallpaper/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/wallpaper/|390": {
+   "vw": 390,
+   "vh": 870,
+   "hOver": 12,
+   "culprits": [
+    {
+     "tag": "A",
+     "cls": "",
+     "right": 402,
+     "w": 386,
+     "txt": "주소 모음 — 이 한 장만 공유"
+    },
+    {
+     "tag": "A",
+     "cls": "",
+     "right": 402,
+     "w": 80,
+     "txt": "✉문의"
+    }
+   ],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/wallpaper/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/kiosk/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/kiosk/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/kiosk/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/qr/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/qr/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/qr/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/jiyu/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/jiyu/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/jiyu/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/install/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/install/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/install/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/cafe/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/cafe/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/cafe/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/app/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/app/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/app/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/demo/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/demo/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/demo/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/taste/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/taste/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/taste/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/board/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/board/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/board/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/shop/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/shop/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": [
+    {
+     "tag": "A",
+     "txt": "브랜드",
+     "coveredBy": "mk-scope"
+    },
+    {
+     "tag": "A",
+     "txt": "추천 파트너등재비 없이, 직접 검수한 곳만전",
+     "coveredBy": "mk-scope"
+    }
+   ]
+  },
+  "/shop/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": [
+    {
+     "tag": "A",
+     "txt": "브랜드",
+     "coveredBy": "mk-scope"
+    },
+    {
+     "tag": "A",
+     "txt": "추천 파트너등재비 없이, 직접 검수한 곳만전",
+     "coveredBy": "mk-scope"
+    }
+   ]
+  },
+  "/feedback/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/feedback/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/feedback/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/greeting/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/greeting/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/about/greeting/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/brand/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/brand/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/brand/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/academy/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/academy/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/academy/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/paris-data/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/paris-data/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/paris-data/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/status/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/status/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/status/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/changelog/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/changelog/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/changelog/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/products/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/products/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/products/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/careers/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/careers/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/careers/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/partners/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/partners/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/partners/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/01081823375/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/01081823375/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/badge/01081823375/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/s/01081823375/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/s/01081823375/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/s/01081823375/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/join/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/join/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/join/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/card/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/card/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/card/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contact/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contact/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contact/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/privacy/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/privacy/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/privacy/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/terms/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/terms/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/terms/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/credits/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/credits/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/credits/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/en/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/en/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/en/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/links/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/links/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/links/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/admin/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/admin/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/admin/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/multicam/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/multicam/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/multicam/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/clover/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/clover/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/clover/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/print/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/print/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/contract/print/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/guide/sales/|360": {
+   "vw": 360,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/guide/sales/|390": {
+   "vw": 390,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  },
+  "/guide/sales/|414": {
+   "vw": 414,
+   "vh": 844,
+   "hOver": 0,
+   "culprits": [],
+   "overlaps": [],
+   "tapBlocked": []
+  }
+ },
+ "violations": [
+  {
+   "page": "/wallpaper/",
+   "w": 390,
+   "type": "가로 넘침",
+   "px": 12,
+   "culprits": [
+    {
+     "tag": "A",
+     "cls": "",
+     "right": 402,
+     "w": 386,
+     "txt": "주소 모음 — 이 한 장만 공유"
+    },
+    {
+     "tag": "A",
+     "cls": "",
+     "right": 402,
+     "w": 80,
+     "txt": "✉문의"
+    }
+   ]
+  },
+  {
+   "page": "/shop/",
+   "w": 390,
+   "type": "탭 가로막힘",
+   "n": 2,
+   "items": [
+    {
+     "tag": "A",
+     "txt": "브랜드",
+     "coveredBy": "mk-scope"
+    },
+    {
+     "tag": "A",
+     "txt": "추천 파트너등재비 없이, 직접 검수한 곳만전",
+     "coveredBy": "mk-scope"
+    }
+   ]
+  },
+  {
+   "page": "/shop/",
+   "w": 414,
+   "type": "탭 가로막힘",
+   "n": 2,
+   "items": [
+    {
+     "tag": "A",
+     "txt": "브랜드",
+     "coveredBy": "mk-scope"
+    },
+    {
+     "tag": "A",
+     "txt": "추천 파트너등재비 없이, 직접 검수한 곳만전",
+     "coveredBy": "mk-scope"
+    }
+   ]
+  }
+ ],
+ "modals": {
+  "/piano/|360": {
+   "sw": 360,
+   "cw": 360,
+   "rows": []
+  },
+  "/piano/|390": {
+   "sw": 390,
+   "cw": 390,
+   "rows": []
+  },
+  "/cafe/game.html|360": {
+   "sw": 360,
+   "cw": 360,
+   "rows": []
+  },
+  "/cafe/game.html|390": {
+   "sw": 390,
+   "cw": 390,
+   "rows": []
+  }
+ }
+}

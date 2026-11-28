@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>홈 화면에 앱처럼 추가 — PARIS STUDIO</title>
+<meta name="description" content="아이폰·안드로이드·PC에서 PARIS STUDIO를 홈 화면에 앱처럼 추가하는 순서를 그림으로 안내합니다.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/install/">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/paris-ui.css">
+<style>
+body{margin:0;overflow-x:hidden;background:var(--ps-cream);color:var(--ps-ink);font-family:var(--ps-font-body);font-size:var(--ps-fs-body);
+ line-height:1.7;letter-spacing:-.2px;word-break:keep-all;
+ background-image:radial-gradient(680px 400px at 88% -8%,rgba(255,232,208,.75),transparent 62%)}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 4px;font-size:11.5px;font-weight:800;color:var(--ps-dim);flex-wrap:wrap}
+.top a{color:var(--ps-deep)}
+.top nav{margin-left:auto;display:flex;gap:11px;flex-wrap:wrap}
+.top nav a{color:var(--ps-dim)}
+.kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
+h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
+.lead{font-size:13.5px;color:var(--ps-ink2);margin:7px 0 0}
+.state{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:800}
+.state.on{background:#EAF3EE;border:1px solid #BFD9CB;color:#2F6B4F}
+.state.off{background:#FBF3F6;border:1px solid var(--ps-line2);color:var(--ps-deep)}
+.state i{font-style:normal}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid var(--ps-line2);background:var(--ps-paper);
+ color:var(--ps-dim);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ps-deep);border-color:var(--ps-deep);color:#fff}
+.panel{margin-top:14px}
+.panel[hidden]{display:none}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--ps-paper);border:1px solid var(--ps-line);
+ border-radius:var(--ps-radius-card);padding:12px 13px;margin-bottom:8px;box-shadow:var(--ps-shadow-card)}
+.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ps-deep);color:#fff;font-size:13px;font-weight:800;
+ display:grid;place-items:center;margin-top:2px}
+.step .tx{min-width:0;flex:1 1 auto}
+.step b{display:block;font-size:13.5px}
+.step span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.55}
+.step .ic{flex:none;width:52px;height:52px;border-radius:12px;border:1px solid var(--ps-line);display:grid;place-items:center;background:#fff}
+.step .ic svg{width:34px;height:34px}
+.why{margin-top:14px;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);padding:12px 14px}
+.why b{display:block;font-size:12.5px;margin-bottom:4px}
+.why ul{margin:0;padding-left:17px;font-size:11.5px;color:var(--ps-ink2);line-height:1.8}
+.tip{font-size:11px;color:var(--ps-dim);margin-top:10px}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.cta a{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:62px;padding:8px 12px;border-radius:14px;text-decoration:none}
+.cta .k{background:linear-gradient(150deg,#FFF6F8,#FDE7EC);border:1px solid rgba(180,87,122,.26)}
+.cta .p{background:linear-gradient(150deg,#4A382C,#241A15);border:1px solid #1E1611}
+.cta b{font-family:var(--ps-font-display);font-weight:400;font-size:17px}
+.cta .k b{color:#8F4162}.cta .p b{color:#FBF1E2}
+.cta span{font-size:10.5px;color:var(--ps-dim)}
+.cta .p span{color:#CDBBAA}
+.inapp{margin-top:12px;background:#FFF4E0;border:2px solid #E8C879;border-radius:14px;padding:12px 13px}
+.inapp b{display:block;font-size:14px;color:#4A3A16}
+.inapp p{font-size:11.5px;color:#6A5726;margin:4px 0 9px;line-height:1.55}
+.inapp .toast{display:block;margin-top:7px;font-size:11px;font-weight:800;color:#2F6B4F}
+.step.big b{font-size:15px}
+.step.big span{font-size:12.5px}
+.tip.honest{color:var(--ps-deep);font-weight:700}
+.guide{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(30,24,28,.45)}
+.guide.on{display:flex}
+.guide-card{width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.guide-top{display:flex;align-items:center;gap:8px}
+.guide-top b{font-size:18px;flex:1 1 auto}
+.guide-top button{width:40px;height:40px;border-radius:10px;border:1px solid var(--ps-line);background:#fff;font:inherit;font-size:16px;cursor:pointer}
+.guide-art{height:190px;display:grid;place-items:center;margin:6px 0 4px;position:relative}
+.guide-art svg{width:150px;height:150px}
+.guide-art .arrow{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:30px;color:#8F4162;animation:bob 1s infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,10px)}}
+.guide-tx{font-size:20px;line-height:1.5;color:#2B2530;margin:2px 0 12px;text-align:center;font-weight:700}
+.guide-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guide-btns button{min-height:56px;border-radius:14px;border:0;background:#8F4162;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.guide-btns .ghost{background:#fff;color:#8F4162;border:2px solid #8F4162}
+.foot{margin-top:20px;padding-top:12px;border-top:1px solid var(--ps-line);font-size:10.5px;color:var(--ps-dim);display:flex;gap:10px;flex-wrap:wrap}
+.foot a{color:var(--ps-deep);font-weight:700}
+</style>
+</head>
+<body>
+<div class="ps-wrap">
+  <div class="top">
+    <a href="../">‹ PARIS STUDIO</a>
+    <nav aria-label="주요 화면"><a href="../keycap/">말랑 키캡</a><a href="../piano/">파리 피아노</a><a href="../app/">앱 소개</a></nav>
+  </div>
+
+  <p class="kick">HOME SCREEN</p>
+  <h1>홈 화면에 앱처럼 추가</h1>
+  <p class="lead">주소창 없이, 홈 화면에서 한 번에. 기기를 고르면 순서를 보여 드려요.</p>
+
+  <div class="state off" id="state"><i>●</i><span id="stateText">아직 브라우저예요 — 아래 순서대로 추가해 보세요.</span></div>
+
+  <div class="inapp" id="inapp" hidden>
+    <b>지금은 앱 안에서 열려 있어서 설치가 안 돼요</b>
+    <p>카카오톡·인스타그램·네이버 같은 앱 안에서는 홈 화면 추가가 막혀 있습니다.</p>
+    <button class="ps-btn ps-btn--primary ps-btn--lg" type="button" id="openSafari" style="width:100%">사파리로 열기</button>
+    <button class="ps-btn" type="button" id="copyUrl" style="width:100%;margin-top:6px">주소 복사</button>
+    <span class="toast" id="copyToast" hidden>복사했어요. 사파리에 붙여넣으면 돼요.</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="기기 고르기">
+    <button type="button" role="tab" data-t="iphone" aria-selected="false">아이폰</button>
+    <button type="button" role="tab" data-t="android" aria-selected="false">안드로이드</button>
+    <button type="button" role="tab" data-t="pc" aria-selected="false">PC</button>
+  </div>
+
+  <!-- 아이폰 -->
+  <section class="panel" id="p-iphone" role="tabpanel" hidden>
+    <button class="ps-btn ps-btn--primary ps-btn--lg" type="button" id="iphoneGuide" style="width:100%">홈 화면에 추가 — 3단계 보기</button>
+    <div class="step big"><span class="n">1</span><div class="tx"><b>아래쪽 공유 버튼을 누릅니다</b><span>사파리 화면 맨 아래 가운데, 네모에서 화살표가 나오는 버튼이에요.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="13" width="16" height="14" rx="3"/><path d="M17 20V5M17 5l-4.5 4.5M17 5l4.5 4.5"/></svg></span></div>
+    <div class="step big"><span class="n">2</span><div class="tx"><b>목록에서 ‘홈 화면에 추가’를 고릅니다</b><span>조금 내리면 나옵니다. 안 보이면 목록 맨 아래 ‘동작 편집’에서 되살릴 수 있어요.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round">
+        <rect x="6" y="8" width="22" height="18" rx="4"/><path d="M17 13v8M13 17h8"/></svg></span></div>
+    <div class="step big"><span class="n">3</span><div class="tx"><b>‘웹 앱으로 열기’를 켠 채로 ‘추가’를 누릅니다</b><span>iOS 26부터는 이 스위치가 기본으로 켜져 있어요. 끄면 그냥 북마크가 되어 주소창이 있는 브라우저로 열립니다.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round">
+        <rect x="6" y="8" width="22" height="18" rx="4"/><path d="M10 8V5h14v3"/><path d="M13 22l8-8M13 14h8v8"/></svg></span></div>
+    <p class="tip">아이폰은 사파리에서만 추가할 수 있어요. 크롬·네이버앱·카카오톡 안에서 열었다면 위의 ‘사파리로 열기’를 먼저 눌러 주세요.</p>
+    <p class="tip honest">아이폰은 애플이 버튼 하나로 끝나는 설치를 열어 두지 않았어요. 대신 세 번이면 됩니다. (2026년 10월 기준 확인된 사실)</p>
+  </section>
+
+  <!-- 안드로이드 -->
+  <section class="panel" id="p-android" role="tabpanel" hidden>
+    <div class="step"><span class="n">1</span><div class="tx"><b>오른쪽 위 점 세 개(⋮)를 누릅니다</b><span>크롬 주소창 옆에 있어요.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2">
+        <circle cx="17" cy="9" r="1.7" fill="#8F4162"/><circle cx="17" cy="17" r="1.7" fill="#8F4162"/><circle cx="17" cy="25" r="1.7" fill="#8F4162"/></svg></span></div>
+    <div class="step"><span class="n">2</span><div class="tx"><b>‘앱 설치’ 또는 ‘홈 화면에 추가’를 고릅니다</b><span>설치 창이 뜨면 ‘설치’만 누르면 끝나요.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2">
+        <rect x="8" y="5" width="18" height="24" rx="4"/><path d="M17 12v8M13.5 16.5L17 20l3.5-3.5"/></svg></span></div>
+    <button class="ps-btn ps-btn--primary" type="button" id="promptBtn" hidden style="width:100%;margin-top:4px">설치</button>
+  </section>
+
+  <!-- PC -->
+  <section class="panel" id="p-pc" role="tabpanel" hidden>
+    <div class="step"><span class="n">1</span><div class="tx"><b>주소창 오른쪽 ‘설치’ 아이콘을 누릅니다</b><span>크롬은 주소창 끝의 작은 화면 아이콘, 엣지는 앱 아이콘이에요. 없으면 메뉴(⋮) → ‘앱’ → ‘설치’.</span></div>
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2">
+        <rect x="5" y="7" width="24" height="16" rx="3"/><path d="M17 12v6M14 15l3 3 3-3M12 28h10"/></svg></span></div>
+    <p class="tip">PC에서는 설치 대신, 휴대폰 주소를 복사해 폰에서 추가하면 홈 화면에서 열 수 있어요.</p>
+  </section>
+
+  <div class="why">
+    <b>추가하면 좋은 점 (사실만)</b>
+    <ul>
+      <li>한 번 열어 둔 화면은 인터넷이 끊겨도 열립니다.</li>
+      <li>주소창 없이 전체 화면으로 열립니다.</li>
+      <li>홈 화면에서 한 번에 엽니다.</li>
+    </ul>
+    <p class="tip">설치하면 이 화면은 자동으로 앱처럼 열려요.</p>
+  </div>
+
+  <section class="why" style="margin-top:16px" aria-labelledby="howTitle">
+    <b id="howTitle" style="font-size:13.5px">앱처럼 쓰는 방법 — 지금 되는 것과 아직 안 되는 것</b>
+    <div class="step" style="margin-top:8px;box-shadow:none">
+      <span class="n" style="background:#2F6B4F">✓</span>
+      <div class="tx"><b>아이폰 · 안드로이드 — 지금 바로 됩니다</b><span>홈 화면에 추가하면 주소창 없이 전체 화면으로 열리고, 한 번 열어 둔 화면은 오프라인에서도 열립니다. 위 단계 그대로 하면 돼요.</span></div>
+    </div>
+    <div class="step" style="box-shadow:none">
+      <span class="n" style="background:#A9873F">준비 중</span>
+      <div class="tx"><b>안드로이드 — 스토어 없이 파일로 설치</b><span>설치 파일(APK)을 직접 받아 설치하는 방법이 있습니다. 다만 ‘출처를 알 수 없는 앱 허용’ 설정이 필요하고, 이 방식은 <b>아직 준비 중</b>입니다. 파일이 실제로 준비되기 전에는 내려받기 링크를 만들지 않습니다.</span></div>
+    </div>
+    <div class="step" style="box-shadow:none">
+      <span class="n" style="background:#8A8490">×</span>
+      <div class="tx"><b>아이폰 — 앱스토어 밖 설치</b><span>애플은 앱스토어 승인 없이 일반 설치를 허용하지 않습니다. 테스트 배포(TestFlight)도 연 12만 원대 개발자 계정이 필요합니다. 지금은 <b>홈 화면에 추가</b>가 유일한 방법입니다.</span></div>
+    </div>
+    <p class="tip">스토어 등록 절차는 이 페이지에 길게 쓰지 않습니다 — <a href="../docs/approve-and-publish.md" style="color:var(--ps-deep);font-weight:800">배포 문서</a>에 따로 정리해 두었습니다.</p>
+  </section>
+
+  <div class="cta">
+    <a class="k" href="../keycap/"><b>말랑 키캡</b><span>책상 위 작은 말랑이</span></a>
+    <a class="p" href="../piano/"><b>파리 피아노</b><span>카페 피아노로 박자 맞추기</span></a>
+  </div>
+
+  <div class="guide" id="guide" aria-hidden="true">
+    <div class="guide-card" role="dialog" aria-modal="true" aria-label="아이폰 홈 화면에 추가 3단계">
+      <div class="guide-top"><b id="gTitle">1 / 3 · 공유 버튼</b><button type="button" id="gClose" aria-label="닫기">✕</button></div>
+      <div class="guide-art" id="gArt" aria-hidden="true"></div>
+      <p class="guide-tx" id="gTx"></p>
+      <div class="guide-btns">
+        <button type="button" class="ghost" id="gPrev">이전</button>
+        <button type="button" id="gNext">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>© 2026 PARIS STUDIO</span>
+    <a href="../links/">주소 모음</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../app/">앱 소개</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ua = navigator.userAgent || '';
+  var isIOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var guess = isIOS ? 'iphone' : (isAndroid ? 'android' : 'pc');
+
+  var standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+  var st = document.getElementById('state');
+  if (standalone) {
+    st.className = 'state on';
+    st.innerHTML = '<i>✓</i><span>지금 앱으로 열려 있어요.</span>';
+  }
+
+  function select(t) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+      b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
+      p.hidden = p.id !== 'p-' + t;
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () { select(b.getAttribute('data-t')); });
+  });
+  select(guess);
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    var btn = document.getElementById('promptBtn');
+    if (btn) btn.hidden = false;
+  });
+  var pb = document.getElementById('promptBtn');
+  if (pb) pb.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; pb.hidden = true; }).catch(function () {});
+  });
+
+  /* 인앱 브라우저 감지 — 카톡·인스타·네이버 등에서는 홈 화면 추가가 막힌다 */
+  var inapp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|DaumApps|Line\/|Twitter|everytimeApp/i.test(ua);
+  var box = document.getElementById('inapp');
+  if (inapp) {
+    box.hidden = false;
+    st.className = 'state off';
+    document.getElementById('stateText').textContent = '앱 안에서 열려 있어요 — 사파리로 열어야 추가할 수 있습니다.';
+  }
+  var openSafari = document.getElementById('openSafari');
+  if (openSafari) openSafari.addEventListener('click', function () {
+    var here = location.href;
+    try { location.href = 'x-safari-' + here; } catch (e) {}
+    setTimeout(function () {
+      /* 사파리가 안 열리면 주소 복사로 떨어진다 */
+      copyUrl(true);
+    }, 900);
+  });
+  function copyUrl(showToast) {
+    var text = location.href;
+    var done = function () {
+      var t = document.getElementById('copyToast');
+      if (t) { t.hidden = false; setTimeout(function () { t.hidden = true; }, 2600); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+    else fallback();
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+      } catch (e) {}
+    }
+  }
+  var cu = document.getElementById('copyUrl');
+  if (cu) cu.addEventListener('click', function () { copyUrl(true); });
+
+  /* 3단계 큰 안내 */
+  var STEPS = [
+    { t: '1 / 3 · 공유 버튼', tx: '사파리 화면 맨 아래 가운데, 네모에서 화살표가 나오는 버튼을 누르세요.', arrow: true,
+      art: '<svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="13" width="16" height="14" rx="3"/><path d="M17 20V5M17 5l-4.5 4.5M17 5l4.5 4.5"/></svg>' },
+    { t: '2 / 3 · 홈 화면에 추가', tx: '목록을 조금 내려 ‘홈 화면에 추가’를 누르세요. 안 보이면 맨 아래 ‘동작 편집’에서 되살립니다.', arrow: false,
+      art: '<svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round"><rect x="6" y="8" width="22" height="18" rx="4"/><path d="M17 13v8M13 17h8"/></svg>' },
+    { t: '3 / 3 · 추가', tx: '‘웹 앱으로 열기’가 켜져 있는지 보고 오른쪽 위 ‘추가’를 누르면 끝입니다.', arrow: false,
+      art: '<svg viewBox="0 0 34 34" fill="none" stroke="#8F4162" stroke-width="2" stroke-linecap="round"><rect x="6" y="8" width="22" height="18" rx="4"/><path d="M10 8V5h14v3"/><path d="M13 22l8-8M13 14h8v8"/></svg>' }
+  ];
+  var gi = 0;
+  var guide = document.getElementById('guide');
+  function paintGuide() {
+    var s2 = STEPS[gi];
+    document.getElementById('gTitle').textContent = s2.t;
+    document.getElementById('gTx').textContent = s2.tx;
+    document.getElementById('gArt').innerHTML = s2.art + (s2.arrow ? '<span class="arrow">▼</span>' : '');
+    document.getElementById('gPrev').style.visibility = gi ? 'visible' : 'hidden';
+    document.getElementById('gNext').textContent = gi === STEPS.length - 1 ? '다 했어요' : '다음';
+  }
+  function openGuide() { gi = 0; paintGuide(); guide.classList.add('on'); guide.setAttribute('aria-hidden', 'false'); }
+  function closeGuide() { guide.classList.remove('on'); guide.setAttribute('aria-hidden', 'true'); }
+  var ig = document.getElementById('iphoneGuide');
+  if (ig) ig.addEventListener('click', openGuide);
+  document.getElementById('gClose').addEventListener('click', closeGuide);
+  document.getElementById('gPrev').addEventListener('click', function () { if (gi) { gi--; paintGuide(); } });
+  document.getElementById('gNext').addEventListener('click', function () {
+    if (gi < STEPS.length - 1) { gi++; paintGuide(); } else closeGuide();
+  });
+  guide.addEventListener('click', function (e) { if (e.target === guide) closeGuide(); });
+
+  window.__install = { guess: guess, standalone: standalone, inapp: inapp };
+})();
+</script>
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+</body>
+</html>

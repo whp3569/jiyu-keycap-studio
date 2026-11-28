@@ -1,0 +1,61 @@
+/* PARIS STUDIO — 오늘의 미션 · 레벨 (v7.3)
+   화면에 보이는 숫자는 세 개뿐: 오늘 점수 / 레벨 / 연속 출석일
+   저장은 이 기기(localStorage) 한 곳뿐입니다. 계정·서버 저장 없음. */
+
+.pm{
+  --pm-ink:#33242C;--pm-dim:#7A6470;--pm-line:rgba(180,87,122,.20);--pm-soft:#FFFDF8;
+  background:var(--pm-soft);border:1px solid var(--pm-line);border-radius:16px;
+  padding:11px 13px 10px;color:var(--pm-ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  font-size:12px;line-height:1.5;letter-spacing:-.2px;
+}
+.pm *{box-sizing:border-box}
+.pm-head{display:flex;align-items:center;gap:10px}
+.pm-face{
+  position:relative;width:40px;height:40px;flex:none;border-radius:13px;
+  background:linear-gradient(160deg,#FFE3EC,#F7C9D8);
+  box-shadow:inset 0 -3px 0 rgba(143,65,98,.12),0 2px 6px rgba(143,65,98,.10);
+  transition:background .35s ease;
+}
+.pm-face .eye{position:absolute;top:13px;width:4px;height:5px;border-radius:50%;background:#5A3A47}
+.pm-face .eye.l{left:11px}.pm-face .eye.r{right:11px}
+.pm-face .mouth{position:absolute;left:50%;top:23px;width:10px;height:5px;margin-left:-5px;
+  border-bottom:2px solid #5A3A47;border-radius:0 0 8px 8px}
+.pm-face .blush{position:absolute;top:19px;width:6px;height:3px;border-radius:50%;background:rgba(224,120,150,.45)}
+.pm-face .blush.l{left:5px}.pm-face .blush.r{right:5px}
+.pm-face[data-lv="2"]{background:linear-gradient(160deg,#FFE7D6,#F6C7A8)}
+.pm-face[data-lv="3"]{background:linear-gradient(160deg,#FFF1C9,#F3D98E)}
+.pm-face[data-lv="4"]{background:linear-gradient(160deg,#E7F6D9,#C6E5A9)}
+.pm-face[data-lv="5"]{background:linear-gradient(160deg,#D9F3EC,#A9DFCE)}
+.pm-face[data-lv="6"]{background:linear-gradient(160deg,#DCEAFA,#AFCDEF)}
+.pm-face[data-lv="7"]{background:linear-gradient(160deg,#E6DFFA,#C4B5EE)}
+.pm-face[data-lv="8"]{background:linear-gradient(160deg,#FAE0F2,#EDB5DA)}
+.pm-face[data-lv="9"]{background:linear-gradient(160deg,#FFE0E0,#F5B4B4)}
+.pm-face[data-lv="10"]{background:linear-gradient(160deg,#FFF4D0,#F0CB6B)}
+.pm-face[data-lv="6"] .mouth,.pm-face[data-lv="7"] .mouth,.pm-face[data-lv="8"] .mouth,
+.pm-face[data-lv="9"] .mouth,.pm-face[data-lv="10"] .mouth{height:7px;border-radius:0 0 10px 10px}
+.pm-face[data-lv="10"] .eye{top:12px;height:6px}
+.pm-face[data-lv="10"]:after{content:"✦";position:absolute;right:-4px;top:-6px;font-size:11px;color:#C99A3F}
+.pm-nums{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--pm-dim)}
+.pm-nums b{font-size:15px;font-weight:800;color:var(--pm-ink);font-variant-numeric:tabular-nums;margin-left:2px}
+.pm-nums .pm-sep{width:1px;height:11px;background:var(--pm-line)}
+.pm-list{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pm-list li{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--pm-line);
+  border-radius:10px;padding:6px 9px;min-height:34px}
+.pm-list li em{font-style:normal;font-size:10.5px;color:var(--pm-dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-list li .t{font-weight:800;font-size:11.5px}
+.pm-list li .box{width:15px;height:15px;flex:none;border-radius:5px;border:1.5px solid rgba(180,87,122,.35);
+  display:grid;place-items:center;font-size:10px;color:#fff;background:#fff}
+.pm-list li .pt{margin-left:auto;flex:none;font-size:10.5px;font-weight:800;color:#B4577A;font-variant-numeric:tabular-nums}
+.pm-list li.on{background:#FBF3F6;border-color:rgba(180,87,122,.32)}
+.pm-list li.on .box{background:#B4577A;border-color:#B4577A}
+.pm-list li.on .box:before{content:"✓"}
+.pm-list li.on .pt{color:var(--pm-dim)}
+.pm-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:var(--pm-dim)}
+.pm-done{display:none;font-size:10.5px;font-weight:800;color:#2F6B4F;background:#EAF3EE;
+  border:1px solid #BFD9CB;border-radius:7px;padding:2px 7px}
+.pm.is-done .pm-done{display:inline-block}
+.pm-note{margin-left:auto;text-align:right}
+.pm.collapsed .pm-list{display:none}
+.pm-toggle{margin-left:auto;min-height:36px;padding:0 4px;border:0;background:transparent;color:#8F4162;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+@media (max-width:359px){.pm-nums{gap:7px}.pm-list li em{display:none}}

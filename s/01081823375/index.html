@@ -41,6 +41,7 @@
 .warn{margin-top:16px;background:#FFF6F2;border:1px solid #F0CDBD;border-radius:12px;padding:11px 12px;
   font-size:11.5px;color:#8A4A33;line-height:1.6}
 </style>
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 </head>
 <body class="bd-body">
 <div class="bd-wrap">
@@ -53,7 +54,7 @@
   <div class="bd-stage" style="max-width:430px">
     <article class="bd-id" aria-label="사원증">
       <div class="bd-id-head">
-        <img class="bd-id-logo" data-bd="id-logo" src="../../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
+        <img class="bd-id-logo" data-bd="id-logo" src="../../assets/logo-paris-serif.svg" alt="PARIS STUDIO">
         <span class="bd-id-kind">EMPLOYEE ID</span>
       </div>
       <div class="bd-main">
@@ -108,6 +109,7 @@
 
     <div class="ct-box" id="status">
       <b>진행 상태</b>
+      <div id="ctRate" aria-live="polite"></div>
       <div id="ctStatus"><p class="ct-small">불러오는 중…</p></div>
     </div>
 
@@ -186,17 +188,26 @@
     }).join('');
   }).catch(function(){ document.getElementById('ctStatus').innerHTML='<p class="ct-small">상태를 불러오지 못했어요.</p>'; });
 
-  // 내 평가(비공개 · 이 페이지에서만)
+  // 내 평가(비공개 · 이 페이지에서만) — 고객 평점과 본사 평가를 따로 표시(합산하지 않음)
   fetch('../../data/partner_feedback.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    var rows=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375';});
-    var box=document.getElementById('ctStatus');
+    var box=document.getElementById('ctRate');
     if(!box) return;
-    if(!rows.length){ box.insertAdjacentHTML('afterbegin','<p class="ct-small">내 평가 — 아직 없음</p>'); return; }
-    var avg=(rows.reduce(function(a,x){return a+Number(x.rating||0);},0)/rows.length).toFixed(1);
-    var mgr=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375' && x.source==='manager';});
-    var mgrLine='';
-    if(mgr.length){ var m=mgr[mgr.length-1]; mgrLine='<br>본사 평가 '+(m.score||m.rating)+'/5'+(m.period?(' ('+m.period+')'):'')+(m.note?(' — '+m.note):''); }
-    box.insertAdjacentHTML('afterbegin','<p class="ct-small"><b style="color:var(--bd-ink)">내 고객 평점 '+avg+' ('+rows.length+'건)</b>'+mgrLine+'<br>고객 신원은 표시하지 않습니다. 이 화면에서만 보입니다.</p>');
+    var all=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375';});
+    var rows=all.filter(function(x){return x.source!=='manager';});
+    var mgrs=all.filter(function(x){return x.source==='manager';});
+    var html='';
+    if(rows.length){
+      var avg=(rows.reduce(function(a,x){return a+Number(x.rating||x.score||0);},0)/rows.length).toFixed(1);
+      html+='<p class="ct-small"><b style="color:var(--bd-ink)">내 고객 평점 '+avg+' ('+rows.length+'건)</b></p>';
+    } else {
+      html+='<p class="ct-small">내 고객 평점 — 아직 없음</p>';
+    }
+    if(mgrs.length){
+      var m=mgrs[mgrs.length-1];
+      html+='<p class="ct-small">본사 평가 '+(m.score||m.rating)+'/5'+(m.period?(' ('+m.period+')'):'')+(m.note?(' — '+m.note):'')+'</p>';
+    }
+    html+='<p class="ct-small">고객 신원은 표시하지 않습니다. 고객 평점과 본사 평가는 섞지 않습니다. 이 화면에서만 보입니다.</p>';
+    box.innerHTML=html;
   }).catch(function(){});
 
   // 의견 위젯

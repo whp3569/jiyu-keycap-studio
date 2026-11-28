@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-01",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSdB-4vxAtM3GN5uS4Uroi07KBKjXENVwkdb6YvL56VhXegZAg/viewform",
+  "form_id": "1m0xEOHSGnIjM3xQLJ85jJOntYB1hOX9iklYD9pSa8X4",
+  "title": "파리 게임 공모전",
+  "title_en": "PARIS GAME AWARD",
+  "categories": [
+    { "id": "restaurant", "name": "음식점", "desc": "메뉴·조리 과정으로 만드는 게임" },
+    { "id": "cafe", "name": "카페", "desc": "커피·음료 레시피로 만드는 게임" },
+    { "id": "free", "name": "자유", "desc": "가게와 상관없는 창작 미니게임" }
+  ],
+  "prizes": [
+    { "award": "대상", "count": 1, "item": "스타벅스 상품권 2만 원" },
+    { "award": "우수", "count": 2, "item": "스타벅스 상품권 1만 원" }
+  ],
+  "prize_total": "4만 원",
+  "prize_note": "상품권은 사정에 따라 변경될 수 있습니다.",
+  "claim": "상품권은 파리 목동점 매장에서 직접 수령합니다 (영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호)",
+  "claim_unreceived": "수령 기한과 미수령 처리 방침은 추후 공지합니다.",
+  "schedule_note": "출품 마감과 발표 일정은 추후 공지합니다.",
+  "note": "시상안은 사장 승인 값입니다. 상품권 실제 구매·지급은 별도 승인 후 진행합니다. 금액·부문을 바꾸면 이 파일만 고치면 /contest/ 가 따라옵니다."
+}

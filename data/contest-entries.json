@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-01",
+  "note": "출품작 갤러리. 항목 하나를 아래에 추가하면 /contest/ 하단 카드가 생깁니다. 지유 작품은 data/jiyu-works.json 에 넣으면 갤러리 맨 앞에 나옵니다.",
+  "entries": []
+}

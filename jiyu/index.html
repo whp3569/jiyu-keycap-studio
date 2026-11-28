@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF4EA">
+<title>지유의 작품 — PARIS STUDIO</title>
+<meta name="description" content="지유가 만든 것들을 하나씩 모아 두는 자리.">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/paris-ui.css">
+<style>
+body{margin:0;overflow-x:hidden;background:var(--ps-cream);color:var(--ps-ink);font-family:var(--ps-font-body);
+ font-size:var(--ps-fs-body);line-height:1.7;letter-spacing:-.2px;word-break:keep-all;
+ background-image:radial-gradient(620px 360px at 88% -8%,rgba(255,232,208,.75),transparent 62%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 4px;font-size:11.5px;font-weight:800;color:var(--ps-dim)}
+.top a{color:var(--ps-deep)}
+.kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
+h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
+.lead{font-size:13.5px;color:var(--ps-ink2);margin:8px 0 0}
+.list{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+@media (min-width:620px){.list{grid-template-columns:repeat(2,1fr)}}
+.work{display:block;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);
+ overflow:hidden;box-shadow:var(--ps-shadow-card)}
+.work .th{aspect-ratio:16/9;background:linear-gradient(150deg,#F7E6EC,#F3E3CD);display:grid;place-items:center;font-size:26px}
+.work .bd{padding:11px 13px}
+.work b{display:block;font-size:13.5px}
+.work span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
+.work i{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--ps-deep);margin-top:7px}
+.empty{margin-top:16px;background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);
+ padding:22px 16px;text-align:center}
+.empty b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:17px}
+.empty span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:4px;line-height:1.7}
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--ps-line);font-size:10.5px;color:var(--ps-dim);display:flex;gap:10px;flex-wrap:wrap}
+.foot a{color:var(--ps-deep);font-weight:700}
+</style>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<div class="ps-wrap">
+  <div class="top"><a href="../">‹ PARIS STUDIO</a></div>
+  <p class="kick">JIYU'S WORKS</p>
+  <h1>지유의 작품</h1>
+  <p class="lead">지유가 만든 것들을 하나씩 모아 두는 자리입니다.</p>
+
+  <div class="list" id="list"></div>
+
+  <footer class="foot">
+    <span>© 2026 PARIS STUDIO</span>
+    <a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c];});}
+  fetch('../data/jiyu-works.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      var list = document.getElementById('list');
+      var rows = (j && Array.isArray(j.entries)) ? j.entries : [];
+      if (!rows.length) {
+        list.innerHTML = '<div class="empty"><b>아직 작품이 없습니다</b>' +
+          '<span>첫 작품이 들어오면 여기에 카드로 하나씩 쌓입니다.<br>작품과 이름(지유)까지만 올립니다.</span></div>';
+        return;
+      }
+      list.innerHTML = rows.map(function (w) {
+        var href = w.link || '';
+        var ok = /^https?:\/\//i.test(href);
+        return '<a class="work" href="' + esc(ok ? href : '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
+          '<div class="th">' + (w.thumb ? '<img src="' + esc(w.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
+          '<div class="bd"><b>' + esc(w.title || '제목 없음') + '</b><span>' + esc(w.desc || '') + '</span>' +
+          '<i>' + esc(w.date || '') + (ok ? ' · 열어 보기 ›' : '') + '</i></div></a>';
+      }).join('');
+    })
+    .catch(function () {
+      document.getElementById('list').innerHTML = '<div class="empty"><b>목록을 불러오지 못했습니다</b><span>잠시 뒤에 다시 열어 주세요.</span></div>';
+    });
+})();
+</script>
+</body>
+</html>

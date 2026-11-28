@@ -209,9 +209,11 @@ b{font-weight:800}
 .k6-strip{position:absolute;left:0;top:0;bottom:0;will-change:transform}
 .k6-strip.anim,.k6-kbrow.anim{transition:transform .22s ease-out}
 .k6-lanes{position:absolute;left:0;top:0;bottom:0;display:flex}
-.k6-lanes i{width:var(--kw,89px);border-right:1px dashed var(--line);flex:none;
+.k6-lanes i{position:relative;width:var(--kw,89px);border-right:1px dashed var(--line);flex:none;
   background:linear-gradient(180deg,transparent 40%,transparent);transition:background .25s}
 .k6-lanes i.on{background:linear-gradient(180deg,transparent 20%,var(--acc-soft))}
+.k6-lanes i .lb{position:absolute;left:0;right:0;top:6px;text-align:center;font-size:11px;font-weight:800;
+  color:var(--dim);opacity:.5;pointer-events:none}
 .k6-notes{position:absolute;left:0;top:0;bottom:0}
 .k6-note{position:absolute;left:0;top:0;width:44px;height:24px;border-radius:12px;
   background:linear-gradient(180deg,var(--note1),var(--note2));
@@ -240,7 +242,7 @@ b{font-weight:800}
 .k6-judge.show{animation:judgeIn .72s ease-out}
 @keyframes judgeIn{0%{opacity:0;transform:scale(.9)}14%{opacity:1;transform:scale(1.06)}
   30%{transform:scale(1)}62%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-.k6-guide{position:absolute;left:0;right:0;top:52%;text-align:center;font-size:12px;font-weight:800;
+.k6-guide{position:absolute;left:0;right:0;top:66%;text-align:center;font-size:12px;font-weight:800;
   color:var(--acc-2);opacity:0;pointer-events:none;letter-spacing:-.2px}
 .k6-guide.show{animation:guideIn 1.5s ease-out}
 @keyframes guideIn{0%{opacity:0;transform:translateY(4px)}14%{opacity:1;transform:none}
@@ -249,7 +251,8 @@ b{font-weight:800}
   font-size:44px;color:var(--acc-2);opacity:0;pointer-events:none;text-shadow:var(--judge-sh)}
 .k6-countin.on{animation:cntIn .5s ease-out}
 @keyframes cntIn{0%{opacity:0;transform:scale(.8)}40%{opacity:.9}100%{opacity:0;transform:scale(1.1)}}
-.k6-pans{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:space-between;
+.k6-pans{display:none!important}
+.k6-pans-old{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:space-between;
   padding:0 3px;color:var(--acc-2);font-size:17px;opacity:0;transition:opacity .2s}
 .k6-pans.on{opacity:.75}
 .k6-pans span{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:1px 5px}
@@ -276,7 +279,7 @@ b{font-weight:800}
 .k6-prog .hint{font-weight:700;color:var(--dim2);font-size:9.5px}
 
 /* 볼륨 슬라이더 (44px 터치) */
-.k6-vol{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.k6-vol{display:flex;align-items:center;gap:8px;flex:1 1 120px;min-width:0}
 .k6-vol input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0}
 .k6-vol input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
   background:linear-gradient(90deg,var(--acc) var(--p,55%),var(--line-2) var(--p,55%))}
@@ -312,7 +315,7 @@ b{font-weight:800}
 .k6-key.blk span{color:rgba(255,255,255,.62);font-size:11px}
 .k6-key.blk.lit{background:linear-gradient(180deg,var(--note-b1),var(--note-b2))}
 .k6-key.hint{box-shadow:inset 0 0 0 3px var(--acc),0 3px 0 var(--key-side)}
-.k6-kb .fade{position:absolute;top:0;bottom:0;width:22px;pointer-events:none;z-index:6;
+.k6-kb .fade{display:none!important;position:absolute;top:0;bottom:0;width:22px;pointer-events:none;z-index:6;
   background:linear-gradient(90deg,var(--deck),transparent)}
 .k6-kb .fade.r{right:0;background:linear-gradient(270deg,var(--deck),transparent)}
 
@@ -323,9 +326,10 @@ b{font-weight:800}
 
 /* ---------- 시트 ---------- */
 .k6-sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;
-  background:rgba(20,16,24,.34)}
+  overflow:hidden;background:rgba(20,16,24,.34)}
 .k6-sheet.on{display:flex}
-.k6-sheet-card{width:100%;max-width:560px;max-height:88%;overflow-y:auto;overscroll-behavior:contain;
+.k6-sheet-card *{box-sizing:border-box;min-width:0}
+.k6-sheet-card{box-sizing:border-box;width:100%;max-width:min(560px,100%);max-height:88%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:var(--bg);border-radius:20px 20px 0 0;padding:7px 13px calc(14px + env(safe-area-inset-bottom));
   box-shadow:0 -18px 40px -20px rgba(0,0,0,.45);border-top:1px solid var(--line);
   animation:sheetIn .22s ease-out}
@@ -336,12 +340,12 @@ b{font-weight:800}
 .k6-sheet-head button{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);
   background:var(--surface);font-size:14px;color:var(--ink2)}
 .k6-sheet-sub{font-size:11px;color:var(--dim);line-height:1.5;margin:0 0 8px}
-.k6-row{display:flex;align-items:center;gap:9px;padding:11px 0;border-top:1px solid var(--line)}
+.k6-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;padding:11px 0;border-top:1px solid var(--line)}
 .k6-row:first-of-type{border-top:0}
-.k6-row .lbl{width:76px;flex:none;font-size:14px;font-weight:800;letter-spacing:-.4px;display:flex;
-  align-items:center;gap:5px;white-space:nowrap}
+.k6-row .lbl{width:auto;min-width:58px;max-width:46%;font-size:14px;font-weight:800;letter-spacing:-.4px;display:flex;
+  align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k6-row .lbl .em{font-size:14px;flex:none;line-height:1}
-.k6-row .ctl{flex:1;display:flex;align-items:center;gap:7px;min-width:0;justify-content:flex-end}
+.k6-row .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;justify-content:flex-end}
 .k6-range{-webkit-appearance:none;appearance:none;flex:1;height:26px;background:transparent;margin:0}
 .k6-range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line-2)}
 .k6-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;
@@ -351,8 +355,8 @@ b{font-weight:800}
 .k6-pill{height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
   font-size:12.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .k6-pill.on{color:var(--acc-2);background:var(--acc-soft);border-color:var(--acc-line)}
-.k6-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--line);flex:none}
-.k6-seg button{height:28px;min-width:38px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:800;
+.k6-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--line);flex:0 1 auto;max-width:100%;min-width:0}
+.k6-seg button{height:28px;flex:1 1 0;min-width:0;padding:0 6px;border-radius:7px;font-size:12px;font-weight:800;white-space:nowrap;
   color:var(--dim2);background:transparent}
 .k6-seg button.on{background:var(--surface);color:var(--acc-2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .k6-note2{margin:9px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim);background:var(--line);
@@ -450,6 +454,7 @@ b{font-weight:800}
 </head>
 <body data-theme="cream">
 
+<a id="exitBig" href="../cafe/" aria-label="원래 화면으로 나가기" style="position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:95;width:44px;height:44px;border-radius:12px;background:rgba(255,253,248,.94);border:1px solid rgba(180,87,122,.35);color:#8F4162;font:800 18px/1 -apple-system,sans-serif;display:grid;place-items:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)">✕</a>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <div class="k6-app" id="app">
@@ -1201,7 +1206,7 @@ window.V6_SONGS = [
   }
 
   /* ---------------- 화면 요소 ---------------- */
-  var fieldEl = $('field'), stripEl = $('strip'), lanesEl = $('lanes'), notesEl = $('notes'),
+  var fieldEl = $('field'), kbEl = $('kb'), stripEl = $('strip'), lanesEl = $('lanes'), notesEl = $('notes'),
       kbrowEl = $('kbrow'), judgeEl = $('judge'), guideEl = $('guide'), comboEl = $('combo'),
       lineEl = $('judgeline'), pansEl = $('pans'), countinEl = $('countin'),
       listEl = $('songList'), todayText = $('todayText'), toastText = $('toastText'),
@@ -1225,9 +1230,12 @@ window.V6_SONGS = [
     return lane.t === 'w' ? lane.i * (keyW + GAP) + keyW / 2 : (lane.i + 1) * (keyW + GAP) - GAP / 2;
   }
   function layout() {
-    var w = fieldEl.clientWidth || 360;
+    /* 건반은 .k6-kb 안쪽 폭에 정확히 맞춘다(패딩·테두리 때문에 마지막 건반이 잘리지 않게) */
+    var kbc = kbEl ? getComputedStyle(kbEl) : null;
+    var kbPad = kbc ? (parseFloat(kbc.paddingLeft) || 0) + (parseFloat(kbc.paddingRight) || 0) : 0;
+    var w = (kbEl && kbEl.clientWidth ? kbEl.clientWidth - kbPad : fieldEl.clientWidth) || 360;
     visCount = PLAY.practice ? PRACTICE_VISIBLE : VISIBLE;
-    keyW = Math.max(34, (w - (visCount - 1) * GAP) / visCount);
+    keyW = Math.max(30, (w - (visCount - 1) * GAP) / visCount);
     NOTE_W = Math.round(Math.max(26, Math.min(46, keyW * 0.54)));
     NOTE_H = Math.round(Math.max(18, Math.min(24, keyW * 0.27)));
     maxStart = Math.max(0, WHITES.length - visCount);
@@ -1254,7 +1262,7 @@ window.V6_SONGS = [
   }
   function buildLanes() {
     var h = '';
-    for (var i = 0; i < WHITES.length; i++) h += '<i data-i="' + i + '"></i>';
+    for (var i = 0; i < WHITES.length; i++) h += '<i data-i="' + i + '"><b class="lb">' + NAMES[i % 7] + (i >= 7 ? '′' : '') + '</b></i>';
     lanesEl.innerHTML = h;
     lanesEl.style.width = stripWidth() + 'px';
     var items = lanesEl.children;
@@ -1297,7 +1305,6 @@ window.V6_SONGS = [
       el.style.left = ((k + 1) * (keyW + GAP) - NOTE_W / 2 - GAP / 2) + 'px';
       el.style.width = NOTE_W + 'px';
       el.setAttribute('aria-label', keyName({ t: 'b', i: k }) + ' 검은 건반');
-      el.innerHTML = '<span>♯</span>';
       frag.appendChild(el);
       keyEls[id] = el;
     }
@@ -1423,7 +1430,7 @@ window.V6_SONGS = [
 
   function openSettings() {
     var d = diffNow();
-    var html = '<p class="k6-sheet-sub">소리와 진동은 기기에 따라 달라요. 안 되는 기기에선 화면으로 대신 알려 줘요.</p>';
+    var html = '<p class="k6-sheet-sub">소리와 진동은 기기에 따라 달라요. 아이폰은 진동 대신 화면이 흔들려요. 안 되는 기기에선 화면으로 대신 알려 줘요.</p>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🔊</span>소리</div><div class="ctl">' +
       '<button class="k6-pill" id="setMute" type="button">' + (DB.sound ? '🔈 끄기' : '🔇 켜기') + '</button>' +
       '<button class="k6-pill" id="setPreview" type="button">♪ 들어 보기</button></div></div>';
@@ -1872,7 +1879,7 @@ window.V6_SONGS = [
     armNextSwitch(st);
     refreshSwitches(st);
     updateProgress(st);
-    if (!PLAY.done && st > lastNoteTime() + 1.1) finish();
+    if (!PLAY.done && st > lastNoteTime() + 0.35) finish();
   }
 
   var nextLaneEl = null;
@@ -1945,7 +1952,7 @@ window.V6_SONGS = [
       (PLAY.perfect + PLAY.great * 0.85 + PLAY.good * 0.5 - PLAY.wrong * 0.5) / judgedN)) : 0;
     accText.textContent = judgedN ? Math.round(live * 100) + '%' : '-';
     comboBestEl.textContent = PLAY.maxCombo;
-    timeText.textContent = fmtTime(Math.max(0, st));
+    timeText.textContent = fmtTime(Math.max(0, Math.min(st, songDuration())));
     updateProg(st);
   }
   /* ---------- 진행 게이지 (v6.1) ---------- */
@@ -1956,7 +1963,8 @@ window.V6_SONGS = [
     progFill.style.width = (r * 100).toFixed(2) + '%';
     progEl.setAttribute('aria-valuenow', String(Math.round(r * 100)));
     if (progPct) progPct.textContent = Math.round(r * 100) + '%';
-    if (progTime) progTime.textContent = fmtTime(Math.max(0, st || 0)) + ' / ' + fmtTime(d);
+    var shown = Math.max(0, Math.min(st || 0, d));
+    if (progTime) progTime.textContent = fmtTime(shown) + ' / ' + fmtTime(d);
   }
   function addTick(n, res) {
     if (!progTicks) return;
@@ -2441,7 +2449,7 @@ window.V6_SONGS = [
   applyBrand();
   paintCoins();
   if (EMBED) { ctaBig.hidden = false; }
-  if (FROM_CAFE) { homeLink.hidden = false; }
+  if (homeLink) homeLink.hidden = false;
   var wantName = (WANT_SONG && BY_ID[WANT_SONG]) ? BY_ID[WANT_SONG].name : '';
   if (wantName) PLAY.song = BY_ID[WANT_SONG];
   renderHome();
@@ -2450,6 +2458,17 @@ window.V6_SONGS = [
   paintRW();
   try { if (RW) RW.ensureMonth(); } catch (e) {}
   layout();
+
+  /* 데스크톱 자판 연주 — A S D F G H J K 흰 건반, W E T Y U 검은 건반 */
+  var KEYMAP = { a: 'w0', w: 'b0', s: 'w1', e: 'b1', d: 'w2', f: 'w3', t: 'b2', g: 'w4', y: 'b3', h: 'w5', u: 'b4', j: 'w6', k: 'w7' };
+  document.addEventListener('keydown', function (ev) {
+    if (PLAY.mode !== 'play' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    var id = KEYMAP[String(ev.key || '').toLowerCase()];
+    if (!id) return;
+    ev.preventDefault();
+    if (!ev.repeat) tapKey(id);
+  });
 
   window.__v6 = {
     db: function () { return DB; }, play: PLAY, songs: SONGS, start: startSong,

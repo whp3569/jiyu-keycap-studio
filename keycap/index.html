@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6F8">
+<title>말랑 키캡 · MALLANG KEYCAP — PARIS STUDIO</title>
+<meta name="description" content="말랑 실리콘 키캡, 아티잔 키캡, 책상 위 말랑이. 손끝에서 말랑한 작은 키 하나. 지금은 소개만 합니다.">
+<meta property="og:title" content="말랑 키캡 · MALLANG KEYCAP">
+<meta property="og:description" content="책상 위에 올리는 작은 말랑이.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/keycap/">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/missions.css">
+<style>
+:root{--cream:#FFF7F4;--paper:#FFFDFB;--ink:#3B2A32;--ink2:#5A4550;--dim:#8A7280;--rose:#D2789A;--deep:#A8557A;
+ --peach:#FBE3CF;--mint:#DCEFE4;--lilac:#E7E1F7;--line:rgba(205,120,154,.22);
+ --d:"Jua",-apple-system,sans-serif;--b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;background:var(--cream);color:var(--ink);font-family:var(--b);font-size:15px;line-height:1.7;
+ letter-spacing:-.2px;word-break:keep-all;background-image:radial-gradient(620px 380px at 88% -8%,rgba(255,224,206,.7),transparent 60%),
+ radial-gradient(460px 320px at 4% 12%,rgba(230,215,247,.55),transparent 62%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{margin:0;font-family:var(--d);font-weight:400;letter-spacing:-.5px;line-height:1.25}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 34px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 4px;font-size:11.5px;font-weight:800;color:var(--dim)}
+.top a{color:var(--deep)}
+.top nav{margin-left:auto;display:flex;gap:11px}
+.top nav a{color:var(--dim)}
+.top nav a[aria-current]{color:var(--deep)}
+.kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--rose);margin:14px 0 4px}
+h1{font-size:30px;color:var(--ink)}
+.sub{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--dim);margin-top:2px}
+.lead{font-size:13.5px;color:var(--ink2);margin:8px 0 0;max-width:46ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--paper);
+ overflow:hidden;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 12px rgba(168,85,122,.07);min-height:0}
+.card:active{transform:scale(.99)}
+.thumb{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.t1{background:linear-gradient(150deg,#FFF0F4,#FAD9E3)}.t2{background:linear-gradient(150deg,#FFF6E8,#F7E1C4)}
+.t3{background:linear-gradient(150deg,#EFF8F2,#D6ECDD)}.t4{background:linear-gradient(150deg,#F3EFFC,#E0D8F4)}
+.t5{background:linear-gradient(150deg,#FFF0EA,#F9CFC4)}.t6{background:linear-gradient(150deg,#EAF3FB,#CFE2F2)}
+.thumb svg{width:78%;height:78%}
+.card .body{padding:9px 11px 11px}
+.card b{display:block;font-size:13px;font-weight:800;line-height:1.35}
+.card span{display:block;font-size:10.5px;color:var(--dim);line-height:1.45;margin-top:2px}
+.card i{display:block;font-style:normal;font-size:10px;font-weight:800;color:var(--deep);margin-top:6px}
+.opened{position:absolute;right:7px;top:7px;font-size:9.5px;font-weight:800;color:#2F6B4F;background:#EAF3EE;
+ border:1px solid #BFD9CB;border-radius:999px;padding:1px 7px;opacity:0;transition:opacity .2s}
+.card.seen .opened{opacity:1}
+.note{font-size:11px;color:var(--dim);margin-top:12px;background:var(--paper);border:1px dashed var(--line);border-radius:12px;padding:9px 11px}
+.pm-wrap{margin-top:16px}
+.other{margin-top:18px;padding:11px 13px;border-radius:14px;background:linear-gradient(150deg,#3A2C24,#241A15);color:#FBF1E2;
+ display:flex;align-items:center;gap:10px;font-size:12px}
+.other b{font-family:var(--d);font-weight:400;font-size:15px;color:#FBF1E2}
+.other span{color:#CDBBAA;font-size:10.5px}
+.other a{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:#FBF1E2;border:1px solid rgba(251,241,226,.4);border-radius:9px;padding:6px 10px}
+.foot{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
+.foot a{color:var(--deep);font-weight:700}
+.sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(59,42,50,.34)}
+.sheet.on{display:flex}
+.sheet-card{width:100%;max-width:520px;background:var(--paper);border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+ box-shadow:0 -8px 30px rgba(59,42,50,.18);max-height:86vh;overflow:auto}
+.sheet-card .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet-card h3{font-size:19px}
+.sheet-card p{font-size:12.5px;color:var(--ink2);margin:6px 0 0;line-height:1.75}
+.sheet-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:11.5px}
+.sheet-card dt{color:var(--dim);font-weight:800}
+.sheet-card dd{margin:0;color:var(--ink2)}
+.sheet-card .close{width:100%;height:44px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--deep);
+ font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+</style>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../">‹ PARIS STUDIO</a>
+    <nav aria-label="두 가지 놀이"><a href="../">홈</a><a href="./" aria-current="page">말랑 키캡</a><a href="../piano/">파리 피아노</a></nav>
+  </div>
+
+  <p class="kick">MALLANG KEYCAP</p>
+  <h1>말랑 키캡</h1>
+  <p class="sub">SMALL SOFT THINGS</p>
+  <p class="lead">누르면 말랑하고, 눈에 두면 기분이 풀리는 작은 키. 책상 위에 하나씩 올려 보세요.</p>
+
+  <div class="grid" id="cards"></div>
+  <p class="note">지금은 소개만 합니다. 주문·결제는 열지 않았습니다. 가격과 재고는 매장에서 문의해 주세요.</p>
+
+  <div class="pm-wrap" aria-label="오늘의 미션"><div data-missions></div></div>
+
+  <div class="note" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span><b style="color:var(--deep)">무료 배경화면</b> — 폰·PC 4종, 로그인 없이 받아요.</span>
+    <a href="../wallpaper/" style="margin-left:auto;font-size:11px;font-weight:800;color:var(--deep)">받으러 가기 ›</a>
+  </div>
+
+  <div class="other">
+    <b>파리 피아노</b><span>카페 피아노로 박자 맞추기</span>
+    <a href="../piano/">열기 ›</a>
+  </div>
+
+  <footer class="foot">
+    <span>© 2026 PARIS STUDIO · 파리 목동점</span>
+    <a href="../links/">주소 모음</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-card">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 id="sheetTitle">키캡</h3>
+    <p id="sheetDesc"></p>
+    <dl id="sheetMeta"></dl>
+    <button class="close" type="button" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<script src="../assets/missions.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* 카드 6종 — 값은 지어내지 않는다. 가격은 '문의'. */
+  var ITEMS = [
+    { id: 'soft', name: '말랑 실리콘 키캡', line: '누르면 말랑, 소리도 뭉근한 실리콘 키캡.', css: 't1',
+      color: '크림 · 살구 · 민트', feel: '말랑한 손맛', note: '키캡 뽑기로 갈아 끼웁니다.' },
+    { id: 'artisan', name: '아티잔 키캡', line: '손으로 빚은 작은 조형물, 하나뿐인 키 하나.', css: 't2',
+      color: '우드 · 크림', feel: '묵직한 손맛', note: '한 점씩 달라서 같은 모양이 없습니다.' },
+    { id: 'desk', name: '책상 위 말랑이', line: '키보드 옆에 두는 손맛용 말랑이.', css: 't3',
+      color: '민트 · 크림', feel: '주무르는 손맛', note: '키캡이 아니라 책상 위 소품입니다.' },
+    { id: 'pastel', name: '파스텔 알파벳 키캡 세트', line: '크림·살구·민트로 맞춘 26자 세트.', css: 't4',
+      color: '파스텔 3색', feel: '보들보들', note: '세트 구성은 매장에서 확인해 주세요.' },
+    { id: 'jelly', name: '젤리 하트 키캡', line: '빛이 비치면 젤리처럼 투명한 키.', css: 't5',
+      color: '로즈 · 살구', feel: '매끈한 손맛', note: 'ESC 자리에 잘 어울립니다.' },
+    { id: 'latte', name: '카페 라떼 키캡', line: '우유 거품 색을 그대로 옮긴 키캡.', css: 't6',
+      color: '라떼 · 크림', feel: '따뜻한 손맛', note: '파리 목동점 카페 톤과 맞춘 색입니다.' }
+  ];
+
+  function svg(kind) {
+    var base = '<ellipse cx="50" cy="82" rx="30" ry="6" fill="rgba(120,80,95,.13)"/>' +
+      '<path d="M22 74V44c0-11 12-17 28-17s28 6 28 17v30z" fill="{a}" opacity=".9"/>' +
+      '<path d="M26 70V46c0-9 10-14 24-14s24 5 24 14v24z" fill="{b}"/>';
+    var faces = {
+      soft: '<rect x="31" y="40" width="38" height="24" rx="8" fill="#fff" opacity=".92"/>' +
+        '<text x="50" y="57" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#C4778F">M</text>',
+      artisan: '<circle cx="50" cy="52" r="11" fill="#B98A5E"/><circle cx="46" cy="49" r="2.4" fill="#F6E7D4"/>' +
+        '<circle cx="54" cy="49" r="2.4" fill="#F6E7D4"/><path d="M45 57q5 4 10 0" stroke="#7A5537" stroke-width="1.6" fill="none"/>',
+      desk: '<ellipse cx="50" cy="55" rx="17" ry="13" fill="#8FC9A8"/><circle cx="44" cy="51" r="2.6" fill="#3E5C4C"/>' +
+        '<circle cx="56" cy="51" r="2.6" fill="#3E5C4C"/><path d="M45 60q5 4 10 0" stroke="#3E5C4C" stroke-width="1.6" fill="none"/>',
+      pastel: '<rect x="30" y="41" width="13" height="23" rx="5" fill="#FBD3E0"/><rect x="44" y="41" width="13" height="23" rx="5" fill="#FBE2BE"/>' +
+        '<rect x="58" y="41" width="12" height="23" rx="5" fill="#CFE7D9"/>',
+      jelly: '<path d="M50 63c-9-6-13-10-13-15a6.5 6.5 0 0 1 13-3 6.5 6.5 0 0 1 13 3c0 5-4 9-13 15z" fill="#F08AA0" opacity=".88"/>',
+      latte: '<circle cx="50" cy="53" r="12" fill="#F4E4CF"/><path d="M50 45c4 3 4 7 0 10-4-3-4-7 0-10z" fill="#B98A5E"/>' +
+        '<circle cx="50" cy="53" r="12" fill="none" stroke="#DCC3A4" stroke-width="1.4"/>'
+    };
+    var tone = { soft: ['#F7C9D8', '#FFFDFB'], artisan: ['#E3C49B', '#FFF6E8'], desk: ['#B6DCC5', '#F3FBF6'],
+      pastel: ['#E6D8F2', '#FFFDFB'], jelly: ['#F8C2CE', '#FFF3F5'], latte: ['#D9BE9B', '#FBF1E2'] }[kind] || ['#F7C9D8', '#FFF'];
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + base.replace('{a}', tone[0]).replace('{b}', tone[1]) + (faces[kind] || '') + '</svg>';
+  }
+
+  var host = document.getElementById('cards');
+  var html = '';
+  ITEMS.forEach(function (it) {
+    html += '<button class="card" type="button" data-card="' + it.id + '">' +
+      '<span class="thumb ' + it.css + '">' + svg(it.id) + '<span class="opened">봤어요</span></span>' +
+      '<span class="body"><b>' + it.name + '</b><span>' + it.line + '</span><i>가격 문의 ›</i></span></button>';
+  });
+  host.innerHTML = html;
+
+  var sheet = document.getElementById('sheet');
+  var seenKey = 'paris_keycap_seen';
+  function seenSet() { try { return JSON.parse(localStorage.getItem(seenKey) || '[]') || []; } catch (e) { return []; } }
+  function markSeen(id) {
+    var a = seenSet(); if (a.indexOf(id) < 0) { a.push(id); try { localStorage.setItem(seenKey, JSON.stringify(a)); } catch (e) {} }
+    var c = host.querySelector('[data-card="' + id + '"]'); if (c) c.classList.add('seen');
+  }
+  seenSet().forEach(function (id) { var c = host.querySelector('[data-card="' + id + '"]'); if (c) c.classList.add('seen'); });
+
+  function open(id) {
+    var it = null;
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) it = ITEMS[i];
+    if (!it) return;
+    document.getElementById('sheetTitle').textContent = it.name;
+    document.getElementById('sheetDesc').textContent = it.line;
+    document.getElementById('sheetMeta').innerHTML =
+      '<dt>색</dt><dd>' + it.color + '</dd><dt>손맛</dt><dd>' + it.feel + '</dd>' +
+      '<dt>가격</dt><dd>문의 (매장)</dd><dt>준비</dt><dd>' + it.note + '</dd>';
+    sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false');
+    markSeen(id);
+    try { if (window.ParisMission) ParisMission.openCard(id); } catch (e) {}
+  }
+  function close() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
+  host.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-card]');
+    if (b) open(b.getAttribute('data-card'));
+  });
+  document.getElementById('sheetClose').addEventListener('click', close);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+<script src="../assets/site-footer.js"></script>
+</body>
+</html>

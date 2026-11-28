@@ -31,47 +31,54 @@
       html += '</div>';
     });
     html += '</div>';
-    html += '<div style="margin-top:10px"><a href="' + BASE + 'links/" style="display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;' +
-      'border-radius:10px;background:#8F4162;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none">주소 모음 — 이 한 장만 공유</a></div>';
+    html += '<div style="margin-top:10px"><a href="' + BASE + 'links/" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;width:auto;box-sizing:border-box;' +
+      'padding:0 14px;border-radius:12px;background:#8F4162;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none">주소 모음 — 이 한 장만 공유</a></div>';
     box.innerHTML = html;
     host.appendChild(box);
   }
 
-  /* ---------------- 메인 둘러보기 ---------------- */
+  /* ---------------- 메인 둘러보기 ----------------
+     순서·문구·개수는 모두 data/nav.json 한 곳에서 온다.
+     접힌 상태에서도 그룹 제목 + 개수는 다 보이고, 카드는 위에서 12장까지. */
+  var XP_LIMIT = 12;
   function explore(host) {
     if (!host || host.querySelector('[data-nav-done]')) return;
     host.setAttribute('data-nav-done', '1');
-    var html = '<div style="max-width:860px;margin:0 auto">' +
-      '<h2 style="font-family:Jua,-apple-system,sans-serif;font-weight:400;font-size:21px;margin:0 0 2px;color:#33242C">둘러보기</h2>' +
-      '<p style="font-size:11.5px;color:#7A6470;margin:0 0 10px">게임 말고도 있습니다. 필요한 곳만 눌러 보세요.</p>';
-    DATA.groups.forEach(function (g, gi) {
-      html += '<section style="margin-top:14px" data-grp="' + gi + '">' +
-        '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><b style="font-size:12px;color:#8F4162;letter-spacing:.04em">' + esc(g.name) + '</b>' +
-        '<span style="font-size:10.5px;color:#8E7C88">' + esc(g.line) + '</span></div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px">';
-      g.items.forEach(function (it, i) {
-        html += '<a class="xp-card" data-extra="' + (i >= 3 ? '1' : '0') + '" href="' + BASE + esc(it.href) + '" ' +
-          'style="display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:9px 11px;border-radius:12px;background:#FFFDF8;' +
-          'border:1px solid rgba(180,87,122,.2);text-decoration:none;color:inherit' + (i >= 3 ? ';display:none' : '') + '">' +
-          '<b style="font-size:12px;color:#33242C;font-weight:800">' + esc(it.name) + '</b>' +
-          '<span style="font-size:10px;color:#7A6470;line-height:1.4;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it.desc) + '</span></a>';
+    var groups = DATA.groups.filter(function (g) { return g.explore !== false; });
+    var total = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    var shown = 0, hidden = 0;
+    var html = '<div class="xp-head"><h2>둘러보기</h2>' +
+      '<p>매장에서 쓰는 화면과 영업 도구, 모두 <b>' + total + '개</b></p></div>';
+    groups.forEach(function (g, gi) {
+      var vis = [], rest = [];
+      g.items.forEach(function (it) {
+        if (g.pin || shown < XP_LIMIT) { if (!g.pin) shown++; vis.push(it); } else { hidden++; rest.push(it); }
+      });
+      html += '<section class="xp-grp" data-grp="' + gi + '">' +
+        '<div class="xp-gh"><b>' + esc(g.name) + '</b><span class="xp-n">' + g.items.length + '</span>' +
+        '<em>' + esc(g.line) + '</em></div>' +
+        '<div class="xp-grid">';
+      vis.forEach(function (it) {
+        html += '<a class="xp-card" href="' + BASE + esc(it.href) + '"><b>' + esc(it.name) + '</b><span>' + esc(it.desc) + '</span></a>';
+      });
+      rest.forEach(function (it) {
+        html += '<a class="xp-card" data-extra="' + gi + '" style="display:none" href="' + BASE + esc(it.href) + '"><b>' + esc(it.name) + '</b><span>' + esc(it.desc) + '</span></a>';
       });
       html += '</div>';
-      if (g.items.length > 3) {
-        html += '<button type="button" data-more="' + gi + '" style="margin-top:5px;height:32px;padding:0 12px;border-radius:9px;' +
-          'border:1px solid rgba(180,87,122,.28);background:#fff;color:#8F4162;font-size:11px;font-weight:800;cursor:pointer">' +
-          (g.items.length - 3) + '개 더 보기</button>';
-      }
+      if (vis.length === 0) html += '<p class="xp-fold">' + g.items.length + '개 — 더 보기에서 열립니다.</p>';
       html += '</section>';
     });
-    html += '</div>';
+    if (hidden > 0) {
+      html += '<button class="xp-more" type="button" data-more="1">더 보기 (' + hidden + '개 더)</button>';
+    }
     host.innerHTML = html;
-    Array.prototype.forEach.call(host.querySelectorAll('[data-more]'), function (b) {
-      b.addEventListener('click', function () {
-        var g = host.querySelector('[data-grp="' + b.dataset.more + '"]');
-        Array.prototype.forEach.call(g.querySelectorAll('[data-extra="1"]'), function (a) { a.style.display = 'flex'; });
-        b.remove();
-      });
+    var btn = host.querySelector('[data-more]');
+    if (btn) btn.addEventListener('click', function () {
+      var open = btn.getAttribute('data-open') === '1';
+      Array.prototype.forEach.call(host.querySelectorAll('[data-extra]'), function (a) { a.style.display = open ? 'none' : 'flex'; });
+      Array.prototype.forEach.call(host.querySelectorAll('.xp-fold'), function (p) { p.style.display = open ? '' : 'none'; });
+      btn.setAttribute('data-open', open ? '0' : '1');
+      btn.textContent = open ? '더 보기 (' + hidden + '개 더)' : '접기';
     });
   }
 
@@ -125,11 +132,53 @@
     }
   }
 
+  /* ---------------- 공통 UI 기준(토큰) + 하단 탭 ----------------
+     두 라인(말랑 키캡 / 파리 피아노) · 공모전 · 문의를 같은 자리에 둔다.
+     앱형 화면(게임·데모·사원증)은 <html data-notabs> 로 뺀다. */
+  function ensureUiCss() {
+    if (document.querySelector('link[data-ps-ui]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = BASE + 'assets/paris-ui.css'; l.setAttribute('data-ps-ui', '1');
+    document.head.appendChild(l);
+  }
+  var TABS = [
+    { href: '', name: '홈', ic: '⌂', match: /^\/(index\.html)?$/ },
+    { href: 'keycap/', name: '말랑 키캡', ic: '◍', match: /^\/keycap(\/|$)/ },
+    { href: 'piano/', name: '파리 피아노', ic: '♪', match: /^\/piano(\/|$)/ },
+    { href: 'contest/', name: '공모전', ic: '★', match: /^\/contest(\/|$)/ },
+    { href: 'contact/', name: '문의', ic: '✉', match: /^\/contact(\/|$)/ }
+  ];
+  function runTabs() {
+    if (document.documentElement.hasAttribute('data-notabs')) return;
+    if (document.querySelector('.ps-tabs')) return;
+    var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+    /* 앱처럼 화면을 다 쓰는 곳 — 상단 뒤로가기만 쓴다 */
+    if (/^\/(piano|cafe|clover|multicam|board|shop|contract\/print|qr)(\/|$)/.test(path)) return;
+    if (/^\/(badge|s|feedback)(\/|$)/.test(path)) return;
+    var nav = document.createElement('nav');
+    nav.className = 'ps-tabs';
+    nav.setAttribute('aria-label', '주요 화면');
+    var html = '';
+    TABS.forEach(function (t) {
+      var on = t.match.test(path);
+      html += '<a href="' + BASE + t.href + '"' + (on ? ' aria-current="page"' : '') + '>' +
+        '<i aria-hidden="true">' + t.ic + '</i><span>' + t.name + '</span></a>';
+    });
+    nav.innerHTML = html;
+    document.body.appendChild(nav);
+    document.body.classList.add('ps-has-tabs');
+  }
+
   /* 상단 '홈' 버튼 — 모든 페이지에서 /로 바로. 로고 이미지도 클릭 가능하게. */
   function runHome() {
     ['.top', '.bd-top', '.foot'].forEach(function (sel) {
       var host = document.querySelector(sel);
       if (!host || host.querySelector('[data-pnav-home]')) return;
+      /* 이미 '홈' 링크가 있는 페이지(새 허브·라인 페이지)는 겹쳐 넣지 않는다 */
+      var hasHome = Array.prototype.some.call(host.querySelectorAll('a'), function (a) {
+        return (a.textContent || '').trim() === '홈';
+      });
+      if (hasHome) return;
       var a = document.createElement('a');
       a.href = BASE;
       a.setAttribute('data-pnav-home', '1');
@@ -162,7 +211,7 @@
       })
       .catch(function () {});
   }
-  function boot() { runHome(); run(); }
+  function boot() { ensureUiCss(); runHome(); runTabs(); run(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.ParisNav = { data: function () { return DATA; }, full: full };

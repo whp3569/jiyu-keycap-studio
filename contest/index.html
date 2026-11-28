@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>파리 게임 공모전 · PARIS GAME AWARD — PARIS STUDIO</title>
+<meta name="description" content="우리 가게를 게임으로 만드는 사람들. 음식점·카페·자유 세 부문 미니게임 공모전. 출품 접수와 갤러리.">
+<meta property="og:title" content="파리 게임 공모전 · PARIS GAME AWARD">
+<meta property="og:description" content="우리 가게를 게임으로 만드는 사람들.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/contest/">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/paris-ui.css">
+<style>
+body{margin:0;overflow-x:hidden;background:var(--ps-cream);color:var(--ps-ink);font-family:var(--ps-font-body);
+ font-size:var(--ps-fs-body);line-height:1.7;letter-spacing:-.2px;word-break:keep-all;
+ background-image:radial-gradient(700px 400px at 86% -8%,rgba(255,232,208,.8),transparent 62%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 4px;font-size:11.5px;font-weight:800;color:var(--ps-dim);flex-wrap:wrap}
+.top a{color:var(--ps-deep)}
+.top nav{margin-left:auto;display:flex;gap:11px;flex-wrap:wrap}
+.top nav a{color:var(--ps-dim)}
+.top nav a[aria-current]{color:var(--ps-deep)}
+.kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
+h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
+.sub{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--ps-dim);margin-top:2px}
+.lead{font-size:13.5px;color:var(--ps-ink2);margin:8px 0 0}
+.cats{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+@media (min-width:620px){.cats{grid-template-columns:repeat(3,1fr)}}
+.cat{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);padding:12px 13px;box-shadow:var(--ps-shadow-card)}
+.cat .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:7px}
+.cat b{display:block;font-size:14.5px}
+.cat span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.55}
+.i1{background:#FBE6DA}.i2{background:#EFE3D2}.i3{background:#E4E9F7}
+.enter{margin-top:var(--ps-gap-section);background:var(--ps-paper);border:1px solid var(--ps-line2);
+ border-radius:var(--ps-radius-card);padding:14px;box-shadow:var(--ps-shadow-card)}
+.enter h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 4px}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--ps-ink2)}
+.steps b{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ps-deep);color:#fff;font-size:10px;
+ display:grid;place-items:center;margin-top:2px}
+.cta{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cta .ps-btn{width:100%}
+.cta em{font-style:normal;font-size:10.5px;color:var(--ps-dim);text-align:center}
+.prizes{margin-top:var(--ps-gap-section)}
+.prizes h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 8px}
+.prow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;background:var(--ps-paper);border:1px solid var(--ps-line);
+ border-radius:14px;padding:11px 13px;margin-bottom:7px}
+.prow b{font-size:13px;color:var(--ps-deep)}
+.prow span{font-size:12.5px;color:var(--ps-ink2)}
+.ptotal{font-size:11.5px;color:var(--ps-dim);margin-top:2px}
+.claim{background:#FBF3F6;border:1px solid var(--ps-line);border-radius:14px;padding:11px 13px;margin-top:8px;font-size:11.5px;color:var(--ps-ink2);line-height:1.7}
+.claim b{color:var(--ps-deep)}
+.claim .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.claim .links a{font-size:11px;font-weight:800;color:var(--ps-deep);border:1px solid var(--ps-line2);border-radius:8px;padding:5px 9px}
+.rules{margin-top:var(--ps-gap-section)}
+.rules h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 6px}
+.rules ol{margin:0;padding-left:18px;font-size:11.5px;color:var(--ps-ink2);line-height:1.8}
+.rules p{font-size:10.5px;color:var(--ps-dim);margin:6px 0 0}
+.gallery{margin-top:var(--ps-gap-section)}
+.gallery h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 4px}
+.gallery .gsub{font-size:11.5px;color:var(--ps-dim);margin:0 0 10px}
+.glist{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:620px){.glist{grid-template-columns:repeat(2,1fr)}}
+.gcard{display:block;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);overflow:hidden;box-shadow:var(--ps-shadow-card)}
+.gcard .gth{aspect-ratio:16/9;background:linear-gradient(150deg,#F7E6EC,#EFE0CF);display:grid;place-items:center;font-size:26px}
+.gcard .gb{padding:10px 12px}
+.gcard b{display:block;font-size:13px}
+.gcard span{display:block;font-size:11px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
+.gcard i{display:block;font-style:normal;font-size:10px;color:var(--ps-deep);font-weight:800;margin-top:6px}
+.empty{background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);padding:18px 14px;text-align:center}
+.empty b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:16px}
+.empty span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:3px}
+.loop{margin-top:var(--ps-gap-section);background:linear-gradient(150deg,#3A2C24,#241A15);color:#FBF1E2;border-radius:var(--ps-radius-card);padding:13px 15px;font-size:12px;line-height:1.7}
+.loop b{color:#FBF1E2}
+.loop a{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#FBF1E2;border:1px solid rgba(251,241,226,.4);border-radius:8px;padding:5px 10px}
+.foot{margin-top:20px;padding-top:12px;border-top:1px solid var(--ps-line);font-size:10.5px;color:var(--ps-dim);display:flex;gap:10px;flex-wrap:wrap}
+.foot a{color:var(--ps-deep);font-weight:700}
+</style>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<div class="ps-wrap">
+  <div class="top">
+    <a href="../">‹ PARIS STUDIO</a>
+    <nav aria-label="주요 화면"><a href="../">홈</a><a href="../keycap/">말랑 키캡</a><a href="../piano/">파리 피아노</a><a href="./" aria-current="page">공모전</a><a href="../contact/">문의</a></nav>
+  </div>
+
+  <p class="kick">PARIS GAME AWARD</p>
+  <h1>파리 게임 공모전</h1>
+  <p class="sub">PARIS GAME AWARD</p>
+  <p class="lead">우리 가게를 게임으로 만드는 사람들.</p>
+
+  <div class="cats" aria-label="부문 3개">
+    <div class="cat"><div class="ico i1" aria-hidden="true">🍽️</div><b>음식점</b><span>메뉴·조리 과정으로 만드는 게임</span></div>
+    <div class="cat"><div class="ico i2" aria-hidden="true">☕</div><b>카페</b><span>커피·음료를 만드는 레시피·매뉴얼로 만드는 게임</span></div>
+    <div class="cat"><div class="ico i3" aria-hidden="true">🎮</div><b>자유</b><span>가게와 상관없는 창작 미니게임</span></div>
+  </div>
+
+  <section class="enter" aria-labelledby="enterTitle">
+    <h2 id="enterTitle">출품하기</h2>
+    <p class="ps-small" style="margin:0">구글 폼으로 접수합니다. 이메일은 출품 확인과 시상 안내에만 씁니다.</p>
+    <ol class="steps">
+      <li><b>1</b><span>작품을 만든다 — 폰·PC 어디서든 플레이할 수 있게.</span></li>
+      <li><b>2</b><span>아래 <b style="all:unset;font-weight:800">신청서 작성하기</b>로 이름·부문·작품 링크를 남긴다.</span></li>
+      <li><b>3</b><span>접수 확인 메일을 받는다. (영업일 기준 1~2일)</span></li>
+      <li><b>4</b><span>갤러리에 소개된다. 심사·시상은 추후 공지.</span></li>
+    </ol>
+    <div class="cta">
+      <a class="ps-btn ps-btn--primary ps-btn--lg" id="formBtn" href="https://docs.google.com/forms/d/e/1FAIpQLSdB-4vxAtM3GN5uS4Uroi07KBKjXENVwkdb6YvL56VhXegZAg/viewform" target="_blank" rel="noopener">신청서 작성하기</a>
+      <em>구글 계정 로그인 없이도 제출할 수 있습니다.</em>
+    </div>
+  </section>
+
+  <section class="prizes" aria-labelledby="prizeTitle">
+    <h2 id="prizeTitle">시상</h2>
+    <div class="prow"><b>대상</b><span>1명 — 스타벅스 상품권 2만 원</span></div>
+    <div class="prow"><b>우수</b><span>2명 — 스타벅스 상품권 1만 원</span></div>
+    <p class="ptotal">총 4만 원 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>
+    <p class="ptotal">상품권은 사정에 따라 변경될 수 있습니다.</p>
+    <div class="claim">
+      <b>받는 곳</b> — 상품권은 <b>파리 목동점 매장에서 직접 수령</b>합니다. 영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호.
+      <div class="ps-small" style="margin-top:4px">출품 마감과 발표 일정은 추후 공지합니다. 수령 기한과 미수령 처리 방침도 추후 공지합니다.</div>
+      <div class="links">
+        <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%96%91%EC%B2%9C%EA%B5%AC%20%EB%AA%A9%EB%8F%99%EC%A4%91%EC%95%99%EB%B6%81%EB%A1%9C%2033-20" target="_blank" rel="noopener">매장 위치 보기</a>
+        <a href="../contact/">상담·문의</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules" aria-labelledby="ruleTitle">
+    <h2 id="ruleTitle">응모 안내</h2>
+    <ol>
+      <li><b>응모 자격</b> — 누구나 낼 수 있습니다. 본인이 직접 만든 작품이어야 합니다.</li>
+      <li><b>저작물</b> — 타인의 저작물·이미지를 쓰지 않아야 합니다. 출품작의 권리는 만든 사람에게 있고, 이 사이트에는 소개 목적으로만 게재합니다.</li>
+      <li><b>개인정보</b> — 남긴 이메일은 출품 확인과 시상 안내에만 씁니다. 주민등록번호·주소·전화번호는 받지 않습니다.</li>
+    </ol>
+    <p>※ 이 안내는 법률 자문이 아닙니다. 심사 기준과 세부 조건은 확정되는 대로 공지합니다.</p>
+  </section>
+
+  <section class="gallery" aria-labelledby="galTitle">
+    <h2 id="galTitle">출품작</h2>
+    <p class="gsub" id="galCount">아직 출품이 없습니다.</p>
+    <div class="glist" id="glist">
+      <div class="empty"><b>첫 출품을 기다리고 있습니다</b><span>첫 작품이 들어오면 이 자리에 카드로 소개합니다.</span></div>
+    </div>
+  </section>
+
+  <section class="loop">
+    <b>이 게임을 가게에서 쓰고 싶다면</b> — 부문별 작품을 보고 우리 가게에 맞게 쓰고 싶으면 상담으로 이어 주세요. 상담에서 무엇을 만들지 함께 정합니다.
+    <a href="../contact/">상담·체험 신청 ›</a>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 PARIS STUDIO · 파리 목동점</span>
+    <a href="../links/">주소 모음</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a>
+  </footer>
+</div>
+
+<script src="../assets/site-nav.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BASE = (function () {
+    var s = document.currentScript || document.querySelector('script[src$="contest/"]');
+    return new URL('.', location.href).href;
+  })();
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]; }); }
+
+  /* 설정·출품작·지유 작품 읽기 — 파일이 없거나 비면 있는 그대로(빈 상태) 보여 준다 */
+  Promise.all([
+    fetch('../data/contest.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('../data/contest-entries.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('../data/jiyu-works.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) {
+    var cfg = res[0], ent = res[1], jiyu = res[2];
+    if (cfg && cfg.form_url) {
+      var b = document.getElementById('formBtn');
+      if (b) b.href = cfg.form_url;
+    }
+    var rows = [];
+    if (jiyu && Array.isArray(jiyu.entries)) {
+      jiyu.entries.forEach(function (w) {
+        rows.push({ title: w.title, desc: w.desc, cat: '지유의 작품', who: '지유', date: w.date, link: w.link, thumb: w.thumb });
+      });
+    }
+    if (ent && Array.isArray(ent.entries)) {
+      ent.entries.forEach(function (e) {
+        rows.push({ title: e.title, desc: e.desc, cat: e.category || e.cat || '', who: e.author || e.by || '', date: e.date, link: e.link, thumb: e.thumb });
+      });
+    }
+    var list = document.getElementById('glist'), cnt = document.getElementById('galCount');
+    if (!rows.length) return; /* 빈 상태 문구 그대로 */
+    if (cnt) cnt.textContent = '출품 ' + rows.length + '점';
+    list.innerHTML = rows.map(function (r) {
+      var href = r.link || '#';
+      var ok = /^https?:\/\//i.test(href);
+      return '<a class="gcard" href="' + esc(ok ? href : '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
+        '<div class="gth">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
+        '<div class="gb"><b>' + esc(r.title || '제목 없음') + '</b><span>' + esc(r.desc || '') + '</span>' +
+        '<i>' + esc([r.cat, r.who, r.date].filter(Boolean).join(' · ')) + (ok ? ' · 열어 보기 ›' : '') + '</i></div></a>';
+    }).join('');
+  }).catch(function () {});
+})();
+</script>
+<script src="../assets/site-footer.js"></script>
+</body>
+</html>

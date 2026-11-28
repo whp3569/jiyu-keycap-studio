@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "무료 배경화면 목록. 항목을 하나 추가하고 assets/wallpaper/ 에 PNG를 넣으면 /wallpaper/ 카드가 생깁니다. 파일명에 해상도를 적습니다.",
+  "license": "개인 용도 무료 · 재배포 금지 · PARIS STUDIO 제공",
+  "items": [
+    {
+      "id": "basic-phone",
+      "name": "말랑 키캡 · 크림",
+      "theme": "기본",
+      "device": "phone",
+      "width": 1080,
+      "height": 1920,
+      "file": "assets/wallpaper/mallang-keycap-basic-1080x1920.png"
+    },
+    {
+      "id": "basic-pc",
+      "name": "말랑 키캡 · 크림",
+      "theme": "기본",
+      "device": "pc",
+      "width": 2880,
+      "height": 1800,
+      "file": "assets/wallpaper/mallang-keycap-basic-2880x1800.png"
+    },
+    {
+      "id": "december-phone",
+      "name": "12월의 밤 · 눈",
+      "theme": "12월",
+      "device": "phone",
+      "width": 1080,
+      "height": 1920,
+      "file": "assets/wallpaper/mallang-keycap-december-1080x1920.png"
+    },
+    {
+      "id": "december-pc",
+      "name": "12월의 밤 · 눈",
+      "theme": "12월",
+      "device": "pc",
+      "width": 2880,
+      "height": 1800,
+      "file": "assets/wallpaper/mallang-keycap-december-2880x1800.png"
+    }
+  ]
+}

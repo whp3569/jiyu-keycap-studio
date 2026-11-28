@@ -1,0 +1,109 @@
+/* ============================================================
+   PARIS STUDIO — 공통 UI 기준 (v7.3)
+   ------------------------------------------------------------
+   새 페이지는 여기 있는 값만 씁니다. 페이지마다 여백·모서리·
+   글자 크기를 새로 정하지 않습니다. (README 'UI 기준' 참고)
+   앱형 화면(게임·데모)은 자기 화면 규칙을 그대로 씁니다.
+   ============================================================ */
+:root{
+  /* 색 */
+  --ps-cream:#FBF4EA;
+  --ps-paper:#FFFDF8;
+  --ps-ink:#33242C;
+  --ps-ink2:#4A3A44;
+  --ps-dim:#7A6470;
+  --ps-line:rgba(180,87,122,.20);
+  --ps-line2:rgba(180,87,122,.30);
+  --ps-deep:#8F4162;
+  --ps-rose:#B4577A;
+
+  /* 글자 */
+  --ps-font-display:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --ps-font-body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  --ps-fs-h1:26px;
+  --ps-fs-h2:19px;
+  --ps-fs-h3:15px;
+  --ps-fs-body:14px;
+  --ps-fs-small:11.5px;
+  --ps-fs-tiny:10.5px;
+
+  /* 여백 — 섹션 간격은 이 값 하나만 씁니다 */
+  --ps-gap-section:24px;
+  --ps-gap-block:12px;
+  --ps-gap-item:8px;
+  --ps-pad-wrap:16px;
+
+  /* 모서리·버튼·그림자 */
+  --ps-radius-card:16px;
+  --ps-radius-btn:12px;
+  --ps-radius-pill:999px;
+  --ps-btn-h:44px;          /* 기본 버튼 높이 (터치 44px) */
+  --ps-btn-h-lg:52px;       /* 주 동작 버튼 */
+  --ps-btn-fs:13px;
+  --ps-shadow-card:0 3px 12px rgba(143,65,98,.08);
+  --ps-shadow-bar:0 -2px 14px rgba(51,36,44,.10);
+  --ps-tabbar-h:58px;
+}
+@media (min-width:680px){
+  :root{--ps-fs-h1:32px;--ps-fs-h2:22px;--ps-gap-section:32px;--ps-pad-wrap:20px}
+}
+
+/* ---------- 공통 요소 ---------- */
+.ps-wrap{max-width:760px;margin:0 auto;padding:0 var(--ps-pad-wrap) 34px}
+.ps-section{margin-top:var(--ps-gap-section)}
+.ps-h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);line-height:1.2;letter-spacing:-.8px;margin:0}
+.ps-h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);line-height:1.25;letter-spacing:-.4px;margin:0}
+.ps-lead{font-size:var(--ps-fs-body);color:var(--ps-ink2);line-height:1.7;margin:6px 0 0}
+.ps-small{font-size:var(--ps-fs-small);color:var(--ps-dim)}
+.ps-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ps-btn-h);
+  padding:0 16px;border-radius:var(--ps-radius-btn);border:1px solid var(--ps-line2);background:var(--ps-paper);
+  color:var(--ps-deep);font-family:var(--ps-font-body);font-size:var(--ps-btn-fs);font-weight:800;
+  text-decoration:none;cursor:pointer}
+.ps-btn--primary{background:var(--ps-deep);border-color:var(--ps-deep);color:#fff}
+.ps-btn--lg{min-height:var(--ps-btn-h-lg);font-size:14px;padding:0 20px}
+.ps-card{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);
+  padding:var(--ps-gap-block);box-shadow:var(--ps-shadow-card)}
+
+/* ---------- 하단 탭 (전 페이지 공통) ---------- */
+.ps-tabs{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:stretch;
+  height:calc(var(--ps-tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);background:#FFFDF8;background:rgba(255,253,248,.98);
+  border-top:1px solid var(--ps-line);box-shadow:var(--ps-shadow-bar);
+  font-family:var(--ps-font-body);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ps-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:var(--ps-dim);text-decoration:none;font-size:10px;font-weight:800;letter-spacing:-.2px;
+  -webkit-tap-highlight-color:transparent}
+.ps-tabs a i{font-style:normal;font-size:16px;line-height:1}
+.ps-tabs a[aria-current]{color:var(--ps-deep);background:rgba(180,87,122,.07)}
+.ps-tabs a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ps-has-tabs{padding-bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bottom))}
+@media (min-width:900px){.ps-tabs{display:none}body.ps-has-tabs{padding-bottom:0}}
+
+/* 하단 탭이 있는 화면에서 페이지 자체 고정 바를 쓰는 곳은 이 클래스로 자리를 비켜 둡니다 */
+.ps-tabs-clear{padding-bottom:calc(var(--ps-tabbar-h) + 16px)}
+
+/* ---------- 둘러보기 (data/nav.json 순서 그대로) ---------- */
+.xp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.xp-head h2{font-family:var(--ps-font-display);font-weight:400;font-size:21px;margin:0;color:var(--ps-ink)}
+.xp-head p{font-size:11.5px;color:var(--ps-dim);margin:0}
+.xp-head b{color:var(--ps-deep)}
+.xp-grp{margin-top:14px}
+.xp-gh{display:flex;align-items:baseline;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+.xp-gh b{font-size:12.5px;color:var(--ps-deep);letter-spacing:.02em}
+.xp-gh .xp-n{font-size:10px;font-weight:800;color:var(--ps-deep);background:rgba(180,87,122,.10);
+  border:1px solid var(--ps-line);border-radius:var(--ps-radius-pill);padding:1px 6px;line-height:1.4}
+.xp-gh em{font-style:normal;font-size:10.5px;color:var(--ps-dim)}
+.xp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-rows:1fr}
+@media (max-width:359px){.xp-grid{grid-template-columns:1fr}}
+@media (min-width:760px){.xp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.xp-card{display:flex;flex-direction:column;justify-content:center;min-height:76px;height:100%;padding:10px 11px;
+  border-radius:12px;background:var(--ps-paper);border:1px solid var(--ps-line);text-decoration:none;color:inherit;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(180,87,122,.12);
+  transition:background .16s ease,transform .16s ease}
+.xp-card:active{background:#FBF3F6;transform:scale(.98)}
+.xp-card b{font-size:12px;font-weight:800;color:var(--ps-ink);line-height:2.0;min-height:24px}
+.xp-card span{font-size:10.5px;color:var(--ps-dim);line-height:1.42;margin-top:1px;height:2.84em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xp-fold{font-size:10.5px;color:var(--ps-dim);margin:4px 0 0}
+.xp-more{display:block;width:100%;margin-top:12px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--ps-line2);
+  background:#fff;color:var(--ps-deep);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
