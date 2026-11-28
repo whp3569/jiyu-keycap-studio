@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>담당 영업자 관리 · PARIS STUDIO</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/admin/">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/dark.css">
+<link rel="stylesheet" href="../assets/badge.css">
+<style>
+.ad-wrap{max-width:860px;margin:0 auto;padding:16px 16px 44px}
+.gate{max-width:380px;margin:12vh auto;background:var(--bd-paper);border:1px solid var(--bd-line2);border-radius:18px;padding:20px;text-align:center}
+.gate h1{font-family:var(--bd-serif);font-weight:400;font-size:22px;margin:0 0 6px}
+.gate p{font-size:12px;color:var(--bd-dim);margin:0 0 12px}
+.gate input{width:100%;height:46px;border:1px solid var(--bd-line2);border-radius:11px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#FFFDF8}
+.gate button{width:100%;height:46px;margin-top:8px;border:0;border-radius:11px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:inherit;font-weight:800;font-size:14px}
+.gate .msg{font-size:11.5px;color:#B4364A;margin-top:8px;min-height:14px}
+.tabs{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+.tabs button{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--bd-line2);background:#fff;font:inherit;font-size:12.5px;font-weight:800;color:var(--bd-ink2)}
+.tabs button.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2px}
+.ad-lead{font-size:12.5px;color:var(--bd-ink2)}
+.panel{display:none;margin-top:12px}
+.panel.on{display:block}
+.box{background:var(--bd-paper);border:1px solid var(--bd-line);border-radius:16px;padding:14px;margin-top:10px}
+.box h2{font-family:var(--bd-serif);font-weight:400;font-size:18px;margin:0 0 4px}
+.box .sub{font-size:11.5px;color:var(--bd-dim);line-height:1.6}
+.empty{border:1px dashed var(--bd-line2);border-radius:14px;padding:18px;text-align:center;color:var(--bd-dim);font-size:12.5px;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd-line);flex-wrap:wrap}
+.row:first-child{border-top:0}
+.row .nm{font-weight:800;font-size:14px}
+.row .mt{font-size:11px;color:var(--bd-dim);margin-top:2px}
+.row .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--bd-line2);background:#fff;color:var(--bd-ink2);
+  font:inherit;font-size:12px;font-weight:800;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.btn.pri{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.step{flex:1 1 120px;border:1px solid var(--bd-line);border-radius:12px;padding:9px 10px;background:#FFFDF8;min-width:0}
+.step b{display:block;font-size:11px;color:var(--bd-ink2)}
+.step span{display:block;font-size:10px;color:var(--bd-dim);margin-top:2px}
+.step.on{border-color:#BFD9CB;background:#F3FAF5}
+.step.on b{color:#2F5D4A}
+.step.done{border-color:#BFD9CB;background:#EAF3EE}
+.fld{display:block;margin-bottom:9px}
+.fld span{display:block;font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px}
+.fld input{width:100%;height:42px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:0 11px;font:inherit;font-size:13.5px}
+.code{width:100%;min-height:150px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:10px;
+  font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--bd-ink);white-space:pre-wrap;word-break:break-all}
+.pv{margin-top:12px;border:1px dashed var(--bd-line2);border-radius:14px;padding:10px;background:var(--bd-paper)}
+.pv .bd-id,.pv .bd-bcwrap{max-width:100%;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:#33242C;color:#fff;
+  font-size:12px;font-weight:700;padding:10px 15px;border-radius:11px;transition:.2s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body class="bd-body">
+<div class="ad-wrap">
+
+  <section class="gate" id="gate">
+    <h1>담당 영업자 관리</h1>
+    <p>관리자 비밀번호를 넣어 주세요. (사이트 관례와 같습니다)</p>
+    <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="관리자 비밀번호">
+    <button id="enter" type="button">들어가기</button>
+    <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="bd-top" style="padding:6px 0"><a href="../cafe/">‹ 파리 홈</a>
+      <span class="bd-top-r"><a href="../partners/">담당 영업자</a><a href="../badge/">명함</a><a href="../links/">주소 모음</a></span></div>
+    <h1 class="ad">담당 영업자 관리</h1>
+    <p class="ad-lead">승인 → 발급 → 배포까지. 서버가 없는 정적 사이트라 승인 신호를 남기고 자비스가 배포하는 구조입니다.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="wait" role="tab">① 신청·승인 대기</button>
+      <button data-tab="issued" role="tab">② 발급된 명함</button>
+      <button data-tab="add" role="tab">③ 바로 추가</button>
+      <button data-tab="contract" role="tab">④ 계약 접수</button>
+      <button data-tab="voice" role="tab">⑤ 영업자 의견</button>
+    </div>
+
+    <!-- ① 대기 -->
+    <section class="panel on" id="p-wait" role="tabpanel">
+      <div class="box">
+        <h2>승인 대기</h2>
+        <p class="sub">대기 목록은 <code>data/pending.json</code>에서 읽습니다. 정적 사이트는 구글 폼 응답 시트를 직접 읽을 수 없어, 자비스가 신청 응답을 확인해 이 파일에 적습니다. 비어 있으면 대기 중인 신청이 없다는 뜻입니다.</p>
+        <div id="waitList"><div class="empty">불러오는 중…</div></div>
+        <div class="steps" id="steps" aria-live="polite">
+          <div class="step" data-step="1"><b>1 승인 접수</b><span>대기</span></div>
+          <div class="step" data-step="2"><b>2 명함 생성</b><span>대기</span></div>
+          <div class="step" data-step="3"><b>3 주소 확인</b><span>대기</span></div>
+          <div class="step" data-step="4"><b>4 영업 시작</b><span>대기</span></div>
+        </div>
+        <p class="sub" id="stepNote" style="margin-top:8px">승인하면 보통 1~5분 안에 명함이 열립니다. (자비스가 partners.json에 넣고 생성기로 /s/·/badge/ 페이지를 만들어 배포합니다)</p>
+      </div>
+    </section>
+
+    <!-- ② 발급 -->
+    <section class="panel" id="p-issued" role="tabpanel">
+      <div class="box">
+        <h2>발급된 명함</h2>
+        <p class="sub">data/partners.json 기준. 이름을 누르면 그 사람 사원증이 열립니다.</p>
+        <div id="issuedList"><div class="empty">불러오는 중…</div></div>
+      </div>
+    </section>
+
+    <!-- ④ 계약 접수 -->
+    <section class="panel" id="p-contract" role="tabpanel">
+      <div class="box">
+        <h2>계약 접수</h2>
+        <p class="sub">data/contracts.json 기준. 계약서 원문은 폼 응답·첨부로 확인하고, 이 화면은 진행 상태만 봅니다. 담당 영업자에게 보이는 정보와 같은 기준(가림)으로 표시합니다.</p>
+        <div id="ctList"><div class="empty">불러오는 중…</div></div>
+        <p class="sub" style="margin-top:8px">계약서 작성: <a href="../contract/" style="color:var(--bd-deep);font-weight:800">/contract/</a> · 접수 폼은 그 화면의 ‘접수 폼 열기’에서 열립니다.</p>
+      </div>
+    </section>
+
+    <!-- ⑤ 영업자 의견 -->
+    <section class="panel" id="p-voice" role="tabpanel">
+      <div class="box">
+        <h2>영업자 의견</h2>
+        <p class="sub">data/partner_feedback.json 기준. 영업자 페이지의 별점·한 줄 의견입니다. 이름·연락처는 받지 않습니다. 하루 1회 요약에 쓰는 데이터 구조입니다.</p>
+        <div id="voSum" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+        <div id="voReward" style="font-size:11.5px;color:var(--bd-ink2);margin:4px 0 8px"></div>
+        <div class="box" style="margin:0 0 10px;padding:12px;background:#FFFDF8">
+          <h2 style="font-size:15px">본사 평가 남기기</h2>
+          <p class="sub">분기당 1회 원칙. 같은 분기에 다시 남기면 ‘수정’으로 덮어쓰고 이력 1줄이 남습니다. 작성자만 수정할 수 있습니다. 고객 평점과 섞지 않고 따로 표시합니다.</p>
+          <label class="fld"><span>영업자</span><select id="mgPartner" style="width:100%;height:42px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:0 10px;font:inherit;font-size:13px"></select></label>
+          <label class="fld"><span>점수 (1~5)</span><input id="mgScore" type="number" min="1" max="5" step="0.5" value="4.5" style="width:100%;height:42px;border:1px solid var(--bd-line2);border-radius:10px;padding:0 10px;font:inherit"></label>
+          <label class="fld"><span>잘한 점 (선택)</span><input id="mgGood" maxlength="80" placeholder="예: 계약 전 설명이 정확했습니다" style="width:100%;height:42px;border:1px solid var(--bd-line2);border-radius:10px;padding:0 10px;font:inherit"></label>
+          <label class="fld"><span>아쉬운 점 (선택)</span><input id="mgBad" maxlength="80" placeholder="예: 서명본 전달이 늦었습니다" style="width:100%;height:42px;border:1px solid var(--bd-line2);border-radius:10px;padding:0 10px;font:inherit"></label>
+          <button class="btn pri" type="button" id="mgSave">평가 저장</button>
+          <textarea class="code" id="mgJson" readonly style="min-height:110px;margin-top:8px" aria-label="partner_feedback.json 반영용"></textarea>
+          <button class="btn" type="button" id="mgCopy" style="margin-top:6px">JSON 복사</button>
+          <p class="sub" id="mgMsg" style="margin-top:6px">고객 평점과 관리자 평가는 절대 합산하지 않습니다. 포상 판정은 두 조건 AND입니다.</p>
+        </div>
+        <div id="voList"><div class="empty">불러오는 중…</div></div>
+      </div>
+      <div class="box">
+        <h2>영업자별 접근 범위</h2>
+        <p class="sub">기본은 최소 권한입니다. 토글을 바꾸면 아래 JSON이 만들어지니 복사해 자비스에게 보내면 data/partners.config.json에 반영됩니다. 현재는 링크 기반 제한이며 정식 로그인은 다음 단계입니다.</p>
+        <div id="permList"></div>
+        <textarea class="code" id="permJson" readonly aria-label="partners.config.json 반영용" style="min-height:120px;margin-top:8px"></textarea>
+        <button class="btn pri" type="button" id="permCopy" style="margin-top:8px">JSON 복사</button>
+      </div>
+    </section>
+
+    <!-- ③ 추가 -->
+    <section class="panel" id="p-add" role="tabpanel">
+      <div class="box">
+        <h2>바로 추가</h2>
+        <p class="sub">입력하면 partners.json에 넣을 항목 JSON과 발급될 주소가 바로 만들어집니다. 복사해서 자비스에게 보내면 배포됩니다.</p>
+        <label class="fld"><span>이름</span><input id="aName" maxlength="20" placeholder="성함"></label>
+        <label class="fld"><span>직함</span><input id="aTitle" maxlength="20" placeholder="영업 파트너"></label>
+        <label class="fld"><span>연락처 (주소가 됩니다 — 숫자만)</span><input id="aPhone" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="fld"><span>이메일</span><input id="aEmail" maxlength="60" placeholder="name@example.com"></label>
+        <label class="fld"><span>활동 지역 (선택)</span><input id="aArea" maxlength="30" placeholder="목동·양천"></label>
+        <label class="fld"><span>한 줄 소개 (선택)</span><input id="aIntro" maxlength="40" placeholder="한 줄 소개"></label>
+        <label class="fld"><span>사진 (선택)</span><input id="aPhoto" type="file" accept="image/*" style="height:auto;padding:8px"></label>
+        <p class="sub" id="aSlug" style="margin-top:4px"></p>
+        <textarea class="code" id="aJson" readonly aria-label="partners.json에 넣을 항목"></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn pri" id="aCopy" type="button">JSON 복사</button>
+          <a class="btn" id="aOpenS" href="#" target="_blank" rel="noopener">사원증 주소(발급 후)</a>
+        </div>
+        <div class="pv" id="aPreview">
+          <p class="sub" style="margin-bottom:8px">미리보기 · 실제 발급 아님</p>
+          <div id="aPvRoot">
+            <article class="bd-id" aria-label="사원증 미리보기">
+              <div class="bd-id-head">
+                <img class="bd-id-logo" data-bd="id-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
+                <span class="bd-id-kind">EMPLOYEE ID</span>
+              </div>
+              <div class="bd-main">
+                <div class="bd-photo" data-bd="photo"></div>
+                <div class="bd-info">
+                  <div class="bd-name" data-bd="name">이름</div>
+                  <div class="bd-role" data-bd="role">영업 파트너</div>
+                  <div class="bd-co" data-bd="co">PARIS STUDIO · 파리(PARIS)</div>
+                </div>
+              </div>
+              <p class="bd-intro" data-bd="intro"></p>
+              <div class="bd-id-foot">
+                <div class="bd-meta">사번<b data-bd="empno">대기</b></div>
+                <div class="bd-meta">유효<b data-bd="valid">2026</b></div>
+                <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" aria-label="미리보기 QR"></canvas></div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="sub" style="margin-top:8px">이 JSON을 자비스에게 보내면 바로 배포됩니다. (배포 순서는 <code>docs/approve-and-publish.md</code>)</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="../assets/qr.js"></script>
+<script>window.BADGE_BASE = '../'; window.BADGE_NOBOOT = true;</script>
+<script src="../assets/badge.js"></script>
+<script src="../assets/mask.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = { pin: '1234', approve_url: '', approve_mail: '', review_days: 2 };
+  var PIN_READY = false;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+
+  fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j) cfg = j; PIN_READY = true; }).catch(function () { PIN_READY = true; });
+
+  function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+
+  $('enter').addEventListener('click', tryEnter);
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryEnter(); });
+  function tryEnter() {
+    fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) cfg = j; check(); }).catch(check);
+    function check() {
+      if ($('pw').value === String(cfg.pin || '1234')) {
+        $('gate').hidden = true; $('app').hidden = false;
+        loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm();
+        try { history.replaceState(null, '', location.pathname + '#issued'); } catch (e) {}
+      } else { $('pwMsg').textContent = '비밀번호가 맞지 않아요'; }
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
+      ['wait', 'issued', 'add', 'contract', 'voice'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
+    });
+  });
+
+  /* ---------- ① 대기 ---------- */
+  function approveLink(p) {
+    var name = p.name || '', phone = p.phone || '', email = p.email || '', area = p.area || '', intro = p.intro || '';
+    var body = '[PARIS STUDIO 명함 발급 승인]\n이름: ' + name + '\n연락처: ' + phone + '\n이메일: ' + email +
+      (area ? '\n지역: ' + area : '') + (intro ? '\n소개: ' + intro : '') + '\n승인: 예';
+    if (cfg.approve_url) {
+      var u = cfg.approve_url + (cfg.approve_url.indexOf('?') >= 0 ? '&' : '?') + 'usp=pp_url' +
+        '&entry.1=' + encodeURIComponent(name) + '&entry.2=' + encodeURIComponent(phone) +
+        '&entry.3=' + encodeURIComponent(email) + '&entry.4=' + encodeURIComponent(area) + '&entry.5=' + encodeURIComponent(intro);
+      return { href: u, label: '승인 접수' };
+    }
+    var mail = cfg.approve_mail || 'pariscafelive@gmail.com';
+    return { href: 'mailto:' + mail + '?subject=' + encodeURIComponent('[명함 승인] ' + name) + '&body=' + encodeURIComponent(body), label: '승인 메일' };
+  }
+
+  function loadWait() {
+    fetch('../data/pending.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var list = (j && j.pending) || [];
+        if (!list.length) {
+          $('waitList').innerHTML = '<div class="empty">아직 대기 중인 신청이 없습니다.<br>새 신청이 오면 자비스가 이 목록에 올려 드립니다.</div>';
+          return;
+        }
+        $('waitList').innerHTML = list.map(function (p, i) {
+          var a = approveLink(p);
+          return '<div class="row"><div><div class="nm">' + esc(p.name) + '</div>' +
+            '<div class="mt">' + esc(p.phone || '') + (p.area ? ' · ' + esc(p.area) : '') + (p.at ? ' · ' + esc(String(p.at).slice(0, 10)) : '') + '</div></div>' +
+            '<div class="r"><a class="btn pri" href="' + esc(a.href) + '" target="_blank" rel="noopener" data-approve="' + i + '">' + a.label + '</a>' +
+            '<a class="btn" href="../join/">신청 화면</a></div></div>';
+        }).join('');
+        Array.prototype.forEach.call($('waitList').querySelectorAll('[data-approve]'), function (b) {
+          b.addEventListener('click', function () { markSteps(); });
+        });
+      }).catch(function () {
+        $('waitList').innerHTML = '<div class="empty">대기 목록을 불러오지 못했어요.</div>';
+      });
+  }
+
+  function markSteps() {
+    var s = $('steps').children;
+    s[0].classList.add('done'); s[0].querySelector('span').textContent = '접수됨';
+    s[1].classList.add('on'); s[1].querySelector('span').textContent = '자비스가 배포 중';
+    $('stepNote').textContent = '승인 신호를 남겼습니다. 자비스가 partners.json에 넣고 생성기로 페이지를 만들어 배포하면 2~4단계가 채워집니다. 보통 1~5분 걸립니다.';
+    toast('승인 신호를 남겼어요 — 배포되면 명함이 열립니다');
+  }
+
+  /* ---------- ② 발급 ---------- */
+  function loadIssued() {
+    fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var list = ((j && j.partners) || []).filter(function (p) { return p.active && p.consent; });
+        if (!list.length) { $('issuedList').innerHTML = '<div class="empty">아직 발급된 명함이 없습니다.</div>'; return; }
+        $('issuedList').innerHTML = list.map(function (p) {
+          var slug = p.slug || digits(p.phone);
+          return '<div class="row"><div><div class="nm">' + esc(p.name) + ' <span style="font-weight:700;font-size:11px;color:var(--bd-deep)">' + esc(p.title || '') + '</span></div>' +
+            '<div class="mt">' + esc(p.phone || '') + ' · /s/' + esc(slug) + '/ · /badge/' + esc(slug) + '/</div></div>' +
+            '<div class="r"><a class="btn" href="../s/' + esc(slug) + '/" target="_blank" rel="noopener">사원증</a>' +
+            '<a class="btn" href="../badge/' + esc(slug) + '/" target="_blank" rel="noopener">명함</a></div></div>';
+        }).join('');
+      }).catch(function () { $('issuedList').innerHTML = '<div class="empty">목록을 불러오지 못했어요.</div>'; });
+  }
+
+  /* ---------- ⑤ 의견 ---------- */
+  function loadVoice() {
+    fetch('../data/partner_feedback.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var items = (j && j.items) || [];
+        var today = new Date().toISOString().slice(0, 10);
+        var t = items.filter(function (x) { return String(x.at || '').slice(0, 10) === today; });
+        var week = items.filter(function (x) { return (Date.now() - new Date(x.at || 0).getTime()) < 7 * 864e5; });
+        var avg = function (a) { return a.length ? (a.reduce(function (s, x) { return s + Number(x.rating || 0); }, 0) / a.length).toFixed(1) : '—'; };
+        $('voSum').innerHTML = ['오늘 ' + t.length + '건', '이번 주 ' + week.length + '건', '이번 주 평균 ' + avg(week) + '점']
+          .map(function (x) { return '<span style="font-size:11.5px;font-weight:800;color:var(--bd-deep);border:1px solid var(--bd-line2);border-radius:999px;padding:5px 10px;background:#fff">' + x + '</span>'; }).join('');
+        // 포상 후보(기준: partners.config.json reward)
+        fetch('../data/partners.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (pc) {
+          var rw = (pc && pc.reward) || { minSamples: 5, minAverage: 4.5, period: '분기' };
+          var by = {}, mgrBy = {};
+          items.forEach(function (x) {
+            var k = x.partner || '';
+            if (x.source === 'manager') { mgrBy[k] = Number(x.score || x.rating || 0); return; }
+            (by[k] = by[k] || []).push(Number(x.rating || x.score || 0));
+          });
+          var cands = [], pending = [];
+          Object.keys(by).forEach(function (k) {
+            var a = by[k];
+            var cAvg = a.reduce(function (s2, v) { return s2 + v; }, 0) / a.length;
+            var mgr = mgrBy[k];
+            var okC = a.length >= (rw.minSamples || 5) && cAvg >= (rw.minAverage || 4.5);
+            var okM = mgr != null && mgr >= (rw.managerMinScore || 4.0);
+            var label = '고객 ' + cAvg.toFixed(1) + ' / 관리자 ' + (mgr == null ? '없음' : mgr);
+            if (okC && okM) cands.push(k + ' (' + label + ')');
+            else pending.push(k + ' (' + label + ' — 보류)');
+          });
+          if ($('voReward')) $('voReward').innerHTML = '<b style="color:var(--bd-deep)">포상 후보</b> — 기준 ' + esc(rw.period || '분기') + ' ' + (rw.minSamples || 5) + '건 이상 · 평균 ' + (rw.minAverage || 4.5) + '점 이상. ' +
+            (cands.length ? '충족: ' + cands.map(esc).join(', ') : '아직 충족한 영업자가 없습니다.') +
+            (pending.length ? '<br>미충족: ' + pending.map(esc).join(', ') : '') +
+            '<br><span style="color:var(--bd-dim)">표본 5건 미만이면 대외에 점수를 표시하지 않습니다. 기준·비율은 회사 정책에 따라 변경될 수 있습니다.</span>';
+        }).catch(function () {});
+        if (!items.length) { $('voList').innerHTML = '<div class="empty">아직 도착한 의견이 없습니다.<br>영업자 페이지에서 의견이 오면 자비스가 이 목록에 올립니다.</div>'; return; }
+        $('voList').innerHTML = items.slice(-5).reverse().map(function (x) {
+          return '<div class="row"><div><div class="nm">' + '★'.repeat(Number(x.rating || 0)) + ' ' + esc(x.text || '(한 줄 의견 없음)') + '</div>' +
+            '<div class="mt">' + esc(x.partner || '') + ' · ' + esc(String(x.at || '').slice(0, 16).replace('T', ' ')) + '</div></div></div>';
+        }).join('');
+      }).catch(function () { $('voList').innerHTML = '<div class="empty">의견을 불러오지 못했어요.</div>'; });
+  }
+
+  function loadManagerForm() {
+    fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var ps = ((j && j.partners) || []).filter(function (p) { return p.active && p.consent; });
+      var sel = $('mgPartner');
+      if (!sel) return;
+      sel.innerHTML = ps.map(function (p) { return '<option value="' + esc(p.slug) + '">' + esc(p.name) + ' · ' + esc(p.slug) + '</option>'; }).join('');
+      var save = $('mgSave');
+      save.onclick = function () {
+        var q = new Date();
+        var period = q.getFullYear() + '-Q' + (Math.floor(q.getMonth() / 3) + 1);
+        var item = {
+          source: 'manager', partner: sel.value, score: Number($('mgScore').value) || 0,
+          note: [$('mgGood').value.trim(), $('mgBad').value.trim()].filter(Boolean).join(' / '),
+          managerId: 'admin', period: period, createdAt: new Date().toISOString()
+        };
+        $('mgJson').value = JSON.stringify(item, null, 2);
+        $('mgMsg').textContent = period + ' 평가를 만들었습니다. JSON을 복사해 자비스에게 보내면 이력에 반영됩니다.';
+      };
+      $('mgCopy').onclick = function () {
+        var v = $('mgJson').value; if (!v) { $('mgMsg').textContent = '먼저 평가 저장을 눌러 주세요.'; return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('JSON을 복사했어요'); });
+        else { $('mgJson').select(); document.execCommand('copy'); toast('JSON을 복사했어요'); }
+      };
+    }).catch(function () {});
+  }
+
+  function loadPerms() {
+    Promise.all([
+      fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
+      fetch('../data/partners.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    ]).then(function (arr) {
+      var ps = ((arr[0] && arr[0].partners) || []).filter(function (p) { return p.active && p.consent; });
+      var conf = (arr[1] && arr[1].partners) || {};
+      var out = { default: { contract: false, badge: false, stats: false }, partners: {} };
+      $('permList').innerHTML = ps.map(function (p) {
+        var c = Object.assign({ contract: false, badge: false, stats: false }, conf[p.slug] || {});
+        out.partners[p.slug] = { contract: c.contract, badge: c.badge, stats: c.stats };
+        return '<div class="row" data-slug="' + esc(p.slug) + '"><div><div class="nm">' + esc(p.name) + '</div><div class="mt">' + esc(p.slug) + '</div></div>' +
+          '<div class="r">' + ['contract', 'badge', 'stats'].map(function (k) {
+            var label = { contract: '계약서', badge: '명함 발급', stats: '실적' }[k];
+            return '<label style="font-size:11px;font-weight:800;color:var(--bd-ink2);display:inline-flex;align-items:center;gap:4px">' +
+              '<input type="checkbox" data-k="' + k + '" ' + (c[k] ? 'checked' : '') + '>' + label + '</label>';
+          }).join('') + '</div></div>';
+      }).join('') || '<div class="empty">발급된 영업자가 없습니다.</div>';
+      $('permJson').value = JSON.stringify({ default: out.default, partners: out.partners }, null, 2);
+      Array.prototype.forEach.call($('permList').querySelectorAll('input[type=checkbox]'), function (cb) {
+        cb.addEventListener('change', function () {
+          var row = cb.closest('[data-slug]');
+          out.partners[row.dataset.slug][cb.dataset.k] = cb.checked;
+          $('permJson').value = JSON.stringify({ default: out.default, partners: out.partners }, null, 2);
+        });
+      });
+      $('permCopy').onclick = function () {
+        var v = $('permJson').value;
+        if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('JSON을 복사했어요'); });
+        else { $('permJson').select(); document.execCommand('copy'); toast('JSON을 복사했어요'); }
+      };
+    }).catch(function () {});
+  }
+
+  /* ---------- ④ 계약 접수 ---------- */
+  function loadContracts() {
+    fetch('../data/contracts.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var list = (j && j.contracts) || [];
+        if (!list.length) { $('ctList').innerHTML = '<div class="empty">접수된 계약이 없습니다.<br>계약서가 접수되면 자비스가 이 목록에 요약을 올립니다.</div>'; return; }
+        var M = window.ParisMask || { company: function (x) { return x; }, name: function (x) { return x; }, phone: function (x) { return x; }, address: function (x) { return x; } };
+        $('ctList').innerHTML = list.map(function (c) {
+          return '<div class="row"><div><div class="nm">' + esc(M.company(c.company)) + ' · ' + esc(c.item || '계약') + '</div>' +
+            '<div class="mt">' + esc(M.name(c.contact || c.rep || '')) + ' · ' + esc(M.phone(c.phone || '')) + ' · ' + esc(M.address(c.address || '')) +
+            ' · ' + esc((c.amount || '') + '원') + ' · ' + esc(c.status || '접수') + '</div></div>' +
+            '<div class="r"><a class="btn" href="../contract/" target="_blank" rel="noopener">계약서</a></div></div>';
+        }).join('');
+      }).catch(function () { $('ctList').innerHTML = '<div class="empty">목록을 불러오지 못했어요.</div>'; });
+  }
+
+  /* ---------- ③ 추가 ---------- */
+  function buildEntry() {
+    var name = $('aName').value.trim(), phone = $('aPhone').value.trim(), email = $('aEmail').value.trim();
+    var slug = digits(phone);
+    var entry = {
+      slug: slug, name: name, title: $('aTitle').value.trim() || '영업 파트너',
+      intro: $('aIntro').value.trim(), area: $('aArea').value.trim(),
+      phone: phone, email: email, photo: $('aPhoto').files[0] ? 'assets/people/<사진 파일>' : '',
+      registered: new Date().toISOString().slice(0, 10),
+      consent: true, active: true,
+      phone_public: true, company_links: true
+    };
+    $('aSlug').innerHTML = slug
+      ? '발급 주소 → <b>/s/' + esc(slug) + '/</b> · <b>/badge/' + esc(slug) + '/</b>'
+      : '<span style="color:#B4364A">연락처를 넣으면 주소(숫자만)가 자동으로 정해집니다.</span>';
+    if (slug) { $('aOpenS').href = '../s/' + slug + '/'; }
+    $('aJson').value = JSON.stringify(entry, null, 2);
+    return { entry: entry, slug: slug };
+  }
+  ['aName', 'aTitle', 'aPhone', 'aEmail', 'aArea', 'aIntro'].forEach(function (id) { $(id).addEventListener('input', buildEntry); });
+  $('aPhoto').addEventListener('change', buildEntry);
+  $('aCopy').addEventListener('click', function () {
+    var v = $('aJson').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('JSON을 복사했어요'); });
+    else { $('aJson').select(); document.execCommand('copy'); toast('JSON을 복사했어요'); }
+  });
+
+  // 미리보기 (발급과 같은 한 디자인)
+  var tm = null;
+  function preview() {
+    clearTimeout(tm);
+    tm = setTimeout(function () {
+      var phone = $('aPhone').value.trim(), f = ($('aPhoto').files || [])[0];
+      var slug = digits(phone);
+      if (!window.Badge) return;
+      window.Badge.render({
+        name: $('aName').value.trim() || '이름',
+        title: $('aTitle').value.trim() || '영업 파트너',
+        company: 'PARIS STUDIO · 파리(PARIS)',
+        intro: $('aIntro').value.trim(),
+        phone: phone, email: $('aEmail').value.trim(), address: $('aArea').value.trim(),
+        photo: f ? URL.createObjectURL(f) : '', emp_no: slug ? slug.slice(0, 10) : '대기',
+        valid: '2026', phone_public: true,
+        qr_url: 'https://whp3569.github.io/jiyu-keycap-studio/s/' + (slug || '번호') + '/'
+      }, $('aPvRoot'));
+    }, 150);
+  }
+  ['aName', 'aTitle', 'aPhone', 'aEmail', 'aArea', 'aIntro'].forEach(function (id) { $(id).addEventListener('input', preview); });
+  $('aPhoto').addEventListener('change', preview);
+  buildEntry(); preview();
+})();
+</script>
+<script src="../assets/site-footer.js"></script>
+</body>
+</html>

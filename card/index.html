@@ -16,7 +16,7 @@
 <style>
 :root{--cream:#FBF4EA;--paper:#FFFDF8;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;--deep:#8F4162;--line:rgba(180,87,122,.2);
  --line2:rgba(180,87,122,.3);--disp:"Jua",-apple-system,sans-serif;--body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none !important}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.75;word-break:keep-all;
  background-image:radial-gradient(760px 440px at 88% -8%,rgba(255,236,214,.7),transparent 62%)}
 .wrap{max-width:660px;margin:0 auto;padding:0 18px 46px}
@@ -31,6 +31,11 @@ table.price tr:first-child td{border-top:0}
 table.price td:last-child{text-align:right;font-weight:800}
 table.price tr.total td{background:#FFF3F6;color:var(--deep);font-weight:800}
 .cond{margin-top:8px;font-size:11.5px;color:var(--dim)}
+.biglink{display:block;margin-top:12px;padding:14px 16px;border-radius:16px;text-decoration:none;color:inherit;
+  background:linear-gradient(160deg,#FFF7F2,#F7E4EC);border:1px solid rgba(180,87,122,.35);box-shadow:0 16px 30px -28px rgba(80,40,55,.9)}
+.biglink b{display:block;font-family:var(--disp);font-weight:400;font-size:18px;color:var(--deep)}
+.biglink span{display:block;font-size:11.5px;color:var(--ink2);margin-top:4px;line-height:1.6}
+.biglink i{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--deep);margin-top:7px}
 form{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
 h2{font-family:var(--disp);font-weight:400;font-size:19px;margin-bottom:6px}
 .fld{display:block;margin-bottom:10px}
@@ -43,6 +48,9 @@ h2{font-family:var(--disp);font-weight:400;font-size:19px;margin-bottom:6px}
 .consent div{font-size:11.5px;color:var(--ink2);line-height:1.6}
 .consent b{color:var(--deep)}
 button.submit{width:100%;height:50px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-size:14.5px;font-weight:800}
+a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box}
+.formguide{font-size:11.5px;color:var(--ink2);background:#FFF7F2;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;line-height:1.6}
+.formguide b{color:var(--deep)}
 .msg{font-size:11.5px;color:#B4364A;margin-top:8px;min-height:16px}
 .receipt{display:none;margin-top:16px;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:18px}
 .receipt.on{display:block}
@@ -58,22 +66,32 @@ button.submit{width:100%;height:50px;margin-top:12px;border:0;border-radius:12px
 <body>
 <div class="wrap">
   <div class="top"><a href="../careers/">‹ 함께하기</a>
-    <nav><a href="../partners/">파트너 찾기</a><a href="../contact/">문의</a></nav>
+    <nav><a href="../partners/">파트너 찾기</a><a href="../contact/">문의</a><a href="../badge/">명함</a><a href="../partners/">담당 영업자</a></nav>
   </div>
 
-  <h1>명함 제작 신청</h1>
-  <p class="lead">영업 파트너의 명함·사원증입니다. 실비를 본인이 부담하고, 성실하게 활동한 파트너에게는 절반을 지원합니다.</p>
+  <h1>종이 명함 신청</h1>
+  <p class="lead" id="pPhase">종이 명함은 단계적으로 줄이고, 영업은 온라인 명함이 기본입니다. 종이 명함은 꼭 필요한 경우에만 실비로 보내 드립니다.</p>
+  <a class="biglink" href="../join/">
+    <b>온라인 명함 먼저 만들기</b>
+    <span>이름·연락처만 넣으면 내 사원증·명함 주소가 생깁니다. 종이 인쇄 없이 폰으로 보여 주세요.</span>
+    <i>명함 신청 열기 →</i>
+  </a>
+  <p class="cond" style="margin-top:8px">폰으로 보여 주는 <a href="../badge/" style="color:var(--deep);font-weight:800">대표 온라인 명함 보기</a></p>
 
   <table class="price" id="price">
-    <tr><td>명함 실비</td><td id="pTotal">30,000원</td></tr>
-    <tr><td>활동 파트너 지원</td><td id="pSupport">−15,000원</td></tr>
-    <tr class="total"><td>실제 결제</td><td id="pPay">15,000원</td></tr>
+    <tr><td>명함 실비 <span id="pSpec2" style="color:var(--dim);font-weight:600">200매 · 양면 · 무광</span></td><td id="pTotal">12,000원</td></tr>
+    <tr><td>첫 제작 — 지원 <b id="pFirstPct">50%</b></td><td id="pFirst">−6,000원 · 본인 6,000원</td></tr>
+    <tr class="total"><td>재제작·추가 — 지원 <b id="pRepeatPct">20%</b></td><td id="pRepeat">−2,400원 · 본인 9,600원</td></tr>
   </table>
-  <p class="cond" id="pCond">지원 조건은 신청 후 안내드립니다.</p>
+  <p class="cond" id="pCond">첫 명함은 절반, 그다음부터는 20%를 지원합니다.</p>
   <p class="cond" id="pSpec">90 × 50 mm · 양면 · 무광</p>
+  <p class="cond" id="pBasis" style="font-size:10.5px;color:var(--dim)">인쇄 사이트 공개가(200매 양면 무광)와 배송비를 기준으로 잡은 실비입니다.</p>
+  <p class="cond" id="pPolicy" style="font-size:10.5px;color:var(--dim)">명함 제작 지원 조건은 회사 정책에 따라 변경될 수 있으며, 변경 시 신청 전에 안내드립니다.</p>
+  <p class="cond" id="pUpdated" style="font-size:10.5px;color:var(--dim)">조건 기준일 <span data-policy-date>2026-11-29</span></p>
 
   <form id="form" novalidate>
     <h2>신청 정보</h2>
+    <div id="fFields">
     <label class="fld"><span>이름</span><input id="fName" type="text" maxlength="20" autocomplete="name" placeholder="성함"></label>
     <label class="fld"><span>휴대폰 번호</span><input id="fPhone" type="tel" maxlength="20" inputmode="tel" placeholder="010-0000-0000"></label>
     <label class="fld"><span>개인 이메일</span><input id="fEmail" type="email" maxlength="60" inputmode="email" placeholder="name@example.com">
@@ -94,7 +112,10 @@ button.submit{width:100%;height:50px;margin-top:12px;border:0;border-radius:12px
         사진을 명함 인쇄에만 사용하며, 다른 목적으로 쓰지 않습니다. 사진이 없으면 동의하지 않아도 됩니다.</div>
     </label>
 
+    </div>
+    <p class="formguide" id="fGuide" hidden>아래 버튼을 누르면 <b>신청서가 새 창</b>에서 열립니다. 이름·연락처·이메일·배송지를 적어 주시면 되고, 사진은 접수 후 이메일로 보내 주시면 됩니다.</p>
     <button class="submit" id="fSubmit" type="submit">신청하기</button>
+    <a class="submit" id="fOpen" href="" target="_blank" rel="noopener" hidden>신청서 작성하기 <span aria-hidden="true">↗</span></a>
     <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
   </form>
 
@@ -132,14 +153,31 @@ button.submit{width:100%;height:50px;margin-top:12px;border:0;border-radius:12px
     .then(function (j) {
       if (!j) return;
       cfg = j;
-      $('pTotal').textContent = won(j.cost_total);
-      $('pSupport').textContent = '−' + won(j.support_amount);
-      $('pPay').textContent = won(j.pay_amount);
-      $('pCond').textContent = (j.support_condition || '지원 조건은 신청 후 안내드립니다') + '.';
+      var cost = Number(j.cost || j.cost_total || 0);
+      var sf = Number(j.support_first || Math.round(cost * (j.support_first_pct || 50) / 100));
+      var sr = Number(j.support_repeat || Math.round(cost * (j.support_repeat_pct || 20) / 100));
+      $('pTotal').textContent = won(cost);
+      if ($('pFirstPct')) $('pFirstPct').textContent = (j.support_first_pct || 50) + '%';
+      if ($('pRepeatPct')) $('pRepeatPct').textContent = (j.support_repeat_pct || 20) + '%';
+      $('pFirst').textContent = '−' + won(sf) + ' · 본인 ' + won(cost - sf);
+      $('pRepeat').textContent = '−' + won(sr) + ' · 본인 ' + won(cost - sr);
+      if ($('pCond')) $('pCond').textContent = j.support_condition || '첫 명함은 절반, 그다음부터는 20%를 지원합니다.';
+      if (j.policy_note && $('pPolicy')) $('pPolicy').textContent = j.policy_note;
+      if (j.phase_note && $('pPhase')) $('pPhase').textContent = j.phase_note;
+      if (j.policy_updated_at) document.querySelectorAll('[data-policy-date]').forEach(function (e) { e.textContent = j.policy_updated_at; });
       $('pSpec').textContent = j.card_spec || '';
+      if (j.basis && $('pBasis')) $('pBasis').textContent = j.basis;
       var b = j.bank || {};
       if (b.bank_name && b.account_no) {
         $('bankBox').textContent = b.bank_name + ' ' + b.account_no + (b.holder ? ' (예금주 ' + b.holder + ')' : '');
+      }
+      var url = String(j.form_url || '').trim();
+      if (url && $('fOpen')) {
+        $('fOpen').href = url;
+        $('fOpen').hidden = false;
+        $('fSubmit').hidden = true;
+        if ($('fFields')) $('fFields').hidden = true;
+        if ($('fGuide')) $('fGuide').hidden = false;
       }
     }).catch(function () {});
 
@@ -173,6 +211,9 @@ button.submit{width:100%;height:50px;margin-top:12px;border:0;border-radius:12px
     $('rNo').textContent = '신청 번호 ' + rec.no;
     $('form').hidden = true;
     $('receipt').classList.add('on');
+    if (cfg && cfg.form_url) {
+      try { window.open(cfg.form_url, '_blank', 'noopener'); } catch (e5) {}
+    }
     $('receipt').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 })();

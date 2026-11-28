@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>파트너 찾기 · PARIS STUDIO</title>
-<meta name="description" content="이름으로 PARIS STUDIO 공식 영업 파트너를 확인하세요. 등록된 파트너만 나옵니다.">
+<title>담당 영업자 · PARIS STUDIO</title>
+<meta name="description" content="PARIS STUDIO 담당 영업자 목록. 이름으로 찾고, 사원증과 명함을 바로 확인하세요.">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/partners/">
-<meta property="og:title" content="파트너 찾기 · PARIS STUDIO">
+<meta property="og:title" content="담당 영업자 · PARIS STUDIO">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,53 +13,70 @@
 <style>
 :root{--cream:#FBF4EA;--paper:#FFFDF8;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;--deep:#8F4162;--line:rgba(180,87,122,.2);
  --disp:"Jua",-apple-system,sans-serif;--body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none !important}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);line-height:1.7;word-break:keep-all;
  background-image:radial-gradient(700px 420px at 88% -8%,rgba(255,236,214,.7),transparent 62%)}
-.wrap{max-width:680px;margin:0 auto;padding:18px 18px 44px}
-.top{display:flex;align-items:center;gap:10px;font-size:12px;padding:6px 0 14px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 44px}
+.top{display:flex;align-items:center;gap:10px;font-size:12px;padding:6px 0 14px;flex-wrap:wrap}
 .top a{color:var(--deep);font-weight:800;text-decoration:none}
 .top nav{margin-left:auto;display:flex;gap:12px;color:var(--dim)}
+.top nav a{color:var(--dim);font-weight:700}
 h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
+.count{font-size:12px;font-weight:800;color:var(--deep);margin-left:6px}
 .lead{font-size:13px;color:var(--ink2)}
 .search{display:flex;gap:8px;margin-top:16px}
 .search input{flex:1;height:48px;border:1px solid rgba(180,87,122,.3);border-radius:12px;padding:0 14px;font:inherit;font-size:14px;background:var(--paper)}
-.list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.row{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
-.av{width:42px;height:42px;border-radius:12px;background:#F3E6EE;display:grid;place-items:center;font-family:var(--disp);color:var(--deep);font-size:18px;flex:none;overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover}
-.nm{font-weight:800;font-size:14px}
-.mt{font-size:11px;color:var(--dim);margin-top:2px}
-.go{margin-left:auto;font-size:12px;font-weight:800;color:var(--deep)}
-.empty{margin-top:16px;background:var(--paper);border:1px dashed rgba(180,87,122,.35);border-radius:14px;padding:18px;text-align:center}
-.empty b{font-family:var(--disp);font-size:16px}
-.empty p{font-size:12px;color:var(--dim);margin-top:4px}
-.acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.grid{margin-top:14px;display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+ padding:14px;text-decoration:none;color:inherit;box-shadow:0 14px 28px -30px rgba(80,40,55,.9)}
+.card:active{transform:translateY(1px)}
+.av{width:56px;height:70px;border-radius:12px;background:#F3E6EE;display:grid;place-items:center;flex:none;overflow:hidden;
+ font-family:var(--disp);color:var(--deep);font-size:22px}
+.av img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.tx{min-width:0;flex:1 1 auto}
+.nm{font-weight:800;font-size:15px;letter-spacing:-.3px}
+.ti{font-size:11px;color:var(--deep);font-weight:800;margin-top:2px}
+.ar{font-size:10.5px;color:var(--dim);margin-top:2px}
+.it{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.go{margin-top:8px;font-size:11.5px;font-weight:800;color:var(--deep)}
+.empty{margin-top:16px;background:var(--paper);border:1px dashed rgba(180,87,122,.35);border-radius:14px;padding:20px;text-align:center}
+.empty b{font-family:var(--disp);font-size:16px;font-weight:400}
+.empty p{font-size:12px;color:var(--dim);margin-top:6px}
+.empty a{color:var(--deep);font-weight:800;text-decoration:underline}
+.acts{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 .acts a{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;text-decoration:none}
 .note{font-size:11px;color:var(--dim);margin-top:14px;line-height:1.6}
 </style></head><body>
 <div class="wrap">
-  <div class="top"><a href="../cafe/">‹ 파리 홈</a><nav><a href="./">파트너 찾기</a><a href="../careers/">함께하기</a></nav></div>
-  <h1>파트너 찾기</h1>
-  <p class="lead">만난 분이 우리 영업 파트너인지 이름으로 확인하세요. 등록·동의된 파트너만 나옵니다.</p>
-  <div class="search"><input id="q" type="search" placeholder="이름 (한글·영문)" aria-label="파트너 이름 검색" autocomplete="off"></div>
-  <div class="list" id="list"><div class="empty"><b>불러오는 중…</b></div></div>
-  <div class="acts"><a href="../careers/">영업 파트너 지원</a><a href="../contact/">문의</a></div>
-  <p class="note">이름이 나오지 않으면 등록되지 않았거나 아직 공개에 동의하지 않은 파트너입니다. 명함의 QR로도 확인할 수 있습니다.</p>
+  <div class="top"><a href="../cafe/">‹ 파리 홈</a>
+    <nav><a href="../badge/">명함</a><a href="../join/">명함 신청</a><a href="../contact/">문의</a></nav></div>
+  <h1>담당 영업자 <span class="count" id="cnt"></span></h1>
+  <p class="lead">PARIS STUDIO에서 확인한 담당 영업자입니다. 카드를 누르면 그 사람의 사원증이 열립니다.</p>
+  <div class="search"><input id="q" type="search" placeholder="이름으로 찾기 (한글·영문)" aria-label="담당 영업자 이름 검색" autocomplete="off"></div>
+  <div class="grid" id="list"><div class="empty"><b>불러오는 중…</b></div></div>
+  <div class="acts"><a href="../join/">영업자 명함 신청</a><a href="../badge/">대표 명함 보기</a><a href="../contact/">문의</a></div>
+  <p class="note">등록·공개에 동의한 담당 영업자만 나옵니다. 명함의 QR로도 확인할 수 있습니다. 이름이 없으면 사칭을 의심하고 회사로 문의해 주세요.</p>
 </div>
 <script>
 (function(){
-  var list=document.getElementById('list'), q=document.getElementById('q'), all=[];
+  var list=document.getElementById('list'), q=document.getElementById('q'), all=[], cnt=document.getElementById('cnt');
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
   function render(items){
+    cnt.textContent = all.length ? '(' + all.length + '명)' : '';
     if(!items.length){
-      list.innerHTML='<div class="empty"><b>등록된 파트너가 없습니다</b><p>이름을 다시 확인하시거나, 사이트로 문의해 주세요.</p></div>';
+      list.innerHTML='<div class="empty"><b>아직 등록된 담당 영업자가 없습니다</b><p>영업자라면 <a href="../join/">명함 신청</a>으로 자기 사원증을 받을 수 있습니다.</p></div>';
       return;
     }
     list.innerHTML=items.map(function(p){
-      return '<a class="row" href="../s/'+p.slug+'/">'+
-        '<span class="av">'+(p.photo?'<img src="../s/'+p.slug+'/photo.jpg" alt="">':p.name.charAt(0))+'</span>'+
-        '<span><span class="nm">'+p.name+'</span><span class="mt" style="display:block">'+(p.title||'영업 파트너')+' · 등록 '+p.registered+'</span></span>'+
-        '<span class="go">확인 →</span></a>';
+      var ph = p.photo ? '<img src="../s/'+encodeURIComponent(p.slug)+'/photo.jpg" alt="">' : esc(p.name.charAt(0));
+      return '<a class="card" href="../s/'+encodeURIComponent(p.slug)+'/">'+
+        '<span class="av">'+ph+'</span>'+
+        '<span class="tx"><span class="nm">'+esc(p.name)+'</span>'+
+        '<span class="ti" style="display:block">'+esc(p.title||'영업 파트너')+'</span>'+
+        (p.area?'<span class="ar" style="display:block">'+esc(p.area)+'</span>':'')+
+        (p.intro?'<span class="it">'+esc(p.intro)+'</span>':'')+
+        '<span class="go">사원증 보기 →</span></span></a>';
     }).join('');
   }
   fetch('../data/partners.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -70,7 +87,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
     var v=q.value.trim().toLowerCase();
     if(!v){ render(all); return; }
     render(all.filter(function(p){
-      return (p.name+' '+(p.en||'')+' '+(p.title||'')).toLowerCase().indexOf(v)>=0;
+      return (p.name+' '+(p.en||'')+' '+(p.title||'')+' '+(p.area||'')).toLowerCase().indexOf(v)>=0;
     }));
   });
 })();

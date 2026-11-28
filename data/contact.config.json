@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated_at": "2026-11-29",
-  "form_url": "",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSei0UyLBeJoTse-RyRDRQv4DqiRu10hwlpSeMxdD_6GRlWcdA/viewform",
   "note": "접수용 구글 폼 주소를 여기에 넣으면 /contact/ 제출이 폼으로도 이어집니다. 비어 있으면 기기 저장 + 전화·메일 안내만 동작합니다.",
   "sla": "영업일 기준 1~2일 안에 연락드립니다.",
   "interests": [

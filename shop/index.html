@@ -172,6 +172,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .mk-scope .pcard .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .mk-scope .pcard:active .thumb img{transform:scale(1.03)}
 .mk-scope .pcard .thumb:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -22px 26px -22px rgba(60,30,70,.28)}
+/* 사진이 없는 상품: 브랜드 모노그램 카드(사진 자리 대체) */
+.mk-scope .pcard .thumb .ph.mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#FFFDF8 0%,#F8EEE6 55%,#F6E7EE 100%)}
+.mk-scope .pcard .thumb .ph.mono:before{content:"";position:absolute;inset:7px;border:1px solid rgba(180,87,122,.16);border-radius:8px}
+.mk-scope .pcard .thumb .ph.mono span{position:relative;width:52%;aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(180,87,122,.30);display:grid;place-items:center;
+  font-family:Georgia,"Times New Roman",serif;font-size:clamp(20px,7vw,34px);color:#8F4162;opacity:.9;
+  background:rgba(255,255,255,.6)}
+
 .mk-scope .badges{position:absolute;top:7px;left:7px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:2}
 .mk-scope .badge{font-size:9px;font-weight:800;letter-spacing:-.1px;line-height:1;padding:4px 7px;border-radius:8px;
   box-shadow:0 3px 8px -5px rgba(90,40,90,.7)}
@@ -1527,6 +1536,12 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 <link rel="stylesheet" href="../assets/dark.css">
 </head>
 <body class="vw-page">
+<div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
+<style>.demo-top{position:sticky;top:0;z-index:9997;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
+ padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.demo-top span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
+
 <div class="mk-scope" id="parisShop">
   <div class="bg" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
@@ -1880,7 +1895,7 @@ function cartTotals() {
 /* ---------- 이미지 / 카드 ---------- */
 function imgHTML(p, cls) {
   if (p.img) return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`;
-  return `<div class="ph" aria-hidden="true"><span>${esc(p.name.slice(0, 1))}</span><i>사진 준비 중</i></div>`;
+  return `<div class="ph mono" aria-hidden="true"><span>${esc(p.name.slice(0, 1))}</span></div>`;
 }
 function badgeHTML(p) {
   if (!p.badge) return '';

@@ -1,11 +1,24 @@
 {
   "schema": 1,
   "updated_at": "2026-11-29",
+  "policy_updated_at": "2026-11-29",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSe7EA91vzuieeWQYV-YOWi_lrZajLa8gfBD8Gn1YPjL0yd1ow/viewform",
   "currency": "KRW",
-  "cost_total": 30000,
-  "support_amount": 15000,
-  "pay_amount": 15000,
-  "support_condition": "지원 조건은 신청 후 안내드립니다",
+  "cost": 12000,
+  "cost_total": 12000,
+  "support_first_pct": 50,
+  "support_repeat_pct": 20,
+  "support_first": 6000,
+  "support_repeat": 2400,
+  "pay_first": 6000,
+  "pay_repeat": 9600,
+  "support_once": true,
+  "support_scope": "첫 제작 1회 50% · 이후 20%",
+  "support_amount": 6000,
+  "pay_amount": 6000,
+  "support_condition": "첫 명함은 절반, 그다음부터는 20%를 지원합니다",
+  "policy_note": "명함 제작 지원 조건은 회사 정책에 따라 변경될 수 있으며, 변경 시 신청 전에 안내드립니다.",
+  "phase_note": "종이 명함은 단계적으로 줄이고, 영업은 온라인 명함이 기본입니다. 종이 명함은 꼭 필요한 경우에만 실비로 보내 드립니다.",
   "bank": {
     "bank_name": "",
     "account_no": "",
@@ -13,5 +26,6 @@
   },
   "payout_note": "입금 계좌는 접수 후 이메일로 안내합니다",
   "card_spec": "90 × 50 mm · 양면 · 무광",
-  "note": "금액은 실제 견적이 아니라 예시값입니다. 실제 실비·지원 조건·계좌가 정해지면 이 파일만 고치면 됩니다."
+  "basis": "인쇄 사이트 공개가(200매 양면 무광)와 배송비를 기준으로 잡은 실비입니다.",
+  "note": "금액·지원 비율의 단일 출처. 이 파일만 고치면 /card/ 표와 문구가 따라옵니다. 계좌는 확인 전까지 비워 둡니다."
 }

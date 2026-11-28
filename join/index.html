@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영업자 명함 신청 · PARIS STUDIO</title>
+<meta name="description" content="영업 파트너라면 누구나 자기 온라인 명함과 사원증을 받을 수 있습니다. 이름·연락처만 넣고 신청하세요.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/join/">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="영업자 명함 신청 · PARIS STUDIO">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/dark.css">
+<link rel="stylesheet" href="../assets/badge.css">
+<style>
+.jn-grid{display:flex;flex-direction:column;gap:18px;margin-top:16px}
+@media (min-width:1000px){.jn-grid{flex-direction:row;align-items:flex-start}.jn-grid > *{flex:1 1 0}}
+.jn-card{background:var(--bd-paper);border:1px solid var(--bd-line);border-radius:18px;padding:16px;
+  box-shadow:0 18px 34px -34px rgba(80,40,55,.8)}
+.jn-card h2{font-family:var(--bd-serif);font-weight:400;font-size:20px;margin:0 0 4px}
+.jn-card .sub{font-size:11.5px;color:var(--bd-dim);margin-bottom:12px}
+.fld{display:block;margin-bottom:10px}
+.fld span{display:block;font-size:11.5px;font-weight:800;color:#6B5A76;margin-bottom:5px}
+.fld input{width:100%;height:46px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;
+  padding:0 12px;font:inherit;font-size:14px;color:var(--bd-ink)}
+.fld .hint{display:block;font-size:10.5px;color:var(--bd-dim);margin-top:4px;line-height:1.5}
+.consent{display:flex;gap:9px;align-items:flex-start;margin:10px 0;padding:11px 12px;border:1px solid var(--bd-line2);
+  border-radius:11px;background:#FFF9F4}
+.consent input{width:19px;height:19px;margin-top:2px;flex:none}
+.consent div{font-size:11.5px;color:var(--bd-ink2);line-height:1.6}
+.consent b{color:var(--bd-deep)}
+.submit{width:100%;height:50px;margin-top:4px;border:0;border-radius:12px;background:linear-gradient(160deg,#C56687,#8F4162);
+  color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.msg{font-size:11.5px;color:#B4364A;margin-top:8px;min-height:16px}
+.steps{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--bd-ink2);line-height:1.85}
+.steps b{color:var(--bd-deep)}
+.receipt{display:none;margin-top:12px;background:#F4FAF6;border:1px solid #C9E2D3;border-radius:14px;padding:14px}
+.receipt.on{display:block}
+.receipt b{font-family:var(--bd-serif);font-size:17px;color:#2F5D4A;font-weight:400}
+.receipt p{font-size:12px;color:#3D5A4C;margin-top:6px;line-height:1.65}
+.pv{background:var(--bd-paper);border:1px dashed var(--bd-line2);border-radius:16px;padding:12px}
+.pv .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--bd-deep);
+  border:1px solid var(--bd-line2);border-radius:999px;padding:3px 9px;margin-bottom:10px;background:#fff}
+.pv .bd-id,.pv .bd-bcwrap{margin-top:0}
+</style>
+</head>
+<body class="bd-body">
+<div class="bd-wrap">
+  <div class="bd-top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <a href="../badge/" style="color:var(--bd-dim);font-weight:700">내 명함</a>
+    <span class="bd-top-r"><a href="../partners/">담당 영업자</a><a href="../partners/">담당 영업자</a><a href="../links/">주소 모음</a></span>
+  </div>
+
+  <h1 class="bd-h1">영업자 명함 신청</h1>
+  <p class="bd-lead">이름·연락처만 있으면 됩니다. 확인 후 그 사람 전용 사원증·명함 주소(<b>/s/번호/</b> · <b>/badge/번호/</b>)를 만들어 드립니다.</p>
+
+  <p class="bd-note" style="margin-top:10px">종이 명함 대신 온라인 명함을 권합니다. 인쇄·폐기 없이 필요한 만큼 나눠도 남는 종이가 없습니다.</p>
+
+  <div class="jn-grid">
+    <section class="jn-card">
+      <h2>신청서</h2>
+      <p class="sub">사진이 없으면 이름 첫 글자 모노그램으로 만듭니다.</p>
+      <form id="form" novalidate>
+        <div id="fFields">
+          <label class="fld"><span>이름</span><input id="fName" maxlength="20" autocomplete="name" placeholder="성함"></label>
+          <label class="fld"><span>연락처</span><input id="fPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000">
+            <span class="hint">번호 숫자만으로 명함 주소가 만들어집니다. 예: 010-8182-3375 → /s/01081823375/</span></label>
+          <label class="fld"><span>이메일</span><input id="fEmail" type="email" inputmode="email" maxlength="60" placeholder="name@example.com"></label>
+          <label class="fld"><span>활동 지역 <i>(선택)</i></span><input id="fArea" maxlength="30" placeholder="예: 목동·양천"></label>
+          <label class="fld"><span>한 줄 소개 <i>(선택)</i></span><input id="fIntro" maxlength="40" placeholder="예: 매장 영업 3년, 목동·양천을 잘 압니다"></label>
+          <label class="fld"><span>사진 <i>(선택)</i></span>
+            <span style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--bd-dim)">
+              <input id="fPhoto" type="file" accept="image/*" style="height:auto;padding:0">
+              <span id="fPhotoName">얼굴이 보이는 평소 사진이면 충분합니다.</span>
+            </span>
+            <span class="hint">사진은 접수 후 이메일로 보내 주셔도 됩니다.</span>
+          </label>
+          <label class="consent">
+            <input id="cPhone" type="checkbox" checked>
+            <div><b>명함·사원증 페이지에 연락처 공개에 동의합니다.</b><br>
+              동의하면 영업 문의 전화가 바로 걸리도록 번호가 그대로 보입니다. 동의하지 않으면 <b>010-****-0000</b>처럼 가려지고 ‘번호 보기’를 눌러야 보입니다.</div>
+          </label>
+          <label class="consent">
+            <input id="cPrivacy" type="checkbox">
+            <div><b>개인정보 수집·이용에 동의합니다.</b><br>
+              항목: 이름·연락처·이메일·(선택) 지역·소개·사진 · 목적: 명함 발급·연락 · 보관: 활동 종료 후 3개월 내 파기 · <a href="../privacy/" style="color:var(--bd-deep)">방침</a></div>
+          </label>
+        </div>
+        <p class="formguide" id="fGuide" hidden>아래 버튼을 누르면 <b>지원서가 새 창</b>에서 열립니다. Google Forms로 접수되고, 확인 후 1~2일 안에 명함 주소를 보내 드립니다.</p>
+        <button class="submit" id="fSubmit" type="submit">신청하기</button>
+        <a class="submit" id="fOpen" href="" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box">신청서 작성하기 ↗</a>
+        <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="receipt" id="receipt">
+        <b>신청 접수됐습니다.</b>
+        <p>확인 후 <b>영업일 1~2일</b> 안에 명함 주소를 보내 드립니다. 아래 미리보기는 실제 발급 전 모습입니다.</p>
+        <p class="sub" id="pvUrl" style="margin-top:6px"></p>
+      </div>
+    </section>
+
+    <section class="jn-card" aria-label="명함 미리보기">
+      <h2>이렇게 나옵니다</h2>
+      <p class="sub">사원증과 명함은 전 파트너가 같은 한 가지 디자인입니다.</p>
+      <div class="pv">
+        <span class="tag">미리보기 · 실제 발급 아님</span>
+        <div id="pvRoot">
+          <article class="bd-id" aria-label="사원증 미리보기">
+            <div class="bd-id-head">
+              <img class="bd-id-logo" data-bd="id-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
+              <span class="bd-id-kind">EMPLOYEE ID</span>
+            </div>
+            <div class="bd-main">
+              <div class="bd-photo" data-bd="photo"></div>
+              <div class="bd-info">
+                <div class="bd-name" data-bd="name">이름</div>
+                <div class="bd-role" data-bd="role">영업 파트너</div>
+                <div class="bd-co" data-bd="co">PARIS STUDIO · 파리(PARIS)</div>
+              </div>
+            </div>
+            <p class="bd-intro" data-bd="intro"></p>
+            <div class="bd-id-foot">
+              <div class="bd-meta">사번<b data-bd="empno">대기</b></div>
+              <div class="bd-meta">유효<b data-bd="valid">2026</b></div>
+              <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" aria-label="미리보기 QR"></canvas></div>
+            </div>
+          </article>
+          <div class="bd-bcwrap" style="margin-top:14px">
+            <article class="bd-bc" aria-label="명함 미리보기">
+              <div class="bd-bc-l">
+                <img class="bd-bc-logo" data-bd="bc-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="83" height="19">
+                <div><div class="bd-bc-name" data-bd="bc-name">이름</div><div class="bd-bc-role" data-bd="bc-role">영업 파트너</div></div>
+              </div>
+              <div class="bd-bc-r">
+                <div class="bd-bc-line em" data-bd="bc-phone"></div>
+                <div class="bd-bc-line" data-bd="bc-mail"></div>
+                <div class="bd-bc-line" data-bd="bc-addr"></div>
+                <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="56" height="56" aria-label="미리보기 QR"></canvas></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><b>신청</b> — 여기서 이름·연락처를 남깁니다.</li>
+        <li><b>확인</b> — 대표가 보고 승인합니다. (영업일 1~2일)</li>
+        <li><b>발급</b> — <b>/s/번호/</b> 사원증과 <b>/badge/번호/</b> 명함 주소가 열립니다.</li>
+        <li><b>영업</b> — 폰으로 보여 주고, QR·카톡 이미지로 보냅니다.</li>
+      </ol>
+    </section>
+  </div>
+
+  <footer class="bd-foot"><span>© 2026 PARIS STUDIO</span><a href="../partners/">담당 영업자 보기</a><a href="../badge/">내 명함</a><a href="../privacy/">개인정보처리방침</a><a href="../contact/">문의</a></footer>
+</div>
+<script src="../assets/qr.js"></script>
+<script>window.BADGE_BASE = '../'; window.BADGE_NOBOOT = true;</script>
+<script src="../assets/badge.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = { form_url: '' };
+  fetch('../data/careers.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (j && j.form_url) {
+        cfg = j;
+        $('fOpen').href = j.form_url;
+        $('fOpen').hidden = false;
+        $('fSubmit').hidden = true;
+        $('fGuide').hidden = false;
+      }
+    }).catch(function () {});
+
+  function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+  function sampleCfg() {
+    var name = $('fName').value.trim() || '이름';
+    var phone = $('fPhone').value.trim();
+    var f = ($('fPhoto').files || [])[0];
+    return {
+      name: name,
+      title: '영업 파트너',
+      company: 'PARIS STUDIO · 파리(PARIS)',
+      intro: $('fIntro').value.trim() || ($('fArea').value.trim() ? $('fArea').value.trim() + '에서 활동합니다.' : ''),
+      phone: phone,
+      email: $('fEmail').value.trim(),
+      address: $('fArea').value.trim(),
+      photo: f ? URL.createObjectURL(f) : '',
+      emp_no: '대기',
+      valid: '2026',
+      phone_public: $('cPhone').checked,
+      qr_url: 'https://whp3569.github.io/jiyu-keycap-studio/s/' + (digits(phone) || '번호') + '/'
+    };
+  }
+
+  var tm = null;
+  function preview() {
+    clearTimeout(tm);
+    tm = setTimeout(function () { if (window.Badge) window.Badge.render(sampleCfg(), $('pvRoot')); }, 120);
+  }
+  ['fName', 'fPhone', 'fEmail', 'fArea', 'fIntro'].forEach(function (id) {
+    $(id).addEventListener('input', preview);
+  });
+  $('cPhone').addEventListener('change', preview);
+  $('fPhoto').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    $('fPhotoName').textContent = f ? ('선택됨: ' + f.name) : '얼굴이 보이는 평소 사진이면 충분합니다.';
+    preview();
+  });
+  preview();
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('fName').value.trim(), phone = $('fPhone').value.trim(), email = $('fEmail').value.trim();
+    if (name.length < 1) { $('fMsg').textContent = '이름을 적어 주세요.'; $('fName').focus(); return; }
+    if (digits(phone).length < 8) { $('fMsg').textContent = '연락처를 확인해 주세요.'; $('fPhone').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { $('fMsg').textContent = '이메일 주소를 확인해 주세요.'; $('fEmail').focus(); return; }
+    if (!$('cPrivacy').checked) { $('fMsg').textContent = '개인정보 수집·이용에 동의해 주세요.'; $('cPrivacy').focus(); return; }
+    $('fMsg').textContent = '';
+    var rec = { at: new Date().toISOString(), name: name, phone: phone, email: email,
+      area: $('fArea').value.trim(), intro: $('fIntro').value.trim(),
+      phone_public: $('cPhone').checked, slug: digits(phone),
+      photo: ($('fPhoto').files[0] || {}).name || '' };
+    try { localStorage.setItem('paris-join-v1', JSON.stringify(rec)); } catch (e2) {}
+    $('fFields').hidden = true;
+    $('fGuide').hidden = true;
+    $('fOpen').hidden = true;
+    $('fSubmit').hidden = true;
+    $('pvUrl').textContent = '발급될 주소: /s/' + digits(phone) + '/ · /badge/' + digits(phone) + '/';
+    $('receipt').classList.add('on');
+    preview();
+    if (cfg.form_url) { try { window.open(cfg.form_url, '_blank', 'noopener'); } catch (e3) {} }
+  });
+})();
+</script>
+<script src="../assets/site-footer.js"></script>
+</body>
+</html>

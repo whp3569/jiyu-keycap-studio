@@ -383,6 +383,18 @@ p{margin:0}
       <a class="other" href="../paris-data/"><b>파리 데이터</b><p>매장 촬영 → 비식별화 → AI 데이터셋.</p><span>열기 →</span></a>
     </div>
   </section>
+
+  <section class="sec" id="install" aria-label="홈 화면에 추가하는 방법">
+    <h2 style="font-family:Jua,-apple-system,sans-serif;font-weight:400;font-size:21px;margin:0 0 4px">홈 화면에 추가하는 방법</h2>
+    <p style="font-size:12.5px;color:#7A6470;margin:0 0 12px">한 번만 해 두면 앱처럼 한 번에 열립니다. 기기를 고르세요.</p>
+    <div class="itabs" role="tablist" aria-label="기기 선택" style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="itab" type="button" data-dev="ios" role="tab" style="flex:1;height:44px;border-radius:11px;border:1px solid rgba(180,87,122,.3);background:#fff;font-weight:800;font-size:12.5px;color:#4A3A44;cursor:pointer">아이폰</button>
+      <button class="itab" type="button" data-dev="android" role="tab" style="flex:1;height:44px;border-radius:11px;border:1px solid rgba(180,87,122,.3);background:#fff;font-weight:800;font-size:12.5px;color:#4A3A44;cursor:pointer">안드로이드</button>
+      <button class="itab" type="button" data-dev="pc" role="tab" style="flex:1;height:44px;border-radius:11px;border:1px solid rgba(180,87,122,.3);background:#fff;font-weight:800;font-size:12.5px;color:#4A3A44;cursor:pointer">PC</button>
+    </div>
+    <div id="ipane" style="background:#FFFDF8;border:1px solid rgba(180,87,122,.2);border-radius:14px;padding:14px;min-height:150px"></div>
+    <p id="idone" hidden style="font-size:12px;color:#2F5D4A;background:#EAF3EE;border:1px solid #BFD9CB;border-radius:11px;padding:10px 12px;margin:0">이미 홈 화면에서 열고 계세요.</p>
+  </section>
 </main>
 
 <footer class="foot"><a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a><a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a>
@@ -727,6 +739,71 @@ p{margin:0}
 <script src="../assets/paris-track.js"></script>
 <script src="../assets/install.js"></script>
 <script src="../assets/site-info.js"></script>
+
+<script>
+(function () {
+  'use strict';
+  var CFG = null;
+  var pane = document.getElementById('ipane');
+  var done = document.getElementById('idone');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.itab'));
+  var standalone = false;
+  try { standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) {}
+  if (standalone && pane && done) { pane.hidden = true; done.hidden = false; document.querySelector('.itabs').hidden = true; }
+
+  function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+  function steps(a) {
+    var icons = [
+      '<svg viewBox="0 0 48 48" width="34" height="34"><rect x="9" y="16" width="30" height="24" rx="6" fill="none" stroke="#33242C" stroke-width="2.6"/><path d="M24 30V9M24 9l-6 6M24 9l6 6" fill="none" stroke="#33242C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      '<svg viewBox="0 0 48 48" width="34" height="34"><rect x="9" y="9" width="30" height="30" rx="8" fill="none" stroke="#33242C" stroke-width="2.6"/><path d="M24 17v14M17 24h14" stroke="#33242C" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 48 48" width="34" height="34"><rect x="6" y="14" width="36" height="16" rx="8" fill="#B4577A"/><text x="24" y="25.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="sans-serif">추가</text></svg>'
+    ];
+    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">' + a.map(function (t, i) {
+      return '<div style="border:1px solid rgba(180,87,122,.2);border-radius:12px;padding:9px 6px;text-align:center;background:#fff">' +
+        '<div style="display:flex;justify-content:center">' + icons[i] + '</div>' +
+        '<div style="font-size:10px;font-weight:800;color:#B4577A;margin:7px 0 2px">' + (i + 1) + '단계</div>' +
+        '<div style="font-size:10.5px;color:#4A3A44;font-weight:700;line-height:1.35">' + esc(t) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function render(kind) {
+    var c = (CFG || {})[kind] || {};
+    var head = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:15px;color:#33242C">' + esc(c.title || '') + '</b>' +
+      '<span style="font-size:10px;font-weight:800;color:#8F4162;border:1px solid rgba(180,87,122,.3);border-radius:999px;padding:3px 8px;background:#fff">' + esc(c.badge || '') + '</span></div>' +
+      '<p style="font-size:12px;color:#7A6470;margin:0 0 10px;line-height:1.6">' + esc(c.line || '') + '</p>';
+    var body = '';
+    if (kind === 'ios') body = steps(c.steps || []);
+    else if (kind === 'android') body = '<p style="font-size:12px;color:#4A3A44;margin:0">버튼 한 번이면 설치 창이 떠요. 창이 뜨면 <b>설치</b>만 눌러 주세요.</p>';
+    else body = '<button type="button" id="icopy" style="width:100%;height:44px;border:0;border-radius:11px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:800 13px/1 -apple-system,sans-serif;cursor:pointer">' + esc(c.copy || '주소 복사') + '</button>';
+    pane.innerHTML = head + body;
+    var cp = document.getElementById('icopy');
+    if (cp) cp.onclick = function () {
+      var u = location.origin + '/jiyu-keycap-studio/';
+      if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { cp.textContent = '복사했어요'; });
+      else { cp.textContent = u; }
+    };
+  }
+  function pick(kind) {
+    tabs.forEach(function (b) {
+      var on = b.dataset.dev === kind;
+      b.style.background = on ? 'linear-gradient(160deg,#C56687,#8F4162)' : '#fff';
+      b.style.color = on ? '#fff' : '#4A3A44';
+      b.style.borderColor = on ? 'transparent' : 'rgba(180,87,122,.3)';
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    render(kind);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.dev); }); });
+  var auto = 'ios';
+  try {
+    if (window.ParisInstall && window.ParisInstall.kind) auto = window.ParisInstall.kind();
+    else if (/Android/i.test(navigator.userAgent)) auto = 'android';
+    else if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) auto = 'pc';
+  } catch (e) {}
+  fetch('../data/install.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j) CFG = j; }).catch(function () {}).then(function () { pick(auto); });
+  if (location.hash === '#install') setTimeout(function () { var s2 = document.getElementById('install'); if (s2) s2.scrollIntoView(); }, 300);
+})();
+</script>
 <script src="../assets/site-footer.js"></script>
 </body>
 </html>

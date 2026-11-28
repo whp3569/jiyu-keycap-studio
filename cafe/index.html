@@ -305,6 +305,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .mk-scope .pcard .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .mk-scope .pcard:active .thumb img{transform:scale(1.03)}
 .mk-scope .pcard .thumb:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -22px 26px -22px rgba(60,30,70,.28)}
+/* 사진이 없는 상품: 브랜드 모노그램 카드(사진 자리 대체) */
+.mk-scope .pcard .thumb .ph.mono{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#FFFDF8 0%,#F8EEE6 55%,#F6E7EE 100%)}
+.mk-scope .pcard .thumb .ph.mono:before{content:"";position:absolute;inset:7px;border:1px solid rgba(180,87,122,.16);border-radius:8px}
+.mk-scope .pcard .thumb .ph.mono span{position:relative;width:52%;aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(180,87,122,.30);display:grid;place-items:center;
+  font-family:Georgia,"Times New Roman",serif;font-size:clamp(20px,7vw,34px);color:#8F4162;opacity:.9;
+  background:rgba(255,255,255,.6)}
+
 .mk-scope .badges{position:absolute;top:7px;left:7px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:2}
 .mk-scope .badge{font-size:9px;font-weight:800;letter-spacing:-.1px;line-height:1;padding:4px 7px;border-radius:8px;
   box-shadow:0 3px 8px -5px rgba(90,40,90,.7)}
@@ -2598,6 +2607,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
 /* ---------------------------------------------------------------- 워드마크 */
 .cf-brand{gap:10px}
+.cf-wordmark{display:block;height:26px;width:auto;flex:none}
+[data-view="web"] .cf-wordmark{height:28px}
 .cf-mark{width:34px;height:34px;flex:none;display:block;border-radius:11px;
   box-shadow:0 4px 10px -6px rgba(140,60,100,.55)}
 [data-view="web"] .cf-mark{width:44px;height:44px;border-radius:14px}
@@ -2669,11 +2680,19 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 /* 모바일 헤더 2줄: 브랜드 줄 + 도구 줄(전환·매뉴얼·관리자) */
 @media (max-width:820px){
   .cf-bar{flex-wrap:wrap;row-gap:6px;padding:6px 12px 4px}
-  .cf-brand{flex:1 1 auto}
-  .cf-acts{flex:1 1 100%;margin-left:0;justify-content:space-between;gap:6px;order:2}
+  .cf-brand{flex:1 1 auto}  .cf-acts{flex:1 1 100%;margin-left:0;justify-content:space-between;gap:6px;order:2}
   .cf-acts .cf-tools{display:flex;align-items:center;gap:6px;margin-left:auto}
   .vw-switch{order:-1}
   [data-view="mobile"] #cfCart{display:none}
+}
+
+/* 360px: 도구 줄이 한 줄에 들어가게 라벨을 아이콘으로만 */
+@media (max-width:380px){
+  .cf-acts .cf-tool .tx{display:none}
+  .cf-acts .cf-tool{padding:0 10px}
+  .cf-acts .cf-tools{gap:4px}
+  .cf-lock .sub{font-size:8.5px}
+  .cf-wordmark{height:24px}
 }
 
 /* ---------------------------------------------------------------- 섹션 타이포 (3단 통일) */
@@ -3060,10 +3079,10 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   <!-- ================= 상단 바 ================= -->
   <header class="cf-bar">
     <a class="cf-brand" href="./" aria-label="PARIS STUDIO · 파리 목동점 처음으로">
-      <span class="cf-mark" id="cfLogo" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false"><rect x="2" y="7" width="60" height="55" rx="16" fill="#8F4162"/><rect x="2" y="2" width="60" height="52" rx="16" fill="#B4577A"/><rect x="7.6" y="7.6" width="48.8" height="40.8" rx="11" fill="none" stroke="#FBF4EA" stroke-opacity=".38" stroke-width="1.2"/><path fill-rule="evenodd" fill="#FBF4EA" d="M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z"/></svg></span>
+      <img class="cf-wordmark" id="cfLogo" src="../assets/logo-paris-serif.svg" alt="" width="122" height="28" decoding="async">
       <span class="cf-lock">
-        <span class="wm"><b>PARIS</b><span class="br" aria-hidden="true"></span><i id="cfStore">목동점</i></span>
-        <span class="sub">STUDIO · 카페 통합 홈페이지</span>
+        <span class="wm"><i id="cfStore">목동점</i></span>
+        <span class="sub">카페 통합 홈페이지</span>
       </span>
     </a>
     <div class="cf-acts">
@@ -3091,6 +3110,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
     <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>파리 시네마</button>
     <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>파리 라이브</button>
     <a class="cf-tab" href="../brand/"><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
+    <a class="cf-tab" href="../badge/"><span class="em" aria-hidden="true">🪪</span>명함</a>
+    <a class="cf-tab" href="../partners/"><span class="em" aria-hidden="true">🧑‍💼</span>담당 영업자</a>
   </nav>
 
   <!-- ================= 본문(한 페이지 스크롤) ================= -->
@@ -4214,7 +4235,7 @@ function cartTotals() {
 /* ---------- 이미지 / 카드 ---------- */
 function imgHTML(p, cls) {
   if (p.img) return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`;
-  return `<div class="ph" aria-hidden="true"><span>${esc(p.name.slice(0, 1))}</span><i>사진 준비 중</i></div>`;
+  return `<div class="ph mono" aria-hidden="true"><span>${esc(p.name.slice(0, 1))}</span></div>`;
 }
 function badgeHTML(p) {
   if (!p.badge) return '';
@@ -7342,7 +7363,7 @@ window.PARIS_SHOP = {
     var store = $('#cfStore');
     if (store) store.textContent = n.replace(/^[^(]*\([^)]*\)\s*/, '').replace(/^파리\s*/, '').trim() || n;
     var logo = $('#cfLogo');
-    if (logo && !logo.querySelector('svg')) logo.textContent = n.charAt(0);
+    if (logo && logo.tagName !== 'IMG' && !logo.querySelector('svg')) logo.textContent = n.charAt(0);
     document.title = n + ' · 카페 통합 홈페이지';
 
     var bsub = $('#view-board .kb-sub');

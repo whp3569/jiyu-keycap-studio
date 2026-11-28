@@ -28,11 +28,23 @@
         '<a href="' + prefix() + 'terms/" style="color:#8F4162;font-weight:700">이용약관</a>' +
         '<a href="' + prefix() + 'credits/" style="color:#8F4162;font-weight:700">저작권·라이선스</a>' +
         '<a href="' + prefix() + 'careers/" style="color:#8F4162;font-weight:700">함께하기</a>' +
-        '<a href="' + prefix() + 'partners/" style="color:#8F4162;font-weight:700">파트너 확인</a>' +
+        '<a href="' + prefix() + 'badge/" style="color:#8F4162;font-weight:700">명함</a>' +
+        '<a href="' + prefix() + 'partners/" style="color:#8F4162;font-weight:700">담당 영업자</a>' +
+        '<a href="' + prefix() + 'join/" style="color:#8F4162;font-weight:700">명함 신청</a>' +
+        '<a href="' + prefix() + 'links/" style="color:#8F4162;font-weight:700">주소 모음</a>' +
         '<a href="' + prefix() + 'about/greeting/" style="color:#8F4162;font-weight:700">대표 인사말</a>' +
       '</div>' +
       '<div style="margin-top:6px">© 2026 PARIS STUDIO. All rights reserved. 이 사이트의 글·사진·영상·화면은 무단 전재·재배포할 수 없습니다.</div>';
     host.appendChild(box);
+    var nav = document.createElement('div');
+    nav.setAttribute('data-nav-footer', '1');
+    nav.style.cssText = 'flex-basis:100%';
+    host.appendChild(nav);
+    if (!document.querySelector('script[src$="site-nav.js"]')) {
+      var sc = document.createElement('script');
+      sc.src = prefix() + 'assets/site-nav.js';
+      document.body.appendChild(sc);
+    }
   }
   function prefix() {
     var s = document.querySelector('script[src$="site-footer.js"]');

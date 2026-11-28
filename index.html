@@ -99,7 +99,12 @@ body[data-theme="lavender"]{
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 [hidden]{display:none !important}
-html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;padding:0;height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+/* 둘러보기 섹션(앱 아래) */
+.k6-explore{background:var(--bg);padding:18px 13px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.k6-foot{background:var(--bg);padding:0 13px calc(24px + env(safe-area-inset-bottom));font-size:11px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;max-width:560px;margin:0 auto}
+.k6-foot a{color:var(--acc-2);font-weight:700;text-decoration:none}
 body{
   font-family:var(--font-body);color:var(--ink);background:var(--bg);
   position:fixed;inset:0;width:100%;
@@ -2461,7 +2466,12 @@ window.V6_SONGS = [
 })();
 
 </script>
+<section class="k6-explore" id="explore" aria-label="사이트 둘러보기">
+  <div data-explore><p style="font-size:12px;color:#7A6470;text-align:center;padding:14px 0">둘러보기를 불러오는 중…</p></div>
+</section>
+<footer class="k6-foot"><span>© 2026 PARIS STUDIO</span><a href="links/">주소 모음</a><a href="privacy/">개인정보처리방침</a><a href="terms/">이용약관</a></footer>
 <script src="assets/paris-track.js"></script>
 <script src="assets/install.js"></script>
+<script src="assets/site-footer.js"></script>
 </body>
 </html>

@@ -1252,6 +1252,12 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 <link rel="stylesheet" href="../assets/dark.css">
 </head>
 <body class="vw-page">
+<div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
+<style>.demo-top{position:sticky;top:0;z-index:9997;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
+ padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+.demo-top span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
+
 
 <div class="kb-app" id="kbApp">
 
@@ -1270,7 +1276,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         <div class="kb-sub">파리(PARIS) 목동점 · 손님 한 줄 후기</div>
       </div>
     </div>
-    <nav class="kb-nav" aria-label="다른 화면으로 이동"><a class="kb-navbtn" href="../cafe/" title="통합 홈"><span class="em" aria-hidden="true">&#127968;</span><span class="lb">통합 홈</span></a><a class="kb-navbtn" href="../shop/" title="쇼핑몰"><span class="em" aria-hidden="true">&#128717;</span><span class="lb">쇼핑몰</span></a><a class="kb-navbtn" href="../academy/" title="아카데미"><span class="em" aria-hidden="true">&#127891;</span><span class="lb">아카데미</span></a><a class="kb-navbtn" href="../brand/" title="브랜드"><span class="em" aria-hidden="true">&#127991;</span><span class="lb">브랜드</span></a><a class="kb-navbtn" href="../app/" title="앱 소개"><span class="em" aria-hidden="true">&#128241;</span><span class="lb">앱</span></a></nav>
+    <nav class="kb-nav" aria-label="다른 화면으로 이동"><a class="kb-navbtn" href="../cafe/" title="통합 홈"><span class="em" aria-hidden="true">&#127968;</span><span class="lb">통합 홈</span></a><a class="kb-navbtn" href="../shop/" title="쇼핑몰"><span class="em" aria-hidden="true">&#128717;</span><span class="lb">쇼핑몰</span></a><a class="kb-navbtn" href="../academy/" title="아카데미"><span class="em" aria-hidden="true">&#127891;</span><span class="lb">아카데미</span></a><a class="kb-navbtn" href="../brand/" title="브랜드"><span class="em" aria-hidden="true">&#127991;</span><span class="lb">브랜드</span></a><a class="kb-navbtn" href="../app/" title="앱 소개"><span class="em" aria-hidden="true">&#128241;</span><span class="lb">앱</span></a><a class="kb-navbtn" href="../badge/" title="온라인 명함"><span class="em" aria-hidden="true">&#128179;</span><span class="lb">명함</span></a><a class="kb-navbtn" href="../partners/" title="담당 영업자"><span class="em" aria-hidden="true">&#129489;</span><span class="lb">영업자</span></a></nav>
       <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
   </header>
 
