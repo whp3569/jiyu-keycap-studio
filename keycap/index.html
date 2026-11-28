@@ -242,6 +242,10 @@ h1{font-size:30px;color:var(--ink)}
     '스포츠카':'car/sports.webp','오픈카':'car/convertible.webp','택시':'car/taxi.webp','버스':'car/bus.webp','오토바이':'car/moto.webp'};
   var DESSERT_IMG={'마카롱':'dessert/macaron.webp','도넛':'dessert/donut.webp','케이크':'dessert/cake.webp','푸딩':'dessert/pudding.webp',
     '아이스크림':'dessert/icecream.webp','쿠키':'dessert/cookie.webp','와플':'dessert/waffle.webp','젤리':'dessert/jelly.webp','브라우니':'dessert/brownie.webp'};
+  /* 사무실 — 퇴사 만화 9장면(노래 순서대로). 키 이름은 그대로 두고 그림만 만화로 바꾼다. */
+  var OFFICE_IMG={'ESC':'office/01-resign.webp','ENTER':'office/02-box.webp','SPACE':'office/03-bye.webp',
+    'SHIFT':'office/04-outside.webp','TAB':'office/05-breeze.webp','⌘':'office/06-lunch.webp',
+    'DEL':'office/07-trip.webp','↑':'office/08-hobby.webp','♥':'office/09-grandma.webp'};
   /* ── 상판 규칙(공통) ─────────────────────────────────────────
      테마 5종이 모두 이 함수 하나로 키캡 상판을 그린다. 비율을 테마마다 따로
      계산하지 않는다. 64 단위 상자 기준: 상판 판(cream 링) 60, 그 위 그림 면 60.
@@ -294,8 +298,13 @@ h1{font-size:30px;color:var(--ink)}
     '<path d="M14 30q18-12 36 0z" fill="'+f.c1+'"/><circle cx="32" cy="20" r="4" fill="'+f.c1+'"/>'; }
   function dessertSvg(f){ var src=f.img||DESSERT_IMG[f.n], face=dessertFace(f);
     return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
-  function officeSvg(f){ return plate('kfc'+(kfcId++), f.c1, '<rect x="12" y="16" width="40" height="36" rx="8" fill="'+f.c2+'"/>'+
-    '<rect x="17" y="21" width="30" height="26" rx="4" fill="'+f.c1+'"/>'); }
+  /* 사무실 폴백 — 그림이 없거나 로드에 실패하면 책상에 앉은 사람 그림이 남는다. */
+  function officeFace(f){ return '<rect x="12" y="16" width="40" height="35" rx="11" fill="'+f.c2+'" opacity=".15"/>'+
+    '<circle cx="32" cy="29" r="6.2" fill="'+f.c2+'"/>'+
+    '<path d="M21 45q11-13 22 0z" fill="'+f.c2+'"/>'+
+    '<rect x="10" y="45.4" width="44" height="3.4" rx="1.7" fill="'+f.c2+'" opacity=".78"/>'; }
+  function officeSvg(f){ var src=f.img||OFFICE_IMG[f.n], face=officeFace(f);
+    return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
 
   var T = {
     fruit:{label:'과일', copy:'과즙 톡', make:fruitSvg, items:[
@@ -540,7 +549,7 @@ h1{font-size:30px;color:var(--ink)}
           label: t.label, copy: t.copy, vol: t.vol != null ? t.vol : .14,
           make: { fruit: fruitSvg, animal: animalSvg, car: carSvg, dessert: dessertSvg, office: officeSvg }[t.svg] || fruitSvg,
           items: (t.items || []).map(function (x) {
-            return { n: x.name, c1: x.c1, c2: x.c2, f: x.f, d: x.d, t: x.t, v: x.v };
+            return { n: x.name, c1: x.c1, c2: x.c2, f: x.f, d: x.d, t: x.t, v: x.v, img: x.img };
           })
         };
       });

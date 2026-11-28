@@ -368,7 +368,8 @@
           "t": "square",
           "v": [
             8
-          ]
+          ],
+          "img": "office/01-resign.webp"
         },
         {
           "name": "ENTER",
@@ -379,7 +380,8 @@
           "t": "triangle",
           "v": [
             10
-          ]
+          ],
+          "img": "office/02-box.webp"
         },
         {
           "name": "SPACE",
@@ -390,7 +392,8 @@
           "t": "triangle",
           "v": [
             14
-          ]
+          ],
+          "img": "office/03-bye.webp"
         },
         {
           "name": "SHIFT",
@@ -401,7 +404,8 @@
           "t": "square",
           "v": [
             9
-          ]
+          ],
+          "img": "office/04-outside.webp"
         },
         {
           "name": "TAB",
@@ -412,7 +416,8 @@
           "t": "square",
           "v": [
             8
-          ]
+          ],
+          "img": "office/05-breeze.webp"
         },
         {
           "name": "⌘",
@@ -423,7 +428,8 @@
           "t": "triangle",
           "v": [
             12
-          ]
+          ],
+          "img": "office/06-lunch.webp"
         },
         {
           "name": "DEL",
@@ -434,7 +440,8 @@
           "t": "square",
           "v": [
             18
-          ]
+          ],
+          "img": "office/07-trip.webp"
         },
         {
           "name": "↑",
@@ -445,7 +452,8 @@
           "t": "triangle",
           "v": [
             8
-          ]
+          ],
+          "img": "office/08-hobby.webp"
         },
         {
           "name": "♥",
@@ -456,9 +464,11 @@
           "t": "sine",
           "v": [
             16
-          ]
+          ],
+          "img": "office/09-grandma.webp"
         }
-      ]
+      ],
+      "note": "퇴사 만화 9장면(소연 '퇴사할게여' 노래 장면 순서). 키 이름·소리 파라미터는 그대로, 그림만 만화로 교체. 가사·음원은 쓰지 않는다."
     },
     {
       "id": "car",
