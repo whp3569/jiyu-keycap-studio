@@ -23,3 +23,8 @@
 
 ## Third-party services at runtime
 - GitHub Pages (hosting), Google Fonts (font files), Google Forms (only if a form URL is configured).
+
+## Libraries
+- **qrcode.js** (Kazuhiko Arase) — MIT. QR drawing on badges and the admin QR.
+- **jsQR** — Apache-2.0. Reads a QR from a photo **in the browser only** on the admin screen; the photo is never uploaded. Loaded only when the device has no built-in barcode reader.
+
