@@ -16,6 +16,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/missions.css">
 <style>
+:root{color-scheme:light}
+.ps-heroband{position:relative}
+.ps-heroband:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;height:calc(100% + 20px);z-index:-1;
+  background:linear-gradient(160deg,rgba(255,244,236,.9),rgba(251,226,232,.85) 55%,rgba(247,233,240,.55));
+  border-bottom:1px solid rgba(180,87,122,.18);border-top:1px solid rgba(180,87,122,.12)}
+.doors + .docts a:first-child{border-color:rgba(180,87,122,.35)}
+.sec .pm{border-color:rgba(180,87,122,.28);background:linear-gradient(180deg,#FFFDF8,#FDF3F6)}
+
 :root{--cream:#FBF4EA;--paper:#FFFDF8;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;--rose:#B4577A;--deep:#8F4162;
  --line:rgba(180,87,122,.2);--line2:rgba(180,87,122,.3);--wood:#3A2C24;--wood2:#241A15;
  --d:"Jua",-apple-system,sans-serif;--b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif}
@@ -85,7 +93,7 @@ h1{font-size:27px;margin-bottom:5px}
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero ps-heroband">
       <p class="kick">PARIS STUDIO · 파리 목동점</p>
       <h1>오늘은 어느 쪽으로 놀까요?</h1>
       <p class="lead">책상 위에 올리는 작은 말랑이, 카페 피아노로 박자 맞추기.</p>
