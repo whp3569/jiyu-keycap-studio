@@ -23,7 +23,9 @@
 <div class="stage" id="stage"></div>
 <script>
   var q = new URLSearchParams(location.search);
+  var base = location.pathname.replace(/\/tools\/[^/]*$/, '');
   var u = q.get('u') || '/admin/';
+  if (u.charAt(0) === '/') u = base + u;
   var w = parseInt(q.get('w') || '390', 10);
   var h = parseInt(q.get('h') || '844', 10);
   document.getElementById('info').textContent = u + ' · ' + w + '×' + h;
