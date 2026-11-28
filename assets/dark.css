@@ -38,3 +38,8 @@
   .lead,.desc p,.note p,.how{color:#D9CFC9}
   .h1sub,.sub,.dim,.note,.cap p,.cs-body .desc{color:#B7AAB1}
 }
+
+/* 이미지 비율 보존 — width/height 속성이 있어도 유동폭에서 늘어나지 않게.
+   (정사각 아이콘·로고처럼 높이를 고정해야 하는 요소는 각자의 클래스 규칙이 이 값을 덮어쓴다) */
+img{max-width:100%;height:auto}
+/* 예외: object-fit이 필요한 아이콘·아바타는 각 페이지에서 object-fit:cover/contain과 함께 높이를 지정한다. */

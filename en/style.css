@@ -53,3 +53,6 @@ td:first-child{color:var(--dim);width:32%}
   :root{--cream:#17131B;--paper:#221C27;--ink:#F4EDE6;--ink2:#D9CFC9;--dim:#A99CA4;--line:rgba(255,235,225,.16);--line2:rgba(255,235,225,.3);--rose:#D98BA6;--deep:#E7A8BE}
   body{background:var(--cream);background-image:none}
 }
+
+/* 이미지 비율 보존 */
+img{max-width:100%;height:auto}

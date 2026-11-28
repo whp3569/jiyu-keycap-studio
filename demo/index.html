@@ -42,7 +42,7 @@ a{color:inherit;text-decoration:none}
 h1,h2{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.5px}
 p{margin:0}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
-.top{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:12px}
+.top{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;gap:10px;padding:12px 0;font-size:12px}
 .top a{color:var(--rose-d);font-weight:800}
 .top .vws{margin-left:auto}
 .hero{padding:24px 0 4px}
@@ -66,8 +66,13 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .link{display:flex;gap:6px;margin-top:10px}
 .link input{flex:1;min-width:0;height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;font-size:11.5px;background:#FFFDF8;color:var(--ink2)}
 .link button{flex:none;height:42px;padding:0 12px;border-radius:10px;border:0;background:var(--rose-d);color:#fff;font-size:12px;font-weight:800}
-.preview{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#F1E6D8;position:relative}
-.preview iframe{width:100%;height:640px;border:0;display:block;background:#FBF4EA}
+.preview{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#F1E6D8;position:relative;
+  box-shadow:0 18px 34px -32px rgba(80,40,55,.85)}
+.preview:after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,244,234,0),#FBF4EA 88%);border-radius:0 0 18px 18px}
+.preview-cap{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:8px}
+.preview-cap a{color:var(--rose-d);font-weight:800}
+.preview iframe{width:100%;height:min(72vh,560px);border:0;display:block;background:#FBF4EA}
 .preview .bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--dim)}
 .preview .bar b{color:var(--ink2)}
 .note{font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.6}
@@ -116,6 +121,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
       <div class="bar"><b>미리보기</b><span id="pvLabel">파리 목동점 · 더스티 로즈 · 피아노</span><span style="margin-left:auto">실제 게임 화면</span></div>
       <iframe id="pv" title="매장 모드 미리보기" src="../cafe/game.html?embed=1" allow="autoplay" loading="lazy"></iframe>
     </div>
+    <p class="preview-cap"><span>미리보기는 아래쪽이 살짝 가려집니다 — 전체 화면은 ‘크게 열기’로 보세요.</span><a href="../cafe/game.html" target="_blank" rel="noopener">크게 열기 →</a></p>
   </div>
   <p class="note">※ 이 링크는 영업용 데모입니다. 결제·예약과 연결되지 않고, 실제 매장 적용은 상담 후 진행합니다.</p>
 </div>

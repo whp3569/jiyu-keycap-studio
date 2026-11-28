@@ -89,8 +89,8 @@ code{font-family:'InterB',ui-monospace,monospace;font-size:.92em;background:rgba
 .cv .cvlogo{height:26mm;margin-bottom:12mm}
 .cvdef{font-size:17pt;line-height:1.62;letter-spacing:-.6pt}
 .cvpair{display:flex;align-items:center;justify-content:center;gap:8mm;margin:14mm 0}
-.cvpair img:first-child{height:26mm}
-.cvpair img:last-child{height:32mm}
+.cvpair img:first-child{height:26mm;width:auto;flex:none}
+.cvpair img:last-child{height:32mm;width:auto;flex:none}
 .cvpair span{color:var(--rose);font-size:14pt}
 .cvfoot{position:absolute;left:0;right:0;bottom:18mm;font-size:8pt;color:var(--dim)}
 
@@ -259,6 +259,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
 @media (max-width:720px){.bk{padding:0 16px 56px}.bk-in{padding:28px 20px 26px;border-radius:16px}
   .bk h2{font-size:24px}.bk-lead{font-size:14px}.bk-price b{font-size:22px}}
 
+img[style*="height"]{object-fit:contain;width:auto}
 </style></head>
 <body class="mode-print">
 

@@ -125,6 +125,28 @@
     }
   }
 
+  /* 상단 '홈' 버튼 — 모든 페이지에서 /로 바로. 로고 이미지도 클릭 가능하게. */
+  function runHome() {
+    ['.top', '.bd-top', '.foot'].forEach(function (sel) {
+      var host = document.querySelector(sel);
+      if (!host || host.querySelector('[data-pnav-home]')) return;
+      var a = document.createElement('a');
+      a.href = BASE;
+      a.setAttribute('data-pnav-home', '1');
+      a.textContent = '홈';
+      a.style.cssText = 'font-weight:800;text-decoration:none;display:inline-flex;align-items:center';
+      host.insertBefore(a, host.firstChild);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img[src$="logo-paris-serif.svg"]'), function (img) {
+      var a = img.closest('a');
+      if (a) { a.href = BASE; return; }
+      var wrap = document.createElement('a');
+      wrap.href = BASE;
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+    });
+  }
+
   function run() {
     fetch(BASE + 'data/nav.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -140,7 +162,8 @@
       })
       .catch(function () {});
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
+  function boot() { runHome(); run(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
   window.ParisNav = { data: function () { return DATA; }, full: full };
 })();
