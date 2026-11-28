@@ -466,8 +466,7 @@ b{font-weight:800}
       <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
       <span class="k6-chip p" data-rw-points>P <b>0</b></span>
       <span class="k6-chip lv" data-rw-level>Lv1</span>
-      <button class="k6-chip" type="button" data-install title="홈 화면에 추가" style="border:0;cursor:pointer;font-weight:800">설치</button>
-    </div>
+          </div>
   </header>
 
   <nav class="k6-menu" id="menu" aria-label="게임 메뉴">
@@ -1461,6 +1460,8 @@ window.V6_SONGS = [
       '<button class="k6-pill" type="button" data-open="calc">맞추기 ›</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🏪</span>매장 모드</div><div class="ctl">' +
       '<button class="k6-pill" type="button" data-open="brand">' + (DB.brand.name || '파리 피아노') + ' ›</button></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">📲</span>홈 화면에 추가</div><div class="ctl">' +
+      '<button class="k6-pill" type="button" data-install>방법 보기 ›</button></div></div>';
     html += '<div class="k6-sheet-foot"><button type="button" data-open="guide">이용 안내 보기</button>' +
       '<button class="main" type="button" id="setDone">닫기</button></div>';
     openSheet('설정', html);
