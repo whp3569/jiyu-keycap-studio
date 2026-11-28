@@ -240,14 +240,17 @@ h1{font-size:30px;color:var(--ink)}
   var ANIMAL_IMG={'고양이':'animal/cat.webp','강아지':'animal/dog.webp','토끼':'animal/rabbit.webp','햄스터':'animal/hamster.webp','판다':'animal/panda.webp','여우':'animal/fox.webp','부엉이':'animal/owl.webp','펭귄':'animal/penguin.webp','코알라':'animal/koala.webp'};
   var CAR_IMG={'경차':'car/kei.webp','세단':'car/sedan.webp','SUV':'car/suv.webp','트럭':'car/truck.webp',
     '스포츠카':'car/sports.webp','오픈카':'car/convertible.webp','택시':'car/taxi.webp','버스':'car/bus.webp','오토바이':'car/moto.webp'};
+  var DESSERT_IMG={'마카롱':'dessert/macaron.webp','도넛':'dessert/donut.webp','케이크':'dessert/cake.webp','푸딩':'dessert/pudding.webp',
+    '아이스크림':'dessert/icecream.webp','쿠키':'dessert/cookie.webp','와플':'dessert/waffle.webp','젤리':'dessert/jelly.webp','브라우니':'dessert/brownie.webp'};
   /* ── 상판 규칙(공통) ─────────────────────────────────────────
      테마 5종이 모두 이 함수 하나로 키캡 상판을 그린다. 비율을 테마마다 따로
-     계산하지 않는다. 64 단위 상자 기준: 상판 판(cream 링) 60, 그 위 그림 면 58.
-     → 그림 면이 키캡 면의 58/64 = 90.6%를 차지하고, 흰 테두리 링 1단위만 남는다.
+     계산하지 않는다. 64 단위 상자 기준: 상판 판(cream 링) 60, 그 위 그림 면 60.
+     → 그림 면이 키캡 안쪽의 60/64 = 93.8%(1px 테두리 포함 실측 92.0%)를 차지하고,
+     판 둘레에 cream 여백 2단위 + 키캡 테두리 1px이 남아 키캡 구분은 유지된다.
      색 도형은 ART_ZOOM 하나로 같은 배율을 받고, 사진은 그 정사각형을 그대로 채운다. */
-  var PLATE=60, PLATE_R=10.5, ART=58, ART_R=10, ART_ZOOM=1.1, kfcId=0;
+  var PLATE=60, PLATE_R=10.5, ART=60, ART_R=10, ART_ZOOM=1.16, AX=(64-ART)/2, kfcId=0;
   function plateRing(id, tint){
-    return '<defs><clipPath id="'+id+'"><rect x="3" y="3" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'"/></clipPath>'+
+    return '<defs><clipPath id="'+id+'"><rect x="'+AX+'" y="'+AX+'" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'"/></clipPath>'+
       '<linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1">'+
         '<stop offset="0" stop-color="#FFFDFB"/><stop offset="1" stop-color="'+tint+'"/></linearGradient>'+
       '<radialGradient id="'+id+'g" cx=".33" cy=".2" r=".85">'+
@@ -257,21 +260,21 @@ h1{font-size:30px;color:var(--ink)}
         '<stop offset="1" stop-color="#3B2A32" stop-opacity=".16"/></radialGradient></defs>'+
       '<rect x="2" y="2" width="'+PLATE+'" height="'+PLATE+'" rx="'+PLATE_R+'" fill="url(#'+id+'b)"/>';
   }
-  /* inner: 그림 면(58×58) 안에 그릴 내용. tint: 사진이 없을 때 남는 바탕색. zoom: 색 도형만 공통 배율(사진은 그대로) */
+  /* inner: 그림 면(60×60) 안에 그릴 내용. tint: 사진이 없을 때 남는 바탕색. zoom: 색 도형만 공통 배율(사진은 그대로) */
   function plate(id, tint, inner, zoom){
     return plateRing(id, tint)+
-      '<rect x="3" y="3" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'" fill="url(#'+id+'b)"/>'+
+      '<rect x="'+AX+'" y="'+AX+'" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'" fill="url(#'+id+'b)"/>'+
       '<g clip-path="url(#'+id+')">'+
         (zoom===false ? inner : '<g transform="translate(32 32) scale('+ART_ZOOM+') translate(-32 -32)">'+inner+'</g>')+
       '</g>'+
-      '<rect x="3" y="3" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'" fill="url(#'+id+'g)"/>'+
+      '<rect x="'+AX+'" y="'+AX+'" width="'+ART+'" height="'+ART+'" rx="'+ART_R+'" fill="url(#'+id+'g)"/>'+
       '<rect x="2" y="2" width="'+PLATE+'" height="'+PLATE+'" rx="'+PLATE_R+'" fill="none" stroke="rgba(120,90,80,.20)" stroke-width=".9"/>';
   }
   /* 사진 테마(과일·동물·자동차) — 사진 정사각형이 그림 면을 꽉 채운다(slice, 잘라내는 크롭 없음).
      사진이 없거나 로드에 실패하면 아래 깔아 둔 색 도형(fallback)이 그대로 보인다. */
   function photoPlate(f, src, fallback){ var id='kfc'+(kfcId++);
     return plate(id, f.c1, (fallback||'')+
-      '<image href="'+src+'" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid slice" onerror="this.parentNode.removeChild(this)"><title>'+f.n+'</title></image>', false); }
+      '<image href="'+src+'" x="'+AX+'" y="'+AX+'" width="'+ART+'" height="'+ART+'" preserveAspectRatio="xMidYMid slice" onerror="this.parentNode.removeChild(this)"><title>'+f.n+'</title></image>', false); }
   function fruitSvg(f){ var src=f.img||FRUIT_IMG[f.n];
     var face='<circle cx="32" cy="32" r="22" fill="'+f.c2+'" opacity=".55"/><circle cx="32" cy="32" r="14" fill="'+f.c1+'"/>';
     return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
@@ -287,8 +290,10 @@ h1{font-size:30px;color:var(--ink)}
     '<rect x="24" y="22" width="7" height="6" rx="2" fill="#E9F1F7" opacity=".8"/>'; }
   function carSvg(f){ var src=f.img||CAR_IMG[f.n], face=carFace(f);
     return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
-  function dessertSvg(f){ return plate('kfc'+(kfcId++), f.c1, '<rect x="12" y="26" width="40" height="22" rx="9" fill="'+f.c2+'"/>'+
-    '<path d="M14 30q18-12 36 0z" fill="'+f.c1+'"/><circle cx="32" cy="20" r="4" fill="'+f.c1+'"/>'); }
+  function dessertFace(f){ return '<rect x="12" y="26" width="40" height="22" rx="9" fill="'+f.c2+'"/>'+
+    '<path d="M14 30q18-12 36 0z" fill="'+f.c1+'"/><circle cx="32" cy="20" r="4" fill="'+f.c1+'"/>'; }
+  function dessertSvg(f){ var src=f.img||DESSERT_IMG[f.n], face=dessertFace(f);
+    return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
   function officeSvg(f){ return plate('kfc'+(kfcId++), f.c1, '<rect x="12" y="16" width="40" height="36" rx="8" fill="'+f.c2+'"/>'+
     '<rect x="17" y="21" width="30" height="26" rx="4" fill="'+f.c1+'"/>'); }
 
