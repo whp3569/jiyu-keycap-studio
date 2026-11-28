@@ -503,7 +503,7 @@ h1{
   function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
-  S.memBest = Number(lsGet('jk_mem_best', '1')) || 1;
+  S.memBest = Number(lsGet('jk_mem_best', '0')) || 0;
   S.catchBest = Number(lsGet('jk_catch_best', '0')) || 0;
   S.sound = lsGet('jk_sound', '1') === '1';
   S.theme = Number(lsGet('jk_theme', '0')) || 0;
@@ -802,7 +802,7 @@ h1{
   function memSuccess(btn){
     S.accepting = false;
     var done = S.seq.length;
-    if (done + 1 > S.memBest){ S.memBest = done + 1; lsSet('jk_mem_best', String(S.memBest)); }
+    if (done > S.memBest){ S.memBest = done; lsSet('jk_mem_best', String(S.memBest)); }
     S.seq.push(rndKey());
     S.step = 0;
     updateChips();
