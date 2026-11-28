@@ -116,7 +116,7 @@ h1{font-size:30px;color:var(--ink)}
   </section>
 
   <div class="grid" id="cards"></div>
-  <p class="note">지금은 소개만 합니다. 주문·결제는 열지 않았습니다. 가격과 재고는 매장에서 문의해 주세요.</p>
+  <p class="note">지금은 소개만 합니다. 주문·결제는 열지 않았습니다. 가격과 재고는 매장에서 문의해 주세요. 키캡 그림은 <b style="color:var(--deep)">이미지 예시</b>이며 실제 제품과 다를 수 있습니다.</p>
 
   <div class="pm-wrap" aria-label="오늘의 미션"><div data-missions></div></div>
 
@@ -241,10 +241,18 @@ h1{font-size:30px;color:var(--ink)}
     var id='kfc'+(kfcId++);
     return base+'<clipPath id="'+id+'"><circle cx="32" cy="34" r="19"/></clipPath>'+
       '<image href="'+src+'" x="13" y="15" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')" onerror="this.parentNode.removeChild(this)"><title>'+f.n+'</title></image>'; }
-  function animalSvg(f){ return '<circle cx="32" cy="36" r="17" fill="'+f.c2+'"/>'+
+  var ANIMAL_IMG={'고양이':'animal/cat.webp','강아지':'animal/dog.webp','토끼':'animal/rabbit.webp','햄스터':'animal/hamster.webp','판다':'animal/panda.webp','여우':'animal/fox.webp','부엉이':'animal/owl.webp','펭귄':'animal/penguin.webp','코알라':'animal/koala.webp'};
+  var kfaId=0;
+  function animalFace(f){ return '<circle cx="32" cy="36" r="17" fill="'+f.c2+'"/>'+
     '<path d="M18 22l4-10 8 8zM46 22l-4-10-8 8z" fill="'+f.c1+'"/>'+
     '<circle cx="26" cy="34" r="2.6" fill="#3B2A2E"/><circle cx="38" cy="34" r="2.6" fill="#3B2A2E"/>'+
     '<path d="M29 41q3 3 6 0" stroke="#3B2A2E" stroke-width="2" fill="none" stroke-linecap="round"/>'; }
+  function animalSvg(f){ var src=f.img||ANIMAL_IMG[f.n];
+    if(!src) return animalFace(f);
+    var id='kfa'+(kfaId++);
+    return '<clipPath id="'+id+'"><circle cx="32" cy="36" r="18"/></clipPath>'+
+      '<image href="'+src+'" x="10" y="14" width="44" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+id+')"'+
+      ' data-n="'+f.n+'" data-c1="'+f.c1+'" data-c2="'+f.c2+'"><title>'+f.n+'</title></image>'; }
   function carSvg(f){ return '<path d="M8 42h48v-8c0-3-2-4-5-5l-8-9c-2-2-4-3-7-3H24c-3 0-5 1-7 3l-6 9c-3 1-3 2-3 5z" fill="'+f.c2+'"/>'+
     '<rect x="14" y="42" width="36" height="4" rx="2" fill="'+f.c1+'"/>'+
     '<circle cx="20" cy="47" r="5" fill="#2B2530"/><circle cx="44" cy="47" r="5" fill="#2B2530"/>'+
@@ -267,15 +275,15 @@ h1{font-size:30px;color:var(--ink)}
       {n:'멜론',c1:'#F2F7C8',c2:'#B9CE5A',f:470,d:.15,t:'sine',v:[10,20,10,20,10],img:'images/fruit/melon.jpg'}
     ]},
     animal:{label:'동물', copy:'울음 한 번', make:animalSvg, items:[
-      {n:'고양이',c1:'#F7D9B8',c2:'#D99B5C',f:540,d:.22,t:'sine',v:[30],slide:1.35},
-      {n:'강아지',c1:'#EBD3B0',c2:'#B47A4A',f:300,d:.12,t:'square',v:[14,40,14],rep:2},
-      {n:'토끼',c1:'#FBE6EC',c2:'#E7A9BC',f:760,d:.09,t:'sine',v:[16]},
-      {n:'햄스터',c1:'#F5DCB8',c2:'#CE9A64',f:920,d:.06,t:'triangle',v:[10,20,10]},
-      {n:'판다',c1:'#F2F2F2',c2:'#8A8A8A',f:250,d:.18,t:'sine',v:[40]},
-      {n:'여우',c1:'#FFD2A6',c2:'#E06A2B',f:660,d:.14,t:'sawtooth',v:[12,30,12]},
-      {n:'부엉이',c1:'#E6D6B8',c2:'#8A6A3A',f:430,d:.26,t:'sine',v:[26],slide:.8},
-      {n:'펭귄',c1:'#E6F0F7',c2:'#4A6A86',f:340,d:.1,t:'square',v:[12]},
-      {n:'코알라',c1:'#DCDCE2',c2:'#8E8E9A',f:290,d:.3,t:'sine',v:[50]}
+      {n:'고양이',c1:'#F7D9B8',c2:'#D99B5C',f:540,d:.22,t:'sine',v:[30],slide:1.35,img:'animal/cat.webp'},
+      {n:'강아지',c1:'#EBD3B0',c2:'#B47A4A',f:300,d:.12,t:'square',v:[14,40,14],rep:2,img:'animal/dog.webp'},
+      {n:'토끼',c1:'#FBE6EC',c2:'#E7A9BC',f:760,d:.09,t:'sine',v:[16],img:'animal/rabbit.webp'},
+      {n:'햄스터',c1:'#F5DCB8',c2:'#CE9A64',f:920,d:.06,t:'triangle',v:[10,20,10],img:'animal/hamster.webp'},
+      {n:'판다',c1:'#F2F2F2',c2:'#8A8A8A',f:250,d:.18,t:'sine',v:[40],img:'animal/panda.webp'},
+      {n:'여우',c1:'#FFD2A6',c2:'#E06A2B',f:660,d:.14,t:'sawtooth',v:[12,30,12],img:'animal/fox.webp'},
+      {n:'부엉이',c1:'#E6D6B8',c2:'#8A6A3A',f:430,d:.26,t:'sine',v:[26],slide:.8,img:'animal/owl.webp'},
+      {n:'펭귄',c1:'#E6F0F7',c2:'#4A6A86',f:340,d:.1,t:'square',v:[12],img:'animal/penguin.webp'},
+      {n:'코알라',c1:'#DCDCE2',c2:'#8E8E9A',f:290,d:.3,t:'sine',v:[50],img:'animal/koala.webp'}
     ]},
     car:{label:'자동차', copy:'경적 빵', vol:.45, make:carSvg, items:[
       {n:'경차',c1:'#FFE08A',c2:'#E8A21A',f:520,d:.15,t:'square',v:[20]},
@@ -337,6 +345,13 @@ h1{font-size:30px;color:var(--ink)}
         '<span class="kp-art" aria-hidden="true"><svg viewBox="0 0 64 64">'+th.make(f)+'</svg></span>'+
         '<span class="kp-nm">'+f.n+'</span></button>';
     }).join('');
+    /* 동물 사진이 없거나 로드에 실패하면 색 도형(animalFace)으로 되돌린다. */
+    Array.prototype.forEach.call(grid.querySelectorAll('.kp-art svg image[data-n]'), function(im){
+      im.addEventListener('error', function(){
+        var svg=im.ownerSVGElement; if(!svg || !svg.parentNode) return;
+        svg.innerHTML=animalFace({n:im.getAttribute('data-n'), c1:im.getAttribute('data-c1'), c2:im.getAttribute('data-c2')});
+      });
+    });
     /* 과일 사진이 없거나 로드에 실패하면 아래 색 원(fruitSvg 기본형)만 남긴다. */
     Array.prototype.forEach.call(grid.querySelectorAll('svg image'), function(im){
       im.addEventListener('error', function(){ if(im.parentNode) im.parentNode.removeChild(im); });
