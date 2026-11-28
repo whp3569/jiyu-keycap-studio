@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "form_url": "",
+  "review_days": 3,
+  "note": "지원 접수용 구글 폼 주소를 여기에 넣으면 /careers/ 제출이 폼으로도 이어집니다. 비어 있으면 기기 저장 + 전화 안내로 동작합니다.",
+  "retention_months": 3
+}

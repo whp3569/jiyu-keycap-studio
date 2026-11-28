@@ -4,6 +4,22 @@
   "note": "버전별 변경 내역. 새 버전은 맨 위에 추가합니다.",
   "releases": [
     {
+      "version": "v7.0",
+      "date": "2026-11-29",
+      "summary": "보여 주는 사이트에서 돌아가는 제품으로. 측정·상담·체험·영문·곡 데이터 분리.",
+      "items": [
+        "익명 자체 집계(paris-track.js)와 /insight/ 대시보드 — 쿠키·IP 저장 없음",
+        "/contact/ 상담·체험 신청(영업일 1~2일 안내) 과 /demo/ 매장 데모 링크 생성",
+        "영문 4페이지(/en/·brand·data·about)와 한국어 페이지 EN 연결",
+        "sitemap.xml·robots.txt·JSON-LD·페이지별 OG 이미지(1200×630)",
+        "학습 코스 4단계(입문·기초·중급·상급)와 /app/ ‘내 기록’",
+        "곡 데이터를 data/songs.json으로 분리 — 코드 수정 없이 곡 추가",
+        "홈 화면 추가 원스톱 — Android 네이티브 설치 창, iOS 3단계 시트, 설치 감지 시 숨김",
+        "아이콘 세트 재작업 — 1024/512/192/180/32·maskable·mono, manifest·apple-touch 연결",
+        "버전 표기를 data/site.config.json 한 곳에서 관리"
+      ]
+    },
+    {
       "version": "v6.3",
       "date": "2026-11-29",
       "summary": "초대함·관리자 숨김 반영·협업 만화. v6.2에서 미룬 3건 마무리.",
