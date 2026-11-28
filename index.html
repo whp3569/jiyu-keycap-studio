@@ -940,7 +940,7 @@ window.V6_SONGS = [
     return '';
   }
   function loadSongFile() {
-    return fetch('../data/songs.json', { cache: 'no-store' })
+    return fetch('data/songs.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !Array.isArray(j.songs) || !j.songs.length) return false;
