@@ -1,7 +1,7 @@
 {
- "pages": 58,
- "links": 660,
- "name_links": 156,
+ "pages": 63,
+ "links": 753,
+ "name_links": 171,
  "issues": [
   {
    "type": "자기 자신",
@@ -17,6 +17,14 @@
    "text": "아카데미",
    "href": "../academy/",
    "dest": "/academy/",
+   "status": 200
+  },
+  {
+   "type": "빈 링크",
+   "page": "/admin/index.html",
+   "text": "QR 링크 그대로 열기",
+   "href": "#",
+   "dest": "/admin/",
    "status": 200
   },
   {
@@ -85,14 +93,6 @@
   },
   {
    "type": "자기 자신",
-   "page": "/index.html",
-   "text": "홈",
-   "href": "./",
-   "dest": "/",
-   "status": 200
-  },
-  {
-   "type": "자기 자신",
    "page": "/install/index.html",
    "text": "앱 설치 안내",
    "href": "../install/",
@@ -105,6 +105,22 @@
    "text": "말랑 키캡 눌러 보기",
    "href": "./",
    "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/ladder/index.html",
+   "text": "🎢 사다리",
+   "href": "../ladder/",
+   "dest": "/ladder/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/omok/index.html",
+   "text": "⚫ 오목",
+   "href": "../omok/",
+   "dest": "/omok/",
    "status": 200
   },
   {
@@ -137,6 +153,14 @@
    "text": "배경화면",
    "href": "./",
    "dest": "/wallpaper/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/yut/index.html",
+   "text": "🪵 윷놀이",
+   "href": "../yut/",
+   "dest": "/yut/",
    "status": 200
   }
  ],
@@ -221,8 +245,8 @@
   {
    "page": "/about/index.html",
    "text": "메일 문의",
-   "href": "mailto:whp3569@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
-   "dest": "mailto:whp3569@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
+   "href": "mailto:pariscafelive@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
+   "dest": "mailto:pariscafelive@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
    "status": ""
   },
   {
@@ -360,7 +384,7 @@
   },
   {
    "page": "/cafe/index.html",
-   "text": "▶ 파리 피아노 v7.0 동요·클래식 32곡 · 진도 게이지 · 매장 모",
+   "text": "▶ 파리 피아노 동요·클래식 32곡 · 진도 게이지 · 매장 모드 바로 ",
    "href": "game.html",
    "dest": "/cafe/game.html",
    "status": 200
@@ -426,6 +450,27 @@
    "text": "홈",
    "href": "../",
    "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/clover/index.html",
+   "text": "‹ 공모전",
+   "href": "../contest/",
+   "dest": "/contest/",
+   "status": 200
+  },
+  {
+   "page": "/clover/index.html",
+   "text": "홈",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/clover/index.html",
+   "text": "공모전으로 돌아가기",
+   "href": "../contest/",
+   "dest": "/contest/",
    "status": 200
   },
   {
@@ -647,21 +692,14 @@
   },
   {
    "page": "/index.html",
-   "text": "홈",
-   "href": "./",
-   "dest": "/",
-   "status": 200
-  },
-  {
-   "page": "/index.html",
-   "text": "말랑 키캡 눌러 보기",
+   "text": "말랑 키캡",
    "href": "keycap/",
    "dest": "/keycap/",
    "status": 200
   },
   {
    "page": "/index.html",
-   "text": "파리 피아노 연주 게임",
+   "text": "파리 피아노",
    "href": "piano/",
    "dest": "/piano/",
    "status": 200
@@ -675,16 +713,16 @@
   },
   {
    "page": "/index.html",
-   "text": "M 말랑 키캡 눌러 보기MALLANG KEYCAP책상 위에 올리는 작은 ",
+   "text": "말랑 키캡1개부터 · 5테마 45종 · 눌러 보기 8,800원부터",
    "href": "keycap/",
    "dest": "/keycap/",
    "status": 200
   },
   {
    "page": "/index.html",
-   "text": "파리 피아노 연주 게임PARIS PIANO카페 피아노로 박자 맞추기 ›",
-   "href": "piano/",
-   "dest": "/piano/",
+   "text": "전체 메뉴 ›",
+   "href": "links/",
+   "dest": "/links/",
    "status": 200
   },
   {
@@ -692,6 +730,13 @@
    "text": "게임 공모전우리 가게를 게임으로 — 출품 접수",
    "href": "contest/",
    "dest": "/contest/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "파리 클로버공모전 예시 작품 · 클로버 다마고치",
+   "href": "clover/",
+   "dest": "/clover/",
    "status": 200
   },
   {
@@ -793,6 +838,27 @@
    "status": 200
   },
   {
+   "page": "/karaoke/index.html",
+   "text": "말랑 키캡 ›",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/karaoke/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/karaoke/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
    "page": "/keycap/index.html",
    "text": "‹ PARIS STUDIO",
    "href": "../",
@@ -849,6 +915,13 @@
    "status": 200
   },
   {
+   "page": "/ladder/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
    "page": "/links/index.html",
    "text": "‹ 파리 홈",
    "href": "../cafe/",
@@ -867,6 +940,20 @@
    "text": "문의",
    "href": "../contact/",
    "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/live/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/live/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
    "status": 200
   },
   {
@@ -888,6 +975,13 @@
    "text": "파리 피아노",
    "href": "../piano/",
    "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/omok/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
    "status": 200
   },
   {
@@ -921,8 +1015,8 @@
   {
    "page": "/paris-data/index.html",
    "text": "메일 문의",
-   "href": "mailto:whp3569@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
-   "dest": "mailto:whp3569@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
+   "href": "mailto:pariscafelive@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
+   "dest": "mailto:pariscafelive@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
    "status": ""
   },
   {
@@ -976,6 +1070,20 @@
   },
   {
    "page": "/piano/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/price/index.html",
+   "text": "말랑 키캡",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/price/index.html",
    "text": "전체 메뉴",
    "href": "../links/",
    "dest": "/links/",
@@ -1083,6 +1191,13 @@
    "page": "/s/01081823375/index.html",
    "text": "홈",
    "href": "https://whp3569.github.io/jiyu-keycap-studio/",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/shop/index.html",
+   "text": "홈",
+   "href": "../",
    "dest": "/",
    "status": 200
   },
@@ -1221,6 +1336,13 @@
   },
   {
    "page": "/why/index.html",
+   "text": "말랑 키캡 5테마 보기",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/why/index.html",
    "text": "홈으로",
    "href": "../",
    "dest": "/",
@@ -1231,6 +1353,13 @@
    "text": "파리 스튜디오 소개",
    "href": "../about/",
    "dest": "/about/",
+   "status": 200
+  },
+  {
+   "page": "/yut/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
    "status": 200
   }
  ],

@@ -612,6 +612,11 @@ body[data-view="gallery"] .slotstrip{display:none}
 <div class="app" id="app">
 
   <header class="menubar">
+    <a href="./" id="btnExit" aria-label="스튜디오 나가기 — 홈으로" title="홈으로"
+       onclick="try{if(history.length>1){event.preventDefault();history.back();return false}}catch(e){}"
+       style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;
+       margin-right:4px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+       color:#fff;font-size:20px;font-weight:800;text-decoration:none;line-height:1">‹</a>
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">지유의 키캡 스튜디오</span>
@@ -3463,5 +3468,6 @@ function paintSlot(ctx, slot, w, h) {
 })();
 
 </script>
+<script src="./assets/page-guard.js" defer></script>
 </body>
 </html>
