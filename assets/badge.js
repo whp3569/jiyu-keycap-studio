@@ -169,6 +169,12 @@
     g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
     g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
   }
+  function ellipsis(g, text, maxW) {
+    var t = String(text || '');
+    if (g.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
   function wrap(g, text, x, y, maxW, lh) {
     var words = String(text || '').split(/\s+/), line = '', yy = y;
     for (var i = 0; i < words.length; i++) {
@@ -280,22 +286,26 @@
     g.restore();
     g.fillStyle = '#B4577A'; g.fillRect(bx, by + 26, 8, bh - 52);
     drawWordmark(g, bx + 62, by + 96, 34);
+    /* 왼쪽 블록은 폭을 고정하고 넘치면 …로 자른다(오른쪽 연락처와 겹치지 않게) */
+    var lx = bx + 62, lmax = 400;
     g.fillStyle = '#33242C'; g.font = '800 54px -apple-system, "Apple SD Gothic Neo", sans-serif';
-    g.fillText(cfg.name || '', bx + 62, by + 210);
+    g.fillText(ellipsis(g, cfg.name || '', lmax), lx, by + 210);
     g.fillStyle = '#8F4162'; g.font = '800 24px -apple-system, sans-serif';
-    g.fillText((cfg.title || '') + ' · PARIS STUDIO', bx + 62, by + 254);
+    g.fillText(ellipsis(g, (cfg.title || '') + ' · PARIS STUDIO', lmax), lx, by + 254);
     g.fillStyle = '#7A6470'; g.font = '500 22px -apple-system, sans-serif';
-    g.fillText(cfg.company || '파리(PARIS) 목동점', bx + 62, by + 300);
+    g.fillText(ellipsis(g, cfg.company || '파리(PARIS) 목동점', lmax), lx, by + 296);
 
+    /* 오른쪽 블록: 오른쪽 정렬, 줄 간격을 벌려 왼쪽과 같은 줄에 겹치지 않게 */
     g.textAlign = 'right';
+    var rx = bx + bw - 46;
     g.fillStyle = '#8F4162'; g.font = '800 26px -apple-system, sans-serif';
-    if (cfg.phone) g.fillText(prettyPhone(cfg.phone), bx + bw - 224, by + 210);
-    g.fillStyle = '#4A3A44'; g.font = '500 22px -apple-system, sans-serif';
-    if (cfg.email) g.fillText(cfg.email, bx + bw - 224, by + 250);
-    if (cfg.address) g.fillText(String(cfg.address).length > 26 ? String(cfg.address).slice(0, 26) + '…' : cfg.address, bx + bw - 224, by + 288);
+    if (cfg.phone) g.fillText(prettyPhone(cfg.phone), rx, by + 214);
+    g.fillStyle = '#4A3A44'; g.font = '500 20px -apple-system, sans-serif';
+    if (cfg.email) g.fillText(ellipsis(g, cfg.email, 330), rx, by + 254);
+    if (cfg.address) g.fillText(ellipsis(g, String(cfg.address).replace(/\s*,?\s*1층.*$/, ''), 340), rx, by + 284);
     g.textAlign = 'left';
     if (matrix) {
-      var qs2 = 150, qx2 = bx + bw - 46 - qs2, qy2 = by + bh - 46 - qs2;
+      var qs2 = 140, qx2 = bx + bw - 46 - qs2, qy2 = by + bh - 34 - qs2;
       g.strokeStyle = 'rgba(180,87,122,.22)'; g.lineWidth = 1.5;
       roundRect(g, qx2 - 8, qy2 - 8, qs2 + 16, qs2 + 16, 12); g.stroke();
       drawQrOnCanvas(g, matrix, qx2, qy2, qs2);
