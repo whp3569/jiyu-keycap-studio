@@ -90,7 +90,8 @@
     el = cfg;
     var url = (cfg.qr_url || SITE + '/badge/').trim() || SITE + '/badge/';
     var phone = cfg.phone || '';
-    var showPhone = cfg.phone_public !== false;
+    /* 영업용 명함은 번호를 그대로 노출한다(2026-11-29 지시). 고객용이 필요하면 설정에서 끈다. */
+    var showPhone = cfg.showPhone !== false && cfg.phone_public !== false;
 
     fitText(q('[data-bd="name"]', root), cfg.name);
     fitText(q('[data-bd="role"]', root), cfg.title);
@@ -111,13 +112,7 @@
     if (ph) {
       if (!phone) { ph.textContent = ''; ph.hidden = true; }
       else if (showPhone) {
-        ph.innerHTML = '<a href="' + telHref(phone) + '">' + maskPhone(phone) + '</a>';
-        ph.style.cursor = 'pointer';
-        ph.onclick = function (ev) {
-          ev.preventDefault();
-          ph.innerHTML = '<a href="' + telHref(phone) + '">' + prettyPhone(phone) + '</a>';
-          ph.onclick = null; ph.style.cursor = 'default';
-        };
+        ph.innerHTML = '<a href="' + telHref(phone) + '">' + prettyPhone(phone) + '</a>';
       } else { ph.textContent = maskPhone(phone); }
     }
     var mail = q('[data-bd="bc-mail"]', root);
@@ -133,7 +128,7 @@
   var wake = null;
   function enterPresent() {
     document.body.classList.add('bd-presenting');
-    try { history.pushState({ bdPresent: 1 }, ''); } catch (e) {}
+    try { history.pushState({ bdPresent: 1 }, ''); document.body.setAttribute('data-bd-pushed', '1'); } catch (e) {}
     if ('wakeLock' in navigator && navigator.wakeLock && navigator.wakeLock.request) {
       try { navigator.wakeLock.request('screen').then(function (l) { wake = l; }).catch(function () {}); } catch (e) {}
     }
@@ -142,11 +137,17 @@
   }
   function exitPresent() {
     document.body.classList.remove('bd-presenting');
+    try { if (document.body.getAttribute('data-bd-pushed') === '1') { document.body.removeAttribute('data-bd-pushed'); history.back(); } } catch (e) {}
     if (wake) { try { wake.release(); } catch (e) {} wake = null; }
   }
   function bindPresent() {
     var btn = document.getElementById('bdPresent');
     if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); enterPresent(); });
+    var close = document.getElementById('bdPresClose');
+    if (close) close.addEventListener('click', function (e) { e.preventDefault(); exitPresent(); });
+    var pshare = document.getElementById('bdPresShare');
+    if (pshare) pshare.addEventListener('click', function (e) { e.preventDefault(); shareLink(el || window.BADGE_CFG || {}); });
+    if (pshare && !navigator.share) pshare.textContent = '주소 복사';
     window.addEventListener('popstate', function () {
       if (document.body.classList.contains('bd-presenting')) exitPresent();
     });
@@ -316,17 +317,49 @@
   }
 
   /* 공유 기본 = 링크 공유(휴대폰 공유 시트 → 카카오톡). 미지원이면 링크 복사. */
+  function shareUrl(cfg) {
+    var base = cfg.qr_url || (SITE + '/badge/');
+    return base + (base.indexOf('?') < 0 ? '?' : '&') + 'utm_source=kakao&utm_medium=share';
+  }
   function shareLink(cfg) {
-    var url = cfg.qr_url || (SITE + '/badge/');
-    var data = { title: (cfg.name || 'PARIS STUDIO') + ' · PARIS STUDIO', text: (cfg.title || '') + ' ' + (cfg.name || '') + ' — PARIS STUDIO 사원증', url: url };
+    var url = shareUrl(cfg);
+    var lines = [
+      (cfg.name || '') + ' ' + (cfg.title || ''),
+      cfg.company || 'PARIS STUDIO',
+      cfg.phone ? '전화 ' + prettyPhone(cfg.phone) : '',
+      cfg.address ? cfg.address : '',
+      url
+    ].filter(Boolean);
+    var data = { title: (cfg.name || 'PARIS STUDIO') + ' · PARIS STUDIO 명함', text: lines.join('\n'), url: url };
     if (navigator.share) {
       return navigator.share(data).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        copyText(url, '공유 시트를 열지 못해 주소를 복사했어요');
+        /* 2순위: 명함 이미지 파일 공유 */
+        return shareImageFile(cfg).then(function (ok) {
+          if (!ok) copyText(url, '공유 시트를 열지 못해 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요');
+        });
       });
     }
-    copyText(url, '이 브라우저는 공유 시트가 없어 주소를 복사했어요');
-    return Promise.resolve();
+    return shareImageFile(cfg).then(function (ok) {
+      if (!ok) copyText(url, '이 브라우저는 공유 시트가 없어 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요');
+    });
+  }
+  function shareImageFile(cfg) {
+    if (!navigator.share || !navigator.canShare) return Promise.resolve(false);
+    return loadImg(cfg.photo).then(function (img) {
+      cfg._photoImg = img;
+      var cv = buildShare(cfg, null);
+      return new Promise(function (res) {
+        cv.toBlob(function (blob) {
+          if (!blob) return res(false);
+          var file = new File([blob], 'paris-studio-badge.png', { type: 'image/png' });
+          if (!navigator.canShare({ files: [file] })) return res(false);
+          navigator.share({ files: [file], title: (cfg.name || '') + ' 명함', text: shareUrl(cfg) })
+            .then(function () { res(true); })
+            .catch(function () { res(false); });
+        }, 'image/png');
+      });
+    }).catch(function () { return false; });
   }
   function copyText(text, msg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
