@@ -40,11 +40,86 @@
 <meta name="theme-color" content="#FFF7F0">
 <title>파리(PARIS) 목동점 · 카페 키캡 보드 (게시판 데모)</title>
 <meta name="description" content="카페 손님 한 줄 후기 게시판 — 사장님 답글·공지·CSV 내보내기까지. 영업용 데모.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="파리(PARIS) 목동점 · 카페 키캡 보드">
+<meta property="og:description" content="카페 손님 한 줄 후기 게시판 — 사장님 답글·공지·CSV 내보내기까지.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/board/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%ED%8C%8C%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
+/* ==========================================================================
+   파리(PARIS) — 디자인 토큰 (다섯 페이지 공통)
+   색 · 모서리 · 그림자 · 간격 · 타이포 4단계 · 트랜지션
+   ========================================================================== */
+:root{
+  /* 색 */
+  --c-ink:#33243E;      --c-ink2:#5B4B66;   --c-dim:#8E7C9A;   --c-faint:#A99AB4;
+  --c-paper:#FFFDFB;    --c-cream:#FFF8F2; --c-pink:#FFEFF6;  --c-lilac:#F7F0FF;
+  --c-line:#EFE6F3;     --c-line2:rgba(140,110,165,.14);
+  --c-acc:#E05B8C;      --c-acc2:#7E5BD6;  --c-gold:#8A5A00;  --c-green:#1B7250;
+  --c-rose:#8A2E4E;
+
+  /* 모서리 3단계 */
+  --r-sm:10px; --r-md:16px; --r-lg:24px;
+
+  /* 그림자 */
+  --sh-1:0 2px 8px -6px rgba(90,40,110,.35);
+  --sh-2:0 10px 24px -20px rgba(90,40,110,.55);
+  --sh-3:0 24px 60px -30px rgba(40,10,70,.42);
+
+  /* 간격 8px 배수 */
+  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:64px;
+
+  /* 타이포 4단계 (모바일) */
+  --fs-h1:26px; --fs-h2:18px; --fs-b:14px; --fs-c:11px;
+  --lh-h:1.24; --lh-b:1.55; --ls-h:-.7px;
+
+  /* 모션 */
+  --t:160ms cubic-bezier(.4,0,.2,1);
+  --sh-ring:0 0 0 3px rgba(224,91,140,.22);
+}
+@media (min-width:900px){
+  :root{ --fs-h1:34px; --fs-h2:22px; --fs-b:15px; --fs-c:12px; }
+}
+
+/* 공통 마감 */
+.cf-page,.mk-scope,.kb-app,.ac-page{ -webkit-text-size-adjust:100%; }
+.cf-page b,.mk-scope b,.kb-app b,.ac-page b{ font-weight:800; }
+
+/* 숫자는 폭 고정으로 흔들림 없이 */
+.cf-nb,.wchip b,.sumrow .v,.sumtotal .v,.rwa-stat b,.rwb-t td,.adw-cnt,.kb-stat b,.price,.pr{
+  font-variant-numeric:tabular-nums;
+}
+
+/* 키보드 포커스는 항상 또렷하게 */
+.cf-page :focus-visible,.mk-scope :focus-visible,.kb-app :focus-visible,.ac-page :focus-visible,
+.rwb :focus-visible,.wchip:focus-visible{
+  outline:2px solid var(--c-acc); outline-offset:2px;
+}
+
+/* 누르는 느낌 */
+.cf-page button:active,.mk-scope button:active,.kb-app button:active,.ac-page button:active,
+.cf-page .cf-tab:active,.ac-page a.ac-btn:active{ transform:scale(.98); }
+
+/* 카드 호버 리프트 (데스크톱만) */
+@media (hover:hover) and (min-width:900px){
+  .cf-bcard:hover,.cf-pcard:hover,.cf-partner .p:hover,.adw-row:hover,.rwa-li:hover{
+    transform:translateY(-2px); box-shadow:var(--sh-2);
+  }
+  .cf-bcard,.cf-pcard,.cf-partner .p,.adw-row,.rwa-li{ transition:transform var(--t), box-shadow var(--t); }
+}
+
+/* 구분선 색 통일 */
+.cf-foot,.cf-tabs,.kb-foot,.sitefoot{ border-color:var(--c-line2); }
+
 /* ==========================================================================
    KB BOARD — 카페 키캡 게시판 (데모)
    --------------------------------------------------------------------------
@@ -780,6 +855,186 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 [data-view="web"] .pt-band{padding:10px 14px;border-radius:14px}
 [data-view="web"] .pt-band .k,[data-view="web"] .pt-band .n,[data-view="web"] .pt-band .a{font-size:11.5px}
 
+/* ==========================================================================
+   광고 배너 — 손님 화면 슬롯 + 관리자 화면 (모든 배포 페이지 공용)
+   · 등록된 배너가 없으면 .ad-slot 은 hidden → 자리를 차지하지 않는다
+   ========================================================================== */
+
+/* ---------- 슬롯 ---------- */
+.ad-slot{position:relative;flex:none;width:100%;min-width:0;display:block;line-height:0}
+.ad-slot[hidden]{display:none!important}
+.ad-a{position:relative;display:block;width:100%;border-radius:13px;overflow:hidden;
+  background:#F4EEF8;border:1px solid rgba(140,110,165,.14);text-decoration:none;color:inherit;
+  box-shadow:0 8px 20px -18px rgba(60,20,90,.7)}
+.ad-a:active{opacity:.94}
+.ad-a img{display:block;width:100%;height:auto;max-height:116px;object-fit:cover}
+.ad-tag{position:absolute;top:5px;right:5px;z-index:2;border-radius:5px;padding:1px 4px;line-height:1.3;
+  font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:.5px;color:#fff;
+  background:rgba(38,22,58,.52);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ad-dots{position:absolute;left:9px;bottom:6px;z-index:2;display:flex;gap:4px;line-height:0}
+.ad-dots button{width:5px;height:5px;border-radius:50%;padding:0;border:0;cursor:pointer;
+  background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(50,25,60,.16)}
+.ad-dots button.on{background:#fff;box-shadow:0 0 0 1px rgba(50,25,60,.22)}
+
+/* 색 타일 배너(예시 배너) — 사진 없이 문구로만 */
+.ad-tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  height:62px;padding:0 15px;overflow:hidden;
+  background:linear-gradient(118deg,var(--c1,#FFD9E8),var(--c2,#E4DCFF));color:var(--ink,#4A2140)}
+.ad-tile .ad-k{font-size:8.5px;font-weight:800;letter-spacing:1.3px;opacity:.7;line-height:1.2}
+.ad-tile b{font-size:14px;font-weight:800;letter-spacing:-.5px;line-height:1.3;
+  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tile .ad-s{font-size:9.5px;font-weight:600;opacity:.7;line-height:1.3;
+  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tile .ad-em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:21px;
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.6)}
+
+/* ---------- 슬롯별 자리 ---------- */
+.ad-board{margin:0 0 8px}
+.ad-shop{margin:2px 0 9px}
+.ad-acad{margin:11px 0 0}
+.ad-home-top{width:auto;margin:10px 0 9px}
+.ad-home-mid{width:auto;margin:9px 0 0}
+
+/* ---------- 웹(1280) ---------- */
+[data-view="web"] .ad-a{border-radius:16px}
+[data-view="web"] .ad-a img{max-height:156px}
+[data-view="web"] .ad-tile{height:104px;padding:0 26px}
+[data-view="web"] .ad-tile b{font-size:23px;padding-right:84px}
+[data-view="web"] .ad-tile .ad-s{font-size:12.5px;padding-right:84px}
+[data-view="web"] .ad-tile .ad-k{font-size:10px;letter-spacing:2.2px}
+[data-view="web"] .ad-tile .ad-em{right:24px;width:62px;height:62px;font-size:30px}
+[data-view="web"] .ad-tag{top:8px;right:10px;font-size:10px;padding:2px 6px}
+[data-view="web"] .ad-dots{left:14px;bottom:9px}
+[data-view="web"] .ad-dots button{width:6px;height:6px}
+[data-view="web"] .ad-board{margin:0 0 10px}
+[data-view="web"] .ad-shop{margin:2px 0 12px}
+[data-view="web"] .ad-acad{margin:18px 0 0}
+[data-view="web"] .ad-home-top{width:auto;margin:16px 0 10px}
+[data-view="web"] .ad-home-mid{width:auto;margin:12px 0 0}
+
+/* ==========================================================================
+   관리자 — 광고 배너
+   ========================================================================== */
+.adw{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:9px 12px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:9px;
+  font-family:inherit;color:var(--cf-ink,#33243E)}
+.adw *{box-sizing:border-box}
+.adw-head{flex:none;display:flex;flex-direction:column;gap:6px}
+.adw-tt{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
+.adw-tt em{font-style:normal;font-size:11px;font-weight:800;color:#fff;border-radius:999px;padding:1px 7px;
+  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
+.adw-tt .back{margin-left:auto;height:27px;padding:0 10px;border-radius:10px;
+  font-size:10.5px;font-weight:700;color:#6B5A76;background:rgba(255,255,255,.92);
+  border:1px solid rgba(140,110,165,.16);white-space:nowrap}
+.adw-note{margin:0;padding:8px 10px;border-radius:12px;font-size:10.5px;line-height:1.55;letter-spacing:-.2px;
+  color:#5B4B66;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 4px 12px -12px rgba(90,40,110,.6)}
+.adw-note b{font-weight:800}
+.adw-note2{color:#7A5410;background:rgba(255,246,229,.94);border-color:rgba(255,231,168,.9)}
+.adw-tools{display:flex;gap:6px;margin-top:1px}
+.adw-btn{height:34px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;letter-spacing:-.3px;
+  color:#5B4B66;background:rgba(255,255,255,.94);border:1px solid rgba(140,110,165,.16);
+  box-shadow:0 4px 12px -12px rgba(90,40,110,.7);white-space:nowrap}
+.adw-btn.primary{color:#fff;border-color:transparent;
+  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
+.adw-btn:active{transform:scale(.98)}
+.adw-btn:disabled{opacity:.5}
+
+/* 슬롯 5칸 요약 */
+.adw-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
+.adw-slot{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:12px;
+  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.96);min-width:0;
+  box-shadow:0 4px 12px -13px rgba(90,40,110,.6)}
+.adw-slot.on{background:rgba(255,255,255,.95);border-color:rgba(224,91,140,.3)}
+.adw-slot b{font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-slot i{font-style:normal;font-size:8.5px;color:#8E7C9A;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-slot .adw-st{display:flex;align-items:baseline;gap:5px;margin-top:2px;min-width:0}
+.adw-slot .adw-st em{font-style:normal;font-size:9px;font-weight:800;color:#A0466B;white-space:nowrap}
+.adw-slot.on .adw-st em{color:#2E7D57}
+.adw-slot .adw-st u{text-decoration:none;font-size:8.5px;color:#8E7C9A;margin-left:auto;white-space:nowrap}
+
+/* 배너 목록 */
+.adw-list{display:flex;flex-direction:column;gap:7px}
+.adw-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:8px;border-radius:14px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 6px 16px -16px rgba(90,40,110,.7)}
+.adw-row.off{opacity:.62}
+.adw-th{position:relative;width:76px;height:42px;border-radius:9px;overflow:hidden;background:#F4EEF8;
+  border:1px solid rgba(140,110,165,.12);line-height:0}
+.adw-th img{width:100%;height:100%;object-fit:cover;display:block}
+.adw-th .ad-tile{height:42px;padding:0 7px;gap:0}
+.adw-th .ad-tile b{font-size:8px;padding-right:0;line-height:1.15}
+.adw-th .ad-tile .ad-s{font-size:6.5px;padding-right:0;line-height:1.15}
+.adw-th .ad-tile .ad-k,.adw-th .ad-tile .ad-em{display:none}
+.adw-mid{min-width:0;display:flex;flex-direction:column;gap:1px}
+.adw-mid b{font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-mid i{font-style:normal;font-size:9px;color:#8E7C9A;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-mid .adw-cnt{font-size:9px;color:#6B5A76;letter-spacing:-.2px}
+.adw-ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.adw-ops button{height:27px;min-width:27px;padding:0 8px;border-radius:9px;font-size:10.5px;font-weight:800;
+  color:#5B4B66;background:rgba(246,240,250,.96);border:1px solid rgba(140,110,165,.16);letter-spacing:-.2px}
+.adw-ops button:active{transform:scale(.97)}
+.adw-ops .sw{min-width:52px;background:rgba(240,232,246,.95);color:#8E7C9A}
+.adw-ops .sw.on{color:#fff;border-color:transparent;background:linear-gradient(150deg,#7ECB9E,#4FAF86)}
+.adw-ops .del{color:#B03A5B;margin-left:auto}
+.adw-ops .del.arm{color:#fff;background:#D9506E;border-color:transparent}
+.adw-empty{margin:0;padding:14px 10px;text-align:center;font-size:11px;line-height:1.6;color:#8E7C9A;
+  border:1px dashed rgba(140,110,165,.3);border-radius:14px;background:rgba(255,255,255,.5)}
+.adw-empty b{color:#6B5A76}
+.adw-hint{margin:0;font-size:9.5px;line-height:1.5;color:#93849F;letter-spacing:-.2px}
+
+/* ---------- 배너 편집 카드 ---------- */
+.ad-card{position:relative;width:100%;max-width:430px;max-height:88vh;overflow:auto;
+  background:#FFFDFB;border-radius:22px;padding:15px 14px 13px;color:#3F2E4A;
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 26px 60px -22px rgba(40,10,70,.6),inset 0 1px 0 #fff}
+.ad-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;font-size:12px;color:#8E7C9A;background:rgba(240,232,246,.9)}
+.ad-ft{margin:0 0 9px;text-align:center;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
+.ad-fields{display:flex;flex-direction:column;gap:8px}
+.ad-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad-f>span{font-size:9.5px;font-weight:800;color:#6B5A76;letter-spacing:-.1px}
+.ad-f>span i{font-style:normal;font-weight:600;color:#93849F}
+.ad-f input[type=text],.ad-f input[type=url],.ad-f input[type=date],.ad-f select,.ad-f input[type=file]{
+  width:100%;height:36px;padding:0 10px;border-radius:11px;font-family:inherit;font-size:12px;color:#3F2E4A;
+  background:#fff;border:1px solid rgba(140,110,165,.22);outline:none}
+.ad-f input[type=file]{padding:6px 8px;font-size:10.5px;line-height:1.2}
+.ad-f input:focus,.ad-f select:focus{border-color:var(--cf-acc,#E05B8C)}
+.ad-f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ad-prev{position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(140,110,165,.18);
+  background:#F4EEF8;line-height:0}
+.ad-prev img{width:100%;height:auto;max-height:110px;object-fit:cover;display:block}
+.ad-on{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#5B4B66}
+.ad-on input{width:16px;height:16px;accent-color:#E05B8C}
+.ad-err{margin:0;padding:6px 9px;border-radius:9px;font-size:10.5px;font-weight:700;color:#A3243F;
+  background:rgba(255,228,232,.95);line-height:1.45}
+.ad-acts{display:flex;gap:7px;margin-top:11px}
+.ad-acts .adw-btn{flex:1;height:40px;font-size:12.5px}
+
+/* ---------- 웹(1280) ---------- */
+[data-view="web"] .adw{padding:14px 40px 30px;gap:12px;max-width:1280px;width:100%;margin:0 auto}
+[data-view="web"] .adw-head{gap:8px}
+[data-view="web"] .adw-tt{font-size:20px}
+[data-view="web"] .adw-note{font-size:12px;padding:10px 13px}
+[data-view="web"] .adw-btn{height:38px;font-size:12.5px;padding:0 15px}
+[data-view="web"] .adw-slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+[data-view="web"] .adw-slot{padding:9px 11px}
+[data-view="web"] .adw-slot b{font-size:12px}
+[data-view="web"] .adw-slot i{font-size:9px}
+[data-view="web"] .adw-row{grid-template-columns:150px minmax(0,1fr) auto;align-items:center;
+  gap:12px;padding:9px 11px;border-radius:16px}
+[data-view="web"] .adw-th{width:150px;height:56px;border-radius:11px}
+[data-view="web"] .adw-mid b{font-size:13px}
+[data-view="web"] .adw-mid i{font-size:10px}
+[data-view="web"] .adw-mid .adw-cnt{font-size:10px}
+[data-view="web"] .adw-ops{grid-column:auto;justify-content:flex-end}
+[data-view="web"] .adw-ops .del{margin-left:0}
+[data-view="web"] .adw-empty{font-size:12px;padding:22px}
+[data-view="web"] .adw-hint{font-size:10.5px}
+
 </style>
 </head>
 <body class="vw-page">
@@ -857,6 +1112,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
     </div>
 
     <div class="kb-feed">
+            <div class="ad-slot ad-board" data-ad-slot="board-top" hidden></div>
       <div class="kb-feedhead">
         <div class="kb-ft">최근 후기 <em id="kbListCnt">8</em></div>
         <div class="kb-sorts" role="group" aria-label="정렬">
@@ -1791,12 +2047,21 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
   if (!localStorage.getItem(KEY)) save();
   setInterval(function(){ renderAll(); }, 60000);
 
-  /* ---- 통합 홈페이지 제어용 (운영자 모드 연동) ---- */
+  /* ---- 통합 홈페이지 제어용 (운영자 모드 연동 + 홈 요약) ---- */
   window.KB_BOARD = {
     enterAdmin: function(){ closePin(); switchView("admin"); },
     exitAdmin: function(){ switchView("guest"); },
-    view: function(){ return state.view; }
+    view: function(){ return state.view; },
+    latest: function(n){
+      return state.posts.filter(function(p){ return !p.hidden && !p.secret; })
+        .slice().sort(function(a,b){ return (b.ts||0) - (a.ts||0); }).slice(0, n || 4)
+        .map(function(p){ return {id:p.id, nick:p.nick, author:p.author, emoji:p.emoji,
+          hearts:p.hearts, html:p.html, ts:p.ts, reply:p.reply}; });
+    },
+    count: function(){ return state.posts.filter(function(p){ return !p.hidden; }).length; }
   };
+  var _kbRenderAll = renderAll;
+  renderAll = function(){ _kbRenderAll(); try{ if (window.CF && CF.render) CF.render(); }catch(e){} };
 
 })();
 </script>
@@ -1848,6 +2113,559 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
   else paint();
   paint();
   window.ViewSwitch = { mode: mode, go: go, paint: paint };
+})();
+
+</script>
+
+<script>
+/* ==========================================================================
+   파리(PARIS) — 광고 배너 (손님 화면 슬롯 + 관리자 화면)
+   · 모든 배포 페이지가 같은 파일을 쓴다 (같은 origin 의 localStorage 공유)
+   · 배너를 저장하면 그 페이지의 슬롯은 즉시, 다른 페이지는 새로 열 때 반영
+   · 등록된 배너가 없으면 슬롯은 자리를 차지하지 않고 사라진다
+   · 실제 광고 수주·정산·외부 광고망(애드센스)과는 연결되어 있지 않다
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var KEY = 'paris-ads-v1';
+  var STAT = 'paris-ads-stats-v1';
+  var ROTATE_MS = 8000;
+  var MAX_BYTES = 2 * 1024 * 1024;
+
+  var SLOTS = [
+    { id: 'home-top', name: '통합 홈 상단', where: '통합 홈 · 상단 메뉴 아래' },
+    { id: 'home-mid', name: '통합 홈 본문 중간', where: '통합 홈 · 키캡 플레이 아래' },
+    { id: 'board-top', name: '게시판 목록 위', where: '커뮤니티 · 후기 목록 위' },
+    { id: 'shop-top', name: '쇼핑몰 상품 위', where: '굿즈·메뉴 · 상품 그리드 위' },
+    { id: 'academy-bottom', name: '아카데미 강의 아래', where: '아카데미 · 강의 목록 아래' }
+  ];
+  var SLOT_NAME = {};
+  SLOTS.forEach(function (s) { SLOT_NAME[s.id] = s.name; });
+
+  /* ---------------------------------------------------------------- 저장소 */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function readJSON(k, d) {
+    var raw = lsGet(k);
+    if (raw == null || raw === '') return d;
+    try { var v = JSON.parse(raw); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function ads() {
+    var v = readJSON(KEY, null);
+    var list = (v && v.ads) || [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (a) { return a && a.id && a.slot; }).map(function (a) {
+      return {
+        id: String(a.id), slot: String(a.slot),
+        kind: a.kind === 'tile' ? 'tile' : 'img',
+        src: a.src || '', link: a.link || '', alt: a.alt || '',
+        start: a.start || '', end: a.end || '',
+        on: a.on !== false,
+        order: isFinite(a.order) ? +a.order : 0,
+        tile: a.tile || null
+      };
+    });
+  }
+
+  function isLive(a, day) {
+    if (!a || !a.on) return false;
+    if (a.kind === 'tile' ? !a.tile : !a.src) return false;
+    day = day || today();
+    if (a.start && day < a.start) return false;
+    if (a.end && day > a.end) return false;
+    return true;
+  }
+
+  function slotList(slot) {
+    return ads().filter(function (a) { return a.slot === slot; })
+      .sort(function (a, b) { return (a.order - b.order) || (a.id < b.id ? -1 : 1); });
+  }
+  function liveList(slot) { return slotList(slot).filter(function (a) { return isLive(a); }); }
+
+  function stats() {
+    var s = readJSON(STAT, null);
+    if (!s || typeof s !== 'object') s = {};
+    if (!s.slots || typeof s.slots !== 'object') s.slots = {};
+    if (!s.ads || typeof s.ads !== 'object') s.ads = {};
+    return s;
+  }
+  function bump(slot, adId, kind) {
+    var s = stats();
+    [s.slots[slot] || (s.slots[slot] = {}), s.ads[adId] || (s.ads[adId] = {})]
+      .forEach(function (o) { o[kind] = (o[kind] || 0) + 1; });
+    writeJSON(STAT, s);
+  }
+
+  /* ---------------------------------------------------------------- 그리기 */
+  var seen = {};       // 이 페이지에서 이미 노출로 센 배너 (slot|id)
+  var timers = {};     // 슬롯별 회전 타이머
+
+  function tileHTML(t) {
+    t = t || {};
+    return '<span class="ad-tile" style="--c1:' + esc(t.c1 || '#FFD9E8') +
+      ';--c2:' + esc(t.c2 || '#E4DCFF') + ';--ink:' + esc(t.ink || '#4A2140') + '">' +
+      '<span class="ad-k">' + esc(t.kicker || '') + '</span>' +
+      '<b>' + esc(t.title || '') + '</b>' +
+      '<span class="ad-s">' + esc(t.sub || '') + '</span>' +
+      (t.em ? '<span class="ad-em" aria-hidden="true">' + esc(t.em) + '</span>' : '') +
+      '</span>';
+  }
+
+  function bannerHTML(ad) {
+    var body = ad.kind === 'tile'
+      ? tileHTML(ad.tile)
+      : '<img src="' + esc(ad.src) + '" alt="' + esc(ad.alt || '광고 배너') + '" decoding="async">';
+    var label = '광고: ' + (ad.alt || (ad.tile && ad.tile.title) || '배너');
+    var tag = '<span class="ad-tag" aria-hidden="true">AD</span>';
+    if (ad.link) {
+      return '<a class="ad-a" href="' + esc(ad.link) + '" target="_blank" rel="noopener noreferrer"' +
+        ' aria-label="' + esc(label) + '">' + body + tag + '</a>';
+    }
+    return '<span class="ad-a" role="img" aria-label="' + esc(label) + '">' + body + tag + '</span>';
+  }
+
+  function paint(host, list, idx) {
+    if (!list.length) { host.innerHTML = ''; host.hidden = true; host.dataset.idx = '0'; return; }
+    idx = ((idx % list.length) + list.length) % list.length;
+    var ad = list[idx];
+    var dots = '';
+    if (list.length > 1) {
+      dots = '<span class="ad-dots" role="group" aria-label="배너 ' + list.length + '개 중 ' + (idx + 1) + '번째">' +
+        list.map(function (a, i) {
+          return '<button type="button" data-ad-dot="' + i + '"' + (i === idx ? ' class="on"' : '') +
+            ' aria-label="' + (i + 1) + '번째 배너 보기"></button>';
+        }).join('') + '</span>';
+    }
+    host.innerHTML = bannerHTML(ad) + dots;
+    host.dataset.idx = String(idx);
+    host.hidden = false;
+    var img = host.querySelector('img');
+    if (img) img.addEventListener('error', function () { host.hidden = true; });
+    if (!seen[ad.slot + '|' + ad.id]) {
+      seen[ad.slot + '|' + ad.id] = 1;
+      bump(ad.slot, ad.id, 'i');
+    }
+  }
+
+  function stopTimer(slot) {
+    if (timers[slot]) { clearInterval(timers[slot]); delete timers[slot]; }
+  }
+  function startTimer(slot) {
+    if (timers[slot]) return;
+    timers[slot] = setInterval(function () {
+      if (document.hidden) return;
+      var list = liveList(slot);
+      if (list.length < 2) { stopTimer(slot); return; }
+      var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
+      for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, (+hosts[i].dataset.idx || 0) + 1);
+    }, ROTATE_MS);
+  }
+
+  function renderSlot(slot) {
+    var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
+    if (!hosts.length) { stopTimer(slot); return; }
+    var list = liveList(slot);
+    for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
+    if (list.length > 1) startTimer(slot); else stopTimer(slot);
+  }
+
+  function renderAll() {
+    SLOTS.forEach(function (s) { renderSlot(s.id); });
+  }
+
+  /* ---------------------------------------------------------------- 클릭 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var dot = t.closest('[data-ad-dot]');
+    if (dot) {
+      var host = dot.closest('.ad-slot');
+      if (host) {
+        paint(host, liveList(host.dataset.adSlot), +dot.dataset.adDot);
+        e.preventDefault();
+      }
+      return;
+    }
+    var link = t.closest('.ad-a');
+    if (link && link.tagName === 'A') {
+      var slotEl = link.closest('.ad-slot');
+      if (!slotEl) return;
+      var list = liveList(slotEl.dataset.adSlot);
+      var ad = list[+slotEl.dataset.idx || 0];
+      if (ad) bump(ad.slot, ad.id, 'c');
+    }
+  }, true);
+
+  /* ---------------------------------------------------------------- 예시 배너 */
+  var SAMPLES = [
+    { slot: 'home-top', link: '../cafe/#partner', alt: 'OO커피 원두 정기구독 첫 달 30% 할인',
+      tile: { c1: '#FFD6E6', c2: '#FFE7CE', ink: '#7A2140', kicker: 'OO COFFEE',
+              title: '원두 정기구독 · 첫 달 30%', sub: '매주 문 앞까지, 원하는 날짜에', em: '☕' } },
+    { slot: 'home-mid', link: '../cafe/#partner', alt: 'OO스튜디오 매장 사진·영상 촬영',
+      tile: { c1: '#E3DDFF', c2: '#FFD9E8', ink: '#3F2A6B', kicker: 'OO STUDIO',
+              title: '매장 사진·영상 촬영', sub: '반나절 촬영 · 보정본 20장', em: '📷' } },
+    { slot: 'board-top', link: '../cafe/#partner', alt: 'OO베이커리 신상 소금빵 오늘 구움',
+      tile: { c1: '#FFE6C7', c2: '#FFD1E3', ink: '#7A3A16', kicker: 'OO BAKERY',
+              title: '신상 소금빵, 오늘 구움', sub: '오후 3시까지 주문 시 당일 픽업', em: '🥐' } },
+    { slot: 'shop-top', link: '../cafe/#partner', alt: 'OO브랜드랩 메뉴판·로고 제작',
+      tile: { c1: '#DCF3E6', c2: '#D9E4FF', ink: '#20584A', kicker: 'OO BRAND LAB',
+              title: '메뉴판·로고 제작', sub: '소상공인 전용 · 3일 납품', em: '🎨' } },
+    { slot: 'academy-bottom', link: '../academy/', alt: 'OO코딩랩 초등 파이썬반 모집',
+      tile: { c1: '#DCEEFF', c2: '#E6DCFF', ink: '#25406B', kicker: 'OO CODING LAB',
+              title: '초등 파이썬반 모집', sub: '주 1회 · 8주 과정 · 소수 정원', em: '💻' } }
+  ];
+
+  function loadSamples() {
+    var list = ads();
+    SAMPLES.forEach(function (s) {
+      var cur = list.filter(function (a) { return a.slot === s.slot; }).length;
+      var id = 'sample-' + s.slot;
+      var old = list.filter(function (a) { return a.id === id; })[0];
+      var ad = {
+        id: id, slot: s.slot, kind: 'tile', src: '', link: s.link, alt: s.alt,
+        start: '', end: '', on: true, order: old ? old.order : cur, tile: s.tile
+      };
+      if (old) list[list.indexOf(old)] = ad; else list.push(ad);
+    });
+    var ok = writeJSON(KEY, { v: 1, ads: list });
+    renderAll();
+    return ok;
+  }
+
+  /* ---------------------------------------------------------------- 관리자 */
+  function bootAdmin() {
+    var root = document.getElementById('view-ads');
+    if (!root) return;
+
+    var listEl = document.getElementById('adList');
+    var slotsEl = document.getElementById('adSlots');
+    var emptyEl = document.getElementById('adEmpty');
+    var countEl = document.getElementById('adCount');
+    var sheet = document.getElementById('adSheet');
+    var formTitle = document.getElementById('adFormTitle');
+    var fSlot = document.getElementById('adSlot');
+    var fFile = document.getElementById('adFile');
+    var fUrl = document.getElementById('adUrl');
+    var fLink = document.getElementById('adLink');
+    var fAlt = document.getElementById('adAlt');
+    var fStart = document.getElementById('adStart');
+    var fEnd = document.getElementById('adEnd');
+    var fOn = document.getElementById('adOn');
+    var fErr = document.getElementById('adErr');
+    var prev = document.getElementById('adPrev');
+    var prevImg = document.getElementById('adPrevImg');
+
+    if (!listEl || !slotsEl) return;
+    if (fSlot && !fSlot.options.length) {
+      fSlot.innerHTML = SLOTS.map(function (s) {
+        return '<option value="' + s.id + '">' + s.name + '</option>';
+      }).join('');
+    }
+
+    var editing = null;      // 편집 중인 배너 id
+    var pending = null;      // 새로 고른 이미지 dataURL
+    var armed = null;        // 삭제 두 번 누르기 대기 id
+    var armTimer = null;
+
+    function toast(msg, ms) {
+      var el = document.getElementById('cfToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('on');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { el.classList.remove('on'); }, ms || 2400);
+    }
+
+    function sortAll(list) {
+      var order = {};
+      SLOTS.forEach(function (s, i) { order[s.id] = i; });
+      return list.slice().sort(function (a, b) {
+        return ((order[a.slot] == null ? 9 : order[a.slot]) - (order[b.slot] == null ? 9 : order[b.slot])) ||
+          (a.order - b.order) || (a.id < b.id ? -1 : 1);
+      });
+    }
+
+    function renderAdmin() {
+      var list = sortAll(ads());
+      var st = stats();
+      if (countEl) countEl.textContent = String(list.length);
+      if (emptyEl) emptyEl.hidden = list.length > 0;
+
+      slotsEl.innerHTML = SLOTS.map(function (s) {
+        var mine = list.filter(function (a) { return a.slot === s.id; });
+        var live = mine.filter(function (a) { return isLive(a); }).length;
+        var c = st.slots[s.id] || {};
+        return '<div class="adw-slot' + (live ? ' on' : '') + '">' +
+          '<b>' + esc(s.name) + '</b>' +
+          '<i>' + esc(s.where) + '</i>' +
+          '<span class="adw-st"><em>' + (live ? '게재 중 ' + live + '개' : (mine.length ? '꺼짐' : '비어 있음')) + '</em>' +
+          '<u>노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + '</u></span></div>';
+      }).join('');
+
+      listEl.innerHTML = list.map(function (a) {
+        var live = isLive(a);
+        var c = (st.ads[a.id]) || {};
+        var thumb = a.kind === 'tile'
+          ? tileHTML(a.tile)
+          : '<img src="' + esc(a.src) + '" alt="">';
+        var span = (a.start || a.end)
+          ? (a.start || '언제든') + ' ~ ' + (a.end || '계속')
+          : '기간 제한 없음';
+        var title = a.alt || (a.tile && a.tile.title) || (a.kind === 'img' ? '이미지 배너' : '배너');
+        return '<div class="adw-row' + (live ? '' : ' off') + '" data-ad-id="' + esc(a.id) + '">' +
+          '<div class="adw-th">' + thumb + '</div>' +
+          '<div class="adw-mid">' +
+            '<b>' + esc(title) + '</b>' +
+            '<i>' + esc(SLOT_NAME[a.slot] || a.slot) + ' · ' + esc(span) + '</i>' +
+            '<span class="adw-cnt">노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + ' · ' +
+              (live ? '게재 중' : '꺼짐') + '</span>' +
+          '</div>' +
+          '<div class="adw-ops">' +
+            '<button type="button" data-act="up" aria-label="위로">↑</button>' +
+            '<button type="button" data-act="down" aria-label="아래로">↓</button>' +
+            '<button type="button" class="sw' + (a.on ? ' on' : '') + '" data-act="toggle">' + (a.on ? '켜짐' : '꺼짐') + '</button>' +
+            '<button type="button" data-act="edit">교체</button>' +
+            '<button type="button" class="del' + (armed === a.id ? ' arm' : '') + '" data-act="del">' +
+              (armed === a.id ? '정말 삭제' : '삭제') + '</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function save(list, msg, silent) {
+      var ok = writeJSON(KEY, { v: 1, ads: list });
+      if (!ok) {
+        toast('저장 공간이 부족해요 · 배너를 줄이거나 더 작은 이미지를 써 주세요', 3200);
+        renderAdmin();
+        return false;
+      }
+      renderAll();
+      if (window.PARIS_ADS && PARIS_ADS.renderAll) { /* 같은 페이지 슬롯 즉시 반영 */ }
+      renderAdmin();
+      if (!silent) toast(msg || '저장했어요');
+      return true;
+    }
+
+    function openForm(ad) {
+      editing = ad ? ad.id : null;
+      pending = null;
+      if (formTitle) formTitle.textContent = ad ? '배너 교체' : '배너 등록';
+      if (fErr) fErr.hidden = true;
+      if (fFile) fFile.value = '';
+      if (fUrl) fUrl.value = ad ? (ad.kind === 'img' && /^https?:/i.test(ad.src) ? ad.src : '') : '';
+      if (fLink) fLink.value = ad ? ad.link : '';
+      if (fAlt) fAlt.value = ad ? ad.alt : '';
+      if (fStart) fStart.value = ad ? ad.start : '';
+      if (fEnd) fEnd.value = ad ? ad.end : '';
+      if (fOn) fOn.checked = ad ? ad.on : true;
+      if (fSlot) fSlot.value = ad ? ad.slot : (fSlot.value || SLOTS[0].id);
+      if (fSlot) fSlot.disabled = !!ad;
+      var src = ad ? (ad.kind === 'tile' ? '' : ad.src) : '';
+      if (prev && prevImg) {
+        if (src) { prevImg.src = src; prev.hidden = false; } else { prev.hidden = true; prevImg.removeAttribute('src'); }
+      }
+      if (sheet) { sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+    }
+    function closeForm() {
+      if (sheet) { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
+      editing = null; pending = null;
+    }
+    function showErr(msg) { if (fErr) { fErr.textContent = msg; fErr.hidden = false; } }
+
+    /* 이미지 파일 → dataURL (2MB 제한, 큰 사진은 폭 1400 으로 줄여 저장) */
+    function readImage(file, cb) {
+      if (!file) return cb(null, '이미지 파일을 골라 주세요');
+      if (!/^image\//.test(file.type)) return cb(null, '이미지 파일만 올릴 수 있어요');
+      if (file.size > MAX_BYTES) return cb(null, '이미지는 2MB까지 올릴 수 있어요');
+      var fr = new FileReader();
+      fr.onerror = function () { cb(null, '이미지를 읽지 못했어요'); };
+      fr.onload = function () {
+        var url = String(fr.result || '');
+        if (url.length < 700000) return cb(url, null);
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var maxW = 1400;
+            var w = im.naturalWidth || maxW, h = im.naturalHeight || 1;
+            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(im, 0, 0, w, h);
+            var out = cv.toDataURL('image/webp', 0.82);
+            if (out.length > 1500000) out = cv.toDataURL('image/webp', 0.62);
+            cb(out, null);
+          } catch (e) { cb(url, null); }
+        };
+        im.onerror = function () { cb(url, null); };
+        im.src = url;
+      };
+      fr.readAsDataURL(file);
+      return null;
+    }
+
+    /* ---------------- 버튼 ---------------- */
+    var btnNew = document.getElementById('adNew');
+    if (btnNew) btnNew.addEventListener('click', function () { openForm(null); });
+    var btnSample = document.getElementById('adSample');
+    if (btnSample) btnSample.addEventListener('click', function () {
+      if (loadSamples()) { renderAdmin(); toast('예시 배너 5개를 채웠어요 · 손님 화면에서 바로 보여요'); }
+      else toast('저장 공간이 부족해요', 3000);
+    });
+    var btnClose = document.getElementById('adClose');
+    if (btnClose) btnClose.addEventListener('click', closeForm);
+    var btnCancel = document.getElementById('adCancel');
+    if (btnCancel) btnCancel.addEventListener('click', closeForm);
+    if (sheet) sheet.addEventListener('click', function (e) { if (e.target === sheet) closeForm(); });
+
+    if (fFile) fFile.addEventListener('change', function () {
+      var file = fFile.files && fFile.files[0];
+      if (!file) return;
+      readImage(file, function (url, err) {
+        if (err) { showErr(err); pending = null; return; }
+        pending = url;
+        if (fUrl) fUrl.value = '';
+        if (fErr) fErr.hidden = true;
+        if (prev && prevImg) { prevImg.src = url; prev.hidden = false; }
+      });
+    });
+    if (fUrl) fUrl.addEventListener('input', function () {
+      pending = null;
+      var v = fUrl.value.trim();
+      if (prev && prevImg) {
+        if (/^(https?:)?\/\//i.test(v) || /^data:image\//i.test(v)) { prevImg.src = v; prev.hidden = false; }
+        else if (!editing) prev.hidden = true;
+      }
+    });
+
+    var btnSave = document.getElementById('adSave');
+    if (btnSave) btnSave.addEventListener('click', function () {
+      var list = ads();
+      var cur = editing ? list.filter(function (a) { return a.id === editing; })[0] : null;
+      var slot = cur ? cur.slot : (fSlot ? fSlot.value : SLOTS[0].id);
+      var url = fUrl ? fUrl.value.trim() : '';
+      var src = pending || (/^data:image\//i.test(url) || /^https?:\/\//i.test(url) || /^\.{1,2}\//.test(url) ? url : '');
+      var keep = cur && cur.kind === 'img' ? cur.src : '';
+      src = src || keep;
+      if (!src && !(cur && cur.kind === 'tile')) return showErr('배너 이미지를 올리거나 이미지 주소를 넣어 주세요');
+      var start = fStart ? fStart.value : '';
+      var end = fEnd ? fEnd.value : '';
+      if (start && end && end < start) return showErr('종료일이 시작일보다 빨라요');
+      var ad = {
+        id: cur ? cur.id : 'ad-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        slot: slot, kind: 'img', src: src,
+        link: fLink ? fLink.value.trim() : '',
+        alt: fAlt ? fAlt.value.trim() : '',
+        start: start, end: end,
+        on: fOn ? fOn.checked : true,
+        order: cur ? cur.order : list.filter(function (a) { return a.slot === slot; }).length,
+        tile: null
+      };
+      if (cur) list[list.indexOf(cur)] = ad; else list.push(ad);
+      if (save(list, cur ? '배너를 교체했어요' : '배너를 등록했어요')) closeForm();
+    });
+
+    listEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var row = b.closest('[data-ad-id]');
+      if (!row) return;
+      var id = row.dataset.adId;
+      var list = ads();
+      var ad = list.filter(function (a) { return a.id === id; })[0];
+      if (!ad) return;
+      var act = b.dataset.act;
+
+      if (act === 'toggle') {
+        ad.on = !ad.on;
+        save(list, ad.on ? '배너를 켰어요' : '배너를 껐어요 · 그 자리가 사라져요');
+        return;
+      }
+      if (act === 'edit') { openForm(ad); return; }
+      if (act === 'del') {
+        if (armed !== id) {
+          armed = id;
+          renderAdmin();
+          clearTimeout(armTimer);
+          armTimer = setTimeout(function () { armed = null; renderAdmin(); }, 4000);
+          return;
+        }
+        armed = null;
+        clearTimeout(armTimer);
+        var left = list.filter(function (a) { return a.id !== id; });
+        save(left, '배너를 삭제했어요');
+        return;
+      }
+      if (act === 'up' || act === 'down') {
+        var sibs = list.filter(function (a) { return a.slot === ad.slot; })
+          .sort(function (a, b2) { return (a.order - b2.order) || (a.id < b2.id ? -1 : 1); });
+        var i = sibs.indexOf(ad);
+        var j = act === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= sibs.length) { toast(act === 'up' ? '이미 맨 위예요' : '이미 맨 아래예요'); return; }
+        var other = sibs[j];
+        var tmp = ad.order;
+        ad.order = other.order;
+        other.order = tmp;
+        if (ad.order === other.order) { ad.order = act === 'up' ? j : j + 1; other.order = act === 'up' ? i : i + 1; }
+        save(list, act === 'up' ? '한 칸 위로 올렸어요' : '한 칸 아래로 내렸어요');
+      }
+    });
+
+    /* 관리자 화면 열릴 때/다른 탭 저장 시 다시 그리기 */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && (t.closest('[data-go="ads"]') || t.closest('#adBack'))) {
+        setTimeout(renderAdmin, 30);
+      }
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === KEY) { renderAll(); if (root && !root.hidden) renderAdmin(); }
+    });
+    var adBack = document.getElementById('adBack');
+    if (adBack) adBack.addEventListener('click', function () { closeForm(); });
+
+    window.PARIS_ADS_ADMIN = { open: renderAdmin, render: renderAdmin, close: closeForm };
+    renderAdmin();
+  }
+
+  /* ---------------------------------------------------------------- 시작 */
+  function boot() {
+    renderAll();
+    bootAdmin();
+    window.addEventListener('storage', function (e) { if (e.key === KEY) renderAll(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) renderAll(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) SLOTS.forEach(function (s) {
+        var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + s.id + '"]');
+        var list = liveList(s.id);
+        for (var i = 0; i < hosts.length; i++) {
+          if (hosts[i].hidden !== !list.length) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
+        }
+      });
+    });
+  }
+
+  window.PARIS_ADS = {
+    SLOTS: SLOTS, MAX_BYTES: MAX_BYTES,
+    list: ads, liveList: liveList, isLive: isLive, stats: stats,
+    renderAll: renderAll, renderSlot: renderSlot,
+    samples: loadSamples, resetStats: function () { writeJSON(STAT, { slots: {}, ads: {} }); renderAll(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 
 </script>

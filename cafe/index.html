@@ -41,11 +41,86 @@
 <meta name="apple-mobile-web-app-title" content="파리(PARIS)">
 <title>파리(PARIS) 목동점 · 카페 통합 홈페이지 (데모)</title>
 <meta name="description" content="키캡 플레이 · 커뮤니티 게시판 · 굿즈·메뉴 쇼핑몰을 한 페이지에서. 파리(PARIS) 목동점 영업용 데모.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="파리(PARIS) 목동점 · 카페 통합 홈페이지">
+<meta property="og:description" content="키캡 플레이 · 커뮤니티 · 굿즈·메뉴를 한 페이지에서. 게임 포인트는 결제에 쓸 수 있어요.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/cafe/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%ED%8C%8C%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
+/* ==========================================================================
+   파리(PARIS) — 디자인 토큰 (다섯 페이지 공통)
+   색 · 모서리 · 그림자 · 간격 · 타이포 4단계 · 트랜지션
+   ========================================================================== */
+:root{
+  /* 색 */
+  --c-ink:#33243E;      --c-ink2:#5B4B66;   --c-dim:#8E7C9A;   --c-faint:#A99AB4;
+  --c-paper:#FFFDFB;    --c-cream:#FFF8F2; --c-pink:#FFEFF6;  --c-lilac:#F7F0FF;
+  --c-line:#EFE6F3;     --c-line2:rgba(140,110,165,.14);
+  --c-acc:#E05B8C;      --c-acc2:#7E5BD6;  --c-gold:#8A5A00;  --c-green:#1B7250;
+  --c-rose:#8A2E4E;
+
+  /* 모서리 3단계 */
+  --r-sm:10px; --r-md:16px; --r-lg:24px;
+
+  /* 그림자 */
+  --sh-1:0 2px 8px -6px rgba(90,40,110,.35);
+  --sh-2:0 10px 24px -20px rgba(90,40,110,.55);
+  --sh-3:0 24px 60px -30px rgba(40,10,70,.42);
+
+  /* 간격 8px 배수 */
+  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:64px;
+
+  /* 타이포 4단계 (모바일) */
+  --fs-h1:26px; --fs-h2:18px; --fs-b:14px; --fs-c:11px;
+  --lh-h:1.24; --lh-b:1.55; --ls-h:-.7px;
+
+  /* 모션 */
+  --t:160ms cubic-bezier(.4,0,.2,1);
+  --sh-ring:0 0 0 3px rgba(224,91,140,.22);
+}
+@media (min-width:900px){
+  :root{ --fs-h1:34px; --fs-h2:22px; --fs-b:15px; --fs-c:12px; }
+}
+
+/* 공통 마감 */
+.cf-page,.mk-scope,.kb-app,.ac-page{ -webkit-text-size-adjust:100%; }
+.cf-page b,.mk-scope b,.kb-app b,.ac-page b{ font-weight:800; }
+
+/* 숫자는 폭 고정으로 흔들림 없이 */
+.cf-nb,.wchip b,.sumrow .v,.sumtotal .v,.rwa-stat b,.rwb-t td,.adw-cnt,.kb-stat b,.price,.pr{
+  font-variant-numeric:tabular-nums;
+}
+
+/* 키보드 포커스는 항상 또렷하게 */
+.cf-page :focus-visible,.mk-scope :focus-visible,.kb-app :focus-visible,.ac-page :focus-visible,
+.rwb :focus-visible,.wchip:focus-visible{
+  outline:2px solid var(--c-acc); outline-offset:2px;
+}
+
+/* 누르는 느낌 */
+.cf-page button:active,.mk-scope button:active,.kb-app button:active,.ac-page button:active,
+.cf-page .cf-tab:active,.ac-page a.ac-btn:active{ transform:scale(.98); }
+
+/* 카드 호버 리프트 (데스크톱만) */
+@media (hover:hover) and (min-width:900px){
+  .cf-bcard:hover,.cf-pcard:hover,.cf-partner .p:hover,.adw-row:hover,.rwa-li:hover{
+    transform:translateY(-2px); box-shadow:var(--sh-2);
+  }
+  .cf-bcard,.cf-pcard,.cf-partner .p,.adw-row,.rwa-li{ transition:transform var(--t), box-shadow var(--t); }
+}
+
+/* 구분선 색 통일 */
+.cf-foot,.cf-tabs,.kb-foot,.sitefoot{ border-color:var(--c-line2); }
+
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 /* ============================================================
    파리 목동점 · 카페 셀렉트숍 데모
@@ -1584,6 +1659,173 @@ body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 }
 
 /* ==========================================================================
+   파리(PARIS) 통합 홈 — 한 페이지 세로 흐름 (히어로 · 게시판 · 쇼핑몰 · 파트너)
+   토큰: tokens.css 의 --c-* / --r-* / --sp-* / --fs-* 사용
+   ========================================================================== */
+
+/* ---------- 스크롤 본문 + 겹쳐 열리는 화면 ---------- */
+.cf-main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.cf-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  scroll-behavior:smooth;padding-bottom:var(--sp-2)}
+.cf-scroll::-webkit-scrollbar{width:0;height:0}
+.cf-views{position:absolute;inset:0;z-index:6;pointer-events:none}
+.cf-view{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;min-height:0;
+  background:linear-gradient(168deg,#FFF8F2 0%,#FFEFF6 36%,#EEF3FF 70%,#F7F0FF 100%)}
+.cf-view[hidden]{display:none!important}
+
+/* ---------- 섹션 리듬: 섹션 사이는 24px 하나만 ---------- */
+.cf-sec{position:relative;padding:0 var(--sp-2);margin:0 0 18px}
+.cf-sec:last-of-type{margin-bottom:var(--sp-2)}
+.cf-sec-hero{padding-top:6px}
+
+/* ---------- 히어로 ---------- */
+.cf-hero{padding:2px 2px 8px}
+.cf-kicker{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:1.6px;color:#C0507F;
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:999px;
+  padding:3px var(--sp-1);box-shadow:var(--sh-1)}
+.cf-h1{margin:var(--sp-1) 0 4px;font-size:var(--fs-h1);line-height:var(--lh-h);font-weight:800;
+  letter-spacing:var(--ls-h);color:var(--c-ink)}
+.cf-h1sub{margin:0;font-size:var(--fs-b);line-height:var(--lh-b);color:var(--c-dim);letter-spacing:-.2px;
+  max-width:34em}
+.cf-hero-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.cf-hero-badges span{font-size:9.5px;font-weight:700;color:var(--c-ink2);
+  background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.96);border-radius:999px;padding:3px 9px}
+
+/* ---------- 게임 ---------- */
+.cf-gamebox{position:relative;border-radius:var(--r-lg);overflow:hidden;background:rgba(255,255,255,.45);
+  border:1px solid rgba(255,255,255,.92);box-shadow:var(--sh-3);
+  height:clamp(300px, 38dvh, 360px)}
+.cf-gamebox iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+
+/* ---------- 게시판 + 쇼핑몰 묶음 ---------- */
+.cf-duo{display:block}
+
+/* ---------- 섹션 머리 ---------- */
+.cf-sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-1);
+  margin:0 0 10px;padding:0 2px}
+.cf-sectx h2{margin:0;font-size:var(--fs-h2);font-weight:800;letter-spacing:-.5px;color:var(--c-ink);
+  display:flex;align-items:center;gap:6px}
+.cf-sectx h2 em{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;border-radius:999px;
+  padding:1px 7px;background:linear-gradient(150deg,var(--c-acc),var(--c-acc2))}
+.cf-sectx p{margin:3px 0 0;font-size:var(--fs-c);color:var(--c-dim);letter-spacing:-.2px}
+.cf-more{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;
+  color:var(--c-rose);background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.97);
+  border-radius:var(--r-sm);padding:7px 10px;text-decoration:none;white-space:nowrap;
+  box-shadow:var(--sh-1);transition:transform var(--t),box-shadow var(--t)}
+.cf-moreline{display:block;margin-top:10px;text-align:center;font-size:11.5px;font-weight:800;
+  color:var(--c-ink2);text-decoration:none;background:rgba(255,255,255,.66);
+  border:1px dashed var(--c-line2);border-radius:var(--r-md);padding:11px;letter-spacing:-.2px}
+
+/* ---------- 게시판 카드 ---------- */
+.cf-cards{display:flex;flex-direction:column;gap:var(--sp-1)}
+.cf-bcard{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r-md);
+  text-decoration:none;color:var(--c-ink);background:rgba(255,255,255,.88);
+  border:1px solid rgba(255,255,255,.98);box-shadow:var(--sh-1);min-width:0}
+.cf-bcard .em{width:30px;height:30px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;
+  font-size:15px;background:linear-gradient(180deg,#FFF0F6,#FFE0EE)}
+.cf-bcard .tx{min-width:0;flex:1 1 auto}
+.cf-bcard .tx b{display:block;font-size:10px;font-weight:800;color:var(--c-dim);letter-spacing:-.1px}
+.cf-bcard .tx i{display:block;font-style:normal;font-size:var(--fs-b);line-height:1.4;color:var(--c-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.cf-bcard .rp{display:block;margin-top:2px;font-size:10px;color:#A0466B;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.cf-bcard .mt{flex:none;font-size:9px;color:var(--c-faint);align-self:flex-start;padding-top:2px}
+
+/* ---------- 상품 카드 ---------- */
+.cf-prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cf-pcard{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--c-ink);min-width:0}
+.cf-pcard .th{position:relative;border-radius:var(--r-md);overflow:hidden;background:#F4EEF8;
+  aspect-ratio:1/1;border:1px solid rgba(255,255,255,.95);box-shadow:var(--sh-1)}
+.cf-pcard .th img{width:100%;height:100%;object-fit:cover;display:block}
+.cf-pcard .bdg{position:absolute;left:7px;top:7px;font-size:8.5px;font-weight:800;letter-spacing:.3px;
+  color:#fff;background:rgba(224,91,140,.92);border-radius:5px;padding:1px 5px}
+.cf-pcard .nm{font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.cf-pcard .pr{font-size:12.5px;font-weight:800;color:var(--c-rose)}
+
+/* ---------- 파트너 ---------- */
+.cf-partner{display:flex;gap:var(--sp-1);overflow-x:auto;padding:0 2px 6px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.cf-partner::-webkit-scrollbar{display:none}
+.cf-partner .p{flex:0 0 138px;scroll-snap-align:start;border-radius:var(--r-md);overflow:hidden;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.98);box-shadow:var(--sh-1)}
+.cf-partner .p .im{height:62px;display:grid;place-items:center;font-size:19px;font-weight:800;color:#7A3A5E}
+.cf-partner .p .bd{padding:7px 9px 9px}
+.cf-partner .p .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-partner .p .ln{font-size:9.5px;color:var(--c-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 끝 메모 ---------- */
+.cf-endnote{display:flex;flex-direction:column;gap:2px;margin:0 var(--sp-2) var(--sp-3);
+  padding:var(--sp-2);border-radius:var(--r-md);background:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.9);font-size:10.5px;color:var(--c-dim)}
+.cf-endnote b{font-size:11.5px;color:var(--c-ink2)}
+
+/* ---------- 빈 상태 ---------- */
+.cf-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--sp-3) var(--sp-2);
+  border-radius:var(--r-md);border:1px dashed var(--c-line2);background:rgba(255,255,255,.5);
+  text-align:center;font-size:11.5px;color:var(--c-dim);line-height:1.55}
+.cf-empty .em{font-size:22px;line-height:1}
+
+/* ---------- 모바일 하단 탭바 (safe-area) ---------- */
+[data-view="mobile"] .cf-tabs{
+  padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+  box-shadow:0 -1px 0 var(--c-line2), 0 -10px 24px -22px rgba(60,20,90,.5)}
+[data-view="mobile"] .cf-tab{min-height:52px}
+[data-view="mobile"] .cf-foot{padding-bottom:calc(3px + 0px)}
+
+/* ==========================================================================
+   웹(1280)
+   ========================================================================== */
+[data-view="web"] .cf-scroll{padding-bottom:var(--sp-4)}
+[data-view="web"] .cf-sec{padding:0 40px;max-width:1280px;margin:0 auto 20px}
+[data-view="web"] .cf-sec:last-of-type{margin-bottom:var(--sp-3)}
+[data-view="web"] .cf-hero{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
+  padding:0 2px 8px}
+[data-view="web"] .cf-h1{font-size:30px}
+[data-view="web"] .cf-h1sub{font-size:var(--fs-b);max-width:560px}
+[data-view="web"] .cf-gamebox{height:min(48dvh,440px);border-radius:var(--r-lg)}
+[data-view="web"] .cf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+[data-view="web"] .cf-bcard{flex-direction:row;align-items:center;gap:9px;padding:10px 12px}
+[data-view="web"] .cf-bcard .mt{align-self:flex-start;padding:2px 0 0}
+[data-view="web"] .cf-bcard .tx i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-view="web"] .cf-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:28px;max-width:1280px;margin:0 auto 20px;padding:0 40px;align-items:start}
+[data-view="web"] .cf-duo .cf-sec{padding:0;margin:0;max-width:none}
+[data-view="web"] .cf-prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+[data-view="web"] .cf-pcard .nm{font-size:13px}
+[data-view="web"] .cf-pcard .pr{font-size:14px}
+[data-view="web"] .cf-partner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  overflow:visible;padding:0}
+[data-view="web"] .cf-partner .p{flex:none}
+[data-view="web"] .cf-partner .p .im{height:74px}
+[data-view="web"] .cf-endnote{max-width:1280px;margin-left:auto;margin-right:auto;
+  margin-bottom:var(--sp-4);padding:0 40px;background:none;border:0}
+[data-view="web"] .cf-moreline{display:none}
+[data-view="web"] .cf-sectx h2{font-size:19px}
+
+@media (min-width:1500px){
+  [data-view="web"] .cf-sec{max-width:1400px;padding-left:56px;padding-right:56px}
+}
+@media (max-height:700px){
+  .cf-gamebox{height:240px}
+  [data-view="web"] .cf-gamebox{height:min(42dvh,360px)}
+}
+@media (max-width:820px){
+  .cf-hero-badges{display:none}
+  .cf-kicker{display:none}
+  .cf-hero{padding:2px 2px 7px}
+  .cf-bcard{padding:9px 11px}
+  .cf-h1{font-size:23px;margin:0 0 2px}
+  .cf-h1sub{font-size:12.5px;line-height:1.45}
+  .cf-cards .cf-bcard:nth-child(n+3){display:none}
+  .cf-moreline{display:none}
+}
+@media (max-width:820px) and (max-height:700px){
+  .cf-cards .cf-bcard:nth-child(n+2){display:none}
+}
+
+/* ==========================================================================
    보기 전환 버튼 (모바일 ↔ 웹) — 세 페이지 공통, 상단 내비 오른쪽 같은 자리
    ========================================================================== */
 .vw-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;
@@ -1941,7 +2183,188 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="web"] .pt-band{padding:10px 14px;border-radius:14px}
 [data-view="web"] .pt-band .k,[data-view="web"] .pt-band .n,[data-view="web"] .pt-band .a{font-size:11.5px}
 
+/* ==========================================================================
+   광고 배너 — 손님 화면 슬롯 + 관리자 화면 (모든 배포 페이지 공용)
+   · 등록된 배너가 없으면 .ad-slot 은 hidden → 자리를 차지하지 않는다
+   ========================================================================== */
+
+/* ---------- 슬롯 ---------- */
+.ad-slot{position:relative;flex:none;width:100%;min-width:0;display:block;line-height:0}
+.ad-slot[hidden]{display:none!important}
+.ad-a{position:relative;display:block;width:100%;border-radius:13px;overflow:hidden;
+  background:#F4EEF8;border:1px solid rgba(140,110,165,.14);text-decoration:none;color:inherit;
+  box-shadow:0 8px 20px -18px rgba(60,20,90,.7)}
+.ad-a:active{opacity:.94}
+.ad-a img{display:block;width:100%;height:auto;max-height:116px;object-fit:cover}
+.ad-tag{position:absolute;top:5px;right:5px;z-index:2;border-radius:5px;padding:1px 4px;line-height:1.3;
+  font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:.5px;color:#fff;
+  background:rgba(38,22,58,.52);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ad-dots{position:absolute;left:9px;bottom:6px;z-index:2;display:flex;gap:4px;line-height:0}
+.ad-dots button{width:5px;height:5px;border-radius:50%;padding:0;border:0;cursor:pointer;
+  background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(50,25,60,.16)}
+.ad-dots button.on{background:#fff;box-shadow:0 0 0 1px rgba(50,25,60,.22)}
+
+/* 색 타일 배너(예시 배너) — 사진 없이 문구로만 */
+.ad-tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  height:62px;padding:0 15px;overflow:hidden;
+  background:linear-gradient(118deg,var(--c1,#FFD9E8),var(--c2,#E4DCFF));color:var(--ink,#4A2140)}
+.ad-tile .ad-k{font-size:8.5px;font-weight:800;letter-spacing:1.3px;opacity:.7;line-height:1.2}
+.ad-tile b{font-size:14px;font-weight:800;letter-spacing:-.5px;line-height:1.3;
+  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tile .ad-s{font-size:9.5px;font-weight:600;opacity:.7;line-height:1.3;
+  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tile .ad-em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:21px;
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.6)}
+
+/* ---------- 슬롯별 자리 ---------- */
+.ad-board{margin:0 0 8px}
+.ad-shop{margin:2px 0 9px}
+.ad-acad{margin:11px 0 0}
+.ad-home-top{width:auto;margin:10px 0 9px}
+.ad-home-mid{width:auto;margin:9px 0 0}
+
+/* ---------- 웹(1280) ---------- */
+[data-view="web"] .ad-a{border-radius:16px}
+[data-view="web"] .ad-a img{max-height:156px}
+[data-view="web"] .ad-tile{height:104px;padding:0 26px}
+[data-view="web"] .ad-tile b{font-size:23px;padding-right:84px}
+[data-view="web"] .ad-tile .ad-s{font-size:12.5px;padding-right:84px}
+[data-view="web"] .ad-tile .ad-k{font-size:10px;letter-spacing:2.2px}
+[data-view="web"] .ad-tile .ad-em{right:24px;width:62px;height:62px;font-size:30px}
+[data-view="web"] .ad-tag{top:8px;right:10px;font-size:10px;padding:2px 6px}
+[data-view="web"] .ad-dots{left:14px;bottom:9px}
+[data-view="web"] .ad-dots button{width:6px;height:6px}
+[data-view="web"] .ad-board{margin:0 0 10px}
+[data-view="web"] .ad-shop{margin:2px 0 12px}
+[data-view="web"] .ad-acad{margin:18px 0 0}
+[data-view="web"] .ad-home-top{width:auto;margin:16px 0 10px}
+[data-view="web"] .ad-home-mid{width:auto;margin:12px 0 0}
+
+/* ==========================================================================
+   관리자 — 광고 배너
+   ========================================================================== */
+.adw{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:9px 12px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:9px;
+  font-family:inherit;color:var(--cf-ink,#33243E)}
+.adw *{box-sizing:border-box}
+.adw-head{flex:none;display:flex;flex-direction:column;gap:6px}
+.adw-tt{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
+.adw-tt em{font-style:normal;font-size:11px;font-weight:800;color:#fff;border-radius:999px;padding:1px 7px;
+  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
+.adw-tt .back{margin-left:auto;height:27px;padding:0 10px;border-radius:10px;
+  font-size:10.5px;font-weight:700;color:#6B5A76;background:rgba(255,255,255,.92);
+  border:1px solid rgba(140,110,165,.16);white-space:nowrap}
+.adw-note{margin:0;padding:8px 10px;border-radius:12px;font-size:10.5px;line-height:1.55;letter-spacing:-.2px;
+  color:#5B4B66;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 4px 12px -12px rgba(90,40,110,.6)}
+.adw-note b{font-weight:800}
+.adw-note2{color:#7A5410;background:rgba(255,246,229,.94);border-color:rgba(255,231,168,.9)}
+.adw-tools{display:flex;gap:6px;margin-top:1px}
+.adw-btn{height:34px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;letter-spacing:-.3px;
+  color:#5B4B66;background:rgba(255,255,255,.94);border:1px solid rgba(140,110,165,.16);
+  box-shadow:0 4px 12px -12px rgba(90,40,110,.7);white-space:nowrap}
+.adw-btn.primary{color:#fff;border-color:transparent;
+  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
+.adw-btn:active{transform:scale(.98)}
+.adw-btn:disabled{opacity:.5}
+
+/* 슬롯 5칸 요약 */
+.adw-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
+.adw-slot{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:12px;
+  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.96);min-width:0;
+  box-shadow:0 4px 12px -13px rgba(90,40,110,.6)}
+.adw-slot.on{background:rgba(255,255,255,.95);border-color:rgba(224,91,140,.3)}
+.adw-slot b{font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-slot i{font-style:normal;font-size:8.5px;color:#8E7C9A;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-slot .adw-st{display:flex;align-items:baseline;gap:5px;margin-top:2px;min-width:0}
+.adw-slot .adw-st em{font-style:normal;font-size:9px;font-weight:800;color:#A0466B;white-space:nowrap}
+.adw-slot.on .adw-st em{color:#2E7D57}
+.adw-slot .adw-st u{text-decoration:none;font-size:8.5px;color:#8E7C9A;margin-left:auto;white-space:nowrap}
+
+/* 배너 목록 */
+.adw-list{display:flex;flex-direction:column;gap:7px}
+.adw-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:8px;border-radius:14px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 6px 16px -16px rgba(90,40,110,.7)}
+.adw-row.off{opacity:.62}
+.adw-th{position:relative;width:76px;height:42px;border-radius:9px;overflow:hidden;background:#F4EEF8;
+  border:1px solid rgba(140,110,165,.12);line-height:0}
+.adw-th img{width:100%;height:100%;object-fit:cover;display:block}
+.adw-th .ad-tile{height:42px;padding:0 7px;gap:0}
+.adw-th .ad-tile b{font-size:8px;padding-right:0;line-height:1.15}
+.adw-th .ad-tile .ad-s{font-size:6.5px;padding-right:0;line-height:1.15}
+.adw-th .ad-tile .ad-k,.adw-th .ad-tile .ad-em{display:none}
+.adw-mid{min-width:0;display:flex;flex-direction:column;gap:1px}
+.adw-mid b{font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-mid i{font-style:normal;font-size:9px;color:#8E7C9A;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adw-mid .adw-cnt{font-size:9px;color:#6B5A76;letter-spacing:-.2px}
+.adw-ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.adw-ops button{height:27px;min-width:27px;padding:0 8px;border-radius:9px;font-size:10.5px;font-weight:800;
+  color:#5B4B66;background:rgba(246,240,250,.96);border:1px solid rgba(140,110,165,.16);letter-spacing:-.2px}
+.adw-ops button:active{transform:scale(.97)}
+.adw-ops .sw{min-width:52px;background:rgba(240,232,246,.95);color:#8E7C9A}
+.adw-ops .sw.on{color:#fff;border-color:transparent;background:linear-gradient(150deg,#7ECB9E,#4FAF86)}
+.adw-ops .del{color:#B03A5B;margin-left:auto}
+.adw-ops .del.arm{color:#fff;background:#D9506E;border-color:transparent}
+.adw-empty{margin:0;padding:14px 10px;text-align:center;font-size:11px;line-height:1.6;color:#8E7C9A;
+  border:1px dashed rgba(140,110,165,.3);border-radius:14px;background:rgba(255,255,255,.5)}
+.adw-empty b{color:#6B5A76}
+.adw-hint{margin:0;font-size:9.5px;line-height:1.5;color:#93849F;letter-spacing:-.2px}
+
+/* ---------- 배너 편집 카드 ---------- */
+.ad-card{position:relative;width:100%;max-width:430px;max-height:88vh;overflow:auto;
+  background:#FFFDFB;border-radius:22px;padding:15px 14px 13px;color:#3F2E4A;
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 26px 60px -22px rgba(40,10,70,.6),inset 0 1px 0 #fff}
+.ad-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;font-size:12px;color:#8E7C9A;background:rgba(240,232,246,.9)}
+.ad-ft{margin:0 0 9px;text-align:center;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
+.ad-fields{display:flex;flex-direction:column;gap:8px}
+.ad-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ad-f>span{font-size:9.5px;font-weight:800;color:#6B5A76;letter-spacing:-.1px}
+.ad-f>span i{font-style:normal;font-weight:600;color:#93849F}
+.ad-f input[type=text],.ad-f input[type=url],.ad-f input[type=date],.ad-f select,.ad-f input[type=file]{
+  width:100%;height:36px;padding:0 10px;border-radius:11px;font-family:inherit;font-size:12px;color:#3F2E4A;
+  background:#fff;border:1px solid rgba(140,110,165,.22);outline:none}
+.ad-f input[type=file]{padding:6px 8px;font-size:10.5px;line-height:1.2}
+.ad-f input:focus,.ad-f select:focus{border-color:var(--cf-acc,#E05B8C)}
+.ad-f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ad-prev{position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(140,110,165,.18);
+  background:#F4EEF8;line-height:0}
+.ad-prev img{width:100%;height:auto;max-height:110px;object-fit:cover;display:block}
+.ad-on{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#5B4B66}
+.ad-on input{width:16px;height:16px;accent-color:#E05B8C}
+.ad-err{margin:0;padding:6px 9px;border-radius:9px;font-size:10.5px;font-weight:700;color:#A3243F;
+  background:rgba(255,228,232,.95);line-height:1.45}
+.ad-acts{display:flex;gap:7px;margin-top:11px}
+.ad-acts .adw-btn{flex:1;height:40px;font-size:12.5px}
+
+/* ---------- 웹(1280) ---------- */
+[data-view="web"] .adw{padding:14px 40px 30px;gap:12px;max-width:1280px;width:100%;margin:0 auto}
+[data-view="web"] .adw-head{gap:8px}
+[data-view="web"] .adw-tt{font-size:20px}
+[data-view="web"] .adw-note{font-size:12px;padding:10px 13px}
+[data-view="web"] .adw-btn{height:38px;font-size:12.5px;padding:0 15px}
+[data-view="web"] .adw-slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+[data-view="web"] .adw-slot{padding:9px 11px}
+[data-view="web"] .adw-slot b{font-size:12px}
+[data-view="web"] .adw-slot i{font-size:9px}
+[data-view="web"] .adw-row{grid-template-columns:150px minmax(0,1fr) auto;align-items:center;
+  gap:12px;padding:9px 11px;border-radius:16px}
+[data-view="web"] .adw-th{width:150px;height:56px;border-radius:11px}
+[data-view="web"] .adw-mid b{font-size:13px}
+[data-view="web"] .adw-mid i{font-size:10px}
+[data-view="web"] .adw-mid .adw-cnt{font-size:10px}
+[data-view="web"] .adw-ops{grid-column:auto;justify-content:flex-end}
+[data-view="web"] .adw-ops .del{margin-left:0}
+[data-view="web"] .adw-empty{font-size:12px;padding:22px}
+[data-view="web"] .adw-hint{font-size:10.5px}
+
 </style>
+<link rel="stylesheet" href="../rewards.css">
 </head>
 <body>
 
@@ -1967,24 +2390,92 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
     </div>
   </header>
 
-  <!-- ================= 탭 ================= -->
-  <nav class="cf-tabs" role="tablist" aria-label="홈페이지 메뉴">
-    <button class="cf-tab on" type="button" role="tab" data-view="game" aria-selected="true"><span class="em" aria-hidden="true">🎹</span>키캡 플레이</button>
-    <button class="cf-tab" type="button" role="tab" data-view="board" aria-selected="false"><span class="em" aria-hidden="true">💬</span>커뮤니티</button>
-    <button class="cf-tab" type="button" role="tab" data-view="shop" aria-selected="false"><span class="em" aria-hidden="true">🛍️</span>굿즈·메뉴</button>
+  <!-- ================= 섹션 바로가기 (웹: 상단 / 모바일: 하단 탭바) ================= -->
+  <nav class="cf-tabs" aria-label="섹션 바로가기">
+    <button class="cf-tab on" type="button" data-scroll="game" aria-current="true"><span class="em" aria-hidden="true">🎹</span>키캡 플레이</button>
+    <button class="cf-tab" type="button" data-scroll="board"><span class="em" aria-hidden="true">💬</span>커뮤니티</button>
+    <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>굿즈·메뉴</button>
     <a class="cf-tab" href="../academy/" aria-label="아카데미"><span class="em" aria-hidden="true">🎓</span>아카데미</a>
   </nav>
 
-  <!-- ================= 본문 ================= -->
+  <!-- ================= 본문(한 페이지 스크롤) ================= -->
   <main class="cf-main">
 
-    <!-- ① 키캡 플레이 (게임 v5 + 설정: 소리 콘셉트 · 매장 브랜드) -->
-    <section class="cf-view" id="view-game" aria-label="키캡 플레이">
-      <iframe id="gameFrame" src="game.html?embed=1" title="파리 키캡 플레이" allow="autoplay"></iframe>
-    </section>
+    <div class="cf-scroll" id="cfScroll">
 
-    <!-- ② 커뮤니티 게시판 -->
-    <section class="cf-view" id="view-board" aria-label="커뮤니티 게시판" hidden>
+      <!-- ① 키캡 플레이 -->
+      <section class="cf-sec cf-sec-hero" id="sec-game" aria-label="키캡 플레이">
+        <div class="cf-hero">
+          <div class="cf-hero-tx">
+            <span class="cf-kicker" id="cfHeroKicker">PARIS × KEYCAP</span>
+            <h1 class="cf-h1" id="cfHeroH1">톡톡, 소리가 되는 카페</h1>
+            <p class="cf-h1sub" id="cfHeroSub">키캡을 눌러 놀고, 후기를 읽고, 굿즈를 골라 보세요.</p>
+          </div>
+          <div class="cf-hero-badges" id="cfHeroBadges" aria-hidden="true">
+            <span>🎹 놀이 3가지</span><span>🎵 클래식 7곡</span><span>🪙 포인트 적립</span>
+          </div>
+        </div>
+        <div class="ad-slot ad-home-top" data-ad-slot="home-top" hidden></div>
+        <div class="cf-gamebox">
+          <iframe id="gameFrame" src="game.html?embed=1" title="파리 키캡 플레이" allow="autoplay"></iframe>
+        </div>
+        <div class="ad-slot ad-home-mid" data-ad-slot="home-mid" hidden></div>
+      </section>
+
+      <div class="cf-duo">
+      <!-- ② 커뮤니티 요약 -->
+      <section class="cf-sec" id="sec-board" aria-label="커뮤니티 최근 후기">
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2><span id="cfBoardTitle">커뮤니티</span> <em id="cfBoardN">0</em></h2>
+            <p id="cfBoardSub">손님이 남긴 한 줄 후기, 사장님 답글까지</p>
+          </div>
+          <a class="cf-more" href="../board/">게시판 전체 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="ad-slot ad-board" data-ad-slot="board-top" hidden></div>
+        <div class="cf-cards" id="cfBoardCards"></div>
+        <a class="cf-moreline" href="../board/">후기 전체 보기 <span aria-hidden="true">→</span></a>
+      </section>
+
+      <!-- ③ 쇼핑몰 요약 -->
+      <section class="cf-sec" id="sec-shop" aria-label="MD 추천 상품">
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2 id="cfShopTitle">MD 추천</h2>
+            <p id="cfShopSub">오늘 13시 전 주문 · 매장 픽업 15분</p>
+          </div>
+          <a class="cf-more" href="../shop/">전체 상품 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
+        <div class="cf-prods" id="cfShopCards"></div>
+        <a class="cf-moreline" href="../shop/">전체 상품 보기 <span aria-hidden="true">→</span></a>
+      </section>
+
+      </div>
+
+      <!-- ④ 추천 파트너 -->
+      <section class="cf-sec" id="sec-partner" aria-label="추천 파트너">
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2 id="cfPtTitle">추천 파트너</h2>
+            <p id="cfPtSub">등재비를 받지 않습니다. 직접 방문·검수한 곳만</p>
+          </div>
+          <button class="cf-more" type="button" id="cfPtMore">전체 보기 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="cf-partner" id="cfPartnerCards"></div>
+      </section>
+
+      <div class="cf-endnote">
+        <b>파리(PARIS) 목동점</b>
+        <span>서울 양천구 목동중앙북로 33-20, 1층 2호 · 매일 08:00–21:00</span>
+      </div>
+    </div>
+
+    <!-- ================= 겹쳐 열리는 화면(관리자·전체 보기) ================= -->
+    <div class="cf-views" id="cfViews">
+
+      <!-- 전체 게시판 (관리자 모드 포함) -->
+      <section class="cf-view" id="view-board" aria-label="커뮤니티 게시판" hidden>
 <div class="kb-app" id="kbApp">
 
   <!-- 배경 -->
@@ -2057,6 +2548,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
     </div>
 
     <div class="kb-feed">
+            <div class="ad-slot ad-board" data-ad-slot="board-top" hidden></div>
       <div class="kb-feedhead">
         <div class="kb-ft">최근 후기 <em id="kbListCnt">8</em></div>
         <div class="kb-sorts" role="group" aria-label="정렬">
@@ -2247,10 +2739,10 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   </div>
 
 </div>
-    </section>
+      </section>
 
-    <!-- ③ 굿즈·메뉴 쇼핑몰 -->
-    <section class="cf-view" id="view-shop" aria-label="굿즈·메뉴 쇼핑몰" hidden>
+      <!-- 전체 쇼핑몰 (관리자 모드 포함) -->
+      <section class="cf-view" id="view-shop" aria-label="굿즈·메뉴 쇼핑몰" hidden>
 <div class="mk-scope" id="parisShop">
   <div class="bg" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
@@ -2273,6 +2765,9 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.2 13H7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
           <i class="nbadge" id="topCartN">0</i>
         </button>
+        <span class="wchip point" data-rw-points title="보유 포인트">🪙 <b>0</b>P<span class="lv" data-rw-level>Lv1</span></span>
+        <span class="wchip ticket" data-rw-ticket title="할인 티켓">🎟 <b>0</b></span>
+        <button class="whelp" type="button" data-rw-help aria-label="레벨 혜택 안내" title="레벨 혜택 안내">?</button>
         <span class="demo-chip"><i></i>데모</span>
       </div>
     </header>
@@ -2293,6 +2788,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
             <div class="st">MD 추천 <em id="prodCount">4</em></div>
             <div class="sc">오늘 13시 전 주문 · 당일 픽업</div>
           </div>
+                    <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
           <div class="grid" id="grid"></div>
           <div class="storeinfo">
             <span aria-hidden="true">📍</span>
@@ -2398,28 +2894,49 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-    </section>
+      </section>
 
-    <!-- 추천 파트너 (푸터에서 열리는 섹션) -->
-    <section class="cf-view" id="view-partner" aria-label="추천 파트너" hidden>
-      <div class="pt-wrap">
-        <div class="pt-head">
-          <div class="pt-tt">추천 파트너 <em id="ptCount">0</em>
-            <button class="back" type="button" id="ptBack">← 돌아가기</button>
+      <!-- 추천 파트너 전체 -->
+      <section class="cf-view" id="view-partner" aria-label="추천 파트너" hidden>
+        <div class="pt-wrap">
+          <div class="pt-head">
+            <div class="pt-tt">추천 파트너 <em id="ptCount">0</em>
+              <button class="back" type="button" id="ptBack">← 돌아가기</button>
+            </div>
+            <p class="pt-desc"><b>등재비를 받지 않습니다.</b> 직접 방문·검수한 곳만 올립니다.</p>
+            <div class="pt-chips" id="ptChips" role="group" aria-label="카테고리"></div>
           </div>
-          <p class="pt-desc"><b>등재비를 받지 않습니다.</b> 직접 방문·검수한 곳만 올립니다.</p>
-          <div class="pt-chips" id="ptChips" role="group" aria-label="카테고리"></div>
+          <div class="pt-grid" id="ptGrid"></div>
         </div>
-        <div class="pt-grid" id="ptGrid"></div>
-      </div>
-    </section>
+      </section>
 
+      <!-- 광고 배너 관리 -->
+      <section class="cf-view" id="view-ads" aria-label="광고 배너 관리" hidden>
+        <div class="adw">
+          <div class="adw-head">
+            <div class="adw-tt">광고 배너 <em id="adCount">0</em>
+              <button class="back" id="adBack" type="button">← 돌아가기</button>
+            </div>
+            <p class="adw-note">실제 광고 수주·정산은 연결되어 있지 않습니다. 이 화면은 배너 운영 흐름 샘플입니다.</p>
+            <p class="adw-note adw-note2">애드센스 같은 외부 광고를 붙이려면 페이지마다 &lt;head&gt;에 스크립트를 넣을 자리가 따로 필요합니다. 지금은 넣지 않았습니다.</p>
+            <div class="adw-tools">
+              <button class="adw-btn primary" id="adNew" type="button">+ 새 배너</button>
+              <button class="adw-btn" id="adSample" type="button">예시 배너 불러오기</button>
+            </div>
+          </div>
+          <div class="adw-slots" id="adSlots"></div>
+          <div class="adw-list" id="adList"></div>
+          <p class="adw-empty" id="adEmpty" hidden>등록된 배너가 없어요.<br><b>예시 배너 불러오기</b>로 바로 확인해 볼 수 있어요.</p>
+          <p class="adw-hint">켜 두면 손님 화면에 바로 보이고, 끄거나 지우면 그 자리가 사라집니다. 같은 자리에 여러 개면 8초마다 번갈아 나옵니다.</p>
+        </div>
+      </section>
+
+    </div>
   </main>
 
   <!-- ================= 푸터 ================= -->
   <footer class="cf-foot">
     <span class="cf-t">파리(PARIS) · 대표 박현욱 · 사업자등록번호 339-67-00629 · 서울 양천구 목동중앙북로 33-20, 1층 2호</span>
-    <button type="button" id="cfPartnerBtn">추천 파트너</button>
     <button type="button" id="cfFootMore">사업자 정보</button>
   </footer>
 
@@ -2429,7 +2946,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <button class="cf-x" id="cfPinClose" type="button" aria-label="닫기">✕</button>
       <div class="cf-sicon" aria-hidden="true">🔑</div>
       <h2 class="cf-ctitle" id="cfPinTitle">관련자(관리자) 입장</h2>
-      <p class="cf-cdesc">매장 사장님·관련자만 들어올 수 있어요.<br>게시판 관리와 쇼핑몰 관리가 함께 열려요.</p>
+      <p class="cf-cdesc">매장 사장님·관련자만 들어올 수 있어요.<br>게시판·쇼핑몰·광고·포인트 관리가 함께 열려요.</p>
       <div class="cf-dots" id="cfPinDots" aria-label="PIN 입력 0/4"><i></i><i></i><i></i><i></i></div>
       <div class="cf-keypad" id="cfKeypad">
         <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
@@ -2449,7 +2966,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <button class="cf-x" id="cfAdminClose" type="button" aria-label="닫기">✕</button>
       <div class="cf-sicon" aria-hidden="true">🛠️</div>
       <h2 class="cf-ctitle" id="cfAdminTitle">운영자 모드</h2>
-      <p class="cf-cdesc">게시판 관리와 쇼핑몰 상품·주문 관리가<br>모두 열려 있어요. 어디로 갈까요?</p>
+      <p class="cf-cdesc">게시판·쇼핑몰 관리와 광고·포인트까지<br>모두 열려 있어요. 어디로 갈까요?</p>
       <div class="cf-abtns">
         <button type="button" data-go="board">
           <span class="ic" aria-hidden="true">💬</span>
@@ -2459,6 +2976,26 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <button type="button" data-go="shop">
           <span class="ic" aria-hidden="true">🛍️</span>
           <span class="tx">쇼핑몰 관리<i>상품 · 재고 · 주문 상태</i></span>
+          <span class="ar" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-go="ads">
+          <span class="ic" aria-hidden="true">🪧</span>
+          <span class="tx">광고 배너<i>배너 걸기 · 교체 · 끄기</i></span>
+          <span class="ar" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-go="points">
+          <span class="ic" aria-hidden="true">🪙</span>
+          <span class="tx">포인트<i>적립률 · 한도 · 지급/회수</i></span>
+          <span class="ar" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-go="tickets">
+          <span class="ic" aria-hidden="true">🎟</span>
+          <span class="tx">할인 티켓<i>레벨별 발행 · 사용 내역</i></span>
+          <span class="ar" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-go="content">
+          <span class="ic" aria-hidden="true">🗂️</span>
+          <span class="tx">콘텐츠<i>지유 놀이 ↔ 매장용 프리셋</i></span>
           <span class="ar" aria-hidden="true">›</span>
         </button>
       </div>
@@ -2490,6 +3027,36 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         </div>
       </div>
       <p class="cf-hint">영업용 데모 화면입니다 · 실제 결제·메일 발송이 없습니다</p>
+    </div>
+  </div>
+
+  <!-- ================= 광고 배너 편집 ================= -->
+  <div class="cf-shade" id="adSheet" aria-hidden="true">
+    <div class="ad-card" role="dialog" aria-modal="true" aria-labelledby="adFormTitle">
+      <button class="ad-x" id="adClose" type="button" aria-label="닫기">✕</button>
+      <h2 class="ad-ft" id="adFormTitle">배너 등록</h2>
+      <div class="ad-fields">
+        <label class="ad-f"><span>노출 위치</span><select id="adSlot"></select></label>
+        <label class="ad-f"><span>이미지 파일 <i>2MB 이하 · 가로로 넓은 배너 권장</i></span>
+          <input type="file" id="adFile" accept="image/*"></label>
+        <label class="ad-f"><span>또는 이미지 주소(URL)</span>
+          <input type="url" id="adUrl" inputmode="url" placeholder="https://..."></label>
+        <div class="ad-prev" id="adPrev" hidden><img id="adPrevImg" alt="배너 미리보기"></div>
+        <label class="ad-f"><span>클릭했을 때 이동할 주소 <i>비우면 링크 없음</i></span>
+          <input type="url" id="adLink" inputmode="url" placeholder="https://..."></label>
+        <label class="ad-f"><span>대체 텍스트</span>
+          <input type="text" id="adAlt" maxlength="60" placeholder="예: OO커피 원두 정기구독"></label>
+        <div class="ad-f2">
+          <label class="ad-f"><span>시작일</span><input type="date" id="adStart"></label>
+          <label class="ad-f"><span>종료일</span><input type="date" id="adEnd"></label>
+        </div>
+        <label class="ad-on"><input type="checkbox" id="adOn" checked> 지금 바로 켜기</label>
+        <p class="ad-err" id="adErr" hidden></p>
+      </div>
+      <div class="ad-acts">
+        <button class="adw-btn" id="adCancel" type="button">취소</button>
+        <button class="adw-btn primary" id="adSave" type="button">저장</button>
+      </div>
     </div>
   </div>
 
@@ -3927,13 +4494,30 @@ let CO = null;
 const CARD_COMPANIES = ['국민카드', '신한카드', '삼성카드', '현대카드', '카카오뱅크', '토스뱅크'];
 const INSTALLMENTS = [['0', '일시불'], ['3', '3개월'], ['6', '6개월']];
 
+function rw() { return window.PARIS_RW || null; }
 function coTotals() {
   const t = cartTotals();
+  const cfg = rw() ? rw().cfg() : { wonPerPoint: 10, maxPointPct: 30, maxTotalPct: 40, ticketWon: 1000 };
   const couponAvail = t.subtotal >= 15000;
   const coupon = CO && CO.coupon && couponAvail ? Math.min(3000, t.subtotal) : 0;
-  const points = CO && CO.points ? Math.min(1000, Math.max(0, t.subtotal - coupon)) : 0;
-  const total = Math.max(0, t.subtotal + t.fee - coupon - points);
-  return Object.assign({}, t, { coupon, points, total, couponAvail });
+  const bal = rw() ? rw().read().points : 0;
+  const usable = rw() ? rw().usable() : [];
+  let pointWon = 0;
+  if (CO && CO.points) {
+    const maxByLimit = Math.floor(t.subtotal * cfg.maxPointPct / 100);
+    const maxByBal = bal * cfg.wonPerPoint;
+    pointWon = Math.min(maxByLimit, maxByBal);
+  }
+  const ticket = CO && CO.ticket ? Math.min(cfg.ticketWon, t.subtotal) : 0;
+  const cap = Math.floor(t.subtotal * cfg.maxTotalPct / 100);
+  if (pointWon + ticket > cap) pointWon = Math.max(0, cap - ticket);
+  pointWon = Math.floor(pointWon / 100) * 100;
+  const points = pointWon;
+  const pointsUsed = Math.round(pointWon / cfg.wonPerPoint);
+  const total = Math.max(0, t.subtotal + t.fee - coupon - points - ticket);
+  return Object.assign({}, t, { coupon, points, ticket, pointsUsed, total, couponAvail,
+    bal, usableTickets: usable, maxPointWon: Math.floor(Math.min(bal * cfg.wonPerPoint,
+      Math.floor(t.subtotal * cfg.maxPointPct / 100)) / 100) * 100 });
 }
 function payLabel() {
   if (!CO) return '데모 카드';
@@ -3956,7 +4540,7 @@ function openCheckout() {
   CO = {
     step: 1, method: 'card', cardId: 'demo1', other: false,
     form: { company: '국민카드', inst: '0', num: '', exp: '', pw: '' },
-    errs: {}, coupon: false, points: false, fail: false, busy: false, memo: '', order: null
+    errs: {}, coupon: false, points: false, ticket: null, fail: false, busy: false, memo: '', order: null
   };
   renderCO();
   $id('ovCheckout').classList.add('on');
@@ -4001,7 +4585,8 @@ function summaryRows(t) {
     <div class="sumrow"><span>상품 금액</span><span class="v">${won(t.subtotal)}</span></div>
     <div class="sumrow"><span>배달비</span><span class="v">${t.fee ? won(t.fee) : '무료'}</span></div>
     ${t.coupon ? `<div class="sumrow minus"><span>첫 주문 쿠폰</span><span class="v">-${won(t.coupon)}</span></div>` : ''}
-    ${t.points ? `<div class="sumrow minus"><span>포인트 사용</span><span class="v">-${won(t.points)}</span></div>` : ''}
+    ${t.points ? `<div class="sumrow minus"><span>포인트 사용 (${t.pointsUsed}P)</span><span class="v">-${won(t.points)}</span></div>` : ''}
+    ${t.ticket ? `<div class="sumrow minus"><span>할인 티켓</span><span class="v">-${won(t.ticket)}</span></div>` : ''}
   </div>
   <div class="sumtotal"><span class="k">최종 결제 금액</span><span class="v">${Number(t.total).toLocaleString('ko-KR')}<span class="u">원</span></span></div>`;
 }
@@ -4114,8 +4699,15 @@ function renderCO() {
           </div>
           <div class="benefitrow">
             <span class="bi" aria-hidden="true">🪙</span>
-            <span class="bt"><b>포인트 1,000P</b><small>보유 포인트에서 사용 (데모)</small></span>
-            <button class="sw ${CO.points ? 'on' : ''}" type="button" data-benefit="points" aria-label="포인트 사용" aria-pressed="${CO.points}"></button>
+            <span class="bt"><b>포인트 ${Number(t.bal).toLocaleString('ko-KR')}P</b><small>${t.maxPointWon > 0
+              ? '최대 ' + won(t.maxPointWon) + '까지 사용 (결제액의 30%)' : '사용할 포인트가 없어요 · 게임에서 모아요'}</small></span>
+            <button class="sw ${CO.points ? 'on' : ''}" type="button" data-benefit="points" ${t.maxPointWon > 0 ? '' : 'disabled style="opacity:.4"'} aria-label="포인트 사용" aria-pressed="${!!CO.points}"></button>
+          </div>
+          <div class="benefitrow">
+            <span class="bi" aria-hidden="true">🎟</span>
+            <span class="bt"><b>할인 티켓 ${t.usableTickets.length}장</b><small>${t.usableTickets.length
+              ? '1장 1,000원 · 포인트와 함께 최대 40%까지' : '받은 티켓이 없어요 · 레벨이 오르면 매달 더 받아요'}</small></span>
+            <button class="sw ${CO.ticket ? 'on' : ''}" type="button" data-benefit="ticket" ${t.usableTickets.length ? '' : 'disabled style="opacity:.4"'} aria-label="할인 티켓 사용" aria-pressed="${!!CO.ticket}"></button>
           </div>
         </div>
         <div class="cocard">
@@ -4230,9 +4822,19 @@ function completePayment() {
   const items = t.lines.map((l) => ({
     pid: l.p.id, name: l.p.name, opt: optText(l.p, l.sel), qty: l.ci.qty, unit: l.unit, total: l.total
   }));
+  // 포인트·티켓 차감 (사이트 공용 저장소)
+  let ticketLabel = '';
+  if (rw()) {
+    if (t.pointsUsed > 0) rw().spend(t.pointsUsed, '쇼핑몰 결제 · ' + t.pointsUsed + 'P');
+    if (CO.ticket) {
+      const tk = rw().consumeTicket(CO.ticket, '쇼핑몰 결제');
+      if (tk) ticketLabel = tk.label;
+    }
+  }
   const order = {
     no: 'PR-' + ymd + '-' + seq, ts: Date.now(), amount: t.total,
     subtotal: t.subtotal, fee: t.fee, coupon: t.coupon, points: t.points,
+    ticket: t.ticket, ticketLabel, pointsUsed: t.pointsUsed,
     mode: S.mode, pay: payLabel(), payDetail: payDetailLabel(),
     status: 0, seen: false, memo: CO.memo || '',
     user: Auth.user ? Auth.user.email : null,
@@ -4335,8 +4937,17 @@ $id('coPanel').addEventListener('click', (e) => {
   if (ben) {
     if (ben.disabled) return;
     const k = ben.dataset.benefit;
-    if (k === 'fail') CO.fail = !CO.fail;
-    else CO[k] = !CO[k];
+    if (k === 'fail') { CO.fail = !CO.fail; renderCO(); return; }
+    if (k === 'ticket') {
+      if (CO.ticket) CO.ticket = null;
+      else {
+        const u = rw() ? rw().usable() : [];
+        if (!u.length) { toast('사용할 수 있는 티켓이 없어요'); return; }
+        CO.ticket = u[0].id;
+      }
+      renderCO(); return;
+    }
+    CO[k] = !CO[k];
     renderCO();
     return;
   }
@@ -4391,13 +5002,18 @@ $id('coPanel').addEventListener('change', (e) => {
 renderAll();
 renderTopAuth();
 
-/* ---- 통합 홈페이지 제어용 (운영자 모드 연동) ---- */
+/* ---- 통합 홈페이지 제어용 (운영자 모드 연동 + 홈 요약) ---- */
 window.PARIS_SHOP = {
   enterAdmin: function(){ adminUnlocked = true; pinBuf = ''; pinErr = '';
     if (!S.adminTab) S.adminTab = 'prod'; switchTab('admin'); renderAdmin(); },
   exitAdmin: function(){ lockAdmin(); switchTab('shop'); },
   tab: function(n){ switchTab(n); },
-  isAdmin: function(){ return adminUnlocked; }
+  isAdmin: function(){ return adminUnlocked; },
+  products: function(n){
+    return S.products.filter(function(p){ return p.visible !== false; }).slice(0, n || 6)
+      .map(function(p){ return {id:p.id, name:p.name, price:p.price, img:p.img,
+        badge:p.badgeText || '', cat:p.cat}; });
+  }
 };
 
 </script>
@@ -5132,22 +5748,30 @@ window.PARIS_SHOP = {
   if (!localStorage.getItem(KEY)) save();
   setInterval(function(){ renderAll(); }, 60000);
 
-  /* ---- 통합 홈페이지 제어용 (운영자 모드 연동) ---- */
+  /* ---- 통합 홈페이지 제어용 (운영자 모드 연동 + 홈 요약) ---- */
   window.KB_BOARD = {
     enterAdmin: function(){ closePin(); switchView("admin"); },
     exitAdmin: function(){ switchView("guest"); },
-    view: function(){ return state.view; }
+    view: function(){ return state.view; },
+    latest: function(n){
+      return state.posts.filter(function(p){ return !p.hidden && !p.secret; })
+        .slice().sort(function(a,b){ return (b.ts||0) - (a.ts||0); }).slice(0, n || 4)
+        .map(function(p){ return {id:p.id, nick:p.nick, author:p.author, emoji:p.emoji,
+          hearts:p.hearts, html:p.html, ts:p.ts, reply:p.reply}; });
+    },
+    count: function(){ return state.posts.filter(function(p){ return !p.hidden; }).length; }
   };
+  var _kbRenderAll = renderAll;
+  renderAll = function(){ _kbRenderAll(); try{ if (window.CF && CF.render) CF.render(); }catch(e){} };
 
 })();
 </script>
 <script>
 /* ==========================================================================
-   파리(PARIS) 통합 홈페이지 — 페이지 동작
-   · 탭 전환 (키캡 플레이 iframe / 게시판 / 쇼핑몰)
-   · 공용 계정 (쇼핑몰 Auth 하나로 게시판 닉네임까지 연동)
-   · 관련자(관리자) PIN 1234 → 게시판 관리 + 쇼핑몰 관리 동시 해제
-   · 매장 브랜드(매장명·포인트 컬러) 를 게임 설정에서 받아 페이지 전체에 반영
+   파리(PARIS) 통합 홈 — 한 페이지 흐름
+   · 위에서 아래로: 키캡 플레이 → 커뮤니티 → MD 추천 → 추천 파트너
+   · 탭(웹 상단 / 모바일 하단)은 섹션으로 스크롤 이동
+   · 관리자(PIN 1234)는 게시판·쇼핑몰·광고·포인트·티켓 화면을 겹쳐 연다
    ========================================================================== */
 (function () {
   'use strict';
@@ -5171,31 +5795,140 @@ window.PARIS_SHOP = {
     toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 2400);
   }
 
-  /* ---------------- 탭 전환 ---------------- */
-  var currentView = 'game';
-  function showView(v) {
-    currentView = v;
-    ['game', 'board', 'shop', 'partner'].forEach(function (k) {
-      var sec = document.getElementById('view-' + k);
-      if (!sec) return;
-      if (k === v) sec.removeAttribute('hidden');
-      else sec.setAttribute('hidden', '');
+  /* ---------------- 섹션 이동 ---------------- */
+  var scroller = $('#cfScroll');
+  var VIEWS = ['board', 'shop', 'partner', 'ads', 'points', 'tickets', 'content'];
+
+  function closeViews() {
+    VIEWS.forEach(function (k) {
+      var s = document.getElementById('view-' + k);
+      if (s) s.setAttribute('hidden', '');
     });
-    $$('.cf-tab').forEach(function (b) {
-      var on = b.dataset.view === v;
-      b.classList.toggle('on', on);
-      if (b.dataset.view) b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-    try { window.CF_VIEW = v; } catch (e) {}
+    if (page) page.removeAttribute('data-overlay');
+    if (scroller) scroller.removeAttribute('aria-hidden');
   }
-  $$('.cf-tab[data-view]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      showView(b.dataset.view);
-      try { localStorage.setItem('paris-view', b.dataset.view); } catch (e) {}
-    });
+  function openView(k) {
+    var s = document.getElementById('view-' + k);
+    if (!s) return false;
+    closeViews();
+    s.removeAttribute('hidden');
+    if (page) page.setAttribute('data-overlay', k);
+    if (scroller) scroller.setAttribute('aria-hidden', 'true');
+    if (s.querySelector('.adw, .rwa')) s.scrollTop = 0;
+    if (window.PARIS_ADS_ADMIN && k === 'ads') PARIS_ADS_ADMIN.open();
+    if (window.PARIS_RW && (k === 'points' || k === 'tickets')) PARIS_RW.openAdmin(k);
+    return true;
+  }
+
+  function scrollToSec(k) {
+    closeViews();
+    var sec = document.getElementById('sec-' + k);
+    if (!sec || !scroller) return;
+    var top = sec.offsetTop - 6;
+    try { scroller.scrollTo({ top: top, behavior: 'smooth' }); }
+    catch (e) { scroller.scrollTop = top; }
+  }
+
+  $$('.cf-tab[data-scroll]').forEach(function (b) {
+    b.addEventListener('click', function () { scrollToSec(b.dataset.scroll); });
   });
 
-  /* ---------------- 추천 파트너 ---------------- */
+  /* 스크롤 위치에 따라 탭 표시 */
+  var secs = ['game', 'board', 'shop'].map(function (k) { return document.getElementById('sec-' + k); }).filter(Boolean);
+  function paintActiveTab() {
+    if (!scroller || !secs.length) return;
+    var y = scroller.scrollTop + scroller.clientHeight * 0.35;
+    var cur = secs[0];
+    secs.forEach(function (s) { if (s.offsetTop <= y) cur = s; });
+    var k = (cur.id || '').replace('sec-', '');
+    $$('.cf-tab[data-scroll]').forEach(function (b) {
+      var on = b.dataset.scroll === k;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  if (scroller) {
+    var ticking = false;
+    scroller.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; paintActiveTab(); });
+    }, { passive: true });
+    paintActiveTab();
+  }
+
+  /* ---------------- 요약 카드 ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ago(ts) {
+    var d = Math.max(0, Date.now() - (ts || 0));
+    var m = Math.floor(d / 60000);
+    if (m < 1) return '방금';
+    if (m < 60) return m + '분 전';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + '시간 전';
+    return Math.floor(h / 24) + '일 전';
+  }
+  function plain(html) {
+    return String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  }
+  function won(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+
+  function renderBoard() {
+    var box = document.getElementById('cfBoardCards');
+    if (!herb(box)) return;
+    var nEl = document.getElementById('cfBoardN');
+    var B = window.KB_BOARD;
+    var cards = [];
+    try { cards = (B && B.latest ? B.latest(3) : []) || []; } catch (e) { cards = []; }
+    var total = 0;
+    try { total = B && B.count ? B.count() : cards.length; } catch (e2) { total = cards.length; }
+    if (nEl) nEl.textContent = String(total);
+    if (!cards.length) {
+      box.innerHTML = '<div class="cf-empty"><span class="em" aria-hidden="true">💬</span>' +
+        '아직 후기가 없어요. 첫 후기를 남겨 보세요.</div>';
+      return;
+    }
+    box.innerHTML = cards.map(function (p) {
+      var who = p.author === 'owner' ? '사장님' : (p.nick || '손님');
+      return '<a class="cf-bcard" href="../board/">' +
+        '<span class="em" aria-hidden="true">' + esc(p.emoji || '💬') + '</span>' +
+        '<span class="tx"><b>' + esc(who) + (p.hearts ? ' · ' + '♥'.repeat(Math.min(5, p.hearts)) : '') + '</b>' +
+        '<i>' + esc(plain(p.html).slice(0, 70)) + '</i>' +
+        (p.reply ? '<span class="rp">사장님 답글 · ' + esc(plain(p.reply).slice(0, 40)) + '</span>' : '') +
+        '</span><span class="mt">' + esc(ago(p.ts)) + '</span></a>';
+    }).join('');
+  }
+  function herb(el) { return !!el; }
+
+  function renderShop() {
+    var box = document.getElementById('cfShopCards');
+    if (!box) return;
+    var list = [];
+    try { list = window.PARIS_PRODUCTS_OVERRIDE || (window.PARIS_SHOP && PARIS_SHOP.products ? PARIS_SHOP.products() : []); }
+    catch (e) { list = []; }
+    if (!list.length) {
+      box.innerHTML = '<div class="cf-empty"><span class="em" aria-hidden="true">🛍️</span>' +
+        '지금은 준비된 상품이 없어요.</div>';
+      return;
+    }
+    box.innerHTML = list.slice(0, 4).map(function (p) {
+      return '<a class="cf-pcard" href="../shop/">' +
+        '<span class="th">' +
+        (p.badge ? '<span class="bdg">' + esc(p.badge) + '</span>' : '') +
+        '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" width="240" height="240" loading="lazy" decoding="async">' +
+        '</span>' +
+        '<span class="nm">' + esc(p.name) + '</span>' +
+        '<span class="pr">' + won(p.price) + '</span></a>';
+    }).join('');
+  }
+
+  /* ---------------- 추천 파트너 (홈 스트립 + 전체 화면) ---------------- */
   var PARTNERS = [
     { cat: 'cafe', name: 'OO커피 목동점', line: '직접 로스팅하는 30평 카페', region: '서울 양천구 목동', em: '커', bg: 'linear-gradient(150deg,#FFD9E8,#FFE9D6)' },
     { cat: 'cafe', name: 'OO베이커리 신정점', line: '매일 아침 구운 스콘과 소금빵', region: '서울 양천구 신정동', em: '빵', bg: 'linear-gradient(150deg,#FFE6C7,#FFD1E3)' },
@@ -5221,6 +5954,21 @@ window.PARIS_SHOP = {
   ];
   var ptCat = 'all';
 
+  function partnerList() {
+    var c = window.PARIS_CONTENT && PARIS_CONTENT.current ? PARIS_CONTENT.current() : null;
+    return (c && c.partners && c.partners.length) ? c.partners : PARTNERS;
+  }
+
+  function renderPartnerStrip() {
+    var box = document.getElementById('cfPartnerCards');
+    if (!box) return;
+    box.innerHTML = partnerList().slice(0, 8).map(function (p) {
+      return '<div class="p"><div class="im" style="background:' + p.bg + '" aria-hidden="true">' + p.em + '</div>' +
+        '<div class="bd"><div class="nm">' + esc(p.name) + '</div>' +
+        '<div class="ln">' + esc(p.line) + '</div></div></div>';
+    }).join('');
+  }
+
   function renderPartners() {
     var chips = document.getElementById('ptChips');
     var grid = document.getElementById('ptGrid');
@@ -5239,7 +5987,7 @@ window.PARIS_SHOP = {
         renderPartners();
       });
     }
-    var list = PARTNERS.filter(function (p) { return ptCat === 'all' || p.cat === ptCat; });
+    var list = partnerList().filter(function (p) { return ptCat === 'all' || p.cat === ptCat; });
     if (count) count.textContent = String(list.length);
     grid.innerHTML = list.length ? list.map(function (p) {
       return '<article class="pt-card">' +
@@ -5252,13 +6000,16 @@ window.PARIS_SHOP = {
         '</div></article>';
     }).join('') : '<div class="pt-empty">이 카테고리는 아직 검수 중이에요.</div>';
   }
+  renderPartnerStrip();
   renderPartners();
 
-  var ptBtn = document.getElementById('cfPartnerBtn');
-  if (ptBtn) ptBtn.addEventListener('click', function () { showView('partner'); });
+  var ptBtn = document.getElementById('cfPtMore');
+  if (ptBtn) ptBtn.addEventListener('click', function () { openView('partner'); });
   var ptBack = document.getElementById('ptBack');
-  if (ptBack) ptBack.addEventListener('click', function () { showView('game'); });
-  if (location.hash === '#partner') showView('partner');
+  if (ptBack) ptBack.addEventListener('click', closeViews);
+  var adBack = document.getElementById('adBack');
+  if (adBack) adBack.addEventListener('click', closeViews);
+  if (location.hash === '#partner') openView('partner');
 
   /* ---------------- 매장 브랜드 ---------------- */
   function readBrand() {
@@ -5271,15 +6022,13 @@ window.PARIS_SHOP = {
     if (store) store.textContent = n;
     var logo = $('#cfLogo');
     if (logo) logo.textContent = n.charAt(0);
-    document.title = n + ' · 카페 통합 홈페이지 (데모)';
+    document.title = n + ' · 카페 통합 홈페이지';
 
-    // 게시판
     var bsub = $('#view-board .kb-sub');
     if (bsub) bsub.textContent = n + ' · 손님 한 줄 후기';
     var bfoot = $('#view-board .kb-foot-store');
     if (bfoot) bfoot.textContent = n;
 
-    // 쇼핑몰 (헤더는 페이지 바가 대신하므로 실제로 보이는 자리만)
     var shopH1 = $('#view-shop .titles h1');
     if (shopH1) shopH1.textContent = n;
     var shopLogo = $('#view-shop .logo span');
@@ -5309,6 +6058,8 @@ window.PARIS_SHOP = {
       if (d.reason === 'accent') toast('포인트 컬러를 바꿨어요');
       else if (d.reason !== 'theme') toast('매장 브랜드를 「' + (d.brand || DEFAULT_BRAND) + '」로 바꿨어요');
     }
+    if (d.type === 'paris-benefits' && window.PARIS_RW) PARIS_RW.openBenefits();
+    if (d.type === 'paris-rw' && window.PARIS_RW) PARIS_RW.paint();
   });
 
   (function bootBrand() {
@@ -5338,12 +6089,6 @@ window.PARIS_SHOP = {
     syncBoardNick(u);
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
   var autoNick = false;
   function syncBoardNick(u) {
     var el = document.getElementById('kbNick');
@@ -5371,7 +6116,7 @@ window.PARIS_SHOP = {
   var acctBtn = $('#cfAcct');
   if (acctBtn) acctBtn.addEventListener('click', function () {
     var logged = (typeof Auth !== 'undefined' && Auth.user);
-    showView('shop');
+    openView('shop');
     setTimeout(function () {
       if (typeof openAuth === 'function') openAuth(logged ? 'mypage' : 'login');
     }, 40);
@@ -5380,7 +6125,7 @@ window.PARIS_SHOP = {
   /* ---------------- 장바구니 배지 ---------------- */
   var cartBtn = $('#cfCart');
   if (cartBtn) cartBtn.addEventListener('click', function () {
-    showView('shop');
+    openView('shop');
     setTimeout(function () { if (typeof switchTab === 'function') switchTab('cart'); }, 20);
   });
 
@@ -5416,6 +6161,16 @@ window.PARIS_SHOP = {
   bindClose('cfPinClose', 'cfPinSheet');
   bindClose('cfAdminClose', 'cfAdminSheet');
   bindClose('cfLegalClose', 'cfLegalSheet');
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = document.querySelector('.cf-shade.on');
+    if (open) { open.classList.remove('on'); open.setAttribute('aria-hidden', 'true'); return; }
+    if (document.getElementById('view-ads') && !document.getElementById('view-ads').hidden) closeViews();
+    else if (document.getElementById('view-points') && !document.getElementById('view-points').hidden) closeViews();
+    else if (document.getElementById('view-tickets') && !document.getElementById('view-tickets').hidden) closeViews();
+    else if (document.getElementById('view-partner') && !document.getElementById('view-partner').hidden) closeViews();
+  });
 
   /* ---------------- 관련자 PIN ---------------- */
   var pinBuf = '';
@@ -5494,7 +6249,7 @@ window.PARIS_SHOP = {
     b.addEventListener('click', function () {
       var go = b.dataset.go;
       sheet('cfAdminSheet', false);
-      showView(go);
+      openView(go);
       if (go === 'board') toast('게시판 관리 화면이에요 · PIN 다시 묻지 않아요');
       if (go === 'shop') toast('쇼핑몰 관리 화면이에요 · PIN 다시 묻지 않아요');
     });
@@ -5503,7 +6258,8 @@ window.PARIS_SHOP = {
   if (adminExit) adminExit.addEventListener('click', function () {
     sheet('cfAdminSheet', false);
     lockAdmin();
-    showView('game');
+    closeViews();
+    scrollToSec('game');
     toast('손님 화면으로 나왔어요');
   });
 
@@ -5515,7 +6271,7 @@ window.PARIS_SHOP = {
     b.addEventListener('click', function () {
       var kind = b.dataset.legal;
       sheet('cfLegalSheet', false);
-      showView('shop');
+      openView('shop');
       setTimeout(function () {
         if (typeof openLegal === 'function') openLegal(kind);
         else toast('쇼핑몰 탭에서 확인해 주세요');
@@ -5523,16 +6279,36 @@ window.PARIS_SHOP = {
     });
   });
 
+  /* ---------------- 데이터 준비되면 요약 다시 그리기 ---------------- */
+  renderBoard();
+  renderShop();
+  setTimeout(function () { renderBoard(); renderShop(); }, 400);
+  setTimeout(function () { renderBoard(); renderShop(); }, 1200);
+  window.addEventListener('paris-rw', function () { if (window.PARIS_RW) PARIS_RW.paint(); });
+  window.addEventListener('paris-content', function () {
+    renderPartnerStrip();
+    renderShop();
+  });
+
   /* ---------------- 테스트/디버그용 ---------------- */
   window.CF = {
-    showView: showView,
+    showView: function (v) { if (v === 'game' || v === 'board' || v === 'shop') scrollToSec(v); else openView(v); },
+    openView: openView,
+    closeViews: closeViews,
+    scrollTo: scrollToSec,
     applyBrand: applyBrand,
     openPin: openPin,
     isAdmin: function () { return adminOn; },
-    get view() { return currentView; }
+    render: function () { renderBoard(); renderShop(); },
+    section: function () {
+      var y = scroller ? scroller.scrollTop + 4 : 0;
+      var cur = 'game';
+      secs.forEach(function (s) { if (s.offsetTop <= y) cur = s.id.replace('sec-', ''); });
+      return cur;
+    }
   };
 
-  showView(location.hash === '#partner' ? 'partner' : 'game');
+  if (location.hash === '#benefits' && window.PARIS_RW) PARIS_RW.openBenefits();
 })();
 
 </script>
@@ -5587,5 +6363,560 @@ window.PARIS_SHOP = {
 })();
 
 </script>
+
+<script>
+/* ==========================================================================
+   파리(PARIS) — 광고 배너 (손님 화면 슬롯 + 관리자 화면)
+   · 모든 배포 페이지가 같은 파일을 쓴다 (같은 origin 의 localStorage 공유)
+   · 배너를 저장하면 그 페이지의 슬롯은 즉시, 다른 페이지는 새로 열 때 반영
+   · 등록된 배너가 없으면 슬롯은 자리를 차지하지 않고 사라진다
+   · 실제 광고 수주·정산·외부 광고망(애드센스)과는 연결되어 있지 않다
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var KEY = 'paris-ads-v1';
+  var STAT = 'paris-ads-stats-v1';
+  var ROTATE_MS = 8000;
+  var MAX_BYTES = 2 * 1024 * 1024;
+
+  var SLOTS = [
+    { id: 'home-top', name: '통합 홈 상단', where: '통합 홈 · 상단 메뉴 아래' },
+    { id: 'home-mid', name: '통합 홈 본문 중간', where: '통합 홈 · 키캡 플레이 아래' },
+    { id: 'board-top', name: '게시판 목록 위', where: '커뮤니티 · 후기 목록 위' },
+    { id: 'shop-top', name: '쇼핑몰 상품 위', where: '굿즈·메뉴 · 상품 그리드 위' },
+    { id: 'academy-bottom', name: '아카데미 강의 아래', where: '아카데미 · 강의 목록 아래' }
+  ];
+  var SLOT_NAME = {};
+  SLOTS.forEach(function (s) { SLOT_NAME[s.id] = s.name; });
+
+  /* ---------------------------------------------------------------- 저장소 */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function readJSON(k, d) {
+    var raw = lsGet(k);
+    if (raw == null || raw === '') return d;
+    try { var v = JSON.parse(raw); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function ads() {
+    var v = readJSON(KEY, null);
+    var list = (v && v.ads) || [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (a) { return a && a.id && a.slot; }).map(function (a) {
+      return {
+        id: String(a.id), slot: String(a.slot),
+        kind: a.kind === 'tile' ? 'tile' : 'img',
+        src: a.src || '', link: a.link || '', alt: a.alt || '',
+        start: a.start || '', end: a.end || '',
+        on: a.on !== false,
+        order: isFinite(a.order) ? +a.order : 0,
+        tile: a.tile || null
+      };
+    });
+  }
+
+  function isLive(a, day) {
+    if (!a || !a.on) return false;
+    if (a.kind === 'tile' ? !a.tile : !a.src) return false;
+    day = day || today();
+    if (a.start && day < a.start) return false;
+    if (a.end && day > a.end) return false;
+    return true;
+  }
+
+  function slotList(slot) {
+    return ads().filter(function (a) { return a.slot === slot; })
+      .sort(function (a, b) { return (a.order - b.order) || (a.id < b.id ? -1 : 1); });
+  }
+  function liveList(slot) { return slotList(slot).filter(function (a) { return isLive(a); }); }
+
+  function stats() {
+    var s = readJSON(STAT, null);
+    if (!s || typeof s !== 'object') s = {};
+    if (!s.slots || typeof s.slots !== 'object') s.slots = {};
+    if (!s.ads || typeof s.ads !== 'object') s.ads = {};
+    return s;
+  }
+  function bump(slot, adId, kind) {
+    var s = stats();
+    [s.slots[slot] || (s.slots[slot] = {}), s.ads[adId] || (s.ads[adId] = {})]
+      .forEach(function (o) { o[kind] = (o[kind] || 0) + 1; });
+    writeJSON(STAT, s);
+  }
+
+  /* ---------------------------------------------------------------- 그리기 */
+  var seen = {};       // 이 페이지에서 이미 노출로 센 배너 (slot|id)
+  var timers = {};     // 슬롯별 회전 타이머
+
+  function tileHTML(t) {
+    t = t || {};
+    return '<span class="ad-tile" style="--c1:' + esc(t.c1 || '#FFD9E8') +
+      ';--c2:' + esc(t.c2 || '#E4DCFF') + ';--ink:' + esc(t.ink || '#4A2140') + '">' +
+      '<span class="ad-k">' + esc(t.kicker || '') + '</span>' +
+      '<b>' + esc(t.title || '') + '</b>' +
+      '<span class="ad-s">' + esc(t.sub || '') + '</span>' +
+      (t.em ? '<span class="ad-em" aria-hidden="true">' + esc(t.em) + '</span>' : '') +
+      '</span>';
+  }
+
+  function bannerHTML(ad) {
+    var body = ad.kind === 'tile'
+      ? tileHTML(ad.tile)
+      : '<img src="' + esc(ad.src) + '" alt="' + esc(ad.alt || '광고 배너') + '" decoding="async">';
+    var label = '광고: ' + (ad.alt || (ad.tile && ad.tile.title) || '배너');
+    var tag = '<span class="ad-tag" aria-hidden="true">AD</span>';
+    if (ad.link) {
+      return '<a class="ad-a" href="' + esc(ad.link) + '" target="_blank" rel="noopener noreferrer"' +
+        ' aria-label="' + esc(label) + '">' + body + tag + '</a>';
+    }
+    return '<span class="ad-a" role="img" aria-label="' + esc(label) + '">' + body + tag + '</span>';
+  }
+
+  function paint(host, list, idx) {
+    if (!list.length) { host.innerHTML = ''; host.hidden = true; host.dataset.idx = '0'; return; }
+    idx = ((idx % list.length) + list.length) % list.length;
+    var ad = list[idx];
+    var dots = '';
+    if (list.length > 1) {
+      dots = '<span class="ad-dots" role="group" aria-label="배너 ' + list.length + '개 중 ' + (idx + 1) + '번째">' +
+        list.map(function (a, i) {
+          return '<button type="button" data-ad-dot="' + i + '"' + (i === idx ? ' class="on"' : '') +
+            ' aria-label="' + (i + 1) + '번째 배너 보기"></button>';
+        }).join('') + '</span>';
+    }
+    host.innerHTML = bannerHTML(ad) + dots;
+    host.dataset.idx = String(idx);
+    host.hidden = false;
+    var img = host.querySelector('img');
+    if (img) img.addEventListener('error', function () { host.hidden = true; });
+    if (!seen[ad.slot + '|' + ad.id]) {
+      seen[ad.slot + '|' + ad.id] = 1;
+      bump(ad.slot, ad.id, 'i');
+    }
+  }
+
+  function stopTimer(slot) {
+    if (timers[slot]) { clearInterval(timers[slot]); delete timers[slot]; }
+  }
+  function startTimer(slot) {
+    if (timers[slot]) return;
+    timers[slot] = setInterval(function () {
+      if (document.hidden) return;
+      var list = liveList(slot);
+      if (list.length < 2) { stopTimer(slot); return; }
+      var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
+      for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, (+hosts[i].dataset.idx || 0) + 1);
+    }, ROTATE_MS);
+  }
+
+  function renderSlot(slot) {
+    var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
+    if (!hosts.length) { stopTimer(slot); return; }
+    var list = liveList(slot);
+    for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
+    if (list.length > 1) startTimer(slot); else stopTimer(slot);
+  }
+
+  function renderAll() {
+    SLOTS.forEach(function (s) { renderSlot(s.id); });
+  }
+
+  /* ---------------------------------------------------------------- 클릭 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var dot = t.closest('[data-ad-dot]');
+    if (dot) {
+      var host = dot.closest('.ad-slot');
+      if (host) {
+        paint(host, liveList(host.dataset.adSlot), +dot.dataset.adDot);
+        e.preventDefault();
+      }
+      return;
+    }
+    var link = t.closest('.ad-a');
+    if (link && link.tagName === 'A') {
+      var slotEl = link.closest('.ad-slot');
+      if (!slotEl) return;
+      var list = liveList(slotEl.dataset.adSlot);
+      var ad = list[+slotEl.dataset.idx || 0];
+      if (ad) bump(ad.slot, ad.id, 'c');
+    }
+  }, true);
+
+  /* ---------------------------------------------------------------- 예시 배너 */
+  var SAMPLES = [
+    { slot: 'home-top', link: '../cafe/#partner', alt: 'OO커피 원두 정기구독 첫 달 30% 할인',
+      tile: { c1: '#FFD6E6', c2: '#FFE7CE', ink: '#7A2140', kicker: 'OO COFFEE',
+              title: '원두 정기구독 · 첫 달 30%', sub: '매주 문 앞까지, 원하는 날짜에', em: '☕' } },
+    { slot: 'home-mid', link: '../cafe/#partner', alt: 'OO스튜디오 매장 사진·영상 촬영',
+      tile: { c1: '#E3DDFF', c2: '#FFD9E8', ink: '#3F2A6B', kicker: 'OO STUDIO',
+              title: '매장 사진·영상 촬영', sub: '반나절 촬영 · 보정본 20장', em: '📷' } },
+    { slot: 'board-top', link: '../cafe/#partner', alt: 'OO베이커리 신상 소금빵 오늘 구움',
+      tile: { c1: '#FFE6C7', c2: '#FFD1E3', ink: '#7A3A16', kicker: 'OO BAKERY',
+              title: '신상 소금빵, 오늘 구움', sub: '오후 3시까지 주문 시 당일 픽업', em: '🥐' } },
+    { slot: 'shop-top', link: '../cafe/#partner', alt: 'OO브랜드랩 메뉴판·로고 제작',
+      tile: { c1: '#DCF3E6', c2: '#D9E4FF', ink: '#20584A', kicker: 'OO BRAND LAB',
+              title: '메뉴판·로고 제작', sub: '소상공인 전용 · 3일 납품', em: '🎨' } },
+    { slot: 'academy-bottom', link: '../academy/', alt: 'OO코딩랩 초등 파이썬반 모집',
+      tile: { c1: '#DCEEFF', c2: '#E6DCFF', ink: '#25406B', kicker: 'OO CODING LAB',
+              title: '초등 파이썬반 모집', sub: '주 1회 · 8주 과정 · 소수 정원', em: '💻' } }
+  ];
+
+  function loadSamples() {
+    var list = ads();
+    SAMPLES.forEach(function (s) {
+      var cur = list.filter(function (a) { return a.slot === s.slot; }).length;
+      var id = 'sample-' + s.slot;
+      var old = list.filter(function (a) { return a.id === id; })[0];
+      var ad = {
+        id: id, slot: s.slot, kind: 'tile', src: '', link: s.link, alt: s.alt,
+        start: '', end: '', on: true, order: old ? old.order : cur, tile: s.tile
+      };
+      if (old) list[list.indexOf(old)] = ad; else list.push(ad);
+    });
+    var ok = writeJSON(KEY, { v: 1, ads: list });
+    renderAll();
+    return ok;
+  }
+
+  /* ---------------------------------------------------------------- 관리자 */
+  function bootAdmin() {
+    var root = document.getElementById('view-ads');
+    if (!root) return;
+
+    var listEl = document.getElementById('adList');
+    var slotsEl = document.getElementById('adSlots');
+    var emptyEl = document.getElementById('adEmpty');
+    var countEl = document.getElementById('adCount');
+    var sheet = document.getElementById('adSheet');
+    var formTitle = document.getElementById('adFormTitle');
+    var fSlot = document.getElementById('adSlot');
+    var fFile = document.getElementById('adFile');
+    var fUrl = document.getElementById('adUrl');
+    var fLink = document.getElementById('adLink');
+    var fAlt = document.getElementById('adAlt');
+    var fStart = document.getElementById('adStart');
+    var fEnd = document.getElementById('adEnd');
+    var fOn = document.getElementById('adOn');
+    var fErr = document.getElementById('adErr');
+    var prev = document.getElementById('adPrev');
+    var prevImg = document.getElementById('adPrevImg');
+
+    if (!listEl || !slotsEl) return;
+    if (fSlot && !fSlot.options.length) {
+      fSlot.innerHTML = SLOTS.map(function (s) {
+        return '<option value="' + s.id + '">' + s.name + '</option>';
+      }).join('');
+    }
+
+    var editing = null;      // 편집 중인 배너 id
+    var pending = null;      // 새로 고른 이미지 dataURL
+    var armed = null;        // 삭제 두 번 누르기 대기 id
+    var armTimer = null;
+
+    function toast(msg, ms) {
+      var el = document.getElementById('cfToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('on');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { el.classList.remove('on'); }, ms || 2400);
+    }
+
+    function sortAll(list) {
+      var order = {};
+      SLOTS.forEach(function (s, i) { order[s.id] = i; });
+      return list.slice().sort(function (a, b) {
+        return ((order[a.slot] == null ? 9 : order[a.slot]) - (order[b.slot] == null ? 9 : order[b.slot])) ||
+          (a.order - b.order) || (a.id < b.id ? -1 : 1);
+      });
+    }
+
+    function renderAdmin() {
+      var list = sortAll(ads());
+      var st = stats();
+      if (countEl) countEl.textContent = String(list.length);
+      if (emptyEl) emptyEl.hidden = list.length > 0;
+
+      slotsEl.innerHTML = SLOTS.map(function (s) {
+        var mine = list.filter(function (a) { return a.slot === s.id; });
+        var live = mine.filter(function (a) { return isLive(a); }).length;
+        var c = st.slots[s.id] || {};
+        return '<div class="adw-slot' + (live ? ' on' : '') + '">' +
+          '<b>' + esc(s.name) + '</b>' +
+          '<i>' + esc(s.where) + '</i>' +
+          '<span class="adw-st"><em>' + (live ? '게재 중 ' + live + '개' : (mine.length ? '꺼짐' : '비어 있음')) + '</em>' +
+          '<u>노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + '</u></span></div>';
+      }).join('');
+
+      listEl.innerHTML = list.map(function (a) {
+        var live = isLive(a);
+        var c = (st.ads[a.id]) || {};
+        var thumb = a.kind === 'tile'
+          ? tileHTML(a.tile)
+          : '<img src="' + esc(a.src) + '" alt="">';
+        var span = (a.start || a.end)
+          ? (a.start || '언제든') + ' ~ ' + (a.end || '계속')
+          : '기간 제한 없음';
+        var title = a.alt || (a.tile && a.tile.title) || (a.kind === 'img' ? '이미지 배너' : '배너');
+        return '<div class="adw-row' + (live ? '' : ' off') + '" data-ad-id="' + esc(a.id) + '">' +
+          '<div class="adw-th">' + thumb + '</div>' +
+          '<div class="adw-mid">' +
+            '<b>' + esc(title) + '</b>' +
+            '<i>' + esc(SLOT_NAME[a.slot] || a.slot) + ' · ' + esc(span) + '</i>' +
+            '<span class="adw-cnt">노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + ' · ' +
+              (live ? '게재 중' : '꺼짐') + '</span>' +
+          '</div>' +
+          '<div class="adw-ops">' +
+            '<button type="button" data-act="up" aria-label="위로">↑</button>' +
+            '<button type="button" data-act="down" aria-label="아래로">↓</button>' +
+            '<button type="button" class="sw' + (a.on ? ' on' : '') + '" data-act="toggle">' + (a.on ? '켜짐' : '꺼짐') + '</button>' +
+            '<button type="button" data-act="edit">교체</button>' +
+            '<button type="button" class="del' + (armed === a.id ? ' arm' : '') + '" data-act="del">' +
+              (armed === a.id ? '정말 삭제' : '삭제') + '</button>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function save(list, msg, silent) {
+      var ok = writeJSON(KEY, { v: 1, ads: list });
+      if (!ok) {
+        toast('저장 공간이 부족해요 · 배너를 줄이거나 더 작은 이미지를 써 주세요', 3200);
+        renderAdmin();
+        return false;
+      }
+      renderAll();
+      if (window.PARIS_ADS && PARIS_ADS.renderAll) { /* 같은 페이지 슬롯 즉시 반영 */ }
+      renderAdmin();
+      if (!silent) toast(msg || '저장했어요');
+      return true;
+    }
+
+    function openForm(ad) {
+      editing = ad ? ad.id : null;
+      pending = null;
+      if (formTitle) formTitle.textContent = ad ? '배너 교체' : '배너 등록';
+      if (fErr) fErr.hidden = true;
+      if (fFile) fFile.value = '';
+      if (fUrl) fUrl.value = ad ? (ad.kind === 'img' && /^https?:/i.test(ad.src) ? ad.src : '') : '';
+      if (fLink) fLink.value = ad ? ad.link : '';
+      if (fAlt) fAlt.value = ad ? ad.alt : '';
+      if (fStart) fStart.value = ad ? ad.start : '';
+      if (fEnd) fEnd.value = ad ? ad.end : '';
+      if (fOn) fOn.checked = ad ? ad.on : true;
+      if (fSlot) fSlot.value = ad ? ad.slot : (fSlot.value || SLOTS[0].id);
+      if (fSlot) fSlot.disabled = !!ad;
+      var src = ad ? (ad.kind === 'tile' ? '' : ad.src) : '';
+      if (prev && prevImg) {
+        if (src) { prevImg.src = src; prev.hidden = false; } else { prev.hidden = true; prevImg.removeAttribute('src'); }
+      }
+      if (sheet) { sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+    }
+    function closeForm() {
+      if (sheet) { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
+      editing = null; pending = null;
+    }
+    function showErr(msg) { if (fErr) { fErr.textContent = msg; fErr.hidden = false; } }
+
+    /* 이미지 파일 → dataURL (2MB 제한, 큰 사진은 폭 1400 으로 줄여 저장) */
+    function readImage(file, cb) {
+      if (!file) return cb(null, '이미지 파일을 골라 주세요');
+      if (!/^image\//.test(file.type)) return cb(null, '이미지 파일만 올릴 수 있어요');
+      if (file.size > MAX_BYTES) return cb(null, '이미지는 2MB까지 올릴 수 있어요');
+      var fr = new FileReader();
+      fr.onerror = function () { cb(null, '이미지를 읽지 못했어요'); };
+      fr.onload = function () {
+        var url = String(fr.result || '');
+        if (url.length < 700000) return cb(url, null);
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var maxW = 1400;
+            var w = im.naturalWidth || maxW, h = im.naturalHeight || 1;
+            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(im, 0, 0, w, h);
+            var out = cv.toDataURL('image/webp', 0.82);
+            if (out.length > 1500000) out = cv.toDataURL('image/webp', 0.62);
+            cb(out, null);
+          } catch (e) { cb(url, null); }
+        };
+        im.onerror = function () { cb(url, null); };
+        im.src = url;
+      };
+      fr.readAsDataURL(file);
+      return null;
+    }
+
+    /* ---------------- 버튼 ---------------- */
+    var btnNew = document.getElementById('adNew');
+    if (btnNew) btnNew.addEventListener('click', function () { openForm(null); });
+    var btnSample = document.getElementById('adSample');
+    if (btnSample) btnSample.addEventListener('click', function () {
+      if (loadSamples()) { renderAdmin(); toast('예시 배너 5개를 채웠어요 · 손님 화면에서 바로 보여요'); }
+      else toast('저장 공간이 부족해요', 3000);
+    });
+    var btnClose = document.getElementById('adClose');
+    if (btnClose) btnClose.addEventListener('click', closeForm);
+    var btnCancel = document.getElementById('adCancel');
+    if (btnCancel) btnCancel.addEventListener('click', closeForm);
+    if (sheet) sheet.addEventListener('click', function (e) { if (e.target === sheet) closeForm(); });
+
+    if (fFile) fFile.addEventListener('change', function () {
+      var file = fFile.files && fFile.files[0];
+      if (!file) return;
+      readImage(file, function (url, err) {
+        if (err) { showErr(err); pending = null; return; }
+        pending = url;
+        if (fUrl) fUrl.value = '';
+        if (fErr) fErr.hidden = true;
+        if (prev && prevImg) { prevImg.src = url; prev.hidden = false; }
+      });
+    });
+    if (fUrl) fUrl.addEventListener('input', function () {
+      pending = null;
+      var v = fUrl.value.trim();
+      if (prev && prevImg) {
+        if (/^(https?:)?\/\//i.test(v) || /^data:image\//i.test(v)) { prevImg.src = v; prev.hidden = false; }
+        else if (!editing) prev.hidden = true;
+      }
+    });
+
+    var btnSave = document.getElementById('adSave');
+    if (btnSave) btnSave.addEventListener('click', function () {
+      var list = ads();
+      var cur = editing ? list.filter(function (a) { return a.id === editing; })[0] : null;
+      var slot = cur ? cur.slot : (fSlot ? fSlot.value : SLOTS[0].id);
+      var url = fUrl ? fUrl.value.trim() : '';
+      var src = pending || (/^data:image\//i.test(url) || /^https?:\/\//i.test(url) || /^\.{1,2}\//.test(url) ? url : '');
+      var keep = cur && cur.kind === 'img' ? cur.src : '';
+      src = src || keep;
+      if (!src && !(cur && cur.kind === 'tile')) return showErr('배너 이미지를 올리거나 이미지 주소를 넣어 주세요');
+      var start = fStart ? fStart.value : '';
+      var end = fEnd ? fEnd.value : '';
+      if (start && end && end < start) return showErr('종료일이 시작일보다 빨라요');
+      var ad = {
+        id: cur ? cur.id : 'ad-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        slot: slot, kind: 'img', src: src,
+        link: fLink ? fLink.value.trim() : '',
+        alt: fAlt ? fAlt.value.trim() : '',
+        start: start, end: end,
+        on: fOn ? fOn.checked : true,
+        order: cur ? cur.order : list.filter(function (a) { return a.slot === slot; }).length,
+        tile: null
+      };
+      if (cur) list[list.indexOf(cur)] = ad; else list.push(ad);
+      if (save(list, cur ? '배너를 교체했어요' : '배너를 등록했어요')) closeForm();
+    });
+
+    listEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var row = b.closest('[data-ad-id]');
+      if (!row) return;
+      var id = row.dataset.adId;
+      var list = ads();
+      var ad = list.filter(function (a) { return a.id === id; })[0];
+      if (!ad) return;
+      var act = b.dataset.act;
+
+      if (act === 'toggle') {
+        ad.on = !ad.on;
+        save(list, ad.on ? '배너를 켰어요' : '배너를 껐어요 · 그 자리가 사라져요');
+        return;
+      }
+      if (act === 'edit') { openForm(ad); return; }
+      if (act === 'del') {
+        if (armed !== id) {
+          armed = id;
+          renderAdmin();
+          clearTimeout(armTimer);
+          armTimer = setTimeout(function () { armed = null; renderAdmin(); }, 4000);
+          return;
+        }
+        armed = null;
+        clearTimeout(armTimer);
+        var left = list.filter(function (a) { return a.id !== id; });
+        save(left, '배너를 삭제했어요');
+        return;
+      }
+      if (act === 'up' || act === 'down') {
+        var sibs = list.filter(function (a) { return a.slot === ad.slot; })
+          .sort(function (a, b2) { return (a.order - b2.order) || (a.id < b2.id ? -1 : 1); });
+        var i = sibs.indexOf(ad);
+        var j = act === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= sibs.length) { toast(act === 'up' ? '이미 맨 위예요' : '이미 맨 아래예요'); return; }
+        var other = sibs[j];
+        var tmp = ad.order;
+        ad.order = other.order;
+        other.order = tmp;
+        if (ad.order === other.order) { ad.order = act === 'up' ? j : j + 1; other.order = act === 'up' ? i : i + 1; }
+        save(list, act === 'up' ? '한 칸 위로 올렸어요' : '한 칸 아래로 내렸어요');
+      }
+    });
+
+    /* 관리자 화면 열릴 때/다른 탭 저장 시 다시 그리기 */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && (t.closest('[data-go="ads"]') || t.closest('#adBack'))) {
+        setTimeout(renderAdmin, 30);
+      }
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === KEY) { renderAll(); if (root && !root.hidden) renderAdmin(); }
+    });
+    var adBack = document.getElementById('adBack');
+    if (adBack) adBack.addEventListener('click', function () { closeForm(); });
+
+    window.PARIS_ADS_ADMIN = { open: renderAdmin, render: renderAdmin, close: closeForm };
+    renderAdmin();
+  }
+
+  /* ---------------------------------------------------------------- 시작 */
+  function boot() {
+    renderAll();
+    bootAdmin();
+    window.addEventListener('storage', function (e) { if (e.key === KEY) renderAll(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) renderAll(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) SLOTS.forEach(function (s) {
+        var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + s.id + '"]');
+        var list = liveList(s.id);
+        for (var i = 0; i < hosts.length; i++) {
+          if (hosts[i].hidden !== !list.length) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
+        }
+      });
+    });
+  }
+
+  window.PARIS_ADS = {
+    SLOTS: SLOTS, MAX_BYTES: MAX_BYTES,
+    list: ads, liveList: liveList, isLive: isLive, stats: stats,
+    renderAll: renderAll, renderSlot: renderSlot,
+    samples: loadSamples, resetStats: function () { writeJSON(STAT, { slots: {}, ads: {} }); renderAll(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<script src="../rewards.js"></script>
+<script src="../content.js"></script>
 </body>
 </html>
