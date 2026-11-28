@@ -62,6 +62,10 @@ th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
 th{font-size:10px;letter-spacing:.1em;color:var(--rose-d);border-top:0}
 td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
 .empty{font-size:12px;color:var(--dim);padding:10px 0}
+.crd{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:12px}
+.crd .no{font-weight:800;color:var(--rose-d)}
+.crd .nm{flex:1;color:var(--ink2)}
+.crd select{height:32px;border-radius:8px;border:1px solid var(--line2);background:#fff;font:inherit;font-size:11.5px}
 .tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .tools button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:800}
 .note{font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.6}
@@ -117,6 +121,12 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
         <table id="songsT"><thead><tr><th>곡</th><th>시작</th></tr></thead><tbody><tr><td colspan="2" class="empty">아직 기록 없음</td></tr></tbody></table>
       </section>
     </div>
+
+    <section class="sec" style="margin-top:20px" id="cardsSec">
+      <div class="hd"><h2>명함 신청</h2><small>이 기기 접수 · 입금 확인 → 제작 → 발송</small></div>
+      <div id="cardsList"><div class="empty">아직 신청이 없어요</div></div>
+      <p class="note">실제 결제·자동 정산은 없습니다. 상태만 기록합니다.</p>
+    </section>
 
     <div class="tools">
       <button id="resetBtn" type="button">이 기기 기록 지우기</button>
@@ -191,6 +201,29 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
         $('fileAgg').textContent = j && j.updated_at ? (j.updated_at.slice(0, 16).replace('T', ' ') + ' · 세션 ' + (j.sessions || 0)) : '없음';
       }).catch(function () { $('fileAgg').textContent = '없음'; });
   }
+
+  function renderCards() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('paris-cards-v1') || '[]'); } catch (e) { list = []; }
+    var box = $('cardsList');
+    if (!list.length) { box.innerHTML = '<div class="empty">아직 신청이 없어요</div>'; return; }
+    var ST = { received: '접수', paid: '입금 확인', made: '제작', sent: '발송' };
+    box.innerHTML = list.slice().reverse().map(function (c, i) {
+      var idx = list.length - 1 - i;
+      return '<div class="crd"><span class="no">' + c.no + '</span><span class="nm">' + (c.name || '') + '</span>' +
+        '<select data-i="' + idx + '">' + Object.keys(ST).map(function (k) {
+          return '<option value="' + k + '"' + ((c.status || 'received') === k ? ' selected' : '') + '>' + ST[k] + '</option>';
+        }).join('') + '</select></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('select'), function (sel) {
+      sel.onchange = function () {
+        var l = JSON.parse(localStorage.getItem('paris-cards-v1') || '[]');
+        l[+sel.dataset.i].status = sel.value;
+        localStorage.setItem('paris-cards-v1', JSON.stringify(l));
+      };
+    });
+  }
+  renderCards();
 
   $('resetBtn').onclick = function () {
     if (!confirm('이 기기의 측정 기록을 지울까요?')) return;

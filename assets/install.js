@@ -55,7 +55,7 @@
     sheet.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(30,20,28,.42);display:flex;align-items:flex-end;justify-content:center;' +
       (reduce ? '' : 'opacity:0;transition:opacity .18s;');
     sheet.innerHTML =
-      '<div style="width:100%;max-width:520px;background:#FFFDF8;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));' +
+      '<div style="width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#FFFDF8;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));' +
       'box-shadow:0 -14px 40px -18px rgba(60,20,45,.5);' + (reduce ? '' : 'transform:translateY(12px);transition:transform .2s') + '" id="__instCard">' +
       '<div style="width:40px;height:4px;border-radius:2px;background:#E4D5DE;margin:0 auto 12px"></div>' +
       '<div style="font:800 11px/1 -apple-system,sans-serif;letter-spacing:.14em;color:#8F4162">ADD TO HOME SCREEN</div>' +
@@ -66,10 +66,13 @@
         step('2', ICON_ADD, '‘홈 화면에 추가’') +
         step('3', ICON_BTN, '오른쪽 ‘추가’') +
       '</div>' +
-      '<button id="__instClose" type="button" style="width:100%;height:46px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:800 14px/1 -apple-system,sans-serif">닫기</button>' +
+      '<button id="__instClose" type="button" style="width:100%;height:48px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:800 14px/1 -apple-system,sans-serif">닫기</button>' +
       '<button id="__instNever" type="button" style="width:100%;height:40px;margin-top:6px;border:0;background:none;color:#9A8790;font:700 12px/1 -apple-system,sans-serif">다시 보지 않기</button>' +
       '</div>';
     document.body.appendChild(sheet);
+    lockScroll(true);
+    var bar0 = document.getElementById('__instBar');
+    if (bar0) bar0.style.visibility = 'hidden';
     if (!reduce) requestAnimationFrame(function () { sheet.style.opacity = '1'; var c = document.getElementById('__instCard'); if (c) c.style.transform = 'none'; });
     document.getElementById('__instClose').onclick = closeSheet;
     document.getElementById('__instNever').onclick = function () {
@@ -89,6 +92,31 @@
     if (!sheet) return;
     sheet.remove(); sheet = null;
     document.removeEventListener('keydown', escClose);
+    lockScroll(false);
+    var bar = document.getElementById('__instBar');
+    if (bar && !suppressed()) bar.style.visibility = '';
+  }
+  var lockedAt = 0;
+  function lockScroll(on) {
+    try {
+      if (on) {
+        lockedAt = window.scrollY;
+        document.body.style.position = 'fixed';
+        document.body.style.top = (-lockedAt) + 'px';
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.body.style.overflow = '';
+        window.scrollTo(0, lockedAt);
+      }
+    } catch (e) {}
   }
   function escClose(e) { if (e.key === 'Escape') closeSheet(); }
 
@@ -106,14 +134,51 @@
       '<button type="button" data-install style="flex:none;height:36px;padding:0 12px;border:0;border-radius:10px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:800 12px/1 -apple-system,sans-serif">추가</button>' +
       '<button type="button" id="__instX" aria-label="닫기" style="flex:none;width:30px;height:30px;border:0;background:none;color:#9A8790;font-size:16px">✕</button>';
     document.body.appendChild(b);
+    /* 화면 맨 아래에 붙은 하단 바(카페·게임)가 있으면 그 위에 얹는다 */
+    var bottomInset = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.cf-foot,.cf-menu,.tabbar,.bottomnav,.k6-menu,.k6-kb'), function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.height) return;
+      if (r.bottom >= window.innerHeight - 2 && r.top > window.innerHeight * 0.55) {
+        bottomInset = Math.max(bottomInset, Math.round(window.innerHeight - r.top));
+      }
+    });
+    if (bottomInset) b.style.bottom = bottomInset + 'px';
     document.getElementById('__instX').onclick = function () { store(LS_HIDE, String(Date.now() + 30 * 864e5)); hideAll(); };
-    var last = window.scrollY;
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY;
-      if (y > 60 && y > last) b.style.transform = 'translateY(120%)';
-      else b.style.transform = 'none';
+    /* 스크롤 컨테이너 찾기 — 카페는 .cf-scroll 안에서 스크롤한다 */
+    function scroller() {
+      var el = document.querySelector('.cf-scroll');
+      if (el && el.scrollHeight > el.clientHeight + 4) return el;
+      return null;
+    }
+    function reserve() {
+      var h = b.getBoundingClientRect().height || 0;
+      var sc = scroller();
+      var extra = h + bottomInset + 18;
+      if (sc) sc.style.paddingBottom = extra + 'px';
+      else document.body.style.paddingBottom = h ? (extra) + 'px' : '';
+    }
+    reserve();
+    window.addEventListener('resize', reserve);
+    var last = 0;
+    function onScroll() {
+      var sc = scroller();
+      var y = sc ? sc.scrollTop : window.scrollY;
+      var atEnd = sc ? (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 8)
+                     : (window.innerHeight + window.scrollY >= document.body.scrollHeight - 8);
+      if (atEnd || (y > 60 && y > last)) b.style.transform = 'translateY(135%)';
+      else if (sc || y < last || y <= 60) b.style.transform = 'none';
       last = y;
-    }, { passive: true });
+    }
+    (scroller() || window).addEventListener('scroll', onScroll, { passive: true });
+    var foot = document.querySelector('.cf-foot, .cf-menu, footer, .foot, .sitefoot');
+    if (foot && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (rows) {
+        rows.forEach(function (r) {
+          if (r.isIntersecting) b.style.transform = 'translateY(135%)';
+        });
+      }, { root: scroller(), rootMargin: '0px 0px -20px 0px' }).observe(foot);
+    }
   }
 
   function prefix() {

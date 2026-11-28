@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "영업 파트너 명단. consent:true 이고 active:true 인 항목만 페이지가 만들어지고 검색에 나옵니다. 한 줄 추가 후 tools/make_partner_page.py 를 실행하세요.",
+  "partners": []
+}

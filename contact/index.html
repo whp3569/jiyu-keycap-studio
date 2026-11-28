@@ -84,6 +84,12 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .modal iframe{width:100%;height:640px;border:0;border-radius:12px;background:#fff}
 .modal .x{float:right;width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);background:#fff}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+.call{display:flex;align-items:center;gap:12px;margin-top:16px;background:linear-gradient(160deg,#FFF7F2,#F7E4EC);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;text-decoration:none}
+.call .ic{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:18px;color:var(--rose-d);border:1px solid var(--line2)}
+.call b{display:block;font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.04em}
+.call i{display:block;font-style:normal;font-family:var(--font-d);font-size:21px;color:var(--rose-d);letter-spacing:.02em}
+.call .go{margin-left:auto;font-size:12px;font-weight:800;color:var(--rose-d)}
+.call-note{font-size:11px;color:var(--dim);margin-top:6px}
 </style>
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/contact/">
 </head>
@@ -98,6 +104,13 @@ h1 em{font-style:normal;color:var(--rose-d)}
     <h1>매장 이름만 <em>알려 주세요</em>.</h1>
     <p class="lead">무엇을 원하시는지 고르면, 그 자리에서 접수되고 무엇이 언제 오는지 보여 드립니다. 영업일 1~2일 안에 연락드립니다.</p>
   </header>
+
+  <a class="call" href="tel:01081823375" aria-label="영업·문의 전화 010-8182-3375로 걸기">
+    <span class="ic" aria-hidden="true">☎</span>
+    <span><b>영업·문의 전화</b><i>010-8182-3375</i></span>
+    <span class="go" aria-hidden="true">걸기 →</span>
+  </a>
+  <p class="call-note">바로 통화가 어려우면 아래에 남겨 주세요. 영업일 1~2일 안에 연락드립니다.</p>
 
   <form class="card" id="form" novalidate>
     <label class="fld"><span>매장 이름</span><input id="fStore" maxlength="30" placeholder="예: 파리 목동점" autocomplete="organization"></label>
@@ -198,5 +211,6 @@ h1 em{font-style:normal;color:var(--rose-d)}
 </script>
 <script src="../assets/share.js"></script>
 <script src="../viewswitch.js"></script>
+<script src="../assets/site-footer.js"></script>
 </body>
 </html>
