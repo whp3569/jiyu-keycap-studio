@@ -172,7 +172,13 @@
   /* 상단 '홈' 버튼 — 모든 페이지에서 /로 바로. 로고 이미지도 클릭 가능하게. */
   function runHome() {
     ['.top', '.bd-top', '.foot'].forEach(function (sel) {
-      var host = document.querySelector(sel);
+      var hosts = [].slice.call(document.querySelectorAll(sel)).filter(function (h) {
+        /* 카드 배지(.pk-badge.top)처럼 class에 top/foot이 섞인 요소는 건드리지 않는다 (v7.4) */
+        if (!/^(HEADER|DIV|FOOTER|NAV|SECTION)$/.test(h.tagName)) return false;
+        if (h.closest('.pk-th, .pk-card, .pt-slide')) return false;
+        return true;
+      });
+      var host = hosts[0];
       if (!host || host.querySelector('[data-pnav-home]')) return;
       /* 이미 '홈' 링크가 있는 페이지(새 허브·라인 페이지)는 겹쳐 넣지 않는다 */
       var hasHome = Array.prototype.some.call(host.querySelectorAll('a'), function (a) {
