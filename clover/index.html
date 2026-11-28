@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🍀 클로버 다마고치</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #e8f8f0 0%, #f5f0ff 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    padding: 14px;
+    color: #2c3e35;
+  }
+  .device {
+    width: 100%;
+    max-width: 370px;
+    background: linear-gradient(145deg, #c6f2da, #9fe3bf);
+    border-radius: 48px 48px 56px 56px;
+    padding: 22px 20px 24px;
+    box-shadow: 0 16px 36px rgba(58, 130, 92, 0.22), inset 0 4px 8px rgba(255,255,255,0.75);
+    border: 3px solid #82cfa6;
+    text-align: center;
+  }
+  .top-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.75);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f7d57;
+    margin-bottom: 10px;
+  }
+  .screen {
+    background: #dff3d8;
+    border: 6px solid #59a87f;
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.12);
+    position: relative;
+  }
+  .level-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2e5940;
+    margin-bottom: 6px;
+  }
+  .pet-stage {
+    height: 135px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .pet-wrap {
+    font-size: 64px;
+    line-height: 1;
+    position: relative;
+    animation: bounce 1.8s ease-in-out infinite;
+    user-select: none;
+  }
+  .pet-wrap.sleeping { animation: sleep 2.5s ease-in-out infinite; opacity: 0.85; }
+  .pet-hat {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+  }
+  .pet-mood {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #234732;
+    background: rgba(255,255,255,0.65);
+    padding: 4px 10px;
+    border-radius: 12px;
+    min-height: 26px;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes sleep {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .stats {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .bar-bg {
+    height: 7px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: #3aa86f;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .buttons {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  button {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #ffffff;
+    color: #2c523e;
+    box-shadow: 0 3px 0 #7ac49d;
+    cursor: pointer;
+    transition: transform 0.08s;
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7ac49d; }
+  .rps-box {
+    display: none;
+    margin-top: 10px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 14px;
+    padding: 8px;
+  }
+  .rps-box.show { display: block; }
+  .rps-btns { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+  .rps-btns button { flex: 1; padding: 8px; font-size: 13px; }
+  .footer-note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #35664c;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="top-badge">🍀 클로버 다마고치</div>
+  <div class="screen">
+    <div class="level-row">
+      <span id="lvLabel">Lv.1 아기 클로버</span>
+      <span id="expLabel">EXP 0/100</span>
+    </div>
+    <div class="pet-stage">
+      <div id="petWrap" class="pet-wrap">
+        <span id="hatSlot" class="pet-hat"></span>
+        <span id="petEmoji">🌱</span>
+      </div>
+      <div id="moodText" class="pet-mood">안녕! 나를 잘 돌봐 줘 🍀</div>
+    </div>
+    <div class="stats">
+      <div>배부름 <span id="vHunger">70</span>%<div class="bar-bg"><div id="bHunger" class="bar-fill" style="width:70%"></div></div></div>
+      <div>행복도 <span id="vHappy">80</span>%<div class="bar-bg"><div id="bHappy" class="bar-fill" style="width:80%"></div></div></div>
+      <div>청결도 <span id="vClean">90</span>%<div class="bar-bg"><div id="bClean" class="bar-fill" style="width:90%"></div></div></div>
+      <div>체력 <span id="vEnergy">80</span>%<div class="bar-bg"><div id="bEnergy" class="bar-fill" style="width:80%"></div></div></div>
+    </div>
+    <div id="rpsBox" class="rps-box">
+      <div style="font-size:12px;font-weight:700;">클로버와 가위바위보! 🎲</div>
+      <div class="rps-btns">
+        <button onclick="playRPS('✌️')">✌️ 가위</button>
+        <button onclick="playRPS('✊')">✊ 바위</button>
+        <button onclick="playRPS('🖐️')">🖐️ 보</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="act('feed')">🍚 밥 주기</button>
+    <button onclick="act('play')">⚽ 놀아 주기</button>
+    <button onclick="act('wash')">🛁 씻기기</button>
+    <button onclick="act('snack')">🍰 간식 뽑기</button>
+    <button onclick="act('dress')">👗 꾸미기</button>
+    <button onclick="act('sleep')">💤 재우기</button>
+    <button onclick="toggleRPS()">🎲 가위바위보</button>
+    <button onclick="act('walk')">🚶 산책 가기</button>
+    <button onclick="act('check')">💊 건강 체크</button>
+  </div>
+  <div class="footer-note">자동 저장돼요 · 친구에게 파일을 보내 같이 키워 보세요!</div>
+</div>
+
+<script>
+  const hats = ['', '🎀', '👑', '🧢', '🎩', '🌸'];
+  const snacks = [
+    ['🍓 딸기 케이크', 25, 20],
+    ['🐟 슈크림 붕어빵', 30, 25],
+    ['🍡 달달 탕후루', 15, 30],
+    ['🥛 바나나 우유', 20, 15],
+    ['🍪 초코칩 쿠키', 20, 20]
+  ];
+  let state = JSON.parse(localStorage.getItem('clover_tama_v1') || 'null') || {
+    hunger: 70, happy: 80, clean: 90, energy: 80, exp: 0, lv: 1, hatIdx: 0, sleeping: false
+  };
+
+  const clamp = v => Math.max(0, Math.min(100, v));
+  function save() { localStorage.setItem('clover_tama_v1', JSON.stringify(state)); }
+
+  function render(msg) {
+    if (state.exp >= 100) { state.lv++; state.exp -= 100; msg = `🎉 Lv.${state.lv}로 성장했어요!!`; }
+    const titles = ['아기 클로버', '꼬마 클로버', '럭키 클로버', '슈퍼 클로버'];
+    const emojis = ['🌱', '☘️', '🍀', '🌟🍀'];
+    const idx = Math.min(state.lv - 1, titles.length - 1);
+    document.getElementById('lvLabel').textContent = `Lv.${state.lv} ${titles[idx]}`;
+    document.getElementById('expLabel').textContent = `EXP ${state.exp}/100`;
+    document.getElementById('petEmoji').textContent = emojis[idx];
+    document.getElementById('hatSlot').textContent = hats[state.hatIdx];
+    const pw = document.getElementById('petWrap');
+    pw.classList.toggle('sleeping', state.sleeping);
+
+    for (const [k, id] of [['hunger','Hunger'],['happy','Happy'],['clean','Clean'],['energy','Energy']]) {
+      document.getElementById('v'+id).textContent = state[k];
+      document.getElementById('b'+id).style.width = state[k] + '%';
+    }
+    if (msg) document.getElementById('moodText').textContent = msg;
+    save();
+  }
+
+  function act(type) {
+    state.sleeping = false;
+    document.getElementById('rpsBox').classList.remove('show');
+    if (type === 'feed') {
+      state.hunger = clamp(state.hunger + 25); state.clean = clamp(state.clean - 5); state.exp += 15;
+      render('냠냠! 밥이 정말 맛있어요 🍙');
+    } else if (type === 'play') {
+      if (state.energy < 15) return render('너무 졸려서 푹 자고 싶어요 🥱');
+      state.happy = clamp(state.happy + 25); state.hunger = clamp(state.hunger - 15);
+      state.clean = clamp(state.clean - 15); state.energy = clamp(state.energy - 20); state.exp += 25;
+      render('깡충깡충! 같이 노니까 최고예요 ⚽');
+    } else if (type === 'wash') {
+      state.clean = 100; state.happy = clamp(state.happy + 10); state.exp += 15;
+      render('뽀득뽀득 거품 목욕 완료! 🫧');
+    } else if (type === 'snack') {
+      const s = snacks[Math.floor(Math.random()*snacks.length)];
+      state.hunger = clamp(state.hunger + s[1]); state.happy = clamp(state.happy + s[2]); state.exp += 20;
+      render(`🎁 ${s[0]} 당첨! 냠냠~`);
+    } else if (type === 'dress') {
+      state.hatIdx = (state.hatIdx + 1) % hats.length; state.happy = clamp(state.happy + 10); state.exp += 10;
+      render(hats[state.hatIdx] ? `짜잔! ${hats[state.hatIdx]} 어울리나요? ✨` : '깔끔하게 벗었어요!');
+    } else if (type === 'sleep') {
+      state.sleeping = true; state.energy = 100; state.hunger = clamp(state.hunger - 10); state.exp += 15;
+      render('쿨쿨... 포근한 밤이에요 💤');
+    } else if (type === 'walk') {
+      state.happy = clamp(state.happy + 20); state.energy = clamp(state.energy - 15);
+      state.clean = clamp(state.clean - 10); state.exp += 25;
+      render('산책길 바람이 상쾌해요! 🌿');
+    } else if (type === 'check') {
+      const avg = Math.round((state.hunger + state.happy + state.clean + state.energy)/4);
+      render(avg >= 70 ? `컨디션 ${avg}점! 완전 건강해요 ❤️` : `컨디션 ${avg}점! 조금 챙겨 주세요 🥺`);
+    }
+  }
+
+  function toggleRPS() {
+    document.getElementById('rpsBox').classList.toggle('show');
+  }
+  function playRPS(user) {
+    const opts = ['✌️', '✊', '🖐️'];
+    const bot = opts[Math.floor(Math.random()*3)];
+    let msg = `나: ${user} vs 클로버: ${bot} → `;
+    if (user === bot) { msg += '비겼어요! 한 판 더!'; state.exp += 10; }
+    else if ((user==='✌️'&&bot==='🖐️')||(user==='✊'&&bot==='✌️')||(user==='🖐️'&&bot==='✊')) {
+      msg += '지유 님 승리! 🎉'; state.happy = clamp(state.happy + 15); state.exp += 25;
+    } else {
+      msg += '클로버 승리! 메롱 😜'; state.happy = clamp(state.happy + 10); state.exp += 15;
+    }
+    render(msg);
+  }
+
+  render();
+</script>
+</body>
+</html>
