@@ -539,7 +539,7 @@ kbd.cap{
   .mtab.on{color:var(--accent)}
   .hint-card{bottom:auto;top:10px;left:10px;right:10px;transform:none;max-width:none;padding:8px 8px 8px 10px}
   .hint-card.show{transform:none}
-  .slotstrip{bottom:8px;padding:4px;gap:4px}
+  .slotstrip{bottom:64px;padding:4px;gap:4px}
   .mini{width:22px;height:39px}
   .toast-wrap{bottom:70px}
   .statusbar{display:none}
@@ -711,8 +711,8 @@ body[data-view="gallery"] .slotstrip{display:none}
         <div class="field" id="bgAngleRow" hidden>
           <span class="field-label">방향</span>
           <div class="field-body">
-            <div class="slider"><input type="range" id="bgAngle" min="0" max="360" step="5" value="155"></div>
-            <div class="numfield"><input type="number" id="bgAngleNum" min="0" max="360" step="5" value="155"><span class="unit">°</span></div>
+            <div class="slider"><input type="range" id="bgAngle" min="0" max="360" step="5" value="155" aria-label="배경 방향"></div>
+            <div class="numfield"><input type="number" id="bgAngleNum" min="0" max="360" step="5" value="155" aria-label="배경 방향 숫자"><span class="unit">°</span></div>
           </div>
         </div>
       </section>
@@ -729,15 +729,15 @@ body[data-view="gallery"] .slotstrip{display:none}
         <div class="field">
           <span class="field-label">크기</span>
           <div class="field-body">
-            <div class="slider"><input type="range" id="capSize" min="34" max="118" step="1" value="58"></div>
-            <div class="numfield"><input type="number" id="capSizeNum" min="34" max="118" step="1" value="58"><span class="unit">%</span></div>
+            <div class="slider"><input type="range" id="capSize" min="34" max="118" step="1" value="58" aria-label="키캡 크기"></div>
+            <div class="numfield"><input type="number" id="capSizeNum" min="34" max="118" step="1" value="58" aria-label="키캡 크기 숫자"><span class="unit">%</span></div>
           </div>
         </div>
         <div class="field">
           <span class="field-label">기울기</span>
           <div class="field-body">
-            <div class="slider"><input type="range" id="capRot" min="-30" max="30" step="1" value="-2"></div>
-            <div class="numfield"><input type="number" id="capRotNum" min="-30" max="30" step="1" value="-2"><span class="unit">°</span></div>
+            <div class="slider"><input type="range" id="capRot" min="-30" max="30" step="1" value="-2" aria-label="키캡 기울기"></div>
+            <div class="numfield"><input type="number" id="capRotNum" min="-30" max="30" step="1" value="-2" aria-label="키캡 기울기 숫자"><span class="unit">°</span></div>
           </div>
         </div>
         <div class="field">
@@ -756,8 +756,8 @@ body[data-view="gallery"] .slotstrip{display:none}
         <div class="field" style="margin-top:4px">
           <span class="field-label">크기</span>
           <div class="field-body">
-            <div class="slider"><input type="range" id="labelSize" min="28" max="110" step="1" value="58"></div>
-            <div class="numfield"><input type="number" id="labelSizeNum" min="28" max="110" step="1" value="58"><span class="unit">px</span></div>
+            <div class="slider"><input type="range" id="labelSize" min="28" max="110" step="1" value="58" aria-label="이름표 크기"></div>
+            <div class="numfield"><input type="number" id="labelSizeNum" min="28" max="110" step="1" value="58" aria-label="이름표 크기 숫자"><span class="unit">px</span></div>
           </div>
         </div>
         <div class="field">
@@ -905,7 +905,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#F8F7F4', c2: '#E9E6DF', angle: 160 },
     decor: 'none',
     cap: { style: 'flat', body: '#FFFFFF', body2: '#E6E2D9', rim: '#D5CFC3', face: '#F9F7F2', gloss: 0.26, shadow: '#3B3428', inset: 0.12, radius: 0.235, innerShadow: 0.10, faceBorder: 'rgba(255,255,255,.55)', rimW: 0.006 },
-    grade: [{ color: '#EADFCB', mode: 'soft-light', a: 0.16 }],
+    grade: [{ color: '#EADFCB', mode: 'soft-light', a: 0.12 }],
     label: { style: 'pill', fg: '#2F2C27', bg: '#FFFFFF', border: '#E1DCD1' },
     sound: { kind: 'sine', f: 740, decay: 0.12 },
     haptic: [8]
@@ -915,7 +915,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#080910', c2: '#151A2E', angle: 200 },
     decor: 'glow',
     cap: { style: 'neon', body: '#1A1E2C', body2: '#0C0F18', rim: '#5BE7D0', face: '#0B0E16', gloss: 0.16, shadow: '#000000', inset: 0.12, radius: 0.235, innerShadow: 0.38, faceBorder: 'rgba(91,231,208,.42)', glow: true },
-    grade: [{ color: '#5BE7D0', mode: 'color', a: 0.42 }, { color: '#A94BFF', mode: 'soft-light', a: 0.24 }],
+    grade: [{ color: '#3FE0C8', mode: 'color', a: 0.34 }, { color: '#33406A', mode: 'multiply', a: 0.34 }, { color: '#A94BFF', mode: 'soft-light', a: 0.18 }],
     label: { style: 'neon', fg: '#7DF7E2', bg: 'rgba(9,13,21,.78)', border: '#4FE0C8', glow: '#4FE0C8' },
     sound: { kind: 'saw', f: 150, decay: 0.5 },
     haptic: [12, 40, 12]
@@ -925,7 +925,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#DFF7F0', c2: '#E6E0FF', angle: 170 },
     decor: 'sparkle',
     cap: { style: 'candy', body: '#A9E9D7', body2: '#77D0BE', rim: '#FFFFFF', face: '#EFFFFA', gloss: 0.5, shadow: '#3F8E80', inset: 0.115, radius: 0.26, innerShadow: 0.12, faceBorder: 'rgba(255,255,255,.7)' },
-    grade: [{ color: '#BFF3E4', mode: 'soft-light', a: 0.25 }],
+    grade: [{ color: '#BFF3E4', mode: 'soft-light', a: 0.18 }],
     label: { style: 'candy', fg: '#2B7F71', bg: '#FFFFFF', border: '#AEEBDD' },
     sound: { kind: 'triangle', f: 1046, decay: 0.14 },
     haptic: [6, 20, 6]
@@ -935,7 +935,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#F8EFDF', c2: '#E9D6BB', angle: 150 },
     decor: 'paper',
     cap: { style: 'cream', body: '#FFF8EB', body2: '#EEDCC1', rim: '#D8BF9C', face: '#FFFBF2', gloss: 0.22, shadow: '#6B5638', inset: 0.12, radius: 0.24, innerShadow: 0.12, faceBorder: 'rgba(255,255,255,.6)' },
-    grade: [{ color: '#F3E2C6', mode: 'soft-light', a: 0.22 }],
+    grade: [{ color: '#F3E2C6', mode: 'soft-light', a: 0.16 }],
     label: { style: 'pill', fg: '#6A5236', bg: '#FFF8EC', border: '#DDC7A6' },
     sound: { kind: 'warm', f: 390, decay: 0.3 },
     haptic: [10]
@@ -945,7 +945,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#E8F1FF', c2: '#FFE6F2', angle: 145 },
     decor: 'blob',
     cap: { style: 'glass', body: '#FFFFFF', body2: '#E4EBF8', rim: '#FFFFFF', face: '#FFFFFF', gloss: 0.7, shadow: '#5C6B8A', inset: 0.11, radius: 0.25, innerShadow: 0.06, faceBorder: 'rgba(255,255,255,.9)' },
-    grade: [{ color: '#DCEBFF', mode: 'soft-light', a: 0.22 }],
+    grade: [{ color: '#DCEBFF', mode: 'soft-light', a: 0.16 }],
     label: { style: 'glass', fg: '#3C4A63', bg: 'rgba(255,255,255,.55)', border: 'rgba(255,255,255,.92)' },
     sound: { kind: 'bell', f: 1568, decay: 0.7 },
     haptic: [5, 18, 5, 18, 5]
@@ -955,7 +955,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#171B36', c2: '#2A1F52', angle: 180 },
     decor: 'pixelgrid',
     cap: { style: 'pixel', body: '#F4C64E', body2: '#D8A32E', rim: '#16121C', face: '#FFE9A8', gloss: 0, shadow: '#000000', inset: 0.13, radius: 0, innerShadow: 0.12, faceBorder: 'rgba(22,18,28,.92)', rimW: 0.01 },
-    grade: [{ color: '#FFD873', mode: 'soft-light', a: 0.18 }],
+    grade: [{ color: '#FFD873', mode: 'soft-light', a: 0.14 }],
     label: { style: 'sticker', fg: '#1A1520', bg: '#FFE073', border: '#1A1520', mono: true },
     sound: { kind: 'square', f: 523, decay: 0.1 },
     haptic: [10, 30, 10, 30, 10]
@@ -965,7 +965,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#EFE7D6', c2: '#E2D4BB', angle: 165 },
     decor: 'fiber',
     cap: { style: 'hanji', body: '#2A2922', body2: '#14140F', rim: '#8C7A59', face: '#3A382E', gloss: 0.07, shadow: '#4A3E28', inset: 0.115, radius: 0.22, innerShadow: 0.3, faceBorder: 'rgba(190,170,130,.35)' },
-    grade: [{ color: '#C9A46E', mode: 'soft-light', a: 0.4 }, { color: '#8A6B3E', mode: 'color', a: 0.32 }],
+    grade: [{ color: '#C9A46E', mode: 'soft-light', a: 0.30 }, { color: '#8A6B3E', mode: 'color', a: 0.28 }, { color: '#3A2E1C', mode: 'multiply', a: 0.22 }],
     label: { style: 'seal', fg: '#FBF1DC', bg: '#A63A2E', border: '#8E2E23' },
     sound: { kind: 'wood', f: 180, decay: 0.16 },
     haptic: [14]
@@ -975,7 +975,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#D4D8DE', c2: '#868C97', angle: 150 },
     decor: 'brushed',
     cap: { style: 'metal', body: '#E7EAEF', body2: '#77808C', rim: '#F5F7FA', face: '#C7CDD6', gloss: 0.55, shadow: '#333A45', inset: 0.12, radius: 0.23, innerShadow: 0.2, faceBorder: 'rgba(255,255,255,.55)' },
-    grade: [{ color: '#B9C2CF', mode: 'soft-light', a: 0.3 }],
+    grade: [{ color: '#B9C2CF', mode: 'soft-light', a: 0.22 }, { color: '#8A93A0', mode: 'saturation', a: 0.25 }],
     label: { style: 'plate', fg: '#EBEFF5', bg: '#2C313A', border: '#4A515C' },
     sound: { kind: 'metal', f: 2600, decay: 0.3 },
     haptic: [7, 25, 7]
@@ -985,7 +985,7 @@ var THEMES = [
     bg: { type: 'linear', c1: '#FFF6D8', c2: '#FFE7A8', angle: 180 },
     decor: 'halftone',
     cap: { style: 'retro', body: '#F26D6D', body2: '#D94F52', rim: '#211E1E', face: '#FFF3E2', gloss: 0.12, shadow: '#211E1E', inset: 0.12, radius: 0.22, innerShadow: 0.06, faceBorder: 'rgba(33,30,30,.9)', rimW: 0.012 },
-    grade: [{ color: '#FFC9A8', mode: 'soft-light', a: 0.2 }],
+    grade: [{ color: '#FFC9A8', mode: 'soft-light', a: 0.15 }],
     label: { style: 'sticker', fg: '#1E1B1B', bg: '#FFD84D', border: '#1E1B1B' },
     sound: { kind: 'bend', f: 523, decay: 0.14 },
     haptic: [9, 30, 9]
@@ -1370,9 +1370,10 @@ function drawCap(ctx, slot, th) {
   var fc = hexToRgb(st.face || '#FFFFFF');
   var fade = ctx.createRadialGradient(0, -fs * 0.02, fs * 0.30, 0, -fs * 0.02, fs * 0.76);
   fade.addColorStop(0, rgbAlpha(fc, 0));
-  fade.addColorStop(0.60, rgbAlpha(fc, 0));
-  fade.addColorStop(0.84, rgbAlpha(fc, 0.30));
-  fade.addColorStop(1, rgbAlpha(fc, 0.72));
+  fade.addColorStop(0.52, rgbAlpha(fc, 0));
+  fade.addColorStop(0.80, rgbAlpha(fc, 0.34));
+  fade.addColorStop(0.94, rgbAlpha(fc, 0.80));
+  fade.addColorStop(1, rgbAlpha(fc, 0.96));
   ctx.fillStyle = fade;
   ctx.fillRect(-fs / 2, -fs / 2, fs, fs);
 
@@ -2636,7 +2637,6 @@ function paintSlot(ctx, slot, w, h) {
   function onDown(e) {
     if (ui.view !== 'editor') return;
     unlockAudio();
-    document.body.dataset.mtab = document.body.dataset.mtab === 'none' ? 'none' : 'none';
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
       drag = null;
@@ -2734,26 +2734,20 @@ function paintSlot(ctx, slot, w, h) {
     if (pts.length < 2) return;
     var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     pinch = {
-      d: d, zoom: ui.zoom,
-      cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2,
-      px: ui.px, py: ui.py
+      d: d, zoom: ui.zoom, px: ui.px, py: ui.py,
+      mx: (pts[0].x + pts[1].x) / 2,
+      my: (pts[0].y + pts[1].y) / 2
     };
   }
   function updatePinch() {
     var pts = Array.from(pointers.values());
     if (pts.length < 2 || !pinch) return;
     var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    var r = board.getBoundingClientRect();
-    var cx = (pts[0].x + pts[1].x) / 2 - r.left, cy = (pts[0].y + pts[1].y) / 2 - r.top;
-    ui.px = pinch.px + (cx - (pinch.cx - r.left));
-    ui.py = pinch.py + (cy - (pinch.cy - r.top));
-    var z = clamp(pinch.zoom * (d / pinch.d), 0.35, 8);
-    var oldScale = viewInfo.scale, oldOx = viewInfo.ox, oldOy = viewInfo.oy;
-    ui.zoom = z;
-    renderBoard();
-    var lx = (cx - oldOx) / oldScale, ly = (cy - oldOy) / oldScale;
-    ui.px += cx - (lx * viewInfo.scale + viewInfo.ox);
-    ui.py += cy - (ly * viewInfo.scale + viewInfo.oy);
+    var mx = (pts[0].x + pts[1].x) / 2;
+    var my = (pts[0].y + pts[1].y) / 2;
+    ui.zoom = clamp(pinch.zoom * (d / pinch.d), 0.35, 8);
+    ui.px = pinch.px + (mx - pinch.mx);
+    ui.py = pinch.py + (my - pinch.my);
     renderBoard(); updateStatus();
   }
 
