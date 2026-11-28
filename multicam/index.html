@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>멀티캠 즉흥 촬영 · 개념 시연 | PARIS STUDIO</title>
+<meta name="description" content="여러 대의 카메라를 브라우저로 한 번에 연결해 같은 장면을 찍고, 끝나고 앵글을 골라 완성하는 콘셉트 시연 페이지입니다.">
+<meta name="theme-color" content="#faf0e6">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='20' width='84' height='62' rx='16' fill='%23faf0e6' stroke='%23c98f6a' stroke-width='5'/%3E%3Crect x='30' y='34' width='40' height='26' rx='7' fill='%23e9a9a0'/%3E%3Ccircle cx='50' cy='47' r='7' fill='%23fffdfa'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'JuaLocal';src:url('fonts/Jua-subset.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+
+:root{
+  --font-display:'JuaLocal','Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard',system-ui,sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;
+  --ink:#39312f; --dim:#8c8078; --dim2:#a99c92;
+  --paper:#faf0e6; --sheet:#fffdfa; --line:#ecd9cc; --line2:#f3e5d9;
+  --green:#6fb236; --green-dk:#3f6b21; --green-soft:#f2f8ea; --green-line:#d3e4bd;
+  --rec:#c14a3c;
+  --a:#33608f; --a-bg:#f7fbff; --a-line:#d5e4f7; --a-chip:#dcebff;
+  --b:#7d5f14; --b-bg:#fffdf4; --b-line:#ecd9a8; --b-chip:#fff0c9;
+  --c:#9c4664; --c-bg:#fff9fb; --c-line:#f0cdd9; --c-chip:#ffdfea;
+  --d:#356f52; --d-bg:#f8fdf9; --d-line:#cfe6d7; --d-chip:#dcf1e4;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;font-family:var(--font-body);color:var(--ink);
+  background:var(--paper);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/><rect width='220' height='220' filter='url(%23n)' opacity='0.13'/></filter></svg>");
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+b,strong{font-weight:800}
+p{margin:0}
+button{font-family:inherit;color:inherit}
+:where(button,input){font-family:inherit}
+[hidden]{display:none!important}
+
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;z-index:99;background:#fffdfa;border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+.skip:focus{left:12px;top:12px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:26px 22px 52px}
+.sheet{
+  position:relative;background:var(--sheet);border:1.5px solid var(--line);border-radius:30px;
+  padding:30px 34px 30px;
+}
+.sheet::before{content:'';position:absolute;inset:10px;border:1px solid var(--line2);border-radius:21px;pointer-events:none}
+
+/* ---------- top ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:9px;font-family:var(--font-display);font-size:13px;letter-spacing:3px;color:#bfb0a4}
+.brand b{font-weight:400;font-size:18px;letter-spacing:.5px;color:#6c5d54}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:-.1px;
+  min-height:32px;padding:5px 13px;border-radius:999px;
+  background:var(--green-soft);border:1px solid var(--green-line);color:#5c7a45;
+}
+.badge.demo{background:#fff5e6;border-color:#eed6ac;color:#8a6220;letter-spacing:1.6px;font-size:11.5px}
+.badge svg{width:14px;height:14px;flex:0 0 auto}
+
+/* ---------- hero ---------- */
+.hero{margin-top:26px}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:4px;color:#c9baad}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,4.3vw,46px);line-height:1.2;letter-spacing:-.8px;margin:10px 0 0}
+.lede{margin-top:12px;max-width:60ch;font-size:15px;line-height:1.72;color:#6f635c;word-break:keep-all}
+.lede b{color:#4a3f39}
+.honest{
+  margin-top:18px;display:flex;gap:11px;align-items:flex-start;
+  background:#fff9f2;border:1.4px dashed #e6cdb2;border-radius:14px;padding:13px 16px;
+  font-size:13px;line-height:1.65;color:#7f6a57;word-break:keep-all;
+}
+.honest svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px;color:#b98a55}
+
+/* ---------- section heads ---------- */
+.sec{margin-top:30px}
+.sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.num{
+  width:26px;height:26px;flex:0 0 auto;border-radius:9px;background:#e3d3c6;color:#fffdfa;
+  display:grid;place-items:center;font-family:var(--font-display);font-size:13px;
+}
+h2{font-family:var(--font-display);font-weight:400;font-size:20.5px;letter-spacing:-.3px;margin:0}
+.sub{font-size:12.5px;color:var(--dim2);margin-left:auto;letter-spacing:-.1px}
+
+/* ---------- session ---------- */
+.session{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.session>div{padding:18px 22px 20px;min-width:0}
+.session .left{border-right:1.5px dotted #e8d6c9;background:linear-gradient(180deg,#fffdfa,#fdf6ee)}
+.minilabel{font-size:11px;font-weight:800;letter-spacing:2.6px;color:#c2b2a6}
+.code{
+  font-family:var(--font-display);font-size:clamp(38px,6.4vw,54px);line-height:1.08;letter-spacing:.1em;
+  color:#453a34;margin:6px 0 4px;font-variant-numeric:tabular-nums;
+}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.tiny{font-size:12.5px;line-height:1.55;color:#7f7268;letter-spacing:-.1px;word-break:keep-all}
+.tiny.muted{color:var(--dim2)}
+.mt6{margin-top:6px}
+
+.input{
+  flex:1 1 120px;min-width:0;min-height:46px;padding:0 14px;border-radius:12px;
+  border:1.5px solid var(--line);background:#fffdfa;color:var(--ink);font-size:16px;letter-spacing:.14em;
+  font-variant-numeric:tabular-nums;
+}
+.input::placeholder{letter-spacing:-.1px;color:#b6a79c;font-size:14px}
+.input:focus-visible{outline:3px solid #c48a2e;outline-offset:2px;border-color:#ddbf9c}
+.joinrow{display:flex;gap:9px;margin-top:10px;flex-wrap:nowrap}
+.joinrow .btn{flex:0 0 auto}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fff;color:var(--ink);font-size:14.5px;font-weight:700;letter-spacing:-.2px;
+  cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .1s ease;
+}
+.btn:hover{background:#fdf6ee}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid #c48a2e;outline-offset:3px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#63a12f;border-color:#63a12f}
+.btn.rec{background:var(--rec);border-color:var(--rec);color:#fff;padding:0 22px}
+.btn.rec:hover{background:#ad4033;border-color:#ad4033}
+.btn.sm{min-height:44px;padding:0 14px;font-size:13.5px}
+.btn[disabled]{cursor:not-allowed;transform:none;background:#f6efe7;border-color:#e9dccd;color:#b0a094;opacity:1}
+.btn[disabled]:hover{background:#f6efe7;border-color:#e9dccd}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{
+  position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;
+  background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 10px 11px;
+}
+.tile.a{border-color:var(--a-line);background:var(--a-bg)}
+.tile.b{border-color:var(--b-line);background:var(--b-bg)}
+.tile.c{border-color:var(--c-line);background:var(--c-bg)}
+.tile.d{border-color:var(--d-line);background:var(--d-bg)}
+.tilehead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tname{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;min-width:0}
+.tkey{
+  width:22px;height:22px;flex:0 0 auto;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:12.5px;color:#fff;
+}
+.a .tkey{background:#7ea9d0}.b .tkey{background:#d9b45e}.c .tkey{background:#dc93ad}.d .tkey{background:#7fb894}
+.st{
+  font-size:11px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
+  padding:3px 8px;border-radius:999px;border:1px solid;
+}
+.st.sample{color:#8b7d72;background:#f7f1e9;border-color:#eadfd2}
+.st.live{color:#3f6b21;background:#eef7e4;border-color:#d3e4bd}
+.st.wait{color:#8a6220;background:#fff4e2;border-color:#efd8b0}
+.st.deny{color:#96574a;background:#fff0ec;border-color:#f2cdc4}
+
+.stage{
+  position:relative;aspect-ratio:16/9;border-radius:11px;overflow:hidden;
+  background:#f3ebdd;border:1px solid #efe2d3;
+}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.stage video{
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+  visibility:hidden;background:#000;
+}
+.tc{
+  position:absolute;left:6px;bottom:6px;z-index:3;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.02em;
+  color:#fff;background:rgba(52,40,34,.66);padding:2px 6px;border-radius:6px;
+  opacity:0;transition:opacity .18s ease;font-variant-numeric:tabular-nums;
+}
+.tc.on{opacity:1}
+.cd{
+  position:absolute;inset:0;z-index:2;display:none;place-items:center;
+  background:rgba(250,240,230,.8);
+  font-family:var(--font-display);font-size:clamp(28px,5vw,46px);color:#a8543f;
+}
+.cd.on{display:grid}
+.recdot{
+  position:absolute;right:7px;top:7px;z-index:3;width:9px;height:9px;border-radius:50%;
+  background:var(--rec);opacity:0;transition:opacity .18s ease;
+}
+.recdot.on{opacity:1;animation:pulse 1.15s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.connect{width:100%;margin-top:auto;font-size:13px}
+
+/* ---------- record bar ---------- */
+.recbar{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fffdfa,#fbf4ec);
+  border:1.5px solid var(--line);border-radius:18px;padding:16px 20px;
+}
+.recstate{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.dot{width:10px;height:10px;border-radius:50%;background:#cbbcb0;flex:0 0 auto}
+.recbar.is-count .dot{background:#d59a2c}
+.recbar.is-rec .dot{background:var(--rec);animation:pulse 1.15s ease-in-out infinite}
+.recbar.is-done .dot{background:var(--green)}
+.bigtime{
+  font-family:var(--mono);font-size:23px;font-weight:700;letter-spacing:.05em;
+  color:#4a3f39;font-variant-numeric:tabular-nums;
+}
+.recbtns{display:flex;gap:9px;margin-left:auto}
+.recnote{flex:1 1 100%;font-size:12px;color:var(--dim2);line-height:1.5}
+
+/* ---------- result ---------- */
+.result{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start}
+.player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#f3ebdd;border:1.5px solid #ece0d2}
+.player canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.anglechip{
+  position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,253,250,.94);border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px 5px 7px;font-size:12px;font-weight:800;color:#5b4c42;
+}
+.anglechip b{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:11.5px;color:#fff;background:#7ea9d0;
+}
+.anglebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.angle{
+  flex:1 1 0;min-width:72px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;
+  font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#7b6c62;
+  transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+}
+.angle b{font-family:var(--font-display);font-size:14px;font-weight:400;letter-spacing:0}
+.angle:hover{background:#fdf6ee}
+.angle:focus-visible{outline:3px solid #c48a2e;outline-offset:3px}
+.angle.on{color:#fff;border-color:transparent}
+.angle[data-a="A"].on{background:#7ea9d0}
+.angle[data-a="B"].on{background:#cba95a}
+.angle[data-a="C"].on{background:#d0829f}
+.angle[data-a="D"].on{background:#6ea985}
+
+.tlwrap{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.tlnow{font-family:var(--mono);font-size:12.5px;color:#7f7268;font-variant-numeric:tabular-nums;min-width:58px}
+#timeline{
+  -webkit-appearance:none;appearance:none;flex:1 1 160px;min-width:120px;height:30px;background:transparent;cursor:pointer;
+  --p:0%;
+}
+#timeline::-webkit-slider-runnable-track{
+  height:8px;border-radius:999px;
+  background:linear-gradient(to right,#8fb85f 0 var(--p),#efe2d4 var(--p) 100%);
+}
+#timeline::-moz-range-track{height:8px;border-radius:999px;background:#efe2d4}
+#timeline::-moz-range-progress{height:8px;border-radius:999px;background:#8fb85f}
+#timeline::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;
+  background:#fff;border:2.5px solid #7fae51;box-shadow:0 2px 5px -2px rgba(80,60,40,.45);
+}
+#timeline::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2.5px solid #7fae51}
+#timeline:focus-visible{outline:3px solid #c48a2e;outline-offset:4px;border-radius:8px}
+
+.cutbox{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:13px 14px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.cuthead{font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:#6f6057;display:flex;align-items:center;gap:7px}
+.cuthead span{
+  font-family:var(--font-display);font-size:11px;color:#fff;background:#c3b1a3;border-radius:6px;padding:1px 7px;
+}
+.cutlist{display:flex;flex-direction:column;gap:6px;max-height:266px;overflow:auto;overscroll-behavior:contain}
+.cutrow{display:flex;align-items:center;gap:6px;min-width:0}
+.cutgo{
+  flex:1 1 auto;display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;padding:0 10px;
+  border:1px solid #f1e4d7;border-radius:10px;background:#fffdfa;cursor:pointer;text-align:left;
+  transition:background .15s ease,border-color .15s ease;
+}
+.cutgo:hover{background:#fdf7f0;border-color:#e6d3bf}
+.cutgo:focus-visible{outline:3px solid #c48a2e;outline-offset:2px}
+.cutime{font-family:var(--mono);font-size:12px;color:#8a7b6f;font-variant-numeric:tabular-nums}
+.cuttag{
+  width:20px;height:20px;flex:0 0 auto;border-radius:6px;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:11px;color:#fff;background:#7ea9d0;
+}
+.cutname{font-size:12.5px;font-weight:700;color:#5f5147;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cutdel{
+  flex:0 0 auto;width:44px;height:44px;border-radius:10px;border:1px solid transparent;background:transparent;
+  color:#bda99a;font-size:17px;cursor:pointer;line-height:1;
+}
+.cutdel:hover{background:#fff2ec;color:#b2604a;border-color:#f4d9cd}
+.cutdel:focus-visible{outline:3px solid #c48a2e;outline-offset:2px}
+.cutempty{font-size:12.5px;line-height:1.6;color:var(--dim2);padding:6px 2px 2px}
+
+.placeholder{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  border:1.5px dashed #e3d0be;border-radius:16px;background:#fffaf3;
+  padding:26px 18px;text-align:center;color:#9b8877;font-size:13px;line-height:1.6;
+}
+.placeholder svg{width:22px;height:22px;flex:0 0 auto;color:#c9a985}
+
+/* ---------- next steps ---------- */
+.steps{display:flex;align-items:stretch;gap:10px}
+.step{flex:1 1 0;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:#fffdfa;padding:13px 15px}
+.step .sno{font-size:10.5px;font-weight:800;letter-spacing:2px;color:#c5b5a8}
+.step .snm{font-family:var(--font-display);font-size:16px;margin-top:3px;color:#4f443d}
+.step .sds{font-size:12px;line-height:1.55;color:#8a7b6f;margin-top:3px}
+.arrow{align-self:center;flex:0 0 auto;color:#cbb9a9;display:grid;place-items:center}
+.arrow svg{width:16px;height:16px}
+.nextnote{margin-top:11px;font-size:12.5px;line-height:1.6;color:var(--dim2);word-break:keep-all}
+
+/* ---------- footer ---------- */
+.foot{
+  margin-top:30px;padding-top:16px;border-top:1.5px dotted #e8d6c9;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:11.5px;color:#b3a396;letter-spacing:.4px;
+}
+.foot .fmark{font-family:var(--font-display);letter-spacing:2px;color:#a1907f}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .result{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .session{grid-template-columns:1fr}
+  .session .left{border-right:0;border-bottom:1.5px dotted #e8d6c9}
+  .recbtns{margin-left:0;width:100%}
+  .recbtns .btn{flex:1 1 0}
+  .bigtime{font-size:20px}
+}
+@media (max-width:560px){
+  .wrap{padding:12px 9px 30px}
+  .sheet{padding:18px 14px 22px;border-radius:22px}
+  .sheet::before{inset:5px;border-radius:17px}
+  .top{gap:8px}
+  .badge{font-size:11.5px;min-height:30px}
+  .hero{margin-top:18px}
+  .lede{font-size:14px}
+  .sec{margin-top:24px}
+  .sub{margin-left:0;flex:1 1 100%;order:3}
+  .session>div{padding:15px 15px 17px}
+  .tiles{gap:9px}
+  .tile{padding:8px 8px 9px}
+  .tname{font-size:12.5px;gap:5px}
+  .connect{font-size:12px;padding:0 8px}
+  .st{font-size:10px;padding:2px 6px}
+  .steps{flex-direction:column}
+  .arrow{transform:rotate(0)}
+  .arrow svg{transform:rotate(90deg)}
+  .recbar{padding:14px 15px;gap:12px}
+  .placeholder{padding:20px 14px;flex-direction:column;gap:8px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="wrap">
+<div class="sheet">
+
+  <header class="top">
+    <div class="brand"><b>PARIS STUDIO</b><span>MULTICAM</span></div>
+    <div class="badges">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M8.5 21h7M12 17.5V21"/></svg>
+        브라우저만으로 · 앱 설치 없음
+      </span>
+      <span class="badge demo">CONCEPT DEMO</span>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="h-title">
+    <div class="kicker">멀티캠 즉흥 촬영 시스템</div>
+    <h1 id="h-title">네 대로 찍고,<br>나중에 고릅니다</h1>
+    <p class="lede">
+      카메라 여러 대를 <b>동시에</b> 돌려 한 장면을 찍습니다. 웹·모바일 <b>브라우저만으로</b> 연결되니
+      앱을 설치할 일이 없고, 촬영이 끝나면 앵글만 골라 장면을 완성합니다.
+      값비싼 장비 대신 가성비 카메라를 여러 대 세우는 쪽 — 세팅 비용을 낮추는 것이 이 콘셉트의 핵심입니다.
+    </p>
+    <div class="honest" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8.2v.1M12 11v5.2"/></svg>
+      <span><b>개념 시연(CONCEPT DEMO) 페이지입니다.</b> 실제 카메라 장치·녹화 서버와 연결되지 않으며, 찍은 영상이 저장되지 않습니다.
+      카메라 권한을 허용하면 이 브라우저의 카메라 화면이 타일에 나타나고, 권한이 없으면 샘플 장면으로 끝까지 진행됩니다.</span>
+    </div>
+  </section>
+
+  <main id="main">
+
+    <!-- 1. 세션 -->
+    <section class="sec" aria-labelledby="h-session">
+      <div class="sechead">
+        <span class="num" aria-hidden="true">1</span>
+        <h2 id="h-session">세션 만들기 · 참여</h2>
+        <span class="sub">폰으로 주소만 열면 됩니다</span>
+      </div>
+      <div class="session">
+        <div class="left">
+          <div class="minilabel">SESSION CODE</div>
+          <div class="code" id="sessionCode" aria-live="off">000 000</div>
+          <p class="tiny">이 코드를 다른 기기에서 입력하면 같은 장면에 붙습니다.</p>
+          <div class="row">
+            <button class="btn sm" id="copyBtn" type="button">주소 복사</button>
+            <button class="btn sm" id="newBtn" type="button">새 코드</button>
+          </div>
+          <p class="tiny muted mt6" id="copyMsg" role="status"></p>
+        </div>
+        <div class="right">
+          <form id="joinForm" novalidate>
+            <label for="joinInput" class="minilabel">폰으로 이 주소를 열고 코드를 입력</label>
+            <div class="joinrow">
+              <input id="joinInput" class="input" type="text" inputmode="numeric" autocomplete="off"
+                     maxlength="7" placeholder="6자리 코드" aria-describedby="joinMsg syncNote">
+              <button class="btn primary" type="submit">참여</button>
+            </div>
+          </form>
+          <p class="tiny mt6" id="peerState">이 세션에 연결된 탭: 1</p>
+          <p class="tiny muted mt6" id="joinMsg" role="status">코드를 입력해 참여해 보세요.</p>
+          <p class="tiny muted mt6" id="syncNote">개념 시연: 기기 간 실시간 동기화는 서버가 필요합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 카메라 -->
+    <section class="sec" aria-labelledby="h-cams">
+      <div class="sechead">
+        <span class="num" aria-hidden="true">2</span>
+        <h2 id="h-cams">카메라 네 대</h2>
+        <span class="sub">권한이 없어도 샘플 장면으로 끝까지 진행됩니다</span>
+      </div>
+      <div class="tiles" id="tiles">
+
+        <article class="tile a" id="tileA" data-angle="A" aria-labelledby="nameA">
+          <div class="tilehead">
+            <span class="tname" id="nameA"><span class="tkey" aria-hidden="true">A</span>정면</span>
+            <span class="st sample" data-badge>샘플</span>
+          </div>
+          <div class="stage">
+            <canvas data-cv aria-hidden="true"></canvas>
+            <video data-v muted playsinline aria-hidden="true"></video>
+            <span class="recdot" data-recdot aria-hidden="true"></span>
+            <span class="tc" data-tc aria-hidden="true">00:00:00</span>
+            <span class="cd" data-cd aria-hidden="true">3</span>
+          </div>
+          <button class="btn sm connect" type="button" data-cam="A" aria-label="A 정면 카메라로 연결">카메라 연결</button>
+        </article>
+
+        <article class="tile b" id="tileB" data-angle="B" aria-labelledby="nameB">
+          <div class="tilehead">
+            <span class="tname" id="nameB"><span class="tkey" aria-hidden="true">B</span>측면</span>
+            <span class="st sample" data-badge>샘플</span>
+          </div>
+          <div class="stage">
+            <canvas data-cv aria-hidden="true"></canvas>
+            <video data-v muted playsinline aria-hidden="true"></video>
+            <span class="recdot" data-recdot aria-hidden="true"></span>
+            <span class="tc" data-tc aria-hidden="true">00:00:00</span>
+            <span class="cd" data-cd aria-hidden="true">3</span>
+          </div>
+          <button class="btn sm connect" type="button" data-cam="B" aria-label="B 측면 카메라로 연결">카메라 연결</button>
+        </article>
+
+        <article class="tile c" id="tileC" data-angle="C" aria-labelledby="nameC">
+          <div class="tilehead">
+            <span class="tname" id="nameC"><span class="tkey" aria-hidden="true">C</span>클로즈업</span>
+            <span class="st sample" data-badge>샘플</span>
+          </div>
+          <div class="stage">
+            <canvas data-cv aria-hidden="true"></canvas>
+            <video data-v muted playsinline aria-hidden="true"></video>
+            <span class="recdot" data-recdot aria-hidden="true"></span>
+            <span class="tc" data-tc aria-hidden="true">00:00:00</span>
+            <span class="cd" data-cd aria-hidden="true">3</span>
+          </div>
+          <button class="btn sm connect" type="button" data-cam="C" aria-label="C 클로즈업 카메라로 연결">카메라 연결</button>
+        </article>
+
+        <article class="tile d" id="tileD" data-angle="D" aria-labelledby="nameD">
+          <div class="tilehead">
+            <span class="tname" id="nameD"><span class="tkey" aria-hidden="true">D</span>와이드</span>
+            <span class="st sample" data-badge>샘플</span>
+          </div>
+          <div class="stage">
+            <canvas data-cv aria-hidden="true"></canvas>
+            <video data-v muted playsinline aria-hidden="true"></video>
+            <span class="recdot" data-recdot aria-hidden="true"></span>
+            <span class="tc" data-tc aria-hidden="true">00:00:00</span>
+            <span class="cd" data-cd aria-hidden="true">3</span>
+          </div>
+          <button class="btn sm connect" type="button" data-cam="D" aria-label="D 와이드 카메라로 연결">카메라 연결</button>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. 동시 녹화 -->
+    <section class="sec" aria-labelledby="h-rec">
+      <div class="sechead">
+        <span class="num" aria-hidden="true">3</span>
+        <h2 id="h-rec">동시 녹화</h2>
+        <span class="sub">한 번 누르면 네 대가 같은 시각에 출발</span>
+      </div>
+      <div class="recbar" id="recbar">
+        <div class="recstate" id="recState"><span class="dot" aria-hidden="true"></span><span id="recStateText">대기 중</span></div>
+        <div class="bigtime" id="recTime" aria-label="녹화 타임코드">00:00:00</div>
+        <div class="recbtns">
+          <button class="btn rec" id="recBtn" type="button">● 녹화 시작</button>
+          <button class="btn" id="stopBtn" type="button" disabled>■ 정지</button>
+        </div>
+        <p class="recnote">3·2·1 카운트다운 뒤 네 타일이 같은 시각에 시작하고, 타임코드도 같이 흐릅니다. 최대 30초.</p>
+      </div>
+    </section>
+
+    <!-- 4. 앵글 -->
+    <section class="sec" aria-labelledby="h-angle">
+      <div class="sechead">
+        <span class="num" aria-hidden="true">4</span>
+        <h2 id="h-angle">앵글 고르기</h2>
+        <span class="sub">다시 찍지 않아도 장면이 살아납니다</span>
+      </div>
+
+      <div class="placeholder" id="resultEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M7 5.5v13M17 5.5v13M2.5 9h4.5M2.5 15h4.5M17 9h4.5M17 15h4.5"/></svg>
+        <span>녹화를 마치면 여기서 타임라인을 옮기며 앵글을 골라 볼 수 있습니다.</span>
+      </div>
+
+      <div class="result" id="resultBody" hidden>
+        <div>
+          <div class="player">
+            <canvas data-pl aria-hidden="true"></canvas>
+            <span class="anglechip"><b id="plKey">A</b><span id="plName">정면</span></span>
+          </div>
+
+          <div class="anglebar" role="group" aria-label="앵글 선택">
+            <button class="angle" data-a="A" type="button" aria-pressed="true"><b>A</b><span>정면</span></button>
+            <button class="angle" data-a="B" type="button" aria-pressed="false"><b>B</b><span>측면</span></button>
+            <button class="angle" data-a="C" type="button" aria-pressed="false"><b>C</b><span>클로즈업</span></button>
+            <button class="angle" data-a="D" type="button" aria-pressed="false"><b>D</b><span>와이드</span></button>
+          </div>
+
+          <div class="tlwrap">
+            <button class="btn sm" id="playBtn" type="button">▶ 재생</button>
+            <input id="timeline" type="range" min="0" max="10" step="0.05" value="0" aria-label="녹화 타임라인">
+            <span class="tlnow" id="tlNow">00:00:00</span>
+          </div>
+        </div>
+
+        <div class="cutbox">
+          <div class="cuthead">고른 앵글 순서 <span id="cutCount">0</span></div>
+          <div class="cutlist" id="cutList"></div>
+          <button class="btn sm" id="clearCuts" type="button">컷 비우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 다음 단계 -->
+    <section class="sec" aria-labelledby="h-next">
+      <div class="sechead">
+        <span class="num" aria-hidden="true">5</span>
+        <h2 id="h-next">다음 단계</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="sno">NOW</div>
+          <div class="snm">웹</div>
+          <div class="sds">브라우저에서 바로. 설치도, 계정도 없이 주소만.</div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg></div>
+        <div class="step">
+          <div class="sno">NEXT</div>
+          <div class="snm">모바일 웹</div>
+          <div class="sds">폰으로 주소만 열면 그 폰이 카메라가 됩니다.</div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg></div>
+        <div class="step">
+          <div class="sno">LATER</div>
+          <div class="snm">자체 앱</div>
+          <div class="sds">웹으로 부족한 부분이 생기면 그때 꺼내는 카드.</div>
+        </div>
+      </div>
+      <p class="nextnote">설치 없이 시작하는 것이 이 콘셉트의 출발점입니다. 웹에서 검증하고, 모바일 웹으로 넓히고, 필요해지면 앱으로 갑니다.</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>2026.11.28 · 개념 시연 페이지 · 영상은 저장되지 않습니다 · 가격·성능 수치는 넣지 않았습니다</span>
+    <span class="fmark">PARIS STUDIO</span>
+  </footer>
+
+</div>
+</div>
+
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="position:fixed;inset:auto 0 0 0;background:#39312f;color:#fff;padding:12px 16px;font-size:13px;text-align:center">
+    이 시연 페이지는 자바스크립트가 필요합니다.
+  </div>
+</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ 기본 ============ */
+var $ = function(s,r){ return (r||document).querySelector(s); };
+var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+var reduce = reduceMQ.matches;
+try{ reduceMQ.addEventListener('change', function(e){ reduce = e.matches; }); }catch(_){}
+
+var liveEl = $('#live');
+var sayTimer = null;
+function say(msg){
+  if(!liveEl) return;
+  liveEl.textContent = '';
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(function(){ liveEl.textContent = msg; }, 40);
+}
+
+var TILES = ['A','B','C','D'];
+var NAME = {A:'정면', B:'측면', C:'클로즈업', D:'와이드'};
+var TINT = {A:'#7ea9d0', B:'#cba95a', C:'#d0829f', D:'#6ea985'};
+
+var state = {
+  phase:'idle',        /* idle | countdown | recording | done */
+  t0:0,
+  dur:0,
+  base:'A',
+  cuts:[],
+  player:{ t:0, playing:false },
+  tabId:'t' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4)
+};
+
+/* ============ 세션 코드 ============ */
+function genCode(){
+  var s = '';
+  for(var i=0;i<6;i++){ s += Math.floor(Math.random()*10); }
+  return s;
+}
+var codeFromHash = (location.hash.match(/c=(\d{6})/) || [])[1];
+var code = codeFromHash || genCode();
+
+function renderCode(){
+  var el = $('#sessionCode');
+  if(el) el.textContent = code.slice(0,3) + ' ' + code.slice(3);
+}
+function writeHash(){
+  try{ history.replaceState(null, '', location.pathname + location.search + '#c=' + code); }catch(_){}
+}
+renderCode();
+writeHash();
+
+/* ============ 탭 간 동기화 (BroadcastChannel) ============ */
+var bc = null;
+try{ if('BroadcastChannel' in window) bc = new BroadcastChannel('multicam-demo-v1'); }catch(_){ bc = null; }
+var peers = new Map();
+
+function post(msg){
+  if(!bc) return;
+  msg.id = state.tabId; msg.code = code;
+  try{ bc.postMessage(msg); }catch(_){}
+}
+function prunePeers(){
+  var now = Date.now();
+  peers.forEach(function(ts,id){ if(now - ts > 5200) peers.delete(id); });
+  showPeers();
+}
+function showPeers(){
+  var n = peers.size + 1;
+  var el = $('#peerState');
+  if(!el) return;
+  el.textContent = n > 1
+    ? '이 세션에 연결된 탭: ' + n + ' (같은 브라우저)'
+    : '이 세션에 연결된 탭: 1';
+}
+function onChannel(e){
+  var m = e.data;
+  if(!m || m.id === state.tabId) return;
+  if(m.code !== code) return;
+  peers.set(m.id, Date.now());
+  showPeers();
+
+  if(m.t === 'hello'){ post({t:'state'}); }
+  if(m.t === 'state' && m.rec && state.phase === 'idle'){ /* 대기 유지 */ }
+  if(m.t === 'start' && typeof m.t0 === 'number'){
+    if(state.phase === 'idle' || state.phase === 'done'){ beginRecording(m.t0, true); }
+  }
+  if(m.t === 'stop' && typeof m.dur === 'number'){
+    if(state.phase === 'recording' || state.phase === 'countdown'){ endRecording(m.dur, true); }
+  }
+  if(m.t === 'cuts' && Array.isArray(m.cuts) && state.phase === 'done'){
+    state.cuts = m.cuts.slice().sort(function(x,y){ return x.t - y.t; });
+    if(m.base) state.base = m.base;
+    renderCuts(); updatePlayerUI();
+  }
+}
+if(bc){ bc.addEventListener('message', onChannel); }
+post({t:'hello'});
+setInterval(function(){ post({t:'hello'}); prunePeers(); }, 2400);
+setTimeout(prunePeers, 100);
+
+/* 새 코드 / 복사 */
+$('#newBtn').addEventListener('click', function(){
+  code = genCode(); renderCode(); writeHash();
+  peers.clear(); showPeers();
+  post({t:'hello', reset:true});
+  $('#joinMsg').textContent = '새 코드를 만들었습니다. 이 코드로 다시 입력해 보세요.';
+  say('새 세션 코드를 만들었습니다.');
+});
+$('#copyBtn').addEventListener('click', function(){
+  var url = location.origin + location.pathname + location.search + '#c=' + code;
+  var done = function(ok){
+    $('#copyMsg').textContent = ok ? '주소를 복사했습니다. 폰에서 붙여 넣어 열어 보세요.' : '복사가 막혔습니다. 주소창의 주소를 직접 복사해 주세요.';
+    say(ok ? '세션 주소를 복사했습니다.' : '주소를 복사하지 못했습니다.');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); });
+  } else { done(false); }
+});
+
+/* 참여 */
+$('#joinForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = ($('#joinInput').value || '').replace(/[^0-9]/g,'');
+  var msg = $('#joinMsg');
+  if(v.length !== 6){
+    msg.textContent = '6자리 코드를 입력해 주세요.';
+    say('6자리 코드를 입력해 주세요.');
+    return;
+  }
+  if(v === code){
+    msg.textContent = '참여했습니다. 이 탭은 같은 세션에 붙었습니다.';
+    say('세션에 참여했습니다.');
+    post({t:'join'});
+  } else {
+    msg.textContent = '지금 세션 코드와 다릅니다. 개념 시연이라 기기끼리는 이어지지 않습니다 — 같은 브라우저에서 새 탭으로 이 주소를 열면 같은 세션으로 붙습니다.';
+    say('코드가 현재 세션과 다릅니다.');
+  }
+});
+
+/* ============ 장면 그리기 ============ */
+var W = 400, H = 225;
+var ANG = {
+  A:{ cx:200, cy:112, zoom:1.00, rot:0,     mir:false },
+  B:{ cx:212, cy:116, zoom:1.28, rot:0.032, mir:true  },
+  C:{ cx:142, cy:151, zoom:2.02, rot:0,     mir:false },
+  D:{ cx:200, cy:106, zoom:0.60, rot:0,     mir:false }
+};
+
+function roundRect(c,x,y,w,h,r){
+  if(r > w/2) r = w/2;
+  if(r > h/2) r = h/2;
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+
+function drawRig(c,x,y,tint,t){
+  var bob = reduce ? 0 : Math.sin(t*0.9 + x*0.01) * 0.6;
+  c.save();
+  c.translate(x, y + bob);
+  c.strokeStyle = '#c8b29c'; c.lineWidth = 2.2; c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(0,0); c.lineTo(0,34);
+  c.moveTo(0,10); c.lineTo(-13,36);
+  c.moveTo(0,10); c.lineTo(13,36);
+  c.stroke();
+  c.fillStyle = '#5c5049'; roundRect(c,-13,-16,26,17,4); c.fill();
+  c.fillStyle = '#7a6a60'; roundRect(c,-8,-12,10,9,2); c.fill();
+  c.fillStyle = tint; c.beginPath(); c.arc(7,-8,3.6,0,7); c.fill();
+  c.restore();
+}
+
+function drawWorld(c,t,wide){
+  /* 벽 */
+  var g = c.createLinearGradient(0,-40,0,H);
+  g.addColorStop(0,'#fdf8f0');
+  g.addColorStop(0.6,'#f9ecdb');
+  g.addColorStop(1,'#f4e3d0');
+  c.fillStyle = g;
+  c.fillRect(-200,-140,W+400,H+320);
+
+  /* 창 */
+  c.fillStyle = '#e7f1fd'; c.fillRect(26,24,88,70);
+  c.fillStyle = '#d6e7fa'; c.fillRect(26,24,88,22);
+  c.fillStyle = '#c9dcef';
+  c.beginPath(); c.moveTo(26,82); c.quadraticCurveTo(50,68,72,80); c.quadraticCurveTo(94,90,114,76); c.lineTo(114,94); c.lineTo(26,94); c.closePath(); c.fill();
+  c.strokeStyle = '#fbfdff'; c.lineWidth = 4; c.strokeRect(26,24,88,70);
+  c.lineWidth = 2.4;
+  c.beginPath(); c.moveTo(70,24); c.lineTo(70,94); c.moveTo(26,59); c.lineTo(114,59); c.stroke();
+
+  /* 빛줄기 */
+  c.save(); c.globalAlpha = 0.3; c.fillStyle = '#ffe3a8';
+  c.beginPath(); c.moveTo(112,56); c.lineTo(198,158); c.lineTo(86,158); c.lineTo(48,92); c.closePath(); c.fill();
+  c.restore();
+
+  /* 선반 + 병 */
+  c.fillStyle = '#ecd6bf'; c.fillRect(244,62,146,5);
+  var jar = ['#ffd9e2','#cfe6f7','#ffe9b8','#dbecd6'];
+  for(var i=0;i<4;i++){
+    c.fillStyle = jar[i];
+    roundRect(c,252+i*34,42,21,20,5); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    c.fillRect(255+i*34,46,4,10);
+  }
+
+  /* 매달린 조명 */
+  c.strokeStyle = '#dcc7ae'; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(196,-20); c.lineTo(196,20); c.stroke();
+  c.fillStyle = '#f9d9a6';
+  c.beginPath(); c.moveTo(179,38); c.lineTo(213,38); c.lineTo(203,20); c.lineTo(189,20); c.closePath(); c.fill();
+  var gl = c.createRadialGradient(196,42,3,196,42,66);
+  gl.addColorStop(0,'rgba(255,223,155,.5)'); gl.addColorStop(1,'rgba(255,223,155,0)');
+  c.fillStyle = gl; c.beginPath(); c.arc(196,42,66,0,7); c.fill();
+
+  /* 테이블 */
+  c.fillStyle = '#e7cbaa'; c.fillRect(-200,152,W+400,180);
+  c.fillStyle = '#f8e8d6'; c.fillRect(-200,152,W+400,9);
+  c.fillStyle = 'rgba(176,136,100,.15)'; c.fillRect(-200,170,W+400,1.6);
+
+  /* 슬레이트 */
+  c.save(); c.translate(52,138); c.rotate(-0.05);
+  c.fillStyle = '#4d4249'; roundRect(c,0,0,46,27,4); c.fill();
+  c.fillStyle = '#f7efe6'; c.fillRect(4,4,38,4);
+  c.fillStyle = '#f0dfc9'; c.font = 'bold 7px sans-serif'; c.fillText('SCENE 01',5,19);
+  c.restore();
+
+  /* 접시와 요리 */
+  c.fillStyle = 'rgba(120,85,60,.13)'; c.beginPath(); c.ellipse(146,172,48,13,0,0,7); c.fill();
+  c.fillStyle = '#fffdf8'; c.beginPath(); c.ellipse(140,167,46,12.5,0,0,7); c.fill();
+  c.strokeStyle = '#efe0cf'; c.lineWidth = 1; c.stroke();
+  c.fillStyle = '#f8efe2'; c.beginPath(); c.ellipse(140,166,37,9.4,0,0,7); c.fill();
+
+  /* 케이크 한 조각 */
+  c.fillStyle = '#e6b585'; roundRect(c,120,148,40,19,5); c.fill();
+  c.fillStyle = '#fff4e4'; c.fillRect(120,153,40,3.6);
+  c.fillStyle = '#eec79b'; c.fillRect(120,156.6,40,3.4);
+  c.fillStyle = '#fdf8ef'; c.beginPath(); c.ellipse(140,148,20,6,0,Math.PI,0); c.fill();
+  c.fillStyle = '#e08a86';
+  c.beginPath(); c.moveTo(140,138); c.quadraticCurveTo(147,142,140,147); c.quadraticCurveTo(133,142,140,138); c.fill();
+  c.fillStyle = '#86b070'; c.beginPath(); c.ellipse(140,137.4,4.2,1.9,0,0,7); c.fill();
+
+  /* 포크 */
+  c.strokeStyle = '#cfd6dc'; c.lineWidth = 1.5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(176,160); c.lineTo(190,151); c.stroke();
+  c.lineWidth = 1.1;
+  c.beginPath(); c.moveTo(174,158); c.lineTo(178,161); c.moveTo(177,155.5); c.lineTo(181,158.8); c.stroke();
+
+  /* 옆 그릇 */
+  c.fillStyle = '#cfe0ef'; c.beginPath(); c.ellipse(93,162,14,5,0,0,7); c.fill();
+  c.fillStyle = '#e9f1f8'; c.beginPath(); c.ellipse(93,160,10,3.4,0,0,7); c.fill();
+
+  /* 김 */
+  for(var k=0;k<3;k++){
+    var ph = ((t*0.4) + k*0.34) % 1;
+    var y = 138 - ph*46;
+    var x = 140 + Math.sin(t*1.5 + k*2.1)*5;
+    c.globalAlpha = (1-ph)*0.55;
+    c.fillStyle = '#fffdf8';
+    c.beginPath(); c.arc(x,y,2.4 + ph*7.5,0,7); c.fill();
+  }
+  c.globalAlpha = 1;
+
+  /* 사람 */
+  var sway = reduce ? 0 : Math.sin(t*1.5)*1.4;
+  c.strokeStyle = '#c7d9ee'; c.lineWidth = 10; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(298,118); c.quadraticCurveTo(316,128,314 - sway,146); c.stroke();
+  c.fillStyle = '#c9dcf0'; roundRect(c,266,94,58,64,18); c.fill();
+  c.fillStyle = '#fffaf2'; roundRect(c,276,110,40,48,12); c.fill();
+  c.strokeStyle = '#eaded0'; c.lineWidth = 1.1; c.stroke();
+  c.fillStyle = '#f2d5b9'; c.fillRect(288,86,16,12);
+  c.fillStyle = '#f7dcc2'; c.beginPath(); c.arc(296,76,15,0,7); c.fill();
+  c.fillStyle = '#584540';
+  c.beginPath(); c.arc(296,75,15.6,Math.PI*1.04,Math.PI*1.96); c.fill();
+  c.beginPath(); c.arc(296,75,15.6,Math.PI*1.02,Math.PI*1.02+0.5); c.fill();
+  c.fillStyle = 'rgba(232,150,140,.32)'; c.beginPath(); c.arc(288,81,3.2,0,7); c.fill();
+  c.strokeStyle = '#c9dcf0'; c.lineWidth = 11;
+  c.beginPath(); c.moveTo(272,112); c.quadraticCurveTo(238,120 + sway,206,144 + sway*0.7); c.stroke();
+  c.strokeStyle = '#e9c9a8'; c.lineWidth = 5.5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(210,142 + sway*0.7); c.lineTo(199,148 + sway*0.7); c.stroke();
+
+  /* 와이드에서만 보이는 세팅 */
+  if(wide){
+    drawRig(c,-52,140,'#7ea9d0',t);
+    drawRig(c,452,146,'#dc93ad',t);
+    c.strokeStyle = '#cbb6a0'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(424,150); c.lineTo(424,92); c.stroke();
+    c.fillStyle = '#fff6e4';
+    c.beginPath(); c.moveTo(410,92); c.lineTo(438,92); c.lineTo(442,72); c.lineTo(406,72); c.closePath(); c.fill();
+    c.strokeStyle = '#e7d4bc'; c.lineWidth = 1.3; c.stroke();
+  }
+}
+
+function drawFrame(ctx,cssW,cssH,dpr,key,t){
+  if(!cssW || !cssH) return;
+  var a = ANG[key] || ANG.A;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssW,cssH);
+  ctx.fillStyle = '#f1e3d3';
+  ctx.fillRect(0,0,cssW,cssH);
+
+  var base = Math.max(cssW/W, cssH/H) * a.zoom;
+  ctx.save();
+  ctx.translate(cssW/2, cssH/2);
+  ctx.rotate(a.rot);
+  ctx.scale(a.mir ? -base : base, base);
+  ctx.translate(-a.cx, -a.cy);
+  drawWorld(ctx,t, a.zoom < 0.85);
+  ctx.restore();
+
+  var vg = ctx.createRadialGradient(cssW/2, cssH/2, Math.min(cssW,cssH)*0.22, cssW/2, cssH/2, Math.max(cssW,cssH)*0.78);
+  vg.addColorStop(0,'rgba(60,40,30,0)');
+  vg.addColorStop(1,'rgba(60,40,30,.17)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,cssW,cssH);
+}
+
+/* ============ 캔버스 관리 ============ */
+function makeCanvasHost(canvas){
+  return { c:canvas, ctx:canvas.getContext('2d'), w:0, h:0, dpr:1 };
+}
+function sizeHost(o){
+  if(!o || !o.c) return;
+  var r = o.c.getBoundingClientRect();
+  if(!r.width || !r.height) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.round(r.width), h = Math.round(r.height);
+  if(o.w === w && o.h === h && o.dpr === dpr) return;
+  o.w = w; o.h = h; o.dpr = dpr;
+  o.c.width = Math.round(w*dpr);
+  o.c.height = Math.round(h*dpr);
+}
+
+var tileHosts = {};
+TILES.forEach(function(k){
+  var el = document.getElementById('tile'+k);
+  tileHosts[k] = {
+    el: el,
+    canvas: makeCanvasHost(el.querySelector('[data-cv]')),
+    video: el.querySelector('[data-v]'),
+    badge: el.querySelector('[data-badge]'),
+    tc: el.querySelector('[data-tc]'),
+    cd: el.querySelector('[data-cd]'),
+    recdot: el.querySelector('[data-recdot]'),
+    btn: el.querySelector('[data-cam]'),
+    mode: 'sample',
+    stream: null
+  };
+});
+
+var playerHost = makeCanvasHost($('[data-pl]'));
+
+/* ============ 렌더 루프 ============ */
+var lastNow = performance.now();
+var player = state.player;
+
+function frame(now){
+  var dt = Math.min(0.1, (now - lastNow)/1000);
+  lastNow = now;
+
+  var sceneT;
+  if(state.phase === 'recording'){ sceneT = (Date.now() - state.t0)/1000; }
+  else if(state.phase === 'countdown'){ sceneT = 0; }
+  else { sceneT = reduce ? 1.4 : now/1000; }
+
+  TILES.forEach(function(k){
+    var h = tileHosts[k];
+    if(h.mode === 'live') return;
+    sizeHost(h.canvas);
+    if(h.canvas.w) drawFrame(h.canvas.ctx, h.canvas.w, h.canvas.h, h.canvas.dpr, k, sceneT);
+  });
+
+  if(state.phase === 'done'){
+    if(player.playing){
+      player.t += dt;
+      if(player.t >= state.dur){ player.t = state.dur; player.playing = false; updatePlayBtn(); }
+      syncTimelineUI();
+    }
+    sizeHost(playerHost);
+    if(playerHost.w) drawFrame(playerHost.ctx, playerHost.w, playerHost.h, playerHost.dpr, angleAt(player.t), player.t);
+  }
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ============ 카메라 연결 ============ */
+function setBadge(k, cls, text){
+  var b = tileHosts[k].badge;
+  b.className = 'st ' + cls;
+  b.textContent = text;
+}
+
+function stopStream(k){
+  var h = tileHosts[k];
+  if(h.stream){ h.stream.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(_){} }); }
+  h.stream = null;
+  try{ h.video.pause(); }catch(_){}
+  h.video.srcObject = null;
+  h.video.style.visibility = 'hidden';
+  h.mode = 'sample';
+  h.canvas.c.style.visibility = 'visible';
+  setBadge(k, 'sample', '샘플');
+  h.btn.textContent = '카메라 연결';
+  h.btn.setAttribute('aria-label', k + ' ' + NAME[k] + ' 카메라로 연결');
+}
+
+function connectTile(k){
+  var h = tileHosts[k];
+  if(h.mode === 'live'){ stopStream(k); say(k + ' 카메라 연결을 해제했습니다.'); return; }
+  if(state.phase === 'countdown' || state.phase === 'recording'){ return; }
+
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setBadge(k, 'deny', '카메라 없음 · 샘플');
+    say('이 브라우저에서는 카메라를 열 수 없어 샘플 장면으로 진행합니다.');
+    return;
+  }
+
+  h.mode = 'connecting';
+  setBadge(k, 'wait', '연결 중');
+  h.btn.disabled = true;
+
+  navigator.mediaDevices.getUserMedia({
+    video:{ facingMode:'user', width:{ideal:1280}, height:{ideal:720} },
+    audio:false
+  }).then(function(stream){
+    h.stream = stream;
+    h.mode = 'live';
+    h.video.srcObject = stream;
+    h.video.muted = true;
+    h.video.playsInline = true;
+    h.canvas.c.style.visibility = 'hidden';
+    h.video.style.visibility = 'visible';
+    var p = h.video.play();
+    if(p && p.catch) p.catch(function(){});
+    setBadge(k, 'live', '연결됨');
+    h.btn.textContent = '연결 해제';
+    h.btn.setAttribute('aria-label', k + ' ' + NAME[k] + ' 카메라 연결 해제');
+    h.btn.disabled = false;
+    say(k + ' ' + NAME[k] + ' 카메라가 연결되었습니다.');
+  }).catch(function(err){
+    stopStream(k);
+    var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError' || err.name === 'PermissionDeniedError');
+    setBadge(k, 'deny', denied ? '권한 없음 · 샘플' : '샘플 장면');
+    h.btn.textContent = '다시 시도';
+    h.btn.disabled = false;
+    say(k + ' ' + NAME[k] + ' 카메라는 샘플 장면으로 진행합니다.');
+  });
+}
+
+TILES.forEach(function(k){
+  tileHosts[k].btn.addEventListener('click', function(){ connectTile(k); });
+});
+
+/* ============ 녹화 ============ */
+function fmt(ms){
+  var s = Math.max(0, Math.floor(ms/1000));
+  var hh = Math.floor(s/3600), mm = Math.floor((s%3600)/60), ss = s%60;
+  var p2 = function(n){ return String(n).padStart(2,'0'); };
+  return p2(hh) + ':' + p2(mm) + ':' + p2(ss);
+}
+
+var tickTimer = null;
+function startTick(){
+  if(tickTimer) return;
+  tickTimer = setInterval(tick, 100);
+}
+function stopTick(){
+  if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+}
+
+function setRecStatus(text, cls){
+  var bar = $('#recbar');
+  bar.className = 'recbar' + (cls ? ' is-' + cls : '');
+  $('#recStateText').textContent = text;
+}
+
+function setCountdown(n){
+  TILES.forEach(function(k){
+    var cd = tileHosts[k].cd;
+    cd.textContent = String(n);
+    cd.classList.add('on');
+  });
+  $('#recTime').textContent = String(n);
+}
+
+function updateTC(el){
+  var s = fmt(el);
+  TILES.forEach(function(k){ tileHosts[k].tc.textContent = s; });
+  $('#recTime').textContent = s;
+}
+
+function beginRecording(t0, remote){
+  if(state.phase === 'countdown' || state.phase === 'recording') return;
+  state.t0 = t0;
+  state.phase = 'countdown';
+
+  $('#recBtn').disabled = true;
+  $('#stopBtn').disabled = false;
+  $('#recBtn').textContent = '● 녹화 중';
+
+  TILES.forEach(function(k){
+    var h = tileHosts[k];
+    h.tc.textContent = '00:00:00';
+    h.tc.classList.remove('on');
+    h.recdot.classList.add('on');
+    h.btn.disabled = true;
+  });
+  $('#recBtn').textContent = '● 녹화 중';
+  setRecStatus('3 · 2 · 1', 'count');
+  setCountdown(3);
+  say('3초 뒤 네 대가 동시에 녹화를 시작합니다.');
+  startTick();
+}
+
+function endRecording(remoteDur, fromRemote){
+  if(state.phase !== 'recording' && state.phase !== 'countdown') return;
+
+  var d = state.phase === 'recording' ? (Date.now() - state.t0)/1000 : 3;
+  if(typeof remoteDur === 'number' && remoteDur > 0) d = remoteDur;
+  d = Math.max(3, Math.min(30, Math.round(d*10)/10));
+
+  state.phase = 'done';
+  state.dur = d;
+  stopTick();
+
+  TILES.forEach(function(k){
+    var h = tileHosts[k];
+    h.cd.classList.remove('on');
+    h.tc.classList.remove('on');
+    h.recdot.classList.remove('on');
+    h.btn.disabled = false;
+  });
+
+  setRecStatus('녹화 완료', 'done');
+  $('#recTime').textContent = fmt(d*1000);
+  $('#recBtn').disabled = false;
+  $('#recBtn').textContent = '● 다시 녹화';
+  $('#stopBtn').disabled = true;
+
+  showResult(d);
+  if(!fromRemote){ post({t:'stop', dur:d}); }
+  say('녹화가 끝났습니다. 타임라인을 옮기며 앵글을 골라 보세요.');
+}
+
+function tick(){
+  var now = Date.now();
+  if(state.phase === 'countdown'){
+    var rem = state.t0 - now;
+    if(rem > 0){ setCountdown(Math.ceil(rem/1000)); return; }
+    state.phase = 'recording';
+    TILES.forEach(function(k){
+      var h = tileHosts[k];
+      h.cd.classList.remove('on');
+      h.tc.classList.add('on');
+    });
+    setRecStatus('● 녹화 중', 'rec');
+    say('녹화가 시작되었습니다. 네 대의 타임코드가 같이 흐릅니다.');
+  }
+  if(state.phase === 'recording'){
+    var el = now - state.t0;
+    updateTC(el);
+    if(el >= 30000){ endRecording(30); }
+  }
+}
+
+$('#recBtn').addEventListener('click', function(){
+  if(state.phase === 'countdown' || state.phase === 'recording') return;
+  var t0 = Date.now() + 3600;
+  post({t:'start', t0:t0});
+  beginRecording(t0, false);
+});
+
+$('#stopBtn').addEventListener('click', function(){
+  if(state.phase === 'countdown'){
+    state.phase = 'idle';
+    stopTick();
+    TILES.forEach(function(k){
+      var h = tileHosts[k];
+      h.cd.classList.remove('on');
+      h.tc.classList.remove('on');
+      h.recdot.classList.remove('on');
+      h.btn.disabled = false;
+    });
+    setRecStatus('대기 중', '');
+    $('#recTime').textContent = '00:00:00';
+    $('#recBtn').disabled = false;
+    $('#stopBtn').disabled = true;
+    say('녹화를 취소했습니다.');
+    return;
+  }
+  endRecording();
+});
+
+/* ============ 결과 · 앵글 ============ */
+function angleAt(t){
+  var a = state.base;
+  for(var i=0;i<state.cuts.length;i++){
+    if(state.cuts[i].t <= t + 0.001) a = state.cuts[i].a;
+  }
+  return a;
+}
+
+function showResult(d){
+  player.t = 0;
+  player.playing = false;
+  state.cuts = [];
+  state.base = 'A';
+
+  $('#resultEmpty').hidden = true;
+  $('#resultBody').hidden = false;
+
+  var tl = $('#timeline');
+  tl.max = String(d);
+  tl.value = '0';
+  $('#tlNow').textContent = fmt(0);
+  $('#tlMaxText') && ($('#tlMaxText').textContent = fmt(d*1000));
+
+  updatePlayBtn();
+  renderCuts();
+  updatePlayerUI();
+
+  requestAnimationFrame(function(){
+    sizeHost(playerHost);
+    if(playerHost.w) drawFrame(playerHost.ctx, playerHost.w, playerHost.h, playerHost.dpr, angleAt(0), 0);
+  });
+
+  var target = $('#resultBody');
+  try{ target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'center' }); }catch(_){ target.scrollIntoView(); }
+  setTimeout(function(){ try{ $('#playBtn').focus({ preventScroll:true }); }catch(_){} }, reduce ? 0 : 320);
+}
+
+function syncTimelineUI(){
+  var tl = $('#timeline');
+  var pct = state.dur > 0 ? (player.t / state.dur) * 100 : 0;
+  tl.value = String(player.t);
+  tl.style.setProperty('--p', pct.toFixed(2) + '%');
+  $('#tlNow').textContent = fmt(player.t*1000);
+}
+
+function updatePlayerUI(){
+  var a = angleAt(player.t);
+  $('#plKey').textContent = a;
+  $('#plKey').style.background = TINT[a];
+  $('#plName').textContent = NAME[a];
+  $$('.angle').forEach(function(b){
+    var on = b.dataset.a === a;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  syncTimelineUI();
+}
+
+function updatePlayBtn(){
+  var b = $('#playBtn');
+  b.textContent = player.playing ? '❚❚ 일시정지' : '▶ 재생';
+  b.setAttribute('aria-label', player.playing ? '재생 일시정지' : '녹화 장면 재생');
+}
+
+function renderCuts(){
+  var list = $('#cutList');
+  list.innerHTML = '';
+  $('#cutCount').textContent = String(state.cuts.length);
+
+  if(!state.cuts.length){
+    var p = document.createElement('p');
+    p.className = 'cutempty';
+    p.textContent = '아직 고른 앵글이 없습니다. 타임라인을 옮기고 A·B·C·D를 눌러 보세요. 그 순서가 컷으로 쌓입니다.';
+    list.appendChild(p);
+    return;
+  }
+
+  state.cuts.forEach(function(c, idx){
+    var row = document.createElement('div');
+    row.className = 'cutrow';
+
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'cutgo';
+    go.setAttribute('aria-label', fmt(c.t*1000) + ' ' + c.a + ' ' + NAME[c.a] + ' 지점으로 이동');
+
+    var tm = document.createElement('span');
+    tm.className = 'cutime'; tm.textContent = fmt(c.t*1000);
+
+    var tag = document.createElement('span');
+    tag.className = 'cuttag'; tag.textContent = c.a;
+    tag.style.background = TINT[c.a];
+
+    var nm = document.createElement('span');
+    nm.className = 'cutname'; nm.textContent = NAME[c.a];
+
+    go.appendChild(tm); go.appendChild(tag); go.appendChild(nm);
+    go.addEventListener('click', function(){
+      player.t = Math.min(c.t, state.dur);
+      player.playing = false;
+      updatePlayBtn();
+      updatePlayerUI();
+      say(fmt(c.t*1000) + ' ' + NAME[c.a] + ' 앵글로 이동했습니다.');
+    });
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'cutdel';
+    del.textContent = '×';
+    del.setAttribute('aria-label', fmt(c.t*1000) + ' 컷 지우기');
+    del.addEventListener('click', function(){
+      state.cuts.splice(idx,1);
+      renderCuts(); updatePlayerUI();
+      say('컷을 지웠습니다.');
+      post({t:'cuts', cuts:state.cuts, base:state.base});
+    });
+
+    row.appendChild(go); row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+$$('.angle').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = Math.round((parseFloat($('#timeline').value) || 0) * 10) / 10;
+    var a = b.dataset.a;
+
+    state.cuts = state.cuts.filter(function(c){ return Math.abs(c.t - t) > 0.25; });
+    if(t <= 0.05){ state.base = a; }
+    else { state.cuts.push({ t:t, a:a }); }
+    state.cuts.sort(function(x,y){ return x.t - y.t; });
+
+    player.playing = false;
+    player.t = t;
+    updatePlayBtn();
+    updatePlayerUI();
+    renderCuts();
+    post({t:'cuts', cuts:state.cuts, base:state.base});
+    say(t.toFixed(1) + '초 지점을 ' + a + ' ' + NAME[a] + ' 앵글로 잡았습니다.');
+  });
+});
+
+$('#timeline').addEventListener('input', function(){
+  player.playing = false;
+  player.t = parseFloat(this.value) || 0;
+  updatePlayBtn();
+  updatePlayerUI();
+});
+
+$('#playBtn').addEventListener('click', function(){
+  if(player.playing){ player.playing = false; }
+  else {
+    if(player.t >= state.dur - 0.03) player.t = 0;
+    player.playing = true;
+  }
+  updatePlayBtn();
+  say(player.playing ? '재생합니다.' : '일시정지했습니다.');
+});
+
+$('#clearCuts').addEventListener('click', function(){
+  state.cuts = [];
+  state.base = 'A';
+  player.playing = false;
+  renderCuts(); updatePlayerUI();
+  post({t:'cuts', cuts:state.cuts, base:state.base});
+  say('고른 앵글을 모두 지웠습니다.');
+});
+
+/* 키보드: 타임라인에서 화살표를 크게 움직이지 않게 안내만 */
+$('#timeline').addEventListener('keydown', function(e){
+  if(e.key === 'Home' || e.key === 'End'){ /* 기본 동작 유지 */ }
+});
+
+/* 창 크기 변경 시 캔버스 재조정 */
+var rz;
+window.addEventListener('resize', function(){
+  clearTimeout(rz);
+  rz = setTimeout(function(){
+    TILES.forEach(function(k){ sizeHost(tileHosts[k].canvas); });
+    sizeHost(playerHost);
+  }, 120);
+});
+
+/* 페이지를 떠날 때 카메라 정리 */
+window.addEventListener('pagehide', function(){
+  TILES.forEach(function(k){ if(tileHosts[k].stream){ stopStream(k); } });
+});
+
+/* 첫 상태 */
+setRecStatus('대기 중', '');
+})();
+</script>
+</body>
+</html>

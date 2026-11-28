@@ -1,0 +1,118 @@
+{
+ "console": [],
+ "checks": {
+  "390-session-overflow": {
+   "innerW": 390,
+   "scrollW": 390,
+   "over": 0,
+   "bad": [
+    "skip"
+   ]
+  },
+  "390-h1-font": "JuaLocal, Jua, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", Pretendard, system-ui, sans-serif",
+  "390-camA-badge": "샘플 장면",
+  "390-camA-btn": "다시 시도",
+  "390-tcs": [
+   "00:00:05",
+   "00:00:05",
+   "00:00:05",
+   "00:00:05"
+  ],
+  "390-tc-unique": true,
+  "390-rec-state": "● 녹화 중",
+  "390-rec-time": "00:00:05",
+  "390-cuts": [
+   "00:00:01 C 클로즈업",
+   "00:00:03 B 측면",
+   "00:00:06 D 와이드"
+  ],
+  "390-chip": "클로즈업",
+  "390-angle-overflow": {
+   "innerW": 390,
+   "scrollW": 390,
+   "over": 0,
+   "bad": [
+    "skip"
+   ]
+  },
+  "390-play-angle": "클로즈업",
+  "390-dur": 7.6,
+  "1280-session-overflow": {
+   "innerW": 1280,
+   "scrollW": 1280,
+   "over": 0,
+   "bad": [
+    "skip"
+   ]
+  },
+  "1280-h1-font": "JuaLocal, Jua, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", Pretendard, system-ui, sans-serif",
+  "1280-camA-badge": "샘플 장면",
+  "1280-camA-btn": "다시 시도",
+  "1280-tcs": [
+   "00:00:05",
+   "00:00:05",
+   "00:00:05",
+   "00:00:05"
+  ],
+  "1280-tc-unique": true,
+  "1280-rec-state": "● 녹화 중",
+  "1280-rec-time": "00:00:05",
+  "1280-cuts": [
+   "00:00:02 C 클로즈업",
+   "00:00:04 B 측면",
+   "00:00:06 D 와이드"
+  ],
+  "1280-chip": "클로즈업",
+  "1280-angle-overflow": {
+   "innerW": 1280,
+   "scrollW": 1280,
+   "over": 0,
+   "bad": [
+    "skip"
+   ]
+  },
+  "1280-play-angle": "클로즈업",
+  "1280-dur": 8.8,
+  "kb-code-changed": "769 537",
+  "kb-copy-msg": "새 코드를 만들었습니다. 이 코드로 다시 입력해 보세요.",
+  "kb-reach-rec": true,
+  "kb-recording": "● 녹화 중",
+  "kb-stop-focus": "stopBtn|■ 정지",
+  "kb-after-stop-focus": "playBtn|녹화 장면 재생",
+  "kb-result-visible": true,
+  "kb-timeline-value": "1.5",
+  "kb-angle-focus": "angle|D와이드",
+  "kb-cuts": [
+   "00:00:01 D 와이드"
+  ],
+  "kb-chip": "와이드",
+  "kb-trace": [
+   "skip|본문으로 건너뛰기",
+   "copyBtn|주소 복사",
+   "newBtn|새 코드",
+   "joinInput|",
+   "btn primary|참여",
+   "btn sm connect|A 정면 카메라로 연결",
+   "btn sm connect|B 측면 카메라로 연결",
+   "btn sm connect|C 클로즈업 카메라로 연결",
+   "btn sm connect|D 와이드 카메라로 연결",
+   "recBtn|● 녹화 시작",
+   "timeline|녹화 타임라인"
+  ],
+  "cam-granted-badge": "연결됨",
+  "cam-granted-btn": "연결 해제",
+  "cam-video-visible": {
+   "vis": "visible",
+   "w": 1280,
+   "h": 720,
+   "hasStream": true
+  },
+  "cam-rec-tcs": [
+   "00:00:01",
+   "00:00:01",
+   "00:00:01",
+   "00:00:01"
+  ],
+  "cam-disconnect-badge": "샘플"
+ }
+}
