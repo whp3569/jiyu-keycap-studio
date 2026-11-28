@@ -96,6 +96,8 @@ h1{font-size:30px;color:var(--ink)}
  background:#fff;color:var(--dim);font:800 12px/1 inherit;cursor:pointer;white-space:nowrap}
 .kpad-tabs button[aria-selected="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
 .kpad-tabs button i{font-style:normal;font-size:9px;opacity:.8}
+.kp-order{margin:8px 2px 0;font-size:10.5px;line-height:1.4;color:var(--dim);text-align:right}
+.kp-order b{color:var(--deep);font-weight:800}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -116,6 +118,7 @@ h1{font-size:30px;color:var(--ink)}
       <button type="button" id="kpadSound" aria-pressed="true" style="margin-left:auto;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--deep);font:800 11px/1 inherit">🔊 소리 켜짐</button></div>
     <div class="kpad-tabs" id="kpadTabs" role="tablist" aria-label="키캡 테마"></div>
     <div class="kpad-grid" id="kpadGrid"></div>
+    <p class="kp-order">테마 안 9종은 <b>인기 조사 기준 순서 (2026-11-29 기준)</b>입니다.</p>
   </section>
 
   <div class="grid" id="cards"></div>
@@ -308,15 +311,15 @@ h1{font-size:30px;color:var(--ink)}
 
   var T = {
     fruit:{label:'과일', copy:'과즙 톡', make:fruitSvg, items:[
-      {n:'키위',c1:'#DCEF8E',c2:'#8FBF3F',f:880,d:.07,t:'square',v:[12],img:'images/fruit/kiwi.jpg'},
       {n:'딸기',c1:'#FFC2CC',c2:'#E8455F',f:660,d:.05,t:'triangle',v:[10,40,10],img:'images/fruit/strawberry.jpg'},
       {n:'복숭아',c1:'#FFD9B8',c2:'#F49B6A',f:392,d:.18,t:'sine',v:[45],img:'images/fruit/peach.jpg'},
       {n:'포도',c1:'#D9C6F2',c2:'#7E5BC0',f:520,d:.12,t:'sine',v:[8,30,8],img:'images/fruit/grape.jpg'},
-      {n:'레몬',c1:'#FFF0A8',c2:'#F2C81E',f:1180,d:.04,t:'square',v:[8],img:'images/fruit/lemon.jpg'},
-      {n:'블루베리',c1:'#BCCBF2',c2:'#3E58A8',f:300,d:.06,t:'triangle',v:[6],img:'images/fruit/blueberry.jpg'},
       {n:'체리',c1:'#FFB3B8',c2:'#B3122E',f:740,d:.05,t:'sawtooth',v:[8,25,8],img:'images/fruit/cherry.jpg'},
       {n:'오렌지',c1:'#FFD0A0',c2:'#F07A1A',f:330,d:.2,t:'triangle',v:[60],img:'images/fruit/orange.jpg'},
-      {n:'멜론',c1:'#F2F7C8',c2:'#B9CE5A',f:470,d:.15,t:'sine',v:[10,20,10,20,10],img:'images/fruit/melon.jpg'}
+      {n:'레몬',c1:'#FFF0A8',c2:'#F2C81E',f:1180,d:.04,t:'square',v:[8],img:'images/fruit/lemon.jpg'},
+      {n:'멜론',c1:'#F2F7C8',c2:'#B9CE5A',f:470,d:.15,t:'sine',v:[10,20,10,20,10],img:'images/fruit/melon.jpg'},
+      {n:'블루베리',c1:'#BCCBF2',c2:'#3E58A8',f:300,d:.06,t:'triangle',v:[6],img:'images/fruit/blueberry.jpg'},
+      {n:'키위',c1:'#DCEF8E',c2:'#8FBF3F',f:880,d:.07,t:'square',v:[12],img:'images/fruit/kiwi.jpg'}
     ]},
     animal:{label:'동물', copy:'울음 한 번', make:animalSvg, items:[
       {n:'고양이',c1:'#F7D9B8',c2:'#D99B5C',f:540,d:.22,t:'sine',v:[30],slide:1.35,img:'animal/cat.webp'},
@@ -324,31 +327,31 @@ h1{font-size:30px;color:var(--ink)}
       {n:'토끼',c1:'#FBE6EC',c2:'#E7A9BC',f:760,d:.09,t:'sine',v:[16],img:'animal/rabbit.webp'},
       {n:'햄스터',c1:'#F5DCB8',c2:'#CE9A64',f:920,d:.06,t:'triangle',v:[10,20,10],img:'animal/hamster.webp'},
       {n:'판다',c1:'#F2F2F2',c2:'#8A8A8A',f:250,d:.18,t:'sine',v:[40],img:'animal/panda.webp'},
-      {n:'여우',c1:'#FFD2A6',c2:'#E06A2B',f:660,d:.14,t:'sawtooth',v:[12,30,12],img:'animal/fox.webp'},
-      {n:'부엉이',c1:'#E6D6B8',c2:'#8A6A3A',f:430,d:.26,t:'sine',v:[26],slide:.8,img:'animal/owl.webp'},
       {n:'펭귄',c1:'#E6F0F7',c2:'#4A6A86',f:340,d:.1,t:'square',v:[12],img:'animal/penguin.webp'},
-      {n:'코알라',c1:'#DCDCE2',c2:'#8E8E9A',f:290,d:.3,t:'sine',v:[50],img:'animal/koala.webp'}
+      {n:'여우',c1:'#FFD2A6',c2:'#E06A2B',f:660,d:.14,t:'sawtooth',v:[12,30,12],img:'animal/fox.webp'},
+      {n:'코알라',c1:'#DCDCE2',c2:'#8E8E9A',f:290,d:.3,t:'sine',v:[50],img:'animal/koala.webp'},
+      {n:'부엉이',c1:'#E6D6B8',c2:'#8A6A3A',f:430,d:.26,t:'sine',v:[26],slide:.8,img:'animal/owl.webp'}
     ]},
     car:{label:'자동차', copy:'경적 빵', vol:.45, make:carSvg, items:[
-      {n:'경차',c1:'#FFE08A',c2:'#E8A21A',f:520,d:.15,t:'square',v:[20]},
-      {n:'세단',c1:'#CFE3F5',c2:'#4A7EA8',f:440,d:.22,t:'square',v:[22],rep:2},
-      {n:'SUV',c1:'#D8E6D2',c2:'#4A6A44',f:360,d:.3,t:'square',v:[30]},
-      {n:'트럭',c1:'#E8D6C0',c2:'#8A6440',f:220,d:.5,t:'square',v:[60]},
       {n:'스포츠카',c1:'#FFC8C8',c2:'#C03030',f:760,d:.18,t:'square',v:[16]},
+      {n:'버스',c1:'#CFE0D8',c2:'#2F6B5A',f:300,d:.4,t:'square',v:[40]},
+      {n:'트럭',c1:'#E8D6C0',c2:'#8A6440',f:220,d:.5,t:'square',v:[60]},
+      {n:'SUV',c1:'#D8E6D2',c2:'#4A6A44',f:360,d:.3,t:'square',v:[30]},
       {n:'오픈카',c1:'#D9E9F7',c2:'#5A86A8',f:600,d:.2,t:'square',v:[18],slide:1.2},
       {n:'택시',c1:'#FFF0B8',c2:'#D9A800',f:480,d:.12,t:'square',v:[12],rep:2},
-      {n:'버스',c1:'#CFE0D8',c2:'#2F6B5A',f:300,d:.4,t:'square',v:[40]},
+      {n:'세단',c1:'#CFE3F5',c2:'#4A7EA8',f:440,d:.22,t:'square',v:[22],rep:2},
+      {n:'경차',c1:'#FFE08A',c2:'#E8A21A',f:520,d:.15,t:'square',v:[20]},
       {n:'오토바이',c1:'#F2D9F7',c2:'#8A4AA8',f:980,d:.3,t:'sawtooth',v:[14],slide:1.5}
     ]},
     dessert:{label:'디저트', copy:'말랑 톡', make:dessertSvg, items:[
-      {n:'마카롱',c1:'#FFD9E6',c2:'#E88AAE',f:620,d:.1,t:'sine',v:[14]},
-      {n:'도넛',c1:'#F7C9A8',c2:'#C97A4A',f:480,d:.12,t:'sine',v:[18]},
       {n:'케이크',c1:'#FFF0E0',c2:'#D9A88A',f:380,d:.2,t:'sine',v:[28]},
-      {n:'푸딩',c1:'#FFE8A8',c2:'#D9B84A',f:520,d:.16,t:'sine',v:[22],slide:.9},
       {n:'아이스크림',c1:'#E6F0FF',c2:'#8AAED9',f:700,d:.14,t:'sine',v:[16]},
+      {n:'젤리',c1:'#FFC8D2',c2:'#D9506A',f:820,d:.18,t:'sine',v:[20],slide:1.25},
+      {n:'푸딩',c1:'#FFE8A8',c2:'#D9B84A',f:520,d:.16,t:'sine',v:[22],slide:.9},
+      {n:'도넛',c1:'#F7C9A8',c2:'#C97A4A',f:480,d:.12,t:'sine',v:[18]},
       {n:'쿠키',c1:'#E8D2B0',c2:'#A87A4A',f:440,d:.06,t:'triangle',v:[10,20,10]},
       {n:'와플',c1:'#F0D6A8',c2:'#B07A3A',f:560,d:.09,t:'triangle',v:[12]},
-      {n:'젤리',c1:'#FFC8D2',c2:'#D9506A',f:820,d:.18,t:'sine',v:[20],slide:1.25},
+      {n:'마카롱',c1:'#FFD9E6',c2:'#E88AAE',f:620,d:.1,t:'sine',v:[14]},
       {n:'브라우니',c1:'#C9A48A',c2:'#6A4430',f:320,d:.24,t:'sine',v:[34]}
     ]},
     office:{label:'사무실', copy:'또각', make:officeSvg, vol:.6, items:[
