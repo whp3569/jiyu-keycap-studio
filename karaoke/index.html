@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>파리 노래방 · 유튜브 반주로 한 곡 | PARIS STUDIO</title>
+<meta name="description" content="파리 노래방 체험 — 곡 제목이나 가수로 찾아 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드로 트는 노래 8곡, 설치 없이 지금.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/karaoke/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="파리 노래방 · 유튜브 반주로 한 곡">
+<meta property="og:description" content="곡을 검색해 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드 8곡.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/karaoke/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/shell.css">
+<style>
+/* 파리 노래방 (v7.9) — 반주기 프레임 + 검색 + 유튜브 공식 임베드
+   여백은 8px 배수, 모서리는 8/14/22, 트랜지션 160ms, 터치 44px 이상. */
+:root{
+  --k-body-a:#4E2233; --k-body-b:#341824; --k-body-c:#241019;   /* 어두운 로즈·플럼 본체 */
+  --k-edge:rgba(243,221,228,.16);
+  --k-cream:#FBF4EA;
+  --k-glow:#FFB86B;
+}
+body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-image:
+  radial-gradient(680px 420px at 92% -10%,rgba(255,224,236,.55),transparent 62%),
+  radial-gradient(520px 360px at -6% 6%,rgba(238,243,255,.55),transparent 60%)}
+.ps-shell{padding-left:12px;padding-right:12px}   /* 본체 좌우 여백 12px (모바일) */
+@media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+.header-mic{width:24px;height:24px;margin-left:6px;vertical-align:-4px;color:var(--ps-deep)}
+
+/* ── 01 반주기 본체 ───────────────────────────────────────── */
+.machine{
+  margin:8px 0 0;padding:12px;border-radius:22px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 32%),
+    linear-gradient(155deg,var(--k-body-a),var(--k-body-b) 60%,var(--k-body-c));
+  border:1px solid var(--k-edge);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.07),0 12px 26px -18px rgba(45,18,32,.95),0 30px 46px -38px rgba(45,18,32,.85);
+  transition:box-shadow 160ms ease}
+@media (min-width:560px){.machine{padding:16px}}
+@media (min-width:1000px){.machine{padding:20px}}
+
+.m-top{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-height:32px}
+.led{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:8px;
+  background:#170D12;border:1px solid rgba(255,184,107,.30);
+  box-shadow:inset 0 2px 8px -4px #000,inset 0 -1px 0 rgba(255,184,107,.10)}
+.led-k{font-size:9px;font-weight:800;letter-spacing:.14em;color:#C79A72}
+.led b{font-family:ui-monospace,SFMono-Regular,Menlo,"Courier New",monospace;font-size:17px;font-weight:700;
+  line-height:1;letter-spacing:.14em;color:var(--k-glow);font-variant-numeric:tabular-nums;
+  text-shadow:0 0 9px rgba(255,150,60,.55)}
+.m-tag{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;
+  letter-spacing:.12em;color:#E9C9D6}
+.m-tag i{width:6px;height:6px;border-radius:50%;background:#7BD3A6;box-shadow:0 0 7px rgba(123,211,166,.9)}
+
+.m-body{display:grid;grid-template-columns:8px minmax(0,1fr) 8px;gap:8px;align-items:stretch}
+@media (min-width:560px){.m-body{grid-template-columns:14px minmax(0,1fr) 14px;gap:10px}}
+@media (min-width:1000px){.m-body{grid-template-columns:22px minmax(0,1fr) 22px;gap:12px}}
+.grille{border-radius:8px;background-color:#241019;
+  background-image:radial-gradient(circle at 50% 50%,rgba(243,221,228,.38) 1.15px,transparent 1.7px);
+  background-size:6px 6px;background-position:50% 3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+
+.screen{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#120B0F;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 8px 20px -12px #000}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.poster{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;
+  background:none;color:#fff;text-align:left;cursor:pointer}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:blur(1.4px) saturate(.92) brightness(.86);transform:scale(1.05)}
+.poster-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,11,15,.78) 0%,rgba(18,11,15,.30) 44%,rgba(18,11,15,.06) 70%,rgba(18,11,15,.55) 100%)}
+.poster-txt{position:absolute;left:11px;right:60px;top:9px;display:flex;flex-direction:column;gap:1px}
+.poster-txt em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.18em;color:#FFD9C0}
+.poster-txt b{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.3px;color:var(--k-cream);
+  text-shadow:0 1px 10px rgba(0,0,0,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.poster-txt span{font-size:11px;color:#E9C9D6;text-shadow:0 1px 8px rgba(0,0,0,.8);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#C56687,#8F4162);
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.28)}
+.poster:focus-visible{outline:3px solid var(--k-glow);outline-offset:-3px}
+
+.m-foot{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:26px}
+.m-btns{display:flex;gap:6px}
+.m-btns i{display:block;width:26px;height:14px;border-radius:8px;
+  background:linear-gradient(180deg,#8A4A63,#5A2A3E);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 0 #241019,0 3px 5px -2px #000}
+.m-btns i:nth-child(2){background:linear-gradient(180deg,#B4577A,#7C3A52)}
+.m-btns i:nth-child(3){background:linear-gradient(180deg,#C99A3F,#8A6413)}
+.m-engrave{margin-left:auto;display:block;height:13px;width:auto;opacity:.72}
+
+/* ── 02 검색 ──────────────────────────────────────────────── */
+.find{display:flex;align-items:center;gap:8px;margin:16px 0 0;padding:0 12px;min-height:48px;
+  background:var(--ps-paper);border:1px solid var(--ps-line2);border-radius:14px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05);transition:border-color 160ms ease,box-shadow 160ms ease}
+.find:focus-within{border-color:var(--ps-rose);box-shadow:0 0 0 3px rgba(180,87,122,.16)}
+.find svg{flex:none;color:var(--ps-deep)}
+#q{flex:1 1 auto;min-width:0;min-height:46px;padding:0;border:0;background:none;outline:none;
+  font:inherit;font-size:15px;color:var(--ps-ink);-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#7A6470;opacity:1}
+.find-n{flex:none;font-size:11.5px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums}
+.find-empty{margin:10px 0 0;padding:12px 14px;font-size:13px;color:var(--ps-ink2);
+  background:var(--ps-blush);border:1px dashed var(--ps-line2);border-radius:14px}
+
+/* ── 03 곡 카드 ───────────────────────────────────────────── */
+.list-h{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;
+  font-family:var(--ps-disp);font-weight:400;font-size:16px;letter-spacing:-.3px}
+.list-h span{font-family:var(--ps-body);font-size:11px;font-weight:600;color:var(--ps-dim);letter-spacing:0}
+.songs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:720px){.songs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.song{display:flex;flex-direction:column;background:var(--ps-paper);border:1px solid var(--ps-line);
+  border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(80,40,55,.05);
+  transition:border-color 160ms ease,box-shadow 160ms ease}
+.song[hidden]{display:none}
+.song.is-on{border-color:var(--ps-rose);box-shadow:0 0 0 2px rgba(180,87,122,.22),0 6px 16px -14px rgba(80,40,55,.9)}
+.hit{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.th{position:relative;display:block;aspect-ratio:16/9;background:#2A1420;overflow:hidden}
+.th img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity 160ms ease,filter 160ms ease}
+.song.is-on .th img{opacity:.6;filter:grayscale(.25)}
+.no{position:absolute;left:6px;top:6px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;
+  color:#FFE7D6;background:rgba(24,13,18,.72);border-radius:6px;padding:2px 5px;font-variant-numeric:tabular-nums}
+.tg{position:absolute;right:6px;top:6px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:-.1px;
+  color:#3B2A32;background:rgba(255,253,248,.9);border-radius:6px;padding:2px 5px}
+.pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;color:#8F4162;background:rgba(255,253,248,.94);
+  box-shadow:0 0 0 2px rgba(35,20,26,.30),0 4px 10px -5px rgba(0,0,0,.7);
+  transition:background 160ms ease,color 160ms ease,box-shadow 160ms ease}
+.song.is-on .pl{background:#8F4162;color:#FFFDF8}
+.tx{display:block;padding:8px 9px 2px}
+.tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13px;font-weight:800;line-height:1.35;letter-spacing:-.3px;color:var(--ps-ink)}
+.tx em{display:block;font-style:normal;font-size:11px;color:var(--ps-dim);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt{display:flex;align-items:center;gap:3px;box-sizing:border-box;min-height:44px;margin:auto 9px 0;padding:6px 0 8px;
+  font-size:10.5px;font-weight:800;color:var(--ps-deep);text-decoration:none}
+.yt:focus-visible,.hit:focus-visible{outline:2px solid var(--ps-rose);outline-offset:2px}
+.songs-msg{grid-column:1/-1;padding:14px;font-size:12.5px;color:var(--ps-ink2);
+  background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:14px}
+
+.ps-foot{margin-top:22px;padding:14px 0 8px;border-top:1px solid var(--ps-line);font-size:11px;color:var(--ps-dim);
+  display:flex;gap:12px;flex-wrap:wrap;line-height:1.8}
+.ps-foot a{color:var(--ps-deep);font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<div class="ps-bar">파리(PARIS) 목동점 · 노래방 체험 <span>반주는 유튜브 공식 영상, 결제 없음</span><a href="../keycap/">말랑 키캡 ›</a></div>
+
+<div class="ps-shell">
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>파</span></div>
+    <div class="titles">
+      <h1>파리 노래방<svg class="header-mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.4" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.8 11.1a6.2 6.2 0 0 0 12.4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 17.3V21M8.6 21h6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></h1>
+      <div class="sub">PARIS KARAOKE · 반주기 한 대</div>
+    </div>
+    <div class="acts">
+      <a href="../piano/" aria-label="파리 피아노">피아노</a>
+      <a href="../links/" aria-label="전체 메뉴">메뉴</a>
+    </div>
+  </header>
+
+  <section class="machine" id="machine" aria-label="노래방 반주기">
+    <div class="m-top">
+      <div class="led"><span class="led-k">NO.</span><b id="ledNo">001</b></div>
+      <div class="m-tag" aria-hidden="true"><i></i>반주</div>
+    </div>
+
+    <div class="m-body">
+      <span class="grille" aria-hidden="true"></span>
+      <div class="screen" id="screen">
+        <button class="poster" id="poster" type="button" aria-label="아기상어 — 핑크퐁 재생">
+          <img id="posterImg" src="https://i.ytimg.com/vi/uMc7H4dLEfE/hqdefault.jpg" alt="" width="480" height="360">
+          <span class="poster-shade" aria-hidden="true"></span>
+          <span class="poster-txt">
+            <em id="posterKick">다음 곡</em>
+            <b id="posterTitle">아기상어</b>
+            <span id="posterArtist">핑크퐁</span>
+          </span>
+          <span class="poster-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          </span>
+        </button>
+      </div>
+      <span class="grille" aria-hidden="true"></span>
+    </div>
+
+    <div class="m-foot">
+      <span class="m-btns" aria-hidden="true"><i></i><i></i><i></i></span>
+      <svg class="m-engrave" viewBox="0 0 128 14" role="img" aria-label="PARIS STUDIO">
+        <text x="0.5" y="10.6" font-family="Georgia,'Times New Roman',serif" font-size="11.4" letter-spacing="2.1" fill="#F3DDE4">PARIS STUDIO</text>
+      </svg>
+    </div>
+  </section>
+
+  <div class="find">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <label class="sr" for="q">곡 제목이나 가수로 찾기</label>
+    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="곡 제목이나 가수로 찾기" aria-describedby="findCount">
+    <span class="find-n" id="findCount" role="status" aria-live="polite">8곡</span>
+  </div>
+  <p class="find-empty" id="findEmpty" role="status" hidden>그 곡은 아직 없어요.</p>
+
+  <h2 class="list-h">노래 목록 <span>곡을 고르면 위 반주기에서 틀어요</span></h2>
+  <div class="songs" id="songs"></div>
+
+  <p class="ps-note">반주는 각 영상의 <b>유튜브 공식 임베드</b>로만 틀고, 가사는 이 페이지에 옮겨 적지 않습니다. 곡은 TJ노래방 공식 채널 영상 중 임베드가 확인된 8곡이고, 영상이 내려가면 카드도 함께 정리합니다. 노래방 기계·곡 데이터베이스는 쓰지 않습니다.</p>
+
+  <footer class="ps-foot">
+    <a href="../privacy/">개인정보처리방침</a>
+    <a href="../terms/">이용약관</a>
+    <a href="../credits/">사진·글 사용 안내</a>
+    <a href="../contact/">문의</a>
+    <a href="../links/">전체 메뉴</a>
+  </footer>
+</div>
+
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA_URL = '../data/karaoke.json';
+  var screen = document.getElementById('screen');
+  var poster = document.getElementById('poster');
+  var posterImg = document.getElementById('posterImg');
+  var posterTitle = document.getElementById('posterTitle');
+  var posterArtist = document.getElementById('posterArtist');
+  var posterKick = document.getElementById('posterKick');
+  var ledNo = document.getElementById('ledNo');
+  var songsBox = document.getElementById('songs');
+  var q = document.getElementById('q');
+  var findCount = document.getElementById('findCount');
+  var findEmpty = document.getElementById('findEmpty');
+  var machine = document.getElementById('machine');
+
+  var SONGS = [];
+  var current = null;   /* 지금 반주기에 걸린 곡 번호 */
+
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  var ON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+  function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function stopPlayer() {
+    var f = screen.querySelector('iframe');
+    if (f) { f.setAttribute('src', 'about:blank'); f.remove(); }
+    if (!screen.querySelector('.poster')) screen.appendChild(poster);
+    current = null;
+    setOn(null);
+  }
+
+  function setOn(no) {
+    current = no;
+    [].forEach.call(songsBox.querySelectorAll('.song'), function (el) {
+      var on = el.getAttribute('data-no') === no;
+      el.classList.toggle('is-on', on);
+      var pl = el.querySelector('.pl');
+      if (pl) pl.innerHTML = on ? ON_SVG : PLAY_SVG;
+      var b = el.querySelector('.hit');
+      if (b) b.setAttribute('aria-label', (on ? '재생 중 — ' : '') + el.getAttribute('data-say') + (on ? '' : ' 재생'));
+    });
+  }
+
+  function showPoster(song) {
+    posterImg.setAttribute('src', 'https://i.ytimg.com/vi/' + song.youtube + '/hqdefault.jpg');
+    posterTitle.textContent = song.title;
+    posterArtist.textContent = song.artist;
+    posterKick.textContent = '다음 곡';
+    ledNo.textContent = song.no;
+    poster.setAttribute('aria-label', song.no + ' ' + song.title + ' — ' + song.artist + ' 재생');
+  }
+
+  function play(song) {
+    if (!song) return;
+    if (current === song.no && screen.querySelector('iframe')) { stopPlayer(); return; }
+    showPoster(song);
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + song.youtube +
+            '?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ko';
+    f.title = song.no + ' ' + song.title + ' — ' + song.artist + ' 반주';
+    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    var old = screen.querySelector('iframe');
+    if (old) { old.setAttribute('src', 'about:blank'); old.remove(); }
+    if (poster.parentNode === screen) screen.removeChild(poster);
+    screen.appendChild(f);
+    setOn(song.no);
+    var r = machine.getBoundingClientRect();
+    if (r.top < -4 || r.bottom > (window.innerHeight || 0) + 4) {
+      machine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function card(song) {
+    var el = document.createElement('article');
+    el.className = 'song';
+    el.setAttribute('data-no', song.no);
+    el.setAttribute('data-say', song.no + ' ' + song.title + ' ' + song.artist);
+    el.setAttribute('data-k', norm(song.title + song.artist + song.tag));
+    el.innerHTML =
+      '<button class="hit" type="button">' +
+        '<span class="th"><img src="https://i.ytimg.com/vi/' + esc(song.youtube) + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">' +
+        '<i class="no">' + esc(song.no) + '</i><i class="tg">' + esc(song.tag) + '</i>' +
+        '<span class="pl" aria-hidden="true">' + PLAY_SVG + '</span></span>' +
+        '<span class="tx"><b>' + esc(song.title) + '</b><em>' + esc(song.artist) + '</em></span>' +
+      '</button>' +
+      '<a class="yt" href="https://www.youtube.com/watch?v=' + esc(song.youtube) + '" target="_blank" rel="noopener">유튜브에서 보기' +
+      '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>';
+    el.querySelector('.hit').addEventListener('click', function () { play(song); });
+    return el;
+  }
+
+  function filter() {
+    var key = norm(q.value);
+    var shown = 0;
+    [].forEach.call(songsBox.querySelectorAll('.song'), function (el) {
+      var hit = !key || el.getAttribute('data-k').indexOf(key) !== -1;
+      el.hidden = !hit;
+      if (hit) shown++;
+    });
+    findCount.textContent = shown + '곡';
+    findEmpty.hidden = shown > 0;
+  }
+
+  poster.addEventListener('click', function () {
+    var s = SONGS.filter(function (x) { return x.no === current; })[0] || SONGS[0];
+    play(s);
+  });
+  q.addEventListener('input', filter);
+
+  fetch(DATA_URL, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      SONGS = (data.songs || []).slice();
+      if (!SONGS.length) throw new Error('empty');
+      SONGS.forEach(function (s) { songsBox.appendChild(card(s)); });
+      showPoster(SONGS[0]);
+      findCount.textContent = SONGS.length + '곡';
+      filter();
+    })
+    .catch(function () {
+      songsBox.innerHTML = '<p class="songs-msg">곡 목록을 불러오지 못했어요. 새로 고쳐 주세요.</p>';
+      findCount.textContent = '—';
+    });
+})();
+</script>
+</body>
+</html>
