@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="키캡 놀이">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" id="themeColor" content="#FFF7F0">
-<meta name="app-version" content="4.0-controls">
+<meta name="app-version" content="5.0-haptic-strength">
 <title>지유의 키캡 놀이</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%EB%8F%84%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +109,30 @@ h1{
   background:linear-gradient(150deg,var(--acc1),var(--acc2));
   box-shadow:0 8px 18px -10px var(--acc-shadow),inset 0 1px 0 rgba(255,255,255,.45)}
 .ctl.on .ic{filter:none;opacity:1}
-.ctl .hapsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.ctl .hapsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;
+  pointer-events:auto;clip-path:inset(0 round 16px);-webkit-clip-path:inset(0 round 16px)}
+/* 진동 세기 · 약 / 중 / 강 */
+.pow{
+  flex:none;display:flex;align-items:center;gap:2px;padding:3px;border-radius:16px;
+  background:rgba(255,159,196,.16);
+  background:color-mix(in srgb, var(--acc1) 15%, transparent);
+  border:1px solid rgba(255,159,196,.18);
+  border:1px solid color-mix(in srgb, var(--acc1) 14%, transparent);
+  transition:opacity .22s ease;
+}
+.pow .lvl{
+  position:relative;flex:none;width:30px;height:32px;border-radius:12px;display:grid;place-items:center;
+  font-family:var(--font-display);font-size:11.5px;letter-spacing:-.3px;color:var(--dim2);
+  transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .12s ease;
+  -webkit-user-select:none;user-select:none;
+}
+.pow .lvl:active{transform:scale(.9)}
+.pow .lvl.on{color:#fff;border-color:transparent;
+  background:linear-gradient(150deg,var(--acc1),var(--acc2));
+  box-shadow:0 6px 12px -7px var(--acc-shadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.pow.solo,.pow.off{opacity:.62}
+.pow.solo .lvl.on{background:color-mix(in srgb, var(--acc1) 34%, transparent);color:var(--ink);box-shadow:none}
+.pow.off .lvl.on{background:color-mix(in srgb, var(--acc1) 20%, transparent);color:var(--dim);box-shadow:none}
 .vol{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;padding:0 9px 0 7px}
 .vol .ic{flex:none;font-size:15px;line-height:1;opacity:.85}
 .vol input[type=range]{
@@ -206,7 +229,7 @@ h1{
 
 /* ---------- keycap ---------- */
 .key{
-  position:relative;border:0;padding:0;background:none;border-radius:24%;
+  position:relative;display:block;border:0;padding:0;background:none;border-radius:24%;
   aspect-ratio:1/1;transform:translateZ(0);will-change:transform;
   transition:transform .11s cubic-bezier(.2,.85,.3,1.4);
   animation:keyIn .52s cubic-bezier(.2,.9,.3,1.25) backwards;
@@ -235,6 +258,12 @@ h1{
   position:relative;font-family:var(--font-display);font-weight:400;
   font-size:clamp(25px,7.4vw,38px);line-height:1;color:var(--k-ink);
   text-shadow:0 1px 0 rgba(255,255,255,.55);transform:translateY(-1px);pointer-events:none;
+}
+/* 아이폰: 키캡 위에 투명한 네이티브 스위치를 덮어 직접 탭이 햅틱을 울린다 */
+.key .keysw{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:3;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  clip-path:inset(0 round 24%);-webkit-clip-path:inset(0 round 24%);
 }
 .key .oct{font-style:normal;font-size:.44em;vertical-align:top;position:relative;top:.12em;margin-left:1px;opacity:.72}
 .key.down{transform:translateY(5px) scale(.985)}
@@ -355,6 +384,14 @@ h1{
   .btn{height:44px;font-size:13px}
   .deck{width:min(100%,calc(100dvh - 326px),470px)}
 }
+@media (max-width:379px){
+  .console{gap:5px}
+  .ctl{padding:0 10px;gap:4px}
+  .ctl .tx{display:none}
+  .pow{gap:1px;padding:3px 2px}
+  .pow .lvl{width:25px;font-size:11px}
+  .vol{padding:0 6px}
+}
 </style>
 </head>
 <body data-theme="pastel" data-mode="free">
@@ -382,6 +419,11 @@ h1{
       <span class="ic" id="hapticIc">📳</span><span class="tx">진동</span>
       <input type="checkbox" switch class="hapsw" id="hapticInput" checked tabindex="-1" aria-label="진동 켜기">
     </label>
+    <div class="pow" id="powGroup" role="group" aria-label="진동 세기">
+      <button class="lvl" type="button" data-lvl="0" aria-pressed="false" aria-label="진동 세기 약">약</button>
+      <button class="lvl" type="button" data-lvl="1" aria-pressed="false" aria-label="진동 세기 중">중</button>
+      <button class="lvl" type="button" data-lvl="2" aria-pressed="false" aria-label="진동 세기 강">강</button>
+    </div>
     <div class="vol">
       <span class="ic" id="volIc" aria-hidden="true">🔉</span>
       <input type="range" id="volRange" min="0" max="100" step="1" value="50" aria-label="음량">
@@ -540,18 +582,43 @@ h1{
   var cScore = document.getElementById('cScore');
   var cCombo = document.getElementById('cCombo');
   var cTime = document.getElementById('cTime');
+  var powGroup = document.getElementById('powGroup');
+  var lvlBtns = Array.prototype.slice.call(document.querySelectorAll('.pow .lvl'));
+
+  /* ---------------- what this device can do ----------------
+     안드로이드(크롬·삼성인터넷 등): navigator.vibrate 로 진동. 세기는 패턴으로.
+     아이폰/아이패드: 웹에는 Vibration API 가 없다. iOS 17.4+ 의
+     <input type=checkbox switch> 를 키캡 위에 투명하게 덮어, 키캡을 '진짜로 탭'하면
+     시스템 햅틱이 울리게 한다. iOS 26.5+ 부터는 스크립트 클릭으로는 울리지 않고
+     오직 직접 탭만 된다. 그래서 키캡 9개가 곧 네이티브 스위치다.
+     (스위치의 고유 모양을 appearance:none 으로 지우면 햅틱이 꺼질 수 있어 건드리지 않는다.) */
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var CAN_VIBRATE = typeof navigator.vibrate === 'function';
+  var KEY_TAP_HAPTIC = !CAN_VIBRATE && IS_IOS;   // 키캡 자체가 네이티브 스위치
 
   /* ---------------- keys ---------------- */
   var keys = [];
   for (var i=0;i<9;i++){
-    var b = document.createElement('button');
+    var b = document.createElement(KEY_TAP_HAPTIC ? 'label' : 'button');
     b.className = 'key';
-    b.type = 'button';
+    if (!KEY_TAP_HAPTIC) b.type = 'button';
     b.dataset.i = i;
     b.style.setProperty('--i', i);
     b.setAttribute('aria-label', NOTE_TEXT[i] + ' 키캡');
     var glyph = NOTE_TEXT[i] + (i>=7 ? '<i class="oct">′</i>' : '');
     b.innerHTML = '<span class="base"></span><span class="cap"><span class="glyph">'+glyph+'</span></span>';
+    if (KEY_TAP_HAPTIC){
+      var sw = document.createElement('input');
+      sw.type = 'checkbox';
+      sw.setAttribute('switch', '');
+      sw.className = 'keysw';
+      sw.tabIndex = -1;
+      sw.setAttribute('aria-label', NOTE_TEXT[i] + ' 키캡');
+      b.setAttribute('aria-label', NOTE_TEXT[i] + ' 키캡');
+      b.appendChild(sw);
+      bindKeySwitch(sw);
+    }
     board.appendChild(b);
     keys.push(b);
   }
@@ -562,7 +629,7 @@ h1{
     seq:[], step:0, accepting:false, showing:false, memBest:1,
     score:0, combo:0, catchBest:0, catchActive:false, endAt:0,
     timers:[], interval:null, spawnTimer:null, sparkles:new Map(),
-    vibrateState:'idle'
+    vibrateState:'idle', hapticLevel:1
   };
   window.__jiyu = S;
 
@@ -574,6 +641,11 @@ h1{
   S.sound = lsGet('jk_sound', '1') === '1';
   S.haptic = lsGet('jk_haptic', '1') === '1';
   S.theme = Number(lsGet('jk_theme', '0')) || 0;
+  (function(){
+    var lv = Number(lsGet('jk_haptic_level', '1'));
+    if (!isFinite(lv)) lv = 1;
+    S.hapticLevel = Math.max(0, Math.min(2, Math.round(lv)));
+  })();
   (function(){
     var v = Number(lsGet('jk_vol', '50'));
     if (!isFinite(v)) v = 50;
@@ -670,50 +742,35 @@ h1{
   }
 
   /* ---------------- haptics ----------------
-     안드로이드(크롬·삼성인터넷 등): navigator.vibrate 로 진동.
-     아이폰/아이패드: 웹에는 Vibration API 자체가 없다. iOS 17.4+ 의
-     <input type=checkbox switch> 햅틱을 이용해 '진짜 탭'이 들어온 토글에서만 살짝 진동.
+     세기 0 약 / 1 중 / 2 강. 안드로이드는 패턴 굵기로 세기가 달라진다.
+     아이폰은 웹에서 세기를 고를 수 없다 — 키캡 탭 = 시스템 스위치 틱 하나뿐.
      어느 방향으로도 안 되면 조용히 넘기지 않고 짧게 안내한다. */
-  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
-               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var CAN_VIBRATE = typeof navigator.vibrate === 'function';
   var hapticNoticeShown = false;
+  var HAP_LEVELS = [
+    { light:[10],               heavy:[14,10,16] },
+    { light:[14,10,14],         heavy:[24,14,28,14,24] },
+    { light:[26,16,26,16,34],   heavy:[40,22,44,22,70] }
+  ];
 
-  function fireHaptic(pattern){
+  function fireHaptic(kind){
     if (!S.haptic) return;
     if (CAN_VIBRATE){
+      var pat = (HAP_LEVELS[S.hapticLevel] || HAP_LEVELS[1])[kind || 'light'];
       try{
         // 일부 안드로이드 브라우저는 문서가 포커스 상태일 때만 진동한다
         if (document.hasFocus && !document.hasFocus()){
           try{ window.focus(); }catch(e){}
         }
-        S.vibrateState = navigator.vibrate(pattern) ? 'ok' : 'blocked';
+        S.vibrateState = navigator.vibrate(pat) ? 'ok' : 'blocked';
       }catch(e){ S.vibrateState = 'error'; }
       return;
     }
-    if (IS_IOS) iosSwitchTick();
-    else S.vibrateState = 'unsupported';
+    if (KEY_TAP_HAPTIC){ S.vibrateState = 'switch'; return; }  // 키캡 탭 자체가 햅틱
+    S.vibrateState = 'unsupported';
   }
 
-  function iosSwitchTick(){
-    try{
-      var lab = document.createElement('label');
-      lab.setAttribute('aria-hidden', 'true');
-      lab.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:.01;';
-      var inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.setAttribute('switch', '');
-      inp.tabIndex = -1;
-      lab.appendChild(inp);
-      document.body.appendChild(lab);
-      lab.click();
-      setTimeout(function(){ if (lab.parentNode) lab.parentNode.removeChild(lab); }, 80);
-      S.vibrateState = 'switch';
-    }catch(e){ S.vibrateState = 'error'; }
-  }
-
-  function hapticStrong(){ fireHaptic([12,18,24,18,12]); }
-  function hapticLight(){ fireHaptic(12); }
+  function hapticStrong(){ fireHaptic('heavy'); }
+  function hapticLight(){ fireHaptic('light'); }
 
   function hapticCapabilityHint(){
     if (CAN_VIBRATE){
@@ -721,7 +778,7 @@ h1{
       else if (S.vibrateState === 'error') showToast('이 기기에서는 진동이 안 올 수 있어요 😢');
       return;
     }
-    if (IS_IOS) showToast('이 폰은 키캡 진동이 잘 안 와요. 소리로 톡톡 놀자! 🎵');
+    if (KEY_TAP_HAPTIC) showToast('키캡을 톡 누르면 손끝이 웅웅~ 와! (아이폰은 iOS 17.4부터)');
     else showToast('이 기기에서는 진동이 안 올 수 있어요. 소리로 놀자! 🎵');
   }
 
@@ -882,14 +939,30 @@ h1{
   board.addEventListener('pointerdown', function(e){
     var btn = e.target.closest ? e.target.closest('.key') : null;
     if (!btn) return;
-    e.preventDefault();
+    // 아이폰은 스위치의 기본 동작(토글)을 막으면 햅틱도 안 온다 — 막지 않는다
+    if (!KEY_TAP_HAPTIC) e.preventDefault();
     ensureAudio();
     var idx = Number(btn.dataset.i);
     pressVisual(btn);
+    if (KEY_TAP_HAPTIC) return;   // 게임 로직은 스위치 change 에서 딱 한 번
     var r = btn.getBoundingClientRect();
     var x = (e.clientX || r.left + r.width/2);
     var y = (e.clientY || r.top + r.height/2);
+    keyPress(idx, btn, x, y);
+  }, { passive:false });
 
+  // 아이폰: 진짜로 토글된 스위치 = 키캡 한 번 누름
+  function bindKeySwitch(sw){
+    sw.addEventListener('change', function(){
+      var btn = sw.parentNode;
+      if (!btn || !btn.classList || !btn.classList.contains('key')) return;
+      var idx = Number(btn.dataset.i);
+      var r = btn.getBoundingClientRect();
+      keyPress(idx, btn, r.left + r.width/2, r.top + r.height*0.42);
+    });
+  }
+
+  function keyPress(idx, btn, x, y){
     if (S.mode === 'free'){
       S.taps++;
       playNote(idx);
@@ -901,7 +974,7 @@ h1{
     } else {
       onCatchKey(idx, btn, x, y);
     }
-  }, { passive:false });
+  }
 
   function onMemKey(idx, btn, x, y){
     if (!S.accepting){
@@ -1155,11 +1228,40 @@ h1{
     hapticInput.checked = !!S.haptic;
     hapticInput.setAttribute('aria-label', S.haptic ? '진동 끄기' : '진동 켜기');
 
+    // 진동 세기: 안드로이드는 3단계 선택, 아이폰은 고를 수 없어 한 단계로 보인다
+    var hapMode = CAN_VIBRATE ? 'levels' : (KEY_TAP_HAPTIC ? 'solo' : 'off');
+    powGroup.classList.toggle('solo', hapMode === 'solo');
+    powGroup.classList.toggle('off', hapMode === 'off');
+    powGroup.setAttribute('aria-label', hapMode === 'levels' ? '진동 세기' :
+      (hapMode === 'solo' ? '진동 세기 · 아이폰은 한 단계' : '진동 세기 · 이 기기는 진동 없음'));
+    lvlBtns.forEach(function(b, i){
+      var on = hapMode === 'solo' ? i === 0 : (i === S.hapticLevel);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
     var pct = Math.round(S.vol * 100);
     if (volRange.value !== String(pct)) volRange.value = String(pct);
     volRange.style.setProperty('--v', pct + '%');
     volIc.textContent = volIcon(S.vol, !S.sound);
   }
+
+  lvlBtns.forEach(function(b, i){
+    b.addEventListener('click', function(){
+      ensureAudio();
+      if (CAN_VIBRATE){
+        S.hapticLevel = i;
+        lsSet('jk_haptic_level', String(i));
+        if (!S.haptic){ S.haptic = true; lsSet('jk_haptic', '1'); }
+        paintControls();
+        hapticLight();
+      } else if (KEY_TAP_HAPTIC){
+        showToast('아이폰은 세기 조절이 안 돼. 대신 키캡을 톡 누르면 웅웅 와!', 3000);
+      } else {
+        showToast('이 기기에서는 진동이 안 와요. 소리로 놀자! 🎵');
+      }
+    });
+  });
 
   document.querySelectorAll('.mode').forEach(function(b){
     b.addEventListener('click', function(){
