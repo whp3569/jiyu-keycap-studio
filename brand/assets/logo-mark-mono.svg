@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"
+     role="img" aria-label="PARIS STUDIO 심볼">
+  <g id="paris-symbol-mono">
+    <rect x="3" y="3" width="58" height="58" rx="16" fill="none" stroke="#B4577A" stroke-width="3"/>
+    <path fill-rule="evenodd" fill="#B4577A"
+          d="M23 15h10a10.6 10.6 0 0 1 0 21.2H23zm0 21.2h7V48h-7z
+             M30 21.4h3.4a4.4 4.4 0 0 1 0 8.8H30z"/>
+  </g>
+</svg>

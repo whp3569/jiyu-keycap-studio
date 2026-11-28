@@ -1,0 +1,191 @@
+/* PARIS STUDIO 브랜드 페이퍼 — A4 인쇄 + 웹 공용 */
+@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-ExtraBold.ttf') format('truetype');font-weight:800}
+@font-face{font-family:'InterB';src:url('../assets/brand/Inter-latin.woff2') format('woff2');font-weight:100 900}
+
+:root{
+  --cream:#FBF4EA; --rose:#B4577A; --deep:#8F4162; --ink:#33242C; --blush:#F3DDE4;
+  --sage:#9DB25F; --line:rgba(180,87,122,.22); --dim:#7A6470;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#EDE5DA;color:var(--ink);
+  font-family:'NanumG',-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  -webkit-font-smoothing:antialiased}
+.page{position:relative;background:var(--cream);color:var(--ink);
+  width:210mm;min-height:297mm;padding:16mm 16mm 14mm;margin:0 auto 8mm;overflow:hidden;
+  box-shadow:0 10px 30px -18px rgba(60,30,40,.35);page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto}
+.ph{display:flex;justify-content:space-between;align-items:center;font-family:'InterB';
+  font-size:8.5pt;letter-spacing:.16em;color:var(--deep);text-transform:uppercase;
+  padding-bottom:6mm;border-bottom:1px solid var(--line);margin-bottom:8mm}
+.ph span:last-child{letter-spacing:.06em;color:var(--deep)}
+h2{font-size:24pt;font-weight:800;letter-spacing:-.9pt;line-height:1.2;margin:0 0 7mm;color:var(--ink)}
+h4{font-size:10.5pt;font-weight:800;color:var(--deep);margin:6mm 0 2.5mm;letter-spacing:-.2pt}
+h4:first-child{margin-top:0}
+p{font-size:10pt;line-height:1.72;letter-spacing:-.15pt;margin:0 0 3.2mm;color:#41323B}
+p.lead{font-size:13.5pt;line-height:1.62;letter-spacing:-.4pt;margin-bottom:6mm}
+p.lead b{color:var(--deep)}
+p.center{text-align:center}
+p.cap{font-size:8.6pt;color:var(--dim);line-height:1.6;margin-top:5mm;padding-top:3mm;border-top:1px dashed var(--line)}
+p.dim{font-size:8.6pt;color:var(--dim)}
+b{font-weight:800}
+code{font-family:'InterB',ui-monospace,monospace;font-size:.92em;background:rgba(243,221,228,.7);
+  padding:0 3px;border-radius:3px;color:var(--deep)}
+.pf{position:absolute;left:16mm;right:16mm;bottom:9mm;display:flex;justify-content:space-between;
+  font-size:7.5pt;color:#A08CA9;letter-spacing:.06em;padding-top:3mm;border-top:1px solid var(--line)}
+
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:9mm;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.tick{list-style:none;padding:0;margin:0}
+.tick li{position:relative;padding-left:5mm;font-size:9.4pt;line-height:1.65;margin-bottom:2.2mm;color:#41323B}
+.tick li::before{content:"";position:absolute;left:0;top:2.1mm;width:2.2mm;height:2.2mm;border-radius:50%;
+  background:var(--rose);opacity:.55}
+.fig{text-align:center;background:#fff;border:1px solid var(--line);border-radius:5mm;padding:8mm 6mm}
+.fig.alt{display:flex;align-items:center;justify-content:space-around;gap:6mm}
+.fig span{display:block;margin-top:4mm;font-size:8.4pt;color:var(--dim)}
+.note{background:rgba(243,221,228,.45);border:1px solid var(--line);border-radius:4mm;padding:7mm}
+.note p{font-size:9.2pt;line-height:1.7}
+
+/* 한 장 요약 시트 */
+.sheet{display:flex;flex-direction:column;gap:5mm}
+.sh-top{display:flex;align-items:flex-end;justify-content:space-between}
+.shlogo{height:22mm}
+.shmascot{height:30mm}
+.sh-def{font-size:20pt;line-height:1.5;letter-spacing:-.8pt;margin:4mm 0 0}
+.sh-def b{color:var(--deep)}
+.sh-role{font-size:9pt;color:var(--deep);letter-spacing:-.1pt;margin:0}
+.sh-sws{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:2mm}
+.sh-sws div{background:#fff;border:1px solid var(--line);border-radius:3mm;padding:3mm;font-size:8pt}
+.sh-sws i{display:block;height:14mm;border-radius:2mm;margin-bottom:2mm}
+.sh-sws b{display:block;font-size:9pt}
+.sh-sws span{font-family:'InterB';font-size:8pt;color:var(--dim);letter-spacing:.06em}
+.sh-type{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;
+  padding:4mm 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.sh-type b{font-size:12pt}
+.sh-type span{font-size:8.6pt;color:var(--dim)}
+.sh-tone{font-size:11pt;color:var(--deep);line-height:1.55;margin:0}
+.sh-shot{position:relative;border-radius:4mm;overflow:hidden;border:1px solid var(--line)}
+.sh-shot img{display:block;width:100%}
+.sh-shot span{position:absolute;left:4mm;bottom:4mm;background:rgba(251,244,234,.92);color:var(--deep);
+  font-size:8pt;padding:1.5mm 3mm;border-radius:2mm}
+
+/* 표지 */
+.cover{display:flex;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(170deg,#FBF4EA,#FBEFE6)}
+.cv .cvlogo{height:26mm;margin-bottom:12mm}
+.cvdef{font-size:17pt;line-height:1.62;letter-spacing:-.6pt}
+.cvpair{display:flex;align-items:center;justify-content:center;gap:8mm;margin:14mm 0}
+.cvpair img:first-child{height:26mm}
+.cvpair img:last-child{height:32mm}
+.cvpair span{color:var(--rose);font-size:14pt}
+.cvfoot{position:absolute;left:0;right:0;bottom:18mm;font-size:8pt;color:var(--dim)}
+
+/* 세 가지 키워드 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin:7mm 0}
+.three div{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:6mm 5mm}
+.three span.n{font-family:'InterB';font-size:8pt;letter-spacing:.14em;color:var(--rose)}
+.three b{display:block;font-size:14pt;margin:2mm 0 2mm;letter-spacing:-.5pt}
+.three p{font-size:9pt;margin:0;color:var(--dim);line-height:1.55}
+
+/* 팔레트 */
+.sws{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:7mm}
+.sw{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:3mm}
+.chipc{height:17mm;border-radius:2.5mm;display:flex;align-items:flex-end;padding:2mm 2.5mm;
+  font-family:'InterB';font-size:9pt;letter-spacing:.06em}
+.sw b{display:block;margin-top:2.5mm;font-size:10pt}
+.sw span{display:block;font-family:'InterB';font-size:7.6pt;color:var(--dim);letter-spacing:.04em}
+.sw em{display:block;font-style:normal;font-size:8pt;color:#5B4B66;margin-top:1.5mm;line-height:1.45}
+.ratio{display:flex;height:11mm;border-radius:2.5mm;overflow:hidden;margin:2mm 0 4mm;font-family:'InterB';
+  font-size:8pt;letter-spacing:.06em}
+.ratio span{display:flex;align-items:center;justify-content:center}
+
+/* 타이포 표 */
+table.ty{width:100%;border-collapse:collapse;margin-bottom:7mm;font-size:8.8pt}
+table.ty th{text-align:left;font-size:8pt;color:var(--deep);letter-spacing:.04em;
+  border-bottom:1.5px solid var(--line);padding:2mm 2mm}
+table.ty td{border-bottom:1px solid rgba(180,87,122,.14);padding:2.6mm 2mm;vertical-align:top}
+table.ty tbody th{font-size:9.2pt;color:var(--ink);border-bottom:1px solid rgba(180,87,122,.14)}
+
+/* 로고+캐릭터 배치 */
+.pair{display:flex;align-items:center;justify-content:center;gap:12mm;margin:6mm 0 4mm;
+  background:#fff;border:1px solid var(--line);border-radius:6mm;padding:12mm 8mm}
+.pair .plus{font-size:18pt;color:var(--rose)}
+.pair img{display:block}
+
+/* 문장 톺 예시 */
+.say{margin-top:7mm}
+.say>div{padding:5mm 6mm;border-radius:4mm;border:1px solid var(--line);margin-bottom:4mm;background:#fff}
+.say b{display:block;font-size:8.6pt;color:var(--deep);letter-spacing:.06em;margin-bottom:2mm}
+.say p{margin:0;font-size:10pt}
+.say .no{background:rgba(243,221,228,.4)}
+.say .no b{color:#A0365C}
+.say .no p{color:#7A3352}
+
+/* 적용 예시 */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:6mm;align-items:start}
+.shots figure{margin:0;border:1px solid var(--line);border-radius:4mm;overflow:hidden;background:#fff}
+.shots img{display:block;width:100%}
+.shots figcaption{font-size:8pt;color:var(--dim);padding:2.5mm 3mm;border-top:1px solid rgba(180,87,122,.12)}
+
+/* 업데이트 원칙 */
+.check{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:7mm 7mm 5mm}
+.check h4{margin-top:0}
+.check ol{margin:0;padding-left:6mm}
+.check li{font-size:10pt;line-height:1.8;color:#41323B}
+.key{margin-top:6mm;padding:4mm 5mm;border-left:3px solid var(--rose);background:rgba(243,221,228,.45);
+  font-size:11pt;font-weight:700;color:var(--deep);letter-spacing:-.3pt}
+.dodont{margin-top:6mm}
+.dodont .no{background:rgba(243,221,228,.4);border-radius:4mm;padding:5mm}
+
+/* ---------------- 웹 모드 ---------------- */
+body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
+.mode-web .page{width:auto;max-width:1000px;min-height:0;margin:0 auto 24px;padding:44px 40px 56px;
+  border-radius:20px;box-shadow:0 18px 40px -34px rgba(60,30,40,.6);border:1px solid rgba(180,87,122,.14)}
+.mode-web .pf{position:static;margin-top:32px;left:auto;right:auto;bottom:auto}
+.mode-web h2{font-size:30px}
+.mode-web p,.mode-web .tick li{font-size:15.5px;line-height:1.75}
+.mode-web p.lead{font-size:21px}
+.mode-web .cover{max-width:1000px;padding:80px 40px 90px}
+.mode-web .cv .cvlogo{height:44px}
+.mode-web .cvdef{font-size:26px}
+.mode-web .cvfoot{position:static;margin-top:48px}
+.mode-web .cols2{grid-template-columns:1fr 1fr;gap:28px}
+.mode-web .sws{grid-template-columns:repeat(3,1fr)}
+.mode-web .sh-def{font-size:32px}
+.mode-web .three b{font-size:22px}
+.mode-web .three p{font-size:14px}
+.mode-web table.ty{font-size:13px}
+.mode-web .check li{font-size:15px}
+.coverbar{max-width:1000px;margin:0 auto;padding:44px 40px 20px}
+.coverbar h1{font-size:34px;margin:0 0 6px;letter-spacing:-1px}
+.coverbar p{margin:0 0 20px;color:#7A6470;font-size:15px}
+.coverbar nav{display:flex;flex-wrap:wrap;gap:6px}
+.coverbar nav a{font-size:13px;font-weight:700;color:#8F4162;text-decoration:none;background:#fff;
+  border:1px solid rgba(180,87,122,.2);border-radius:999px;padding:7px 13px}
+.coverbar nav a:hover{background:rgba(243,221,228,.7)}
+@media (max-width:720px){
+  .mode-web .page{padding:26px 18px 34px;border-radius:14px;margin-bottom:14px}
+  .mode-web .cols2,.mode-web .cols3,.mode-web .sws,.mode-web .shots,.mode-web .three{grid-template-columns:1fr}
+  .mode-web h2{font-size:24px}
+  .mode-web p,.mode-web .tick li{font-size:15px}
+  .mode-web .sh-def{font-size:24px}
+  .coverbar{padding:24px 18px 10px}
+}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff}
+  .page{box-shadow:none;margin:0}
+  .coverbar{display:none}
+}
+
+/* /brand/ 전용 상단 */
+.topbar{max-width:1000px;margin:0 auto;padding:18px 40px 0;display:flex;gap:14px;flex-wrap:wrap}
+.topbar a{font-size:13px;font-weight:700;color:#8F4162;text-decoration:none;background:#fff;
+  border:1px solid rgba(180,87,122,.2);border-radius:999px;padding:8px 14px}
+.topbar a:hover{background:rgba(243,221,228,.7)}
+.sheet-hero{max-width:1000px;margin:16px auto 4px;padding:0 40px;text-align:center}
+.sheet-hero img{width:100%;max-width:760px;height:auto;border-radius:16px;
+  border:1px solid rgba(180,87,122,.16);box-shadow:0 20px 46px -34px rgba(60,30,40,.6)}
+.sheet-hero p{margin:12px 0 0;font-size:13px;color:#7A6470}
+@media (max-width:720px){.topbar{padding:12px 16px 0}.sheet-hero{padding:0 16px}}
