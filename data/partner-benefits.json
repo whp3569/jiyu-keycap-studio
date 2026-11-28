@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "published": false,
+  "note": "파트너 혜택 페이지 공개 스위치. false면 메뉴·사이트맵에 뜨지 않고 noindex. true로 바꾸면 (1) 메뉴·사이트맵에 자동으로 들어가고 (2) robots가 index로 바뀐다 — tools/publish_benefits.py --on/--off 로 처리한다. 임계값·할인율·금액은 정책이 정해지기 전까지 null이며 화면에는 '기준 확인 중'만 보인다.",
+  "title": "파트너 혜택",
+  "lead": "영업자와 그 가족이 함께 받는 혜택입니다. 기준과 금액은 정해지는 대로 이 페이지에 적고, 그 전에는 '기준 확인 중'으로 둡니다.",
+  "fairness": "명부 노출 순서는 등록순입니다. 혜택 등급은 명부 순서에 영향을 주지 않습니다(광고·상단 고정 없음).",
+  "tiers": [
+    { "id": "partner", "name": "파트너", "condition": null, "discount": null, "note": "등록하고 명함을 받은 영업자" },
+    { "id": "good", "name": "우수 파트너", "condition": null, "discount": null, "note": "기준 확인 중" },
+    { "id": "lead", "name": "대표 파트너", "condition": null, "discount": null, "note": "기준 확인 중" }
+  ],
+  "bundles": [
+    {
+      "id": "store", "name": "본인 매장 혜택", "icon": "🏪",
+      "items": [
+        { "label": "명함 제작 지원", "value": null, "note": "기준 확인 중" },
+        { "label": "매장 안내 화면", "value": null, "note": "기준 확인 중" },
+        { "label": "매장 사진·소개 정리", "value": null, "note": "기준 확인 중" }
+      ]
+    },
+    {
+      "id": "family", "name": "가족 혜택", "icon": "👨‍👩‍👧",
+      "items": [
+        { "label": "배우자·자녀·부모 명의 명함", "value": null, "note": "기준 확인 중" },
+        { "label": "가족 소개 고객 혜택", "value": null, "note": "기준 확인 중" },
+        { "label": "가족 명의 매장 화면", "value": null, "note": "기준 확인 중" }
+      ]
+    },
+    {
+      "id": "refer", "name": "소개 혜택", "icon": "🤝",
+      "items": [
+        { "label": "소개한 매장", "value": null, "note": "기준 확인 중" },
+        { "label": "소개한 영업자", "value": null, "note": "기준 확인 중" },
+        { "label": "소개 이력 확인", "value": null, "note": "/admin/ 실적에서 확인" }
+      ]
+    },
+    {
+      "id": "learn", "name": "교육·자료", "icon": "📚",
+      "items": [
+        { "label": "교육 자료", "value": "제공", "note": "영업 3단계·계약 안내" },
+        { "label": "설명 자료 3장", "value": "제공", "note": "영업자 페이지에서 크게 보기" },
+        { "label": "맞춤 제작 우선 검토", "value": null, "note": "기준 확인 중" }
+      ]
+    },
+    {
+      "id": "honor", "name": "인정", "icon": "🎖️",
+      "items": [
+        { "label": "명패", "value": null, "note": "기준 확인 중" },
+        { "label": "사원증", "value": "제공", "note": "정식 등록 영업자" },
+        { "label": "우수 표시", "value": null, "note": "기준 확인 중" }
+      ]
+    }
+  ],
+  "rules": [
+    "혜택 기준·할인율·금액은 회사 정책으로 정해지면 이 페이지에 날짜와 함께 적습니다.",
+    "표본이 적으면 점수·등급을 표시하지 않습니다.",
+    "혜택은 현금 지급이 아닙니다. 금액이 정해지면 지급 조건을 함께 적습니다.",
+    "명부 순서는 등록순이며 혜택 등급과 무관합니다."
+  ]
+}

@@ -1,0 +1,205 @@
+{
+ "widths": [
+  390
+ ],
+ "pages": {
+  "/|390": [],
+  "/keycap/|390": [],
+  "/piano/|390": [],
+  "/contest/|390": [],
+  "/wallpaper/|390": [],
+  "/kiosk/|390": [
+   {
+    "tag": "BUTTON",
+    "cls": "opt",
+    "txt": "☕커피따뜻한 커피",
+    "gapL": 2,
+    "gapR": 198,
+    "w": 358,
+    "justify": "normal",
+    "display": "flex"
+   },
+   {
+    "tag": "BUTTON",
+    "cls": "opt",
+    "txt": "🥤음료차·주스",
+    "gapL": 2,
+    "gapR": 211,
+    "w": 358,
+    "justify": "normal",
+    "display": "flex"
+   },
+   {
+    "tag": "BUTTON",
+    "cls": "opt",
+    "txt": "🍰디저트케이크·빵",
+    "gapL": 2,
+    "gapR": 188,
+    "w": 358,
+    "justify": "normal",
+    "display": "flex"
+   },
+   {
+    "tag": "BUTTON",
+    "cls": "opt",
+    "txt": "🍱세트음료와 함께",
+    "gapL": 2,
+    "gapR": 181,
+    "w": 358,
+    "justify": "normal",
+    "display": "flex"
+   }
+  ],
+  "/qr/|390": [],
+  "/jiyu/|390": [],
+  "/install/|390": [],
+  "/cafe/|390": [
+   {
+    "tag": "A",
+    "cls": "cf-brand",
+    "txt": "파\n      \n        목동점\n     ",
+    "gapL": 0,
+    "gapR": 171,
+    "w": 366,
+    "justify": "normal",
+    "display": "flex"
+   }
+  ],
+  "/cafe/game.html|390": [],
+  "/demo/|390": [],
+  "/taste/|390": [],
+  "/board/|390": [],
+  "/shop/|390": [
+   {
+    "tag": "A",
+    "cls": "",
+    "txt": "네이버 블로그",
+    "gapL": 0,
+    "gapR": 258,
+    "w": 352,
+    "justify": "normal",
+    "display": "block"
+   },
+   {
+    "tag": "A",
+    "cls": "",
+    "txt": "티스토리",
+    "gapL": 0,
+    "gapR": 292,
+    "w": 352,
+    "justify": "normal",
+    "display": "block"
+   }
+  ],
+  "/feedback/|390": [],
+  "/about/|390": [],
+  "/about/greeting/|390": [],
+  "/brand/|390": [],
+  "/academy/|390": [],
+  "/paris-data/|390": [],
+  "/status/|390": [],
+  "/changelog/|390": [],
+  "/products/|390": [],
+  "/careers/|390": [],
+  "/partners/|390": [],
+  "/badge/|390": [],
+  "/badge/01081823375/|390": [],
+  "/s/01081823375/|390": [],
+  "/join/|390": [],
+  "/card/|390": [],
+  "/contact/|390": [],
+  "/privacy/|390": [],
+  "/terms/|390": [],
+  "/credits/|390": [],
+  "/en/|390": [],
+  "/links/|390": [],
+  "/admin/|390": [],
+  "/multicam/|390": [],
+  "/clover/|390": [],
+  "/contract/|390": [],
+  "/contract/print/|390": [],
+  "/guide/sales/|390": [],
+  "/why/|390": [],
+  "/partners/requests/|390": [],
+  "/partners/benefits/|390": []
+ },
+ "violations": [
+  {
+   "page": "/kiosk/",
+   "w": 358,
+   "tag": "BUTTON",
+   "cls": "opt",
+   "txt": "☕커피따뜻한 커피",
+   "gapL": 2,
+   "gapR": 198,
+   "justify": "normal",
+   "display": "flex"
+  },
+  {
+   "page": "/kiosk/",
+   "w": 358,
+   "tag": "BUTTON",
+   "cls": "opt",
+   "txt": "🥤음료차·주스",
+   "gapL": 2,
+   "gapR": 211,
+   "justify": "normal",
+   "display": "flex"
+  },
+  {
+   "page": "/kiosk/",
+   "w": 358,
+   "tag": "BUTTON",
+   "cls": "opt",
+   "txt": "🍰디저트케이크·빵",
+   "gapL": 2,
+   "gapR": 188,
+   "justify": "normal",
+   "display": "flex"
+  },
+  {
+   "page": "/kiosk/",
+   "w": 358,
+   "tag": "BUTTON",
+   "cls": "opt",
+   "txt": "🍱세트음료와 함께",
+   "gapL": 2,
+   "gapR": 181,
+   "justify": "normal",
+   "display": "flex"
+  },
+  {
+   "page": "/cafe/",
+   "w": 366,
+   "tag": "A",
+   "cls": "cf-brand",
+   "txt": "파\n      \n        목동점\n     ",
+   "gapL": 0,
+   "gapR": 171,
+   "justify": "normal",
+   "display": "flex"
+  },
+  {
+   "page": "/shop/",
+   "w": 352,
+   "tag": "A",
+   "cls": "",
+   "txt": "네이버 블로그",
+   "gapL": 0,
+   "gapR": 258,
+   "justify": "normal",
+   "display": "block"
+  },
+  {
+   "page": "/shop/",
+   "w": 352,
+   "tag": "A",
+   "cls": "",
+   "txt": "티스토리",
+   "gapL": 0,
+   "gapR": 292,
+   "justify": "normal",
+   "display": "block"
+  }
+ ]
+}

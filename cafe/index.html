@@ -1739,7 +1739,7 @@ body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .cf-view[hidden]{display:none!important}
 
 /* ---------- 섹션 리듬: 섹션 사이는 24px 하나만 ---------- */
-.cf-sec{position:relative;padding:0 var(--sp-2);margin:0 0 18px}
+.cf-sec{scroll-margin-top:56px;position:relative;padding:0 var(--sp-2);margin:0 0 18px}
 .cf-sec:last-of-type{margin-bottom:var(--sp-2)}
 .cf-sec-hero{padding-top:6px}
 
@@ -1815,6 +1815,8 @@ body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
   padding:var(--sp-2);border-radius:var(--r-md);background:rgba(255,255,255,.6);
   border:1px solid rgba(255,255,255,.9);font-size:10.5px;color:var(--c-dim)}
 .cf-endnote b{font-size:11.5px;color:var(--c-ink2)}
+/* 본문 줄이 붙어 보이지 않게 — 한국어 어절 단위 줄바꿈 (v7.4) */
+.cf-endnote span{display:block;line-height:1.62;word-break:keep-all;font-size:10.5px}
 
 /* ---------- 빈 상태 ---------- */
 .cf-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--sp-3) var(--sp-2);
@@ -2218,7 +2220,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
 /* 사진 */
 .pk-th{position:relative;aspect-ratio:3/2;overflow:hidden;background:#F3ECEF}
-.pk-th img{width:100%;height:100%;object-fit:cover;display:block;
+.pk-th img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;
   transform:scale(1.001);transform-origin:50% 55%;
   transition:transform .65s cubic-bezier(.22,.61,.36,1)}
 .pk-th::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -2244,6 +2246,14 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 .pk-rate{flex:none;font-size:10.5px;font-weight:800;color:#8A5A00;letter-spacing:-.2px;
   font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:2px}
 .pk-rate i{font-style:normal;font-weight:700;color:#7C6C87;font-size:9.5px}
+.pk-rate.none{color:#7C6C87;font-weight:700;font-size:9.5px;letter-spacing:0}
+/* 새 사진이 세로·정사각이어도 얼굴·제품이 잘리지 않게 초점을 카드마다 조금씩 다르게 */
+.pk-th img[data-pp="0"]{object-position:50% 28%}
+.pk-th img[data-pp="1"]{object-position:50% 50%}
+.pk-th img[data-pp="2"]{object-position:50% 22%}
+.pk-badge.demo{right:8px;top:8px;background:rgba(51,36,62,.72);color:#fff}
+.pk-see{margin-left:6px;flex:none;font-size:9px;font-weight:700;color:#6F6079;letter-spacing:-.2px;
+  display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
 .pk-line{margin:0;font-size:10.5px;line-height:1.45;color:var(--c-dim);letter-spacing:-.2px;
   word-break:keep-all;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -2743,6 +2753,36 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   color:#fff;text-decoration:none;background:linear-gradient(150deg,var(--ps-rose),var(--ps-rose-deep));
   box-shadow:0 10px 22px -14px rgba(140,40,90,.9)}
 .cf-why-btn:hover{filter:brightness(1.04)}
+/* 전체 폭 버튼은 모바일·데스크톱 모두 글자·화살표를 가운데로 (v7.4) */
+.cf-why .cf-why-btn{display:flex;width:100%;justify-content:center;align-items:center;text-align:center}
+
+/* 취지 요약 카드 — 목록에서는 작게, 누르면 원본 그림 그대로 */
+.cf-about-mini{margin:10px 0 0}
+.cf-am-card{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:8px 10px;
+  border-radius:14px;border:1px solid rgba(255,255,255,.95);background:#FFFDFB;text-align:left;cursor:pointer;
+  box-shadow:0 12px 26px -26px rgba(60,20,50,.55);font:inherit;color:inherit}
+.cf-am-card:active{transform:translateY(1px)}
+.cf-am-thumb{flex:none;width:52px;height:52px;border-radius:11px;overflow:hidden;background:#F3E6EE}
+.cf-am-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
+.cf-am-tx{min-width:0;flex:1 1 auto}
+.cf-am-tx b{display:block;font-size:12.5px;font-weight:800;color:var(--c-ink);letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-am-tx em{display:block;font-style:normal;font-size:11px;color:var(--c-dim);line-height:1.45;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-am-go{flex:none;font-size:17px;color:var(--c-rose);font-weight:800;padding-left:2px}
+/* 상세 시트 — 원본 그림을 줄이지 않고 보여 준다 */
+.cf-am-sheet{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center}
+.cf-am-sheet[hidden]{display:none}
+.cf-am-back{position:absolute;inset:0;background:rgba(30,20,28,.5)}
+.cf-am-panel{position:relative;z-index:1;width:100%;max-width:560px;max-height:92vh;overflow:auto;
+  background:#FBF4EA;border-radius:18px 18px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+.cf-am-panel img{display:block;width:100%;height:auto;border-radius:12px}
+.cf-am-x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:12px;border:1px solid rgba(180,87,122,.3);
+  background:rgba(255,253,248,.94);color:#8F4162;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.cf-am-more{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;border-radius:12px;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-size:13px;font-weight:800;text-decoration:none;text-align:center}
+@media (min-width:760px){.cf-am-panel{max-width:680px;border-radius:18px;margin:auto}
+  .cf-am-sheet{align-items:center}}
 [data-view="web"] .cf-why{flex-direction:row;align-items:center;justify-content:center;gap:28px;
   padding:6px 0 10px}
 [data-view="web"] .cf-why a{max-width:330px}
@@ -2829,8 +2869,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 }
 
 /* ---------------------------------------------------------------- 브랜드 페이지 링크 */
-.cf-brandlink{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
-  color:var(--ps-rose-deep);text-decoration:none}
+.cf-brandlink{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;
+  color:var(--ps-rose-deep);text-decoration:none;text-align:left;width:auto;align-self:flex-start;line-height:1.5}
 .cf-brandlink:hover{text-decoration:underline}
 
 /* ---------------------------------------------------------------- 캐릭터 */
@@ -3130,20 +3170,25 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
             <div class="cf-hero-badges" id="cfHeroBadges" aria-hidden="true">
               <span>🎹 놀이 3가지</span><span>🎵 피아노 32곡</span><span>🪙 포인트 적립</span>
             </div>
-            <a class="cf-hero-play" href="game.html" aria-label="지유의 피아노 강습 바로 플레이">
-              <span class="shot"><img src="shots/game-home.jpg" alt="지유의 피아노 게임 시작 화면"><span class="pl" aria-hidden="true">▶</span></span>
-              <span class="tx"><b>지유의 피아노 강습 <em data-ver-label>v7.0</em></b>
+            <a class="cf-hero-play" href="game.html" aria-label="파리 피아노 바로 플레이">
+              <span class="shot"><img src="shots/game-home.jpg" alt="파리 피아노 게임 시작 화면"><span class="pl" aria-hidden="true">▶</span></span>
+              <span class="tx"><b>파리 피아노 <em data-ver-label>v7.0</em></b>
                 <i>동요·클래식 32곡 · 진도 게이지 · 매장 모드</i></span>
               <span class="go">바로 플레이</span>
             </a>
           </div>
-          <!-- 취지 한 장 — 사이트가 무엇을 하는 곳인지 이미지 하나로 -->
-          <div class="cf-why">
-            <a class="cf-why-card" href="../brand/" aria-label="PARIS STUDIO 브랜드 소개 페이지로">
-              <img src="why-paris-studio.png" width="1080" height="1350" loading="lazy"
-                   alt="PARIS STUDIO 취지 카드 — 만들고, 연결하고, 키운다. 웹·블로그, 쇼핑몰, 촬영·아카데미.">
-            </a>
-            <a class="cf-why-btn" href="../brand/">자세히 보기 <span aria-hidden="true">→</span></a>
+          <!-- 취지 — 목록은 요약 카드, 누르면 원래 그림을 그대로 (v7.4) -->
+          <div class="cf-about-mini">
+            <button class="cf-am-card" type="button" id="cfAboutOpen" aria-haspopup="dialog" aria-controls="cfAboutSheet">
+              <span class="cf-am-thumb" aria-hidden="true">
+                <img src="why-paris-studio.png" width="1080" height="1350" alt="" loading="lazy">
+              </span>
+              <span class="cf-am-tx">
+                <b>만들고, 연결하고, 키웁니다</b>
+                <em>작은 가게의 홈페이지·콘텐츠·촬영·교육</em>
+              </span>
+              <span class="cf-am-go" aria-hidden="true">›</span>
+            </button>
           </div>
         </div>
         <div class="cf-gamecard">
@@ -3279,7 +3324,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <div class="cf-sectx"><h2>더 보기</h2><p>매장의 얼굴을 만드는 다른 화면들</p></div>
         </div>
         <div class="more-grid">
-          <a class="more-card" href="../app/"><b>앱 소개</b><p>지유의 피아노 강습 — 스크린샷·평가·설치 안내</p><span>열기 →</span></a>
+          <a class="more-card" href="../piano/"><b>파리 피아노</b><p>32곡·매장 모드 — 바로 연주</p><span>열기 →</span></a>
           <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 데모</p><span>열기 →</span></a>
           <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
           <a class="more-card" href="../contact/"><b>상담·체험 신청</b><p>매장 이름과 원하는 것만 — 영업일 1~2일 연락</p><span>신청 →</span></a>
@@ -3359,7 +3404,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <div class="cf-endnote">
         <b>PARIS STUDIO · 파리(PARIS) 목동점</b>
         <span>키캡으로 노는 카페에서 시작해, 웹·블로그·쇼핑몰을 만들고 콘텐츠와 촬영을 함께하는 스튜디오입니다.</span>
-        <a class="cf-brandlink" href="../brand/">브랜드 소개 보기 — 로고·컬러·캐릭터 <span aria-hidden="true">→</span></a>
+        <a class="cf-brandlink" href="../brand/">브랜드 소개 보기<span aria-hidden="true">→</span></a>
       </div>
     </div>
 
@@ -3699,7 +3744,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
               <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b><i class="ex">(임시)</i></span>
               <span>개인정보 보호책임자 <b>박현욱</b></span>
               <span>대표전화 <a href="tel:01081823375">010-8182-3375</a></span>
-              <span>이메일 <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
+              <span>이메일 <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></span>
             </div>
             <div class="sf-links">
               <button type="button" data-legal="terms">이용약관</button>
@@ -3847,7 +3892,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <span class="sep" aria-hidden="true"></span>
       <a href="../clover/">파리 클로버</a>
       <span class="grow"></span>
-      <span class="ver">v5.8</span>
+      <span class="ver" data-ver-label>v7.4</span>
     </div>
   </footer>
 
@@ -4005,7 +4050,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
       </div>
       <div class="ps-m-foot">
-        <span class="ver" id="cfManualVer">v5.8</span>
+        <span class="ver" id="cfManualVer" data-ver-label>v7.4</span>
         <a href="../brand/">브랜드 기준 보기 <span aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -4025,7 +4070,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <span>주류판매신고번호 <b>117-5-32603</b></span>
           <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b><i class="ex">(임시)</i></span>
           <span>개인정보 보호책임자 <b>박현욱</b></span>
-          <span>대표전화 <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
+          <span>대표전화 <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></span>
           <span>영업시간 <b>매일 08:00–21:00</b> · 픽업 15분</span>
         </div>
         <div class="cf-lbtns">
@@ -6834,9 +6879,21 @@ window.PARIS_SHOP = {
     closeViews();
     var sec = document.getElementById('sec-' + k);
     if (!sec || !scroller) return;
-    var top = sec.offsetTop - 6;
-    try { scroller.scrollTo({ top: top, behavior: 'smooth' }); }
-    catch (e) { scroller.scrollTop = top; }
+    /* offsetTop은 offsetParent 기준이라 스크롤 컨테이너와 어긋난다 → 좌표로 계산.
+       뷰(전체 화면)를 닫은 직후 레이아웃이 바뀌므로 한 프레임 뒤에 측정하고,
+       고정 상단 바 높이만큼 띄워 제목이 가리지 않게 한다. (v7.4) */
+    requestAnimationFrame(function () {
+      var sTop = scroller.getBoundingClientRect().top;
+      var top = Math.max(0, sec.getBoundingClientRect().top - sTop + scroller.scrollTop - 12);
+      try { scroller.scrollTo({ top: top, behavior: 'smooth' }); }
+      catch (e) { scroller.scrollTop = top; }
+      /* 이미지가 늦게 로드되면 위치가 밀리므로 한 번 더 보정 */
+      setTimeout(function () {
+        if (document.hidden) return;
+        var top2 = Math.max(0, sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 12);
+        if (Math.abs(top2 - top) > 24) { try { scroller.scrollTo({ top: top2, behavior: 'auto' }); } catch (e2) { scroller.scrollTop = top2; } }
+      }, 620);
+    });
   }
 
   $$('.cf-tab[data-scroll]').forEach(function (b) {
@@ -6944,44 +7001,9 @@ window.PARIS_SHOP = {
       Webflow 파트너 디렉터리의 커버 이미지·서비스·시작가 구성을 참고)
      · 롤링은 트랙 transform 하나만 움직인다. 등장은 translate/opacity 만.
      · prefers-reduced-motion 이면 롤링·등장 모두 정지. */
-  var PARTNERS = [
-    { cat: 'web', name: '스튜디오 무드락', line: '예약·쇼핑몰 사이트를 기획부터 배포까지', region: '서울 마포구 연남동',
-      services: ['예약 사이트', '쇼핑몰 제작', '유지보수'], rating: 4.9, reviews: 127, deals: 148, since: 2017,
-      badge: '사업자 인증', price: '180만원부터', resp: '평균 2시간', img: 'images/partners/mudrock.jpg', top: true },
-    { cat: 'web', name: '코드웨이브', line: '스마트스토어 기능 개발과 결제 연동 전문', region: '경기 성남시 판교',
-      services: ['쇼핑몰 커스텀', '결제 연동', '속도 개선'], rating: 4.8, reviews: 88, deals: 96, since: 2019,
-      badge: '사업자 인증', price: '90만원부터', resp: '평균 3시간', img: 'images/partners/codewave.jpg' },
-    { cat: 'design', name: '온도디자인', line: '동네 가게 로고부터 간판까지 한 손에', region: '서울 성동구 성수동',
-      services: ['로고', '간판·메뉴판', '패키지'], rating: 4.9, reviews: 61, deals: 74, since: 2018,
-      badge: '현장 검수', price: '35만원부터', resp: '평균 1시간', img: 'images/partners/ondo.jpg', top: true },
-    { cat: 'design', name: '페이퍼룸', line: '브랜드 가이드와 인쇄물을 한 번에', region: '서울 종로구 을지로',
-      services: ['브랜드 가이드', '리플릿', '라벨'], rating: 4.7, reviews: 44, deals: 58, since: 2016,
-      badge: '사업자 인증', price: '55만원부터', resp: '평균 5시간', img: 'images/partners/paperroom.jpg' },
-    { cat: 'content', name: '글담에디트', line: '읽히는 블로그 원고, 매주 꾸준히', region: '서울 마포구 공덕동',
-      services: ['블로그 원고', '인터뷰', '교정'], rating: 5.0, reviews: 73, deals: 210, since: 2020,
-      badge: '우수 파트너', price: '22만원부터', resp: '평균 40분', img: 'images/partners/geuldam.jpg', top: true },
-    { cat: 'content', name: '페이지랩', line: '상세페이지 기획·촬영·카피를 한 팀이', region: '서울 금천구 가산동',
-      services: ['상세페이지', '제품 촬영', '카피'], rating: 4.8, reviews: 52, deals: 87, since: 2019,
-      badge: '사업자 인증', price: '40만원부터', resp: '평균 2시간', img: 'images/partners/pagelab.jpg' },
-    { cat: 'photo', name: '빛가람 스튜디오', line: '매장·제품 사진, 반나절이면 끝', region: '서울 강남구 논현동',
-      services: ['매장 사진', '제품 사진', '보정'], rating: 4.9, reviews: 95, deals: 132, since: 2015,
-      badge: '현장 검수', price: '30만원부터', resp: '평균 1시간', img: 'images/partners/bitgaram.jpg', top: true },
-    { cat: 'photo', name: '무비데이 필름', line: '15초 릴스부터 매장 영상까지', region: '서울 성동구 성수동',
-      services: ['릴스', '매장 영상', '자막'], rating: 4.8, reviews: 37, deals: 51, since: 2021,
-      badge: '신규 검수', price: '45만원부터', resp: '평균 3시간', img: 'images/partners/movieday.jpg' },
-    { cat: 'marketing', name: '모먼트SEO', line: '네이버 플레이스·블로그 상위노출', region: '서울 서초구 서초동',
-      services: ['플레이스 최적화', '블로그 상위', '월간 리포트'], rating: 4.7, reviews: 110, deals: 190, since: 2017,
-      badge: '사업자 인증', price: '월 25만원부터', resp: '평균 4시간', img: 'images/partners/momentseo.jpg', top: true },
-    { cat: 'content', name: '리즈번역', line: '쇼핑몰 영문·일문 번역과 감수', region: '서울 중구 명동',
-      services: ['영문 번역', '일문 번역', '감수'], rating: 4.9, reviews: 28, deals: 61, since: 2018,
-      badge: '사업자 인증', price: '3만원부터', resp: '평균 6시간', img: 'images/partners/liz.jpg' },
-    { cat: 'local', name: '베이커리 소소', line: '목동 골목에서 매일 아침 굽는 빵집', region: '서울 양천구 목동',
-      services: ['소금빵', '스콘', '단체 주문'], rating: 4.8, reviews: 214, deals: 0, since: 2019,
-      badge: '현장 검수', price: '3,500원부터', resp: '평균 30분', img: 'images/partners/soso.jpg', top: true },
-    { cat: 'local', name: '사진관 필름한장', line: '증명사진·가족사진, 20분 촬영', region: '서울 양천구 신정동',
-      services: ['증명사진', '가족사진', '보정'], rating: 4.9, reviews: 168, deals: 0, since: 2013,
-      badge: '현장 검수', price: '15,000원부터', resp: '평균 2시간', img: 'images/partners/filmhanjang.jpg' }
-  ];
+  /* 카드 정보는 data/recommended-partners.json 에서 읽는다.
+     실제 확인 전에는 평점·건수·가격을 null로 두고 화면에 '기준 확인 중'만 보인다. */
+  var PARTNERS = [], PARTNERS_DEMO = false, PARTNERS_LOADED = false;
   var CATS = [
     { id: 'all', name: '전체' },
     { id: 'web', name: '웹·쇼핑몰' },
@@ -7014,23 +7036,29 @@ window.PARIS_SHOP = {
     var tags = opt.lite ? '' : '<ul class="pk-sv">' + (p.services || []).map(function (s) {
       return '<li>' + esc(s) + '</li>';
     }).join('') + '</ul>';
+    /* 값이 없으면 지어내지 않는다 — 기준 확인 중 또는 숨김 */
     var facts = [p.since ? p.since + '년부터' : '', p.deals ? '진행 ' + p.deals + '건' : '', p.resp || '']
       .filter(Boolean).join(' · ');
     var sub = (opt.lite || !facts) ? '' : '<p class="pk-sub">' + esc(facts) + '</p>';
+    var rate = (p.rating == null)
+      ? '<span class="pk-rate none">기준 확인 중</span>'
+      : '<span class="pk-rate">★ ' + Number(p.rating).toFixed(1) + ' <i>(' + (p.reviews || 0) + ')</i></span>';
+    var price = p.price ? '<span class="pr">' + esc(p.price) + '</span>' : '';
+    var demo = p.demoTag ? '<span class="pk-badge demo">예시</span>' : '';
+    var seed = (p.name || '').length;
     return '<article class="pk-card' + (opt.caro ? '' : ' rv') + '" style="--d:' + (opt.delay || 0) + 'ms">' +
       '<div class="pk-th">' +
         '<img src="' + esc(p.img) + '" alt="' + esc(p.name + ' · ' + catName(p.cat)) + ' 작업 공간" ' +
-          'width="900" height="600" loading="lazy" decoding="async">' +
-        top + vrf +
+          'width="900" height="600" loading="lazy" decoding="async" data-pp="' + (seed % 3) + '">' +
+        top + vrf + demo +
       '</div>' +
       '<div class="pk-bd">' +
         '<div class="pk-row1">' +
-          '<h3 class="pk-nm">' + esc(p.name) + '</h3>' +
-          '<span class="pk-rate">★ ' + (p.rating || 0).toFixed(1) + ' <i>(' + (p.reviews || 0) + ')</i></span>' +
+          '<h3 class="pk-nm">' + esc(p.name) + '</h3>' + rate +
         '</div>' +
         '<p class="pk-line">' + esc(p.line) + '</p>' + sub + tags +
-        '<div class="pk-meta"><span class="rg">' + esc(p.region) + '</span>' +
-          '<span class="pr">' + esc(p.price) + '</span></div>' +
+        '<div class="pk-meta"><span class="rg">' + esc(p.region) + '</span>' + price +
+          '<span class="pk-see" data-see="' + esc(p.name) + '" hidden></span></div>' +
       '</div></article>';
   }
 
@@ -7063,12 +7091,14 @@ window.PARIS_SHOP = {
     var prevB = document.getElementById('ptPrev');
     var nextB = document.getElementById('ptNext');
     var scroller = document.getElementById('cfScroll');
-    var DWELL = 6500, START_DELAY = 1500, RESUME = 10000;
+    var DWELL = 4000, START_DELAY = 1500, RESUME = 7000;
+    var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     var slides = [], tops = [], n = 0, idx = 0, phys = 0;
     var lastX = 0, slideW = 0, gap = 10;
     var timer = null, wake = null, pausedUntil = 0;
     var hovering = false, focusIn = false, dragging = false, moved = false;
     var started = false, inView = false, autoOn = true, bound = false;
+    var lastStep = 0, watchdog = null;
 
     if (!root || !vp || !track) return { load: function () {} };
 
@@ -7076,21 +7106,39 @@ window.PARIS_SHOP = {
       var pg = document.querySelector('.cf-page');
       return !!(pg && pg.getAttribute('data-overlay'));
     }
+    /* 화면에 실제로 보이는지 — IntersectionObserver가 늦거나 root가 어긋나도
+       실제 좌표로 한 번 더 확인한다(iOS Safari에서 observer가 false로 굳는 경우 대비). */
+    function visibleNow() {
+      if (!root || root.hidden) return false;
+      var r = root.getBoundingClientRect();
+      if (!r.height) return false;
+      var box = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+      var top = Math.max(r.top, box.top, 0);
+      var bottom = Math.min(r.bottom, box.bottom, window.innerHeight);
+      return (bottom - top) > Math.min(140, r.height * 0.25);
+    }
     function canAuto() {
-      return autoOn && !reduceNow() && started && inView && !hovering && !focusIn &&
+      return autoOn && !reduceNow() && started && (inView || visibleNow()) && !hovering && !focusIn &&
         !dragging && !document.hidden && !overlayOpen() && Date.now() >= pausedUntil;
     }
     function schedule() {
+      /* 400ms 감시가 실제 진행을 맡는다. 여기서는 기준 시각만 맞춘다. */
       clearTimeout(timer); timer = null;
-      if (!canAuto()) return;
-      timer = setTimeout(function () { step(1); schedule(); }, DWELL);
+      if (canAuto()) lastStep = Date.now();
     }
     function pauseFor(ms) {
       pausedUntil = Math.max(pausedUntil, Date.now() + ms);
+      lastStep = Date.now();
       clearTimeout(timer); timer = null;
       clearTimeout(wake);
-      /* 쉼이 끝나면 다음 카드로 한 번 넘기고 다시 주기 시작 */
-      wake = setTimeout(function () { if (canAuto()) step(1); schedule(); }, ms + 40);
+      /* 쉼이 끝나면 잠시 뒤 다음 카드로 한 번 넘기고 다시 주기 시작 */
+      wake = setTimeout(function () { if (canAuto()) { step(1); lastStep = Date.now(); } }, ms + 60);
+    }
+    function watchdogTick() {
+      if (!n || !canAuto()) return;
+      if (Date.now() - lastStep < DWELL) return;
+      lastStep = Date.now();
+      step(1);
     }
     function measure() {
       if (!slides.length) return;
@@ -7115,6 +7163,13 @@ window.PARIS_SHOP = {
     function paint() {
       var c = cur();
       if (cap) cap.textContent = (c + 1) + ' / ' + n;
+      /* 버튼 표시는 실제 재생 상태와 항상 같게 */
+      if (playBtn && !reduceNow()) playBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+      /* 다음 카드 이미지를 미리 받아 흰 칸이 보이지 않게 */
+      try {
+        var nx = tops[(c + 1) % n];
+        if (nx && nx.img && !nx._pre) { nx._pre = new Image(); nx._pre.src = nx.img; }
+      } catch (e) {}
       if (dots) {
         var bs = $$('button', dots);
         for (var i = 0; i < bs.length; i++) {
@@ -7206,11 +7261,26 @@ window.PARIS_SHOP = {
         });
       }
 
-      root.addEventListener('pointerenter', function () { hovering = true; clearTimeout(timer); timer = null; });
-      root.addEventListener('pointerleave', function () { hovering = false; schedule(); });
-      root.addEventListener('focusin', function () { focusIn = true; clearTimeout(timer); timer = null; });
-      root.addEventListener('focusout', function (e) {
-        if (!root.contains(e.relatedTarget)) { focusIn = false; schedule(); }
+      /* 마우스가 올라와 있을 때만 멈춘다. 터치에서는 hover가 풀리지 않는 기기가 있어 무시한다. */
+      root.addEventListener('pointerenter', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        hovering = true; clearTimeout(timer); timer = null;
+      });
+      root.addEventListener('pointerleave', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        hovering = false; schedule();
+      });
+      /* 탭으로 들어온 포커스는 잠깐만 멈춘다. 터치 탭은 포커스로 보지 않는다. */
+      if (!isTouch) {
+        root.addEventListener('focusin', function () { focusIn = true; clearTimeout(timer); timer = null; });
+      }
+      root.addEventListener('focusout', function () { focusIn = false; schedule(); });
+      ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (ev) {
+        root.addEventListener(ev, function () {
+          /* 터치 뒤 남는 hover/포커스 상태를 풀어 자동이 다시 돌게 */
+          hovering = false; focusIn = false;
+          lastStep = Date.now();
+        }, { passive: true });
       });
       root.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight') { e.preventDefault(); step(1); pauseFor(RESUME); announce(); }
@@ -7294,18 +7364,47 @@ window.PARIS_SHOP = {
         started = true; inView = true;
         setTimeout(schedule, START_DELAY);
       }
+
+      /* 400ms 감시 — 타이머 한 번이 죽어도 자동이 다시 돌아온다 */
+      if (!watchdog) watchdog = setInterval(watchdogTick, 400);
+      window.addEventListener('scroll', function () { if (!inView && started) schedule(); }, { passive: true });
+      document.addEventListener('scroll', function () { if (!inView && started) schedule(); }, { passive: true, capture: true });
     }
 
     return {
       load: load,
-      refresh: function () { measure(); place(false); }
+      refresh: function () { measure(); place(false); },
+      /* v7.4: 자동 넘김 진단용 상태(화면에는 보이지 않음) */
+      state: function () {
+        return { started: started, inView: inView, autoOn: autoOn, hovering: hovering, focusIn: focusIn,
+          dragging: dragging, n: n, idx: idx, timer: !!timer, pausedIn: Math.round(pausedUntil - Date.now()),
+          hidden: document.hidden, overlay: overlayOpen(), reduce: reduceNow(), slideW: Math.round(slideW) };
+      }
     };
   })();
+
+  window.__caro = function () { return Caro.state ? Caro.state() : null; };
+  function loadPartnerData() {
+    fetch('../data/recommended-partners.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.partners) return;
+        PARTNERS_DEMO = !!j.demo;
+        PARTNERS = j.partners.map(function (p) {
+          if (PARTNERS_DEMO) p.demoTag = true;
+          return p;
+        });
+        PARTNERS_LOADED = true;
+        renderPartnerStrip(); renderPartners();
+      }).catch(function () {});
+  }
 
   function renderPartnerStrip() {
     var list = partnerList();
     Caro.load(list);
 
+    var sub = document.getElementById('cfPtSub');
+    if (sub) sub.textContent = '등재비 없이 소개하는 곳 ' + list.length + '곳' + (PARTNERS_DEMO ? ' · 예시 데이터(값 확인 전)' : '');
     var box = document.getElementById('ptHomeGrid');
     var cnt = document.getElementById('ptHomeCount');
     if (cnt) cnt.textContent = String(list.length);
@@ -7622,6 +7721,7 @@ window.PARIS_SHOP = {
   });
 
   /* ---------------- 데이터 준비되면 요약 다시 그리기 ---------------- */
+  loadPartnerData();
   renderBoard();
   renderShop();
   setTimeout(function () { renderBoard(); renderShop(); }, 400);
@@ -7631,6 +7731,38 @@ window.PARIS_SHOP = {
     renderPartnerStrip();
     renderShop();
   });
+
+
+  /* 취지 요약 카드 → 상세 시트 (v7.4) */
+  (function () {
+    function init() {
+    var openBtn = document.getElementById('cfAboutOpen');
+    var sheet = document.getElementById('cfAboutSheet');
+    if (!openBtn || !sheet) return;
+    var lastFocus = null;
+    function open() {
+      lastFocus = document.activeElement;
+      sheet.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      var x = sheet.querySelector('.cf-am-x');
+      if (x) x.focus({ preventScroll: true });
+    }
+    function close() {
+      sheet.hidden = true;
+      document.documentElement.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    openBtn.addEventListener('click', open);
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-am-close]'), function (b) {
+      b.addEventListener('click', close);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !sheet.hidden) close();
+    });
+    }
+    if (document.getElementById('cfAboutSheet')) init();
+    else document.addEventListener('DOMContentLoaded', init);
+  })();
 
   /* ---------------- 테스트/디버그용 ---------------- */
   window.CF = {
@@ -8459,5 +8591,15 @@ window.PARIS_SHOP = {
 <script src="../assets/install.js"></script>
 <script src="../assets/site-info.js"></script>
 <script src="../assets/site-footer.js"></script>
+<!-- 취지 상세 시트 (v7.4) -->
+<div class="cf-am-sheet" id="cfAboutSheet" hidden>
+  <div class="cf-am-back" data-am-close></div>
+  <div class="cf-am-panel" role="dialog" aria-modal="true" aria-label="PARIS STUDIO 소개 — 만들고, 연결하고, 키웁니다">
+    <button class="cf-am-x" type="button" data-am-close aria-label="닫기 (Esc)">✕</button>
+    <img src="why-paris-studio.png" width="1080" height="1350"
+         alt="PARIS STUDIO 소개 — 만들고, 연결하고, 키웁니다. 웹·블로그, 쇼핑몰, 촬영·아카데미. 파리(PARIS) 목동점.">
+    <a class="cf-am-more" href="../about/">파리 스튜디오 소개 페이지 열기</a>
+  </div>
+</div>
 </body>
 </html>

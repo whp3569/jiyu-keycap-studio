@@ -166,7 +166,18 @@ def s_page(p, slug):
         call = ''
     co = ''
     if p.get('company_links', True):
-        co = f"""  <section class="co" aria-label="회사 소개">
+        co = f"""  <section class="co" aria-label="설명 자료" data-story-wrap>
+    <b>설명 자료 3장</b>
+    <p>영업할 때 이 순서로 보여 주세요. 눌러서 크게 열고, 옆으로 넘깁니다.</p>
+    <div data-story data-story-partner="../../badge/{slug}/"></div>
+    <div class="co-grid" style="margin-top:10px">
+      <a href="../../partners/requests/">맞춤 제작 요청</a>
+      <a href="../../why/">만든 이유</a>
+      <a href="../../changelog/">변경 내역</a>
+    </div>
+  </section>
+
+  <section class="co" aria-label="회사 소개">
     <b>PARIS STUDIO 회사 소개</b>
     <p>만들고, 연결하고, 키웁니다 — 작은 가게의 홈페이지·콘텐츠·촬영·교육.</p>
     <div class="co-grid">
@@ -329,6 +340,7 @@ def s_page(p, slug):
   }});
 }})();
 </script>
+<script src="../../assets/story-viewer.js"></script>
 <script src="../../assets/site-footer.js"></script>
 </body>
 </html>

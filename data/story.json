@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "영업자가 고객에게 보여 주는 설명 자료 3장. slides[i].src·thumb 경로만 바꾸면 실제 이미지가 뜬다. placeholder가 true이거나 이미지가 안 열리면 브랜드 색 자리표시 카드로 대신 보여 준다. 고객 개인정보 없음(공개 가능한 내용만).",
+  "title": "설명 자료 3장",
+  "lead": "영업할 때 이 순서로 보여 주세요. 눌러서 크게 열고, 옆으로 넘깁니다.",
+  "slides": [
+    {
+      "id": "problem",
+      "no": 1,
+      "label": "01 문제",
+      "title": "한 번 더 눌러야 하면, 사람은 나갑니다",
+      "caption": "고객이 말하기 전에 우리가 먼저 눌러 보고, 한 번 더 멈추는 자리 네 곳을 찾았습니다.",
+      "src": "assets/story/story-1.png",
+      "thumb": "assets/story/story-1-320.png",
+      "alt": "설명 자료 1장 — 한 번 더 눌러야 하면 사람은 나갑니다. 상담 신청 후 다시 품목 찾기, 명함 큰 화면에서 나갈 길 없음, 저장 이미지 글자 겹침, 홈 화면도 색이 없어 보임.",
+      "placeholder": false
+    },
+    {
+      "id": "research",
+      "no": 2,
+      "label": "02 조사",
+      "title": "순서도 근거로 정했습니다",
+      "caption": "상품 수·후기 수·검색량을 교차 확인해 테마 순서를 정했습니다. 확인하지 못한 칸은 비워 두었습니다.",
+      "src": "assets/story/story-2.png",
+      "thumb": "assets/story/story-2-320.png",
+      "alt": "설명 자료 2장 — 상품 수·후기 수·검색량을 교차 확인해 테마 순서를 정했고, 확인하지 못한 값은 비워 두었습니다.",
+      "placeholder": false
+    },
+    {
+      "id": "result",
+      "no": 3,
+      "label": "03 결과",
+      "title": "두 번 안에 끝나게, 다섯 가지 취향으로",
+      "caption": "바꾼 것은 다섯 가지입니다 — 상담 3칸 원스톱, 핵심 과업 2클릭, 말랑 키캡 5테마 45종, 영업자 확인 카드, 어디서든 돌아가기.",
+      "src": "assets/story/story-3.png",
+      "thumb": "assets/story/story-3-320.png",
+      "alt": "설명 자료 3장 — 바꾼 것 다섯 가지. 상담 신청 3칸, 핵심 과업 2클릭, 말랑 키캡 5테마 45종, 영업자 확인 카드, 큰 화면에서 돌아가기.",
+      "placeholder": false
+    }
+  ]
+}

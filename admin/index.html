@@ -63,7 +63,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 
   <section class="gate" id="gate">
     <h1>담당 영업자 관리</h1>
-    <p>관리자 비밀번호를 넣어 주세요. (사이트 관례와 같습니다)</p>
+    <p id="gateNote">이 화면은 <b>잠금이 아니라 실수 방지용</b>입니다. 공개 사이트라 화면 안의 비밀번호는 보호가 되지 않습니다.</p>
     <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="관리자 비밀번호">
     <button id="enter" type="button">들어가기</button>
     <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
@@ -73,6 +73,8 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     <div class="bd-top" style="padding:6px 0"><a href="../cafe/">‹ 파리 홈</a>
       <span class="bd-top-r"><a href="../qr/">QR 세트</a><a href="../partners/">담당자 확인</a><a href="../badge/">명함</a><a href="../links/">전체 메뉴</a></span></div>
     <h1 class="ad">담당 영업자 관리</h1>
+    <p class="sub" style="margin-top:4px;color:#8A4A33;background:#FFF6F2;border:1px solid #F0CDBD;border-radius:10px;padding:8px 10px">
+      이 화면은 <b>잠금이 아닙니다.</b> 공개 사이트라 누구나 열 수 있습니다. 이름·연락처·평가는 가림 처리해 보여 주고, 원본 개인정보는 여기에 두지 않습니다.</p>
     <p class="ad-lead">승인 → 발급 → 배포까지. 서버가 없는 정적 사이트라 승인 신호를 남기고 자비스가 배포하는 구조입니다.</p>
 
     <div class="tabs" role="tablist">
@@ -81,6 +83,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       <button data-tab="add" role="tab">③ 바로 추가</button>
       <button data-tab="contract" role="tab">④ 계약 접수</button>
       <button data-tab="voice" role="tab">⑤ 영업자 의견</button>
+      <button data-tab="requests" role="tab">⑥ 맞춤 요청</button>
     </div>
 
     <!-- ① 대기 -->
@@ -148,6 +151,18 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       </div>
     </section>
 
+    <!-- ⑥ 맞춤 요청 -->
+    <section class="panel" id="p-requests" role="tabpanel">
+      <div class="box">
+        <h2>맞춤 제작 요청</h2>
+        <p class="sub">요청은 <b>이 기기의 저장소</b>와 <code>data/requests.json</code>에서 함께 읽습니다. 상태(신규 · 견적 보냄 · 진행 · 완료)를 바꾸면 이 기기에 저장되고, 아래 JSON을 복사해 보내면 파일에 반영됩니다. 결제·금액 입력은 이 화면에 없습니다.</p>
+        <div id="reqList"><div class="empty">불러오는 중…</div></div>
+        <textarea class="code" id="reqJson" readonly aria-label="requests.json 반영용" style="min-height:120px;margin-top:10px"></textarea>
+        <button class="btn pri" type="button" id="reqCopy" style="margin-top:8px">JSON 복사</button>
+        <p class="sub" id="reqMsg" style="margin-top:6px">상태를 바꾸면 오른쪽 위 복사 버튼으로 JSON을 만들어 보내 주세요.</p>
+      </div>
+    </section>
+
     <!-- ③ 추가 -->
     <section class="panel" id="p-add" role="tabpanel">
       <div class="box">
@@ -164,7 +179,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         <textarea class="code" id="aJson" readonly aria-label="partners.json에 넣을 항목"></textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
           <button class="btn pri" id="aCopy" type="button">JSON 복사</button>
-          <a class="btn" id="aOpenS" href="#" target="_blank" rel="noopener">사원증 주소(발급 후)</a>
+          <a class="btn" id="aOpenS" href="../partners/" target="_blank" rel="noopener">사원증 주소(발급 후)</a>
         </div>
         <div class="pv" id="aPreview">
           <p class="sub" style="margin-bottom:8px">미리보기 · 실제 발급 아님</p>
@@ -205,7 +220,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var cfg = { pin: '1234', approve_url: '', approve_mail: '', review_days: 2 };
+  var cfg = { pin: null, approve_url: '', approve_mail: '', review_days: 2 };
   var PIN_READY = false;
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
 
@@ -221,18 +236,25 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) cfg = j; check(); }).catch(check);
     function check() {
-      if ($('pw').value === String(cfg.pin || '1234')) {
-        $('gate').hidden = true; $('app').hidden = false;
-        loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm();
-        try { history.replaceState(null, '', location.pathname + '#issued'); } catch (e) {}
+      /* pin이 없으면(공개본 기본값) 잠그지 않는다 — 대신 화면에 '보호 없음'을 밝힌다 */
+      if (!cfg.pin) { $('pwMsg').textContent = '보호 장치가 없는 화면입니다. 실수 방지용으로만 쓰세요.'; enterApp(); return; }
+      if ($('pw').value === String(cfg.pin)) {
+        enterApp();
       } else { $('pwMsg').textContent = '비밀번호가 맞지 않아요'; }
+    }
+    function enterApp() {
+      {
+        $('gate').hidden = true; $('app').hidden = false;
+        loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm(); loadRequests();
+        try { history.replaceState(null, '', location.pathname + '#issued'); } catch (e) {}
+      }
     }
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
-      ['wait', 'issued', 'add', 'contract', 'voice'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
+      ['wait', 'issued', 'add', 'contract', 'voice', 'requests'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
     });
   });
 
@@ -366,6 +388,67 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         else { $('mgJson').select(); document.execCommand('copy'); toast('JSON을 복사했어요'); }
       };
     }).catch(function () {});
+  }
+
+  /* ---------- ⑥ 맞춤 요청 ---------- */
+  var REQ_STATES = ['신규', '견적 보냄', '진행', '완료'];
+  function loadRequests() {
+    Promise.all([
+      fetch('../data/requests.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (arr) {
+      var fileItems = (arr[0] && arr[0].items) || [];
+      var local = [];
+      try { local = JSON.parse(localStorage.getItem('paris-custom-requests') || '[]'); } catch (e) {}
+      var status = {};
+      try { status = JSON.parse(localStorage.getItem('paris-custom-status') || '{}'); } catch (e2) {}
+      var byId = {};
+      fileItems.concat(local).forEach(function (x) {
+        if (!x || !x.store) return;
+        var key = x.id || (x.store + '|' + (x.at || ''));
+        byId[key] = Object.assign({ id: key }, x);
+      });
+      var list = Object.keys(byId).map(function (k) {
+        var it = byId[k];
+        it.status = status[it.id] || it.status || '신규';
+        return it;
+      }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+
+      var box = $('reqList');
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">아직 맞춤 요청이 없습니다.<br><a href="../partners/requests/" style="color:var(--bd-deep);font-weight:800">요청 창구 열기</a></div>';
+        $('reqJson').value = JSON.stringify({ items: [] }, null, 2);
+        return;
+      }
+      box.innerHTML = list.map(function (it) {
+        var sel = '<select data-req="' + esc(it.id) + '" style="height:38px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:0 8px;font:inherit;font-size:12px;font-weight:800;color:var(--bd-deep)">' +
+          REQ_STATES.map(function (st) { return '<option' + (st === it.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>';
+        return '<div class="row"><div><div class="nm">' + esc(it.store) + ' <span style="font-weight:700;font-size:11px;color:var(--bd-deep)">' + esc(it.budget || '') + '</span></div>' +
+          '<div class="mt">' + esc(String(it.at || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(it.contact || '연락처 없음') +
+          (it.when ? ' · 희망 ' + esc(it.when) : '') + '</div>' +
+          '<div class="mt" style="color:var(--bd-ink2)">' + esc(typeof it.needs === 'string' ? it.needs.slice(0, 120) : '') + '</div></div>' +
+          '<div class="r">' + sel + '</div></div>';
+      }).join('');
+      $('reqJson').value = JSON.stringify({ updated_at: new Date().toISOString().slice(0, 10), items: list }, null, 2);
+      Array.prototype.forEach.call(box.querySelectorAll('select[data-req]'), function (sel) {
+        sel.addEventListener('change', function () {
+          var id = sel.getAttribute('data-req');
+          var st = {};
+          try { st = JSON.parse(localStorage.getItem('paris-custom-status') || '{}'); } catch (e3) {}
+          st[id] = sel.value;
+          try { localStorage.setItem('paris-custom-status', JSON.stringify(st)); } catch (e4) {}
+          list.forEach(function (x) { if (x.id === id) x.status = sel.value; });
+          $('reqJson').value = JSON.stringify({ updated_at: new Date().toISOString().slice(0, 10), items: list }, null, 2);
+          $('reqMsg').textContent = '상태를 "' + sel.value + '"로 바꿨습니다. JSON을 복사해 보내면 파일에 반영됩니다.';
+        });
+      });
+      $('reqCopy').onclick = function () {
+        var v = $('reqJson').value;
+        if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('JSON을 복사했어요'); });
+        else { $('reqJson').select(); document.execCommand('copy'); toast('JSON을 복사했어요'); }
+      };
+    }).catch(function () {
+      $('reqList').innerHTML = '<div class="empty">요청 목록을 불러오지 못했어요.</div>';
+    });
   }
 
   function loadPerms() {

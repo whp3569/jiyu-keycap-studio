@@ -6,14 +6,14 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="지유의 피아노">
+<meta name="apple-mobile-web-app-title" content="파리 피아노">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" id="themeColor" content="#FAF7F3">
 <meta name="app-version" content="6.1-piano-lesson">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-<title>지유의 피아노 강습 · v6.1</title>
-<meta name="description" content="지유의 피아노 강습 — 큰 건반 4개, 세로로 떨어지는 음, 딱!/좋아요/아쉬워요/놓쳤어요 판정. 동요·클래식 32곡, 진도 게이지, 건반·반주 볼륨 조절.">
+<title>파리 피아노 · PARIS STUDIO</title>
+<meta name="description" content="파리 피아노 — 큰 건반 4개, 세로로 떨어지는 음, 딱!/좋아요/아쉬워요/놓쳤어요 판정. 동요·클래식 32곡, 진도 게이지, 건반·반주 볼륨 조절.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='10' width='84' height='80' rx='22' fill='%23C0627C'/%3E%3Crect x='19' y='24' width='62' height='50' rx='6' fill='%23FFF8F2'/%3E%3Crect x='30' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='50' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='70' y='24' width='9' height='30' fill='%232B2530'/%3E%3C/svg%3E">
 <script>if(location.search.indexOf("embed=1")>=0)document.documentElement.setAttribute("data-embed","1");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="../rewards.css">
 <style>
 /* ============================================================
-   지유의 피아노 강습 · v6.1
+   파리 피아노 · v6.1
    큰 건반 4개 + 세로 낙하 + 4단 판정 · 테마 5종
    ============================================================ */
 :root{
@@ -462,7 +462,7 @@ b{font-weight:800}
     <a class="k6-home-link" id="homeLink" href="../cafe/" hidden>← 파리 홈</a>
     <div class="k6-brand">
       <span class="k6-logo" id="brandMark" aria-hidden="true">지</span>
-      <div class="k6-tt"><b id="brandName">지유의 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v7.0</span></div>
+      <div class="k6-tt"><b id="brandName">파리 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v7.0</span></div>
     </div>
     <div class="k6-chips">
       <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
@@ -803,7 +803,7 @@ window.V6_SONGS = [
 </script>
 <script>
 /* ============================================================
-   지유의 피아노 강습 · v6.1 엔진
+   파리 피아노 · v6.1 엔진
    - 큰 건반 4개(연습 8개) + 자동 카메라 팬 + 세로 낙하
    - 판정은 오디오 시계(AudioContext.currentTime) 기준
    - 별코인(게임 전용·비환급)은 기존 P와 분리
@@ -854,7 +854,7 @@ window.V6_SONGS = [
     stars: {}, firsts: {}, stages: { kid: 1, classic: 1 }, owned: [],
     streak: 0, lastPlay: '', weekly: { key: '', best: 0, got: false },
     diff: 'normal', theme: 'cream', sound: true, vol: 55, volBg: 60, accomp: true, haptic: 2, offset: -45,
-    brand: { name: '지유의 피아노', sub: '박자에 맞춰 톡톡', mark: '지', tone: 'piano', color: 'rose' },
+    brand: { name: '파리 피아노', sub: '박자에 맞춰 톡톡', mark: '파', tone: 'piano', color: 'rose' },
     seenTip: false, xpDay: null, todayFlags: {},
     v61: false
   };
@@ -1462,7 +1462,7 @@ window.V6_SONGS = [
       '<span class="k6-pill">' + (DB.offset > 0 ? '+' : '') + DB.offset + 'ms</span>' +
       '<button class="k6-pill" type="button" data-open="calc">맞추기 ›</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🏪</span>매장 모드</div><div class="ctl">' +
-      '<button class="k6-pill" type="button" data-open="brand">' + (DB.brand.name || '지유의 피아노') + ' ›</button></div></div>';
+      '<button class="k6-pill" type="button" data-open="brand">' + (DB.brand.name || '파리 피아노') + ' ›</button></div></div>';
     html += '<div class="k6-sheet-foot"><button type="button" data-open="guide">이용 안내 보기</button>' +
       '<button class="main" type="button" id="setDone">닫기</button></div>';
     openSheet('설정', html);
@@ -1624,7 +1624,7 @@ window.V6_SONGS = [
   }
   function applyBrand() {
     var b = brandNow();
-    if ($('brandName')) $('brandName').textContent = b.name || '지유의 피아노';
+    if ($('brandName')) $('brandName').textContent = b.name || '파리 피아노';
     if ($('brandSub')) $('brandSub').textContent = (b.sub || '박자에 맞춰 톡톡') + ' · v6.1';
     if ($('brandMark')) $('brandMark').textContent = b.mark || (b.name || '지').charAt(0);
     var c = BRAND_COLORS[b.color] || BRAND_COLORS.rose;
@@ -1633,13 +1633,13 @@ window.V6_SONGS = [
     st.setProperty('--acc-2', c[1]);
     st.setProperty('--acc-soft', hexA(c[0], 0.10));
     st.setProperty('--acc-line', hexA(c[0], 0.32));
-    document.title = (b.name || '지유의 피아노') + ' · 피아노 강습 v6.1';
+    document.title = (b.name || '파리 피아노') + ' · 피아노 강습 v6.1';
   }
   function openBrandSheet() {
     var b = DB.brand || {};
     var html = '<p class="k6-sheet-sub">매장 이름과 소리를 바꿔 <b>사장님 매장용</b>으로 시연할 수 있어요. 바꾼 값은 이 기기에 저장돼요.</p>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🏪</span>매장 이름</div><div class="ctl">' +
-      '<input class="k6-pill" id="brName" type="text" maxlength="14" value="' + (b.name || '지유의 피아노') + '" ' +
+      '<input class="k6-pill" id="brName" type="text" maxlength="14" value="' + (b.name || '파리 피아노') + '" ' +
       'style="width:150px;text-align:left;padding:0 10px" aria-label="매장 이름"></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🔤</span>로고 글자</div><div class="ctl">' +
       '<input class="k6-pill" id="brMark" type="text" maxlength="1" value="' + (b.mark || '지') + '" ' +
@@ -1682,7 +1682,7 @@ window.V6_SONGS = [
       });
     };
     $('brSave').onclick = function () {
-      if (!DB.brand.name) DB.brand.name = '지유의 피아노';
+      if (!DB.brand.name) DB.brand.name = '파리 피아노';
       if (!DB.brand.mark) DB.brand.mark = DB.brand.name.charAt(0);
       saveDB(); applyBrand(); closeSheet();
       toast('매장 모드로 바꿨어요 · ' + DB.brand.name);
@@ -2437,7 +2437,7 @@ window.V6_SONGS = [
       var store = q.get('store'), mark = q.get('mark'), color = q.get('color'), tone = q.get('tone');
       if (store || mark || color || tone) {
         QB = {
-          name: (store || DB.brand.name || '지유의 피아노').slice(0, 14),
+          name: (store || DB.brand.name || '파리 피아노').slice(0, 14),
           mark: (mark || (store || '지').charAt(0)).slice(0, 1),
           color: BRAND_COLORS[color] ? color : (DB.brand.color || 'rose'),
           tone: BRAND_TONES[tone] ? tone : (DB.brand.tone || 'piano'),

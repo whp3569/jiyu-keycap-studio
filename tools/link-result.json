@@ -1,0 +1,1238 @@
+{
+ "pages": 58,
+ "links": 660,
+ "name_links": 156,
+ "issues": [
+  {
+   "type": "자기 자신",
+   "page": "/about/greeting/index.html",
+   "text": "대표 인사",
+   "href": "../greeting/",
+   "dest": "/about/greeting/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/academy/index.html",
+   "text": "아카데미",
+   "href": "../academy/",
+   "dest": "/academy/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/careers/index.html",
+   "text": "영업 파트너 등록",
+   "href": "./",
+   "dest": "/careers/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/contest/index.html",
+   "text": "공모전",
+   "href": "./",
+   "dest": "/contest/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/credits/index.html",
+   "text": "저작권",
+   "href": "./",
+   "dest": "/credits/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/en/about/index.html",
+   "text": "About",
+   "href": "./",
+   "dest": "/en/about/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/en/brand/index.html",
+   "text": "Brand",
+   "href": "./",
+   "dest": "/en/brand/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/en/data/index.html",
+   "text": "Data",
+   "href": "./",
+   "dest": "/en/data/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/en/index.html",
+   "text": "Home",
+   "href": "./",
+   "dest": "/en/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/index.html",
+   "text": "PARIS STUDIO 홈",
+   "href": "./",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/index.html",
+   "text": "홈",
+   "href": "./",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/install/index.html",
+   "text": "앱 설치 안내",
+   "href": "../install/",
+   "dest": "/install/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/keycap/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "./",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/privacy/index.html",
+   "text": "개인정보처리방침",
+   "href": "./",
+   "dest": "/privacy/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/products/index.html",
+   "text": "영업 품목",
+   "href": "../products/",
+   "dest": "/products/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/terms/index.html",
+   "text": "이용약관",
+   "href": "./",
+   "dest": "/terms/",
+   "status": 200
+  },
+  {
+   "type": "자기 자신",
+   "page": "/wallpaper/index.html",
+   "text": "배경화면",
+   "href": "./",
+   "dest": "/wallpaper/",
+   "status": 200
+  }
+ ],
+ "names": [
+  {
+   "page": "/404.html",
+   "text": "통합 홈으로 가기",
+   "href": "/jiyu-keycap-studio/cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/CREDITS.html",
+   "text": "‹ 파리 홈",
+   "href": "./cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/CREDITS.html",
+   "text": "문의",
+   "href": "./contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/CREDITS.html",
+   "text": "문의",
+   "href": "./contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/CREDITS.html",
+   "text": "문의",
+   "href": "./contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/about/greeting/index.html",
+   "text": "문의",
+   "href": "../../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/about/greeting/index.html",
+   "text": "상담 문의",
+   "href": "../../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/about/greeting/index.html",
+   "text": "파리 스튜디오 소개",
+   "href": "../",
+   "dest": "/about/",
+   "status": 200
+  },
+  {
+   "page": "/about/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/about/index.html",
+   "text": "피아노 게임32곡·진도 게이지·매장 모드. 대기하는 손님에게 한 곡.파리",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/about/index.html",
+   "text": "전화 문의",
+   "href": "tel:01081823375",
+   "dest": "tel:01081823375",
+   "status": ""
+  },
+  {
+   "page": "/about/index.html",
+   "text": "메일 문의",
+   "href": "mailto:whp3569@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
+   "dest": "mailto:whp3569@gmail.com?subject=PARIS%20STUDIO%20%ED%98%91%EC%97%85%20%EB%AC%B8%EC%9D%98",
+   "status": ""
+  },
+  {
+   "page": "/about/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/academy/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/academy/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/academy/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/academy/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/academy/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/admin/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/admin/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/app/index.html",
+   "text": "파리 피아노 바로 열기",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/badge/01081823375/index.html",
+   "text": "문의",
+   "href": "../../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/badge/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/badge/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/badge/index.html",
+   "text": "파리 스튜디오 소개",
+   "href": "../about/",
+   "dest": "/about/",
+   "status": 200
+  },
+  {
+   "page": "/badge/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/board/index.html",
+   "text": "🏠통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/board/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/brand/index.html",
+   "text": "← 파리 통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/cafe/game.html",
+   "text": "← 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/cafe/index.html",
+   "text": "목동점 카페 통합 홈페이지",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/cafe/index.html",
+   "text": "▶ 파리 피아노 v7.0 동요·클래식 32곡 · 진도 게이지 · 매장 모",
+   "href": "game.html",
+   "dest": "/cafe/game.html",
+   "status": 200
+  },
+  {
+   "page": "/cafe/index.html",
+   "text": "파리 피아노32곡·매장 모드 — 바로 연주열기 →",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/cafe/index.html",
+   "text": "08버전 표기와 문의",
+   "href": "#m-version",
+   "dest": "/cafe/#m-version",
+   "status": 200
+  },
+  {
+   "page": "/cafe/index.html",
+   "text": "파리 스튜디오 소개 페이지 열기",
+   "href": "../about/",
+   "dest": "/about/",
+   "status": 200
+  },
+  {
+   "page": "/card/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/careers/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/careers/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/careers/index.html",
+   "text": "문의 남기기",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/changelog/index.html",
+   "text": "‹ 홈으로",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/changelog/index.html",
+   "text": "홈",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/contact/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/contact/index.html",
+   "text": "☎ 영업·문의 전화010-8182-3375 걸기 →",
+   "href": "tel:01081823375",
+   "dest": "tel:01081823375",
+   "status": ""
+  },
+  {
+   "page": "/contact/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "홈",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "공모전",
+   "href": "./",
+   "dest": "/contest/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "상담·문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/contest/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/contract/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/contract/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/contract/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/credits/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/credits/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/credits/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/credits/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/demo/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/demo/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/en/about/index.html",
+   "text": "PARIS STUDIO",
+   "href": "../../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/en/brand/index.html",
+   "text": "PARIS STUDIO",
+   "href": "../../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/en/data/index.html",
+   "text": "PARIS STUDIO",
+   "href": "../../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/en/index.html",
+   "text": "PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/feedback/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/feedback/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/feedback/index.html",
+   "text": "파리 피아노 열기 →",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/guide/sales/index.html",
+   "text": "문의",
+   "href": "../../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/guide/sales/index.html",
+   "text": "전체 메뉴",
+   "href": "../../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "PARIS STUDIO 홈",
+   "href": "./",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "홈",
+   "href": "./",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "전체 메뉴",
+   "href": "links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "M 말랑 키캡 눌러 보기MALLANG KEYCAP책상 위에 올리는 작은 ",
+   "href": "keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "파리 피아노 연주 게임PARIS PIANO카페 피아노로 박자 맞추기 ›",
+   "href": "piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "게임 공모전우리 가게를 게임으로 — 출품 접수",
+   "href": "contest/",
+   "dest": "/contest/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "전체 메뉴",
+   "href": "links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/index.html",
+   "text": "문의",
+   "href": "contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/insight/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "말랑 키캡 눌러 보기책상 위 작은 말랑이",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "파리 피아노 연주 게임카페 피아노로 박자 맞추기",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/install/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/jiyu/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/join/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/join/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/join/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "홈",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "./",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/keycap/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/kiosk/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/links/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/links/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/links/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/notes/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/notes/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/notes/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "전화 문의",
+   "href": "tel:01081823375",
+   "dest": "tel:01081823375",
+   "status": ""
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "전화 문의",
+   "href": "tel:01081823375",
+   "dest": "tel:01081823375",
+   "status": ""
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "메일 문의",
+   "href": "mailto:whp3569@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
+   "dest": "mailto:whp3569@gmail.com?subject=%ED%8C%8C%EB%A6%AC%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98",
+   "status": ""
+  },
+  {
+   "page": "/paris-data/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/partners/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/partners/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/partners/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/partners/requests/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/piano/index.html",
+   "text": "말랑 키캡 구경하기 ›",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/piano/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/piano/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의 화면",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의 화면",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의 화면",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의 남기기",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/privacy/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/products/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/products/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/products/index.html",
+   "text": "상담 문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/qr/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/s/01081823375/index.html",
+   "text": "파리 홈",
+   "href": "../../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/s/01081823375/index.html",
+   "text": "문의",
+   "href": "../../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/s/01081823375/index.html",
+   "text": "홈",
+   "href": "https://whp3569.github.io/jiyu-keycap-studio/",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/shop/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/status/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/status/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/status/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/status/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/status/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/taste/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/taste/index.html",
+   "text": "통합 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/taste/index.html",
+   "text": "파리 피아노",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/terms/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/terms/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/terms/index.html",
+   "text": "문의 남기기",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/terms/index.html",
+   "text": "문의",
+   "href": "../contact/",
+   "dest": "/contact/",
+   "status": 200
+  },
+  {
+   "page": "/terms/index.html",
+   "text": "홈",
+   "href": "../cafe/",
+   "dest": "/cafe/",
+   "status": 200
+  },
+  {
+   "page": "/wallpaper/index.html",
+   "text": "‹ PARIS STUDIO",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/wallpaper/index.html",
+   "text": "말랑 키캡 눌러 보기",
+   "href": "../keycap/",
+   "dest": "/keycap/",
+   "status": 200
+  },
+  {
+   "page": "/wallpaper/index.html",
+   "text": "파리 피아노 연주 게임",
+   "href": "../piano/",
+   "dest": "/piano/",
+   "status": 200
+  },
+  {
+   "page": "/wallpaper/index.html",
+   "text": "전체 메뉴",
+   "href": "../links/",
+   "dest": "/links/",
+   "status": 200
+  },
+  {
+   "page": "/why/index.html",
+   "text": "‹ 파리 홈",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/why/index.html",
+   "text": "홈으로",
+   "href": "../",
+   "dest": "/",
+   "status": 200
+  },
+  {
+   "page": "/why/index.html",
+   "text": "파리 스튜디오 소개",
+   "href": "../about/",
+   "dest": "/about/",
+   "status": 200
+  }
+ ],
+ "note": "로고(PARIS STUDIO)·홈은 사이트 루트, 파리 피아노는 /piano/, 말랑 키캡은 /keycap/, 공모전은 /contest/, 문의는 /contact/."
+}

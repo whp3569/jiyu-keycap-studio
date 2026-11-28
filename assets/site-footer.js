@@ -45,6 +45,11 @@
       sc.src = prefix() + 'assets/site-nav.js';
       document.body.appendChild(sc);
     }
+    if (!document.querySelector('script[src$="counter.js"]')) {
+      var ct = document.createElement('script');
+      ct.src = prefix() + 'assets/counter.js';
+      document.body.appendChild(ct);
+    }
   }
   function prefix() {
     var s = document.querySelector('script[src$="site-footer.js"]');

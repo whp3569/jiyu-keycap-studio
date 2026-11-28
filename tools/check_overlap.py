@@ -20,6 +20,7 @@ PAGES = [
     '/products/', '/careers/', '/partners/', '/badge/', '/badge/01081823375/', '/s/01081823375/',
     '/join/', '/card/', '/contact/', '/privacy/', '/terms/', '/credits/', '/en/', '/links/',
     '/admin/', '/multicam/', '/clover/', '/contract/', '/contract/print/', '/guide/sales/',
+    '/why/', '/partners/requests/', '/partners/benefits/',
 ]
 
 MEASURE = """() => {

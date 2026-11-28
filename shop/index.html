@@ -1538,7 +1538,9 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 </head>
 <body class="vw-page">
 <div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
-<style>.demo-top{position:sticky;top:0;z-index:9997;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+<style>html{--demo-h:0px}
+.mk-scope{top:var(--demo-h,0px)}
+.demo-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
  background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
  padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
 .demo-top span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
@@ -1558,7 +1560,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         </div>
       </div>
       <div class="topr">
-        <a class="nvg-brand" href="../brand/">브랜드</a><a class="nvg-brand" href="../app/">앱</a>
+        <a class="nvg-brand" href="../brand/">브랜드</a><a class="nvg-brand" href="../piano/">파리 피아노</a>
         <button class="iconbtn" id="topAuth" type="button" aria-label="로그인 · 마이페이지">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>
         </button>
@@ -1645,7 +1647,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
               <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b><i class="ex">(임시)</i></span>
               <span>개인정보 보호책임자 <b>박현욱</b></span>
               <span>대표전화 <a href="tel:01081823375">010-8182-3375</a></span>
-              <span>이메일 <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
+              <span>이메일 <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></span>
             </div>
             <div class="sf-links">
               <button type="button" data-legal="terms">이용약관</button>
@@ -4296,5 +4298,22 @@ renderTopAuth();
 <script src="../assets/paris-track.js"></script>
 <script src="../assets/site-info.js"></script>
 <script src="../assets/site-footer.js"></script>
+
+<script>
+/* 상단 데모 안내 바 높이를 실측해 앱 영역을 그만큼 내린다 (v7.4) */
+(function () {
+  var d = document.querySelector('.demo-top');
+  if (!d) return;
+  function apply() {
+    var h = Math.round(d.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--demo-h', h + 'px');
+  }
+  apply();
+  window.addEventListener('resize', apply);
+  window.addEventListener('load', apply);
+  if (window.ResizeObserver) new ResizeObserver(apply).observe(d);
+  setTimeout(apply, 400);
+})();
+</script>
 </body>
 </html>

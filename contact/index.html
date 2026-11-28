@@ -200,15 +200,18 @@ h1 em{font-style:normal;color:var(--rose-d)}
     if (store.length < 2) { $('msg').textContent = '매장 이름을 두 글자 이상 적어 주세요.'; $('fStore').focus(); return; }
     if (!wants.length) { $('msg').textContent = '원하는 것을 하나 이상 골라 주세요.'; return; }
     $('msg').textContent = '';
+    var partner = '';
+    try { partner = sessionStorage.getItem('paris_partner') || ''; } catch (e0) {}
     var rec = { at: new Date().toISOString(), store: store, kind: kind, wants: wants,
-      contact: $('fContact').value.trim(), memo: $('fMemo').value.trim() };
+      contact: $('fContact').value.trim(), memo: $('fMemo').value.trim(), partner: partner };
     try { localStorage.setItem('paris-contact-v1', JSON.stringify(rec)); } catch (e2) {}
     try { if (window.ParisTrack) ParisTrack.track('contact', { page: '/contact/' }); } catch (e3) {}
     $('doneTitle').textContent = store + ' — 접수됐어요.';
     $('doneSub').textContent = '원하는 것: ' + wants.join(' · ') + ' · ' + CFG.sla;
     $('form').hidden = true; $('done').classList.add('on');
     var text = '[PARIS STUDIO 상담 신청]\n매장: ' + store + ' (' + kind + ')\n원하는 것: ' + wants.join(', ') +
-      '\n연락처: ' + (rec.contact || '-') + '\n메모: ' + (rec.memo || '-') + '\n시각: ' + rec.at;
+      '\n연락처: ' + (rec.contact || '-') + '\n메모: ' + (rec.memo || '-') +
+      (partner ? '\n담당 영업자(링크): ' + partner : '') + '\n시각: ' + rec.at;
     $('mailLink').href = 'mailto:pariscafelive@gmail.com?subject=' + encodeURIComponent('[상담] ' + store) +
       '&body=' + encodeURIComponent(text);
     $('copyBtn').onclick = function () {
@@ -228,7 +231,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 <script src="../viewswitch.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script>
-(function(){ try { var n=sessionStorage.getItem('paris_partner'); if(n){ var el=document.getElementById('consultPartner'); if(el){ el.hidden=false; el.textContent='담당 영업자에게 바로 전달됩니다 ('+n+') · 다른 담당자를 찾으시려면 주소 모음의 담당 영업자 목록을 보세요.'; } } } catch(e){} })();
+(function(){ try { var n=sessionStorage.getItem('paris_partner'); if(n){ var el=document.getElementById('consultPartner'); if(el){ el.hidden=false; el.textContent='담당 영업자 링크('+n+')로 들어오셨어요. 보내실 때 이 번호가 함께 적혀 본사로 접수됩니다. 담당자를 바꾸려면 전체 메뉴의 담당 영업자 목록을 보세요.'; } } } catch(e){} })();
 </script>
 </body>
 </html>

@@ -1,8 +1,6 @@
 {
  "widths": [
-  360,
-  390,
-  1440
+  390
  ],
  "pages": [
   "/",
@@ -48,32 +46,17 @@
   "/clover/",
   "/contract/",
   "/contract/print/",
-  "/guide/sales/"
+  "/guide/sales/",
+  "/why/",
+  "/partners/requests/",
+  "/partners/benefits/"
  ],
  "checks": {
-  "/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — 말랑 키캡 · 파리 피아노",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "미션 접기",
-     "h": 36,
-     "w": 51
-    }
-   ],
-   "covered": [],
-   "loadMs": 915
-  },
   "/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "PARIS STUDIO — 말랑 키캡 · 파리 피아노",
    "hOver": 0,
@@ -89,59 +72,13 @@
     }
    ],
    "covered": [],
-   "loadMs": 672
-  },
-  "/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — 말랑 키캡 · 파리 피아노",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "미션 접기",
-     "h": 36,
-     "w": 51
-    }
-   ],
-   "covered": [],
-   "loadMs": 712
-  },
-  "/keycap/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "말랑 키캡 · MALLANG KEYCAP — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 682
+   "loadMs": 765
   },
   "/keycap/|390": {
    "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "말랑 키캡 · MALLANG KEYCAP — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 585
-  },
-  "/keycap/|1440": {
-   "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "말랑 키캡 · MALLANG KEYCAP — PARIS STUDIO",
    "hOver": 0,
@@ -151,77 +88,19 @@
    "dupIds": [],
    "tiny": [
     {
-     "txt": "미션 접기",
+     "txt": "🔊 소리 켜짐",
      "h": 36,
-     "w": 51
+     "w": 84
     }
    ],
    "covered": [],
-   "loadMs": 751
-  },
-  "/piano/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 피아노 · PARIS PIANO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "＋ 홈",
-     "h": 28,
-     "w": 41
-    },
-    {
-     "txt": "🎵곡",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "🎯난이도",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "🎨테마",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "⚙️설정",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "미션 보기",
-     "h": 36,
-     "w": 51
-    },
-    {
-     "txt": "🧸 동요",
-     "h": 34,
-     "w": 165
-    },
-    {
-     "txt": "🎼 클래식",
-     "h": 34,
-     "w": 165
-    },
-    {
-     "txt": "시작",
-     "h": 24,
-     "w": 38
-    }
-   ],
-   "covered": [],
-   "loadMs": 748
+   "loadMs": 667
   },
   "/piano/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "파리 피아노 · PARIS PIANO",
    "hOver": 0,
@@ -231,9 +110,9 @@
    "dupIds": [],
    "tiny": [
     {
-     "txt": "＋ 홈",
+     "txt": "설치",
      "h": 28,
-     "w": 41
+     "w": 38
     },
     {
      "txt": "🎵곡",
@@ -277,85 +156,13 @@
     }
    ],
    "covered": [],
-   "loadMs": 755
-  },
-  "/piano/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 피아노 · PARIS PIANO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "＋ 홈",
-     "h": 28,
-     "w": 41
-    },
-    {
-     "txt": "🎵곡",
-     "h": 38,
-     "w": 131
-    },
-    {
-     "txt": "🎯난이도",
-     "h": 38,
-     "w": 131
-    },
-    {
-     "txt": "🎨테마",
-     "h": 38,
-     "w": 131
-    },
-    {
-     "txt": "⚙️설정",
-     "h": 38,
-     "w": 131
-    },
-    {
-     "txt": "미션 보기",
-     "h": 36,
-     "w": 51
-    },
-    {
-     "txt": "🧸 동요",
-     "h": 34,
-     "w": 265
-    },
-    {
-     "txt": "🎼 클래식",
-     "h": 34,
-     "w": 265
-    },
-    {
-     "txt": "시작",
-     "h": 24,
-     "w": 38
-    }
-   ],
-   "covered": [],
-   "loadMs": 661
-  },
-  "/contest/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 게임 공모전 · PARIS GAME AWARD — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 749
+   "loadMs": 689
   },
   "/contest/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "파리 게임 공모전 · PARIS GAME AWARD — PARIS STUDIO",
    "hOver": 0,
@@ -365,39 +172,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 771
-  },
-  "/contest/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 게임 공모전 · PARIS GAME AWARD — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 657
-  },
-  "/wallpaper/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "말랑 키캡 배경화면 · 무료 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 675
+   "loadMs": 688
   },
   "/wallpaper/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "말랑 키캡 배경화면 · 무료 — PARIS STUDIO",
    "hOver": 0,
@@ -407,35 +188,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 705
-  },
-  "/wallpaper/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "말랑 키캡 배경화면 · 무료 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 745
-  },
-  "/kiosk/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "키오스크 연습 화면 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 553
+   "loadMs": 666
   },
   "/kiosk/|390": {
    "status": 200,
@@ -449,35 +202,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 538
-  },
-  "/kiosk/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "키오스크 연습 화면 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 519
-  },
-  "/qr/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "QR 한 장 세트 · 인쇄용 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 606
+   "loadMs": 521
   },
   "/qr/|390": {
    "status": 200,
@@ -491,35 +216,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 595
-  },
-  "/qr/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "QR 한 장 세트 · 인쇄용 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 602
-  },
-  "/jiyu/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 작품 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 632
+   "loadMs": 580
   },
   "/jiyu/|390": {
    "status": 200,
@@ -533,107 +230,43 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 682
-  },
-  "/jiyu/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 작품 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 688
-  },
-  "/install/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "홈 화면에 앱처럼 추가 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 650
+   "loadMs": 622
   },
   "/install/|390": {
    "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "홈 화면에 앱처럼 추가 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 647
-  },
-  "/install/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "홈 화면에 앱처럼 추가 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 644
-  },
-  "/cafe/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO · 파리(PARIS) 목동점 — 파리 키캡 · 마켓 · 보드 · 시네마 · 라이브",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "로그인",
-     "h": 34,
-     "w": 34
-    },
-    {
-     "txt": "📖사용 매뉴얼",
-     "h": 36,
-     "w": 38
-    },
-    {
-     "txt": "🔑관리자",
-     "h": 36,
-     "w": 38
-    },
-    {
-     "txt": "사업자 정보",
-     "h": 13,
-     "w": 41
-    }
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
    ],
+   "warnCount": 0,
+   "title": "홈 화면에 앱처럼 추가 — PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
    "covered": [],
-   "loadMs": 863
+   "loadMs": 658
   },
   "/cafe/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "PARIS STUDIO · 파리(PARIS) 목동점 — 파리 키캡 · 마켓 · 보드 · 시네마 · 라이브",
    "hOver": 0,
    "broken": [],
-   "ratio": [],
+   "ratio": [
+    {
+     "src": "why-paris-studio.png",
+     "want": 0.8,
+     "got": 1
+    }
+   ],
    "noAlt": [],
    "dupIds": [],
    "tiny": [
@@ -659,93 +292,13 @@
     }
    ],
    "covered": [],
-   "loadMs": 879
-  },
-  "/cafe/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO · 파리(PARIS) 목동점 — 파리 키캡 · 마켓 · 보드 · 시네마 · 라이브",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "사업자 정보",
-     "h": 15,
-     "w": 47
-    }
-   ],
-   "covered": [],
-   "loadMs": 878
-  },
-  "/cafe/game.html|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 피아노 · 피아노 강습 v6.1",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "＋ 홈",
-     "h": 28,
-     "w": 41
-    },
-    {
-     "txt": "🎵곡",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "🎯난이도",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "🎨테마",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "⚙️설정",
-     "h": 38,
-     "w": 81
-    },
-    {
-     "txt": "🧸 동요",
-     "h": 34,
-     "w": 165
-    },
-    {
-     "txt": "🎼 클래식",
-     "h": 34,
-     "w": 165
-    },
-    {
-     "txt": "시작",
-     "h": 24,
-     "w": 38
-    }
-   ],
-   "covered": [
-    {
-     "txt": "← 파리 홈",
-     "by": ""
-    }
-   ],
-   "loadMs": 640
+   "loadMs": 782
   },
   "/cafe/game.html|390": {
    "status": 200,
    "errors": [],
    "warnCount": 0,
-   "title": "지유의 피아노 · 피아노 강습 v6.1",
+   "title": "파리 피아노 · 피아노 강습 v6.1",
    "hOver": 0,
    "broken": [],
    "ratio": [],
@@ -753,9 +306,9 @@
    "dupIds": [],
    "tiny": [
     {
-     "txt": "＋ 홈",
+     "txt": "설치",
      "h": 28,
-     "w": 41
+     "w": 38
     },
     {
      "txt": "🎵곡",
@@ -799,13 +352,16 @@
      "by": ""
     }
    ],
-   "loadMs": 624
+   "loadMs": 621
   },
-  "/cafe/game.html|1440": {
+  "/app/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
-   "title": "지유의 피아노 · 피아노 강습 v6.1",
+   "title": "파리 피아노 · PARIS PIANO",
    "hOver": 0,
    "broken": [],
    "ratio": [],
@@ -813,39 +369,44 @@
    "dupIds": [],
    "tiny": [
     {
-     "txt": "＋ 홈",
+     "txt": "설치",
      "h": 28,
-     "w": 41
+     "w": 38
     },
     {
      "txt": "🎵곡",
      "h": 38,
-     "w": 131
+     "w": 88
     },
     {
      "txt": "🎯난이도",
      "h": 38,
-     "w": 131
+     "w": 88
     },
     {
      "txt": "🎨테마",
      "h": 38,
-     "w": 131
+     "w": 88
     },
     {
      "txt": "⚙️설정",
      "h": 38,
-     "w": 131
+     "w": 88
+    },
+    {
+     "txt": "미션 보기",
+     "h": 36,
+     "w": 51
     },
     {
      "txt": "🧸 동요",
      "h": 34,
-     "w": 265
+     "w": 180
     },
     {
      "txt": "🎼 클래식",
      "h": 34,
-     "w": 265
+     "w": 180
     },
     {
      "txt": "시작",
@@ -854,83 +415,14 @@
     }
    ],
    "covered": [],
-   "loadMs": 620
-  },
-  "/app/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 피아노 강습 · v7.0 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 708
-  },
-  "/app/|390": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 피아노 강습 · v7.0 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 695
-  },
-  "/app/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "지유의 피아노 강습 · v7.0 — PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 723
-  },
-  "/demo/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "매장 데모 링크 만들기 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "피아노",
-     "h": 38,
-     "w": 64
-    },
-    {
-     "txt": "뮤직박스",
-     "h": 38,
-     "w": 76
-    },
-    {
-     "txt": "오르간",
-     "h": 38,
-     "w": 64
-    }
-   ],
-   "covered": [],
-   "loadMs": 737
+   "loadMs": 640
   },
   "/demo/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "매장 데모 링크 만들기 · PARIS STUDIO",
    "hOver": 0,
@@ -956,146 +448,14 @@
     }
    ],
    "covered": [],
-   "loadMs": 687
-  },
-  "/demo/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "매장 데모 링크 만들기 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "피아노",
-     "h": 38,
-     "w": 64
-    },
-    {
-     "txt": "뮤직박스",
-     "h": 38,
-     "w": 76
-    },
-    {
-     "txt": "오르간",
-     "h": 38,
-     "w": 64
-    }
-   ],
-   "covered": [],
-   "loadMs": 782
-  },
-  "/taste/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "오늘 뭐 먹지 · 내 취향으로 고르는 한 끼 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "10분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "20분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "30분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "1시간",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "3천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "5천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "8천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "1.2만원",
-     "h": 38,
-     "w": 63
-    },
-    {
-     "txt": "안 매움",
-     "h": 38,
-     "w": 62
-    },
-    {
-     "txt": "약간",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "보통",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "매움",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "대두",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "달걀",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "생선",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "돼지고기",
-     "h": 38,
-     "w": 70
-    },
-    {
-     "txt": "글루텐",
-     "h": 38,
-     "w": 59
-    },
-    {
-     "txt": "유제품",
-     "h": 38,
-     "w": 59
-    }
-   ],
-   "covered": [],
-   "loadMs": 686
+   "loadMs": 767
   },
   "/taste/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "오늘 뭐 먹지 · 내 취향으로 고르는 한 끼 | PARIS STUDIO",
    "hOver": 0,
@@ -1196,351 +556,14 @@
     }
    ],
    "covered": [],
-   "loadMs": 693
-  },
-  "/taste/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "오늘 뭐 먹지 · 내 취향으로 고르는 한 끼 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "10분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "20분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "30분",
-     "h": 38,
-     "w": 49
-    },
-    {
-     "txt": "1시간",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "3천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "5천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "8천원",
-     "h": 38,
-     "w": 54
-    },
-    {
-     "txt": "1.2만원",
-     "h": 38,
-     "w": 63
-    },
-    {
-     "txt": "안 매움",
-     "h": 38,
-     "w": 62
-    },
-    {
-     "txt": "약간",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "보통",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "매움",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "대두",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "달걀",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "생선",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "돼지고기",
-     "h": 38,
-     "w": 70
-    },
-    {
-     "txt": "글루텐",
-     "h": 38,
-     "w": 59
-    },
-    {
-     "txt": "유제품",
-     "h": 38,
-     "w": 59
-    },
-    {
-     "txt": "1명",
-     "h": 38,
-     "w": 43
-    },
-    {
-     "txt": "2명",
-     "h": 38,
-     "w": 43
-    },
-    {
-     "txt": "4명",
-     "h": 38,
-     "w": 43
-    },
-    {
-     "txt": "상관없음",
-     "h": 38,
-     "w": 70
-    },
-    {
-     "txt": "든든하게",
-     "h": 38,
-     "w": 70
-    },
-    {
-     "txt": "가볍게",
-     "h": 38,
-     "w": 59
-    },
-    {
-     "txt": "야식",
-     "h": 38,
-     "w": 48
-    },
-    {
-     "txt": "아이와",
-     "h": 38,
-     "w": 59
-    }
-   ],
-   "covered": [],
-   "loadMs": 698
-  },
-  "/board/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 보드 (PARIS BOARD) · 파리(PARIS) 목동점",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "📱\n        우리 매장 QR로",
-     "h": 18,
-     "w": 316
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 22
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 22
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 22
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 22
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 22
-    },
-    {
-     "txt": "B",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "A-",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "A+",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "😊",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "✏️남기기",
-     "h": 34,
-     "w": 62
-    },
-    {
-     "txt": "최신순",
-     "h": 22,
-     "w": 44
-    },
-    {
-     "txt": "하트순",
-     "h": 22,
-     "w": 44
-    },
-    {
-     "txt": "🔑관리자 입장",
-     "h": 12,
-     "w": 54
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "1",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "2",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "3",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "4",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "5",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "6",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "7",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "8",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "9",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "지우기",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "0",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "←",
-     "h": 38,
-     "w": 83
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "B",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "I",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "U",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "A-",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "A+",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "😊",
-     "h": 23,
-     "w": 23
-    }
-   ],
-   "covered": [],
-   "loadMs": 788
+   "loadMs": 683
   },
   "/board/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "파리 보드 (PARIS BOARD) · 파리(PARIS) 목동점",
    "hOver": 0,
@@ -1731,246 +754,14 @@
     }
    ],
    "covered": [],
-   "loadMs": 719
-  },
-  "/board/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 보드 (PARIS BOARD) · 파리(PARIS) 목동점",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "📱\n        우리 매장 QR로",
-     "h": 30,
-     "w": 406
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "♥",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "B",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "A-",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "A+",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "😊",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "✏️남기기",
-     "h": 34,
-     "w": 62
-    },
-    {
-     "txt": "최신순",
-     "h": 22,
-     "w": 44
-    },
-    {
-     "txt": "하트순",
-     "h": 22,
-     "w": 44
-    },
-    {
-     "txt": "🔑관리자 입장",
-     "h": 12,
-     "w": 54
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "1",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "2",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "3",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "4",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "5",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "6",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "7",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "8",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "9",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "지우기",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "0",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "←",
-     "h": 38,
-     "w": 124
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "✕",
-     "h": 25,
-     "w": 25
-    },
-    {
-     "txt": "B",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "I",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "U",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "A-",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "A+",
-     "h": 23,
-     "w": 23
-    },
-    {
-     "txt": "😊",
-     "h": 23,
-     "w": 23
-    }
-   ],
-   "covered": [],
-   "loadMs": 912
-  },
-  "/shop/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 마켓 (PARIS MARKET) · 굿즈·메뉴 데모",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "?",
-     "h": 24,
-     "w": 24
-    },
-    {
-     "txt": "+",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "+",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "+",
-     "h": 26,
-     "w": 26
-    },
-    {
-     "txt": "+",
-     "h": 26,
-     "w": 26
-    }
-   ],
-   "covered": [],
-   "loadMs": 602
+   "loadMs": 732
   },
   "/shop/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "파리 마켓 (PARIS MARKET) · 굿즈·메뉴 데모",
    "hOver": 0,
@@ -2015,72 +806,7 @@
      "by": "mk-scope"
     }
    ],
-   "loadMs": 662
-  },
-  "/shop/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 마켓 (PARIS MARKET) · 굿즈·메뉴 데모",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "?",
-     "h": 30,
-     "w": 30
-    },
-    {
-     "txt": "+",
-     "h": 28,
-     "w": 28
-    },
-    {
-     "txt": "+",
-     "h": 28,
-     "w": 28
-    },
-    {
-     "txt": "+",
-     "h": 28,
-     "w": 28
-    },
-    {
-     "txt": "+",
-     "h": 28,
-     "w": 28
-    }
-   ],
-   "covered": [],
-   "loadMs": 691
-  },
-  "/feedback/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "업데이트 제안 · 파리(PARIS)",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "직접 쓰기 ＋",
-     "h": 39,
-     "w": 71
-    },
-    {
-     "txt": "되돌리기",
-     "h": 31,
-     "w": 64
-    }
-   ],
-   "covered": [],
-   "loadMs": 661
+   "loadMs": 679
   },
   "/feedback/|390": {
    "status": 200,
@@ -2107,48 +833,12 @@
    "covered": [],
    "loadMs": 628
   },
-  "/feedback/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "업데이트 제안 · 파리(PARIS)",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "직접 쓰기 ＋",
-     "h": 39,
-     "w": 71
-    },
-    {
-     "txt": "되돌리기",
-     "h": 31,
-     "w": 64
-    }
-   ],
-   "covered": [],
-   "loadMs": 634
-  },
-  "/about/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — 우리가 만드는 이유 · Why we build",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 694
-  },
   "/about/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "PARIS STUDIO — 우리가 만드는 이유 · Why we build",
    "hOver": 0,
@@ -2158,85 +848,31 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 684
-  },
-  "/about/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — 우리가 만드는 이유 · Why we build",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 686
-  },
-  "/about/greeting/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "대표 인사말 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 664
+   "loadMs": 553
   },
   "/about/greeting/|390": {
    "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "대표 인사말 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 664
-  },
-  "/about/greeting/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "대표 인사말 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 679
-  },
-  "/brand/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 브랜드 — PARIS STUDIO 브랜드 페이퍼",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [
-    "assets/mascot-hi.svg",
-    "assets/mascot-wave.svg",
-    "assets/mascot-point.svg"
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
    ],
+   "warnCount": 0,
+   "title": "대표 인사말 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 599
+   "loadMs": 689
   },
   "/brand/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "파리 브랜드 — PARIS STUDIO 브랜드 페이퍼",
    "hOver": 0,
@@ -2250,43 +886,14 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 625
-  },
-  "/brand/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 브랜드 — PARIS STUDIO 브랜드 페이퍼",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [
-    "assets/mascot-hi.svg",
-    "assets/mascot-wave.svg",
-    "assets/mascot-point.svg"
-   ],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 598
-  },
-  "/academy/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 아카데미 (PARIS ACADEMY) · 라이브 클래스",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 713
+   "loadMs": 654
   },
   "/academy/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "파리 아카데미 (PARIS ACADEMY) · 라이브 클래스",
    "hOver": 0,
@@ -2296,39 +903,14 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 712
-  },
-  "/academy/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 아카데미 (PARIS ACADEMY) · 라이브 클래스",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 794
-  },
-  "/paris-data/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 데이터 · 매장 촬영에서 AI 데이터까지 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 692
+   "loadMs": 734
   },
   "/paris-data/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "파리 데이터 · 매장 촬영에서 AI 데이터까지 | PARIS STUDIO",
    "hOver": 0,
@@ -2338,39 +920,14 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 691
-  },
-  "/paris-data/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "파리 데이터 · 매장 촬영에서 AI 데이터까지 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 701
-  },
-  "/status/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "살아 있는 파리 · 사이트 상태 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 668
+   "loadMs": 666
   },
   "/status/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "살아 있는 파리 · 사이트 상태 | PARIS STUDIO",
    "hOver": 0,
@@ -2380,39 +937,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 655
-  },
-  "/status/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "살아 있는 파리 · 사이트 상태 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 667
-  },
-  "/changelog/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "변경 내역 · Changelog | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 643
+   "loadMs": 663
   },
   "/changelog/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "변경 내역 · Changelog | PARIS STUDIO",
    "hOver": 0,
@@ -2422,39 +953,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 690
-  },
-  "/changelog/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "변경 내역 · Changelog | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 695
-  },
-  "/products/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업 품목 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 686
+   "loadMs": 672
   },
   "/products/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "영업 품목 · PARIS STUDIO",
    "hOver": 0,
@@ -2464,39 +969,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 647
-  },
-  "/products/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업 품목 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 669
-  },
-  "/careers/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업을 함께할 사람 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 722
+   "loadMs": 658
   },
   "/careers/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "영업을 함께할 사람 · PARIS STUDIO",
    "hOver": 0,
@@ -2506,35 +985,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 630
-  },
-  "/careers/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업을 함께할 사람 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 687
-  },
-  "/partners/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "담당 영업자 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 651
+   "loadMs": 550
   },
   "/partners/|390": {
    "status": 200,
@@ -2548,39 +999,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 698
-  },
-  "/partners/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "담당 영업자 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 641
-  },
-  "/badge/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "온라인 명함 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 588
+   "loadMs": 637
   },
   "/badge/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "온라인 명함 · PARIS STUDIO",
    "hOver": 0,
@@ -2590,39 +1015,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 553
-  },
-  "/badge/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "온라인 명함 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 583
-  },
-  "/badge/01081823375/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "박현욱 명함 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 768
+   "loadMs": 543
   },
   "/badge/01081823375/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "박현욱 명함 · PARIS STUDIO",
    "hOver": 0,
@@ -2632,39 +1031,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 648
-  },
-  "/badge/01081823375/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "박현욱 명함 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 703
-  },
-  "/s/01081823375/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "박현욱 사원증 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 706
+   "loadMs": 791
   },
   "/s/01081823375/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "박현욱 사원증 · PARIS STUDIO",
    "hOver": 0,
@@ -2674,39 +1047,13 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 645
-  },
-  "/s/01081823375/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "박현욱 사원증 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 665
-  },
-  "/join/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업자 명함 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 567
+   "loadMs": 658
   },
   "/join/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "영업자 명함 신청 · PARIS STUDIO",
    "hOver": 0,
@@ -2716,209 +1063,15 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 560
-  },
-  "/join/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업자 명함 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 564
-  },
-  "/card/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "명함 제작 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 622
+   "loadMs": 573
   },
   "/card/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
    "warnCount": 0,
    "title": "명함 제작 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 705
-  },
-  "/card/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "명함 제작 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 664
-  },
-  "/contact/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "상담·체험 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 620
-  },
-  "/contact/|390": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "상담·체험 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 634
-  },
-  "/contact/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "상담·체험 신청 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 633
-  },
-  "/privacy/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "개인정보처리방침 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 662
-  },
-  "/privacy/|390": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "개인정보처리방침 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 669
-  },
-  "/privacy/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "개인정보처리방침 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 714
-  },
-  "/terms/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "이용약관 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 698
-  },
-  "/terms/|390": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "이용약관 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 722
-  },
-  "/terms/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "이용약관 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 668
-  },
-  "/credits/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "저작권·라이선스 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 644
-  },
-  "/credits/|390": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "저작권·라이선스 · PARIS STUDIO",
    "hOver": 0,
    "broken": [],
    "ratio": [],
@@ -2928,9 +1081,61 @@
    "covered": [],
    "loadMs": 646
   },
-  "/credits/|1440": {
+  "/contact/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "warnCount": 0,
+   "title": "상담·체험 신청 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
+   "covered": [],
+   "loadMs": 674
+  },
+  "/privacy/|390": {
+   "status": 200,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "warnCount": 0,
+   "title": "개인정보처리방침 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
+   "covered": [],
+   "loadMs": 655
+  },
+  "/terms/|390": {
+   "status": 200,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "warnCount": 0,
+   "title": "이용약관 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
+   "covered": [],
+   "loadMs": 682
+  },
+  "/credits/|390": {
+   "status": 200,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "저작권·라이선스 · PARIS STUDIO",
    "hOver": 0,
@@ -2940,21 +1145,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 629
-  },
-  "/en/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — We build the face of small shops",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 597
+   "loadMs": 636
   },
   "/en/|390": {
    "status": 200,
@@ -2968,85 +1159,16 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 603
-  },
-  "/en/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO — We build the face of small shops",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 632
-  },
-  "/links/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO · 주소 모음",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 712
+   "loadMs": 606
   },
   "/links/|390": {
    "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO · 주소 모음",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 710
-  },
-  "/links/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "PARIS STUDIO · 주소 모음",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "복사",
-     "h": 38,
-     "w": 52
-    },
-    {
-     "txt": "복사",
-     "h": 38,
-     "w": 52
-    },
-    {
-     "txt": "복사",
-     "h": 38,
-     "w": 52
-    }
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
    ],
-   "covered": [],
-   "loadMs": 603
-  },
-  "/admin/|360": {
-   "status": 200,
-   "errors": [],
    "warnCount": 0,
-   "title": "담당 영업자 관리 · PARIS STUDIO",
+   "title": "전체 메뉴 · PARIS STUDIO",
    "hOver": 0,
    "broken": [],
    "ratio": [],
@@ -3054,7 +1176,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 575
+   "loadMs": 661
   },
   "/admin/|390": {
    "status": 200,
@@ -3068,39 +1190,14 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 545
-  },
-  "/admin/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "담당 영업자 관리 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 554
-  },
-  "/multicam/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "멀티캠 즉흥 촬영 · 개념 시연 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 612
+   "loadMs": 550
   },
   "/multicam/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "멀티캠 즉흥 촬영 · 개념 시연 | PARIS STUDIO",
    "hOver": 0,
@@ -3111,80 +1208,6 @@
    "tiny": [],
    "covered": [],
    "loadMs": 612
-  },
-  "/multicam/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "멀티캠 즉흥 촬영 · 개념 시연 | PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 635
-  },
-  "/clover/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "🍀 클로버 다마고치",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "🍚 밥 주기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "⚽ 놀아 주기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "🛁 씻기기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "🍰 간식 뽑기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "👗 꾸미기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "💤 재우기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "🎲 가위바위보",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "🚶 산책 가기",
-     "h": 37,
-     "w": 90
-    },
-    {
-     "txt": "💊 건강 체크",
-     "h": 37,
-     "w": 90
-    }
-   ],
-   "covered": [],
-   "loadMs": 543
   },
   "/clover/|390": {
    "status": 200,
@@ -3244,85 +1267,14 @@
     }
    ],
    "covered": [],
-   "loadMs": 528
-  },
-  "/clover/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "🍀 클로버 다마고치",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [
-    {
-     "txt": "🍚 밥 주기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "⚽ 놀아 주기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "🛁 씻기기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "🍰 간식 뽑기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "👗 꾸미기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "💤 재우기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "🎲 가위바위보",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "🚶 산책 가기",
-     "h": 37,
-     "w": 103
-    },
-    {
-     "txt": "💊 건강 체크",
-     "h": 37,
-     "w": 103
-    }
-   ],
-   "covered": [],
-   "loadMs": 525
-  },
-  "/contract/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "온라인 계약서 작성 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 663
+   "loadMs": 536
   },
   "/contract/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "온라인 계약서 작성 · PARIS STUDIO",
    "hOver": 0,
@@ -3332,35 +1284,7 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 683
-  },
-  "/contract/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "온라인 계약서 작성 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 668
-  },
-  "/contract/print/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "계약서 출력용 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 524
+   "loadMs": 675
   },
   "/contract/print/|390": {
    "status": 200,
@@ -3374,39 +1298,14 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 525
-  },
-  "/contract/print/|1440": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "계약서 출력용 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 532
-  },
-  "/guide/sales/|360": {
-   "status": 200,
-   "errors": [],
-   "warnCount": 0,
-   "title": "영업 3단계 · PARIS STUDIO",
-   "hOver": 0,
-   "broken": [],
-   "ratio": [],
-   "noAlt": [],
-   "dupIds": [],
-   "tiny": [],
-   "covered": [],
-   "loadMs": 649
+   "loadMs": 539
   },
   "/guide/sales/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
    "title": "영업 3단계 · PARIS STUDIO",
    "hOver": 0,
@@ -3416,13 +1315,16 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 699
+   "loadMs": 676
   },
-  "/guide/sales/|1440": {
+  "/why/|390": {
    "status": 200,
-   "errors": [],
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
    "warnCount": 0,
-   "title": "영업 3단계 · PARIS STUDIO",
+   "title": "만든 이유 · 근거와 날짜 | PARIS STUDIO",
    "hOver": 0,
    "broken": [],
    "ratio": [],
@@ -3430,49 +1332,99 @@
    "dupIds": [],
    "tiny": [],
    "covered": [],
-   "loadMs": 618
+   "loadMs": 670
+  },
+  "/partners/requests/|390": {
+   "status": 200,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "warnCount": 0,
+   "title": "맞춤 제작 요청 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
+   "covered": [],
+   "loadMs": 695
+  },
+  "/partners/benefits/|390": {
+   "status": 200,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 429 ()",
+    "Failed to load resource: the server responded with a status of 429 ()"
+   ],
+   "warnCount": 0,
+   "title": "파트너 혜택 · PARIS STUDIO",
+   "hOver": 0,
+   "broken": [],
+   "ratio": [],
+   "noAlt": [],
+   "dupIds": [],
+   "tiny": [],
+   "covered": [],
+   "loadMs": 659
   }
  },
- "fails": [],
+ "fails": [
+  "/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/keycap/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/piano/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/contest/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/wallpaper/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/install/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/cafe/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/cafe/|390 이미지비율 [{'src': 'why-paris-studio.png', 'want': 0.8, 'got': 1}]",
+  "/app/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/demo/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/taste/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/board/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/shop/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/about/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/about/greeting/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/brand/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/academy/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/paris-data/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/status/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/changelog/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/products/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/careers/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/badge/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/badge/01081823375/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/s/01081823375/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/join/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/card/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/contact/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/privacy/|390 콘솔에러 Failed to load resource: the server responded with a status of 404 ()",
+  "/terms/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/credits/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/links/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/multicam/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/contract/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/guide/sales/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/why/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/partners/requests/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()",
+  "/partners/benefits/|390 콘솔에러 Failed to load resource: the server responded with a status of 429 ()"
+ ],
  "warns": [
-  "/|360 작은 터치 [{'txt': '미션 접기', 'h': 36, 'w': 51}]",
   "/|390 작은 터치 [{'txt': '미션 접기', 'h': 36, 'w': 51}]",
-  "/|1440 작은 터치 [{'txt': '미션 접기', 'h': 36, 'w': 51}]",
-  "/keycap/|1440 작은 터치 [{'txt': '미션 접기', 'h': 36, 'w': 51}]",
-  "/piano/|360 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 81}]",
-  "/piano/|390 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 88}]",
-  "/piano/|1440 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 131}]",
-  "/cafe/|360 작은 터치 [{'txt': '로그인', 'h': 34, 'w': 34}, {'txt': '📖사용 매뉴얼', 'h': 36, 'w': 38}]",
+  "/keycap/|390 작은 터치 [{'txt': '🔊 소리 켜짐', 'h': 36, 'w': 84}]",
+  "/piano/|390 작은 터치 [{'txt': '설치', 'h': 28, 'w': 38}, {'txt': '🎵곡', 'h': 38, 'w': 88}]",
   "/cafe/|390 작은 터치 [{'txt': '로그인', 'h': 34, 'w': 34}, {'txt': '📖사용 매뉴얼', 'h': 36, 'w': 100}]",
-  "/cafe/|1440 작은 터치 [{'txt': '사업자 정보', 'h': 15, 'w': 47}]",
-  "/cafe/game.html|360 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 81}]",
-  "/cafe/game.html|360 가림 [{'txt': '← 파리 홈', 'by': ''}]",
-  "/cafe/game.html|390 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 88}]",
+  "/cafe/game.html|390 작은 터치 [{'txt': '설치', 'h': 28, 'w': 38}, {'txt': '🎵곡', 'h': 38, 'w': 88}]",
   "/cafe/game.html|390 가림 [{'txt': '← 파리 홈', 'by': ''}]",
-  "/cafe/game.html|1440 작은 터치 [{'txt': '＋ 홈', 'h': 28, 'w': 41}, {'txt': '🎵곡', 'h': 38, 'w': 131}]",
-  "/demo/|360 작은 터치 [{'txt': '피아노', 'h': 38, 'w': 64}, {'txt': '뮤직박스', 'h': 38, 'w': 76}]",
+  "/app/|390 작은 터치 [{'txt': '설치', 'h': 28, 'w': 38}, {'txt': '🎵곡', 'h': 38, 'w': 88}]",
   "/demo/|390 작은 터치 [{'txt': '피아노', 'h': 38, 'w': 64}, {'txt': '뮤직박스', 'h': 38, 'w': 76}]",
-  "/demo/|1440 작은 터치 [{'txt': '피아노', 'h': 38, 'w': 64}, {'txt': '뮤직박스', 'h': 38, 'w': 76}]",
-  "/taste/|360 작은 터치 [{'txt': '10분', 'h': 38, 'w': 49}, {'txt': '20분', 'h': 38, 'w': 49}]",
   "/taste/|390 작은 터치 [{'txt': '10분', 'h': 38, 'w': 49}, {'txt': '20분', 'h': 38, 'w': 49}]",
-  "/taste/|1440 작은 터치 [{'txt': '10분', 'h': 38, 'w': 49}, {'txt': '20분', 'h': 38, 'w': 49}]",
-  "/board/|360 작은 터치 [{'txt': '📱\\n        우리 매장 QR로', 'h': 18, 'w': 316}, {'txt': '♥', 'h': 23, 'w': 22}]",
   "/board/|390 작은 터치 [{'txt': '📱\\n        우리 매장 QR로', 'h': 18, 'w': 338}, {'txt': '♥', 'h': 23, 'w': 23}]",
-  "/board/|1440 작은 터치 [{'txt': '📱\\n        우리 매장 QR로', 'h': 30, 'w': 406}, {'txt': '♥', 'h': 23, 'w': 23}]",
-  "/shop/|360 작은 터치 [{'txt': '?', 'h': 24, 'w': 24}, {'txt': '+', 'h': 26, 'w': 26}]",
   "/shop/|390 작은 터치 [{'txt': '?', 'h': 24, 'w': 24}, {'txt': '+', 'h': 28, 'w': 28}]",
   "/shop/|390 가림 [{'txt': '브랜드', 'by': 'mk-scope'}, {'txt': '추천 파트너등재비 없이, 직접 검수한', 'by': 'mk-scope'}]",
-  "/shop/|1440 작은 터치 [{'txt': '?', 'h': 30, 'w': 30}, {'txt': '+', 'h': 28, 'w': 28}]",
-  "/feedback/|360 작은 터치 [{'txt': '직접 쓰기 ＋', 'h': 39, 'w': 71}, {'txt': '되돌리기', 'h': 31, 'w': 64}]",
   "/feedback/|390 작은 터치 [{'txt': '직접 쓰기 ＋', 'h': 39, 'w': 71}, {'txt': '되돌리기', 'h': 31, 'w': 64}]",
-  "/feedback/|1440 작은 터치 [{'txt': '직접 쓰기 ＋', 'h': 39, 'w': 71}, {'txt': '되돌리기', 'h': 31, 'w': 64}]",
-  "/brand/|360 alt 없음 ['assets/mascot-hi.svg', 'assets/mascot-wave.svg']",
   "/brand/|390 alt 없음 ['assets/mascot-hi.svg', 'assets/mascot-wave.svg']",
-  "/brand/|1440 alt 없음 ['assets/mascot-hi.svg', 'assets/mascot-wave.svg']",
-  "/links/|1440 작은 터치 [{'txt': '복사', 'h': 38, 'w': 52}, {'txt': '복사', 'h': 38, 'w': 52}]",
-  "/clover/|360 작은 터치 [{'txt': '🍚 밥 주기', 'h': 37, 'w': 90}, {'txt': '⚽ 놀아 주기', 'h': 37, 'w': 90}]",
-  "/clover/|390 작은 터치 [{'txt': '🍚 밥 주기', 'h': 37, 'w': 100}, {'txt': '⚽ 놀아 주기', 'h': 37, 'w': 100}]",
-  "/clover/|1440 작은 터치 [{'txt': '🍚 밥 주기', 'h': 37, 'w': 103}, {'txt': '⚽ 놀아 주기', 'h': 37, 'w': 103}]"
+  "/clover/|390 작은 터치 [{'txt': '🍚 밥 주기', 'h': 37, 'w': 100}, {'txt': '⚽ 놀아 주기', 'h': 37, 'w': 100}]"
  ],
  "timing": {}
 }

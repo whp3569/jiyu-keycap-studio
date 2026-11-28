@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "generated_at": "2026-11-29 04:45",
+  "note": "reports/bugs·tools/audit-result.json·reports/qa-*.md 에서 계산한 값. 손으로 적지 않는다. 값이 없으면 null.",
+  "runs": 1,
+  "found": 7,
+  "fixed": 7,
+  "pending": 1,
+  "last_check_at": "04:46",
+  "audit": {
+    "loads": 132,
+    "fails": 0,
+    "warns": 38
+  },
+  "qa_reports": 1,
+  "runs_detail": [
+    {
+      "at": "04:46",
+      "detail": "49페이지 · 390 · 링크·정렬 검사 시작"
+    }
+  ],
+  "items": [
+    {
+      "where": "/cafe/",
+      "what": "'자세히 보기 →' 버튼이 전체 폭인데 글자가 왼쪽에 붙음",
+      "found": "04:38",
+      "fixed": "04:41",
+      "checked": "04:46",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/app/",
+      "what": "옛 앱 소개 페이지(지유의 피아노 강습)가 중복으로 남아 있고 사이트 링크가 이리로 감",
+      "found": "04:39",
+      "fixed": "04:42",
+      "checked": "04:46",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/cafe/",
+      "what": "추천 파트너 카드가 자동으로 넘어가지 않음(inView가 false로 굳음·터치에서 hover/포커스가 안 풀림)",
+      "found": "04:40",
+      "fixed": "04:43",
+      "checked": "04:43",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/cafe/",
+      "what": "추천 파트너 평점·후기·건수·가격이 확인 없이 만들어진 값으로 표시됨",
+      "found": "04:40",
+      "fixed": "04:43",
+      "checked": "04:46",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/cafe/",
+      "what": "소개 그림(1080×1350)이 390에서 481px를 차지해 첫 화면을 밀어냄",
+      "found": "04:43",
+      "fixed": "04:45",
+      "checked": "04:46",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/cafe/",
+      "what": "하단 탭 '파리 키캡'이 섹션 대신 위쪽으로 튐(offsetTop 기준 계산)",
+      "found": "04:43",
+      "fixed": "04:44",
+      "checked": "04:46",
+      "state": "라이브 확인"
+    },
+    {
+      "where": "/links/",
+      "what": "제목이 'PARIS STUDIO · 주소 모음'으로 남아 이름표 규칙과 다름",
+      "found": "04:44",
+      "fixed": "04:45",
+      "checked": null,
+      "state": "확인 대기"
+    }
+  ]
+}

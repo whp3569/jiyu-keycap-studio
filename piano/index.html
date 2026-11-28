@@ -334,6 +334,14 @@ b{font-weight:800}
 .k6-sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;
   overflow:hidden;background:rgba(20,16,24,.34)}
 .k6-sheet.on{display:flex}
+/* 닫기 버튼은 시트가 열렸을 때만, 시트 카드 안에서만 보인다 (v7.4) */
+.k6-sheet:not(.on){display:none !important;visibility:hidden}
+.k6-sheet:not(.on) #sheetClose{display:none !important}
+#sheetClose{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;
+  border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+/* iframe(embed) 안에서는 fixed 대신 게임 영역 기준으로 뜬다 */
+[data-embed="1"] .k6-sheet{position:absolute}
+[data-embed="1"] .k6-sheet-card{max-height:92%}
 .k6-sheet-card *{box-sizing:border-box;min-width:0}
 .k6-sheet-card{box-sizing:border-box;width:100%;max-width:min(560px,100%);max-height:88%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:var(--bg);border-radius:20px 20px 0 0;padding:7px 13px calc(14px + env(safe-area-inset-bottom));

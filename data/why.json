@@ -1,15 +1,32 @@
 {
-  "schema": 1,
+  "schema": 2,
   "updated_at": "2026-11-29",
-  "status": "pending",
-  "note": "조사 근거의 단일 출처. status가 pending이면 화면에 '조사 자료 정리 중'만 보이고 근거 표는 숨긴다. 값이 없는 행은 넣지 않는다.",
+  "status": "collecting",
+  "note": "조사 근거의 단일 출처. themes의 값이 null이면 화면은 '—'로 두고, 숫자를 지어내지 않는다. 값이 들어오면 sources에 출처·확인 날짜를 함께 적는다. status: collecting(조사 중) / ready(값 있음).",
   "headline": "감으로 고르지 않았습니다.",
-  "lead": "실제 판매·후기 데이터를 확인해 순서를 정하고, 근거와 확인 날짜를 함께 적습니다. 확인하지 못한 것은 추정이라고 적습니다.",
+  "lead": "실제 판매·후기 데이터를 확인해 순서를 정하고, 근거와 날짜를 함께 적습니다. 확인하지 못한 것은 추정이라고 적습니다.",
+  "measured": [
+    { "id": "products", "label": "상품 수", "how": "같은 이름의 상품이 몇 개인지" },
+    { "id": "reviews", "label": "후기 수", "how": "실제로 산 사람이 몇 명인지" },
+    { "id": "search", "label": "검색량", "how": "찾는 사람이 얼마나 되는지" }
+  ],
+  "checked_at": null,
+  "themes": [
+    { "name": "과일", "products": null, "reviews": null, "search": null },
+    { "name": "동물", "products": null, "reviews": null, "search": null },
+    { "name": "자동차", "products": null, "reviews": null, "search": null },
+    { "name": "다이어트", "products": null, "reviews": null, "search": null },
+    { "name": "사무실", "products": null, "reviews": null, "search": null }
+  ],
   "sources": [],
-  "rankings": [],
   "decisions": [
     { "what": "첫 화면 진입 버튼 두 개", "why": "무엇을 할 수 있는지 첫 화면에서 바로 보이게" },
     { "what": "핵심 과업 2클릭 이내", "why": "시연·현장에서 막히지 않게" },
-    { "what": "테마 순서·기본 테마", "why": "인기 순위가 오면 data/keycap-themes.json 배열만 바꾼다" }
-  ]
+    { "what": "테마 순서·기본 테마", "why": "인기 순위가 오면 data/keycap-themes.json 배열만 바꾼다" },
+    { "what": "상담 신청 3칸", "why": "이름·연락처·매장만 받으면 한 화면에서 끝난다" },
+    { "what": "영업자 확인 카드", "why": "사진·사번·정식 등록 배지로 사칭을 가릴 수 있게" },
+    { "what": "큰 화면에서 돌아가는 길", "why": "열었으면 언제든 나올 수 있게" }
+  ],
+  "unchecked": "확인하지 못한 것은 추정이라고 적었습니다. 숫자가 비어 있는 칸은 아직 확인하지 못한 값입니다.",
+  "pending_note": "테마별 상품 수·후기 수·검색량은 조사 중입니다. 값이 확인되면 이 표에 출처와 확인 날짜를 함께 적습니다."
 }

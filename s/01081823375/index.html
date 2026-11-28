@@ -41,7 +41,6 @@
 .warn{margin-top:16px;background:#FFF6F2;border:1px solid #F0CDBD;border-radius:12px;padding:11px 12px;
   font-size:11.5px;color:#8A4A33;line-height:1.6}
 </style>
-<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 </head>
 <body class="bd-body">
 <div class="bd-wrap">
@@ -54,7 +53,7 @@
   <div class="bd-stage" style="max-width:430px">
     <article class="bd-id" aria-label="사원증">
       <div class="bd-id-head">
-        <img class="bd-id-logo" data-bd="id-logo" src="../../assets/logo-paris-serif.svg" alt="PARIS STUDIO">
+        <img class="bd-id-logo" data-bd="id-logo" src="../../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
         <span class="bd-id-kind">EMPLOYEE ID</span>
       </div>
       <div class="bd-main">
@@ -89,7 +88,7 @@
     <h2>계약 진행</h2>
     <p class="ct-lead">인쇄 → 서명 → 사진으로 보내기. 세 단계면 끝납니다.</p>
     <div class="ct-grid">
-      <a class="ct-card" href="../../contract/?partner=01081823375"><b>① 위탁 계약 체결</b><span>담당이 박현욱 님으로 채워진 계약서를 만들고 인쇄합니다.</span><i>작성·인쇄 →</i></a>
+      <a class="ct-card" href="../../contract/?partner=01081823375"><b>① 계약서 작성</b><span>담당이 박현욱 님으로 채워진 계약서를 만들고 인쇄합니다.</span><i>작성·인쇄 →</i></a>
       <a class="ct-card" href="#photo"><b>② 서명본 사진 보내기</b><span>종이에 서명한 뒤 사진을 찍어 카톡·메일로 보냅니다.</span><i>보내기 →</i></a>
       <a class="ct-card" href="#status"><b>③ 진행 상태</b><span>접수·발송·서명완료·보관 단계를 확인합니다.</span><i>확인 →</i></a>
     </div>
@@ -109,7 +108,6 @@
 
     <div class="ct-box" id="status">
       <b>진행 상태</b>
-      <div id="ctRate" aria-live="polite"></div>
       <div id="ctStatus"><p class="ct-small">불러오는 중…</p></div>
     </div>
 
@@ -133,12 +131,23 @@
 
     <p class="ct-small">전자서명도 효력이 인정되지만, 세무·법적 보관 요건은 별도입니다. 「국세기본법」 제85조의3제2항 및 같은 법 시행령 제65조의7제3항에 따라 기명날인·서명한 계약서는 실물 원본 보존 대상일 수 있습니다. 이 화면은 법률 자문이 아닙니다.</p>
   </section>
+  <section class="co" aria-label="설명 자료" data-story-wrap>
+    <b>설명 자료 3장</b>
+    <p>영업할 때 이 순서로 보여 주세요. 눌러서 크게 열고, 옆으로 넘깁니다.</p>
+    <div data-story data-story-partner="../../badge/01081823375/"></div>
+    <div class="co-grid" style="margin-top:10px">
+      <a href="../../partners/requests/">맞춤 제작 요청</a>
+      <a href="../../why/">만든 이유</a>
+      <a href="../../changelog/">변경 내역</a>
+    </div>
+  </section>
+
   <section class="co" aria-label="회사 소개">
     <b>PARIS STUDIO 회사 소개</b>
     <p>만들고, 연결하고, 키웁니다 — 작은 가게의 홈페이지·콘텐츠·촬영·교육.</p>
     <div class="co-grid">
       <a href="https://whp3569.github.io/jiyu-keycap-studio/">홈</a>
-      <a href="../../about/">파리 스튜디오 소개</a>
+      <a href="../../about/">회사 소개</a>
       <a href="../../products/">품목</a>
       <a href="../../academy/">아카데미</a>
       <a href="../../contact/">상담 신청</a>
@@ -147,7 +156,7 @@
 
   <p class="warn">이 페이지는 whp3569.github.io 에서만 유효합니다. 주소가 다르면 사칭입니다. 확인일 2026-11-29 · 문의는 회사로 주세요.</p>
 
-  <footer class="bd-foot"><span>© 2026 PARIS STUDIO</span><a href="../../privacy/">개인정보처리방침</a><a href="../../partners/">담당자 확인</a><a href="../../join/">내 명함 만들기</a></footer>
+  <footer class="bd-foot"><span>© 2026 PARIS STUDIO</span><a href="../../privacy/">개인정보처리방침</a><a href="../../partners/">담당 영업자</a><a href="../../join/">명함 신청</a></footer>
 </div>
 <script src="../../assets/qr.js"></script>
 <script>window.BADGE_BASE = '../../'; window.BADGE_CFG = {"name": "박현욱", "title": "대표", "company": "PARIS STUDIO · 파리(PARIS)", "intro": "작은 가게의 화면을 만듭니다.", "phone": "010-8182-3375", "email": "pariscafelive@gmail.com", "address": "목동·양천", "photo": "https://whp3569.github.io/jiyu-keycap-studio/s/01081823375/photo.jpg", "emp_no": "0108182337", "valid": "2026", "phone_public": true, "qr_url": "https://whp3569.github.io/jiyu-keycap-studio/s/01081823375/"};</script>
@@ -188,26 +197,17 @@
     }).join('');
   }).catch(function(){ document.getElementById('ctStatus').innerHTML='<p class="ct-small">상태를 불러오지 못했어요.</p>'; });
 
-  // 내 평가(비공개 · 이 페이지에서만) — 고객 평점과 본사 평가를 따로 표시(합산하지 않음)
+  // 내 평가(비공개 · 이 페이지에서만)
   fetch('../../data/partner_feedback.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    var box=document.getElementById('ctRate');
+    var rows=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375';});
+    var box=document.getElementById('ctStatus');
     if(!box) return;
-    var all=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375';});
-    var rows=all.filter(function(x){return x.source!=='manager';});
-    var mgrs=all.filter(function(x){return x.source==='manager';});
-    var html='';
-    if(rows.length){
-      var avg=(rows.reduce(function(a,x){return a+Number(x.rating||x.score||0);},0)/rows.length).toFixed(1);
-      html+='<p class="ct-small"><b style="color:var(--bd-ink)">내 고객 평점 '+avg+' ('+rows.length+'건)</b></p>';
-    } else {
-      html+='<p class="ct-small">내 고객 평점 — 아직 없음</p>';
-    }
-    if(mgrs.length){
-      var m=mgrs[mgrs.length-1];
-      html+='<p class="ct-small">본사 평가 '+(m.score||m.rating)+'/5'+(m.period?(' ('+m.period+')'):'')+(m.note?(' — '+m.note):'')+'</p>';
-    }
-    html+='<p class="ct-small">고객 신원은 표시하지 않습니다. 고객 평점과 본사 평가는 섞지 않습니다. 이 화면에서만 보입니다.</p>';
-    box.innerHTML=html;
+    if(!rows.length){ box.insertAdjacentHTML('afterbegin','<p class="ct-small">내 평가 — 아직 없음</p>'); return; }
+    var avg=(rows.reduce(function(a,x){return a+Number(x.rating||0);},0)/rows.length).toFixed(1);
+    var mgr=((j&&j.items)||[]).filter(function(x){return String(x.partner||'')==='01081823375' && x.source==='manager';});
+    var mgrLine='';
+    if(mgr.length){ var m=mgr[mgr.length-1]; mgrLine='<br>본사 평가 '+(m.score||m.rating)+'/5'+(m.period?(' ('+m.period+')'):'')+(m.note?(' — '+m.note):''); }
+    box.insertAdjacentHTML('afterbegin','<p class="ct-small"><b style="color:var(--bd-ink)">내 고객 평점 '+avg+' ('+rows.length+'건)</b>'+mgrLine+'<br>고객 신원은 표시하지 않습니다. 이 화면에서만 보입니다.</p>');
   }).catch(function(){});
 
   // 의견 위젯
@@ -233,9 +233,7 @@
   });
 })();
 </script>
+<script src="../../assets/story-viewer.js"></script>
 <script src="../../assets/site-footer.js"></script>
-<script>
-(function(){ try { if (new URLSearchParams(location.search).get('partner') !== '0') sessionStorage.setItem('paris_partner','01081823375'); } catch(e){} })();
-</script>
 </body>
 </html>

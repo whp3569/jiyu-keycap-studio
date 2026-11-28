@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "추천 파트너 카드 데이터. 지금은 전부 '예시(데모)' 항목이며 실제 업체가 아니다. 그래서 평점·후기 수·진행 건수·가격·인증은 null로 두고 화면에는 '기준 확인 중'으로만 보인다. 실제 파트너가 정해지면 verified(확인 날짜)·source(확인한 곳)를 적고 값과 img만 채우면 화면이 그대로 반영한다.",
+  "demo": true,
+  "demo_note": "예시 화면 · 실제 파트너가 아닙니다",
+  "partners": [
+    { "cat": "web", "name": "스튜디오 무드락", "line": "예약·쇼핑몰 사이트를 기획부터 배포까지", "region": "서울 마포구 연남동", "services": ["예약 사이트", "쇼핑몰 제작", "유지보수"], "img": "images/partners/mudrock.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "web", "name": "코드웨이브", "line": "스마트스토어 기능 개발과 결제 연동", "region": "경기 성남시 판교", "services": ["쇼핑몰 커스텀", "결제 연동", "속도 개선"], "img": "images/partners/codewave.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "design", "name": "온도디자인", "line": "동네 가게 로고부터 간판까지", "region": "서울 성동구 성수동", "services": ["로고", "간판·메뉴판", "패키지"], "img": "images/partners/ondo.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "design", "name": "페이퍼룸", "line": "브랜드 가이드와 인쇄물을 한 번에", "region": "서울 종로구 을지로", "services": ["브랜드 가이드", "리플릿", "라벨"], "img": "images/partners/paperroom.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "content", "name": "글담에디트", "line": "읽히는 블로그 원고를 꾸준히", "region": "서울 마포구 공덕동", "services": ["블로그 원고", "인터뷰", "교정"], "img": "images/partners/geuldam.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "content", "name": "페이지랩", "line": "상세페이지 기획·촬영·카피를 한 팀이", "region": "서울 금천구 가산동", "services": ["상세페이지", "제품 촬영", "카피"], "img": "images/partners/pagelab.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "photo", "name": "빛가람 스튜디오", "line": "매장·제품 사진, 반나절이면 끝", "region": "서울 강남구 논현동", "services": ["매장 사진", "제품 사진", "보정"], "img": "images/partners/bitgaram.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "photo", "name": "무비데이 필름", "line": "15초 릴스부터 매장 영상까지", "region": "서울 성동구 성수동", "services": ["릴스", "매장 영상", "자막"], "img": "images/partners/movieday.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "marketing", "name": "모먼트SEO", "line": "네이버 플레이스·블로그 상위노출", "region": "서울 서초구 서초동", "services": ["플레이스 최적화", "블로그 상위", "월간 리포트"], "img": "images/partners/momentseo.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "content", "name": "리즈번역", "line": "쇼핑몰 영문·일문 번역과 감수", "region": "서울 중구 명동", "services": ["영문 번역", "일문 번역", "감수"], "img": "images/partners/liz.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "local", "name": "베이커리 소소", "line": "목동 골목의 동네 빵집", "region": "서울 양천구 목동", "services": ["소금빵", "스콘", "단체 주문"], "img": "images/partners/soso.jpg", "top": true, "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null },
+    { "cat": "local", "name": "사진관 필름한장", "line": "증명사진·가족사진 촬영", "region": "서울 양천구 신정동", "services": ["증명사진", "가족사진", "보정"], "img": "images/partners/filmhanjang.jpg", "rating": null, "reviews": null, "deals": null, "since": null, "price": null, "resp": null, "badge": null, "verified": null, "source": null }
+  ]
+}
