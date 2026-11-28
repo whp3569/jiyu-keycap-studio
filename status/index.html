@@ -151,10 +151,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  function base() {
-    var sc = document.currentScript && document.currentScript.src;
-    return sc ? sc.replace(/status\/.*$/, '') : '/';
-  }
+  function base() { return '../'; }
   function get(p) {
     return fetch(base() + p, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; });
   }
@@ -200,7 +197,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
         String(it.ask || '').replace(/[<>&]/g, '') + '</span><span>' + String(it.made || '').replace(/[<>&]/g, '') + '</span></div>';
     }).join('');
   }
-  Promise.all([get('data/status.json'), get('data/notes.json'), get('data/ratings.json'), get('data/feedback.json')])
+  Promise.all([get('../data/status.json'), get('../data/notes.json'), get('../data/ratings.json'), get('../data/feedback.json')])
     .then(function (r) {
       var st = r[0];
       if (st) {
