@@ -2788,21 +2788,23 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="web"] .cf-why a{max-width:330px}
 
 /* ---------------------------------------------------------------- 푸터 (지점·주소 정렬) */
-.cf-foot{display:block;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+.cf-foot{display:block;padding:12px 14px calc(74px + env(safe-area-inset-bottom));
   background:rgba(255,255,255,.66);border-top:1px solid var(--c-line2,#EFE6F3)}
-.cf-foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.cf-foot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 14px;align-items:start}
+.cf-foot-grid .fi+.fi{margin-top:0}
 .cf-foot-grid .fi{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cf-foot-grid .k{font-size:8.5px;font-weight:800;letter-spacing:.14em;color:#A08CA9;text-transform:uppercase}
 .cf-foot-grid .v{font-size:10.5px;font-weight:600;line-height:1.45;color:#5B4B66;letter-spacing:-.1px;
   overflow-wrap:anywhere}
 .cf-foot-grid .fi.store .v{font-size:12px;font-weight:800;color:var(--ps-ink)}
-.cf-foot-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;
-  padding-top:7px;border-top:1px solid rgba(140,110,165,.13);
-  font-size:9px;color:#93849F;letter-spacing:-.1px}
+.cf-foot-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:10px;
+  padding-top:8px;border-top:1px solid rgba(140,110,165,.13);
+  font-size:9px;color:#93849F;letter-spacing:-.1px;line-height:1.6}
+.cf-foot-meta>span,.cf-foot-meta>a,.cf-foot-meta>button{white-space:nowrap}
 .cf-foot-meta .sep{width:1px;height:9px;background:rgba(140,110,165,.25)}
 .cf-foot-meta button,.cf-foot-meta a{font-size:9px;font-weight:700;color:#5B4B66;
   text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer}
-.cf-foot-meta .ver{font-weight:600;color:#A6949F;text-decoration:none;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.cf-foot-meta .ver{font-weight:600;color:#A6949F;text-decoration:none;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-left:auto}
 .cf-foot-meta .grow{flex:1 1 auto}
 @media (min-width:821px){
   [data-view="web"] .cf-foot{padding:16px 40px 18px;max-width:1400px}
