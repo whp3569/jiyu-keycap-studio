@@ -2,984 +2,548 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function () {
-  /* 보기 모드 결정 — head 에서 가장 먼저 실행 (깜빡임 없이)
-     1) ?view=mobile | ?view=web(pc)  2) 저장된 선택  3) 기기 폭(≤820 = 모바일) */
   var KEY = 'paris-view-mode';
   var q = null;
   try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
   if (q === 'pc') q = 'web';
   if (q !== 'mobile' && q !== 'web') q = null;
-
   var stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   if (stored !== 'mobile' && stored !== 'web') stored = null;
-
   var w = window.innerWidth || document.documentElement.clientWidth || 390;
   var mode = q || stored || (w <= 820 ? 'mobile' : 'web');
-
   if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
-
   document.documentElement.setAttribute('data-view', mode);
-  window.__VIEW_MODE = mode;
-
   var meta = document.querySelector('meta[name="viewport"]');
-  if (meta) {
-    if (mode === 'web') {
-      /* 폰에서 '웹 버전 보기'를 눌러도 가로 스크롤 없이 1280 레이아웃이 들어오게 */
-      meta.setAttribute('content', 'width=1280');
-    } else {
-      meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
-    }
-  }
+  if (meta) meta.setAttribute('content', mode === 'web'
+    ? 'width=1280' : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
 })();
-
 </script>
-<meta name="theme-color" content="#FFF7F0">
+<meta name="theme-color" content="#FBF4EA">
 <title>파리 아카데미 (PARIS ACADEMY) · 라이브 클래스</title>
-<meta name="description" content="파리 아카데미 — 라이브와 다시보기로 배우는 클래스. 강의 목록·LIVE·VOD·수강 신청.">
+<meta name="description" content="파리 아카데미 — 매장에서 쓰는 기술을 매장에서 가르칩니다. 라이브 클래스와 다시보기, 피아노·라테아트·디저트·브랜딩 4주 과정.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파리(PARIS) 목동점">
 <meta property="og:title" content="파리 아카데미 · 라이브 클래스">
-<meta property="og:description" content="라이브와 다시보기로 배우는 클래스 — 강의 목록·LIVE·VOD·수강 신청.">
+<meta property="og:description" content="매장에서 쓰는 기술을, 매장에서. 라이브와 다시보기로 배우는 4주 과정.">
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/academy/">
-<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/academy/live/poster-piano.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="540">
 <meta name="twitter:card" content="summary_large_image">
-
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
 <style>
-/* ==========================================================================
-   파리(PARIS) — 디자인 토큰 (다섯 페이지 공통)
-   색 · 모서리 · 그림자 · 간격 · 타이포 4단계 · 트랜지션
-   ========================================================================== */
 :root{
-  /* 색 */
-  --c-ink:#33243E;      --c-ink2:#5B4B66;   --c-dim:#8E7C9A;   --c-faint:#A99AB4;
-  --c-paper:#FFFDFB;    --c-cream:#FFF8F2; --c-pink:#FFEFF6;  --c-lilac:#F7F0FF;
-  --c-line:#EFE6F3;     --c-line2:rgba(140,110,165,.14);
-  --c-acc:#E05B8C;      --c-acc2:#7E5BD6;  --c-gold:#8A5A00;  --c-green:#1B7250;
-  --c-rose:#8A2E4E;
-
-  /* 모서리 3단계 */
-  --r-sm:10px; --r-md:16px; --r-lg:24px;
-
-  /* 그림자 */
-  --sh-1:0 2px 8px -6px rgba(90,40,110,.35);
-  --sh-2:0 10px 24px -20px rgba(90,40,110,.55);
-  --sh-3:0 24px 60px -30px rgba(40,10,70,.42);
-
-  /* 간격 8px 배수 */
-  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:64px;
-
-  /* 타이포 4단계 (모바일) */
-  --fs-h1:26px; --fs-h2:18px; --fs-b:14px; --fs-c:11px;
-  --lh-h:1.24; --lh-b:1.55; --ls-h:-.7px;
-
-  /* 모션 */
-  --t:160ms cubic-bezier(.4,0,.2,1);
-  --sh-ring:0 0 0 3px rgba(224,91,140,.22);
+  --cream:#FBF4EA; --cream2:#F4EADC; --paper:#FFFDF8;
+  --rose:#B4577A; --rose-d:#8F4162; --blush:#F3DDE4;
+  --ink:#33242C; --ink2:#4A3A44; --dim:#7A6470; --line:rgba(180,87,122,.18); --line2:rgba(180,87,122,.30);
+  --sage:#9DB25F; --gold:#C99A3F;
+  --font-d:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif;
+  --font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  --sh1:0 1px 2px rgba(80,40,55,.06), 0 8px 22px -18px rgba(80,40,55,.5);
+  --sh2:0 2px 4px rgba(80,40,55,.06), 0 18px 38px -26px rgba(80,40,55,.55);
+  --r1:10px; --r2:16px; --r3:24px;
 }
-@media (min-width:900px){
-  :root{ --fs-h1:34px; --fs-h2:22px; --fs-b:15px; --fs-c:12px; }
-}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);
+  font-size:15px;line-height:1.65;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-d);font-weight:400;margin:0;letter-spacing:-.6px;line-height:1.28}
+h2{font-size:26px} h3{font-size:19px}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* 공통 마감 */
-.cf-page,.mk-scope,.kb-app,.ac-page{ -webkit-text-size-adjust:100%; }
-.cf-page b,.mk-scope b,.kb-app b,.ac-page b{ font-weight:800; }
-
-/* 숫자는 폭 고정으로 흔들림 없이 */
-.cf-nb,.wchip b,.sumrow .v,.sumtotal .v,.rwa-stat b,.rwb-t td,.adw-cnt,.kb-stat b,.price,.pr{
-  font-variant-numeric:tabular-nums;
-}
-
-/* 키보드 포커스는 항상 또렷하게 */
-.cf-page :focus-visible,.mk-scope :focus-visible,.kb-app :focus-visible,.ac-page :focus-visible,
-.rwb :focus-visible,.wchip:focus-visible{
-  outline:2px solid var(--c-acc); outline-offset:2px;
-}
-
-/* 누르는 느낌 */
-.cf-page button:active,.mk-scope button:active,.kb-app button:active,.ac-page button:active,
-.cf-page .cf-tab:active,.ac-page a.ac-btn:active{ transform:scale(.98); }
-
-/* 카드 호버 리프트 (데스크톱만) */
-@media (hover:hover) and (min-width:900px){
-  .cf-bcard:hover,.cf-pcard:hover,.pk-card:hover,.adw-row:hover,.rwa-li:hover{
-    transform:translateY(-2px); box-shadow:var(--sh-2);
-  }
-  .cf-bcard,.cf-pcard,.adw-row,.rwa-li{ transition:transform var(--t), box-shadow var(--t); }
+/* ── 상단 ── */
+.ac-bar{position:sticky;top:0;z-index:40;background:rgba(251,244,234,.92);
+  backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+.ac-bar-in{max-width:1180px;margin:0 auto;padding:9px 18px;display:flex;align-items:center;gap:14px}
+.ac-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ac-mark{width:34px;height:34px;flex:none;border-radius:11px;box-shadow:0 6px 14px -10px rgba(140,60,100,.7)}
+.ac-brand b{display:block;font-family:var(--font-d);font-size:16px;letter-spacing:-.3px;line-height:1.1}
+.ac-brand i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:2px;letter-spacing:.02em}
+.ac-nav{display:flex;gap:2px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+.ac-nav::-webkit-scrollbar{display:none}
+.ac-nav a{white-space:nowrap;font-size:12.5px;font-weight:700;color:#6B5A76;padding:9px 10px;border-radius:9px}
+.ac-nav a:hover{background:rgba(255,255,255,.75);color:var(--rose-d)}
+.ac-nav a.on{color:var(--rose-d);background:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
+.ac-acts{display:flex;align-items:center;gap:8px;flex:none}
+@media (max-width:900px){
+  .ac-bar-in{flex-wrap:wrap;row-gap:7px;padding:8px 14px}
+  .ac-nav{order:3;width:100%;margin:0;gap:4px;padding-bottom:2px}
+  .ac-acts{margin-left:auto}
+  .ac-nav a{font-size:12px;padding:8px 9px}
 }
 
-/* 구분선 색 통일 */
-.cf-foot,.cf-tabs,.kb-foot,.sitefoot{ border-color:var(--c-line2); }
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 18px;
+  border-radius:12px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;
+  background:#fff;border:1px solid var(--line2);color:var(--ink2);transition:transform .16s,box-shadow .16s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh1)}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent;
+  box-shadow:0 10px 22px -14px rgba(140,40,90,.8)}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
 
-/* 이용 안내 — 사이트 하단 접이식 안내 (모든 페이지 공통) */
-.site-guide{
-  max-width:820px;margin:24px auto 8px;padding:0;
-  background:#FFFDF7;border:1px solid #E7DCC9;border-radius:14px;
-  box-shadow:0 1px 0 rgba(120,100,80,.06);
-  font-family:inherit;color:#4A4238;text-align:left;word-break:keep-all;
-}
-.site-guide>summary{
-  list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
-  padding:12px 16px;font-size:13.5px;font-weight:700;color:#5B4B66;
-  border-radius:14px;min-height:44px;
-}
+/* ── 히어로 ── */
+.ac-hero{padding:26px 0 8px}
+.ac-hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+@media (max-width:900px){.ac-hero-in{grid-template-columns:1fr;gap:18px}}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.16em;
+  color:var(--rose-d);background:rgba(255,255,255,.72);border:1px solid var(--line2);
+  border-radius:4px;padding:5px 9px}
+.kicker i{width:6px;height:6px;border-radius:50%;background:#D1435B;box-shadow:0 0 0 3px rgba(209,67,91,.15)}
+.ac-hero h1{font-size:40px;margin:14px 0 10px;letter-spacing:-1.1px}
+.ac-hero h1 em{font-style:normal;color:var(--rose-d)}
+.ac-hero p{font-size:15.5px;color:var(--ink2);max-width:44ch}
+.ac-hero .cta{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.ac-metas{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.ac-metas span{font-size:11.5px;font-weight:700;color:#6B5A76;background:rgba(255,255,255,.7);
+  border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+@media (max-width:900px){.ac-hero h1{font-size:30px}.ac-hero p{font-size:14px}}
+
+.hero-video{position:relative;border-radius:var(--r3);overflow:hidden;background:#1D1720;
+  box-shadow:var(--sh2);aspect-ratio:16/10}
+.hero-video video,.hero-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-video .vg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,20,28,0) 40%,rgba(30,20,28,.55))}
+.hero-video .cap{position:absolute;left:14px;right:14px;bottom:12px;color:#FFF9F0;display:flex;align-items:center;gap:8px}
+.hero-video .cap b{font-family:var(--font-d);font-size:15px}
+.hero-video .cap i{font-style:normal;font-size:11px;opacity:.85}
+.hero-video .live{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:5px;
+  background:rgba(30,20,28,.72);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+  padding:4px 8px;border-radius:6px;backdrop-filter:blur(4px)}
+.hero-video .live i{width:6px;height:6px;border-radius:50%;background:#E0574F;
+  box-shadow:0 0 0 3px rgba(224,87,79,.22);animation:blip 1.6s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── 통계 줄 ── */
+.ac-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 0}
+.ac-stats div{background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px}
+.ac-stats b{display:block;font-family:var(--font-d);font-size:22px;color:var(--rose-d);line-height:1.1}
+.ac-stats span{display:block;font-size:11.5px;color:var(--dim);margin-top:4px}
+@media (max-width:640px){.ac-stats{grid-template-columns:1fr 1fr}}
+
+/* ── 섹션 ── */
+.ac-sec{padding:44px 0 8px}
+.ac-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}
+.ac-head h2{font-size:26px}
+.ac-head p{font-size:12.5px;color:var(--dim);margin-top:-2px}
+.ac-head .more{margin-left:auto;font-size:12px;font-weight:800;color:var(--rose-d);white-space:nowrap}
+@media (max-width:900px){.ac-sec{padding:30px 0 6px}.ac-head h2{font-size:22px}}
+
+/* ── 강의 카드 ── */
+.ac-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:1000px){.ac-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.ac-grid{grid-template-columns:1fr}}
+.cs{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);
+  overflow:hidden;box-shadow:var(--sh1);text-align:left;display:flex;flex-direction:column;
+  transition:transform .18s,box-shadow .18s}
+.cs:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.cs-media{position:relative;aspect-ratio:16/9;background:linear-gradient(150deg,#E9DFF7,#F9DCE7);overflow:hidden}
+.cs-media video,.cs-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cs-media .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.55}
+.cs-media .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,20,28,.05) 30%,rgba(30,20,28,.62))}
+.cs-media .badge{position:absolute;top:9px;left:9px;font-size:10px;font-weight:800;letter-spacing:.05em;
+  padding:4px 7px;border-radius:5px;background:rgba(255,255,255,.9);color:var(--rose-d)}
+.cs-media .badge.live{background:#B4364A;color:#fff}
+.cs-media .badge.soon{background:rgba(255,255,255,.86);color:#6B5A76}
+.cs-media .ttl{position:absolute;left:11px;right:11px;bottom:10px;color:#FFF9F0;
+  font-family:var(--font-d);font-size:16px;line-height:1.25;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.cs-body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+.cs-body .desc{font-size:12px;color:var(--dim);line-height:1.5}
+.cs-pills{display:flex;flex-wrap:wrap;gap:4px}
+.cs-pills span{font-size:10.5px;font-weight:700;color:#6B5A76;background:#F6EFE4;border-radius:6px;padding:3px 7px}
+.cs-pills span.lv{color:var(--rose-d);background:var(--blush)}
+.cs-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:3px}
+.cs-price{font-family:var(--font-d);font-size:16px;color:var(--ink)}
+.cs-price .u{font-size:11px;color:var(--dim);margin-left:1px;font-family:var(--font-b)}
+.cs-who{font-size:11px;color:var(--dim);margin-left:auto}
+.cs.is-soon{opacity:.72}
+.cs.is-soon .cs-media{filter:saturate(.6) brightness(1.04)}
+.cs.is-soon .cs-media .ttl{color:#4A3A44;text-shadow:none}
+
+/* ── 커리큘럼 ── */
+.cur{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.cur{grid-template-columns:1fr 1fr}}
+.cur div{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:14px 15px;position:relative}
+.cur b{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--rose-d)}
+.cur h4{font-family:var(--font-d);font-size:16px;margin:6px 0 5px}
+.cur p{font-size:11.5px;color:var(--dim);line-height:1.5}
+
+/* ── 다시보기 ── */
+.vod{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+@media (max-width:900px){.vod{grid-template-columns:1fr}}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.rp-grid{gap:8px}}
+.rp{position:relative;border-radius:12px;overflow:hidden;background:#1D1720;aspect-ratio:16/9;
+  border:1px solid rgba(180,87,122,.18);text-align:left;box-shadow:var(--sh1)}
+.rp img,.rp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.rp .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,20,.02) 42%,rgba(20,14,20,.78))}
+.rp .bd{position:absolute;top:7px;left:7px;font-size:9px;font-weight:800;letter-spacing:.05em;
+  padding:3px 6px;border-radius:4px;background:rgba(30,20,28,.7);color:#fff}
+.rp .bd.new{background:#B4364A}
+.rp .du{position:absolute;top:7px;right:7px;font-size:9.5px;font-weight:800;color:#fff;
+  background:rgba(20,14,20,.72);padding:2px 5px;border-radius:4px;font-variant-numeric:tabular-nums}
+.rp .meta2{position:absolute;left:8px;right:8px;bottom:7px;color:#FFF9F0}
+.rp .meta2 b{display:block;font-size:11.5px;font-weight:800;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp .meta2 i{display:block;font-style:normal;font-size:9.5px;opacity:.82;margin-top:1px}
+.rp .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;
+  border-radius:50%;background:rgba(255,255,255,.9);color:var(--rose-d);display:grid;place-items:center;
+  font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .18s,background .18s}
+.rp:hover img,.rp:hover video{transform:scale(1.04)}
+.rp:hover .pl{transform:translate(-50%,-50%) scale(1.12);background:#fff}
+.rp.playing .pl{opacity:0}
+@media (hover:none){.rp .pl{opacity:.9}}
+
+.player{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh1)}
+.player .screen{position:relative;aspect-ratio:16/9;background:#1D1720}
+.player .screen img{width:100%;height:100%;object-fit:cover}
+.player .screen .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;
+  border-radius:50%;background:rgba(255,255,255,.92);color:var(--rose-d);display:grid;place-items:center;font-size:17px;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.player .bar{height:4px;background:#EFE2D3}
+.player .bar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--rose),var(--rose-d))}
+.player .info{padding:12px 14px}
+.player .info b{font-size:13.5px}
+.player .info p{font-size:11.5px;color:var(--dim);margin-top:3px}
+.chaps{display:flex;flex-direction:column;gap:0;padding:0 14px 12px}
+.chap{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink2)}
+.chap .n{width:17px;height:17px;border-radius:50%;background:#F2E8D9;color:#8A7452;font-size:9.5px;font-weight:800;
+  display:grid;place-items:center;flex:none}
+.chap .d{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.chap.on{color:var(--rose-d);font-weight:800}
+
+/* ── 강사 ── */
+.tea{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.tea{grid-template-columns:1fr}}
+.tea-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--sh1)}
+.tea-photo{position:relative;aspect-ratio:4/5;background:#EFE4D8}
+.tea-photo img{width:100%;height:100%;object-fit:cover}
+.tea-photo .tag{position:absolute;left:10px;bottom:10px;font-size:10px;font-weight:800;color:#fff;
+  background:rgba(30,20,28,.62);border-radius:5px;padding:3px 7px;backdrop-filter:blur(3px)}
+.tea-body{padding:13px 14px 15px}
+.tea-body b{font-family:var(--font-d);font-size:17px}
+.tea-body i{display:block;font-style:normal;font-size:11px;color:var(--rose-d);margin-top:2px;font-weight:800}
+.tea-body p{font-size:12px;color:var(--dim);line-height:1.55;margin-top:7px}
+.tea-body ul{margin:9px 0 0;padding-left:14px;font-size:11px;color:var(--ink2);line-height:1.6}
+
+/* ── 브랜드 탭 ── */
+.br-tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.br-tabs::-webkit-scrollbar{display:none}
+.br-tabs a{white-space:nowrap;font-size:12px;font-weight:800;color:#6B5A76;background:rgba(255,255,255,.7);
+  border:1px solid var(--line);border-radius:999px;padding:8px 13px}
+.br-tabs a.on{background:var(--rose-d);border-color:transparent;color:#fff}
+.br-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:900px){.br-cards{grid-template-columns:1fr}}
+.br-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:16px;
+  box-shadow:var(--sh1);display:block}
+.br-card b{font-family:var(--font-d);font-size:16px}
+.br-card p{font-size:11.5px;color:var(--dim);line-height:1.55;margin:6px 0 10px}
+.br-card span{font-size:11.5px;font-weight:800;color:var(--rose-d)}
+
+/* ── 후기 ── */
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:900px){.revs{grid-template-columns:1fr}}
+.rev{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:14px 15px}
+.rev .st{color:var(--gold);font-size:12px;letter-spacing:2px}
+.rev p{font-size:12px;color:var(--ink2);line-height:1.6;margin:7px 0 9px}
+.rev .who{font-size:10.5px;color:var(--dim)}
+.rev-note{font-size:10.5px;color:var(--dim);margin-top:10px}
+
+/* ── 신청 폼 ── */
+.signup{display:grid;grid-template-columns:.95fr 1.05fr;gap:14px;align-items:start}
+@media (max-width:900px){.signup{grid-template-columns:1fr}}
+.form-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:16px;box-shadow:var(--sh1)}
+.fld{display:block;margin-bottom:10px}
+.fld span{display:block;font-size:11.5px;font-weight:800;color:#6B5A76;margin-bottom:5px}
+.fld input,.fld select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line2);
+  background:#FFFDF8;padding:0 12px;font:inherit;font-size:13.5px;color:var(--ink)}
+.fld input:focus,.fld select:focus{outline:2px solid var(--rose);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--dim);margin:4px 0 12px;line-height:1.5}
+.chk input{margin-top:2px}
+.msg{font-size:11.5px;color:var(--rose-d);margin-top:8px;min-height:16px}
+.msg.bad{color:#B4364A}
+.safe{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:var(--r2);padding:15px}
+.safe b{font-family:var(--font-d);font-size:15px}
+.safe ul{margin:8px 0 0;padding-left:16px;font-size:11.5px;color:var(--ink2);line-height:1.7}
+
+/* ── FAQ ── */
+.faq{border-radius:12px;background:var(--paper);border:1px solid var(--line);margin-bottom:7px;padding:0 14px}
+.faq summary{cursor:pointer;list-style:none;padding:13px 0;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"＋";margin-left:auto;color:var(--rose-d);font-size:13px}
+.faq[open] summary::after{content:"－"}
+.faq p{font-size:12px;color:var(--dim);padding:0 0 13px;line-height:1.6}
+
+/* ── 이용 안내·푸터 ── */
+.site-guide{max-width:980px;margin:34px auto 6px;background:#FFFDF7;border:1px solid #E7DCC9;border-radius:14px;
+  font-size:12px;color:#4A4238}
+.site-guide>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 16px;
+  font-size:13px;font-weight:800;color:#5B4B66;min-height:44px}
 .site-guide>summary::-webkit-details-marker{display:none}
-.site-guide>summary:focus-visible{outline:2px solid #6C8CD5;outline-offset:2px}
-.site-guide .sg-q{
-  width:18px;height:18px;flex:0 0 18px;border-radius:50%;
-  background:#F2E8D5;color:#8A7452;font-size:12px;font-weight:800;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.site-guide .sg-arrow{margin-left:auto;font-size:11px;color:#A99B85;transition:transform .16s ease}
-.site-guide[open] .sg-arrow{transform:rotate(180deg)}
-.site-guide .sg-body{padding:0 16px 16px;border-top:1px dashed #EDE3D2;margin-top:0}
-.site-guide .sg-lead{
-  margin:12px 0 14px;font-size:12.5px;line-height:1.7;color:#5F5548;
-  background:#FBF6EA;border-radius:10px;padding:10px 12px;
-}
-.site-guide .sg-lead b{color:#8A4B3B}
-.site-guide .sg-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.site-guide .sg-col h3{
-  margin:0 0 6px;font-size:12.5px;font-weight:800;color:#5B4B66;
-  padding-left:8px;border-left:3px solid #CBBE9E;
-}
-.site-guide .sg-col ol{margin:0;padding-left:18px}
-.site-guide .sg-col li{font-size:12px;line-height:1.65;margin:0 0 4px}
-.site-guide .sg-col li b{color:#8A4B3B}
-.site-guide .sg-note{
-  margin:14px 0 0;padding-top:10px;border-top:1px solid #F0E8DA;
-  font-size:11.5px;color:#8A7F70;line-height:1.6;
-}
-@media (max-width:560px){
-  .site-guide{margin:18px 12px 6px}
-  .site-guide .sg-cols{grid-template-columns:1fr;gap:12px}
-}
+.site-guide .sg-q{width:18px;height:18px;border-radius:50%;background:#F2E8D5;color:#8A7452;font-size:12px;
+  font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.site-guide .sg-ver{margin-left:auto;font-size:11px;color:#A99B85;font-weight:700}
+.site-guide .sg-body{padding:0 16px 16px;border-top:1px dashed #EDE3D2}
+.site-guide .sg-lead{margin:12px 0;font-size:12px;line-height:1.7;background:#FBF6EA;border-radius:10px;padding:10px 12px}
+.site-guide .sg-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.site-guide .sg-cols{grid-template-columns:1fr}}
+.site-guide h3{font-family:var(--font-b);font-size:12px;font-weight:800;color:#5B4B66;margin:0 0 6px}
+.site-guide ol{margin:0;padding-left:17px;font-size:11.5px;line-height:1.65}
+.site-guide .sg-note{margin:14px 0 0;padding-top:10px;border-top:1px solid #F0E8DA;font-size:11px;color:#7A6B58}
+.site-guide .sg-links{display:flex;gap:14px;margin-top:10px;font-size:11.5px;font-weight:800;color:var(--rose-d)}
+
+.sitefoot{max-width:1180px;margin:22px auto 0;padding:22px 18px 40px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:14px;font-size:10.5px;color:var(--dim);line-height:1.7}
+.sitefoot .sf-brand b{font-family:var(--font-d);font-size:14px;color:var(--ink)}
+.sitefoot .sf-brand span{display:block;font-size:10.5px;color:var(--dim)}
+.sitefoot .sf-lines{display:flex;flex-direction:column;gap:1px;min-width:min(100%,420px)}
+.sitefoot .sf-lines span b{color:var(--ink2);font-weight:700}
+.sitefoot .sf-links{display:flex;gap:8px;font-size:11px;font-weight:700;color:var(--rose-d);margin-left:auto}
+
+/* 모션 */
 @media (prefers-reduced-motion:reduce){
-  .site-guide .sg-arrow{transition:none}
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
-
-/* ==========================================================================
-   보기 전환 — PC 버전 / 모바일 버전 세그먼트 (모든 페이지 공통)
-   · 두 쪽을 항상 글자로 보여 주고, 지금 보고 있는 쪽을 채워서 표시한다.
-   · 터치 영역 44px 이상(보이는 높이 36/40px + ::after 히트 영역)
-   · 대비: 선택 #FFF on #B4577A ≈ 5.1:1, 비선택 #6B5A76 on #FFFFFF ≈ 6.2:1 (AA)
-   ========================================================================== */
-.vw-switch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
-  padding:3px;border-radius:13px;background:rgba(255,255,255,.74);
-  border:1px solid rgba(140,90,120,.18);
-  box-shadow:inset 0 1px 0 #fff,0 4px 12px -10px rgba(120,70,130,.6)}
-.vw-opt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  min-height:36px;padding:0 10px;border-radius:10px;border:0;background:none;
-  font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1;
-  color:#6B5A76;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
-  transition:background .16s ease,color .16s ease,box-shadow .16s ease}
-.vw-opt::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
-.vw-opt .vw-ic{font-size:12px;line-height:1;font-style:normal;flex:none}
-.vw-opt .tx{font-style:normal}
-.vw-opt:hover{color:#4E3D59;background:rgba(255,255,255,.7)}
-.vw-opt:active{transform:scale(.98)}
-.vw-opt[aria-pressed="true"],.vw-opt[aria-pressed="true"]:hover{
-  color:#fff;background:linear-gradient(150deg,#B4577A,#8F4162);
-  box-shadow:0 4px 10px -6px rgba(140,40,90,.75),inset 0 1px 0 rgba(255,255,255,.35)}
-.vw-opt:focus-visible{outline:2px solid #B4577A;outline-offset:2px}
-
-@media (min-width:821px){
-  .vw-switch{border-radius:14px}
-  .vw-opt{min-height:40px;padding:0 14px;font-size:13px;gap:6px}
-  .vw-opt .vw-ic{font-size:14px}
-}
-/* 좁은 화면: 아이콘만 빼고 라벨(PC 버전 / 모바일 버전)은 그대로 둔다 */
-@media (max-width:400px){
-  .vw-switch{padding:2px;gap:1px}
-  .vw-opt{padding:0 9px;font-size:11px;gap:0}
-  .vw-opt .vw-ic{display:none}
-}
-@media (prefers-reduced-motion:reduce){
-  .vw-opt{transition:none}
-}
-
-/* ==========================================================================
-   OO 아카데미 — 라이브 · VOD 클래스 샘플 페이지
-   (모든 동작은 화면 안에서만 · 실제 송출·결제·저장 없음)
-   ========================================================================== */
-html,body{margin:0;padding:0;min-height:100%;overflow-x:hidden}
-body{background:#FFF8F2}
-
-.ac-page{
-  --ac-font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
-  --ac-disp:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
-  --ac-ink:#33243E; --ac-sub:#65536F; --ac-mut:#8A7A96;
-  --ac-acc:#E05B8C; --ac-acc2:#7E5BD6;
-  --ac-card:rgba(255,255,255,.74); --ac-line:rgba(255,255,255,.95);
-  --ac-hair:rgba(96,66,120,.10);
-  min-height:100vh;min-height:100dvh;
-  font-family:var(--ac-font);color:var(--ac-ink);
-  background:linear-gradient(168deg,#FFF8F2 0%,#FFEFF6 36%,#EEF3FF 70%,#F7F0FF 100%);
-  padding-bottom:calc(14px + env(safe-area-inset-bottom));
-}
-.ac-page *{box-sizing:border-box}
-:where(.ac-page) button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0}
-.ac-page a{color:inherit;text-decoration:none}
-.ac-page h1,.ac-page h2{font-family:var(--ac-disp);font-weight:400;letter-spacing:-.4px;margin:0}
-
-/* ---------- 상단 바 ---------- */
-.ac-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
-  padding:10px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  background:rgba(255,250,252,.82);border-bottom:1px solid var(--ac-hair)}
-.ac-brand{display:flex;align-items:center;gap:8px;min-width:0}
-.ac-logo{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;
-  font-family:var(--ac-disp);font-size:15px;color:#8A2E4E;background:linear-gradient(180deg,#FFF0F6,#FFD3E4);
-  box-shadow:0 3px 0 #E9A2BE,inset 0 1px 0 #fff}
-.ac-brand b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.ac-brand i{display:block;font-style:normal;font-size:9.5px;color:var(--ac-mut);margin-top:1px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ac-nav{display:none}
-.ac-acts{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-
-/* ---------- 히어로 ---------- */
-.ac-hero{padding:20px 14px 6px}
-.ac-kicker{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;
-  font-size:10px;font-weight:800;letter-spacing:.2px;color:#8A2E4E;background:rgba(255,255,255,.85);
-  border:1px solid rgba(255,255,255,.95);box-shadow:0 3px 8px -6px rgba(120,70,130,.5)}
-.ac-kicker .dot{width:6px;height:6px;border-radius:50%;background:#F0568C;
-  box-shadow:0 0 0 3px rgba(240,86,140,.18);animation:acPulse 1.6s ease-in-out infinite}
-@keyframes acPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.86)}}
-.ac-hero h1{font-size:28px;line-height:1.24;margin:10px 0 8px}
-.ac-hero h1 em{font-style:normal;background:linear-gradient(150deg,var(--ac-acc),var(--ac-acc2));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.ac-hero p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ac-sub);letter-spacing:-.2px}
-.ac-cta{display:flex;gap:7px;margin-top:14px}
-.ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 18px;
-  border-radius:14px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;
-  background:rgba(255,255,255,.9);border:1px solid var(--ac-line);color:#4B3A57;
-  box-shadow:0 6px 16px -12px rgba(90,40,110,.6)}
-.ac-btn.primary{color:#fff;border-color:transparent;
-  background:linear-gradient(150deg,var(--ac-acc),var(--ac-acc2));
-  box-shadow:0 12px 24px -12px rgba(224,91,140,.75)}
-.ac-btn:active{transform:scale(.98)}
-.ac-btn.wide{width:100%}
-.ac-metas{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ac-metas span{font-size:10.5px;font-weight:700;color:#6B5A76;padding:4px 9px;border-radius:9px;
-  background:rgba(255,255,255,.72);border:1px solid var(--ac-line)}
-
-/* 히어로 미리보기 카드 */
-.ac-hero-card{margin-top:16px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.7);
-  border:1px solid var(--ac-line);box-shadow:0 18px 40px -30px rgba(80,45,105,.65)}
-.ac-shot{position:relative;aspect-ratio:16/10;background:
-  radial-gradient(120% 90% at 20% 10%,#FFD9E8 0%,#E7DDFF 45%,#CFE6FF 100%);display:grid;place-items:center}
-.ac-shot .cup{font-size:54px;filter:drop-shadow(0 8px 18px rgba(90,40,90,.25))}
-.ac-shot .tag{position:absolute;left:10px;top:10px;height:22px;padding:0 8px;border-radius:11px;
-  display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;color:#fff;
-  background:linear-gradient(150deg,#E05B8C,#7E5BD6)}
-.ac-shot .who{position:absolute;right:10px;bottom:10px;font-size:9.5px;font-weight:700;color:#5B4B66;
-  background:rgba(255,255,255,.88);padding:4px 8px;border-radius:9px}
-
-/* ---------- 섹션 ---------- */
-.ac-sec{padding:22px 14px 4px}
-.ac-sec h2{font-size:19px;display:flex;align-items:center;gap:7px}
-.ac-sec h2 em{font-style:normal;font-size:11px;font-weight:800;color:#8A2E4E;background:rgba(255,255,255,.85);
-  border-radius:9px;padding:2px 7px;font-family:var(--ac-font)}
-.ac-sec .sub{margin:6px 0 12px;font-size:11.5px;color:var(--ac-mut);letter-spacing:-.2px}
-
-/* 강의 카드 */
-.ac-grid{display:grid;grid-template-columns:1fr;gap:9px;}
-.ac-card{display:flex;gap:10px;padding:10px;border-radius:16px;background:var(--ac-card);
-  border:1px solid var(--ac-line);box-shadow:0 10px 26px -22px rgba(80,45,105,.55);text-align:left;width:100%}
-.ac-thumb{width:76px;height:76px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:30px}
-.ac-cbody{min-width:0;flex:1 1 auto}
-.ac-cname{font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ac-cdesc{font-size:10.5px;color:var(--ac-mut);margin-top:3px;letter-spacing:-.15px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ac-cmeta{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap}
-.ac-pill{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.9);
-  color:#6B5A76;border:1px solid var(--ac-line)}
-.ac-pill.lv1{color:#2F7C6A;background:rgba(210,245,235,.85)}
-.ac-pill.lv2{color:#8A5A12;background:rgba(255,238,205,.9)}
-.ac-pill.lv3{color:#8A2E4E;background:rgba(255,220,235,.9)}
-.ac-price{margin-left:auto;font-size:14px;font-weight:800;letter-spacing:-.3px}
-.ac-price .u{font-size:10px;font-weight:700;color:var(--ac-mut);margin-left:1px}
-
-/* ---------- 라이브 뮤직 (데모) ---------- */
-#live{scroll-margin-top:64px}
-.ac-livestop{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
-.ac-livebadge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;
-  font-size:10px;font-weight:800;letter-spacing:.5px;color:#fff;
-  background:linear-gradient(150deg,#E05B8C,#7E5BD6);box-shadow:0 6px 14px -8px rgba(224,91,140,.9)}
-.ac-livebadge i{width:5px;height:5px;border-radius:50%;background:#fff;font-style:normal;
-  animation:acPulse 1.6s ease-in-out infinite}
-.ac-livekicker{font-size:10.5px;font-weight:800;color:#8A2E4E;letter-spacing:.2px}
-.ac-livebox{margin-top:2px;border-radius:20px;padding:12px;overflow:hidden;
-  background:linear-gradient(155deg,#4C2A63 0%,#7A3472 52%,#B44A79 100%);
-  box-shadow:0 22px 44px -28px rgba(110,30,80,.7)}
-.ac-livevideo{position:relative;border-radius:13px;overflow:hidden;background:#1B0F26;
-  aspect-ratio:16/9;box-shadow:0 10px 26px -18px rgba(0,0,0,.8);isolation:isolate}
-.ac-vid{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;background:#1B0F26}
-.ac-vbadge{position:absolute;left:9px;top:9px;z-index:3;display:inline-flex;align-items:center;gap:5px;
-  height:22px;padding:0 8px;border-radius:11px;font-size:9.5px;font-weight:800;color:#fff;
-  letter-spacing:.2px;background:rgba(214,36,104,.92);border:1px solid rgba(255,255,255,.35)}
-.ac-vbadge i{width:5px;height:5px;border-radius:50%;background:#fff;font-style:normal;
-  animation:acPulse 1.6s ease-in-out infinite}
-.ac-vplay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:8px;background:rgba(22,8,34,.34)}
-.ac-vplay[hidden]{display:none!important}
-.ac-vplay .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:17px;
-  color:#4A2A44;background:rgba(255,255,255,.94);box-shadow:0 10px 26px -10px rgba(0,0,0,.7)}
-.ac-vplay .tx{font-size:10.5px;font-weight:800;color:#fff;background:rgba(26,10,34,.6);
-  padding:4px 9px;border-radius:9px}
-.ac-liveinfo{padding:13px 5px 4px;color:#fff}
-.ac-lvtag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;color:#FFE3EF;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:3px 8px}
-.ac-liveinfo h3{margin:8px 0 4px;font-family:var(--ac-disp);font-weight:400;font-size:19px;line-height:1.32;
-  letter-spacing:-.3px}
-.ac-livewho{margin:0;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.82)}
-.ac-livewho b{color:#fff;font-weight:800}
-.ac-livepoints{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
-.ac-livepoints li{position:relative;padding-left:13px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.8)}
-.ac-livepoints li:before{content:"";position:absolute;left:2px;top:6px;width:5px;height:5px;
-  border-radius:50%;background:#FF9CC0}
-.ac-liverow{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
-.ac-liverow .ac-btn{height:42px;padding:0 16px;font-size:12.5px;color:#7A2F5E;
-  background:rgba(255,255,255,.95);border-color:transparent;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
-.ac-livenote{font-size:9.5px;line-height:1.4;color:rgba(255,255,255,.62)}
-
-/* 강의 카드 상태 표시 */
-.ac-pill.st-live{color:#8A2E4E;background:rgba(255,214,232,.95);border-color:rgba(224,91,140,.35)}
-.ac-pill.st-demo{color:#2F6B7C;background:rgba(222,240,250,.95);border-color:rgba(120,180,210,.4)}
-.ac-pill.st-soon{color:#7A7080;background:rgba(242,238,246,.92);border-color:rgba(150,140,165,.25)}
-.ac-crev{display:block;margin-top:5px;font-size:9.5px;font-weight:700;color:#8A7A96;letter-spacing:-.1px}
-.ac-crev.soon{color:#A797B0}
-.ac-card.is-soon{background:rgba(255,255,255,.52);border-color:rgba(255,255,255,.8);
-  box-shadow:none;cursor:default;color:var(--ac-ink)}
-.ac-card.is-soon .ac-thumb{filter:saturate(.5) brightness(1.06)}
-.ac-card.is-soon .ac-price{color:#5C5066}
-.ac-teacher+.ac-teacher{margin-top:9px}
-.ac-face.alt{color:#3F2E6B;background:linear-gradient(180deg,#EFF0FF,#D6D4F8);box-shadow:0 3px 0 #B4AEDD,inset 0 1px 0 #fff}
-
-/* VOD 플레이어 목업 */
-.ac-player{border-radius:18px;overflow:hidden;background:rgba(30,18,44,.94);
-  box-shadow:0 20px 44px -30px rgba(40,10,70,.8)}
-.ac-screen{position:relative;aspect-ratio:16/9;display:grid;place-items:center;
-  background:radial-gradient(120% 100% at 30% 10%,#4C2A63 0%,#2A1738 60%,#1B0F26 100%)}
-.ac-screen .cup{font-size:46px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
-.ac-play{position:absolute;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
-  font-size:18px;color:#3F2E4A;background:rgba(255,255,255,.92);box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
-.ac-play:active{transform:scale(.94)}
-.ac-tstamp{position:absolute;right:10px;bottom:8px;font-size:9.5px;color:rgba(255,255,255,.85);
-  background:rgba(0,0,0,.4);padding:3px 7px;border-radius:8px;font-variant-numeric:tabular-nums}
-.ac-prog{position:relative;height:4px;background:rgba(255,255,255,.16)}
-.ac-prog i{position:absolute;left:0;top:0;bottom:0;width:35%;border-radius:0 3px 3px 0;
-  background:linear-gradient(90deg,var(--ac-acc),var(--ac-acc2))}
-.ac-prog b{position:absolute;top:50%;left:35%;width:9px;height:9px;border-radius:50%;background:#fff;
-  transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.ac-chapters{padding:10px 12px 12px;background:rgba(255,255,255,.04)}
-.ac-chap{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:11.5px;color:rgba(255,255,255,.86)}
-.ac-chap+.ac-chap{border-top:1px solid rgba(255,255,255,.08)}
-.ac-chap .n{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;flex:none;
-  font-size:9.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
-.ac-chap .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ac-chap .d{margin-left:auto;font-size:10px;color:rgba(255,255,255,.55);flex:none;
-  font-variant-numeric:tabular-nums}
-.ac-chap.on{color:#fff}
-.ac-chap.on .n{background:linear-gradient(150deg,var(--ac-acc),var(--ac-acc2))}
-.ac-chap .now{font-size:8.5px;font-weight:800;color:#FFD8E7;border:1px solid rgba(255,216,231,.5);
-  border-radius:6px;padding:1px 4px;flex:none}
-
-/* 수강 신청 폼 */
-.ac-form{display:flex;flex-direction:column;gap:9px;padding:14px;border-radius:18px;
-  background:var(--ac-card);border:1px solid var(--ac-line);box-shadow:0 14px 34px -28px rgba(80,45,105,.6)}
-.ac-field{display:flex;flex-direction:column;gap:4px}
-.ac-field span{font-size:10.5px;font-weight:800;color:#6B5A76;letter-spacing:-.1px}
-.ac-field input,.ac-field select{height:46px;border-radius:12px;padding:0 12px;font-family:var(--ac-font);
-  font-size:13.5px;font-weight:600;color:var(--ac-ink);background:rgba(255,255,255,.92);
-  border:1px solid rgba(140,110,165,.18);width:100%}
-.ac-field input:focus,.ac-field select:focus{outline:none;border-color:var(--ac-acc);
-  box-shadow:0 0 0 3px rgba(224,91,140,.12)}
-.ac-check{display:flex;align-items:center;gap:7px;font-size:11px;color:#6B5A76;line-height:1.4}
-.ac-check input{width:18px;height:18px;accent-color:var(--ac-acc)}
-.ac-msg{margin:0;font-size:11.5px;font-weight:700;color:#2F7C6A;min-height:16px}
-.ac-msg.bad{color:#C43D68}
-
-/* 강사 */
-.ac-teacher{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--ac-card);
-  border:1px solid var(--ac-line);box-shadow:0 14px 34px -28px rgba(80,45,105,.6)}
-.ac-face{width:56px;height:56px;border-radius:18px;flex:none;display:grid;place-items:center;font-size:20px;
-  font-weight:800;color:#8A2E4E;background:linear-gradient(180deg,#FFF0F6,#FFD3E4);
-  box-shadow:0 3px 0 #E9A2BE,inset 0 1px 0 #fff}
-.ac-teacher b{font-size:14px;letter-spacing:-.3px}
-.ac-teacher i{display:block;font-style:normal;font-size:10.5px;color:var(--ac-mut);margin-top:2px}
-.ac-teacher p{margin:7px 0 0;font-size:11.5px;line-height:1.6;color:var(--ac-sub)}
-.ac-teacher ul{margin:7px 0 0;padding-left:16px;font-size:11px;line-height:1.7;color:var(--ac-sub)}
-
-/* FAQ */
-.ac-faq{border-radius:14px;background:var(--ac-card);border:1px solid var(--ac-line);margin-bottom:7px;
-  padding:0 12px;box-shadow:0 10px 24px -22px rgba(80,45,105,.5)}
-.ac-faq summary{list-style:none;cursor:pointer;padding:12px 0;font-size:12.5px;font-weight:700;
-  display:flex;align-items:center;gap:6px}
-.ac-faq summary::-webkit-details-marker{display:none}
-.ac-faq summary:after{content:"+";margin-left:auto;color:var(--ac-mut);font-size:15px;line-height:1}
-.ac-faq[open] summary:after{content:"–"}
-.ac-faq p{margin:0;padding:0 0 12px;font-size:11.5px;line-height:1.6;color:var(--ac-sub)}
-
-/* 하단 고정 신청 바 */
-.ac-bottombar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;align-items:center;gap:10px;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-  background:rgba(255,252,253,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  border-top:1px solid var(--ac-hair)}
-.ac-bb-price{font-size:11px;color:var(--ac-mut);line-height:1.3;letter-spacing:-.2px}
-.ac-bb-price b{display:block;font-size:16px;color:var(--ac-ink);letter-spacing:-.4px}
-.ac-bottombar .ac-btn{flex:1 1 auto;height:48px}
-
-/* 푸터 */
-.ac-foot{max-width:1200px;margin:20px auto 0;padding:16px 14px 6px;border-top:1px solid var(--ac-hair)}
-.ac-foot .sf-brand{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.ac-foot .sf-brand b{font-size:13px;font-weight:800}
-.ac-foot .sf-brand span{font-size:9.5px;color:var(--ac-mut)}
-.ac-foot .sf-lines{display:flex;flex-direction:column;gap:3px;font-size:9px;line-height:1.5;color:var(--ac-mut)}
-.ac-foot .sf-lines b{font-weight:700;color:#5B4B66}
-.ac-foot .sf-lines .ex{font-style:normal;font-size:8px;color:#7A5410;background:rgba(255,231,168,.75);
-  border-radius:4px;padding:0 3px;margin-left:3px}
-.ac-foot .sf-links{display:flex;gap:8px;margin-top:8px;font-size:9.5px}
-.ac-foot .sf-links a{color:#5B4B66;text-decoration:underline;text-underline-offset:2px;font-weight:700}
-.ac-foot .sf-note{margin-top:8px;font-size:8.5px;color:var(--ac-mut);padding-bottom:70px}
-
-/* ---------- 웹(데스크톱) ---------- */
-[data-view="web"] .ac-bar{max-width:1280px;margin:0 auto;padding:14px 40px;gap:24px}
-[data-view="web"] .ac-logo{width:42px;height:42px;border-radius:13px;font-size:20px}
-[data-view="web"] .ac-brand b{font-size:20px}
-[data-view="web"] .ac-brand i{font-size:11.5px}
-[data-view="web"] .ac-nav{display:flex;gap:6px;margin-left:8px}
-[data-view="web"] .ac-nav a{height:38px;padding:0 14px;border-radius:11px;display:inline-flex;align-items:center;
-  font-size:13px;font-weight:700;color:#6B5A76;background:rgba(255,255,255,.8);
-  border:1px solid rgba(255,255,255,.95)}
-[data-view="web"] .ac-hero{max-width:1200px;margin:0 auto;padding:48px 40px 10px;
-  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
-[data-view="web"] .ac-hero h1{font-size:46px;line-height:1.18}
-[data-view="web"] .ac-hero p{font-size:15px;max-width:34em}
-[data-view="web"] .ac-hero .ac-btn{height:52px;font-size:15px;padding:0 24px}
-[data-view="web"] .ac-metas span{font-size:12px;padding:6px 12px}
-[data-view="web"] .ac-hero-card{margin-top:0;border-radius:24px}
-[data-view="web"] .ac-shot{aspect-ratio:16/11}
-[data-view="web"] .ac-shot .cup{font-size:84px}
-[data-view="web"] .ac-shot .tag{left:14px;top:14px;height:26px;font-size:11px}
-[data-view="web"] .ac-shot .who{right:14px;bottom:14px;font-size:11px}
-[data-view="web"] .ac-sec{max-width:1200px;margin:0 auto;padding:40px 40px 6px}
-[data-view="web"] .ac-sec h2{font-size:27px}
-[data-view="web"] .ac-sec .sub{font-size:13px}
-[data-view="web"] .ac-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-[data-view="web"] .ac-card{flex-direction:column;padding:0;border-radius:20px;overflow:hidden}
-[data-view="web"] .ac-thumb{width:100%;height:132px;border-radius:0;font-size:44px}
-[data-view="web"] .ac-cbody{padding:12px 14px 14px}
-[data-view="web"] .ac-cname{font-size:15px}
-[data-view="web"] .ac-cdesc{font-size:11.5px}
-[data-view="web"] .ac-price{font-size:16px}
-[data-view="web"] .ac-livebox{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,.86fr);
-  gap:26px;padding:16px;align-items:center;max-width:1100px}
-[data-view="web"] .ac-livevideo{border-radius:16px}
-[data-view="web"] .ac-liveinfo{padding:4px 16px 4px 0}
-[data-view="web"] .ac-liveinfo h3{font-size:26px;margin:10px 0 6px}
-[data-view="web"] .ac-lvtag{font-size:10.5px}
-[data-view="web"] .ac-livewho{font-size:13px}
-[data-view="web"] .ac-livepoints li{font-size:12.5px;line-height:1.55}
-[data-view="web"] .ac-liverow{margin-top:18px;gap:12px}
-[data-view="web"] .ac-liverow .ac-btn{height:48px;padding:0 22px;font-size:14px}
-[data-view="web"] .ac-livenote{font-size:10.5px}
-[data-view="web"] .ac-vplay .ic{width:64px;height:64px;font-size:20px}
-[data-view="web"] .ac-vbadge{left:14px;top:14px;height:26px;font-size:11px;padding:0 11px}
-[data-view="web"] .ac-live{padding:26px 28px;border-radius:24px}
-[data-view="web"] .ac-live h3{font-size:26px}
-[data-view="web"] .ac-live p{font-size:13px}
-[data-view="web"] .ac-count b{font-size:30px}
-[data-view="web"] .ac-player{max-width:760px}
-[data-view="web"] .ac-form{max-width:620px}
-[data-view="web"] .ac-form .ac-field input,[data-view="web"] .ac-form .ac-field select{height:50px;font-size:14px}
-[data-view="web"] .ac-teacher{max-width:760px}
-[data-view="web"] .ac-faq{max-width:760px}
-[data-view="web"] .ac-bottombar{display:none}
-[data-view="web"] .ac-page{padding-bottom:0}
-[data-view="web"] .ac-foot{padding:24px 40px 26px;border-top:1px solid var(--ac-hair)}
-[data-view="web"] .ac-foot .sf-lines{font-size:10px}
-[data-view="web"] .ac-foot .sf-note{padding-bottom:0}
-
-@media (min-width:1400px){
-  [data-view="web"] .ac-bar,[data-view="web"] .ac-hero,[data-view="web"] .ac-sec,
-  [data-view="web"] .ac-foot{max-width:1400px;padding-left:56px;padding-right:56px}
-}
-/* 넓은 화면에서 '모바일 버전 보기' → 폰 폭 컬럼 */
-@media (min-width:821px){
-  [data-view="mobile"] .ac-page{max-width:560px;margin:0 auto;
-    box-shadow:0 0 0 1px rgba(140,110,160,.14),0 40px 90px -50px rgba(60,20,90,.45)}
-  [data-view="mobile"] .ac-bottombar{max-width:560px;margin:0 auto}
-}
-@media (max-width:360px){
-  .ac-hero h1{font-size:24px}
-  .ac-sec h2{font-size:17px}
-  .ac-thumb{width:64px;height:64px;font-size:26px}
-}
-@media (prefers-reduced-motion:reduce){
-  .ac-livebadge i,.ac-vbadge i,.ac-kicker .dot{animation:none}
-  .ac-btn:active,.ac-play:active{transform:none}
-}
-
-/* ==========================================================================
-   광고 배너 — 손님 화면 슬롯 + 관리자 화면 (모든 배포 페이지 공용)
-   · 등록된 배너가 없으면 .ad-slot 은 hidden → 자리를 차지하지 않는다
-   ========================================================================== */
-
-/* ---------- 슬롯 ---------- */
-.ad-slot{position:relative;flex:none;width:100%;min-width:0;display:block;line-height:0}
-.ad-slot[hidden]{display:none!important}
-.ad-a{position:relative;display:block;width:100%;border-radius:13px;overflow:hidden;
-  background:#F4EEF8;border:1px solid rgba(140,110,165,.14);text-decoration:none;color:inherit;
-  box-shadow:0 8px 20px -18px rgba(60,20,90,.7)}
-.ad-a:active{opacity:.94}
-.ad-a img{display:block;width:100%;height:auto;max-height:116px;object-fit:cover}
-.ad-tag{position:absolute;top:5px;right:5px;z-index:2;border-radius:5px;padding:1px 4px;line-height:1.3;
-  font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:.5px;color:#fff;
-  background:rgba(38,22,58,.52);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.ad-dots{position:absolute;left:9px;bottom:6px;z-index:2;display:flex;gap:4px;line-height:0}
-.ad-dots button{width:5px;height:5px;border-radius:50%;padding:0;border:0;cursor:pointer;
-  background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(50,25,60,.16)}
-.ad-dots button.on{background:#fff;box-shadow:0 0 0 1px rgba(50,25,60,.22)}
-
-/* 색 타일 배너(예시 배너) — 사진 없이 문구로만 */
-.ad-tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1px;
-  height:62px;padding:0 15px;overflow:hidden;
-  background:linear-gradient(118deg,var(--c1,#FFD9E8),var(--c2,#E4DCFF));color:var(--ink,#4A2140)}
-.ad-tile .ad-k{font-size:8.5px;font-weight:800;letter-spacing:1.3px;opacity:.7;line-height:1.2}
-.ad-tile b{font-size:14px;font-weight:800;letter-spacing:-.5px;line-height:1.3;
-  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ad-tile .ad-s{font-size:9.5px;font-weight:600;opacity:.7;line-height:1.3;
-  padding-right:56px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ad-tile .ad-em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:21px;
-  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.6)}
-
-/* ---------- 슬롯별 자리 ---------- */
-.ad-board{margin:0 0 8px}
-.ad-shop{margin:2px 0 9px}
-.ad-acad{margin:11px 0 0}
-.ad-home-top{width:auto;margin:10px 0 9px}
-.ad-home-mid{width:auto;margin:9px 0 0}
-
-/* ---------- 웹(1280) ---------- */
-[data-view="web"] .ad-a{border-radius:16px}
-[data-view="web"] .ad-a img{max-height:156px}
-[data-view="web"] .ad-tile{height:104px;padding:0 26px}
-[data-view="web"] .ad-tile b{font-size:23px;padding-right:84px}
-[data-view="web"] .ad-tile .ad-s{font-size:12.5px;padding-right:84px}
-[data-view="web"] .ad-tile .ad-k{font-size:10px;letter-spacing:2.2px}
-[data-view="web"] .ad-tile .ad-em{right:24px;width:62px;height:62px;font-size:30px}
-[data-view="web"] .ad-tag{top:8px;right:10px;font-size:10px;padding:2px 6px}
-[data-view="web"] .ad-dots{left:14px;bottom:9px}
-[data-view="web"] .ad-dots button{width:6px;height:6px}
-[data-view="web"] .ad-board{margin:0 0 10px}
-[data-view="web"] .ad-shop{margin:2px 0 12px}
-[data-view="web"] .ad-acad{margin:18px 0 0}
-[data-view="web"] .ad-home-top{width:auto;margin:16px 0 10px}
-[data-view="web"] .ad-home-mid{width:auto;margin:12px 0 0}
-
-/* ==========================================================================
-   관리자 — 광고 배너
-   ========================================================================== */
-.adw{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:9px 12px calc(18px + env(safe-area-inset-bottom));
-  display:flex;flex-direction:column;gap:9px;
-  font-family:inherit;color:var(--cf-ink,#33243E)}
-.adw *{box-sizing:border-box}
-.adw-head{flex:none;display:flex;flex-direction:column;gap:6px}
-.adw-tt{display:flex;align-items:center;gap:7px;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
-.adw-tt em{font-style:normal;font-size:11px;font-weight:800;color:#fff;border-radius:999px;padding:1px 7px;
-  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
-.adw-tt .back{margin-left:auto;height:27px;padding:0 10px;border-radius:10px;
-  font-size:10.5px;font-weight:700;color:#6B5A76;background:rgba(255,255,255,.92);
-  border:1px solid rgba(140,110,165,.16);white-space:nowrap}
-.adw-note{margin:0;padding:8px 10px;border-radius:12px;font-size:10.5px;line-height:1.55;letter-spacing:-.2px;
-  color:#5B4B66;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.96);
-  box-shadow:0 4px 12px -12px rgba(90,40,110,.6)}
-.adw-note b{font-weight:800}
-.adw-note2{color:#7A5410;background:rgba(255,246,229,.94);border-color:rgba(255,231,168,.9)}
-.adw-tools{display:flex;gap:6px;margin-top:1px}
-.adw-btn{height:34px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;letter-spacing:-.3px;
-  color:#5B4B66;background:rgba(255,255,255,.94);border:1px solid rgba(140,110,165,.16);
-  box-shadow:0 4px 12px -12px rgba(90,40,110,.7);white-space:nowrap}
-.adw-btn.primary{color:#fff;border-color:transparent;
-  background:linear-gradient(150deg,var(--cf-acc,#E05B8C),var(--cf-acc2,#7E5BD6))}
-.adw-btn:active{transform:scale(.98)}
-.adw-btn:disabled{opacity:.5}
-
-/* 슬롯 5칸 요약 */
-.adw-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
-.adw-slot{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:12px;
-  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.96);min-width:0;
-  box-shadow:0 4px 12px -13px rgba(90,40,110,.6)}
-.adw-slot.on{background:rgba(255,255,255,.95);border-color:rgba(224,91,140,.3)}
-.adw-slot b{font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adw-slot i{font-style:normal;font-size:8.5px;color:#8E7C9A;letter-spacing:-.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adw-slot .adw-st{display:flex;align-items:baseline;gap:5px;margin-top:2px;min-width:0}
-.adw-slot .adw-st em{font-style:normal;font-size:9px;font-weight:800;color:#A0466B;white-space:nowrap}
-.adw-slot.on .adw-st em{color:#2E7D57}
-.adw-slot .adw-st u{text-decoration:none;font-size:8.5px;color:#8E7C9A;margin-left:auto;white-space:nowrap}
-
-/* 배너 목록 */
-.adw-list{display:flex;flex-direction:column;gap:7px}
-.adw-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:8px;border-radius:14px;
-  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.98);
-  box-shadow:0 6px 16px -16px rgba(90,40,110,.7)}
-.adw-row.off{opacity:.62}
-.adw-th{position:relative;width:76px;height:42px;border-radius:9px;overflow:hidden;background:#F4EEF8;
-  border:1px solid rgba(140,110,165,.12);line-height:0}
-.adw-th img{width:100%;height:100%;object-fit:cover;display:block}
-.adw-th .ad-tile{height:42px;padding:0 7px;gap:0}
-.adw-th .ad-tile b{font-size:8px;padding-right:0;line-height:1.15}
-.adw-th .ad-tile .ad-s{font-size:6.5px;padding-right:0;line-height:1.15}
-.adw-th .ad-tile .ad-k,.adw-th .ad-tile .ad-em{display:none}
-.adw-mid{min-width:0;display:flex;flex-direction:column;gap:1px}
-.adw-mid b{font-size:11.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adw-mid i{font-style:normal;font-size:9px;color:#8E7C9A;letter-spacing:-.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adw-mid .adw-cnt{font-size:9px;color:#6B5A76;letter-spacing:-.2px}
-.adw-ops{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.adw-ops button{height:27px;min-width:27px;padding:0 8px;border-radius:9px;font-size:10.5px;font-weight:800;
-  color:#5B4B66;background:rgba(246,240,250,.96);border:1px solid rgba(140,110,165,.16);letter-spacing:-.2px}
-.adw-ops button:active{transform:scale(.97)}
-.adw-ops .sw{min-width:52px;background:rgba(240,232,246,.95);color:#8E7C9A}
-.adw-ops .sw.on{color:#fff;border-color:transparent;background:linear-gradient(150deg,#7ECB9E,#4FAF86)}
-.adw-ops .del{color:#B03A5B;margin-left:auto}
-.adw-ops .del.arm{color:#fff;background:#D9506E;border-color:transparent}
-.adw-empty{margin:0;padding:14px 10px;text-align:center;font-size:11px;line-height:1.6;color:#8E7C9A;
-  border:1px dashed rgba(140,110,165,.3);border-radius:14px;background:rgba(255,255,255,.5)}
-.adw-empty b{color:#6B5A76}
-.adw-hint{margin:0;font-size:9.5px;line-height:1.5;color:#93849F;letter-spacing:-.2px}
-
-/* ---------- 배너 편집 카드 ---------- */
-.ad-card{position:relative;width:100%;max-width:430px;max-height:88vh;overflow:auto;
-  background:#FFFDFB;border-radius:22px;padding:15px 14px 13px;color:#3F2E4A;
-  border:1px solid rgba(255,255,255,.96);
-  box-shadow:0 26px 60px -22px rgba(40,10,70,.6),inset 0 1px 0 #fff}
-.ad-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;
-  display:grid;place-items:center;font-size:12px;color:#8E7C9A;background:rgba(240,232,246,.9)}
-.ad-ft{margin:0 0 9px;text-align:center;font-size:15.5px;font-weight:800;letter-spacing:-.4px}
-.ad-fields{display:flex;flex-direction:column;gap:8px}
-.ad-f{display:flex;flex-direction:column;gap:3px;min-width:0}
-.ad-f>span{font-size:9.5px;font-weight:800;color:#6B5A76;letter-spacing:-.1px}
-.ad-f>span i{font-style:normal;font-weight:600;color:#93849F}
-.ad-f input[type=text],.ad-f input[type=url],.ad-f input[type=date],.ad-f select,.ad-f input[type=file]{
-  width:100%;height:36px;padding:0 10px;border-radius:11px;font-family:inherit;font-size:12px;color:#3F2E4A;
-  background:#fff;border:1px solid rgba(140,110,165,.22);outline:none}
-.ad-f input[type=file]{padding:6px 8px;font-size:10.5px;line-height:1.2}
-.ad-f input:focus,.ad-f select:focus{border-color:var(--cf-acc,#E05B8C)}
-.ad-f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ad-prev{position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(140,110,165,.18);
-  background:#F4EEF8;line-height:0}
-.ad-prev img{width:100%;height:auto;max-height:110px;object-fit:cover;display:block}
-.ad-on{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#5B4B66}
-.ad-on input{width:16px;height:16px;accent-color:#E05B8C}
-.ad-err{margin:0;padding:6px 9px;border-radius:9px;font-size:10.5px;font-weight:700;color:#A3243F;
-  background:rgba(255,228,232,.95);line-height:1.45}
-.ad-acts{display:flex;gap:7px;margin-top:11px}
-.ad-acts .adw-btn{flex:1;height:40px;font-size:12.5px}
-
-/* ---------- 웹(1280) ---------- */
-[data-view="web"] .adw{padding:14px 40px 30px;gap:12px;max-width:1280px;width:100%;margin:0 auto}
-[data-view="web"] .adw-head{gap:8px}
-[data-view="web"] .adw-tt{font-size:20px}
-[data-view="web"] .adw-note{font-size:12px;padding:10px 13px}
-[data-view="web"] .adw-btn{height:38px;font-size:12.5px;padding:0 15px}
-[data-view="web"] .adw-slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-[data-view="web"] .adw-slot{padding:9px 11px}
-[data-view="web"] .adw-slot b{font-size:12px}
-[data-view="web"] .adw-slot i{font-size:9px}
-[data-view="web"] .adw-row{grid-template-columns:150px minmax(0,1fr) auto;align-items:center;
-  gap:12px;padding:9px 11px;border-radius:16px}
-[data-view="web"] .adw-th{width:150px;height:56px;border-radius:11px}
-[data-view="web"] .adw-mid b{font-size:13px}
-[data-view="web"] .adw-mid i{font-size:10px}
-[data-view="web"] .adw-mid .adw-cnt{font-size:10px}
-[data-view="web"] .adw-ops{grid-column:auto;justify-content:flex-end}
-[data-view="web"] .adw-ops .del{margin-left:0}
-[data-view="web"] .adw-empty{font-size:12px;padding:22px}
-[data-view="web"] .adw-hint{font-size:10.5px}
-
 </style>
 </head>
-<body class="vw-page">
+<body>
 
-<div class="ac-page">
-
-  <header class="ac-bar">
-    <div class="ac-brand">
-      <div class="ac-logo" aria-hidden="true">아</div>
-      <div>
-        <b>파리 아카데미</b>
-        <i>라이브 · 다시보기 클래스</i>
-      </div>
-    </div>
-    <nav class="ac-nav" aria-label="다른 사이트">
-      <a href="../cafe/">통합 홈</a>
-      <a href="../board/">게시판</a>
-      <a href="../shop/">쇼핑몰</a>
+<header class="ac-bar">
+  <div class="ac-bar-in">
+    <a class="ac-brand" href="../cafe/" aria-label="파리 홈으로">
+      <svg class="ac-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="7" width="60" height="55" rx="16" fill="#8F4162"/><rect x="2" y="2" width="60" height="52" rx="16" fill="#B4577A"/><rect x="7.6" y="7.6" width="48.8" height="40.8" rx="11" fill="none" stroke="#FBF4EA" stroke-opacity=".38" stroke-width="1.2"/><path fill-rule="evenodd" fill="#FBF4EA" d="M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z"/></svg>
+      <span><b>파리 아카데미</b><i>PARIS ACADEMY · 매장에서 쓰는 기술</i></span>
+    </a>
+    <nav class="ac-nav" aria-label="사이트 메뉴">
+      <a href="../cafe/">홈</a>
+      <a href="../cafe/game.html">피아노</a>
+      <a href="../academy/" class="on" aria-current="page">아카데미</a>
+      <a href="../brand/">브랜드</a>
+      <a href="../shop/">마켓</a>
+      <a href="../board/">보드</a>
     </nav>
     <div class="ac-acts">
-<div class="vw-switch" role="group" aria-label="화면 버전 선택"><button class="vw-opt" type="button" data-view-go="web" aria-pressed="false"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">PC 버전</span></button><button class="vw-opt" type="button" data-view-go="mobile" aria-pressed="false"><span class="vw-ic" aria-hidden="true">📱</span><span class="tx">모바일 버전</span></button></div>
+      <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <!-- ============ 히어로 ============ -->
-    <section class="ac-hero">
-      <div class="ac-hero-txt">
-        <span class="ac-kicker"><i class="dot" aria-hidden="true"></i>LIVE + 다시보기 클래스</span>
-        <h1>라테아트, 4주면<br><em>카페 사장님처럼</em></h1>
-        <p>매주 화·목 저녁 8시 라이브로 배우고, 놓친 부분은 다시보기로 채웁니다.<br>수강생 전용 질문방에서 강사가 직접 답해 드려요.</p>
-        <div class="ac-cta">
-          <a class="ac-btn primary" href="#signup">수강 신청</a>
-          <a class="ac-btn" href="#live">라이브 미리보기</a>
+<main>
+  <section class="ac-hero">
+    <div class="wrap ac-hero-in">
+      <div>
+        <span class="kicker"><i aria-hidden="true"></i>LIVE + 다시보기 클래스</span>
+        <h1>배운 그날, <em>매장에서</em> 써먹습니다.</h1>
+        <p>파리 아카데미는 매장에서 실제로 쓰는 기술만 가르칩니다. 라이브로 배우고, 놓친 부분은 다시보기로 채우고, 다음 주에 바로 매장에 적용합니다.</p>
+        <div class="cta">
+          <a class="btn primary" href="#signup">수강 신청</a>
+          <a class="btn" href="#vod">다시보기 보기</a>
         </div>
         <div class="ac-metas">
           <span>4주 과정</span><span>주 2회 라이브</span><span>다시보기 90일</span><span>정원 20명</span>
         </div>
       </div>
-      <div class="ac-hero-card">
-        <div class="ac-shot">
-          <span class="tag">DEMO(데모)</span>
-          <span class="cup" aria-hidden="true">☕️</span>
-          <span class="who">김서연 강사 · 4주 과정</span>
-        </div>
+      <div class="hero-video" id="heroVideo">
+        <video id="acLiveVideo" poster="live/poster-piano.jpg" src="live/live-piano-1.mp4"
+               muted autoplay loop playsinline preload="metadata" aria-label="라이브 피아노 클래스 미리보기"></video>
+        <span class="vg" aria-hidden="true"></span>
+        <span class="live"><i aria-hidden="true"></i>LIVE 예고</span>
+        <span class="cap"><b>피아노 첫걸음</b><i>정하윤 · 1주 차 “코드 네 개로 한 곡”</i></span>
       </div>
-    </section>
+    </div>
+    <div class="wrap">
+      <div class="ac-stats">
+        <div><b>4</b><span>주 과정 · 주 2회</span></div>
+        <div><b>6</b><span>개 클래스 (라이브 2 · 다시보기 4)</span></div>
+        <div><b>90</b><span>일 다시보기</span></div>
+        <div><b>20</b><span>명 정원 · 소수 정예</span></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- ============ 라이브 뮤직 (데모) ============ -->
-    <section class="ac-sec ac-sec-live" id="live">
-      <div class="ac-livestop">
-        <span class="ac-livebadge"><i aria-hidden="true"></i>LIVE</span>
-        <span class="ac-livekicker">라이브 뮤직 · 매장 무대</span>
+  <section class="ac-sec" id="courses">
+    <div class="wrap">
+      <div class="ac-head">
+        <div><h2>강의 목록</h2><p>난이도와 시간을 보고 고르세요. 라이브는 다시보기가 함께 제공됩니다.</p></div>
+        <a class="more" href="#signup">수강 신청 →</a>
       </div>
-      <h2>실시간 라이브(데모)</h2>
-      <p class="sub">지금은 데모 영상이며 실제 실시간 방송은 향후 업데이트 예정입니다.</p>
-      <div class="ac-livebox">
-        <div class="ac-livevideo">
-          <video class="ac-vid" id="acLiveVideo" poster="live/live-piano-poster.jpg"
-                 src="live/live-piano-demo.mp4" muted playsinline loop preload="metadata"
-                 aria-label="피아노 첫걸음 라이브 클래스 데모 영상 (무음 반복)"></video>
-          <span class="ac-vbadge"><i aria-hidden="true"></i>LIVE(데모)</span>
-          <button class="ac-vplay" id="acVidPlay" type="button" aria-label="데모 영상 재생">
-            <span class="ic" aria-hidden="true">▶</span>
-            <span class="tx">데모 영상 재생</span>
-          </button>
-        </div>
-        <div class="ac-liveinfo">
-          <span class="ac-lvtag">이번 주 라이브 클래스</span>
-          <h3>피아노 첫걸음 — 라이브 클래스</h3>
-          <p class="ac-livewho"><b>정하윤</b> 강사 · 1주 차 “C–Am–F–G 네 코드로 한 곡”</p>
-          <ul class="ac-livepoints">
-            <li>건반 위 손과 코드 표시를 그대로 보며 따라 합니다</li>
-            <li>4주 · 주 2회 라이브 진행, 다시보기 38분 제공</li>
-            <li>매장 무대에서 소규모로 여는 클래스입니다</li>
-          </ul>
-          <div class="ac-liverow">
-            <a class="ac-btn primary" href="#signup" data-course="piano">이 강의 신청</a>
-            <span class="ac-livenote">데모 영상 · 실제 송출 없음</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 강의 목록 ============ -->
-    <section class="ac-sec" id="courses">
-      <h2>강의 목록 <em id="acCourseCount">6</em></h2>
-      <p class="sub">난이도와 시간을 보고 골라 담으세요. 라이브 강의는 다시보기가 함께 제공됩니다.</p>
       <div class="ac-grid" id="acCourses"></div>
-      <div class="ad-slot ad-acad" data-ad-slot="academy-bottom" hidden></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ============ 다시보기(플레이어 목업) ============ -->
-    <section class="ac-sec" id="vod">
-      <h2>다시보기</h2>
-      <p class="sub">지난 라이브 2교시 · 지금 35%까지 봤어요.</p>
-      <div class="ac-player">
-        <div class="ac-screen">
-          <span class="cup" aria-hidden="true">☕️</span>
-          <button class="ac-play" id="acPlay" type="button" aria-label="재생">▶</button>
-          <span class="ac-tstamp">12:34 / 34:56</span>
-        </div>
-        <div class="ac-prog"><i></i><b></b></div>
-        <div class="ac-chapters">
-          <div class="ac-chap"><span class="n">1</span><span class="t">오리엔테이션 — 우유 고르기</span><span class="d">3:20</span></div>
-          <div class="ac-chap on"><span class="n">2</span><span class="t">스티밍 온도와 질감 만들기</span><span class="now">보는 중</span><span class="d">12:40</span></div>
-          <div class="ac-chap"><span class="n">3</span><span class="t">푸어링 — 하트·로제타</span><span class="d">9:10</span></div>
-        </div>
+  <section class="ac-sec" id="curriculum">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>4주 커리큘럼</h2><p>한 주에 하나, 매장에서 바로 쓰는 것만 남겼습니다.</p></div></div>
+      <div class="cur">
+        <div><b>WEEK 1</b><h4>기본기</h4><p>자세·손 모양·도구 세팅. 첫날에 매장에서 쓸 수 있는 한 가지를 완성합니다.</p></div>
+        <div><b>WEEK 2</b><h4>한 번 더</h4><p>같은 동작을 다른 재료·다른 곡으로 반복해 손이 기억하게 만듭니다.</p></div>
+        <div><b>WEEK 3</b><h4>내 것으로</h4><p>내 매장의 메뉴·무대에 맞게 바꿔 봅니다. 강사가 라이브로 피드백합니다.</p></div>
+        <div><b>WEEK 4</b><h4>손님 앞에서</h4><p>완성본을 손님 앞에서 보여 주는 연습. 촬영해 다시보기로 남깁니다.</p></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ============ 수강 신청 ============ -->
-    <section class="ac-sec" id="signup">
-      <h2>수강 신청</h2>
-      <p class="sub">신청 후 안내 문자를 보내 드려요. 결제는 첫 수업 전에 도와드립니다.</p>
-      <form class="ac-form" id="acForm" novalidate>
-        <label class="ac-field"><span>이름</span><input name="name" type="text" placeholder="홍길동" maxlength="12" autocomplete="name"></label>
-        <label class="ac-field"><span>연락처</span><input name="phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" autocomplete="tel"></label>
-        <label class="ac-field"><span>과목</span>
-          <select name="course" id="acCourseSel">
-            <option value="">과목을 골라 주세요</option>
-          </select>
-        </label>
-        <label class="ac-check"><input type="checkbox" name="agree"> 개인정보 수집·이용에 동의합니다 (이름·연락처, 수강 안내 목적)</label>
-        <button class="ac-btn primary wide" type="submit">수강 신청하기</button>
-        <p class="ac-msg" id="acMsg" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <!-- ============ 강사 ============ -->
-    <section class="ac-sec" id="teacher">
-      <h2>강사 소개</h2>
-      <div class="ac-teacher">
-        <div class="ac-face" aria-hidden="true">서</div>
-        <div>
-          <b>김서연</b>
-          <i>카페 브랜드 컨설턴트 · 라테아트 강사</i>
-          <p>10년째 매장 교육을 하고 있어요. 이론보다 손이 기억하는 연습을 먼저 가르칩니다.</p>
-          <ul>
-            <li>전국 카페 120곳 오픈 교육</li>
-            <li>바리스타 대회 심사위원</li>
-          </ul>
-        </div>
-      </div>
-      <div class="ac-teacher alt">
-        <div class="ac-face alt" aria-hidden="true">윤</div>
-        <div>
-          <b>정하윤</b>
-          <i>재즈 피아노 · 라이브 클래스 진행</i>
-          <p>매장 무대에서 매주 라이브로 진행합니다. 악보를 몰라도 코드 네 개로 한 곡을 끝까지 칩니다.</p>
-          <ul>
-            <li>피아노·코드 반주 클래스 6년</li>
-            <li>소규모 매장 라이브 진행 다수</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FAQ ============ -->
-    <section class="ac-sec" id="faq">
-      <h2>자주 묻는 질문</h2>
-      <details class="ac-faq">
-        <summary>라이브 시간에 못 들어가면 어떻게 하나요?</summary>
-        <p>모든 라이브는 끝난 뒤 다시보기로 올라갑니다. 수강 기간 동안 90일간 몇 번이든 볼 수 있어요.</p>
-      </details>
-      <details class="ac-faq">
-        <summary>재료나 장비는 따로 사야 하나요?</summary>
-        <p>집에서 쓰는 우유와 작은 스티머로도 따라올 수 있게 구성했어요. 준비물 목록은 신청 후 보내 드립니다.</p>
-      </details>
-      <details class="ac-faq">
-        <summary>수강을 중간에 그만두면 환불되나요?</summary>
-        <p>첫 수업 전에는 전액, 1주 차 안에는 50%까지 환불됩니다. 자세한 기준은 환불정책을 봐 주세요.</p>
-      </details>
-    </section>
-  </main>
-
-      <details class="site-guide">
-      <summary>
-        <span class="sg-q" aria-hidden="true">?</span>
-        <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.8</span>
-        <span class="sg-arrow" aria-hidden="true">▾</span>
-      </summary>
-      <div class="sg-body">
-        <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·배송은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
-        <div class="sg-cols">
-          <div class="sg-col">
-            <h3>손님으로 둘러보기</h3>
-            <ol>
-              <li>키캡 놀이에서 곡을 고르고 연주하면 포인트가 쌓입니다.</li>
-              <li>레벨이 오르면 매달 할인 티켓이 자동으로 발행됩니다.</li>
-              <li>쇼핑몰 결제에서 포인트(결제액 30%까지)와 할인 티켓(1,000원)을 함께 쓸 수 있습니다.</li>
-              <li>게시판 글쓰기, 아카데미 신청도 그대로 눌러 보세요.</li>
-            </ol>
+  <section class="ac-sec" id="vod">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>다시보기</h2><p>지난 라이브를 회차별로. 90일 동안 몇 번이든.</p></div></div>
+      <div class="vod">
+        <div class="player">
+          <div class="screen">
+            <img src="live/thumb-1.jpg" alt="피아노 라이브 1주 차 다시보기" width="640" height="360">
+            <button class="play" id="acPlay" type="button" aria-label="다시보기 재생">▶</button>
           </div>
-          <div class="sg-col">
-            <h3>사장님으로 보기</h3>
-            <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 비밀번호 <b>1234</b></li>
-              <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
-              <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
-              <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
-            </ol>
+          <div class="bar" aria-hidden="true"><i id="acProg"></i></div>
+          <div class="info">
+            <b>1주 차 · 코드 네 개로 한 곡</b>
+            <p>정하윤 · 12:34 · 지금 35%까지 봤어요</p>
+          </div>
+          <div class="chaps">
+            <div class="chap"><span class="n">1</span><span>오리엔테이션 — 손 모양과 자리</span><span class="d">3:20</span></div>
+            <div class="chap on"><span class="n">2</span><span>C–Am–F–G, 네 코드</span><span class="d">12:40</span></div>
+            <div class="chap"><span class="n">3</span><span>한 곡으로 이어 붙이기</span><span class="d">9:10</span></div>
           </div>
         </div>
-        <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
-          <a href="../brand/">브랜드 기준 보기</a></p>
-        <p class="sg-note">이 사이트 <b>v5.8 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.8)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <div class="rp-grid" id="rpGrid"></div>
       </div>
-    </details>
-
-  <footer class="sitefoot ac-foot">
-    <div class="sf-brand"><b>파리 아카데미</b><span>라이브 · 다시보기 클래스</span></div>
-    <div class="sf-lines">
-      <span>상호 <b>파리(PARIS)</b> · 대표 <b>박현욱</b></span>
-      <span>사업자등록번호 <b>339-67-00629</b></span>
-      <span>사업장 주소 <b>서울특별시 양천구 목동중앙북로 33-20, 1층 2호(목동)</b></span>
-      <span>업종 <b>음식점업 · 기타 간이 음식점업</b> · 주류판매신고 <b>117-5-32603</b></span>
-      <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b><i class="ex">(임시)</i></span>
-      <span>개인정보 보호책임자 <b>박현욱</b> · <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
     </div>
-    <div class="sf-links">
-      <a href="../cafe/">통합 홈</a><span aria-hidden="true">·</span>
-      <a href="../board/">게시판</a><span aria-hidden="true">·</span>
-      <a href="../shop/">쇼핑몰</a>
-    </div>
-    <div class="sf-note">© 2026 파리 아카데미</div>
-  </footer>
+  </section>
 
-  <div class="ac-bottombar">
-    <div class="ac-bb-price" id="acBbMeta">4주 · 주 2회<b id="acBbPrice">72,000원</b></div>
-    <a class="ac-btn primary" href="#signup">수강 신청</a>
+  <section class="ac-sec" id="teacher">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>강사</h2><p>매장에서 직접 만들어 온 사람들이 가르칩니다.</p></div></div>
+      <div class="tea" id="teaGrid"></div>
+    </div>
+  </section>
+
+  <section class="ac-sec" id="brandlink">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>브랜드</h2><p>아카데미에서 배운 것을 매장의 얼굴로 만드는 곳.</p></div></div>
+      <div class="br-tabs" role="tablist" aria-label="브랜드 자료">
+        <a class="on" href="../brand/" role="tab" aria-selected="true">브랜드 가이드</a>
+        <a href="../brand/#logo" role="tab" aria-selected="false">로고 스토리</a>
+        <a href="../brand/#kit" role="tab" aria-selected="false">매장 브랜드 킷</a>
+        <a href="../brand/#contact" role="tab" aria-selected="false">킷 의뢰</a>
+      </div>
+      <div class="br-cards">
+        <a class="br-card" href="../brand/"><b>브랜드 가이드</b><p>로고·컬러·타이포·사진 톤을 한 장에 정리한 기준 문서입니다.</p><span>가이드 보기 →</span></a>
+        <a class="br-card" href="../brand/#logo"><b>로고 스토리</b><p>키캡 P 모노그램이 왜 이 모양인지, 어떻게 그리는지 작도 원리까지.</p><span>로고 규정 보기 →</span></a>
+        <a class="br-card" href="../brand/#kit"><b>매장 브랜드 킷</b><p>메뉴판·사인·명함·앱 아이콘까지 같은 톤으로 맞춰 드립니다.</p><span>킷 의뢰하기 →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ac-sec" id="reviews">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>수강 후기</h2><p>수강생이 남긴 후기 화면입니다.</p></div></div>
+      <div class="revs">
+        <div class="rev"><div class="st" aria-hidden="true">★★★★★</div><p>“손 모양부터 다시 배웠는데, 일주일 만에 매장에서 한 곡을 쳤어요. 라이브에서 바로 봐 주셔서 좋았습니다.”</p><div class="who">피아노 · 30대 사장님</div></div>
+        <div class="rev"><div class="st" aria-hidden="true">★★★★★</div><p>“라테아트는 손이 늦게 따라와서 걱정했는데, 4주에 하트 하나는 확실히 됐습니다.”</p><div class="who">라테아트 · 20대 바리스타</div></div>
+        <div class="rev"><div class="st" aria-hidden="true">★★★★☆</div><p>“다시보기가 회차별로 나뉘어 있어서, 바쁜 날에는 필요한 부분만 골라 봤어요.”</p><div class="who">브랜딩 · 40대 사장님</div></div>
+      </div>
+      <p class="rev-note">※ 위 후기는 화면 구성을 보여 드리기 위한 예시입니다. 실제 수강생 후기가 쌓이면 그대로 교체합니다.</p>
+    </div>
+  </section>
+
+  <section class="ac-sec" id="signup">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>수강 신청</h2><p>신청 후 안내 문자를 보내 드려요. 결제는 첫 수업 전에 도와드립니다.</p></div></div>
+      <div class="signup">
+        <div class="safe">
+          <b>신청 전에 확인해 주세요</b>
+          <ul>
+            <li>정원 20명 · 신청 순서대로 마감됩니다.</li>
+            <li>라이브는 매주 화·목 저녁 8시, 4주 과정입니다.</li>
+            <li>다시보기는 수강 기간 90일 동안 열려 있습니다.</li>
+            <li>첫 수업 전에는 전액, 1주 차 안에는 50%까지 환불됩니다.</li>
+            <li>매장 단체(3인 이상)는 시간을 따로 맞춰 드립니다.</li>
+          </ul>
+        </div>
+        <form class="form-card" id="acForm" novalidate>
+          <label class="fld"><span>이름</span><input name="name" type="text" placeholder="홍길동" maxlength="12" autocomplete="name"></label>
+          <label class="fld"><span>연락처</span><input name="phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" autocomplete="tel"></label>
+          <label class="fld"><span>과목</span><select name="course" id="acCourseSel"><option value="">과목을 골라 주세요</option></select></label>
+          <label class="chk"><input type="checkbox" name="agree"> 개인정보 수집·이용에 동의합니다 (이름·연락처, 수강 안내 목적)</label>
+          <button class="btn primary wide" type="submit">수강 신청하기</button>
+          <p class="msg" id="acMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="ac-sec" id="faq">
+    <div class="wrap">
+      <div class="ac-head"><div><h2>자주 묻는 질문</h2></div></div>
+      <details class="faq"><summary>라이브 시간에 못 들어가면 어떻게 하나요?</summary>
+        <p>모든 라이브는 끝난 뒤 다시보기로 올라갑니다. 수강 기간 동안 90일간 몇 번이든 볼 수 있어요.</p></details>
+      <details class="faq"><summary>재료나 장비는 따로 사야 하나요?</summary>
+        <p>집에서 쓰는 도구로도 따라올 수 있게 구성했습니다. 준비물 목록은 신청 후 보내 드립니다.</p></details>
+      <details class="faq"><summary>수강을 중간에 그만두면 환불되나요?</summary>
+        <p>첫 수업 전에는 전액, 1주 차 안에는 50%까지 환불됩니다. 자세한 기준은 신청 안내에 함께 보내 드립니다.</p></details>
+      <details class="faq"><summary>매장 직원 여러 명이 같이 들을 수 있나요?</summary>
+        <p>3인 이상은 단체로 시간을 따로 맞춰 드립니다. 신청 폼에 이름을 적고 연락처를 남겨 주세요.</p></details>
+    </div>
+  </section>
+</main>
+
+<details class="site-guide">
+  <summary>
+    <span class="sg-q" aria-hidden="true">?</span>
+    <span>이용 안내 · 처음 오셨다면</span>
+    <span class="sg-ver">v6.1</span>
+    <span aria-hidden="true">▾</span>
+  </summary>
+  <div class="sg-body">
+    <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·송출은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
+    <div class="sg-cols">
+      <div class="sg-col">
+        <h3>수강생으로 둘러보기</h3>
+        <ol>
+          <li>강의 목록에서 과목을 고르면 신청 폼으로 이동합니다.</li>
+          <li>다시보기는 회차별 썸네일을 눌러 미리 볼 수 있습니다.</li>
+          <li>브랜드 탭에서 매장 브랜드 킷으로 이어집니다.</li>
+        </ol>
+      </div>
+      <div class="sg-col">
+        <h3>사장님으로 보기</h3>
+        <ol>
+          <li><a href="../cafe/">통합 홈</a>에서 관리자(비밀번호 1234)로 들어갑니다.</li>
+          <li>피아노 게임의 설정 → <b>매장 모드</b>에서 매장 이름·로고·소리를 바꿔 시연할 수 있습니다.</li>
+          <li>아카데미 소개는 <a href="../cafe/#manual">사용 매뉴얼</a>에 함께 정리돼 있습니다.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="sg-links"><a href="../cafe/">통합 홈</a><a href="../brand/">브랜드 기준</a><a href="../board/">게시판</a></p>
+    <p class="sg-note">이 사이트 <b>v6.1 · 2026-11-29 기준 최신</b>. 문의 박현욱 · 010-8182-3375</p>
   </div>
-</div>
+</details>
 
+<footer class="sitefoot">
+  <div class="sf-brand"><b>파리 아카데미</b><span>라이브 · 다시보기 클래스</span></div>
+  <div class="sf-lines">
+    <span>상호 <b>파리(PARIS)</b> · 대표 <b>박현욱</b></span>
+    <span>사업자등록번호 <b>339-67-00629</b></span>
+    <span>사업장 주소 <b>서울특별시 양천구 목동중앙북로 33-20, 1층 2호(목동)</b></span>
+    <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b> (임시)</span>
+    <span>개인정보 보호책임자 <b>박현욱</b> · <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
+  </div>
+  <div class="sf-links"><a href="../cafe/">홈</a>·<a href="../board/">게시판</a>·<a href="../shop/">쇼핑몰</a></div>
+</footer>
 
 <script>
-/* ==========================================================================
-   OO 아카데미 — 화면 동작 (모두 데모: 실제 송출·저장·결제 없음)
-   ========================================================================== */
 (function () {
   'use strict';
-
-  var COURSES = [
-    { id: 'piano', name: '피아노 첫걸음 — 라이브 클래스', desc: '네 코드로 한 곡, 건반 위 손을 보며', lv: 1, lvName: '초급',
-      weeks: '4주 · 주 2회', price: 72000, emoji: '🎹', bg: 'linear-gradient(150deg,#E6DCFF,#FFD9E8)',
-      status: 'live', vod: '38분' },
-    { id: 'latte', name: '왕초보 라테아트 4주', desc: '우유 스티밍부터 하트 푸어링까지', lv: 1, lvName: '초급',
-      weeks: '4주 · 주 2회', price: 68000, emoji: '☕️', bg: 'linear-gradient(150deg,#FFD9E8,#E7DDFF)',
-      status: 'demo', vod: '35분' },
-    { id: 'dessert', name: '수제 디저트 마스터', desc: '쿠키·스콘·케이크 12가지', lv: 2, lvName: '중급',
-      weeks: '6주 · 주 1회', price: 96000, emoji: '🍪', bg: 'linear-gradient(150deg,#FFE6C7,#FFD1E3)',
-      status: 'demo', vod: '42분' },
-    { id: 'english', name: '비즈니스 영어 회화', desc: '회의·이메일에서 바로 쓰는 표현', lv: 2, lvName: '중급',
-      weeks: '8주 · 주 2회', price: 120000, emoji: '🗣️', bg: 'linear-gradient(150deg,#D8E7FF,#E6DCFF)',
-      status: 'soon' },
-    { id: 'swim', name: '수영 자유형 교정반', desc: '호흡·롤링 3주 집중 교정', lv: 1, lvName: '초급',
-      weeks: '8주 · 주 2회', price: 88000, emoji: '🏊', bg: 'linear-gradient(150deg,#CFEFF6,#D9E4FF)',
-      status: 'soon' },
-    { id: 'brand', name: '사진으로 배우는 카페 브랜딩', desc: '메뉴판·인스타 사진 톤 잡기', lv: 3, lvName: '고급',
-      weeks: '5주 · 주 1회', price: 110000, emoji: '📷', bg: 'linear-gradient(150deg,#E4DCFF,#FFD9E8)',
-      status: 'soon' },
-    { id: 'finance', name: '사장님을 위한 매장 회계', desc: '원가·인건비·손익 3주 정리', lv: 2, lvName: '중급',
-      weeks: '3주 · 주 1회', price: 45000, emoji: '📊', bg: 'linear-gradient(150deg,#DDF3E4,#DCEEFF)',
-      status: 'soon' }
-  ];
-
-  var ST_LABEL = { live: 'LIVE(데모)', demo: '데모', soon: '준비 중' };
-
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -987,126 +551,213 @@ body{background:#FFF8F2}
   };
   var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
 
-  /* ---------------- 강의 카드 ---------------- */
+  var TEA = [
+    { id: 'ha', name: '정하윤', role: '재즈 피아노 · 코드 반주', photo: 'live/instructor-1.jpg',
+      bio: '매장 무대에서 매주 라이브로 연주합니다. 악보를 몰라도 코드 네 개로 한 곡을 끝까지 칩니다.',
+      tags: ['피아노 첫걸음', '코드 반주'], careers: ['피아노·코드 반주 클래스 6년', '매장 라이브 진행 다수'] },
+    { id: 'do', name: '김도현', role: '라테아트 · 카페 브랜드 컨설턴트', photo: 'live/instructor-2.jpg',
+      bio: '10년째 매장 교육을 합니다. 이론보다 손이 기억하는 연습을 먼저 가르칩니다.',
+      tags: ['왕초보 라테아트', '카페 브랜딩'], careers: ['전국 카페 120곳 오픈 교육', '바리스타 대회 심사'] },
+    { id: 'su', name: '이수민', role: '베이킹 · 디저트', photo: 'live/instructor-3.jpg',
+      bio: '매일 아침 매장에서 굽는 사람입니다. 집에서도 같은 맛이 나도록 계량과 온도부터 잡아 드립니다.',
+      tags: ['수제 디저트'], careers: ['베이커리 8년', '소규모 클래스 진행'] }
+  ];
+
+  var COURSES = [
+    { id: 'piano', name: '피아노 첫걸음', desc: '네 코드로 한 곡, 건반 위 손을 보며', lv: 1, lvName: '초급',
+      weeks: '4주 · 주 2회', price: 72000, emoji: '🎹', status: 'live', tea: 'ha', vod: '12:34',
+      video: 'live/live-piano-1.mp4', poster: 'live/poster-piano.jpg', tint: 'linear-gradient(150deg,#EFE4F7,#F9DCE7)' },
+    { id: 'latte', name: '왕초보 라테아트', desc: '우유 스티밍부터 하트 푸어링까지', lv: 1, lvName: '초급',
+      weeks: '4주 · 주 2회', price: 68000, emoji: '☕️', status: 'live', tea: 'do', vod: '08:20',
+      video: 'live/live-latte.mp4', poster: 'live/poster-latte.jpg', tint: 'linear-gradient(150deg,#FFE1E9,#F2E4D3)' },
+    { id: 'brand', name: '사진으로 배우는 카페 브랜딩', desc: '메뉴판·사진 톤을 한 번에 잡기', lv: 3, lvName: '고급',
+      weeks: '5주 · 주 1회', price: 110000, emoji: '📷', status: 'demo', tea: 'do', vod: '11:05',
+      video: 'live/live-brand.mp4', poster: 'live/poster-brand.jpg', tint: 'linear-gradient(150deg,#EFE7DA,#F7DCD6)' },
+    { id: 'dessert', name: '수제 디저트 마스터', desc: '쿠키·스콘·케이크 12가지', lv: 2, lvName: '중급',
+      weeks: '6주 · 주 1회', price: 96000, emoji: '🍪', status: 'demo', tea: 'su', vod: '42분',
+      tint: 'linear-gradient(150deg,#FFE6C7,#FFD9E4)' },
+    { id: 'finance', name: '사장님을 위한 매장 회계', desc: '원가·인건비·손익 3주 정리', lv: 2, lvName: '중급',
+      weeks: '3주 · 주 1회', price: 45000, emoji: '📊', status: 'demo', tea: 'do', vod: '35분',
+      tint: 'linear-gradient(150deg,#DDF3E4,#DCEEFF)' },
+    { id: 'service', name: '응대와 서비스 매뉴얼', desc: '첫인사부터 클레임 응대까지', lv: 1, lvName: '초급',
+      weeks: '3주 · 주 1회', price: 52000, emoji: '🤝', status: 'demo', tea: 'do', vod: '—',
+      tint: 'linear-gradient(150deg,#E7E1F7,#E2F0E8)' },
+    { id: 'english', name: '비즈니스 영어 회화', desc: '회의·이메일에서 바로 쓰는 표현', lv: 2, lvName: '중급',
+      weeks: '8주 · 주 2회', price: 120000, emoji: '🗣️', status: 'soon', tea: '', vod: '',
+      tint: 'linear-gradient(150deg,#D8E7FF,#E6DCFF)' },
+    { id: 'swim', name: '수영 자유형 교정반', desc: '호흡·롤링 3주 집중 교정', lv: 1, lvName: '초급',
+      weeks: '8주 · 주 2회', price: 88000, emoji: '🏊', status: 'soon', tea: '', vod: '',
+      tint: 'linear-gradient(150deg,#CFEFF6,#D9E4FF)' }
+  ];
+  var ST = { live: 'LIVE', demo: '다시보기', soon: '준비 중' };
+  var teaName = function (id) {
+    for (var i = 0; i < TEA.length; i++) if (TEA[i].id === id) return TEA[i].name;
+    return '';
+  };
+
+  /* 강의 카드 */
   var grid = document.getElementById('acCourses');
   if (grid) {
     grid.innerHTML = COURSES.map(function (c) {
       var soon = c.status === 'soon';
-      var rev = c.vod ? '<span class="ac-crev">다시보기 ' + esc(c.vod) + ' 재생</span>'
-                      : '<span class="ac-crev soon">편성 준비 중 · 다시보기 미정</span>';
-      return '<button class="ac-card' + (soon ? ' is-soon' : '') + '" type="button"' +
-        (soon ? ' disabled aria-disabled="true"' : ' data-course="' + c.id + '"') + '>' +
-        '<span class="ac-thumb" style="background:' + c.bg + '" aria-hidden="true">' + c.emoji + '</span>' +
-        '<span class="ac-cbody">' +
-          '<span class="ac-cname">' + esc(c.name) + '</span>' +
-          '<span class="ac-cdesc">' + esc(c.desc) + '</span>' +
-          '<span class="ac-cmeta">' +
-            '<span class="ac-pill st-' + c.status + '">' + ST_LABEL[c.status] + '</span>' +
-            '<span class="ac-pill lv' + c.lv + '">' + esc(c.lvName) + '</span>' +
-            '<span class="ac-pill">' + esc(c.weeks) + '</span>' +
-            '<span class="ac-price">' + won(c.price) + '<span class="u">원</span></span>' +
-          '</span>' +
-          rev +
+      var media = c.video
+        ? '<video muted loop playsinline preload="none" poster="' + c.poster + '" src="' + c.video + '" aria-hidden="true"></video>'
+        : '<span class="emo" aria-hidden="true">' + c.emoji + '</span>';
+      return '<article class="cs' + (soon ? ' is-soon' : '') + '"' + (soon ? '' : ' data-course="' + c.id + '"') + '>' +
+        '<span class="cs-media" style="background:' + c.tint + '">' + media +
+          '<span class="ov" aria-hidden="true"></span>' +
+          '<span class="badge ' + (c.status === 'live' ? 'live' : soon ? 'soon' : '') + '">' + ST[c.status] + '</span>' +
+          '<span class="ttl">' + esc(c.name) + '</span>' +
         '</span>' +
-      '</button>';
+        '<div class="cs-body">' +
+          '<p class="desc">' + esc(c.desc) + '</p>' +
+          '<div class="cs-pills"><span class="lv">' + esc(c.lvName) + '</span><span>' + esc(c.weeks) + '</span>' +
+            (c.vod && c.vod !== '—' ? '<span>다시보기 ' + esc(c.vod) + '</span>' : '') + '</div>' +
+          '<div class="cs-foot"><span class="cs-price">' + won(c.price) + '<span class="u">원</span></span>' +
+            '<span class="cs-who">' + (c.tea ? esc(teaName(c.tea)) + ' 강사' : '편성 준비 중') + '</span></div>' +
+        '</div></article>';
     }).join('');
-    var cnt = document.getElementById('acCourseCount');
-    if (cnt) cnt.textContent = String(COURSES.length);
+    grid.addEventListener('click', function (e) {
+      var card = e.target.closest ? e.target.closest('[data-course]') : null;
+      if (!card) return;
+      var sel = document.getElementById('acCourseSel');
+      if (sel) { sel.value = card.getAttribute('data-course'); sel.dispatchEvent(new Event('change')); }
+      var sec = document.getElementById('signup');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
-  /* ---------------- 과목 선택 ---------------- */
+  /* 과목 선택 */
   var sel = document.getElementById('acCourseSel');
   if (sel) {
     COURSES.filter(function (c) { return c.status !== 'soon'; }).forEach(function (c) {
       var o = document.createElement('option');
-      o.value = c.id;
-      o.textContent = c.name + ' · ' + won(c.price) + '원';
+      o.value = c.id; o.textContent = c.name + ' · ' + won(c.price) + '원';
       sel.appendChild(o);
     });
   }
 
-  /* 카드·라이브 버튼을 누르면 신청 폼으로 */
-  var bbMeta = document.getElementById('acBbMeta');
-  var bbPrice = document.getElementById('acBbPrice');
-  function syncBottomBar() {
-    if (!sel) return;
-    var c = COURSES.filter(function (x) { return x.id === sel.value; })[0];
-    if (!c) return;
-    if (bbMeta) bbMeta.textContent = c.weeks;
-    if (bbPrice) bbPrice.textContent = won(c.price) + '원';
+  /* 다시보기 그리드 */
+  var RP = [
+    { t: '1주 차 · 코드 네 개로 한 곡', who: '정하윤', dur: '12:34', badge: 'REPLAY', img: 'live/thumb-1.jpg', src: 'live/live-piano-1.mp4' },
+    { t: '2주 차 · 왼손 반주와 박자', who: '정하윤', dur: '09:10', badge: 'NEW', img: 'live/thumb-2.jpg', src: 'live/live-piano-1.mp4' },
+    { t: '3주 차 · 건반 위 손 모양', who: '정하윤', dur: '14:02', badge: 'REPLAY', img: 'live/thumb-3.jpg', src: 'live/live-piano-1.mp4' },
+    { t: '라테아트 · 하트 푸어링', who: '김도현', dur: '08:20', badge: 'REPLAY', img: 'live/thumb-4.jpg', src: 'live/live-latte.mp4' },
+    { t: '브랜딩 · 사진 톤 잡기', who: '김도현', dur: '11:05', badge: 'REPLAY', img: 'live/thumb-5.jpg', src: 'live/live-brand.mp4' }
+  ];
+  var rpGrid = document.getElementById('rpGrid');
+  if (rpGrid) {
+    rpGrid.innerHTML = RP.map(function (r, i) {
+      return '<button class="rp" type="button" data-i="' + i + '" aria-label="' + esc(r.t) + ' 다시보기 미리보기">' +
+        '<img src="' + r.img + '" alt="' + esc(r.t) + ' 썸네일" width="640" height="360" loading="lazy" data-fb>' +
+        '<video muted loop playsinline preload="none" src="' + r.src + '" poster="' + r.img + '" aria-hidden="true"></video>' +
+        '<span class="ov" aria-hidden="true"></span>' +
+        '<span class="bd' + (r.badge === 'NEW' ? ' new' : '') + '">' + r.badge + '</span>' +
+        '<span class="du">' + r.dur + '</span>' +
+        '<span class="pl" aria-hidden="true">▶</span>' +
+        '<span class="meta2"><b>' + esc(r.t) + '</b><i>' + esc(r.who) + ' · ' + r.dur + '</i></span>' +
+      '</button>';
+    }).join('');
   }
-  if (sel) sel.addEventListener('change', syncBottomBar);
-  document.addEventListener('click', function (e) {
-    var card = e.target.closest ? e.target.closest('[data-course]') : null;
-    if (!card) return;
-    var id = card.getAttribute('data-course');
-    if (sel) sel.value = id;
-    syncBottomBar();
-    var sec = document.getElementById('signup');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  /* 썸네일 실패 → 브랜드 P 워터마크로 대체 */
+  var FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#F3E7DA"/>' +
+    '<g fill="none" stroke="#B4577A" stroke-opacity=".28" stroke-width="2"><rect x="14" y="14" width="612" height="332" rx="18"/></g>' +
+    '<text x="320" y="196" font-family="Georgia,serif" font-size="96" fill="#B4577A" fill-opacity=".38" text-anchor="middle">P</text>' +
+    '<text x="320" y="238" font-family="sans-serif" font-size="16" fill="#8F4162" fill-opacity=".55" text-anchor="middle">PARIS STUDIO</text></svg>');
+  document.querySelectorAll('img[data-fb]').forEach(function (img) {
+    img.addEventListener('error', function () { img.src = FALLBACK; });
+  });
+  document.querySelectorAll('.cs-media video').forEach(function (v) {
+    v.addEventListener('error', function () {
+      v.style.display = 'none';
+    });
   });
 
-  /* ---------------- 라이브 뮤직 데모 영상 ----------------
-     실제 송출이 아니라 직접 만든 데모 영상 한 편을 muted+loop로 돌린다.
-     화면에 들어오면 재생, 벗어나면 정지. 소리는 넣지 않았으므로 음소거 해제 버튼도 없다. */
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  var vid = document.getElementById('acLiveVideo');
-  if (vid) {
-    var vplay = document.getElementById('acVidPlay');
-    var vReduce = false;
-    try { vReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-    var showVplay = function () { if (vplay) vplay.hidden = false; };
-    var hideVplay = function () { if (vplay) vplay.hidden = true; };
-    var vPlay = function () {
-      var p = vid.play();
-      if (p && p.then) p.then(hideVplay, showVplay); else hideVplay();
-    };
-    var vStop = function () { if (!vid.paused) { try { vid.pause(); } catch (e) {} } };
-    vid.addEventListener('playing', hideVplay);
-    vid.addEventListener('pause', showVplay);
-    if (vplay) vplay.addEventListener('click', function () { vPlay(); });
-    if (vReduce) {
-      showVplay();                    /* 움직임을 줄이는 설정이면 정지 이미지 + 재생 버튼 */
-    } else if ('IntersectionObserver' in window) {
-      var vIO = new IntersectionObserver(function (rows) {
-        for (var i = 0; i < rows.length; i++) {
-          if (rows[i].isIntersecting && rows[i].intersectionRatio >= 0.35) vPlay();
-          else vStop();
-        }
-      }, { threshold: [0, 0.35, 0.75] });
-      vIO.observe(vid);
-    } else {
-      vPlay();
-    }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) vStop(); });
+  /* 영상 배경: 화면에 보일 때만 재생 */
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  var vids = Array.prototype.slice.call(document.querySelectorAll('.cs-media video, .rp video, .hero-video video'));
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) {
+        var v = r.target;
+        if (r.isIntersecting && r.intersectionRatio >= 0.25) {
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        } else { try { v.pause(); } catch (e) {} }
+      });
+    }, { threshold: [0, 0.25, 0.6] });
+    vids.forEach(function (v) { io.observe(v); });
+  } else if (!reduce) {
+    vids.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); });
   }
 
-  /* ---------------- 플레이어 목업 ---------------- */
+  /* 카드 호버/포커스 → 해당 카드 영상만 재생 */
+  rpGrid && rpGrid.querySelectorAll('.rp').forEach(function (card) {
+    var v = card.querySelector('video'), img = card.querySelector('img');
+    var on = function () {
+      if (reduce || !v) return;
+      card.classList.add('playing');
+      if (img) img.style.opacity = '0';
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    };
+    var off = function () {
+      if (!v) return;
+      card.classList.remove('playing');
+      if (img) img.style.opacity = '';
+      try { v.pause(); } catch (e) {}
+      try { v.currentTime = 0; } catch (e) {}
+    };
+    card.addEventListener('pointerenter', on);
+    card.addEventListener('pointerleave', off);
+    card.addEventListener('focus', on);
+    card.addEventListener('blur', off);
+    card.addEventListener('click', function () {
+      var r = RP[+card.dataset.i];
+      var p = document.querySelector('.player .info b');
+      var info = document.querySelector('.player .info p');
+      if (p) p.textContent = r.t;
+      if (info) info.textContent = r.who + ' · ' + r.dur + ' · 다시보기';
+      document.getElementById('vod').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  /* 강사 카드 */
+  var teaGrid = document.getElementById('teaGrid');
+  if (teaGrid) {
+    teaGrid.innerHTML = TEA.map(function (t) {
+      return '<article class="tea-card">' +
+        '<div class="tea-photo"><img src="' + t.photo + '" alt="' + esc(t.name) + ' 강사 프로필" width="720" height="900" loading="lazy">' +
+        '<span class="tag">' + esc(t.tags[0]) + '</span></div>' +
+        '<div class="tea-body"><b>' + esc(t.name) + '</b><i>' + esc(t.role) + '</i>' +
+        '<p>' + esc(t.bio) + '</p><ul>' + t.careers.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+        '</div></article>';
+    }).join('');
+  }
+
+  /* 히어로 영상: 화면 밖이면 정지 */
+  var hv = document.getElementById('acLiveVideo');
+  if (hv && reduce) { try { hv.pause(); } catch (e) {} }
+
+  /* 플레이어 목업 */
   var play = document.getElementById('acPlay');
-  var progress = document.querySelector('.ac-prog i');
-  var knob = document.querySelector('.ac-prog b');
-  var stamp = document.querySelector('.ac-tstamp');
+  var prog = document.getElementById('acProg');
   var playing = false, pos = 0.35;
   if (play) play.addEventListener('click', function () {
     playing = !playing;
     play.textContent = playing ? '❚❚' : '▶';
-    play.setAttribute('aria-label', playing ? '일시정지' : '재생');
     if (playing) step();
   });
   function step() {
     if (!playing) return;
-    pos = Math.min(1, pos + 0.0018);
-    if (progress) progress.style.width = (pos * 100).toFixed(1) + '%';
-    if (knob) knob.style.left = (pos * 100).toFixed(1) + '%';
-    if (stamp) {
-      var total = 34 * 60 + 56, cur = Math.round(total * pos);
-      stamp.textContent = Math.floor(cur / 60) + ':' + pad(cur % 60) + ' / 34:56';
-    }
+    pos = Math.min(1, pos + 0.0016);
+    if (prog) prog.style.width = (pos * 100).toFixed(1) + '%';
     if (pos >= 1) { playing = false; if (play) play.textContent = '▶'; return; }
     setTimeout(step, 120);
   }
 
-  /* ---------------- 수강 신청 ---------------- */
+  /* 신청 폼 */
   var form = document.getElementById('acForm');
   var msg = document.getElementById('acMsg');
   if (form) form.addEventListener('submit', function (e) {
@@ -1114,643 +765,19 @@ body{background:#FFF8F2}
     var name = form.name.value.trim();
     var phone = form.phone.value.replace(/[^\d]/g, '');
     var course = form.course.value;
-    var agree = form.agree.checked;
     if (msg) msg.classList.remove('bad');
-    var bad = '';
-    if (name.length < 2) bad = '이름을 두 글자 이상 적어 주세요.';
-    else if (phone.length < 10) bad = '연락처를 정확히 적어 주세요.';
-    else if (!course) bad = '과목을 골라 주세요.';
-    else if (!agree) bad = '개인정보 수집·이용에 동의해 주세요.';
-    if (bad) {
-      if (msg) { msg.textContent = bad; msg.classList.add('bad'); }
-      return;
-    }
-    var c = COURSES.filter(function (x) { return x.id === course; })[0];
-    if (msg) msg.textContent = name + '님, ' + c.name + ' 신청을 받았어요. 안내 문자를 보내 드릴게요.';
+    if (name.length < 2) { if (msg) { msg.textContent = '이름을 두 글자 이상 적어 주세요.'; msg.classList.add('bad'); } form.name.focus(); return; }
+    if (phone.length < 10) { if (msg) { msg.textContent = '연락처를 정확히 적어 주세요.'; msg.classList.add('bad'); } form.phone.focus(); return; }
+    if (!course) { if (msg) { msg.textContent = '과목을 골라 주세요.'; msg.classList.add('bad'); } form.course.focus(); return; }
+    if (!form.agree.checked) { if (msg) { msg.textContent = '개인정보 동의에 체크해 주세요.'; msg.classList.add('bad'); } form.agree.focus(); return; }
+    try {
+      localStorage.setItem('paris-academy-signup', JSON.stringify({ name: name, phone: phone, course: course, at: new Date().toISOString() }));
+    } catch (e2) {}
+    if (msg) msg.textContent = '신청을 받았어요. 안내 문자를 보내 드릴게요. (데모: 이 기기에만 저장됩니다)';
     form.reset();
-    if (sel) sel.value = '';
   });
 })();
-
 </script>
-<script>
-(function () {
-  /* 보기 전환 — PC 버전 / 모바일 버전 세그먼트
-     페이지마다 같은 자리(상단 내비 오른쪽)에 같은 두 버튼. 지금 쪽을 눌러 표시. */
-  var KEY = 'paris-view-mode';
-
-  function mode() {
-    return document.documentElement.getAttribute('data-view') === 'web' ? 'web' : 'mobile';
-  }
-
-  function paint() {
-    var m = mode();
-    var opts = document.querySelectorAll('[data-view-go]');
-    for (var i = 0; i < opts.length; i++) {
-      var b = opts[i];
-      var on = b.getAttribute('data-view-go') === m;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('title', on ? '지금 ' + (m === 'web' ? 'PC' : '모바일') + ' 버전으로 보고 있어요'
-                                 : (b.getAttribute('data-view-go') === 'web' ? 'PC 버전으로 보기' : '모바일 버전으로 보기'));
-    }
-    /* 예전 단일 버튼(.vw-toggle)도 남아 있으면 라벨만 맞춰 준다 */
-    var old = document.querySelectorAll('[data-view-toggle]');
-    for (var j = 0; j < old.length; j++) {
-      var t = old[j];
-      t.innerHTML = '<span class="vw-ic" aria-hidden="true">' + (m === 'web' ? '\uD83D\uDCF1' : '\uD83D\uDDA5\uFE0F') + '</span>' +
-                    '<span class="tx">' + (m === 'web' ? '모바일 버전' : 'PC 버전') + '</span>';
-      t.setAttribute('aria-label', m === 'web' ? '모바일 버전 보기' : 'PC 버전 보기');
-    }
-  }
-
-  function go(next) {
-    if (next !== 'web' && next !== 'mobile') return;
-    try { localStorage.setItem(KEY, next); } catch (e) {}
-    var u;
-    try { u = new URL(location.href); } catch (e) { u = null; }
-    if (u) {
-      u.searchParams.set('view', next);
-      location.replace(u.toString());
-    } else {
-      location.search = '?view=' + next;
-    }
-  }
-
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var seg = t.closest('[data-view-go]');
-    if (seg) {
-      e.preventDefault();
-      if (seg.getAttribute('data-view-go') !== mode()) go(seg.getAttribute('data-view-go'));
-      return;
-    }
-    var one = t.closest('[data-view-toggle]');
-    if (one) {
-      e.preventDefault();
-      go(mode() === 'web' ? 'mobile' : 'web');
-    }
-  });
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
-  else paint();
-  paint();
-  window.ViewSwitch = { mode: mode, go: go, paint: paint };
-})();
-
-</script>
-
-<script>
-/* ==========================================================================
-   파리(PARIS) — 광고 배너 (손님 화면 슬롯 + 관리자 화면)
-   · 모든 배포 페이지가 같은 파일을 쓴다 (같은 origin 의 localStorage 공유)
-   · 배너를 저장하면 그 페이지의 슬롯은 즉시, 다른 페이지는 새로 열 때 반영
-   · 등록된 배너가 없으면 슬롯은 자리를 차지하지 않고 사라진다
-   · 실제 광고 수주·정산·외부 광고망(애드센스)과는 연결되어 있지 않다
-   ========================================================================== */
-(function () {
-  'use strict';
-
-  var KEY = 'paris-ads-v1';
-  var STAT = 'paris-ads-stats-v1';
-  var ROTATE_MS = 8000;
-  var MAX_BYTES = 2 * 1024 * 1024;
-
-  var SLOTS = [
-    { id: 'home-top', name: '통합 홈 상단', where: '통합 홈 · 상단 메뉴 아래' },
-    { id: 'home-mid', name: '통합 홈 본문 중간', where: '통합 홈 · 키캡 플레이 아래' },
-    { id: 'board-top', name: '게시판 목록 위', where: '커뮤니티 · 후기 목록 위' },
-    { id: 'shop-top', name: '쇼핑몰 상품 위', where: '굿즈·메뉴 · 상품 그리드 위' },
-    { id: 'academy-bottom', name: '아카데미 강의 아래', where: '아카데미 · 강의 목록 아래' }
-  ];
-  var SLOT_NAME = {};
-  SLOTS.forEach(function (s) { SLOT_NAME[s.id] = s.name; });
-
-  /* ---------------------------------------------------------------- 저장소 */
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function readJSON(k, d) {
-    var raw = lsGet(k);
-    if (raw == null || raw === '') return d;
-    try { var v = JSON.parse(raw); return v == null ? d : v; } catch (e) { return d; }
-  }
-  function writeJSON(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
-  }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function ads() {
-    var v = readJSON(KEY, null);
-    var list = (v && v.ads) || [];
-    if (!Array.isArray(list)) return [];
-    return list.filter(function (a) { return a && a.id && a.slot; }).map(function (a) {
-      return {
-        id: String(a.id), slot: String(a.slot),
-        kind: a.kind === 'tile' ? 'tile' : 'img',
-        src: a.src || '', link: a.link || '', alt: a.alt || '',
-        start: a.start || '', end: a.end || '',
-        on: a.on !== false,
-        order: isFinite(a.order) ? +a.order : 0,
-        tile: a.tile || null
-      };
-    });
-  }
-
-  function isLive(a, day) {
-    if (!a || !a.on) return false;
-    if (a.kind === 'tile' ? !a.tile : !a.src) return false;
-    day = day || today();
-    if (a.start && day < a.start) return false;
-    if (a.end && day > a.end) return false;
-    return true;
-  }
-
-  function slotList(slot) {
-    return ads().filter(function (a) { return a.slot === slot; })
-      .sort(function (a, b) { return (a.order - b.order) || (a.id < b.id ? -1 : 1); });
-  }
-  function liveList(slot) { return slotList(slot).filter(function (a) { return isLive(a); }); }
-
-  function stats() {
-    var s = readJSON(STAT, null);
-    if (!s || typeof s !== 'object') s = {};
-    if (!s.slots || typeof s.slots !== 'object') s.slots = {};
-    if (!s.ads || typeof s.ads !== 'object') s.ads = {};
-    return s;
-  }
-  function bump(slot, adId, kind) {
-    var s = stats();
-    [s.slots[slot] || (s.slots[slot] = {}), s.ads[adId] || (s.ads[adId] = {})]
-      .forEach(function (o) { o[kind] = (o[kind] || 0) + 1; });
-    writeJSON(STAT, s);
-  }
-
-  /* ---------------------------------------------------------------- 그리기 */
-  var seen = {};       // 이 페이지에서 이미 노출로 센 배너 (slot|id)
-  var timers = {};     // 슬롯별 회전 타이머
-
-  function tileHTML(t) {
-    t = t || {};
-    return '<span class="ad-tile" style="--c1:' + esc(t.c1 || '#FFD9E8') +
-      ';--c2:' + esc(t.c2 || '#E4DCFF') + ';--ink:' + esc(t.ink || '#4A2140') + '">' +
-      '<span class="ad-k">' + esc(t.kicker || '') + '</span>' +
-      '<b>' + esc(t.title || '') + '</b>' +
-      '<span class="ad-s">' + esc(t.sub || '') + '</span>' +
-      (t.em ? '<span class="ad-em" aria-hidden="true">' + esc(t.em) + '</span>' : '') +
-      '</span>';
-  }
-
-  function bannerHTML(ad) {
-    var body = ad.kind === 'tile'
-      ? tileHTML(ad.tile)
-      : '<img src="' + esc(ad.src) + '" alt="' + esc(ad.alt || '광고 배너') + '" decoding="async">';
-    var label = '광고: ' + (ad.alt || (ad.tile && ad.tile.title) || '배너');
-    var tag = '<span class="ad-tag" aria-hidden="true">AD</span>';
-    if (ad.link) {
-      return '<a class="ad-a" href="' + esc(ad.link) + '" target="_blank" rel="noopener noreferrer"' +
-        ' aria-label="' + esc(label) + '">' + body + tag + '</a>';
-    }
-    return '<span class="ad-a" role="img" aria-label="' + esc(label) + '">' + body + tag + '</span>';
-  }
-
-  function paint(host, list, idx) {
-    if (!list.length) { host.innerHTML = ''; host.hidden = true; host.dataset.idx = '0'; return; }
-    idx = ((idx % list.length) + list.length) % list.length;
-    var ad = list[idx];
-    var dots = '';
-    if (list.length > 1) {
-      dots = '<span class="ad-dots" role="group" aria-label="배너 ' + list.length + '개 중 ' + (idx + 1) + '번째">' +
-        list.map(function (a, i) {
-          return '<button type="button" data-ad-dot="' + i + '"' + (i === idx ? ' class="on"' : '') +
-            ' aria-label="' + (i + 1) + '번째 배너 보기"></button>';
-        }).join('') + '</span>';
-    }
-    host.innerHTML = bannerHTML(ad) + dots;
-    host.dataset.idx = String(idx);
-    host.hidden = false;
-    var img = host.querySelector('img');
-    if (img) img.addEventListener('error', function () { host.hidden = true; });
-    if (!seen[ad.slot + '|' + ad.id]) {
-      seen[ad.slot + '|' + ad.id] = 1;
-      bump(ad.slot, ad.id, 'i');
-    }
-  }
-
-  function stopTimer(slot) {
-    if (timers[slot]) { clearInterval(timers[slot]); delete timers[slot]; }
-  }
-  function startTimer(slot) {
-    if (timers[slot]) return;
-    timers[slot] = setInterval(function () {
-      if (document.hidden) return;
-      var list = liveList(slot);
-      if (list.length < 2) { stopTimer(slot); return; }
-      var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
-      for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, (+hosts[i].dataset.idx || 0) + 1);
-    }, ROTATE_MS);
-  }
-
-  function renderSlot(slot) {
-    var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + slot + '"]');
-    if (!hosts.length) { stopTimer(slot); return; }
-    var list = liveList(slot);
-    for (var i = 0; i < hosts.length; i++) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
-    if (list.length > 1) startTimer(slot); else stopTimer(slot);
-  }
-
-  function renderAll() {
-    SLOTS.forEach(function (s) { renderSlot(s.id); });
-  }
-
-  /* ---------------------------------------------------------------- 클릭 */
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var dot = t.closest('[data-ad-dot]');
-    if (dot) {
-      var host = dot.closest('.ad-slot');
-      if (host) {
-        paint(host, liveList(host.dataset.adSlot), +dot.dataset.adDot);
-        e.preventDefault();
-      }
-      return;
-    }
-    var link = t.closest('.ad-a');
-    if (link && link.tagName === 'A') {
-      var slotEl = link.closest('.ad-slot');
-      if (!slotEl) return;
-      var list = liveList(slotEl.dataset.adSlot);
-      var ad = list[+slotEl.dataset.idx || 0];
-      if (ad) bump(ad.slot, ad.id, 'c');
-    }
-  }, true);
-
-  /* ---------------------------------------------------------------- 예시 배너 */
-  var SAMPLES = [
-    { slot: 'home-top', link: '../cafe/#partner', alt: 'OO커피 원두 정기구독 첫 달 30% 할인',
-      tile: { c1: '#FFD6E6', c2: '#FFE7CE', ink: '#7A2140', kicker: 'OO COFFEE',
-              title: '원두 정기구독 · 첫 달 30%', sub: '매주 문 앞까지, 원하는 날짜에', em: '☕' } },
-    { slot: 'home-mid', link: '../cafe/#partner', alt: 'OO스튜디오 매장 사진·영상 촬영',
-      tile: { c1: '#E3DDFF', c2: '#FFD9E8', ink: '#3F2A6B', kicker: 'OO STUDIO',
-              title: '매장 사진·영상 촬영', sub: '반나절 촬영 · 보정본 20장', em: '📷' } },
-    { slot: 'board-top', link: '../cafe/#partner', alt: 'OO베이커리 신상 소금빵 오늘 구움',
-      tile: { c1: '#FFE6C7', c2: '#FFD1E3', ink: '#7A3A16', kicker: 'OO BAKERY',
-              title: '신상 소금빵, 오늘 구움', sub: '오후 3시까지 주문 시 당일 픽업', em: '🥐' } },
-    { slot: 'shop-top', link: '../cafe/#partner', alt: 'OO브랜드랩 메뉴판·로고 제작',
-      tile: { c1: '#DCF3E6', c2: '#D9E4FF', ink: '#20584A', kicker: 'OO BRAND LAB',
-              title: '메뉴판·로고 제작', sub: '소상공인 전용 · 3일 납품', em: '🎨' } },
-    { slot: 'academy-bottom', link: '../academy/', alt: 'OO코딩랩 초등 파이썬반 모집',
-      tile: { c1: '#DCEEFF', c2: '#E6DCFF', ink: '#25406B', kicker: 'OO CODING LAB',
-              title: '초등 파이썬반 모집', sub: '주 1회 · 8주 과정 · 소수 정원', em: '💻' } }
-  ];
-
-  function loadSamples() {
-    var list = ads();
-    SAMPLES.forEach(function (s) {
-      var cur = list.filter(function (a) { return a.slot === s.slot; }).length;
-      var id = 'sample-' + s.slot;
-      var old = list.filter(function (a) { return a.id === id; })[0];
-      var ad = {
-        id: id, slot: s.slot, kind: 'tile', src: '', link: s.link, alt: s.alt,
-        start: '', end: '', on: true, order: old ? old.order : cur, tile: s.tile
-      };
-      if (old) list[list.indexOf(old)] = ad; else list.push(ad);
-    });
-    var ok = writeJSON(KEY, { v: 1, ads: list });
-    renderAll();
-    return ok;
-  }
-
-  /* ---------------------------------------------------------------- 관리자 */
-  function bootAdmin() {
-    var root = document.getElementById('view-ads');
-    if (!root) return;
-
-    var listEl = document.getElementById('adList');
-    var slotsEl = document.getElementById('adSlots');
-    var emptyEl = document.getElementById('adEmpty');
-    var countEl = document.getElementById('adCount');
-    var sheet = document.getElementById('adSheet');
-    var formTitle = document.getElementById('adFormTitle');
-    var fSlot = document.getElementById('adSlot');
-    var fFile = document.getElementById('adFile');
-    var fUrl = document.getElementById('adUrl');
-    var fLink = document.getElementById('adLink');
-    var fAlt = document.getElementById('adAlt');
-    var fStart = document.getElementById('adStart');
-    var fEnd = document.getElementById('adEnd');
-    var fOn = document.getElementById('adOn');
-    var fErr = document.getElementById('adErr');
-    var prev = document.getElementById('adPrev');
-    var prevImg = document.getElementById('adPrevImg');
-
-    if (!listEl || !slotsEl) return;
-    if (fSlot && !fSlot.options.length) {
-      fSlot.innerHTML = SLOTS.map(function (s) {
-        return '<option value="' + s.id + '">' + s.name + '</option>';
-      }).join('');
-    }
-
-    var editing = null;      // 편집 중인 배너 id
-    var pending = null;      // 새로 고른 이미지 dataURL
-    var armed = null;        // 삭제 두 번 누르기 대기 id
-    var armTimer = null;
-
-    function toast(msg, ms) {
-      var el = document.getElementById('cfToast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('on');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(function () { el.classList.remove('on'); }, ms || 2400);
-    }
-
-    function sortAll(list) {
-      var order = {};
-      SLOTS.forEach(function (s, i) { order[s.id] = i; });
-      return list.slice().sort(function (a, b) {
-        return ((order[a.slot] == null ? 9 : order[a.slot]) - (order[b.slot] == null ? 9 : order[b.slot])) ||
-          (a.order - b.order) || (a.id < b.id ? -1 : 1);
-      });
-    }
-
-    function renderAdmin() {
-      var list = sortAll(ads());
-      var st = stats();
-      if (countEl) countEl.textContent = String(list.length);
-      if (emptyEl) emptyEl.hidden = list.length > 0;
-
-      slotsEl.innerHTML = SLOTS.map(function (s) {
-        var mine = list.filter(function (a) { return a.slot === s.id; });
-        var live = mine.filter(function (a) { return isLive(a); }).length;
-        var c = st.slots[s.id] || {};
-        return '<div class="adw-slot' + (live ? ' on' : '') + '">' +
-          '<b>' + esc(s.name) + '</b>' +
-          '<i>' + esc(s.where) + '</i>' +
-          '<span class="adw-st"><em>' + (live ? '게재 중 ' + live + '개' : (mine.length ? '꺼짐' : '비어 있음')) + '</em>' +
-          '<u>노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + '</u></span></div>';
-      }).join('');
-
-      listEl.innerHTML = list.map(function (a) {
-        var live = isLive(a);
-        var c = (st.ads[a.id]) || {};
-        var thumb = a.kind === 'tile'
-          ? tileHTML(a.tile)
-          : '<img src="' + esc(a.src) + '" alt="">';
-        var span = (a.start || a.end)
-          ? (a.start || '언제든') + ' ~ ' + (a.end || '계속')
-          : '기간 제한 없음';
-        var title = a.alt || (a.tile && a.tile.title) || (a.kind === 'img' ? '이미지 배너' : '배너');
-        return '<div class="adw-row' + (live ? '' : ' off') + '" data-ad-id="' + esc(a.id) + '">' +
-          '<div class="adw-th">' + thumb + '</div>' +
-          '<div class="adw-mid">' +
-            '<b>' + esc(title) + '</b>' +
-            '<i>' + esc(SLOT_NAME[a.slot] || a.slot) + ' · ' + esc(span) + '</i>' +
-            '<span class="adw-cnt">노출 ' + (c.i || 0) + ' · 클릭 ' + (c.c || 0) + ' · ' +
-              (live ? '게재 중' : '꺼짐') + '</span>' +
-          '</div>' +
-          '<div class="adw-ops">' +
-            '<button type="button" data-act="up" aria-label="위로">↑</button>' +
-            '<button type="button" data-act="down" aria-label="아래로">↓</button>' +
-            '<button type="button" class="sw' + (a.on ? ' on' : '') + '" data-act="toggle">' + (a.on ? '켜짐' : '꺼짐') + '</button>' +
-            '<button type="button" data-act="edit">교체</button>' +
-            '<button type="button" class="del' + (armed === a.id ? ' arm' : '') + '" data-act="del">' +
-              (armed === a.id ? '정말 삭제' : '삭제') + '</button>' +
-          '</div></div>';
-      }).join('');
-    }
-
-    function save(list, msg, silent) {
-      var ok = writeJSON(KEY, { v: 1, ads: list });
-      if (!ok) {
-        toast('저장 공간이 부족해요 · 배너를 줄이거나 더 작은 이미지를 써 주세요', 3200);
-        renderAdmin();
-        return false;
-      }
-      renderAll();
-      if (window.PARIS_ADS && PARIS_ADS.renderAll) { /* 같은 페이지 슬롯 즉시 반영 */ }
-      renderAdmin();
-      if (!silent) toast(msg || '저장했어요');
-      return true;
-    }
-
-    function openForm(ad) {
-      editing = ad ? ad.id : null;
-      pending = null;
-      if (formTitle) formTitle.textContent = ad ? '배너 교체' : '배너 등록';
-      if (fErr) fErr.hidden = true;
-      if (fFile) fFile.value = '';
-      if (fUrl) fUrl.value = ad ? (ad.kind === 'img' && /^https?:/i.test(ad.src) ? ad.src : '') : '';
-      if (fLink) fLink.value = ad ? ad.link : '';
-      if (fAlt) fAlt.value = ad ? ad.alt : '';
-      if (fStart) fStart.value = ad ? ad.start : '';
-      if (fEnd) fEnd.value = ad ? ad.end : '';
-      if (fOn) fOn.checked = ad ? ad.on : true;
-      if (fSlot) fSlot.value = ad ? ad.slot : (fSlot.value || SLOTS[0].id);
-      if (fSlot) fSlot.disabled = !!ad;
-      var src = ad ? (ad.kind === 'tile' ? '' : ad.src) : '';
-      if (prev && prevImg) {
-        if (src) { prevImg.src = src; prev.hidden = false; } else { prev.hidden = true; prevImg.removeAttribute('src'); }
-      }
-      if (sheet) { sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
-    }
-    function closeForm() {
-      if (sheet) { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
-      editing = null; pending = null;
-    }
-    function showErr(msg) { if (fErr) { fErr.textContent = msg; fErr.hidden = false; } }
-
-    /* 이미지 파일 → dataURL (2MB 제한, 큰 사진은 폭 1400 으로 줄여 저장) */
-    function readImage(file, cb) {
-      if (!file) return cb(null, '이미지 파일을 골라 주세요');
-      if (!/^image\//.test(file.type)) return cb(null, '이미지 파일만 올릴 수 있어요');
-      if (file.size > MAX_BYTES) return cb(null, '이미지는 2MB까지 올릴 수 있어요');
-      var fr = new FileReader();
-      fr.onerror = function () { cb(null, '이미지를 읽지 못했어요'); };
-      fr.onload = function () {
-        var url = String(fr.result || '');
-        if (url.length < 700000) return cb(url, null);
-        var im = new Image();
-        im.onload = function () {
-          try {
-            var maxW = 1400;
-            var w = im.naturalWidth || maxW, h = im.naturalHeight || 1;
-            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-            var cv = document.createElement('canvas');
-            cv.width = w; cv.height = h;
-            cv.getContext('2d').drawImage(im, 0, 0, w, h);
-            var out = cv.toDataURL('image/webp', 0.82);
-            if (out.length > 1500000) out = cv.toDataURL('image/webp', 0.62);
-            cb(out, null);
-          } catch (e) { cb(url, null); }
-        };
-        im.onerror = function () { cb(url, null); };
-        im.src = url;
-      };
-      fr.readAsDataURL(file);
-      return null;
-    }
-
-    /* ---------------- 버튼 ---------------- */
-    var btnNew = document.getElementById('adNew');
-    if (btnNew) btnNew.addEventListener('click', function () { openForm(null); });
-    var btnSample = document.getElementById('adSample');
-    if (btnSample) btnSample.addEventListener('click', function () {
-      if (loadSamples()) { renderAdmin(); toast('예시 배너 5개를 채웠어요 · 손님 화면에서 바로 보여요'); }
-      else toast('저장 공간이 부족해요', 3000);
-    });
-    var btnClose = document.getElementById('adClose');
-    if (btnClose) btnClose.addEventListener('click', closeForm);
-    var btnCancel = document.getElementById('adCancel');
-    if (btnCancel) btnCancel.addEventListener('click', closeForm);
-    if (sheet) sheet.addEventListener('click', function (e) { if (e.target === sheet) closeForm(); });
-
-    if (fFile) fFile.addEventListener('change', function () {
-      var file = fFile.files && fFile.files[0];
-      if (!file) return;
-      readImage(file, function (url, err) {
-        if (err) { showErr(err); pending = null; return; }
-        pending = url;
-        if (fUrl) fUrl.value = '';
-        if (fErr) fErr.hidden = true;
-        if (prev && prevImg) { prevImg.src = url; prev.hidden = false; }
-      });
-    });
-    if (fUrl) fUrl.addEventListener('input', function () {
-      pending = null;
-      var v = fUrl.value.trim();
-      if (prev && prevImg) {
-        if (/^(https?:)?\/\//i.test(v) || /^data:image\//i.test(v)) { prevImg.src = v; prev.hidden = false; }
-        else if (!editing) prev.hidden = true;
-      }
-    });
-
-    var btnSave = document.getElementById('adSave');
-    if (btnSave) btnSave.addEventListener('click', function () {
-      var list = ads();
-      var cur = editing ? list.filter(function (a) { return a.id === editing; })[0] : null;
-      var slot = cur ? cur.slot : (fSlot ? fSlot.value : SLOTS[0].id);
-      var url = fUrl ? fUrl.value.trim() : '';
-      var src = pending || (/^data:image\//i.test(url) || /^https?:\/\//i.test(url) || /^\.{1,2}\//.test(url) ? url : '');
-      var keep = cur && cur.kind === 'img' ? cur.src : '';
-      src = src || keep;
-      if (!src && !(cur && cur.kind === 'tile')) return showErr('배너 이미지를 올리거나 이미지 주소를 넣어 주세요');
-      var start = fStart ? fStart.value : '';
-      var end = fEnd ? fEnd.value : '';
-      if (start && end && end < start) return showErr('종료일이 시작일보다 빨라요');
-      var ad = {
-        id: cur ? cur.id : 'ad-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        slot: slot, kind: 'img', src: src,
-        link: fLink ? fLink.value.trim() : '',
-        alt: fAlt ? fAlt.value.trim() : '',
-        start: start, end: end,
-        on: fOn ? fOn.checked : true,
-        order: cur ? cur.order : list.filter(function (a) { return a.slot === slot; }).length,
-        tile: null
-      };
-      if (cur) list[list.indexOf(cur)] = ad; else list.push(ad);
-      if (save(list, cur ? '배너를 교체했어요' : '배너를 등록했어요')) closeForm();
-    });
-
-    listEl.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-act]');
-      if (!b) return;
-      var row = b.closest('[data-ad-id]');
-      if (!row) return;
-      var id = row.dataset.adId;
-      var list = ads();
-      var ad = list.filter(function (a) { return a.id === id; })[0];
-      if (!ad) return;
-      var act = b.dataset.act;
-
-      if (act === 'toggle') {
-        ad.on = !ad.on;
-        save(list, ad.on ? '배너를 켰어요' : '배너를 껐어요 · 그 자리가 사라져요');
-        return;
-      }
-      if (act === 'edit') { openForm(ad); return; }
-      if (act === 'del') {
-        if (armed !== id) {
-          armed = id;
-          renderAdmin();
-          clearTimeout(armTimer);
-          armTimer = setTimeout(function () { armed = null; renderAdmin(); }, 4000);
-          return;
-        }
-        armed = null;
-        clearTimeout(armTimer);
-        var left = list.filter(function (a) { return a.id !== id; });
-        save(left, '배너를 삭제했어요');
-        return;
-      }
-      if (act === 'up' || act === 'down') {
-        var sibs = list.filter(function (a) { return a.slot === ad.slot; })
-          .sort(function (a, b2) { return (a.order - b2.order) || (a.id < b2.id ? -1 : 1); });
-        var i = sibs.indexOf(ad);
-        var j = act === 'up' ? i - 1 : i + 1;
-        if (j < 0 || j >= sibs.length) { toast(act === 'up' ? '이미 맨 위예요' : '이미 맨 아래예요'); return; }
-        var other = sibs[j];
-        var tmp = ad.order;
-        ad.order = other.order;
-        other.order = tmp;
-        if (ad.order === other.order) { ad.order = act === 'up' ? j : j + 1; other.order = act === 'up' ? i : i + 1; }
-        save(list, act === 'up' ? '한 칸 위로 올렸어요' : '한 칸 아래로 내렸어요');
-      }
-    });
-
-    /* 관리자 화면 열릴 때/다른 탭 저장 시 다시 그리기 */
-    document.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t && t.closest && (t.closest('[data-go="ads"]') || t.closest('#adBack'))) {
-        setTimeout(renderAdmin, 30);
-      }
-    });
-    window.addEventListener('storage', function (e) {
-      if (e.key === KEY) { renderAll(); if (root && !root.hidden) renderAdmin(); }
-    });
-    var adBack = document.getElementById('adBack');
-    if (adBack) adBack.addEventListener('click', function () { closeForm(); });
-
-    window.PARIS_ADS_ADMIN = { open: renderAdmin, render: renderAdmin, close: closeForm };
-    renderAdmin();
-  }
-
-  /* ---------------------------------------------------------------- 시작 */
-  function boot() {
-    renderAll();
-    bootAdmin();
-    window.addEventListener('storage', function (e) { if (e.key === KEY) renderAll(); });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) renderAll(); });
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) SLOTS.forEach(function (s) {
-        var hosts = document.querySelectorAll('.ad-slot[data-ad-slot="' + s.id + '"]');
-        var list = liveList(s.id);
-        for (var i = 0; i < hosts.length; i++) {
-          if (hosts[i].hidden !== !list.length) paint(hosts[i], list, +hosts[i].dataset.idx || 0);
-        }
-      });
-    });
-  }
-
-  window.PARIS_ADS = {
-    SLOTS: SLOTS, MAX_BYTES: MAX_BYTES,
-    list: ads, liveList: liveList, isLive: isLive, stats: stats,
-    renderAll: renderAll, renderSlot: renderSlot,
-    samples: loadSamples, resetStats: function () { writeJSON(STAT, { slots: {}, ads: {} }); renderAll(); }
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
-
-</script>
+<script src="../viewswitch.js"></script>
 </body>
 </html>

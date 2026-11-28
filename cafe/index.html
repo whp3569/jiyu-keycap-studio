@@ -2897,9 +2897,47 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 .cf-media .meta{display:block;padding:14px 16px;border-top:1px solid rgba(180,87,122,.12)}
 .cf-media .meta b{display:block;font-size:16px;font-weight:800;letter-spacing:-.4px;color:var(--ps-ink)}
 .cf-media .meta i{display:block;margin-top:3px;font-style:normal;font-size:12.5px;color:#8E7C9A}
+.cf-vstack{display:flex;flex-direction:column;gap:14px}
+/* 동적 썸네일 (v6.1) */
+.cf-media .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  transition:opacity .25s ease;background:#1D1720}
+.cf-media .thumb.video-on video{opacity:1}
+.cf-media .thumb .grad{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,14,20,.02) 46%,rgba(20,14,20,.66))}
+.cf-media .thumb .cat{position:absolute;top:9px;left:9px;font-size:10px;font-weight:800;letter-spacing:.05em;
+  padding:3px 7px;border-radius:5px;background:rgba(30,20,28,.66);color:#fff;backdrop-filter:blur(3px)}
+.cf-media .thumb .dur{position:absolute;top:9px;right:9px;font-size:10.5px;font-weight:800;color:#fff;
+  background:rgba(20,14,20,.7);padding:2px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.cf-media .thumb .ovt{position:absolute;left:11px;right:11px;bottom:10px;color:#FFF9F0;
+  font-family:var(--font-d,Jua),sans-serif;font-size:15px;letter-spacing:-.3px;line-height:1.25;
+  text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.cf-media .thumb{transition:transform .25s ease}
+.cf-media:hover .thumb{transform:scale(1.012)}
+@media (prefers-reduced-motion:reduce){.cf-media:hover .thumb{transform:none}.cf-media .thumb video{transition:none}}
+
+/* 히어로 게임 미리보기 (v6.1) */
+.cf-hero-play{display:flex;align-items:center;gap:11px;margin-top:16px;padding:8px 10px 8px 8px;
+  max-width:440px;border-radius:16px;background:#fff;border:1px solid rgba(180,87,122,.22);
+  box-shadow:0 14px 30px -26px rgba(90,30,60,.75);text-decoration:none;color:inherit;
+  transition:transform .16s ease, box-shadow .16s ease}
+.cf-hero-play:hover{transform:translateY(-2px);box-shadow:0 18px 34px -26px rgba(90,30,60,.8)}
+.cf-hero-play .shot{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;flex:none;background:#F3E9DD}
+.cf-hero-play .shot img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.cf-hero-play .shot .pl{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;
+  background:linear-gradient(180deg,rgba(20,14,20,.06),rgba(20,14,20,.46))}
+.cf-hero-play .tx{min-width:0;flex:1}
+.cf-hero-play .tx b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ps-ink,#33242C)}
+.cf-hero-play .tx b em{font-style:normal;font-size:10px;font-weight:800;color:var(--ps-rose,#B4577A);
+  background:rgba(180,87,122,.12);border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.cf-hero-play .tx i{display:block;font-style:normal;font-size:11.5px;color:#8E7C9A;margin-top:2px;line-height:1.4}
+.cf-hero-play .go{flex:none;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(160deg,#C56687,#8F4162);
+  border-radius:9px;padding:9px 11px;white-space:nowrap}
+@media (max-width:360px){.cf-hero-play .shot{width:76px;height:76px}.cf-hero-play .go{padding:8px 9px;font-size:11px}}
+
 .cf-videotx p{font-size:15px;line-height:1.6;color:#4E3D59;margin:0 0 10px;letter-spacing:-.2px}
 .cf-videotx ul{margin:0 0 16px;padding-left:18px;color:#5B4B66;font-size:14px;line-height:1.6}
 .cf-videotx li{margin:3px 0}
+.cf-tabs a.cf-tab{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
 .cf-videotx .note{font-size:13px;color:#7A3352;background:rgba(243,221,228,.55);
   border:1px solid rgba(180,87,122,.22);border-radius:10px;padding:10px 12px}
 
@@ -2999,6 +3037,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 @media (max-width:360px){.cf-install-tx b{font-size:12px}.cf-install-tx span{font-size:10.5px}}
 </style>
 <link rel="stylesheet" href="../rewards.css">
+<link rel="stylesheet" href="../viewswitch.css">
 </head>
 <body>
 
@@ -3014,7 +3053,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       </span>
     </a>
     <div class="cf-acts">
-<div class="vw-switch" role="group" aria-label="화면 버전 선택"><button class="vw-opt" type="button" data-view-go="web" aria-pressed="false"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">PC 버전</span></button><button class="vw-opt" type="button" data-view-go="mobile" aria-pressed="false"><span class="vw-ic" aria-hidden="true">📱</span><span class="tx">모바일 버전</span></button></div>
+<div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
       <div class="cf-tools">
         <button class="cf-ic" id="cfAcct" type="button" aria-label="로그인"><span class="cf-an">로그인</span></button>
         <button class="cf-ic" id="cfCart" type="button" aria-label="장바구니">
@@ -3037,6 +3076,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
     <button class="cf-tab" type="button" data-scroll="board"><span class="em" aria-hidden="true">💬</span>파리 보드</button>
     <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>파리 시네마</button>
     <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>파리 라이브</button>
+    <a class="cf-tab" href="../brand/"><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
   </nav>
 
   <!-- ================= 본문(한 페이지 스크롤) ================= -->
@@ -3053,8 +3093,14 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
             <h1 class="cf-h1" id="cfHeroH1">톡톡, 소리가 되는 카페</h1>
             <p class="cf-h1sub" id="cfHeroSub">키캡을 눌러 놀고, 후기를 읽고, 굿즈를 골라 보세요.</p>
             <div class="cf-hero-badges" id="cfHeroBadges" aria-hidden="true">
-              <span>🎹 놀이 3가지</span><span>🎵 노래 17곡</span><span>🪙 포인트 적립</span>
+              <span>🎹 놀이 3가지</span><span>🎵 피아노 32곡</span><span>🪙 포인트 적립</span>
             </div>
+            <a class="cf-hero-play" href="game.html" aria-label="지유의 피아노 강습 바로 플레이">
+              <span class="shot"><img src="shots/game-home.jpg" alt="지유의 피아노 게임 시작 화면" width="900" height="1947"><span class="pl" aria-hidden="true">▶</span></span>
+              <span class="tx"><b>지유의 피아노 강습 <em>v6.1</em></b>
+                <i>동요·클래식 32곡 · 진도 게이지 · 매장 모드</i></span>
+              <span class="go">바로 플레이</span>
+            </a>
           </div>
           <!-- 취지 한 장 — 사이트가 무엇을 하는 곳인지 이미지 하나로 -->
           <div class="cf-why">
@@ -3119,13 +3165,32 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <a class="cf-more" href="../academy/">파리 아카데미 열기 <span aria-hidden="true">→</span></a>
         </div>
         <div class="cf-mediagrid">
-          <a class="cf-media" href="../academy/">
-            <span class="thumb">
-              <img src="shots/video-class.png" alt="아카데미 라이브 클래스 화면" loading="lazy" width="1280" height="720">
-              <span class="play" aria-hidden="true">▶</span>
-            </span>
-            <span class="meta"><b>파리 아카데미 · 라이브 클래스</b><i>샘플 4개 · 수강 신청 화면 포함</i></span>
-          </a>
+          <div class="cf-vstack">
+            <a class="cf-media" href="../academy/#vod" data-vid>
+              <span class="thumb">
+                <img src="../academy/live/thumb-1.jpg" alt="피아노 라이브 클래스 1주 차 — 건반 위 손" loading="lazy" width="640" height="360">
+                <video muted loop playsinline preload="none" poster="../academy/live/thumb-1.jpg" src="../academy/live/live-piano-1.mp4" aria-hidden="true"></video>
+                <span class="grad" aria-hidden="true"></span>
+                <span class="cat">라이브 클래스</span>
+                <span class="dur">12:34</span>
+                <span class="play" aria-hidden="true">▶</span>
+                <span class="ovt">피아노 첫걸음 · 1주 차</span>
+              </span>
+              <span class="meta"><b>파리 아카데미 · 피아노 라이브</b><i>정하윤 · 코드 네 개로 한 곡</i></span>
+            </a>
+            <a class="cf-media" href="../academy/#vod" data-vid>
+              <span class="thumb">
+                <img src="../academy/live/thumb-4.jpg" alt="라테아트 클래스 — 하트 푸어링" loading="lazy" width="640" height="360">
+                <video muted loop playsinline preload="none" poster="../academy/live/thumb-4.jpg" src="../academy/live/live-latte.mp4" aria-hidden="true"></video>
+                <span class="grad" aria-hidden="true"></span>
+                <span class="cat">다시보기</span>
+                <span class="dur">08:20</span>
+                <span class="play" aria-hidden="true">▶</span>
+                <span class="ovt">라테아트 · 하트 푸어링</span>
+              </span>
+              <span class="meta"><b>파리 아카데미 · 라테아트</b><i>김도현 · 우유 스티밍부터</i></span>
+            </a>
+          </div>
           <div class="cf-videotx">
             <p><b>라이브</b>는 정해진 시간에, <b>다시보기</b>는 원할 때. 두 화면을 한 페이지에서 오갑니다.</p>
             <ul>
@@ -3168,8 +3233,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <a id="now" class="cf-anchor" aria-hidden="true"></a>
         <div class="cf-now">
           <div><b>3</b><span>가지 놀이</span><i>격자 · 피아노 · 따라누르기</i></div>
-          <div><b>17</b><span>곡</span><i>자유 연주 포함</i></div>
-          <div><b>4</b><span>개 클래스</span><i>라이브 · 다시보기</i></div>
+          <div><b>32</b><span>곡</span><i>동요·클래식 각 16곡</i></div>
+          <div><b>6</b><span>개 클래스</span><i>라이브 · 다시보기</i></div>
           <div><b>3</b><span>개 페이지</span><i>홈 · 게시판 · 쇼핑몰</i></div>
         </div>
       </section>
@@ -3212,7 +3277,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.8</span>
+        <span class="sg-ver">v6.1</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -3239,7 +3304,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         </div>
         <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
           <a href="../brand/">브랜드 기준 보기</a></p>
-        <p class="sg-note">이 사이트 <b>v5.8 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.8)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <p class="sg-note">이 사이트 <b>v6.1 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=6.1)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 
@@ -8294,5 +8359,52 @@ window.PARIS_SHOP = {
   });
 })();
 </script>
+<script>
+/* 파리 시네마 — 움직이는 미리보기 (v6.1)
+   · 데스크톱: 마우스를 올리면 재생, 벗어나면 정지
+   · 모바일: 화면에 35% 이상 들어오면 재생
+   · 움직임 줄이기 설정이면 poster만 유지 */
+(function () {
+  'use strict';
+  var reduce = false;
+  try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.cf-media[data-vid]'));
+  if (!cards.length) return;
+  function start(card) {
+    var v = card.querySelector('video');
+    if (!v) return;
+    var th = card.querySelector('.thumb');
+    var p = v.play();
+    if (p && p.then) p.then(function () { if (th) th.classList.add('video-on'); }, function () {});
+    else if (th) th.classList.add('video-on');
+  }
+  function stop(card) {
+    var v = card.querySelector('video');
+    var th = card.querySelector('.thumb');
+    if (th) th.classList.remove('video-on');
+    if (!v) return;
+    try { v.pause(); } catch (e) {}
+    try { v.currentTime = 0; } catch (e) {}
+  }
+  cards.forEach(function (card) {
+    var v = card.querySelector('video');
+    if (v) { v.muted = true; v.addEventListener('error', function () { v.style.display = 'none'; }); }
+    card.addEventListener('pointerenter', function () { if (!reduce) start(card); });
+    card.addEventListener('pointerleave', function () { stop(card); });
+    card.addEventListener('focus', function () { if (!reduce) start(card); });
+    card.addEventListener('blur', function () { stop(card); });
+  });
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (rows) {
+      rows.forEach(function (r) {
+        if (r.isIntersecting && r.intersectionRatio >= 0.35) start(r.target);
+        else stop(r.target);
+      });
+    }, { threshold: [0, 0.35, 0.7] });
+    cards.forEach(function (c) { io.observe(c); });
+  }
+})();
+</script>
+<script src="../viewswitch.js"></script>
 </body>
 </html>

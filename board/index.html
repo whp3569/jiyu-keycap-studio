@@ -1248,6 +1248,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 }
 
 </style>
+<link rel="stylesheet" href="../viewswitch.css">
 </head>
 <body class="vw-page">
 
@@ -1268,8 +1269,8 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         <div class="kb-sub">파리(PARIS) 목동점 · 손님 한 줄 후기</div>
       </div>
     </div>
-    <nav class="kb-nav" aria-label="다른 화면으로 이동"><a class="kb-navbtn" href="../cafe/" title="통합 홈"><span class="em" aria-hidden="true">&#127968;</span><span class="lb">통합 홈</span></a><a class="kb-navbtn" href="../shop/" title="쇼핑몰"><span class="em" aria-hidden="true">&#128717;</span><span class="lb">쇼핑몰</span></a><a class="kb-navbtn" href="../academy/" title="아카데미"><span class="em" aria-hidden="true">&#127891;</span><span class="lb">아카데미</span></a></nav>
-      <div class="vw-switch" role="group" aria-label="화면 버전 선택"><button class="vw-opt" type="button" data-view-go="web" aria-pressed="false"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">PC 버전</span></button><button class="vw-opt" type="button" data-view-go="mobile" aria-pressed="false"><span class="vw-ic" aria-hidden="true">📱</span><span class="tx">모바일 버전</span></button></div>
+    <nav class="kb-nav" aria-label="다른 화면으로 이동"><a class="kb-navbtn" href="../cafe/" title="통합 홈"><span class="em" aria-hidden="true">&#127968;</span><span class="lb">통합 홈</span></a><a class="kb-navbtn" href="../shop/" title="쇼핑몰"><span class="em" aria-hidden="true">&#128717;</span><span class="lb">쇼핑몰</span></a><a class="kb-navbtn" href="../academy/" title="아카데미"><span class="em" aria-hidden="true">&#127891;</span><span class="lb">아카데미</span></a><a class="kb-navbtn" href="../brand/" title="브랜드"><span class="em" aria-hidden="true">&#127991;</span><span class="lb">브랜드</span></a></nav>
+      <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
   </header>
 
   <!-- ============ 손님 화면 ============ -->
@@ -1341,7 +1342,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.8</span>
+        <span class="sg-ver">v6.1</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -1368,7 +1369,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         </div>
         <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
           <a href="../brand/">브랜드 기준 보기</a></p>
-        <p class="sg-note">이 사이트 <b>v5.8 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.8)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <p class="sg-note">이 사이트 <b>v6.1 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.8)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 
@@ -2933,5 +2934,6 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 })();
 
 </script>
+<script src="../viewswitch.js"></script>
 </body>
 </html>

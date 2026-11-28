@@ -1,0 +1,60 @@
+/* ==========================================================================
+   PARIS STUDIO — 화면 버전 전환 스위치 (v6.1)
+   · 손가락/마우스로 노브를 끌어 PC ↔ 모바일을 바꾼다.
+   · 짧은 탭도 전환. 키보드(←/→/Enter/Space/Home/End) 지원.
+   · 값은 localStorage('paris-view-mode')에 저장되어 페이지를 옮겨도 유지된다.
+   ========================================================================== */
+.vws{
+  --vws-h:44px;
+  position:relative;display:inline-flex;align-items:center;flex:0 0 auto;
+  height:var(--vws-h);width:158px;padding:4px;box-sizing:border-box;
+  border-radius:calc(var(--vws-h)/2);
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(140,90,120,.20);
+  box-shadow:inset 0 1px 0 #fff, 0 3px 10px -8px rgba(120,70,130,.7);
+  cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+  font-family:inherit;
+}
+.vws:focus-visible{outline:2px solid #B4577A;outline-offset:3px}
+.vws-knob{
+  position:absolute;top:4px;left:4px;bottom:4px;width:calc(50% - 4px);
+  border-radius:calc(var(--vws-h)/2 - 4px);
+  background:linear-gradient(150deg,#B4577A,#8F4162);
+  box-shadow:0 3px 8px -4px rgba(140,40,90,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.25,1);
+  transform:translateX(0);z-index:1;
+}
+.vws[data-mode="web"] .vws-knob{transform:translateX(100%)}
+.vws.dragging .vws-knob{transition:none}
+.vws-lbl{
+  position:relative;z-index:2;flex:1 1 0;height:100%;min-width:0;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1;
+  color:#6B5A76;white-space:nowrap;transition:color .16s ease;
+  pointer-events:none;
+}
+.vws-lbl i{font-style:normal;font-size:11px;line-height:1;opacity:.85}
+.vws[data-mode="mobile"] .vws-lbl[data-side="mobile"],
+.vws[data-mode="web"] .vws-lbl[data-side="web"]{color:#fff}
+.vws[data-mode="mobile"] .vws-lbl[data-side="web"],
+.vws[data-mode="web"] .vws-lbl[data-side="mobile"]{color:#6B5A76}
+
+@media (min-width:821px){
+  .vws{--vws-h:44px;width:176px}
+  .vws-lbl{font-size:12.5px}
+  .vws-lbl i{font-size:12px}
+}
+@media (max-width:400px){
+  .vws{width:142px}
+  .vws-lbl{font-size:10.5px;gap:3px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vws-knob{transition:none}
+}
+/* 다크 모드(사이트 공통 토큰이 없는 페이지 대비) */
+@media (prefers-color-scheme:dark){
+  .vws{background:rgba(38,34,44,.78);border-color:rgba(255,235,225,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .vws[data-mode="mobile"] .vws-lbl[data-side="web"],
+  .vws[data-mode="web"] .vws-lbl[data-side="mobile"]{color:#D9CBD2}
+}

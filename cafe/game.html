@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="지유의 피아노">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" id="themeColor" content="#FAF7F3">
-<meta name="app-version" content="6.0-piano-lesson">
+<meta name="app-version" content="6.1-piano-lesson">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-<title>지유의 피아노 강습 · v6.0</title>
-<meta name="description" content="지유의 피아노 강습 — 큰 건반 4개, 세로로 떨어지는 음, 딱!/좋아요/아쉬워요/놓쳤어요 판정. 동요·클래식 20곡.">
+<title>지유의 피아노 강습 · v6.1</title>
+<meta name="description" content="지유의 피아노 강습 — 큰 건반 4개, 세로로 떨어지는 음, 딱!/좋아요/아쉬워요/놓쳤어요 판정. 동요·클래식 32곡, 진도 게이지, 건반·반주 볼륨 조절.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='10' width='84' height='80' rx='22' fill='%23C0627C'/%3E%3Crect x='19' y='24' width='62' height='50' rx='6' fill='%23FFF8F2'/%3E%3Crect x='30' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='50' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='70' y='24' width='9' height='30' fill='%232B2530'/%3E%3C/svg%3E">
 <script>if(location.search.indexOf("embed=1")>=0)document.documentElement.setAttribute("data-embed","1");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="../rewards.css">
 <style>
 /* ============================================================
-   지유의 피아노 강습 · v6.0
+   지유의 피아노 강습 · v6.1
    큰 건반 4개 + 세로 낙하 + 4단 판정 · 테마 5종
    ============================================================ */
 :root{
@@ -254,6 +254,41 @@ b{font-weight:800}
 .k6-pans.on{opacity:.75}
 .k6-pans span{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:1px 5px}
 
+/* ---------- 진행 게이지 (v6.1) ---------- */
+.k6-prog{flex:none;display:flex;flex-direction:column;gap:2px;margin:-1px 0 1px}
+.k6-prog-track{position:relative;height:24px;display:flex;align-items:center;touch-action:none}
+.k6-prog-track::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:3px;background:var(--line-2)}
+.k6-prog-fill{position:relative;height:6px;border-radius:3px;width:0%;
+  background:linear-gradient(90deg,var(--acc),var(--acc-2));z-index:1;transition:width .1s linear}
+.k6-prog-fill::after{content:"";position:absolute;right:-3px;top:-2px;width:10px;height:10px;border-radius:50%;
+  background:#fff;border:1.5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.k6-prog-ticks{position:absolute;left:0;right:0;top:9px;height:6px;z-index:2;pointer-events:none}
+.k6-prog-ticks i{position:absolute;top:0;width:2px;height:6px;border-radius:1px;background:var(--line-2)}
+.k6-prog-ticks i.p{background:#4F9E7A}
+.k6-prog-ticks i.g{background:#8CB86A}
+.k6-prog-ticks i.o{background:#E0AE45}
+.k6-prog-ticks i.m{background:rgba(43,37,48,.42)}
+.k6-prog-txt{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--dim);
+  letter-spacing:-.2px;font-variant-numeric:tabular-nums;padding:0 1px}
+.k6-prog-txt b{color:var(--acc-2)}
+.k6-prog.seekable .k6-prog-track{cursor:ew-resize}
+.k6-prog.seekable .k6-prog-fill::after{width:13px;height:13px;top:-3.5px;right:-4px}
+.k6-prog .hint{font-weight:700;color:var(--dim2);font-size:9.5px}
+
+/* 볼륨 슬라이더 (44px 터치) */
+.k6-vol{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.k6-vol input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0}
+.k6-vol input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--acc) var(--p,55%),var(--line-2) var(--p,55%))}
+.k6-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;
+  border-radius:50%;background:#fff;border:1.5px solid var(--acc-2);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.k6-vol input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line-2)}
+.k6-vol input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;
+  border:1.5px solid var(--acc-2)}
+.k6-vol input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.k6-vol .val{width:38px;text-align:right;font-size:12px;font-weight:800;color:var(--acc-2);
+  font-variant-numeric:tabular-nums}
+
 /* ---------- 건반 ---------- */
 .k6-kb{position:relative;flex:none;height:196px;border-radius:13px;overflow:hidden;
   background:linear-gradient(180deg,var(--deck),var(--bg2));border:1px solid var(--line);
@@ -421,8 +456,8 @@ b{font-weight:800}
   <header class="k6-top">
     <a class="k6-home-link" id="homeLink" href="../cafe/" hidden>← 파리 홈</a>
     <div class="k6-brand">
-      <span class="k6-logo" aria-hidden="true">지</span>
-      <div class="k6-tt"><b>지유의 피아노</b><span>박자에 맞춰 톡톡</span></div>
+      <span class="k6-logo" id="brandMark" aria-hidden="true">지</span>
+      <div class="k6-tt"><b id="brandName">지유의 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v6.1</span></div>
     </div>
     <div class="k6-chips">
       <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
@@ -463,6 +498,13 @@ b{font-weight:800}
       <div class="k6-songtt"><b id="pSong">작은별</b><i id="pMeta">5음 · 규칙 반복</i></div>
       <div class="k6-stars" id="pStars" aria-label="최고 별">☆☆☆</div>
       <button class="k6-pause" type="button" id="pauseBtn" aria-label="잠깐 멈추기">⏸ 멈춤</button>
+    </div>
+    <div class="k6-prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="곡 진행">
+      <div class="k6-prog-track" id="progTrack">
+        <div class="k6-prog-fill" id="progFill"></div>
+        <div class="k6-prog-ticks" id="progTicks" aria-hidden="true"></div>
+      </div>
+      <div class="k6-prog-txt"><span><b id="progPct">0%</b> 진행</span><span id="progTime">0:00 / 0:00</span></div>
     </div>
     <div class="k6-field" id="field">
       <div class="k6-strip" id="strip">
@@ -508,7 +550,7 @@ b{font-weight:800}
 <script src="../rewards.js"></script>
 <script>
 /* ============================================================
-   v6.0 곡 데이터 — 공공영역 원곡을 계이름으로 직접 채보한 선율
+   v6.1 곡 데이터 — 공공영역 원곡을 계이름으로 직접 채보한 선율
    토큰: '음[:길이]'  (길이 = 박, 생략하면 1박, r = 쉼표)
    음: C4 ~ C6 (C4 = 가운데 도)
    ============================================================ */
@@ -574,13 +616,52 @@ window.V6_SONGS = [
         'F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4:4' },
 
   { id:'susanna', path:'kid', stage:5, name:'오 수잔나', em:'🤠', tier:'보통', bpm:120,
-    learn:'붙임줄 느낌 · 긴 음',
-    src:'Stephen Foster (d.1864)',
+    learn:'붙임줄 느낌 · 긴 음', src:'Stephen Foster (d.1864)',
     mel:'C4 C4 C4 D4 E4:2 D4:.5 C4:.5 A4:1 G4:2 r:2 ' +
         'C4 C4 C4 D4 E4:2 E4:2 G4 G4 F4 E4 D4:2 r:2 ' +
         'C4 C4 D4 E4 G4:2 E4:2 C4:2 D4:.5 E4:.5 G4:1 ' +
         'A4:2 G4:.5 E4:.5 C4:1 D4:2 r:2 ' +
         'C4 C4 C4 D4 E4:2 D4:.5 C4:.5 A4:1 G4:2 r:2 C4:4' },
+
+  /* ---------------- 🧸 동요 · 6~8단계 (v6.1 추가) ---------------- */
+  { id:'oldmac', path:'kid', stage:6, name:'맥도널드 할아버지 농장', em:'🐮', tier:'쉬움', bpm:104,
+    learn:'같은 가락 · 두 마디 반복', src:'미국 전래동요 (퍼블릭 도메인)',
+    mel:'G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:2 ' +
+        'D4 G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:2 ' +
+        'D4 D4 G4 G4 G4:2 D4 D4 G4 G4 G4:2 ' +
+        'D4 G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:4' },
+
+  { id:'itsy', path:'kid', stage:6, name:'거미가 줄을 타고', em:'🕷️', tier:'쉬움', bpm:108,
+    learn:'순차 진행 · 짧은 음', src:'미국 전래동요 (퍼블릭 도메인)',
+    mel:'C4 C4 C4 D4 E4 E4 E4:2 D4 C4 D4 E4:2 C4:1 ' +
+        'E4 E4 F4 G4:2 G4 F4 E4 F4 G4:2 E4:1 ' +
+        'C4 C4 C4 D4 E4 E4 E4:2 D4 C4 D4 E4:4' },
+
+  { id:'silent', path:'kid', stage:7, name:'고요한 밤', em:'🌌', tier:'보통', bpm:84,
+    learn:'3박자 · 긴 음', src:'Franz Gruber (d.1863)',
+    mel:'G4 A4 G4 E4:3 G4 A4 G4 E4:3 D5:2 D5:2 B4:3 ' +
+        'C5:2 C5:2 G4:3 A4:2 A4:2 C5:1 B4:1 A4:1 G4:1 ' +
+        'A4:2 B4:2 C5:3 D5:2 D5:2 F5:2 D5:1 B4:1 C5:1 ' +
+        'E5:3 C5:2 G4:2 G4:2 E4:2 G4:1 F4:1 D4:1 C4:4' },
+
+  { id:'wewish', path:'kid', stage:7, name:'즐거운 성탄', em:'🎄', tier:'보통', bpm:112,
+    learn:'도약 · 같은 리듬 반복', src:'영국 전래 캐럴 (퍼블릭 도메인)',
+    mel:'D4 G4 G4 A4 G4 F#4 E4:2 E4 A4 A4 B4 A4 G4 F#4:2 ' +
+        'D4 G4 G4 A4 G4 F#4 E4:2 E4 A4 A4 B4 A4 G4 F#4:2 ' +
+        'D4 G4 G4 A4 G4 F#4 E4:2 E4 G4 F#4 E4 D4:2 ' +
+        'C5 C5 G4 G4 F#4 E4 D4:2 C5 C5 G4 G4 F#4 E4 D4:2' },
+
+  { id:'auld', path:'kid', stage:8, name:'석별의 정', em:'🥂', tier:'보통', bpm:92,
+    learn:'넓은 도약 · 긴 호흡', src:'스코틀랜드 민요 (퍼블릭 도메인)',
+    mel:'C4 F4 F4 F4 A4 G4 F4 G4:2 A4 F4 F4 A4 C5 B4 A4:2 ' +
+        'A4 C5 C5 C5 D5 C5 A4:2 F4 A4 G4 F4 D4:2 ' +
+        'C4 F4 F4 F4 A4 G4 F4 G4:2 A4 F4 F4 A4 C5 B4 A4:4' },
+
+  { id:'mice', path:'kid', stage:8, name:'눈 먼 생쥐 셋', em:'🐭', tier:'보통', bpm:112,
+    learn:'짧은 음 반복 · 도약', src:'영국 전래동요 (퍼블릭 도메인)',
+    mel:'E5 D5 C5:2 E5 D5 C5:2 G4 F4 F4 E4:3 ' +
+        'G4 F4 F4 E4:3 G4 F4 F4 E4:3 ' +
+        'E5 D5 C5:2 E5 D5 C5:2 G4 G4 G4:3 G4 F4 F4 E4:4' },
 
   /* ---------------- 🎼 클래식 ---------------- */
   { id:'elise', path:'classic', stage:1, name:'엘리제를 위하여', em:'🌹', tier:'보통', bpm:112,
@@ -613,8 +694,7 @@ window.V6_SONGS = [
         'D4:.5 E4:.5 F4:2 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:1 A4:1 G4:1 B4:1 C5:1' },
 
   { id:'william', path:'classic', stage:2, name:'윌리엄 텔', em:'🐎', tier:'보통', bpm:132,
-    learn:'검은건반 없이 · 빠른 반복',
-    src:'로시니 (d.1868) 서곡 갤럽 — 원곡 고양이 춤 자리',
+    learn:'검은건반 없이 · 빠른 반복', src:'로시니 (d.1868) 서곡 갤럽 — 원곡 고양이 춤 자리',
     mel:'E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 E4 ' +
         'G4 G4 G4 G4 G4 G4 G4 G4 E4 E4 E4 E4 E4 E4 E4 E4 ' +
         'D4 D4 D4 D4 D4 D4 D4 D4 E4 E4 E4 E4 E4 E4 E4 E4 ' +
@@ -670,13 +750,54 @@ window.V6_SONGS = [
         'G#4:.5 A4:.5 B4:.5 C5:.5 D5:2 ' +
         'B4:.5 A4:.5 G#4:.5 A4:.5 C5:2 D5:.5 C5:.5 B4:.5 C5:.5 E5:2 ' +
         'F5:.5 E5:.5 D#5:.5 E5:.5 B5:2 A5:.5 G5:.5 F5:.5 E5:.5 D5:2 ' +
-        'C5:.5 B4:.5 A4:.5 G#4:.5 A4:4' }
+        'C5:.5 B4:.5 A4:.5 G#4:.5 A4:4' },
+
+  /* ---------------- 🎼 클래식 · 6~8단계 (v6.1 추가) ---------------- */
+  { id:'wedding', path:'classic', stage:6, name:'결혼 행진곡', em:'💐', tier:'보통', bpm:100,
+    learn:'같은 음 세 번 · 도약', src:'바그너 (d.1883) 「로엔그린」',
+    mel:'C4 F4 F4 F4:2 C4 G4 G4 G4:2 C4 F4 F4 F4 A4 C5 A4 F4 F4 G4 F4:2 ' +
+        'C4 F4 F4 F4:2 C4 G4 G4 G4:2 C4 F4 F4 F4 A4 C5 A4 F4 F4 G4 F4:4' },
+
+  { id:'prelude', path:'classic', stage:6, name:'바흐 프렐류드', em:'🎼', tier:'보통', bpm:96,
+    learn:'아르페지오 · 손가락 순환', src:'바흐 (d.1750) 평균율 1권 1번',
+    mel:'C4 E4 G4 C5 E5 G4 C5 E5 C4 D4 A4 D5 F5 A4 D5 F5 ' +
+        'B4 D5 G4 D5 F5 G4 D5 F5 C4 E4 G4 C5 E5 G4 C5 E5 ' +
+        'C4 E4 A4 E4 A4 C5 E5 A5 C4 E4 A4 E4 A4 C5 E5 A5 ' +
+        'G4 C5 E5 G5 C5 E5 G5 C6 F4 A4 C5 F5 A4 C5 F5 A5 ' +
+        'G4 B4 D5 G5 B4 D5 G5 B5 G4 C5 E5 G5 C5 E5 G5 C6' },
+
+  { id:'mountain', path:'classic', stage:7, name:'산왕의 궁전', em:'🗻', tier:'어려움', bpm:120,
+    learn:'단조 · 점점 빨라지는 리듬', src:'그리그 (d.1907) 「페르귄트」',
+    mel:'B4 D5 E5 F#5 F#5 E5 D5 B4 B4 D5 E5 F#5 F#5 E5 D5 B4 ' +
+        'D5 E5 F#5 G5 G5 F#5 E5 D5 D5 E5 F#5 G5 G5 F#5 E5 D5 ' +
+        'B4 D5 E5 F#5 F#5 E5 D5 B4 D5 E5 F#5 G5 F#5 E5 D5 B4 ' +
+        'B4:2 D5:2 E5:2 F#5:2 G5:2 F#5:2 E5:2 D5:2' },
+
+  { id:'moonlight', path:'classic', stage:7, name:'월광 소나타', em:'🌕', tier:'보통', bpm:72,
+    learn:'느린 아르페지오 · 검은건반', src:'베토벤 (d.1827) 1악장',
+    mel:'G#4 C#5 E5 G#5 E5 C#5 G#4 C#5 E5 G#5 E5 C#5 ' +
+        'A4 C#5 E5 A5 E5 C#5 A4 C#5 E5 A5 E5 C#5 ' +
+        'A4 D5 F#5 A5 F#5 D5 A4 D5 F#5 A5 F#5 D5 ' +
+        'G#4 B#4? ' },
+
+  { id:'doll', path:'classic', stage:8, name:'인형의 꿈', em:'🎎', tier:'어려움', bpm:112,
+    learn:'왈츠 · 도약과 반복', src:'오스텐 (d.1870)',
+    mel:'A4 C5 F5 F5 E5 D5 C5:2 A4 C5 F5 F5 E5 D5 C5:2 ' +
+        'A4 C5 F5 F5 G5 F5 E5 D5 C5:3 ' +
+        'A4 C5 F5 F5 E5 D5 C5:2 A4 C5 F5 F5 E5 D5 C5:2 ' +
+        'D5 F5 A5 G5 F5 E5 D5 C5 F5:3' },
+
+  { id:'swanee', path:'classic', stage:8, name:'스와니 강', em:'🌾', tier:'보통', bpm:92,
+    learn:'긴 호흡 · 넓은 도약', src:'Stephen Foster (d.1864)',
+    mel:'C4 E4 G4 G4 A4 G4 E4:2 C4 E4 G4 G4 A4 G4 E4:2 ' +
+        'D4 F4 A4 A4 B4 A4 F4:2 D4 F4 A4 A4 G4 F4 D4:2 ' +
+        'C4 E4 G4 G4 A4 G4 E4:2 C4 E4 G4 A4 G4 E4 C4:4' }
 ];
 
 </script>
 <script>
 /* ============================================================
-   지유의 피아노 강습 · v6.0 엔진
+   지유의 피아노 강습 · v6.1 엔진
    - 큰 건반 4개(연습 8개) + 자동 카메라 팬 + 세로 낙하
    - 판정은 오디오 시계(AudioContext.currentTime) 기준
    - 별코인(게임 전용·비환급)은 기존 P와 분리
@@ -726,8 +847,10 @@ window.V6_SONGS = [
     coins: 0, life: 0, day: '', dayGain: 0, playDay: '', plays: 0,
     stars: {}, firsts: {}, stages: { kid: 1, classic: 1 }, owned: [],
     streak: 0, lastPlay: '', weekly: { key: '', best: 0, got: false },
-    diff: 'normal', theme: 'cream', sound: true, vol: 55, haptic: 2, offset: -45,
-    seenTip: false, xpDay: null, todayFlags: {}
+    diff: 'normal', theme: 'cream', sound: true, vol: 55, volBg: 60, accomp: true, haptic: 2, offset: -45,
+    brand: { name: '지유의 피아노', sub: '박자에 맞춰 톡톡', mark: '지', tone: 'piano', color: 'rose' },
+    seenTip: false, xpDay: null, todayFlags: {},
+    v61: false
   };
   var DB = null;
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -737,6 +860,10 @@ window.V6_SONGS = [
     if (!o || typeof o !== 'object') o = clone(DEFAULT_DB);
     for (var k in DEFAULT_DB) if (!(k in o)) o[k] = clone(DEFAULT_DB[k]);
     if (!o.stages) o.stages = { kid: 1, classic: 1 };
+    if (o.volBg == null) o.volBg = 60;
+    if (o.accomp == null) o.accomp = true;
+    if (!o.brand || typeof o.brand !== 'object') o.brand = clone(DEFAULT_DB.brand);
+    else { for (var bk in DEFAULT_DB.brand) if (!(bk in o.brand)) o.brand[bk] = DEFAULT_DB.brand[bk]; }
     if (!o.weekly) o.weekly = { key: '', best: 0, got: false };
     return o;
   }
@@ -798,6 +925,11 @@ window.V6_SONGS = [
   });
 
   function stageSongs(path, st) { return SONGS.filter(function (s) { return s.path === path && s.stage === st; }); }
+  function maxStage(path) {
+    var m = 1;
+    SONGS.forEach(function (s) { if (s.path === path && s.stage > m) m = s.stage; });
+    return m;
+  }
   function stageStars(path, st) {
     var n = 0;
     stageSongs(path, st).forEach(function (s) { n += DB.stars[s.id] || 0; });
@@ -834,10 +966,36 @@ window.V6_SONGS = [
   var RW = window.PARIS_RW || null;
   function paintRW() { try { if (RW) RW.paint(); } catch (e) {} }
 
-  /* ---------------- 오디오 ---------------- */
+  /* ---------------- 오디오 ----------------
+     v6.1: 음색 프리셋(피아노·뮤직박스·오르간) + 잔향 + 건반/반주 볼륨 분리.
+     모든 소리는 기기에서 직접 합성한다(외부 음원 파일 없음). */
   var ac = null, master = null, acWasRunning = false;
+  var busKey = null, busBg = null, revGain = null, revConv = null;
   var anchorC = 0, anchorP = 0;
 
+  var TONE_PRESETS = {
+    piano: { parts: [[1, 1], [2.001, 0.30], [3.004, 0.13], [4.01, 0.06], [5.02, 0.03]],
+             attack: 0.006, hold: 0.30, release: 0.55, lp: 2600, sub: 0.16 },
+    box:   { parts: [[1, 1], [3.01, 0.44], [5.02, 0.22], [7.03, 0.10]],
+             attack: 0.003, hold: 0.16, release: 0.24, lp: 4200, sub: 0 },
+    organ: { parts: [[1, 1], [2, 0.52], [3, 0.30], [4, 0.18], [6, 0.09]],
+             attack: 0.022, hold: 0.55, release: 0.9, lp: 1800, sub: 0.22 }
+  };
+  function presetNow() {
+    var t = (DB.brand && DB.brand.tone) || 'piano';
+    return TONE_PRESETS[t] || TONE_PRESETS.piano;
+  }
+  function makeImpulse(dur, decay) {
+    var rate = ac.sampleRate, len = Math.floor(rate * dur);
+    var buf = ac.createBuffer(2, len, rate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
   function ensureAudio() {
     if (ac) {
       if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
@@ -847,13 +1005,25 @@ window.V6_SONGS = [
     if (!AC) return null;
     try { ac = new AC(); } catch (e) { ac = null; return null; }
     master = ac.createGain();
-    master.gain.value = DB.sound ? (DB.vol / 100) * 0.9 : 0;
+    master.gain.value = DB.sound ? (DB.vol / 100) * 0.92 : 0;
     master.connect(ac.destination);
+
+    busKey = ac.createGain(); busKey.gain.value = 1; busKey.connect(master);
+    busBg = ac.createGain();
+    busBg.gain.value = ((DB.volBg == null ? 60 : DB.volBg) / 100) * 0.9;
+    busBg.connect(master);
+
+    try {
+      revConv = ac.createConvolver();
+      revConv.buffer = makeImpulse(1.9, 2.6);
+      revGain = ac.createGain(); revGain.gain.value = 0.20;
+      revConv.connect(revGain); revGain.connect(master);
+    } catch (e) { revConv = null; revGain = null; }
+
     anchorC = ac.currentTime; anchorP = performance.now();
     try {
       ac.addEventListener('statechange', function () {
         if (ac.state === 'running') acWasRunning = true;
-        // 한 번이라도 소리가 나던 중에 멈춘 경우(전화 수신·화면 잠금)에만 자동 일시정지
         else if (acWasRunning && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
       });
     } catch (e) {}
@@ -861,8 +1031,12 @@ window.V6_SONGS = [
   }
   function volApply() {
     if (!master || !ac) return;
-    try { master.gain.setTargetAtTime(DB.sound ? (DB.vol / 100) * 0.9 : 0, ac.currentTime, 0.02); }
-    catch (e) { master.gain.value = DB.sound ? (DB.vol / 100) * 0.9 : 0; }
+    var m = DB.sound ? (DB.vol / 100) * 0.92 : 0;
+    try { master.gain.setTargetAtTime(m, ac.currentTime, 0.02); } catch (e) { master.gain.value = m; }
+    if (busBg) {
+      var bg = ((DB.volBg == null ? 60 : DB.volBg) / 100) * 0.9;
+      try { busBg.gain.setTargetAtTime(bg, ac.currentTime, 0.03); } catch (e2) { busBg.gain.value = bg; }
+    }
   }
   function audioNow(perf) {
     if (!ac) return 0;
@@ -870,35 +1044,85 @@ window.V6_SONGS = [
   }
   function reanchor() { if (ac) { anchorC = ac.currentTime; anchorP = performance.now(); } }
 
-  function tone(semi, when, dur, gain) {
+  function tone(semi, when, dur, gain, busName) {
     if (!ac || !master || !DB.sound) return;
+    var pr = presetNow();
     var f = 440 * Math.pow(2, (semi - 9) / 12);
-    var g = ac.createGain();
-    var peak = Math.max(0.02, (gain == null ? 0.5 : gain) * (DB.vol / 100) * 1.15);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(peak, when + 0.008);
-    g.gain.exponentialRampToValueAtTime(peak * 0.35, when + Math.min(0.22, dur * 0.5));
-    g.gain.exponentialRampToValueAtTime(0.0008, when + Math.max(0.18, dur));
-    g.connect(master);
-    var o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator();
-    o1.type = 'sine'; o1.frequency.value = f;
-    o2.type = 'triangle'; o2.frequency.value = f * 2.001;
-    o3.type = 'sine'; o3.frequency.value = f * 3.002;
-    var g2 = ac.createGain(), g3 = ac.createGain();
-    g2.gain.value = 0.22; g3.gain.value = 0.07;
-    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
-    var stop = when + Math.max(0.25, dur + 0.05);
-    [o1, o2, o3].forEach(function (o) { o.start(when); o.stop(stop); });
+    var out = (busName === 'bg' && busBg) ? busBg : busKey;
+    if (!out) return;
+    var vel = 0.86 + ((Math.abs(semi * 37) % 17) / 17) * 0.24;
+    var peak = Math.max(0.012, (gain == null ? 0.5 : gain) * (DB.vol / 100) * 1.25 * vel);
+
+    var env = ac.createGain();
+    var lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = Math.min(9000, pr.lp + f * 1.9);
+    lp.Q.value = 0.6;
+    var pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    if (pan) pan.pan.value = Math.max(-0.36, Math.min(0.36, (semi - 27) / 46));
+
+    var hold = Math.max(0.10, Math.min(dur * 0.55, pr.hold + dur * 0.18));
+    var stop = when + Math.max(0.22, dur * pr.release + 0.10);
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.exponentialRampToValueAtTime(peak, when + pr.attack);
+    env.gain.exponentialRampToValueAtTime(peak * 0.42, when + hold);
+    env.gain.exponentialRampToValueAtTime(0.0006, stop);
+
+    lp.connect(env);
+    if (pan) { env.connect(pan); pan.connect(out); } else { env.connect(out); }
+    if (revConv) { try { var snd = ac.createGain(); snd.gain.value = 0.55; env.connect(snd); snd.connect(revConv); } catch (e) {} }
+
+    var oscs = [];
+    for (var i = 0; i < pr.parts.length; i++) {
+      var ratio = pr.parts[i][0], amp = pr.parts[i][1];
+      if (amp <= 0) continue;
+      var o = ac.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = f * ratio;
+      o.detune.value = (i === 0 ? 0 : (Math.abs(semi * 7 + i * 13) % 9) - 4);
+      var og = ac.createGain(); og.gain.value = amp;
+      o.connect(og); og.connect(lp);
+      oscs.push(o);
+    }
+    if (pr.sub > 0) {
+      var o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = f / 2;
+      var g2 = ac.createGain(); g2.gain.value = pr.sub;
+      o2.connect(g2); g2.connect(lp); oscs.push(o2);
+    }
+    oscs.forEach(function (o) {
+      try { o.start(when); } catch (e) {}
+      try { o.stop(stop + 0.03); } catch (e) {}
+    });
   }
   function blip(semi, when, dur, gain) {
-    if (!ac || !master) return;
+    if (!ac || !busKey) return;
     var o = ac.createOscillator(), g = ac.createGain();
     o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (semi - 9) / 12);
     g.gain.setValueAtTime(0.0001, when);
     g.gain.exponentialRampToValueAtTime(Math.max(0.01, gain || 0.06), when + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, when + (dur || 0.12));
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(busKey);
     o.start(when); o.stop(when + (dur || 0.12) + 0.02);
+  }
+  /* 반주(아르페지오) — 그 마디에 나오는 음들로만 만들어 화음이 어긋나지 않는다 */
+  function buildArp(song) {
+    var out = [], barBeats = 4;
+    var bars = Math.ceil(song.beats / barBeats);
+    for (var b = 0; b < bars; b++) {
+      var t0 = b * barBeats, t1 = t0 + barBeats, seen = {}, list = [];
+      song.notes.forEach(function (n) {
+        if (n.t >= t0 && n.t < t1 && !seen[n.semi]) { seen[n.semi] = 1; list.push(n.semi); }
+      });
+      if (list.length < 2) continue;
+      list.sort(function (x, y) { return x - y; });
+      var pick = list.slice(0, 4);
+      for (var i = 0; i < 4; i++) {
+        var low = pick[i % pick.length] - 12;
+        while (low < 0) low += 12;
+        out.push({ t: t0 + i * 0.5, semi: low });
+      }
+    }
+    return out;
   }
 
   /* ---------------- 햅틱 ---------------- */
@@ -953,6 +1177,8 @@ window.V6_SONGS = [
       accText = $('accText'), comboBestEl = $('comboBest'), timeText = $('timeText'),
       durText = $('durText'), ctaBig = $('ctaBig'), homeLink = $('homeLink'), menuEl = $('menu'),
       fxEl = $('fx');
+  var progEl = $('prog'), progTrack = $('progTrack'), progFill = $('progFill'),
+      progTicks = $('progTicks'), progPct = $('progPct'), progTime = $('progTime');
 
   var EMBED = document.documentElement.getAttribute('data-embed') === '1';
   var FROM_CAFE = /[?&]from=cafe/.test(location.search);
@@ -1108,7 +1334,8 @@ window.V6_SONGS = [
       startSong(t);
     };
     var html = '';
-    for (var st = 1; st <= 5; st++) {
+    var lastSt = maxStage(curPath);
+    for (var st = 1; st <= lastSt; st++) {
       var open = stageOpen(curPath, st), ss = stageStars(curPath, st);
       html += '<div class="k6-stagediv"><span>' + (curPath === 'kid' ? '🧸' : '🎼') + ' ' + st + '단계</span>' +
         '<span class="ln"></span><span class="' + (open ? '' : 'lk') + '">' +
@@ -1162,8 +1389,15 @@ window.V6_SONGS = [
     var d = diffNow();
     var html = '<p class="k6-sheet-sub">소리와 진동은 기기에 따라 달라요. 안 되는 기기에선 화면으로 대신 알려 줘요.</p>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🔊</span>소리</div><div class="ctl">' +
-      '<input class="k6-range" id="setVol" type="range" min="0" max="100" value="' + DB.vol + '" aria-label="소리 크기">' +
-      '<button class="k6-pill" id="setMute" type="button">' + (DB.sound ? '🔈 끄기' : '🔇 켜기') + '</button></div></div>';
+      '<button class="k6-pill" id="setMute" type="button">' + (DB.sound ? '🔈 끄기' : '🔇 켜기') + '</button>' +
+      '<button class="k6-pill" id="setPreview" type="button">♪ 들어 보기</button></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🎹</span>건반 소리</div><div class="ctl"><div class="k6-vol">' +
+      '<input id="setVol" type="range" min="0" max="100" value="' + DB.vol + '" aria-label="건반 소리 크기" style="--p:' + DB.vol + '%">' +
+      '<span class="val" id="setVolV">' + DB.vol + '%</span></div></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🎵</span>반주</div><div class="ctl"><div class="k6-vol">' +
+      '<input id="setBg" type="range" min="0" max="100" value="' + DB.volBg + '" aria-label="반주 소리 크기" style="--p:' + DB.volBg + '%">' +
+      '<span class="val" id="setBgV">' + DB.volBg + '%</span></div>' +
+      '<button class="k6-pill' + (DB.accomp ? ' on' : '') + '" id="setArc" type="button">' + (DB.accomp ? '켜짐' : '꺼짐') + '</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">📳</span>진동</div><div class="ctl">' +
       '<div class="k6-seg" id="setHap">' + [0, 1, 2, 3].map(function (n) {
         return '<button type="button" data-hap="' + n + '" class="' + (DB.haptic === n ? 'on' : '') + '">' +
@@ -1172,7 +1406,7 @@ window.V6_SONGS = [
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎨</span>테마</div><div class="ctl">' +
       '<button class="k6-pill" type="button" data-open="theme">' + themeNow().name + ' ›</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎵</span>곡</div><div class="ctl">' +
-      '<button class="k6-pill" type="button" data-open="songs">' + (PLAY.song ? PLAY.song.name : '작은별') + ' · 20곡 ›</button></div></div>';
+      '<button class="k6-pill" type="button" data-open="songs">' + (PLAY.song ? PLAY.song.name : '작은별') + ' · ' + SONGS.length + '곡 ›</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎯</span>난이도</div><div class="ctl">' +
       '<div class="k6-seg" id="setDiff">' + ['easy', 'normal', 'hard'].map(function (k) {
         return '<button type="button" data-diff="' + k + '" class="' + (DB.diff === k ? 'on' : '') + '">' + DIFFS[k].name + '</button>';
@@ -1184,11 +1418,30 @@ window.V6_SONGS = [
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎚️</span>박자 보정</div><div class="ctl">' +
       '<span class="k6-pill">' + (DB.offset > 0 ? '+' : '') + DB.offset + 'ms</span>' +
       '<button class="k6-pill" type="button" data-open="calc">맞추기 ›</button></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🏪</span>매장 모드</div><div class="ctl">' +
+      '<button class="k6-pill" type="button" data-open="brand">' + (DB.brand.name || '지유의 피아노') + ' ›</button></div></div>';
     html += '<div class="k6-sheet-foot"><button type="button" data-open="guide">이용 안내 보기</button>' +
       '<button class="main" type="button" id="setDone">닫기</button></div>';
     openSheet('설정', html);
 
-    $('setVol').addEventListener('input', function () { DB.vol = +this.value; saveDB(); volApply(); });
+    $('setVol').addEventListener('input', function () {
+      DB.vol = +this.value; saveDB(); volApply(); this.style.setProperty('--p', DB.vol + '%');
+      $('setVolV').textContent = DB.vol + '%';
+      if (ac) { try { tone(21, ac.currentTime + 0.01, 0.4, 0.26, 'key'); } catch (e) {} }
+    });
+    $('setBg').addEventListener('input', function () {
+      DB.volBg = +this.value; saveDB(); volApply(); this.style.setProperty('--p', DB.volBg + '%');
+      $('setBgV').textContent = DB.volBg + '%';
+      if (ac) { try { tone(9, ac.currentTime + 0.01, 0.5, 0.16, 'bg'); } catch (e) {} }
+    });
+    $('setArc').onclick = function () { DB.accomp = !DB.accomp; saveDB(); openSettings(); };
+    $('setPreview').onclick = function () {
+      ensureAudio();
+      if (!ac) return;
+      [12, 16, 19, 21].forEach(function (n, i) {
+        try { tone(n, ac.currentTime + 0.03 + i * 0.14, 0.5, 0.3, 'key'); } catch (e) {}
+      });
+    };
     $('setMute').onclick = function () { DB.sound = !DB.sound; saveDB(); volApply(); openSettings(); };
     Array.prototype.forEach.call($('setHap').children, function (b) {
       b.onclick = function () {
@@ -1207,6 +1460,7 @@ window.V6_SONGS = [
         else if (w === 'songs') openSongSheet();
         else if (w === 'calc') openCalib();
         else if (w === 'guide') openGuide();
+        else if (w === 'brand') openBrandSheet();
       };
     });
     $('setDone').onclick = closeSheet;
@@ -1259,10 +1513,10 @@ window.V6_SONGS = [
   }
 
   function openSongSheet() {
-    var html = '<p class="k6-sheet-sub">20곡 · 동요와 클래식 두 길. 잠긴 단계는 별 4개 또는 250코인으로 열려요.</p>';
+    var html = '<p class="k6-sheet-sub">' + SONGS.length + '곡 · 동요와 클래식 두 길(각 8단계). 잠긴 단계는 별 4개 또는 250코인으로 열려요.</p>';
     ['kid', 'classic'].forEach(function (p) {
       html += '<div class="k6-stagediv"><span>' + (p === 'kid' ? '🧸 동요' : '🎼 클래식') + '</span><span class="ln"></span></div>';
-      for (var st = 1; st <= 5; st++) {
+      for (var st = 1; st <= maxStage(p); st++) {
         var open = stageOpen(p, st);
         html += '<div class="k6-stagediv"><span>' + st + '단계</span><span class="ln"></span>' +
           '<span class="' + (open ? '' : 'lk') + '">' + (open ? '★ ' + stageStars(p, st) + '/6' : '🔒') + '</span></div>';
@@ -1310,6 +1564,88 @@ window.V6_SONGS = [
     };
   }
 
+  /* ---------------- 매장 모드 (v5에서 가져온 브랜드·소리 콘셉트) ----------------
+     사장님이 매장 이름·로고 글자·강조색·건반 소리를 바꿔 시연할 수 있다. */
+  var BRAND_COLORS = {
+    rose:   ['#C0627C', '#A8506A', '더스티 로즈'],
+    forest: ['#3E8E76', '#2F715D', '포레스트'],
+    gold:   ['#B08948', '#8E6B33', '앤티크 골드'],
+    violet: ['#7E5BD6', '#6344B4', '라벤더 바이올렛']
+  };
+  var BRAND_TONES = { piano: ['피아노', '맑고 둥근 그랜드 피아노'], box: ['뮤직박스', '작고 반짝이는 오르골'], organ: ['오르간', '두껍고 긴 여운'] };
+  function hexA(hex, a) {
+    var h = String(hex || '#C0627C').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function applyBrand() {
+    var b = DB.brand || {};
+    if ($('brandName')) $('brandName').textContent = b.name || '지유의 피아노';
+    if ($('brandSub')) $('brandSub').textContent = (b.sub || '박자에 맞춰 톡톡') + ' · v6.1';
+    if ($('brandMark')) $('brandMark').textContent = b.mark || (b.name || '지').charAt(0);
+    var c = BRAND_COLORS[b.color] || BRAND_COLORS.rose;
+    var st = document.body.style;
+    st.setProperty('--acc', c[0]);
+    st.setProperty('--acc-2', c[1]);
+    st.setProperty('--acc-soft', hexA(c[0], 0.10));
+    st.setProperty('--acc-line', hexA(c[0], 0.32));
+    document.title = (b.name || '지유의 피아노') + ' · 피아노 강습 v6.1';
+  }
+  function openBrandSheet() {
+    var b = DB.brand || {};
+    var html = '<p class="k6-sheet-sub">매장 이름과 소리를 바꿔 <b>사장님 매장용</b>으로 시연할 수 있어요. 바꾼 값은 이 기기에 저장돼요.</p>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🏪</span>매장 이름</div><div class="ctl">' +
+      '<input class="k6-pill" id="brName" type="text" maxlength="14" value="' + (b.name || '지유의 피아노') + '" ' +
+      'style="width:150px;text-align:left;padding:0 10px" aria-label="매장 이름"></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🔤</span>로고 글자</div><div class="ctl">' +
+      '<input class="k6-pill" id="brMark" type="text" maxlength="1" value="' + (b.mark || '지') + '" ' +
+      'style="width:44px;justify-content:center;text-align:center;padding:0" aria-label="로고 글자"></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🎨</span>강조색</div><div class="ctl">' +
+      Object.keys(BRAND_COLORS).map(function (k) {
+        return '<button class="k6-pill' + ((b.color || 'rose') === k ? ' on' : '') + '" type="button" data-brcol="' + k + '">' +
+          '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + BRAND_COLORS[k][0] + '"></span>' +
+          BRAND_COLORS[k][2] + '</button>';
+      }).join('') + '</div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🎹</span>건반 소리</div><div class="ctl">' +
+      Object.keys(BRAND_TONES).map(function (k) {
+        return '<button class="k6-pill' + ((b.tone || 'piano') === k ? ' on' : '') + '" type="button" data-brtone="' + k + '">' +
+          BRAND_TONES[k][0] + '</button>';
+      }).join('') + '</div></div>';
+    html += '<p class="k6-note2"><b>미리 들어 보기</b>를 누르면 지금 고른 소리로 짧게 쳐 봐요. ' +
+      (FROM_CAFE ? '파리 홈에서 들어올 때는 이 화면이 매장 시연용이에요.' : '') + '</p>';
+    html += '<div class="k6-sheet-foot"><button type="button" id="brPreview">♪ 미리 듣기</button>' +
+      '<button class="main" type="button" id="brSave">이 이름으로 시연</button></div>';
+    openSheet('매장 모드', html);
+    $('brName').addEventListener('input', function () { DB.brand.name = this.value.slice(0, 14); saveDB(); });
+    $('brMark').addEventListener('input', function () { DB.brand.mark = this.value.slice(0, 1); saveDB(); });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-brcol]'), function (btn) {
+      btn.onclick = function () { DB.brand.color = btn.dataset.brcol; saveDB(); applyBrand(); openBrandSheet(); };
+    });
+    Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-brtone]'), function (btn) {
+      btn.onclick = function () {
+        DB.brand.tone = btn.dataset.brtone; saveDB(); openBrandSheet();
+        ensureAudio();
+        if (ac) [12, 16, 19, 24].forEach(function (n, i) {
+          try { tone(n, ac.currentTime + 0.03 + i * 0.16, 0.5, 0.3, 'key'); } catch (e) {}
+        });
+      };
+    });
+    $('brPreview').onclick = function () {
+      ensureAudio();
+      if (!ac) return;
+      [12, 14, 16, 19, 21, 24].forEach(function (n, i) {
+        try { tone(n, ac.currentTime + 0.03 + i * 0.13, 0.55, 0.3, 'key'); } catch (e) {}
+      });
+    };
+    $('brSave').onclick = function () {
+      if (!DB.brand.name) DB.brand.name = '지유의 피아노';
+      if (!DB.brand.mark) DB.brand.mark = DB.brand.name.charAt(0);
+      saveDB(); applyBrand(); closeSheet();
+      toast('매장 모드로 바꿨어요 · ' + DB.brand.name);
+    };
+  }
+
   function openDiffSheet() {
     var d = diffNow();
     var html = '<p class="k6-sheet-sub">같은 곡도 난이도에 따라 빨라지고 판정이 엄격해져요. 별은 곡마다 최고 기록 하나예요.</p>' +
@@ -1344,7 +1680,7 @@ window.V6_SONGS = [
   function openGuide() {
     var html = '<p class="k6-sheet-sub">이 게임은 <b>영업용 데모</b>예요. 광고·결제·외부 링크 없이 브라우저 안에서만 돌아가고, 기록은 이 기기에만 저장돼요.</p>' +
       '<div class="k6-note2">• 별코인은 게임에서만 쓰는 코인이라 현금·포인트(P)로 바꿀 수 없어요.<br>' +
-      '• 곡을 끝내면 XP 8을 받아요(하루 10곡까지).<br>' +
+      '• 곡을 끝내면 XP 8을 받아요(하루 10곡까지). 풀 콤보면 별코인 +15.<br>' + '• 상단 진행 게이지는 연습 모드에서 끌어서 이동할 수 있어요.<br>' +
       '• 소리는 기기에서 직접 합성해요. 무음 스위치가 켜져 있으면 소리가 안 나요.<br>' +
       '• 아이폰 진동은 콤보·완주 같은 순간에만 와요.</div>' +
       '<div class="k6-sheet-foot"><button class="main" type="button" id="guideClose">닫기</button></div>';
@@ -1377,6 +1713,15 @@ window.V6_SONGS = [
     out.sort(function (a, b) { return a.t - b.t; });
     return out;
   }
+  function prepareArp(song, diff) {
+    var tempo = (PLAY.practice ? 0.85 : 1) * diff.tempo;
+    var spb = 60 / (song.bpm * tempo);
+    var src = buildArp(song), out = [];
+    src.forEach(function (n) {
+      out.push({ t: 1.4 + n.t * spb, semi: n.semi });
+    });
+    return out;
+  }
 
   function startSong(song, opt) {
     opt = opt || {};
@@ -1385,6 +1730,8 @@ window.V6_SONGS = [
     PLAY.weekly = !!opt.weekly;
     PLAY.practice = !!opt.practice;
     PLAY.notes = prepareNotes(song, diffNow());
+    PLAY.arp = prepareArp(song, diffNow());
+    PLAY.arpIdx = 0;
     PLAY.idx = 0; PLAY.combo = 0; PLAY.maxCombo = 0; PLAY.miles = {};
     PLAY.perfect = PLAY.great = PLAY.good = PLAY.miss = PLAY.wrong = PLAY.late = PLAY.early = 0;
     PLAY.noteCoins = 0;
@@ -1535,11 +1882,18 @@ window.V6_SONGS = [
 
   function scheduleAudio() {
     if (!ac) return;
-    var horizon = ac.currentTime + 0.28;
+    var horizon = ac.currentTime + 0.30;
     while (audioSchedIdx < PLAY.notes.length && PLAY.t0 + PLAY.notes[audioSchedIdx].t < horizon) {
       var n = PLAY.notes[audioSchedIdx++];
       var when = Math.max(PLAY.t0 + n.t, ac.currentTime + 0.01);
-      try { tone(n.semi, when, 0.9, 0.33); } catch (e) {}
+      try { tone(n.semi, when, 0.9, 0.33, 'key'); } catch (e) {}
+    }
+    if (!DB.accomp) return;
+    var arp = PLAY.arp || [];
+    while (PLAY.arpIdx < arp.length && PLAY.t0 + arp[PLAY.arpIdx].t < horizon) {
+      var a = arp[PLAY.arpIdx++];
+      var wa = Math.max(PLAY.t0 + a.t, ac.currentTime + 0.01);
+      try { tone(a.semi, wa, 0.55, 0.10, 'bg'); } catch (e) {}
     }
   }
 
@@ -1555,7 +1909,50 @@ window.V6_SONGS = [
     accText.textContent = judgedN ? Math.round(live * 100) + '%' : '-';
     comboBestEl.textContent = PLAY.maxCombo;
     timeText.textContent = fmtTime(Math.max(0, st));
+    updateProg(st);
   }
+  /* ---------- 진행 게이지 (v6.1) ---------- */
+  function songDuration() { return Math.max(0.2, lastNoteTime()); }
+  function updateProg(st) {
+    if (!progEl) return;
+    var d = songDuration(), r = Math.max(0, Math.min(1, (st || 0) / d));
+    progFill.style.width = (r * 100).toFixed(2) + '%';
+    progEl.setAttribute('aria-valuenow', String(Math.round(r * 100)));
+    if (progPct) progPct.textContent = Math.round(r * 100) + '%';
+    if (progTime) progTime.textContent = fmtTime(Math.max(0, st || 0)) + ' / ' + fmtTime(d);
+  }
+  function addTick(n, res) {
+    if (!progTicks) return;
+    var i = document.createElement('i');
+    i.className = res === 'perfect' ? 'p' : res === 'great' ? 'g' : res === 'good' ? 'o' : 'm';
+    i.style.left = Math.min(99.6, Math.max(0, (n.t / songDuration()) * 100)) + '%';
+    progTicks.appendChild(i);
+  }
+  function seekTo(sec) {
+    if (!PLAY.practice || !ac || PLAY.mode !== 'play') return;
+    sec = Math.max(0, Math.min(songDuration() - 0.35, sec));
+    PLAY.t0 = ac.currentTime - sec;
+    anchorC = ac.currentTime; anchorP = performance.now();
+    audioSchedIdx = 0;
+    while (audioSchedIdx < PLAY.notes.length && PLAY.notes[audioSchedIdx].t < sec) audioSchedIdx++;
+    PLAY.arpIdx = 0;
+    while (PLAY.arpIdx < (PLAY.arp || []).length && PLAY.arp[PLAY.arpIdx].t < sec) PLAY.arpIdx++;
+    var firstOpen = PLAY.notes.length;
+    for (var i = 0; i < PLAY.notes.length; i++) {
+      var nn = PLAY.notes[i];
+      if (nn.t < sec) { nn.judged = 1; nn.res = 'skip'; }
+      else { nn.judged = 0; nn.res = ''; if (firstOpen === PLAY.notes.length) firstOpen = i; }
+    }
+    PLAY.idx = firstOpen;
+    clearNoteDom();
+    if (progTicks) progTicks.innerHTML = '';
+    PLAY.perfect = PLAY.great = PLAY.good = PLAY.miss = PLAY.wrong = PLAY.late = PLAY.early = 0;
+    PLAY.combo = 0; PLAY.maxCombo = 0; PLAY.done = false; playDoneGuard = false;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    updateProg(sec);
+    toast('연습 모드 · ' + fmtTime(sec) + '부터 이어서 해요');
+  }
+  var playDoneGuard = false;
 
   /* ---------------- 판정 ---------------- */
   function tapKey(id, perf) {
@@ -1662,6 +2059,7 @@ window.V6_SONGS = [
         hintKey(n.lane);
       }
     }
+    addTick(n, res);
     if (PLAY.combo > PLAY.maxCombo) PLAY.maxCombo = PLAY.combo;
     if (!(res === 'miss' && !auto)) setCombo(PLAY.combo);
     else if (!PLAY.combo) setCombo(0);
@@ -1731,6 +2129,12 @@ window.V6_SONGS = [
     durationCache = lastNoteTime();
     durText.textContent = fmtTime(durationCache);
     accText.textContent = '-'; comboBestEl.textContent = '0'; timeText.textContent = '0:00';
+    if (progEl) {
+      progEl.classList.toggle('seekable', !!PLAY.practice);
+      progTicks.innerHTML = '';
+      updateProg(0);
+      var h = progEl.querySelector('.hint');
+    }
   }
 
   /* ---------------- 일시정지·종료 ---------------- */
@@ -1781,8 +2185,11 @@ window.V6_SONGS = [
     var isFirst = !DB.firsts[song.id];
     var earn = 0, unlocked = 0;
 
+    var fullCombo = false;
     if (!PLAY.practice) {
+      fullCombo = (PLAY.miss === 0 && PLAY.wrong === 0);
       earn += coin(10, 'finish');
+      if (fullCombo) earn += coin(15, 'fullcombo');
       if (isFirst) { earn += coin(20, 'first'); DB.firsts[song.id] = dayKey(); }
       earn += coin(stars === 3 ? 15 : stars === 2 ? 8 : 3, 'stars');
       if (todaySong().id === song.id) {
@@ -1843,7 +2250,7 @@ window.V6_SONGS = [
       '<div class="k6-rstars" aria-label="별 ' + stars + '개">' + (stars ? starStr(stars) : '☆☆☆') + '</div>' +
       '<div class="k6-rtitle">' + song.name + ' · ' + dw.name + '</div>' +
       '<div class="k6-rsub">' + (PLAY.practice ? '연습 모드 · 기록 없음'
-        : (isFirst ? '처음 도전 · 최고 기록이에요' : '최고 기록 ' + starStr(DB.stars[song.id] || 0))) + '</div>' +
+        : (fullCombo ? '<b style="color:var(--acc-2)">풀 콤보 +15</b> · ' : '') + (isFirst ? '처음 도전 · 최고 기록이에요' : '최고 기록 ' + starStr(DB.stars[song.id] || 0))) + '</div>'
       '<div class="k6-rbox">' +
       '<div class="k6-rline"><span>딱! 맞은 음</span><span class="v">' + PLAY.perfect + '</span></div>' +
       '<div class="k6-rline"><span>좋아요 · 아쉬워요</span><span class="v">' + PLAY.great + ' · ' + PLAY.good + '</span></div>' +
@@ -1937,6 +2344,23 @@ window.V6_SONGS = [
     });
   });
   $('pauseBtn').addEventListener('click', function () { pauseGame(false); });
+  if (progTrack) {
+    var seeking = false;
+    var seekAt = function (ev) {
+      var r = progTrack.getBoundingClientRect();
+      var x = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+      seekTo(x * songDuration());
+    };
+    progTrack.addEventListener('pointerdown', function (ev) {
+      if (!PLAY.practice || PLAY.mode !== 'play') return;
+      ev.preventDefault(); seeking = true;
+      try { progTrack.setPointerCapture(ev.pointerId); } catch (e) {}
+      seekAt(ev);
+    });
+    progTrack.addEventListener('pointermove', function (ev) { if (seeking) seekAt(ev); });
+    progTrack.addEventListener('pointerup', function () { seeking = false; });
+    progTrack.addEventListener('pointercancel', function () { seeking = false; });
+  }
   if (ctaBig) ctaBig.addEventListener('click', goBig);
   window.addEventListener('resize', function () { layout(); });
   window.addEventListener('orientationchange', function () { setTimeout(layout, 220); });
@@ -1961,6 +2385,7 @@ window.V6_SONGS = [
 
   /* ---------------- boot ---------------- */
   applyTheme();
+  applyBrand();
   paintCoins();
   if (EMBED) { ctaBig.hidden = false; }
   if (FROM_CAFE) { homeLink.hidden = false; }
