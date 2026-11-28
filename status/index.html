@@ -151,9 +151,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  function base() { return '../'; }
   function get(p) {
-    return fetch(base() + p, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; });
+    return fetch(p, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; });
   }
   function fmt(dt) {
     if (!dt) return '—';
