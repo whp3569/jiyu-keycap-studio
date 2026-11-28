@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFF7F0">
-<title>파리 마켓 (PARIS MARKET) · 굿즈·메뉴 데모</title>
+<title>파리 마켓 (PARIS MARKET) · 굿즈·메뉴 | PARIS STUDIO</title>
 <script>
 (function () {
   /* 보기 모드 결정 — head 에서 가장 먼저 실행 (깜빡임 없이)
@@ -45,7 +45,7 @@
 <style>
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 /* ============================================================
-   파리 목동점 · 카페 셀렉트숍 데모
+   파리 목동점 · 카페 셀렉트숍
    파스텔 유리 톤 + 상용 커머스 정보 위계 (390×844 기준)
    ============================================================ */
 .mk-scope{
@@ -115,13 +115,16 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .mk-scope .top.shrink .logo span{font-size:15px}
 .mk-scope .top.shrink h1{font-size:16px}
 .mk-scope .top.shrink .sub{display:none}
-.mk-scope .demo-chip{
+.mk-scope .store-chip{
   display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;border-radius:13px;
   font-size:10px;font-weight:700;letter-spacing:-.1px;color:#8A2E4E;
   background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);
   box-shadow:0 3px 8px -5px rgba(120,70,130,.5),inset 0 1px 0 #fff;
 }
-.mk-scope .demo-chip i{width:6px;height:6px;border-radius:50%;background:#FF7DAE;font-style:normal}
+.mk-scope .store-chip i{width:6px;height:6px;border-radius:50%;background:#4FA37E;font-style:normal}
+.mk-scope .pprice .est{display:inline-block;font-size:9px;font-weight:800;color:#8C7A8E;background:rgba(120,90,130,.10);border-radius:5px;padding:1px 4px;margin-right:4px;vertical-align:2px;letter-spacing:0}
+.mk-scope .promo.info{background:linear-gradient(160deg,#FFF6FA,#F3F0FF);border:1px solid rgba(150,110,170,.18)}
+.mk-scope .badge.cat{background:#EFE6F3;color:#6B4A72}
 .mk-scope .iconbtn{position:relative;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
   background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);
   box-shadow:0 5px 12px -8px rgba(90,50,110,.7),inset 0 1px 0 #fff;font-size:16px;line-height:1}
@@ -1128,7 +1131,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   [data-view="mobile"] body.vw-page .mk-scope{max-width:480px;margin:0 auto;left:0;right:0;
     box-shadow:0 0 0 1px rgba(140,110,160,.14),0 40px 90px -50px rgba(60,20,90,.45)}
 }
-[data-view="mobile"] .mk-scope .demo-chip{display:none}
+[data-view="mobile"] .mk-scope .store-chip{display:none}
 [data-view="mobile"] .mk-scope .top{gap:8px}
 [data-view="mobile"] .mk-scope .tabs .tab{min-height:48px}
 [data-view="mobile"] .mk-scope .tabs{padding:5px 4px}
@@ -1529,21 +1532,33 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="web"] .adw-hint{font-size:10.5px}
 
 .sf-links a{font-size:9.5px;font-weight:700;color:#5B4B66;text-decoration:underline;text-underline-offset:2px}
+/* header fit (v7.5) — 좁은 화면에서 도구가 제목 위로 겹치지 않게 */
+.mk-scope .brand{min-width:0;flex:1 1 auto}
+.mk-scope .titles{min-width:0}
+.mk-scope .titles h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-scope .topr{min-width:0}
+@media (max-width:640px){
+  .mk-scope .nvg-brand,.mk-scope .wchip,.mk-scope .whelp,.mk-scope .store-chip{display:none}
+  .mk-scope .top{gap:6px}
+  .mk-scope .topr{gap:4px}
+  .mk-scope .titles h1{font-size:17px}
+}
+@media (max-width:380px){ .mk-scope .vws{display:none} }
 </style>
 <link rel="stylesheet" href="../rewards.css">
-<meta property="og:type" content="website"><meta property="og:site_name" content="파리(PARIS) 목동점"><meta property="og:title" content="파리(PARIS) 목동점 · 굿즈·메뉴"><meta property="og:description" content="텀블러·원두·쿠키·기프티콘까지, 매장 픽업 15분. 데모 결제."><meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/shop/"><meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="파리(PARIS) 목동점"><meta property="og:title" content="파리(PARIS) 목동점 · 굿즈·메뉴"><meta property="og:description" content="텀블러·원두·쿠키·기프티콘까지, 매장 픽업 15분. 주문·결제는 매장에서."><meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/shop/"><meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../viewswitch.css">
 <link rel="stylesheet" href="../assets/dark.css">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body class="vw-page">
-<div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
+<div class="store-bar" role="note">파리(PARIS) 목동점 · 주문·결제는 매장에서 <span>가격은 기준 확인 중 — 매장에서 확정합니다</span></div>
 <style>html{--demo-h:0px}
 .mk-scope{top:var(--demo-h,0px)}
-.demo-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+.store-bar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
  background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
  padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
-.demo-top span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
+.store-bar span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
 
 <div class="mk-scope" id="parisShop">
   <div class="bg" aria-hidden="true">
@@ -1571,7 +1586,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <span class="wchip point" data-rw-points title="보유 포인트">🪙 <b>0</b>P<span class="lv" data-rw-level>Lv1</span></span>
         <span class="wchip ticket" data-rw-ticket title="할인 티켓">🎟 <b>0</b></span>
         <button class="whelp" type="button" data-rw-help aria-label="레벨 혜택 안내" title="레벨 혜택 안내">?</button>
-        <span class="demo-chip"><i></i>데모</span>
+        <span class="store-chip"><i></i>매장</span>
         <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
       </div>
     </header>
@@ -1580,23 +1595,22 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <!-- ================= 상품 ================= -->
       <section class="screen on" id="scShop" aria-label="상품">
         <div class="scroll" id="shopScroll">
-          <button class="promo" id="promo" type="button">
-            <span class="pico" aria-hidden="true">🎟️</span>
+          <div class="promo info" role="note">
+            <span class="pico" aria-hidden="true">📍</span>
             <span class="ptext">
-              <span class="pt1">첫 주문 3,000원 쿠폰</span>
-              <span class="pt2">15,000원 이상 주문 시 결제 단계에서 사용</span>
+              <span class="pt1">매일 08:00–21:00 · 매장 픽업 15분</span>
+              <span class="pt2">주문·결제는 매장에서 합니다. 배달은 매장에 문의해 주세요.</span>
             </span>
-            <span class="parr" aria-hidden="true">›</span>
-          </button>
+          </div>
           <div class="sechead">
-            <div class="st">MD 추천 <em id="prodCount">4</em></div>
-            <div class="sc">오늘 13시 전 주문 · 당일 픽업</div>
+            <div class="st">매장 진열 <em id="prodCount">4</em></div>
+            <div class="sc">가격·재고는 매장에서 확인</div>
           </div>
                     <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
           <div class="grid" id="grid"></div>
           <div class="storeinfo">
             <span aria-hidden="true">📍</span>
-            <span><b>파리(PARIS) 목동점</b> · 서울 양천구 목동중앙북로 33-20, 1층 2호 · 매일 08:00–21:00<br>픽업 15분 · 배달 3,000원 (2만 원 이상 무료)</span>
+            <span><b>파리(PARIS) 목동점</b> · 서울 양천구 목동중앙북로 33-20, 1층 2호 · 매일 08:00–21:00<br>픽업 15분 · 배달은 매장에 문의</span>
           </div>
 
           <a class="pt-band" href="../cafe/#partner"><span class="k">추천 파트너</span><span class="n">등재비 없이, 직접 검수한 곳만</span><span class="a" aria-hidden="true">전체 보기 &#8250;</span></a>
@@ -1608,7 +1622,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
-        <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·배송은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
+        <p class="sg-lead">파리(PARIS) 목동점 <b>매장 화면</b>입니다. 주문·결제는 매장에서 하고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
         <div class="sg-cols">
           <div class="sg-col">
             <h3>손님으로 둘러보기</h3>
@@ -1622,7 +1636,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <div class="sg-col">
             <h3>사장님으로 보기</h3>
             <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 비밀번호 <b>1234</b></li>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 <b>예시</b> 화면(잠금 없음). 실제 관리는 <a href="../admin/">/admin/</a>에서 PIN·QR 인증 후입니다.</li>
               <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
               <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
               <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
@@ -1656,7 +1670,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
               <span aria-hidden="true">·</span>
               <button type="button" data-legal="refund">환불정책</button><span aria-hidden="true">·</span><a href="../academy/">아카데미</a>
             </div>
-            <div class="sf-demo">영업용 데모 화면입니다 · 실제 결제·메일 발송이 없습니다</div>
+            <div class="sf-demo">주문·결제는 매장에서 · 메일 발송은 하지 않습니다</div>
             <div class="sf-copy">© 2026 파리(PARIS)</div>
           </footer>
         </div>
@@ -1676,7 +1690,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <div id="cartList" style="margin-top:9px"></div>
           <div class="notice" id="cartNotice">
             <span class="em" aria-hidden="true">💡</span>
-            <span><b>데모 쇼핑몰</b>입니다. 실제 주문·결제는 되지 않고, 결제는 <b>데모 카드</b>로만 진행돼요.</span>
+            <span>주문은 매장에서 확인합니다. 결제는 <b>매장에서</b> 하고, 이 사이트는 카드번호를 받지 않아요.</span>
           </div>
         </div>
         <div class="checkout" id="cartFoot">
@@ -1737,7 +1751,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
 <script>
 /* ============================================================
-   파리 쇼핑 데모 — 코어 (상품 · 장바구니 · 사장님)
+   파리 마켓 — 코어 (상품 · 장바구니 · 사장님)
    ============================================================ */
 'use strict';
 
@@ -1751,7 +1765,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const BASE_PRODUCTS = [
   {
     id: 'tumbler', name: '보온 텀블러 500ml', short: '12시간 보온 · 파스텔 3가지 컬러',
-    price: 39000, cat: '굿즈', badge: 'best', badgeText: 'BEST',
+    price: 39000, cat: '굿즈', badge: 'cat', badgeText: '굿즈',
     img: 'images/tumbler.jpg', stock: 7, sold: false, visible: true,
     desc: '매장에서 쓰는 디자인 그대로 만들었어요. 이중 진공 스테인리스라 12시간 따뜻하게 유지되고, 원터치 뚜껑이라 한 손으로도 열려요. 손잡이 없는 슬림형이라 가방에 쏙 들어갑니다.',
     benefits: ['무료 각인', '전용 케이스', '픽업 가능'],
@@ -1763,7 +1777,7 @@ const BASE_PRODUCTS = [
   },
   {
     id: 'beans', name: '시그니처 블렌드 원두 200g', short: '매장 에스프레소와 같은 미디엄 로스트',
-    price: 18000, cat: '원두', badge: 'hot', badgeText: '인기',
+    price: 18000, cat: '원두', badge: 'cat', badgeText: '원두',
     img: 'images/beans.jpg', stock: 12, sold: false, visible: true,
     desc: '매장 에스프레소에 쓰는 하우스 블렌드예요. 견과와 카카오 향이 도는 미디엄 로스트로, 집에서도 매장과 비슷한 맛을 낼 수 있어요. 주문할 때 원하는 분쇄도로 갈아 드립니다.',
     benefits: ['당일 로스팅', '원하는 분쇄', '픽업 가능'],
@@ -1775,7 +1789,7 @@ const BASE_PRODUCTS = [
   },
   {
     id: 'cookies', name: '수제 버터 쿠키 세트', short: '매일 아침 굽는 쿠키 6종 · 선물 상자',
-    price: 18000, cat: '디저트', badge: 'new', badgeText: '신상',
+    price: 18000, cat: '디저트', badge: 'cat', badgeText: '디저트',
     img: 'images/cookies.jpg', stock: 5, sold: false, visible: true,
     desc: '매일 아침 매장에서 구워 내는 버터 쿠키 6종이에요. 파스텔 선물 상자에 담아 리본을 묶어 드려요. 12구 구성과 선물 포장을 고를 수 있습니다.',
     benefits: ['당일 제조', '선물 포장', '픽업 가능'],
@@ -1787,7 +1801,7 @@ const BASE_PRODUCTS = [
   },
   {
     id: 'giftcard', name: '카페 음료권 (기프티콘)', short: '카카오톡으로 바로 선물 · 유효기간 90일',
-    price: 4700, cat: '기프티콘', badge: '', badgeText: '',
+    price: 4700, cat: '기프티콘', badge: 'cat', badgeText: '기프티콘',
     img: 'images/giftcard.jpg', stock: 999, sold: false, visible: true,
     desc: '카카오톡이나 문자로 바로 보낼 수 있는 모바일 음료권이에요. 받은 분이 매장에서 바코드로 교환하면 됩니다. 유효기간은 발송일로부터 90일이에요.',
     benefits: ['바로 발송', '유효기간 90일', '매장 교환'],
@@ -1806,12 +1820,12 @@ function seedOrders() {
   const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   return [
     {
-      no: `PR-${ymd}-001`, ts: now - 1000 * 60 * 132, amount: 21000, mode: 'delivery', pay: '데모 카드',
+      no: `PR-${ymd}-001`, ts: now - 1000 * 60 * 132, amount: 21000, mode: 'delivery', pay: '매장에서 결제',
       status: 2, seen: true, memo: '문 앞에 놓아 주세요',
       items: [{ pid: 'cookies', name: '수제 버터 쿠키 세트', opt: '12구 · 기본 포장', qty: 1, unit: 33000, total: 33000 }]
     },
     {
-      no: `PR-${ymd}-002`, ts: now - 1000 * 60 * 46, amount: 9400, mode: 'pickup', pay: '데모 카드',
+      no: `PR-${ymd}-002`, ts: now - 1000 * 60 * 46, amount: 9400, mode: 'pickup', pay: '매장에서 결제',
       status: 1, seen: true, memo: '',
       items: [{ pid: 'giftcard', name: '카페 음료권 (기프티콘)', opt: '아메리카노 · 카카오톡', qty: 2, unit: 4700, total: 9400 }]
     }
@@ -1861,7 +1875,7 @@ function loadState() {
   }
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 실패는 데모에서 무시 */ }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 실패는 무시 */ }
 }
 
 /* ---------- 금액 계산 ---------- */
@@ -1891,7 +1905,7 @@ function cartTotals() {
   const lines = cartLines();
   const subtotal = lines.reduce((a, l) => a + l.total, 0);
   const qty = lines.reduce((a, l) => a + l.ci.qty, 0);
-  const fee = S.mode === 'delivery' ? (subtotal >= 20000 ? 0 : 3000) : 0;
+  const fee = 0;
   return { lines, subtotal, fee, qty, total: subtotal + fee };
 }
 
@@ -1902,7 +1916,7 @@ function imgHTML(p, cls) {
 }
 function badgeHTML(p) {
   if (!p.badge) return '';
-  const cls = p.badge === 'hot' ? 'hot' : p.badge === 'new' ? 'new' : 'best';
+  const cls = p.badge === 'hot' ? 'hot' : p.badge === 'new' ? 'new' : p.badge === 'cat' ? 'cat' : 'best';
   return `<span class="badge ${cls}">${esc(p.badgeText)}</span>`;
 }
 function cardHTML(p) {
@@ -1912,13 +1926,13 @@ function cardHTML(p) {
       ${imgHTML(p)}
       <div class="badges">${badgeHTML(p)}</div>
       ${sold ? '<div class="soldveil"><b>품절</b></div>' : ''}
-      <span class="aitag">AI 생성 이미지</span>
+      <span class="aitag">이미지 예시</span>
     </div>
     <div class="body">
       <div class="pname">${esc(p.name)}</div>
       <div class="pdesc">${esc(p.short)}</div>
       <div class="prow">
-        <div class="pprice">${Number(p.price).toLocaleString('ko-KR')}<span class="u">원</span></div>
+        <div class="pprice"><span class="est">예상</span>${Number(p.price).toLocaleString('ko-KR')}<span class="u">원</span></div>
         <button class="qadd" type="button" data-qadd="${p.id}" ${sold ? 'disabled' : ''} aria-label="${esc(p.name)} 장바구니에 담기">+</button>
       </div>
     </div>
@@ -2016,7 +2030,7 @@ function renderCart() {
   const hasSold = t.lines.some((l) => l.sold);
   const cta = $id('ctaOrder');
   cta.disabled = hasSold || !t.lines.length;
-  cta.textContent = hasSold ? '품절 상품을 빼 주세요' : '주문하기 · ' + won(t.total);
+  cta.textContent = hasSold ? '품절 상품을 빼 주세요' : '주문 문의 · ' + won(t.total);
   renderBadges();
 }
 
@@ -2115,11 +2129,11 @@ function renderDetail() {
         </div>
       </div>
       <div class="dsec">
-        <div class="dsech"><div class="t">상품 정보</div><div class="s">데모</div></div>
+        <div class="dsech"><div class="t">상품 정보</div><div class="s">가격 확인 중</div></div>
         <div class="dtable">${infoRows}</div>
       </div>
       <div class="dsec" style="padding-bottom:12px">
-        <div class="notice"><span class="em">💳</span><span>결제는 <b>데모 카드</b>로만 진행돼요. 실제 청구는 없습니다.</span></div>
+        <div class="notice"><span class="em">💳</span><span>결제는 <b>매장에서</b> 합니다. 이 사이트는 카드번호를 받지 않아요.</span></div>
       </div>
     </div>
     <div class="dbottom">
@@ -2157,7 +2171,7 @@ function renderAdmin() {
   const ordersToday = S.orders.length;
   const revenue = S.orders.reduce((a, o) => a + o.amount, 0);
   const head = `<div class="adminhead">
-      <div class="at">쇼핑몰 관리자 <span>데모</span></div>
+      <div class="at">매장 관리 <span>이 기기</span></div>
       <button class="exitbtn" type="button" data-exit-admin>쇼핑몰로 ↩</button>
     </div>
     <div class="subtabs" id="adminTabs" role="tablist">
@@ -2201,7 +2215,7 @@ function renderAdmin() {
       return `<div class="order ${o.status === 0 ? 'new' : ''}" data-ono="${o.no}">
         <div class="ohead"><div class="ono">${esc(o.no)} <span class="otime">· ${timeStr(o.ts)}</span></div><span class="ost ${m.c}">${m.t}</span></div>
         <div class="oitems">${esc(itemTxt)}<br>${o.mode === 'delivery' ? '배달' : '매장 픽업'} · ${esc(o.pay)}${o.user ? ' · ' + esc(o.user) : ' · 비회원'}</div>
-        <div class="ofoot"><div><span class="oamt">${won(o.amount)}</span> <span class="opay">결제 완료(데모)</span></div>
+        <div class="ofoot"><div><span class="oamt">${won(o.amount)}</span> <span class="opay">문의 접수 · 매장 결제</span></div>
           ${o.status < 2 ? `<button class="ostep" type="button" data-step="${o.no}">${o.status === 0 ? '준비 시작' : '준비 완료'}</button>` : '<span class="opay">수령 대기</span>'}
         </div>
       </div>`;
@@ -2236,7 +2250,7 @@ function editSheet(pid) {
         <div class="benefitrow"><span class="bi" aria-hidden="true">⛔</span><span class="bt"><b>품절로 표시</b><small>손님 화면에 품절 표시가 돼요</small></span><button type="button" class="sw warn ${(p.sold || p.stock <= 0) ? 'on' : ''}" data-flag="sold" aria-label="품절"></button></div>
         <div class="benefitrow"><span class="bi" aria-hidden="true">👀</span><span class="bt"><b>손님 화면에 노출</b><small>끄면 상품 목록에서 숨겨져요</small></span><button type="button" class="sw ${p.visible !== false ? 'on' : ''}" data-flag="visible" aria-label="노출"></button></div>
       </div>
-      <div class="notice"><span class="em">💡</span><span>저장하면 손님 화면에 <b>바로</b> 반영돼요. (데모)</span></div>
+      <div class="notice"><span class="em">💡</span><span>저장하면 이 기기의 손님 화면에 <b>바로</b> 반영돼요.</span></div>
     </div>
     <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="saveProd" data-id="${p.id}">저장</button></div>`);
 }
@@ -2254,7 +2268,7 @@ function addSheet() {
       <div class="field"><label for="addCat">카테고리</label><select id="addCat">
         <option>음료</option><option>디저트</option><option>원두</option><option>굿즈</option><option>기프티콘</option>
       </select></div>
-      <div class="notice"><span class="em">🧪</span><span>데모 상품이라 실제 판매·결제는 되지 않아요.</span></div>
+      <div class="notice"><span class="em">🧾</span><span>매장에서 직접 등록한 상품입니다. 결제는 매장에서 합니다.</span></div>
     </div>
     <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="saveAdd">추가하기</button></div>`);
 }
@@ -2270,7 +2284,7 @@ function removeConfirm(pid) {
 function resetConfirm() {
   openSheet(`
     <div class="handle"></div>
-    <h2>데모 데이터를 초기화할까요?</h2>
+    <h2>이 기기의 데이터를 초기화할까요?</h2>
     <div class="ssub">상품·장바구니·주문이 처음 상태로 돌아가요.</div>
     <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="doReset">초기화</button></div>`);
 }
@@ -2413,7 +2427,7 @@ $id('dPanel').addEventListener('click', (e) => {
   }
 });
 $id('topCart').addEventListener('click', () => switchTab('cart'));
-$id('promo').addEventListener('click', () => toast('쿠폰은 결제 단계에서 쓸 수 있어요'));
+
 
 /* 관리자 시트 액션 */
 function handleSheetAction(btn) {
@@ -2443,11 +2457,11 @@ function handleSheetAction(btn) {
     if (!price || price <= 0) { toast('가격을 확인해 주세요'); return; }
     const p = {
       id: 'p' + Date.now(), name, price, cat: $id('addCat').value,
-      short: '사장님이 새로 등록한 상품', badge: 'new', badgeText: '새 상품',
+      short: '사장님이 새로 등록한 상품', badge: 'cat', badgeText: '새 상품',
       img: '', stock: isNaN(stock) ? 10 : stock, sold: false, visible: true,
-      desc: '사장님이 사장님 화면에서 직접 등록한 데모 상품이에요. 사진과 설명은 나중에 채울 수 있어요.',
+      desc: '사장님이 사장님 화면에서 직접 등록한 상품이에요. 사진과 설명은 나중에 채울 수 있어요.',
       benefits: ['새로 등록', '픽업 가능'], opts: [],
-      info: [['분류', $id('addCat').value], ['등록', '사장님 화면 · 데모'], ['배송', '택배 2–3일 · 매장 픽업']]
+      info: [['분류', $id('addCat').value], ['등록', '사장님 화면'], ['수령', '매장 픽업 · 배달은 매장 문의']]
     };
     S.products.unshift(p);
     save(); closeSheet(); renderAdmin(); renderShop();
@@ -2465,7 +2479,7 @@ function handleSheetAction(btn) {
   if (act === 'doReset') {
     S = freshState();
     save(); closeSheet(); renderAdmin(); renderShop(); renderCart();
-    toast('데모 데이터를 초기화했어요');
+    toast('이 기기의 데이터를 초기화했어요');
     return;
   }
 }
@@ -2490,26 +2504,25 @@ document.addEventListener('keydown', (e) => {
 /* ---------- 약관 시트 (푸터에서 열림) ---------- */
 const LEGAL = {
   terms: { t: '이용약관', b: `
-    <h4>제1조 (목적)</h4><p>이 약관은 파리(데모)가 제공하는 쇼핑몰 데모 화면의 이용 조건을 정합니다.</p>
-    <h4>제2조 (데모 안내)</h4><p>이 화면은 서비스 시연을 위한 데모입니다. 실제 상품 판매, 주문 접수, 결제, 배송은 이루어지지 않습니다.</p>
-    <h4>제3조 (계정)</h4><p>데모 계정은 이용자의 브라우저에만 저장되며, 실제 인증 메일은 발송되지 않습니다. 비밀번호는 평문으로 저장하지 않습니다.</p>
-    <h4>제4조 (책임)</h4><p>데모 화면의 상품·가격·후기 등은 예시이며, 실제 서비스 개시 시 별도의 약관으로 대체됩니다.</p>` },
+    <h4>제1조 (목적)</h4><p>이 약관은 파리(PARIS) 목동점이 제공하는 매장 화면(파리 마켓)의 이용 조건을 정합니다.</p>
+    <h4>제2조 (주문과 결제)</h4><p>이 화면은 매장 상품을 미리 보고 <b>주문 문의</b>를 남기는 곳입니다. 결제는 매장에서 하며, 이 사이트는 카드번호·계좌를 받지 않습니다. 표시 가격은 기준 확인 중인 예상가이고 실제 금액은 매장에서 확정합니다.</p>
+    <h4>제3조 (계정)</h4><p>계정은 이용자의 브라우저에만 저장되며, 인증 메일은 발송되지 않습니다. 비밀번호는 평문으로 저장하지 않습니다.</p>
+    <h4>제4조 (책임)</h4><p>상품 사진은 <b>이미지 예시</b>이며 실제 상품과 다를 수 있습니다. 확인되지 않은 후기·평점은 표시하지 않습니다.</p>` },
   privacy: { t: '개인정보처리방침', b: `
     <h4>수집하는 항목</h4><p>이메일, 비밀번호(해시 저장), 이름(선택), 휴대폰 번호(선택), 마케팅 정보 수신 동의 여부.</p>
     <h4>이용 목적</h4><p>회원 식별과 로그인, 주문 내역 확인, 이벤트·소식 안내(별도 동의한 경우).</p>
-    <h4>보관과 파기</h4><p>데모에서는 모든 정보가 이용자 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 삭제됩니다.</p>
+    <h4>보관과 파기</h4><p>이 화면의 모든 정보는 이용자 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 삭제됩니다.</p>
     <h4>광고성 정보 수신</h4><p>이벤트·소식 알림은 선택 동의 항목이며, 동의하지 않아도 가입할 수 있습니다. 마이페이지에서 언제든 철회할 수 있습니다.</p>
-    <p class="small">데모 화면이라 실제 개인정보 처리 설비가 없습니다. 실제 서비스에서는 개인정보 보호책임자(박현욱)가 관련 법령에 따라 처리합니다.</p>` },
+    <p class="small">자세한 내용은 <a href="../privacy/" style="color:#8F4162;font-weight:800">개인정보처리방침</a>에 있습니다. 보호책임자 박현욱.</p>` },
   refund: { t: '환불정책', b: `
-    <h4>데모 결제</h4><p>이 데모에서는 실제 결제가 이루어지지 않으므로 환불이 발생하지 않습니다. 결제 화면의 모든 금액은 예시입니다.</p>
-    <h4>실제 서비스 기준(안)</h4><p>제조 음료·디저트는 수령 후 단순 변심 환불이 어려울 수 있습니다. 상품 불량은 수령 당일 매장에서 교환·환불해 드립니다. 기프티콘은 미등록 상태에서 발송일로부터 7일 이내 환불 가능합니다.</p>
-    <p class="small">정확한 기준은 실제 서비스 오픈 시 확정됩니다.</p>` }
+    <h4>결제</h4><p>결제는 매장에서 합니다. 이 사이트에서는 결제가 이루어지지 않으므로 카드 청구도 없습니다.</p>
+    <h4>교환·환불</h4><p>제조 음료·디저트는 수령 후 단순 변심 환불이 어려울 수 있습니다. 상품 불량은 수령 당일 매장에서 교환·환불해 드립니다. 기프티콘은 미등록 상태에서 발송일로부터 7일 이내 환불 가능합니다.</p>` }
 };
 function openLegal(kind) {
   const L = LEGAL[kind];
   if (!L) return;
   openSheet(`<div class="handle"></div><h2>${L.t}</h2>
-    <div class="ssub">파리 데모 · 실제 서비스 약관이 아닙니다</div>
+    <div class="ssub">파리 목동점 · 매장 안내</div>
     <div class="sbody legal">${L.b}</div>
     <div class="sbtns"><button class="primary" type="button" data-act="sheetClose">확인</button></div>`);
 }
@@ -2524,12 +2537,13 @@ function renderAll() {
 
 
 /* ============================================================
-   파리 쇼핑 데모 — 회원 (가입 · 이메일 인증 · 로그인 · 마이)
+   파리 마켓 — 회원 (가입 · 이메일 인증 · 로그인 · 마이)
    통합 홈페이지에서 함께 쓸 수 있도록 인증 상태를 Auth 한 곳에서 관리
    ============================================================ */
 'use strict';
 
-const ADMIN_PIN = '1234';
+/* 예시 화면: 별도 PIN을 두지 않는다. 실제 잠금은 /admin/ 서버 인증이 한다. */
+const DEMO_ADMIN = true;
 const ACC_KEY = 'paris-shop-accounts-v1';
 const SESS_KEY = 'paris-shop-session-v1';
 
@@ -2556,7 +2570,7 @@ const Auth = (() => {
   function salt() { const a = new Uint8Array(16); crypto.getRandomValues(a); return b64(a); }
 
   async function pbkdf2(pw, saltB64) {
-    if (!window.crypto || !crypto.subtle) throw new Error('이 브라우저에서는 데모 계정을 만들 수 없어요.');
+    if (!window.crypto || !crypto.subtle) throw new Error('이 브라우저에서는 계정을 만들 수 없어요.');
     const saltBytes = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
     const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' }, key, 256);
@@ -2639,7 +2653,7 @@ function renderPin() {
   $id('adminBody').innerHTML = `<div class="pinwrap">
     <div class="pinlock" aria-hidden="true">🔒</div>
     <h2>관리자 입장</h2>
-    <p>사장님 전용 화면이에요.<br>4자리 PIN을 입력해 주세요.</p>
+    <p>이 화면은 <b>예시</b>입니다. 아무 4자리나 누르면 열려요(잠금 아님).<br>실제 관리는 /admin/에서 PIN으로 합니다.</p>
     <div class="pindots" aria-label="PIN 입력 ${pinBuf.length}/4">
       ${[0, 1, 2, 3].map((i) => `<i class="${pinBuf.length > i ? 'on' : ''}"></i>`).join('')}
     </div>
@@ -2651,7 +2665,7 @@ function renderPin() {
       <button type="button" class="del" data-k="del" aria-label="지우기">⌫</button>
     </div>
     <button class="pinback" type="button" data-exit-admin>쇼핑몰로 돌아가기</button>
-    <div class="demopin">데모 PIN <b>1234</b> · 실제 서비스에서는 계정 권한으로 보호돼요.<br>입력한 PIN은 저장되지 않아요.</div>
+    <div class="demopin">예시 화면이라 <b>잠금이 아닙니다.</b> 실제 관리자 화면은 /admin/에서 PIN·QR로 들어갑니다.<br>여기서 누른 값은 저장되지 않아요.</div>
   </div>`;
 }
 function pinKey(k) {
@@ -2659,11 +2673,11 @@ function pinKey(k) {
   if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
   pinBuf += k;
   if (pinBuf.length === 4) {
-    if (pinBuf === ADMIN_PIN) {
+    if (DEMO_ADMIN) {
       adminUnlocked = true; pinBuf = ''; pinErr = '';
       S.adminTab = 'prod';
       renderAdmin();
-      toast('관리자 화면으로 들어왔어요');
+      toast('예시 관리자 화면이에요 · 실제 관리는 /admin/에서');
     } else {
       pinErr = 'PIN이 맞지 않아요. 다시 입력해 주세요.';
       pinBuf = '';
@@ -2768,7 +2782,7 @@ function loginHTML() {
         <button class="alink" type="button" data-amode="forgot">비밀번호 찾기</button>
       </div>
     </div>
-    <div class="ademo">🧪 <span><b>데모 계정</b> — 계정은 이 브라우저에만 저장되고 실제 메일 발송은 없어요.</span></div>
+    <div class="ademo">🔒 <span><b>이 기기 계정</b> — 계정은 이 브라우저에만 저장되고 메일 발송은 하지 않아요.</span></div>
     <div class="authfoot">파리(PARIS) 목동점 · 문의 010-8182-3375</div>
   </div>`;
 }
@@ -2795,7 +2809,7 @@ function signupHTML() {
       <button class="abtn" type="button" data-do="signup">인증번호 받고 가입하기</button>
       <div class="alinks"><button class="alink" type="button" data-amode="login">이미 회원이에요 · 로그인</button></div>
     </div>
-    <div class="ademo">🧪 <span><b>데모 안내</b> — 실제 인증 메일은 발송되지 않아요. 다음 화면에 데모 인증번호가 표시됩니다. 계정은 이 브라우저에만 저장돼요.</span></div>
+    <div class="ademo">🔒 <span><b>인증 안내</b> — 메일 발송 없이 다음 화면에 인증번호가 표시됩니다. 계정은 이 브라우저에만 저장돼요.</span></div>
   </div>`;
 }
 function verifyHTML() {
@@ -2813,8 +2827,8 @@ function verifyHTML() {
       <button class="abtn" type="button" data-do="verify">인증하고 가입 완료</button>
       <div class="alinks"><button class="alink" type="button" data-amode="signup">이메일 다시 입력</button></div>
     </div>
-    <div class="demo-code"><span>데모 인증번호 <b>${esc(A.code)}</b></span><span>실제 메일 발송 없음</span></div>
-    <div class="ademo">🧪 <span>실제 서비스에서는 이메일로 발송돼요. 데모에서는 화면에 표시된 번호를 입력해 주세요.</span></div>
+    <div class="demo-code"><span>인증번호 <b>${esc(A.code)}</b></span><span>메일 발송 없음</span></div>
+    <div class="ademo">🔒 <span>이 화면에 표시된 번호를 입력해 주세요. 메일은 보내지 않습니다.</span></div>
   </div>`;
 }
 function welcomeHTML() {
@@ -2831,7 +2845,7 @@ function welcomeHTML() {
       <button class="abtn" type="button" data-amode="mypage">마이페이지 보기</button>
       <button class="abtn ghost" type="button" data-do="shop">쇼핑 시작하기</button>
     </div>
-    <div class="ademo">🧪 <span>데모 계정이에요. 인증 메일 발송·서버 저장 없이 이 브라우저에만 남아요.</span></div>
+    <div class="ademo">🔒 <span>이 기기 계정이에요. 인증 메일 발송·서버 저장 없이 이 브라우저에만 남아요.</span></div>
   </div>`;
 }
 function forgotHTML() {
@@ -2843,7 +2857,7 @@ function forgotHTML() {
       <button class="abtn" type="button" data-do="forgot">재설정 안내 받기</button>
       <div class="alinks"><button class="alink" type="button" data-amode="login">로그인으로 돌아가기</button></div>
     </div>
-    <div class="ademo">🧪 <span><b>데모</b> — 실제 메일은 발송되지 않고, 안내 화면만 보여 드려요.</span></div>
+    <div class="ademo">🔒 <span><b>안내</b> — 메일은 발송되지 않고, 안내 화면만 보여 드려요.</span></div>
   </div>`;
 }
 function forgotDoneHTML() {
@@ -2852,7 +2866,7 @@ function forgotDoneHTML() {
       <h2>안내를 보냈어요</h2>
       <p>가입된 이메일이라면 재설정 안내가 도착해요.<br>메일이 보이지 않으면 스팸함도 확인해 주세요.</p></div>
     <div class="acard">
-      <div class="ademo">🧪 <span><b>데모 화면</b> — 실제 이메일은 발송되지 않았습니다.</span></div>
+      <div class="ademo">🔒 <span><b>안내 화면</b> — 이메일은 발송되지 않았습니다.</span></div>
       <button class="abtn" type="button" data-amode="login">로그인으로 돌아가기</button>
     </div>
   </div>`;
@@ -2869,14 +2883,14 @@ function mypageHTML() {
       <div class="mset"><span>휴대폰</span><b>${esc(u.phoneMasked || '등록 안 함')}</b></div>
       <div class="mset"><div class="l"><b>마케팅 정보 수신</b><small>이벤트·소식 알림(광고성 정보 수신) 동의</small></div>
         <button class="sw ${u.marketing ? 'on' : ''}" type="button" data-marketing aria-label="마케팅 수신 동의" aria-pressed="${u.marketing ? 'true' : 'false'}"></button></div>
-      <div class="notice" style="font-size:9px">💡 수신 동의는 언제든 바꿀 수 있어요. 데모 계정이라 실제 발송은 없습니다.</div>
+      <div class="notice" style="font-size:9px">💡 수신 동의는 언제든 바꿀 수 있어요. 이 기기 계정이라 발송은 없습니다.</div>
     </div>
     <div class="msec"><div class="t">내 주문 내역</div><div class="c">${mine.length}건</div></div>    ${mine.length ? mine.map((o) => {
       const m = statusMeta(o.status);
       return `<div class="order">
         <div class="ohead"><div class="ono">${esc(o.no)} <span class="otime">· ${timeStr(o.ts)}</span></div><span class="ost ${m.c}">${m.t}</span></div>
         <div class="oitems">${o.items.map((it) => esc(it.name) + (it.qty > 1 ? ' ×' + it.qty : '')).join(', ')}<br>${o.mode === 'delivery' ? '배달' : '매장 픽업'} · ${esc(o.pay)}</div>
-        <div class="ofoot"><span class="oamt">${won(o.amount)}</span><span class="opay">결제 완료(데모)</span></div>
+        <div class="ofoot"><span class="oamt">${won(o.amount)}</span><span class="opay">문의 접수 · 매장 결제</span></div>
       </div>`;
     }).join('') : `<div class="empty" style="padding:24px 10px"><div class="bub" aria-hidden="true">🧾</div>
       <div class="t">아직 주문 내역이 없어요</div><div class="d">마음에 드는 상품을 담아<br>첫 주문을 시작해 보세요.</div>
@@ -2886,7 +2900,7 @@ function mypageHTML() {
       <button class="alink" type="button" data-legal="privacy">개인정보처리방침</button><span aria-hidden="true">·</span>
       <button class="alink" type="button" data-legal="refund">환불정책</button>
     </div>
-    <div class="ademo">🧪 <span>데모 계정이라 실제 주문·결제 기록이 아닙니다. 계정은 이 브라우저에만 저장돼요.</span></div>
+    <div class="ademo">🔒 <span>이 기기에 저장된 계정입니다. 계정은 이 브라우저에만 저장돼요.</span></div>
   </div>`;
 }
 
@@ -2982,7 +2996,7 @@ async function submitSignup() {
   A.mode = 'verify';
   renderAuth();
   setTimeout(focusOtp, 60);
-  toast('인증번호를 보냈어요 (데모)');
+  toast('인증번호를 만들었어요');
 }
 async function doVerify() {
   if (Date.now() > A.codeExp) {
@@ -3015,7 +3029,7 @@ function resendCode() {
   A.otp = ['', '', '', '', '', ''];
   A.errs = {};
   renderAuth();
-  toast('인증번호를 다시 보냈어요 (데모)');
+  toast('인증번호를 다시 만들었어요');
 }
 function doForgot() {
   A.errs = {};
@@ -3155,7 +3169,7 @@ renderTopAuth();
 
 
 /* ============================================================
-   파리 쇼핑 데모 — 주문 · 결제 (데모 카드 원터치)
+   파리 마켓 — 주문 문의 · 매장 확인
    실제 PG 연동·서버 전송 없음
    ============================================================ */
 'use strict';
@@ -3191,17 +3205,10 @@ function coTotals() {
       Math.floor(t.subtotal * cfg.maxPointPct / 100)) / 100) * 100 });
 }
 function payLabel() {
-  if (!CO) return '데모 카드';
-  if (CO.method === 'kakao') return '카카오페이 (데모)';
-  if (CO.method === 'naver') return '네이버페이 (데모)';
-  if (CO.other) return (CO.form.company || '카드') + ' (데모)';
-  return '데모 카드';
+  return '매장에서 결제';
 }
 function payDetailLabel() {
-  if (CO.method === 'kakao') return '카카오페이 · 앱 이동 없이 데모 처리';
-  if (CO.method === 'naver') return '네이버페이 · 앱 이동 없이 데모 처리';
-  if (CO.other) return (CO.form.company || '카드') + ' · ' + (CO.form.inst === '0' ? '일시불' : CO.form.inst + '개월') + ' · 데모';
-  return '데모 카드 **** ' + (CO.cardId === 'demo2' ? '5678' : '1234') + ' · 국민카드';
+  return '사이트에서는 결제하지 않습니다';
 }
 
 function openCheckout() {
@@ -3227,7 +3234,7 @@ function closeCheckout() {
 /* ---------- 공통 조각 ---------- */
 function stepsHTML(active) {
   return `<div class="costeps">
-    ${[['주문 확인', 1], ['결제 수단', 2], ['완료', 3]].map(([n, i]) =>
+    ${[['주문 확인', 1], ['매장 확인', 2], ['접수', 3]].map(([n, i]) =>
       `<div class="costep ${active === i ? 'on' : ''} ${active > i ? 'done' : ''}"><i></i><span>${n}</span></div>`).join('')}
   </div>`;
 }
@@ -3248,7 +3255,7 @@ function itemRows(t) {
 function modeChips() {
   return `<div class="cmp">
     <button type="button" class="${S.mode === 'pickup' ? 'on' : ''}" data-comode="pickup">🏃 매장 픽업</button>
-    <button type="button" class="${S.mode === 'delivery' ? 'on' : ''}" data-comode="delivery">🛵 배달 3,000원</button>
+    <button type="button" class="${S.mode === 'delivery' ? 'on' : ''}" data-comode="delivery">🛵 배달 (매장 문의)</button>
   </div>`;
 }
 function summaryRows(t) {
@@ -3259,7 +3266,8 @@ function summaryRows(t) {
     ${t.points ? `<div class="sumrow minus"><span>포인트 사용 (${t.pointsUsed}P)</span><span class="v">-${won(t.points)}</span></div>` : ''}
     ${t.ticket ? `<div class="sumrow minus"><span>할인 티켓</span><span class="v">-${won(t.ticket)}</span></div>` : ''}
   </div>
-  <div class="sumtotal"><span class="k">최종 결제 금액</span><span class="v">${Number(t.total).toLocaleString('ko-KR')}<span class="u">원</span></span></div>`;
+    <div class="sumtotal"><span class="k">예상 금액</span><span class="v">${Number(t.total).toLocaleString('ko-KR')}<span class="u">원</span></span></div>
+  <p class="payhint" style="margin-top:6px">표시 가격은 기준 확인 중인 예상가입니다. 결제 금액은 매장에서 확정합니다.</p>`;
 }
 
 /* ---------- 렌더 ---------- */
@@ -3276,7 +3284,7 @@ function renderCO() {
           ${modeChips()}
           <div class="addr">
             <span>${S.mode === 'delivery' ? '배달지' : '픽업 매장'}</span>
-            <b style="text-align:right">${S.mode === 'delivery' ? '서울 양천구 ○○로 00, 000호<br><span style="font-weight:600;color:var(--sub)">데모 배송지</span>' : '파리 목동점<br><span style="font-weight:600;color:var(--sub)">준비 15분 · 매일 08:00–21:00</span>'}</b>
+            <b style="text-align:right">${S.mode === 'delivery' ? '배달지는 매장에서 확인합니다<br><span style="font-weight:600;color:var(--sub)">연락처만 남겨 주세요</span>' : '파리 목동점<br><span style="font-weight:600;color:var(--sub)">준비 15분 · 매일 08:00–21:00</span>'}</b>
           </div>
           <div class="addr"><span>주문자</span><b>${Auth.user ? esc(Auth.user.name || Auth.user.email) : '비회원 주문'}</b></div>
         </div>
@@ -3289,112 +3297,46 @@ function renderCO() {
           <input class="memo" id="coMemo" type="text" maxlength="40" placeholder="예: 덜 달게, 리본 색은 분홍으로" value="${esc(CO.memo)}">
         </div>
         <div class="cocard">
-          <h3>결제 금액</h3>
+          <h3>예상 금액</h3>
           <div class="sumlist">
             <div class="sumrow"><span>상품 금액</span><span class="v">${won(t.subtotal)}</span></div>
-            <div class="sumrow"><span>배달비</span><span class="v">${t.fee ? won(t.fee) : '무료'}</span></div>
+            <div class="sumrow"><span>배달비</span><span class="v">${S.mode === 'delivery' ? '매장 문의' : '무료'}</span></div>
           </div>
+          <p class="payhint" style="margin-top:6px">표시 가격은 기준 확인 중인 예상가입니다.</p>
         </div>
-        <div class="trust"><b>데모 결제</b> · 실제 청구 없는 테스트입니다</div>
+        <div class="trust"><b>결제는 매장에서</b> · 이 사이트는 카드번호를 받지 않습니다</div>
       </div>
       <div class="cofoot">
-        <button class="cta" type="button" data-do="next">결제 수단 선택 · ${won(t.total)}</button>
+        <button class="cta" type="button" data-do="next">매장 확인 · ${won(t.total)} (예상)</button>
         <button class="coback" type="button" data-do="close">장바구니로 돌아가기</button>
       </div>`;
     return;
   }
 
   if (CO.step === 2) {
-    const cardSection = CO.method === 'card' ? `
-      <div class="cocard">
-        <h3>결제 카드 <span class="h">${CO.other ? '직접 입력' : '등록된 데모 카드'}</span></h3>
-        <div class="cardlist">
-          <button class="cardopt ${!CO.other && CO.cardId === 'demo1' ? 'on' : ''}" type="button" data-card="demo1">
-            <span class="cc" aria-hidden="true"></span>
-            <span class="ci"><span class="cn">데모 카드 <span class="tag">테스트용</span></span><span class="cd">**** 1234 · 국민카드 · 일시불</span></span>
-            <span class="radio" aria-hidden="true"></span>
-          </button>
-          <button class="cardopt ${!CO.other && CO.cardId === 'demo2' ? 'on' : ''}" type="button" data-card="demo2">
-            <span class="cc" aria-hidden="true"></span>
-            <span class="ci"><span class="cn">데모 카드 2</span><span class="cd">**** 5678 · 신한카드 · 일시불</span></span>
-            <span class="radio" aria-hidden="true"></span>
-          </button>
-        </div>
-        <button class="linkbtn ${CO.other ? 'open' : ''}" type="button" data-do="other">
-          <span>${CO.other ? '등록된 데모 카드로 결제' : '다른 카드로 결제'}</span><span class="ar" aria-hidden="true">›</span>
-        </button>
-        ${CO.other ? `<div class="form" id="cardForm">
-          <div class="frow">
-            <div class="field ${CO.errs.company ? 'bad' : ''}"><label for="pf-company">카드사</label>
-              <select id="pf-company" data-pf="company">${CARD_COMPANIES.map((c) => `<option ${CO.form.company === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
-              ${CO.errs.company ? `<div class="err">${esc(CO.errs.company)}</div>` : ''}</div>
-            <div class="field"><label for="pf-inst">할부</label>
-              <select id="pf-inst" data-pf="inst">${INSTALLMENTS.map(([v, n]) => `<option value="${v}" ${CO.form.inst === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-          </div>
-          <div class="field ${CO.errs.num ? 'bad' : ''}"><label for="pf-num">카드번호</label>
-            <input id="pf-num" data-pf="num" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000-0000-0000-0000" value="${esc(CO.form.num)}">
-            ${CO.errs.num ? `<div class="err">${esc(CO.errs.num)}</div>` : ''}</div>
-          <div class="frow">
-            <div class="field ${CO.errs.exp ? 'bad' : ''}"><label for="pf-exp">유효기간</label>
-              <input id="pf-exp" data-pf="exp" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="MM/YY" value="${esc(CO.form.exp)}">
-              ${CO.errs.exp ? `<div class="err">${esc(CO.errs.exp)}</div>` : ''}</div>
-            <div class="field ${CO.errs.pw ? 'bad' : ''}"><label for="pf-pw">비밀번호 앞 2자리</label>
-              <input id="pf-pw" data-pf="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="••" value="${esc(CO.form.pw)}">
-              ${CO.errs.pw ? `<div class="err">${esc(CO.errs.pw)}</div>` : ''}</div>
-          </div>
-          <div class="payhint">입력한 카드 정보는 저장하지 않고, 결제 처리 후 바로 사라져요.</div>
-        </div>` : ''}
-      </div>` : `
-      <div class="cocard">
-        <h3>${CO.method === 'kakao' ? '카카오페이' : '네이버페이'}<span class="h">간편결제</span></h3>
-        <div class="payhint" style="margin-top:0">${CO.method === 'kakao'
-          ? '카카오페이 앱으로 이동해 결제해요. 데모에서는 앱 이동 없이 바로 처리돼요.'
-          : '네이버페이로 결제해요. 데모에서는 앱 이동 없이 바로 처리돼요.'}</div>
-        <div class="demoline" style="margin-top:8px">🧪 <span>간편결제 연동은 없어요. 결제 완료 화면까지 데모로 진행됩니다.</span></div>
-      </div>`;
-
-    panel.innerHTML = coBar('결제') + stepsHTML(2) + `
+    panel.innerHTML = coBar('매장에서 확인') + stepsHTML(2) + `
       <div class="cobody">
-        <div class="paytabs" role="tablist" aria-label="결제 수단">
-          <button type="button" class="${CO.method === 'card' ? 'on' : ''}" data-pm="card"><span class="dot" style="background:#7E5BD6">C</span>카드</button>
-          <button type="button" class="${CO.method === 'kakao' ? 'on' : ''}" data-pm="kakao"><span class="dot" style="background:#E0B100">K</span>카카오페이</button>
-          <button type="button" class="${CO.method === 'naver' ? 'on' : ''}" data-pm="naver"><span class="dot" style="background:#03C75A">N</span>네이버페이</button>
-        </div>
-        ${cardSection}
         <div class="cocard">
-          <h3>할인과 포인트 <span class="h">데모 혜택</span></h3>
-          <div class="benefitrow">
-            <span class="bi" aria-hidden="true">🎟️</span>
-            <span class="bt"><b>첫 주문 쿠폰 3,000원</b><small>${t.couponAvail ? '지금 주문에 적용할 수 있어요' : '15,000원 이상 주문 시 사용 가능'}</small></span>
-            <button class="sw ${CO.coupon ? 'on' : ''}" type="button" data-benefit="coupon" ${t.couponAvail ? '' : 'disabled style="opacity:.4"'} aria-label="쿠폰 사용" aria-pressed="${CO.coupon}"></button>
-          </div>
-          <div class="benefitrow">
-            <span class="bi" aria-hidden="true">🪙</span>
-            <span class="bt"><b>포인트 ${Number(t.bal).toLocaleString('ko-KR')}P</b><small>${t.maxPointWon > 0
-              ? '최대 ' + won(t.maxPointWon) + '까지 사용 (결제액의 30%)' : '사용할 포인트가 없어요 · 게임에서 모아요'}</small></span>
-            <button class="sw ${CO.points ? 'on' : ''}" type="button" data-benefit="points" ${t.maxPointWon > 0 ? '' : 'disabled style="opacity:.4"'} aria-label="포인트 사용" aria-pressed="${!!CO.points}"></button>
-          </div>
-          <div class="benefitrow">
-            <span class="bi" aria-hidden="true">🎟</span>
-            <span class="bt"><b>할인 티켓 ${t.usableTickets.length}장</b><small>${t.usableTickets.length
-              ? '1장 1,000원 · 포인트와 함께 최대 40%까지' : '받은 티켓이 없어요 · 레벨이 오르면 매달 더 받아요'}</small></span>
-            <button class="sw ${CO.ticket ? 'on' : ''}" type="button" data-benefit="ticket" ${t.usableTickets.length ? '' : 'disabled style="opacity:.4"'} aria-label="할인 티켓 사용" aria-pressed="${!!CO.ticket}"></button>
-          </div>
+          <h3>결제는 매장에서 <span class="h">이 사이트는 결제를 받지 않습니다</span></h3>
+          <div class="payhint" style="margin-top:0">주문 내용을 매장으로 보내면, 매장에서 재고와 금액을 확인해 연락드립니다. 카드번호를 입력받는 칸은 없습니다.</div>
+          <div class="trust" style="margin-top:10px"><b>예상 금액</b> · 표시 가격은 기준 확인 중이며 매장에서 확정합니다</div>
         </div>
         <div class="cocard">
-          <h3>결제 금액 <span class="h">${S.mode === 'delivery' ? '배달' : '매장 픽업'}</span></h3>
+          <h3>주문 내용 <span class="h">${t.qty}개</span></h3>
+          ${itemRows(t)}
           ${summaryRows(t)}
         </div>
-        <div class="failtoggle">🧪 <span><b>데모: 결제 실패 재현</b><br>켜면 이번 결제가 승인 거절로 끝나요.</span>
-          <button class="sw warn ${CO.fail ? 'on' : ''}" type="button" data-benefit="fail" style="margin-left:auto;flex:none" aria-label="결제 실패 재현" aria-pressed="${CO.fail}"></button></div>
-        <div class="trust"><b>안전 결제</b> · 카드 정보는 저장되지 않아요</div>
+        <div class="cocard">
+          <h3>포인트·할인</h3>
+          <div class="payhint" style="margin-top:0">포인트 ${Number(t.bal).toLocaleString('ko-KR')}P와 할인 티켓 ${t.usableTickets.length}장은 매장에서 함께 확인해 드립니다.</div>
+        </div>
       </div>
       <div class="cofoot">
-        <button class="cta" type="button" data-do="pay" ${CO.busy ? 'disabled' : ''}>${Number(t.total).toLocaleString('ko-KR')}원 결제하기</button>
+        <button class="cta" type="button" data-do="pay" ${CO.busy ? 'disabled' : ''}>주문 문의 보내기</button>
         <button class="coback" type="button" data-do="back">주문 확인으로</button>
       </div>` + (CO.busy ? `<div class="busy"><div class="bigspin"></div>
-        <div class="bt1">결제 중입니다</div>
-        <div class="bt2">창을 닫지 마세요 · 데모 카드로 처리 중</div></div>` : '');
+        <div class="bt1">보내는 중입니다</div>
+        <div class="bt2">잠시만 기다려 주세요</div></div>` : '');
     return;
   }
 
@@ -3410,7 +3352,7 @@ function renderCO() {
           <div class="rrow"><span>결제 예정 금액</span><span class="v big">${won(t2.total)}</span></div>
           <div class="rrow"><span>결제 수단</span><span class="v">${esc(payLabel())}</span></div>
         </div>
-        <div class="rdemo">🧪 <span><b>데모 화면</b> — '결제 실패 재현' 설정으로 만들어진 실패예요. 다시 시도하면 설정이 풀립니다.</span></div>
+        
         <div class="rbtns">
           <button class="cta" type="button" data-do="retry">다시 시도</button>
           <button class="cta ghost" type="button" data-do="cancel">장바구니로 돌아가기</button>
@@ -3511,7 +3453,7 @@ function completePayment() {
     user: Auth.user ? Auth.user.email : null,
     items
   };
-  // 재고 차감 (데모)
+  // 재고 차감 (이 기기)
   t.lines.forEach((l) => {
     const p = S.products.find((x) => x.id === l.p.id);
     if (p && p.stock < 999) {
@@ -3537,7 +3479,7 @@ function renderSuccess() {
   if (!o) return;
   const itemTxt = o.items.map((it) => `<div class="rrow"><span>${esc(it.name)}${it.qty > 1 ? ' ×' + it.qty : ''}<br><small style="color:var(--muted)">${esc(it.opt)}</small></span><span class="v">${won(it.total)}</span></div>`).join('');
   $id('coPanel').innerHTML = `
-    <div class="pbar"><div class="pttl">결제 완료</div><button class="iconb" type="button" data-do="done" aria-label="닫기">✕</button></div>
+    <div class="pbar"><div class="pttl">문의 접수</div><button class="iconb" type="button" data-do="done" aria-label="닫기">✕</button></div>
     <div class="result">
       <div class="checkwrap">
         <span class="ring" aria-hidden="true"></span>
@@ -3546,9 +3488,9 @@ function renderSuccess() {
           <path class="chk" d="M25 41.5 35.5 52 56 31"></path>
         </svg>
       </div>
-      <h2 class="rtitle">결제가 완료되었습니다</h2>
-      <p class="rsub">주문이 매장으로 접수됐어요.<br>사장님 화면의 주문 탭에서 바로 확인할 수 있어요.</p>
-      <div class="ramount"><div class="k">결제 금액</div><div class="v">${Number(o.amount).toLocaleString('ko-KR')}<span class="u">원</span></div></div>
+      <h2 class="rtitle">주문 문의를 접수했습니다</h2>
+      <p class="rsub">적어 주신 내용을 매장에서 확인하고 연락드립니다.<br>결제는 매장에서 합니다.</p>
+      <div class="ramount"><div class="k">예상 금액</div><div class="v">${Number(o.amount).toLocaleString('ko-KR')}<span class="u">원</span></div></div>
       <div class="rcard">
         <h4>주문 상품 <small>${o.items.reduce((a, i) => a + i.qty, 0)}개</small></h4>
         ${itemTxt}
@@ -3558,10 +3500,9 @@ function renderSuccess() {
       <div class="rcard">
         <h4>수령 안내 <small>${o.mode === 'delivery' ? '배달' : '매장 픽업'}</small></h4>
         <div class="rrow"><span>주문번호</span><span class="v">${esc(o.no)}</span></div>
-        <div class="rrow"><span>${o.mode === 'delivery' ? '배달지' : '픽업 매장'}</span><span class="v">${o.mode === 'delivery' ? '서울 양천구 ○○로 00<br><small style="color:var(--muted)">데모 배송지</small>' : '파리 목동점<br><small style="color:var(--muted)">준비 15분</small>'}</span></div>
-        <div class="rrow"><span>결제 수단</span><span class="v">${esc(o.pay)}<br><small style="color:var(--muted)">${esc(o.payDetail || '')}</small></span></div>
+        <div class="rrow"><span>${o.mode === 'delivery' ? '배달지' : '픽업 매장'}</span><span class="v">${o.mode === 'delivery' ? '매장에서 확인<br><small style="color:var(--muted)">연락처로 안내' + '</small>' : '파리 목동점<br><small style="color:var(--muted)">준비 15분</small>'}</span></div>
+        <div class="rrow"><span>결제 방법</span><span class="v">매장에서 결제<br><small style="color:var(--muted)">예상 금액 기준</small></span></div>
       </div>
-      <div class="rdemo">🧪 <span><b>데모 카드 · 실제 청구 없음</b><br>실제 결제·PG 연동 없는 시연 화면이에요. 주문도 데모 데이터로만 저장됩니다.</span></div>
       <div class="trust">주문 내역은 마이페이지에서 다시 볼 수 있어요</div>
       <div class="rbtns">
         <button class="cta" type="button" data-do="receipt">영수증 보기</button>
@@ -3576,7 +3517,7 @@ function openReceipt() {
   const date = `${when.getFullYear()}.${String(when.getMonth() + 1).padStart(2, '0')}.${String(when.getDate()).padStart(2, '0')} ${timeStr(o.ts)}`;
   openSheet(`<div class="handle"></div>
     <h2>영수증</h2>
-    <div class="ssub">파리 목동점 · 데모 영수증</div>
+    <div class="ssub">파리 목동점 · 주문 확인서(예상 금액)</div>
     <div class="sbody">
       <div class="rcpt">
         <div class="top"><b>${esc(o.no)}</b><small>${date} · ${o.mode === 'delivery' ? '배달' : '매장 픽업'}</small></div>
@@ -3585,10 +3526,10 @@ function openReceipt() {
         <div class="rrow"><span>배달비</span><span class="v">${o.fee ? won(o.fee) : '무료'}</span></div>
         ${o.coupon ? `<div class="rrow"><span>쿠폰 할인</span><span class="v">-${won(o.coupon)}</span></div>` : ''}
         ${o.points ? `<div class="rrow"><span>포인트</span><span class="v">-${won(o.points)}</span></div>` : ''}
-        <div class="rrow" style="border-top:1px solid rgba(110,80,130,.18);padding-top:7px"><span><b>결제 금액</b></span><span class="v big">${won(o.amount)}</span></div>
-        <div class="rrow"><span>결제 수단</span><span class="v">${esc(o.pay)}</span></div>
+        <div class="rrow"><span><b>예상 금액</b></span><span class="v big">${won(o.amount)}</span></div>
+        <div class="rrow"><span>결제</span><span class="v">매장에서 결제</span></div>
       </div>
-      <div class="rdemo">🧪 <span>데모 영수증입니다. 실제 결제·세금계산서 효력이 없습니다.</span></div>
+      <p class="payhint">표시 가격은 기준 확인 중인 예상가이며, 실제 금액은 매장에서 확정합니다.</p>
     </div>
     <div class="sbtns"><button class="primary" type="button" data-act="sheetClose">닫기</button></div>`);
 }
@@ -4300,9 +4241,9 @@ renderTopAuth();
 <script src="../assets/site-footer.js"></script>
 
 <script>
-/* 상단 데모 안내 바 높이를 실측해 앱 영역을 그만큼 내린다 (v7.4) */
+/* 상단 안내 바 높이를 실측해 앱 영역을 그만큼 내린다 (v7.4) */
 (function () {
-  var d = document.querySelector('.demo-top');
+  var d = document.querySelector('.store-bar');
   if (!d) return;
   function apply() {
     var h = Math.round(d.getBoundingClientRect().height);

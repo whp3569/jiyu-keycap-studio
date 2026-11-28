@@ -1370,7 +1370,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
           <div class="sg-col">
             <h3>사장님으로 보기</h3>
             <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 비밀번호 <b>1234</b></li>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 <b>예시</b> 화면(잠금 없음). 실제 관리는 <a href="../admin/">/admin/</a>에서 PIN·QR 인증 후입니다.</li>
               <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
               <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
               <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
@@ -1475,7 +1475,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
       <button class="kb-x" id="kbPinClose" type="button" aria-label="닫기">✕</button>
       <div class="kb-sicon" aria-hidden="true">🔑</div>
       <h2 class="kb-sh-title" id="kbPinTitle">관리자(관련자) 입장</h2>
-      <p class="kb-sh-desc">매장 사장님·관련자만 들어올 수 있어요.<br>4자리 PIN을 눌러 주세요.</p>
+      <p class="kb-sh-desc">이 화면은 <b>예시</b>입니다. 아무 4자리나 눌러 열 수 있어요(잠금 아님).<br>실제 관리자 화면은 <b>/admin/</b>에서 PIN·QR로 들어갑니다.</p>
       <div class="kb-pin-dots" id="kbPinDots" aria-label="PIN 입력 0/4"><i></i><i></i><i></i><i></i></div>
       <div class="kb-keypad" id="kbKeypad">
         <button class="kb-key" type="button" data-k="1">1</button>
@@ -1491,7 +1491,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         <button class="kb-key" type="button" data-k="0">0</button>
         <button class="kb-key is-ghost" type="button" data-k="back" aria-label="한 자리 지우기">←</button>
       </div>
-      <div class="kb-note"><b>데모 PIN은 1234</b>예요. 입력한 PIN은 어디에도 저장하지 않아요.</div>
+      <div class="kb-note">여기서 누른 값은 <b>저장하지 않습니다.</b> 실제 잠금은 /admin/의 서버 인증이 합니다.</div>
     </div>
   </div>
 
@@ -1583,7 +1583,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 (function(){
   "use strict";
   var KEY = "cafe-keycap-board-demo-v2";
-  var DEMO_PIN = "1234";
+  /* 예시 화면: 별도 PIN을 두지 않는다. 실제 잠금은 /admin/ 서버 인증이 한다. */
   var BASE_REV = 36;
   var MAX_TXT = 50, MAX_REPLY = 80;
   var EMOJIS = ["☕","🍓","🥐","🍰","😊","✨","📖","🎧","🌷"];
@@ -2156,17 +2156,9 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
     renderPin();
     if (state.pin.length === 4){
       setTimeout(function(){
-        if (state.pin === DEMO_PIN){
-          closePin();
-          switchView("admin");
-          toast("사장님 화면으로 들어왔어요");
-        }else{
-          var dots = $("kbPinDots");
-          dots.classList.add("is-bad");
-          setTimeout(function(){ dots.classList.remove("is-bad"); }, 460);
-          state.pin = ""; renderPin();
-          toast("PIN이 맞지 않아요 · 데모 PIN은 1234");
-        }
+        closePin();
+        switchView("admin");
+        toast("예시 화면으로 들어왔어요 · 실제 관리는 /admin/에서");
       }, 140);
     }
   }

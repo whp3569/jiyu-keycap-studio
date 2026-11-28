@@ -18,7 +18,43 @@
 .gate p{font-size:12px;color:var(--bd-dim);margin:0 0 12px}
 .gate input{width:100%;height:46px;border:1px solid var(--bd-line2);border-radius:11px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#FFFDF8}
 .gate button{width:100%;height:46px;margin-top:8px;border:0;border-radius:11px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:inherit;font-weight:800;font-size:14px}
-.gate .msg{font-size:11.5px;color:#B4364A;margin-top:8px;min-height:14px}
+.gate .state{font-size:12px;line-height:1.65;color:var(--bd-ink2);margin:0 0 14px}
+.gate .state b{color:#8A4A33}
+.pinbox{display:flex;gap:8px}
+.pinbox input{flex:1;min-width:0;height:52px;border:1px solid var(--bd-line2);border-radius:12px;padding:0 12px;font:inherit;font-size:19px;letter-spacing:5px;text-align:center;background:#FFFDF8}
+.pinbox input:disabled{opacity:.5}
+.pinbox button{height:52px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:inherit;font-weight:800;font-size:14px;min-width:86px}
+.pinbox button:disabled{opacity:.45}
+.gate .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gate .row2 .btn{flex:1 1 120px;height:46px;justify-content:center;cursor:pointer;margin:0}
+.gate .msg{font-size:12px;color:#B4364A;margin-top:10px;min-height:16px;line-height:1.55}
+.gate .msg.ok{color:#2F5D4A}
+.gate .fine{font-size:11px;color:var(--bd-dim);line-height:1.65;margin-top:14px;border-top:1px solid var(--bd-line);padding-top:11px;text-align:left}
+#camWrap{margin-top:10px}
+#camWrap video{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#000}
+.sec .kpi{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 2px}
+.sec .kpi span{font-size:11.5px;font-weight:800;color:var(--bd-deep);border:1px solid var(--bd-line2);border-radius:999px;padding:6px 11px;background:#fff}
+.sec .kpi span.bad{border-color:#F0CDBD;background:#FFF6F2;color:#8A4A33}
+.sec .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sec .act .btn{height:44px}
+.qrbox{margin-top:12px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.qrbox canvas{width:190px;height:190px;image-rendering:pixelated;border:1px solid var(--bd-line);border-radius:10px;background:#fff;flex:none}
+body.ro [data-ro] input,body.ro [data-ro] select,body.ro [data-ro] textarea,body.ro [data-ro] button,body.ro [data-ro] .btn{pointer-events:none;opacity:.45}
+@media(max-width:560px){
+  .ad-wrap{padding:12px 12px 40px}
+  .gate{margin:4vh auto;padding:18px 16px}
+  .row{flex-direction:column;align-items:flex-start;gap:6px}
+  .row .r{margin-left:0;width:100%}
+  .row .r .btn{flex:1;justify-content:center;min-height:44px}
+  .btn{min-height:44px}
+  .tabs{gap:5px}
+  .tabs button{height:44px;padding:0 12px}
+  .box{padding:13px}
+  .qrbox{flex-direction:column;align-items:center}
+  .qrbox canvas{width:min(68vw,240px);height:auto;aspect-ratio:1/1}
+  .qrbox > div{width:100%;text-align:center}
+  .pinbox input{font-size:17px;letter-spacing:3px}
+}
 .tabs{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .tabs button{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--bd-line2);background:#fff;font:inherit;font-size:12.5px;font-weight:800;color:var(--bd-ink2)}
 .tabs button.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
@@ -61,20 +97,30 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 <body class="bd-body">
 <div class="ad-wrap">
 
-  <section class="gate" id="gate">
-    <h1>담당 영업자 관리</h1>
-    <p id="gateNote">이 화면은 <b>잠금이 아니라 실수 방지용</b>입니다. 공개 사이트라 화면 안의 비밀번호는 보호가 되지 않습니다.</p>
-    <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="관리자 비밀번호">
-    <button id="enter" type="button">들어가기</button>
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <h1 id="gateTitle">관리자 인증</h1>
+    <p class="state" id="gateState">인증 서버에 연결하는 중…</p>
+    <div class="pinbox">
+      <input id="pw" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="PIN" aria-label="관리자 PIN">
+      <button id="enter" type="button">열기</button>
+    </div>
     <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+    <div class="row2">
+      <button class="btn" id="btnCam" type="button">QR 스캔</button>
+      <label class="btn" id="btnQrFile" for="qrFile" role="button" tabindex="0">사진에서 QR</label>
+      <input id="qrFile" type="file" accept="image/*" hidden>
+    </div>
+    <div id="camWrap" hidden><video id="cam" playsinline muted aria-label="QR 카메라 화면"></video>
+      <button class="btn" id="btnCamStop" type="button" style="margin-top:8px">카메라 끄기</button></div>
+    <div class="row2" id="bypassRow" hidden><button class="btn" id="btnOpenAnyway" type="button">지금 열기(잠금 없음)</button></div>
+    <p class="fine" id="gateFine">불러오는 중…</p>
   </section>
 
   <div id="app" hidden>
     <div class="bd-top" style="padding:6px 0"><a href="../cafe/">‹ 파리 홈</a>
       <span class="bd-top-r"><a href="../qr/">QR 세트</a><a href="../partners/">담당자 확인</a><a href="../badge/">명함</a><a href="../links/">전체 메뉴</a></span></div>
     <h1 class="ad">담당 영업자 관리</h1>
-    <p class="sub" style="margin-top:4px;color:#8A4A33;background:#FFF6F2;border:1px solid #F0CDBD;border-radius:10px;padding:8px 10px">
-      이 화면은 <b>잠금이 아닙니다.</b> 공개 사이트라 누구나 열 수 있습니다. 이름·연락처·평가는 가림 처리해 보여 주고, 원본 개인정보는 여기에 두지 않습니다.</p>
+    <p class="sub" id="authState" role="status" style="margin-top:4px;border-radius:10px;padding:8px 10px;border:1px solid var(--bd-line2);background:#FFFDF8">인증 상태를 확인하는 중…</p>
     <p class="ad-lead">승인 → 발급 → 배포까지. 서버가 없는 정적 사이트라 승인 신호를 남기고 자비스가 배포하는 구조입니다.</p>
 
     <div class="tabs" role="tablist">
@@ -84,6 +130,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       <button data-tab="contract" role="tab">④ 계약 접수</button>
       <button data-tab="voice" role="tab">⑤ 영업자 의견</button>
       <button data-tab="requests" role="tab">⑥ 맞춤 요청</button>
+      <button data-tab="sec" role="tab">⑦ 보안</button>
     </div>
 
     <!-- ① 대기 -->
@@ -163,6 +210,38 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       </div>
     </section>
 
+    <!-- ⑦ 보안 -->
+    <section class="panel sec" id="p-sec" role="tabpanel" aria-label="보안">
+      <div class="box">
+        <h2>인증 상태</h2>
+        <p class="sub">잠금 여부는 서버(Apps Script)가 판단합니다. 이 화면을 닫아도 서버 기록은 그대로 남습니다. 기기 구분은 이 브라우저가 만든 난수로만 하고, IP·이름·입력값은 저장하지 않습니다.</p>
+        <div class="kpi" id="secKpi"><span>불러오는 중…</span></div>
+        <div class="act">
+          <button class="btn pri" type="button" id="secUnlock">잠금 해제</button>
+          <button class="btn" type="button" id="secRotate">관리자 QR 재발급</button>
+          <button class="btn" type="button" id="secLogout">이 기기에서 로그아웃</button>
+        </div>
+        <p class="sub" id="secMsg" role="status" aria-live="polite" style="margin-top:9px"></p>
+      </div>
+      <div class="box">
+        <h2>관리자 QR</h2>
+        <p class="sub">QR은 <b>조회 전용</b>입니다. 재발급하면 이전 QR은 즉시 무효가 됩니다. QR에는 관리자 주소와 키만 담기고 PIN은 담기지 않습니다.</p>
+        <p class="sub" id="qrNone">아직 발급된 QR이 없습니다. ‘관리자 QR 재발급’을 누르면 새 QR이 나옵니다.</p>
+        <div class="qrbox" id="qrBox" hidden>
+          <canvas id="qrCanvas" width="380" height="380" aria-label="관리자 QR (조회 전용)" role="img"></canvas>
+          <div style="flex:1;min-width:150px">
+            <p class="sub" id="qrMeta"></p>
+            <a class="btn" id="qrOpen" href="#" target="_blank" rel="noopener" style="margin-top:6px">QR 링크 그대로 열기</a>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <h2>최근 실패 기록</h2>
+        <p class="sub">시각만 남깁니다. 누가·어디서·무엇을 넣었는지는 저장하지 않습니다.</p>
+        <div id="secRecent"><div class="empty">기록이 없습니다.</div></div>
+      </div>
+    </section>
+
     <!-- ③ 추가 -->
     <section class="panel" id="p-add" role="tabpanel">
       <div class="box">
@@ -220,43 +299,374 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var cfg = { pin: null, approve_url: '', approve_mail: '', review_days: 2 };
-  var PIN_READY = false;
-  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  var cfg = { auth: { endpoint: '' }, approve_url: '', approve_mail: '', review_days: 2 };
+  var S = { endpoint: '', tok: '', scope: '', exp: 0, locked: false, remain: 0, dev: '', pinSet: false, qrSet: false, online: true };
+  var lockTimer = null, watchTimer = null;
 
-  fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j) cfg = j; PIN_READY = true; }).catch(function () { PIN_READY = true; });
-
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function mmss(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m ? m + '분' + (s ? ' ' + s + '초' : '') : s + '초'; }
+  function fmtTime(epoch) {
+    if (!epoch) return '';
+    var d = new Date((Number(epoch) + 9 * 3600) * 1000); // KST
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
 
-  $('enter').addEventListener('click', tryEnter);
-  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryEnter(); });
-  function tryEnter() {
-    fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) cfg = j; check(); }).catch(check);
-    function check() {
-      /* pin이 없으면(공개본 기본값) 잠그지 않는다 — 대신 화면에 '보호 없음'을 밝힌다 */
-      if (!cfg.pin) { $('pwMsg').textContent = '보호 장치가 없는 화면입니다. 실수 방지용으로만 쓰세요.'; enterApp(); return; }
-      if ($('pw').value === String(cfg.pin)) {
-        enterApp();
-      } else { $('pwMsg').textContent = '비밀번호가 맞지 않아요'; }
+  /* 기기 식별자는 이 브라우저가 만든 난수뿐이다 — 이름·IP·위치를 모은다 */
+  function deviceId() {
+    var k = 'paris-admin-dev', v = '';
+    try { v = localStorage.getItem(k) || ''; } catch (e) {}
+    if (!/^[a-z0-9]{16,40}$/.test(v)) {
+      v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem(k, v); } catch (e2) {}
     }
-    function enterApp() {
-      {
-        $('gate').hidden = true; $('app').hidden = false;
-        loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm(); loadRequests();
-        try { history.replaceState(null, '', location.pathname + '#issued'); } catch (e) {}
+    return v;
+  }
+  S.dev = deviceId();
+
+  function savedSession() {
+    try { var j = JSON.parse(sessionStorage.getItem('paris-admin-session') || 'null'); if (j && j.tok) return j; } catch (e) {}
+    return null;
+  }
+  function saveSession() { try { sessionStorage.setItem('paris-admin-session', JSON.stringify({ tok: S.tok, scope: S.scope, exp: S.exp })); } catch (e) {} }
+  function clearSession() { try { sessionStorage.removeItem('paris-admin-session'); } catch (e) {} S.tok = ''; S.scope = ''; S.exp = 0; }
+
+  /* 서버 호출 — Apps Script 웹앱. 본문은 text/plain JSON(CORS 사전요청 없이 감) */
+  function api(op, body, cb) {
+    if (!S.endpoint) { cb({ ok: false, code: 'noendpoint' }); return; }
+    var payload = JSON.stringify(Object.assign({ op: op, d: S.dev }, body || {}));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 10000) : null;
+    var url = S.endpoint + (S.endpoint.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    fetch(url, {
+      method: 'POST', cache: 'no-store', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload, signal: ctl ? ctl.signal : undefined
+    }).then(function (r) { return r.text(); }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      var j = null; try { j = JSON.parse(txt); } catch (e) {}
+      if (j && typeof j === 'object') { S.online = true; cb(j); }
+      else cb({ ok: false, code: 'badresp' });
+    }).catch(function () { if (timer) clearTimeout(timer); S.online = false; cb({ ok: false, code: 'offline' }); });
+  }
+
+  function msg(t, ok) { var el = $('pwMsg'); el.textContent = t || ''; el.className = 'msg' + (ok ? ' ok' : ''); }
+
+  function showLock(remain, why) {
+    S.locked = true; S.remain = remain || 0;
+    $('pw').disabled = true; $('enter').disabled = true;
+    $('gateState').innerHTML = '<b>지금은 잠겨 있습니다.</b> ' + (why ? esc(why) + ' 기준으로 ' : '') + '잠금이 걸렸습니다.';
+    msg('');
+    if (lockTimer) clearInterval(lockTimer);
+    lockTimer = setInterval(function () {
+      S.remain -= 1;
+      if (S.remain > 0) { $('pwMsg').textContent = '잠금이 풀릴 때까지 ' + mmss(S.remain) + ' 남았습니다.'; $('pwMsg').className = 'msg'; }
+      else { clearInterval(lockTimer); unlockUi(); }
+    }, 1000);
+    $('pwMsg').textContent = '잠금이 풀릴 때까지 ' + mmss(S.remain) + ' 남았습니다.';
+    $('pwMsg').className = 'msg';
+  }
+  function unlockUi() {
+    S.locked = false; S.remain = 0;
+    $('pw').disabled = false; $('enter').disabled = false;
+    $('gateState').innerHTML = S.endpoint ? 'PIN을 넣거나 관리자 QR로 열 수 있습니다.' : '인증 서버가 아직 연결되지 않았습니다.';
+    msg('잠금이 풀렸습니다. 다시 시도해 주세요.', true);
+    try { $('pw').focus(); } catch (e) {}
+  }
+
+  function gateNote() {
+    var fine = $('gateFine');
+    if (!S.endpoint) {
+      $('gateState').innerHTML = '인증 서버 <b>연결 전</b> — 지금은 잠금이 없습니다';
+      fine.innerHTML = '이 사이트는 정적 GitHub Pages라서, 화면 안에서만 하는 확인은 잠금이 되지 않습니다. 그래서 PIN은 <b>서버(Google Apps Script)</b>에만 두고 서버에서 비교하게 만들고 있습니다. <b>지금은 서버가 아직 붙지 않아 이 화면에 잠금이 없습니다</b> — 누구나 열 수 있습니다.';
+      $('bypassRow').hidden = false;
+      $('btnCam').disabled = true; $('btnQrFile').setAttribute('aria-disabled', 'true'); $('btnQrFile').style.pointerEvents = 'none'; $('btnQrFile').style.opacity = '.45';
+    } else {
+      $('gateState').innerHTML = 'PIN을 넣거나 관리자 QR로 열 수 있습니다.';
+      $('bypassRow').hidden = true;
+      $('btnCam').disabled = false; $('btnQrFile').removeAttribute('aria-disabled'); $('btnQrFile').style.pointerEvents = ''; $('btnQrFile').style.opacity = '';
+      fine.innerHTML = 'PIN은 <b>서버에만</b> 저장되고 이 페이지·저장소에는 없습니다. 5회 틀리면 10분, 1시간에 20회면 1시간, 하루 50회면 다음 날까지 잠깁니다(잠금 중에는 맞는 PIN도 받지 않습니다). 잊었을 때는 서버에서 새 PIN을 발급합니다.';
+    }
+  }
+
+  function boot() {
+    fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) cfg = j; }).catch(function () {}).then(after);
+    function after() {
+      S.endpoint = String((cfg.auth && cfg.auth.endpoint) || '').trim();
+      gateNote();
+      if (S.scope) return; // 이미 세션 있음
+      var ss = savedSession();
+      var qk = qrKeyFromHash();
+      if (qk) { useQr(qk); return; }
+      if (S.endpoint) {
+        api('status', {}, function (r) {
+          if (!r.ok) { msg('인증 서버에 닿지 않았습니다. 잠시 뒤 다시 열어 주세요.'); return; }
+          S.pinSet = !!r.pinSet; S.qrSet = !!r.qrSet;
+          if (r.locked) { showLock(r.remainSec, r.lockReason); return; }
+          if (!r.pinSet) { $('gateState').innerHTML = '서버에 <b>PIN이 아직 설정되지 않았습니다</b>'; msg('관리자에게 PIN 설정을 요청해 주세요.'); }
+        });
+        if (ss && ss.tok) { S.tok = ss.tok; S.scope = ss.scope; S.exp = ss.exp; verifySession(); }
       }
     }
+  }
+
+  function verifySession() {
+    api('status', { t: S.tok }, function (r) {
+      if (r.ok && r.token) { S.scope = r.token.scope; S.exp = r.token.exp; enterApp(); }
+      else { clearSession(); }
+    });
+  }
+
+  function qrKeyFromHash() {
+    var m = String(location.hash || '').match(/[#&]qr=([A-Za-z0-9_-]{8,64})/);
+    return m ? m[1] : '';
+  }
+
+  function grant(tok, scope, exp) {
+    S.tok = tok; S.scope = scope || 'full'; S.exp = Number(exp) || 0;
+    saveSession();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    enterApp();
+  }
+
+  function useQr(key) {
+    msg('QR을 확인하는 중…');
+    api('qr', { key: key }, function (r) {
+      if (r.ok) { grant(r.token, 'view', r.exp); toast('QR로 열었습니다 (조회 전용)'); return; }
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      if (r.code === 'locked') { showLock(r.remainSec); return; }
+      if (r.code === 'badkey') { msg('이 QR은 쓸 수 없습니다. 재발급된 뒤의 QR인지 확인해 주세요.'); return; }
+      if (r.code === 'noqr') { msg('아직 관리자 QR이 발급되지 않았습니다. PIN으로 들어간 뒤 보안 탭에서 만들어 주세요.'); return; }
+      if (r.code === 'offline' || r.code === 'badresp') { msg('인증 서버에 닿지 않았습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+      msg('QR을 확인하지 못했습니다. PIN으로 들어가 주세요.');
+    });
+  }
+
+  $('enter').addEventListener('click', tryPin);
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryPin(); });
+  function tryPin() {
+    if (S.locked) return;
+    var v = $('pw').value.trim();
+    $('pw').value = '';
+    if (v.length < 4) { msg('PIN을 다시 확인해 주세요.'); $('pw').focus(); return; }
+    if (!S.endpoint) { enterApp(); return; }
+    msg('확인하는 중…');
+    $('enter').disabled = true;
+    api('verify', { pin: v }, function (r) {
+      $('enter').disabled = false;
+      if (r.ok) { grant(r.token, r.scope, r.exp); return; }
+      if (r.code === 'locked') { showLock(r.remainSec, r.reason); return; }
+      if (r.code === 'nosetup') { msg('서버에 PIN이 아직 설정되지 않았습니다.'); return; }
+      if (r.code === 'offline' || r.code === 'badresp') { msg('인증 서버에 닿지 않았습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+      msg('PIN이 맞지 않습니다. 남은 시도 횟수는 알려 드리지 않습니다(대입 방지).');
+    });
+  }
+
+  $('btnOpenAnyway').addEventListener('click', function () { if (!S.endpoint) enterApp(); });
+
+  /* ---- 카메라 QR ---- */
+  $('btnCam').addEventListener('click', function () {
+    if (!S.endpoint) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('이 브라우저는 카메라를 쓸 수 없습니다. ‘사진에서 QR’을 눌러 주세요.'); return; }
+    if (!('BarcodeDetector' in window)) { msg('이 브라우저는 카메라 QR 인식을 지원하지 않습니다. ‘사진에서 QR’을 눌러 주세요.'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (st) {
+      var v = $('cam'); $('camWrap').hidden = false; v.srcObject = st; v.play();
+      var det = new BarcodeDetector({ formats: ['qr_code'] });
+      var stop = false;
+      S.camStop = function () { stop = true; st.getTracks().forEach(function (t) { t.stop(); }); $('camWrap').hidden = true; };
+      (function loop() {
+        if (stop) return;
+        det.detect(v).then(function (codes) {
+          if (codes && codes.length) { S.camStop(); takePayload(codes[0].rawValue); }
+          else setTimeout(loop, 350);
+        }).catch(function () { setTimeout(loop, 500); });
+      })();
+    }).catch(function () { msg('카메라를 열 수 없습니다. ‘사진에서 QR’을 눌러 주세요.'); });
+  });
+  $('btnCamStop').addEventListener('click', function () { if (S.camStop) S.camStop(); });
+
+  /* ---- 사진에서 QR (사진은 서버로 보내지 않는다: 브라우저 안에서만 해독) ---- */
+  $('qrFile').addEventListener('change', function () {
+    var f = (this.files || [])[0]; this.value = '';
+    if (!f) return;
+    if (!S.endpoint) { msg('인증 서버가 연결되면 사진 QR을 쓸 수 있습니다.'); return; }
+    msg('사진에서 QR을 읽는 중…');
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var cv = document.createElement('canvas');
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.getContext('2d').drawImage(img, 0, 0);
+      var done = function (txt) {
+        if (!txt) { msg('사진에서 QR을 찾지 못했습니다. QR이 크게 나온 사진으로 다시 해보세요.'); return; }
+        takePayload(txt);
+      };
+      if ('BarcodeDetector' in window) {
+        new BarcodeDetector({ formats: ['qr_code'] }).detect(img)
+          .then(function (c) { done(c && c.length ? c[0].rawValue : ''); })
+          .catch(function () { viaJsQR(); });
+      } else viaJsQR();
+      function viaJsQR() {
+        loadJsQR(function (jsQR) {
+          if (!jsQR) { msg('이 브라우저에서는 사진 QR을 읽을 수 없습니다.'); return; }
+          var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+          var out = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' });
+          done(out && out.data ? out.data : '');
+        });
+      }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); msg('사진을 열지 못했습니다.'); };
+    img.src = url;
+  });
+  $('btnQrFile').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('qrFile').click(); } });
+
+  function loadJsQR(cb) {
+    if (window.jsQR) return cb(window.jsQR);
+    var s = document.createElement('script');
+    s.src = '../assets/jsqr.min.js';
+    s.onload = function () { cb(window.jsQR || null); };
+    s.onerror = function () { cb(null); };
+    document.head.appendChild(s);
+  }
+
+  function takePayload(txt) {
+    var t = String(txt || '');
+    var m = t.match(/[#?&]qr=([A-Za-z0-9_-]{8,64})/);
+    if (!m) { msg('이 사진의 QR은 관리자용이 아닙니다.'); return; }
+    useQr(m[1]);
+  }
+
+  function enterApp() {
+    $('gate').hidden = true; $('app').hidden = false;
+    applyScope();
+    loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm(); loadRequests();
+    if (S.scope === 'full' && S.endpoint) { secLoad(); startWatch(); }
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+
+  function applyScope() {
+    var view = S.scope === 'view';
+    document.body.classList.toggle('ro', view);
+    var st = $('authState');
+    if (view) {
+      st.innerHTML = '<b>QR(조회 전용)로 열었습니다.</b> 목록만 볼 수 있고, 변경·발급은 PIN으로 들어가야 합니다.';
+      st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
+    } else if (!S.endpoint) {
+      st.innerHTML = '<b>잠금 없음.</b> 인증 서버 연결 전이라 누구나 이 화면을 열 수 있습니다. 이름·연락처는 가려서 보여 주고, 원본 개인정보는 여기에 두지 않습니다.';
+      st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
+    } else {
+      st.innerHTML = '<b>서버 인증을 통과했습니다.</b> 이 세션은 ' + (S.exp ? fmtTime(S.exp) : '잠시') + '까지 유효합니다. QR은 조회 전용, PIN은 전체 권한입니다.';
+      st.style.color = '#2F5D4A'; st.style.background = '#F3FAF5'; st.style.borderColor = '#BFD9CB';
+    }
+    var secTab = document.querySelector('.tabs [data-tab="sec"]');
+    if (secTab) secTab.hidden = view || !S.endpoint;
+    var addTab = document.querySelector('.tabs [data-tab="add"]');
+    if (addTab) addTab.hidden = view;
+    ['voice', 'requests'].forEach(function (k) { var el = $('p-' + k); if (el) { if (view) el.setAttribute('data-ro', ''); else el.removeAttribute('data-ro'); } });
+    if (view) {
+      var on = document.querySelector('.panel.on');
+      if (on && (on.id === 'p-add' || on.id === 'p-sec')) switchTab('issued');
+    }
+  }
+
+  function startWatch() {
+    if (watchTimer) clearInterval(watchTimer);
+    watchTimer = setInterval(function () {
+      if (!S.tok) return;
+      if (S.exp && Math.floor(Date.now() / 1000) > S.exp) {
+        clearInterval(watchTimer);
+        clearSession();
+        $('app').hidden = true; $('gate').hidden = false;
+        gateNote();
+        msg('세션이 만료되었습니다. 다시 인증해 주세요.');
+        return;
+      }
+      if ($('p-sec') && $('p-sec').classList.contains('on')) secLoad();
+    }, 30000);
+  }
+
+  /* ---------- ⑦ 보안 ---------- */
+  function secMsg(t, ok) { var el = $('secMsg'); el.textContent = t || ''; el.style.color = ok === false ? '#B4364A' : 'var(--bd-dim)'; }
+
+  function secLoad() {
+    if (!S.endpoint || S.scope !== 'full') return;
+    api('status', { t: S.tok }, function (r) {
+      if (!r.ok) { if (r.code === 'expired' || r.code === 'auth') { clearSession(); $('app').hidden = true; $('gate').hidden = false; gateNote(); msg('세션이 만료되었습니다. 다시 인증해 주세요.'); } return; }
+      var k = [];
+      k.push('<span class="' + (r.lockedDevices ? 'bad' : '') + '">잠긴 기기 ' + r.lockedDevices + '대</span>');
+      k.push('<span' + (r.locked ? ' class="bad"' : '') + '>' + (r.locked ? '이 기기 잠금 · ' + mmss(r.remainSec) + ' 남음' : '이 기기 잠금 없음') + '</span>');
+      k.push('<span>이 기기 실패 10분 ' + r.fails.w10 + ' · 1시간 ' + r.fails.h1 + ' · 오늘 ' + r.fails.d1 + '</span>');
+      k.push('<span>세션 ' + (r.token ? mmss(r.token.exp - r.now) + ' 남음' : '만료') + '</span>');
+      k.push('<span>PIN ' + (r.pinSet ? '설정됨' : '미설정') + '</span>');
+      k.push('<span>관리자 QR ' + (r.qrSet ? '발급됨' : '없음') + '</span>');
+      $('secKpi').innerHTML = k.join('');
+      var rec = r.recent || [];
+      $('secRecent').innerHTML = rec.length ? rec.slice().reverse().map(function (e) {
+        var label = { fail: 'PIN 실패', lock: '자동 잠금', unlock_auto: '잠금 자동 해제', unlock_owner: '잠금 해제(사장님)', qr_rotate: 'QR 재발급', qr_ok: 'QR 사용', verify_ok: 'PIN 통과' }[e.type] || e.type;
+        return '<div class="row"><div><div class="nm">' + esc(label) + (e.reason ? ' · ' + esc(e.reason) : '') + '</div><div class="mt">' + esc(fmtTime(e.at)) + '</div></div></div>';
+      }).join('') : '<div class="empty">기록이 없습니다.</div>';
+    });
+  }
+
+  $('secUnlock').addEventListener('click', function () {
+    if (!confirm('지금 잠긴 기기의 잠금을 모두 풀까요?\n해제 시각과 ‘사장님 해제’가 서버 기록에 남습니다.')) return;
+    api('unlock', { t: S.tok, target: 'all' }, function (r) {
+      if (!r.ok) { secMsg('잠금을 풀지 못했습니다 (' + (r.code || '오류') + ')', false); return; }
+      secMsg('잠금을 풀었습니다 · ' + (r.cleared || []).length + '대 · ' + fmtTime(r.at), true);
+      toast('잠금을 풀었습니다'); secLoad();
+    });
+  });
+
+  $('secRotate').addEventListener('click', function () {
+    if (!confirm('관리자 QR을 새로 만들까요?\n지금 쓰는 QR은 즉시 무효가 됩니다.')) return;
+    api('rotate', { t: S.tok }, function (r) {
+      if (!r.ok) { secMsg('QR을 만들지 못했습니다 (' + (r.code || '오류') + ')', false); return; }
+      showQr(r.key, r.at);
+      secMsg('새 QR을 만들었습니다. 이전 QR은 이제 쓸 수 없습니다.', true);
+      toast('관리자 QR을 새로 만들었습니다'); secLoad();
+    });
+  });
+
+  $('secLogout').addEventListener('click', function () {
+    if (!confirm('이 기기에서 로그아웃할까요? 다시 PIN이나 QR이 필요합니다.')) return;
+    var t = S.tok;
+    api('logout', { t: t }, function () {
+      clearSession(); if (watchTimer) clearInterval(watchTimer);
+      $('app').hidden = true; $('gate').hidden = false; gateNote(); msg('로그아웃했습니다.', true);
+    });
+  });
+
+  function showQr(key, at) {
+    var url = location.origin + location.pathname + '#qr=' + key;
+    var cv = $('qrCanvas'), ctx = cv.getContext('2d');
+    var q; try { q = qrcode(0, 'M'); q.addData(url); q.make(); } catch (e) { secMsg('QR을 그리지 못했습니다.', false); return; }
+    var n = q.getModuleCount(), pad = 4, cell = Math.floor(cv.width / (n + pad * 2));
+    var w = cell * (n + pad * 2);
+    cv.width = w; cv.height = w;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, w);
+    ctx.fillStyle = '#221A26';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect((c + pad) * cell, (r + pad) * cell, cell, cell);
+    $('qrBox').hidden = false; $('qrNone').hidden = true;
+    $('qrMeta').innerHTML = '발급 ' + esc(fmtTime(at)) + ' · <b>조회 전용</b><br>재발급하면 이 QR은 즉시 무효가 됩니다.';
+    $('qrOpen').href = url;
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
-      ['wait', 'issued', 'add', 'contract', 'voice', 'requests'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
+      ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
+      if (b.dataset.tab === 'sec') secLoad();
     });
   });
+
+  function switchTab(k) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x.dataset.tab === k); });
+    ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (n) { $('p-' + n).classList.toggle('on', n === k); });
+  }
 
   /* ---------- ① 대기 ---------- */
   function approveLink(p) {
@@ -283,9 +693,12 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         }
         $('waitList').innerHTML = list.map(function (p, i) {
           var a = approveLink(p);
+          var btn = (S.scope === 'view')
+            ? '<span class="btn" style="opacity:.5" title="QR 조회 모드">승인은 PIN 세션에서</span>'
+            : '<a class="btn pri" href="' + esc(a.href) + '" target="_blank" rel="noopener" data-approve="' + i + '">' + a.label + '</a>';
           return '<div class="row"><div><div class="nm">' + esc(p.name) + '</div>' +
             '<div class="mt">' + esc(p.phone || '') + (p.area ? ' · ' + esc(p.area) : '') + (p.at ? ' · ' + esc(String(p.at).slice(0, 10)) : '') + '</div></div>' +
-            '<div class="r"><a class="btn pri" href="' + esc(a.href) + '" target="_blank" rel="noopener" data-approve="' + i + '">' + a.label + '</a>' +
+            '<div class="r">' + btn +
             '<a class="btn" href="../join/">신청 화면</a></div></div>';
         }).join('');
         Array.prototype.forEach.call($('waitList').querySelectorAll('[data-approve]'), function (b) {
@@ -551,6 +964,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
   ['aName', 'aTitle', 'aPhone', 'aEmail', 'aArea', 'aIntro'].forEach(function (id) { $(id).addEventListener('input', preview); });
   $('aPhoto').addEventListener('change', preview);
   buildEntry(); preview();
+  boot();
 })();
 </script>
 <script src="../assets/site-footer.js"></script>

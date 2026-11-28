@@ -3103,6 +3103,13 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   color:#8F4162;font-size:13px;line-height:1;cursor:pointer}
 [data-view="web"] .cf-install{left:auto;right:24px;bottom:24px;max-width:360px}
 @media (max-width:360px){.cf-install-tx b{font-size:12px}.cf-install-tx span{font-size:10.5px}}
+
+/* 푸터 작은 글씨 — 탭과 겹치지 않게, 손가락으로 누를 수 있게 (v7.5) */
+.cf-foot-meta{gap:2px 10px}
+.cf-foot-meta button,.cf-foot-meta a{min-height:44px;display:inline-flex;align-items:center;font-size:10px}
+[data-view="mobile"] .cf-foot{padding:4px 12px calc(6px + env(safe-area-inset-bottom));min-height:0}
+[data-view="mobile"] .cf-foot-meta{margin-top:2px;padding-top:4px;row-gap:0}
+[data-view="mobile"] .cf-tabs{margin-top:2px}
 </style>
 <link rel="stylesheet" href="../rewards.css">
 <link rel="stylesheet" href="../viewswitch.css">
@@ -3136,7 +3143,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <button class="cf-tool" id="cfManualBtn" type="button" aria-haspopup="dialog" aria-controls="cfManualSheet">
           <span class="ic" aria-hidden="true">📖</span><span class="tx">사용 매뉴얼</span></button>
         <button class="cf-tool cf-admin" id="cfAdminBtn" type="button" aria-haspopup="dialog"
-                aria-controls="cfPinSheet" aria-label="관리자 입장 — 관련자 비밀번호">
+                aria-controls="cfPinSheet" aria-label="관리자 화면 열기">
           <span class="ic" aria-hidden="true">🔑</span><span class="tx">관리자</span></button>
       </div>
     </div>
@@ -3290,7 +3297,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
             <h2>파리 라이브</h2>
             <p>여러 대의 카메라로 찍어 바로 보여 주는 화면</p>
           </div>
-          <a class="cf-more" href="../multicam/">멀티캠 보기 <span aria-hidden="true">→</span></a>
+          <a class="cf-more" href="../live/">파리 라이브 <span aria-hidden="true">→</span></a>
         </div>
         <div class="cf-mediagrid">
           <a class="cf-media" href="../multicam/">
@@ -3298,12 +3305,12 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
               <img src="shots/live-multicam.png" alt="8컷 멀티캠 콘셉트 화면" loading="lazy" width="1280" height="720">
               <span class="play" aria-hidden="true">▶</span>
             </span>
-            <span class="meta"><b>8컷 멀티캠</b><i>촬영 콘셉트 데모 · 카메라 8대 구성</i></span>
+            <span class="meta"><b>8컷 멀티캠</b><i>촬영 구성 · 카메라 8대</i></span>
           </a>
           <div class="cf-videotx">
             <p>매장 촬영과 클래스 중계를 <b>여러 화면으로 나눠</b> 보여 주는 구성입니다.</p>
-            <p class="note">고화질 CCTV 연동은 <b>지금은 데모</b>입니다. 실제 매장 카메라와 붙이는 일은 협의한 뒤 진행합니다.</p>
-            <a class="cf-btn ghost" href="../multicam/">멀티캠 콘셉트 보기</a>
+            <p class="note">매장 CCTV 연동은 <b>아직 준비 중</b>입니다. 실제 매장 카메라와 붙이는 일은 상담과 동의 절차를 거쳐 진행합니다.</p>
+            <a class="cf-btn ghost" href="../live/">파리 라이브 보기</a>
           </div>
         </div>
       </section>
@@ -3388,7 +3395,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           <div class="sg-col">
             <h3>사장님으로 보기</h3>
             <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 비밀번호 <b>1234</b></li>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 <b>예시</b> 화면(잠금 없음). 실제 관리는 <a href="../admin/">/admin/</a>에서 PIN·QR 인증 후입니다.</li>
               <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
               <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
               <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
@@ -3592,7 +3599,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <button class="kb-key" type="button" data-k="0">0</button>
         <button class="kb-key is-ghost" type="button" data-k="back" aria-label="한 자리 지우기">←</button>
       </div>
-      <div class="kb-note"><b>데모 PIN은 1234</b>예요. 입력한 PIN은 어디에도 저장하지 않아요.</div>
+      <div class="kb-note">여기서 누른 값은 <b>저장하지 않습니다.</b> 실제 잠금은 /admin/의 서버 인증이 합니다.</div>
     </div>
   </div>
 
@@ -3889,8 +3896,6 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <a href="../brand/">브랜드</a>
       <span class="sep" aria-hidden="true"></span>
       <a href="../brand/#brand-kit">브랜드 킷 의뢰</a>
-      <span class="sep" aria-hidden="true"></span>
-      <a href="../clover/">파리 클로버</a>
       <span class="grow"></span>
       <span class="ver" data-ver-label>v7.4</span>
     </div>
@@ -3912,7 +3917,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         <button type="button" data-k="0">0</button>
         <button class="ghost" type="button" data-k="back" aria-label="한 자리 지우기">←</button>
       </div>
-      <p class="cf-hint">데모 PIN은 <b>1234</b>예요. 입력한 PIN은 저장하지 않아요.</p>
+      <p class="cf-hint">예시 화면이라 <b>잠금이 아닙니다.</b> 실제 관리는 /admin/에서 PIN·QR로 들어갑니다. 누른 값은 저장하지 않아요.</p>
     </div>
   </div>
 
@@ -4021,7 +4026,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 <ul>
   <li><b>파리 아카데미</b>: 상단 탭의 파리 시네마에서 라이브·다시보기 클래스 샘플을 봅니다.</li>
   <li><b>파리 클로버</b>: 주소 뒤에 <b>/clover/</b> — 캐릭터를 돌보는 작은 게임입니다.</li>
-  <li><b>파리 라이브</b>: 주소 뒤에 <b>/multicam/</b> — 촬영 콘셉트 데모입니다.</li>
+  <li><b>파리 라이브</b>: 주소 뒤에 <b>/live/</b> — 라이브 클래스·촬영 안내입니다. 촬영 화면은 /multicam/에서 봅니다.</li>
 </ul>
 <figure class="ps-m-fig"><img src="shots/manual-academy.png" alt="아카데미 화면" loading="lazy"><figcaption>아카데미 — 라이브·다시보기 클래스</figcaption></figure>
 
@@ -4035,9 +4040,9 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
 <h3 id="m-admin"><span class="n">07</span>관리자 모드</h3>
 <ol>
-  <li>오른쪽 위 <b>🔑 관리자</b>를 누르면 비밀번호 입력 창이 열립니다.</li>
-  <li>비밀번호는 <b>관리자에게 문의</b>하세요. 이 매뉴얼에는 적지 않습니다.</li>
-  <li>들어가면 버튼이 <b>관리자 모드</b>로 바뀌고, 게시판·쇼핑몰 관리와 광고 배너·포인트·할인 티켓·콘텐츠 설정이 열립니다.</li>
+  <li>오른쪽 위 <b>🔑 관리자</b>를 누르면 <b>예시</b> 관리자 화면이 열립니다(잠금 아님 — 둘러보기용).</li>
+  <li>실제 관리는 <b>/admin/</b>에서 PIN 또는 관리자 QR(조회 전용)로 들어갑니다. PIN·QR 발급 관리는 그 화면의 <b>⑦ 보안</b> 탭에서 합니다.</li>
+  <li>들어가면 게시판·쇼핑몰 관리와 광고 배너·포인트·할인 티켓·콘텐츠 설정이 열립니다.</li>
   <li>나올 때는 운영자 모드 창의 <b>관리자 나가기</b>를 누릅니다.</li>
 </ol>
 
@@ -4911,7 +4916,8 @@ function renderAll() {
    ============================================================ */
 'use strict';
 
-const ADMIN_PIN = '1234';
+/* 예시 화면: 별도 PIN을 두지 않는다. 실제 잠금은 /admin/ 서버 인증이 한다. */
+const DEMO_ADMIN = true;
 const ACC_KEY = 'paris-shop-accounts-v1';
 const SESS_KEY = 'paris-shop-session-v1';
 
@@ -5033,7 +5039,7 @@ function renderPin() {
       <button type="button" class="del" data-k="del" aria-label="지우기">⌫</button>
     </div>
     <button class="pinback" type="button" data-exit-admin>쇼핑몰로 돌아가기</button>
-    <div class="demopin">데모 PIN <b>1234</b> · 실제 서비스에서는 계정 권한으로 보호돼요.<br>입력한 PIN은 저장되지 않아요.</div>
+    <div class="demopin">예시 화면이라 <b>잠금이 아닙니다.</b> 실제 관리자 화면은 /admin/에서 PIN·QR로 들어갑니다.<br>여기서 누른 값은 저장되지 않아요.</div>
   </div>`;
 }
 function pinKey(k) {
@@ -5041,18 +5047,10 @@ function pinKey(k) {
   if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
   pinBuf += k;
   if (pinBuf.length === 4) {
-    if (pinBuf === ADMIN_PIN) {
-      adminUnlocked = true; pinBuf = ''; pinErr = '';
-      S.adminTab = 'prod';
-      renderAdmin();
-      toast('관리자 화면으로 들어왔어요');
-    } else {
-      pinErr = 'PIN이 맞지 않아요. 다시 입력해 주세요.';
-      pinBuf = '';
-      renderPin();
-      const el = document.querySelector('#adminBody .pinwrap');
-      if (el) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 450); }
-    }
+    adminUnlocked = true; pinBuf = ''; pinErr = '';
+    S.adminTab = 'prod';
+    renderAdmin();
+    toast('예시 관리자 화면이에요 · 실제 관리는 /admin/에서');
     return;
   }
   renderPin();
@@ -6077,7 +6075,7 @@ window.PARIS_SHOP = {
 (function(){
   "use strict";
   var KEY = "cafe-keycap-board-demo-v2";
-  var DEMO_PIN = "1234";
+  /* 예시 화면: 별도 PIN을 두지 않는다. 실제 잠금은 /admin/ 서버 인증이 한다. */
   var BASE_REV = 36;
   var MAX_TXT = 50, MAX_REPLY = 80;
   var EMOJIS = ["☕","🍓","🥐","🍰","😊","✨","📖","🎧","🌷"];
@@ -6650,17 +6648,9 @@ window.PARIS_SHOP = {
     renderPin();
     if (state.pin.length === 4){
       setTimeout(function(){
-        if (state.pin === DEMO_PIN){
-          closePin();
-          switchView("admin");
-          toast("사장님 화면으로 들어왔어요");
-        }else{
-          var dots = $("kbPinDots");
-          dots.classList.add("is-bad");
-          setTimeout(function(){ dots.classList.remove("is-bad"); }, 460);
-          state.pin = ""; renderPin();
-          toast("PIN이 맞지 않아요 · 데모 PIN은 1234");
-        }
+        closePin();
+        switchView("admin");
+        toast("예시 화면으로 들어왔어요 · 실제 관리는 /admin/에서");
       }, 140);
     }
   }
@@ -6824,7 +6814,7 @@ window.PARIS_SHOP = {
    파리(PARIS) 통합 홈 — 한 페이지 흐름
    · 위에서 아래로: 키캡 플레이 → 커뮤니티 → MD 추천 → 추천 파트너
    · 탭(웹 상단 / 모바일 하단)은 섹션으로 스크롤 이동
-   · 관리자(PIN 1234)는 게시판·쇼핑몰·광고·포인트·티켓 화면을 겹쳐 연다
+   · 관리자는 게시판·쇼핑몰·광고·포인트·티켓 화면을 겹쳐 연다
    ========================================================================== */
 (function () {
   'use strict';
@@ -6834,7 +6824,7 @@ window.PARIS_SHOP = {
 
   var DEFAULT_BRAND = '파리(PARIS) 목동점';
   var BRAND_KEY = 'paris-brand-v1';
-  var ADMIN_PIN = '1234';
+  var DEMO_ADMIN = true;
 
   var page = $('.cf-page');
   var toastEl = $('#cfToast');
@@ -7636,20 +7626,10 @@ window.PARIS_SHOP = {
     renderDots();
     if (pinBuf.length === 4) {
       setTimeout(function () {
-        if (pinBuf === ADMIN_PIN) {
-          pinBuf = ''; renderDots();
-          sheet('cfPinSheet', false);
-          unlockAdmin();
-          sheet('cfAdminSheet', true);
-        } else {
-          var box = document.getElementById('cfPinDots');
-          if (box) {
-            box.classList.add('bad');
-            setTimeout(function () { box.classList.remove('bad'); }, 440);
-          }
-          pinBuf = ''; renderDots();
-          toast('PIN이 맞지 않아요 · 데모 PIN은 1234');
-        }
+        pinBuf = ''; renderDots();
+        sheet('cfPinSheet', false);
+        unlockAdmin();
+        sheet('cfAdminSheet', true);
       }, 140);
     }
   }
@@ -7680,7 +7660,7 @@ window.PARIS_SHOP = {
     if (adminBtn) {
       adminBtn.classList.remove('on');
       adminBtn.innerHTML = '<span class="ic" aria-hidden="true">🔑</span><span class="tx">관리자</span>';
-      adminBtn.setAttribute('aria-label', '관리자 입장 — 관련자 비밀번호');
+      adminBtn.setAttribute('aria-label', '관리자 화면 열기');
     }
     try { if (window.KB_BOARD && KB_BOARD.exitAdmin) KB_BOARD.exitAdmin(); } catch (e) {}
     try { if (window.PARIS_SHOP && PARIS_SHOP.exitAdmin) PARIS_SHOP.exitAdmin(); } catch (e) {}

@@ -86,11 +86,9 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
   </header>
 
   <div class="gate" id="gate">
-    <b>관리자 확인</b>
-    <p>대시보드는 관리자만 봅니다. 비밀번호는 사이트 관례와 같습니다.</p>
-    <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="관리자 비밀번호">
-    <button id="pwGo" type="button">열기</button>
-    <p id="pwMsg" style="color:#B4364A"></p>
+    <b>이 기기의 기록만 보는 대시보드</b>
+    <p>서버 기록은 이 화면에 없습니다. 이 브라우저에 남은 기록만 세므로 기기를 바꾸면 0부터 시작합니다. 전체 관리자 화면은 <b>/admin/</b>에서 PIN·QR 인증 후에 열립니다(비밀번호 안내는 화면에 두지 않습니다).</p>
+    <button id="pwGo" type="button">이 기기 기록 보기</button>
   </div>
 
   <div id="panel" hidden>
@@ -151,12 +149,9 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
   }
   if (OK) open();
   $('pwGo').onclick = function () {
-    if ($('pw').value === '1234') {
-      try { sessionStorage.setItem('paris-insight-ok', '1'); } catch (e) {}
-      open();
-    } else { $('pwMsg').textContent = '비밀번호가 맞지 않아요'; }
+    try { sessionStorage.setItem('paris-insight-ok', '1'); } catch (e) {}
+    open();
   };
-  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pwGo').click(); });
 
   var LABEL = { pageview: '페이지뷰', game_start: '게임 시작', song_select: '곡 선택', game_finish: '완주', rating: '평가', feedback: '의견' };
 
@@ -234,5 +229,6 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
 </script>
 <script src="../viewswitch.js"></script>
 <script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
 </body>
 </html>
