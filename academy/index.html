@@ -36,6 +36,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/cinema-player.css">
+<script src="../assets/cinema-player.js"></script>
 <link rel="stylesheet" href="../viewswitch.css">
 <style>
 :root{
@@ -215,6 +217,7 @@ p{margin:0}
 .player .info{padding:12px 14px}
 .player .info b{font-size:13.5px}
 .player .info p{font-size:11.5px;color:var(--dim);margin-top:3px}
+.player .ac-hintline{margin:0;padding:0 14px 14px;font-size:11.5px;color:var(--dim);line-height:1.5}
 .chaps{display:flex;flex-direction:column;gap:0;padding:0 14px 12px}
 .chap{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink2)}
 .chap .n{width:17px;height:17px;border-radius:50%;background:#F2E8D9;color:#8A7452;font-size:9.5px;font-weight:800;
@@ -402,23 +405,19 @@ p{margin:0}
 
   <section class="ac-sec" id="vod">
     <div class="wrap">
-      <div class="ac-head"><div><h2>다시보기</h2><p>지난 라이브를 회차별로. 90일 동안 몇 번이든.</p></div></div>
+      <div class="ac-head"><div><h2>다시보기</h2><p>지금은 아카데미 화면을 소개하는 제작 영상입니다. 실제 수업 다시보기는 촬영 뒤에 올라갑니다.</p></div></div>
       <div class="vod">
         <div class="player">
-          <div class="screen">
-            <img src="live/thumb-1.jpg" alt="피아노 라이브 1주 차 다시보기" width="640" height="360">
-            <button class="play" id="acPlay" type="button" aria-label="다시보기 재생">▶</button>
+          <div class="cp" id="acPlayer" data-cp data-silent="1" tabindex="0" role="group"
+               data-src="live/live-piano-1.mp4" data-poster="live/thumb-1.jpg" data-title="피아노 첫걸음"
+               aria-label="다시보기 플레이어">
+            <video playsinline preload="metadata" aria-label="피아노 첫걸음"></video>
           </div>
-          <div class="bar" aria-hidden="true"><i id="acProg"></i></div>
           <div class="info">
-            <b>1주 차 · 코드 네 개로 한 곡</b>
-            <p>정하윤 · 12:34 · 지금 35%까지 봤어요</p>
+            <b id="acTitle">피아노 첫걸음</b>
+            <p id="acMeta">제작 애니메이션 · 0:10 · 소리 없음 · 실제 수업 녹화가 아닙니다</p>
           </div>
-          <div class="chaps">
-            <div class="chap"><span class="n">1</span><span>오리엔테이션 — 손 모양과 자리</span><span class="d">3:20</span></div>
-            <div class="chap on"><span class="n">2</span><span>C–Am–F–G, 네 코드</span><span class="d">12:40</span></div>
-            <div class="chap"><span class="n">3</span><span>한 곡으로 이어 붙이기</span><span class="d">9:10</span></div>
-          </div>
+          <p class="ac-hintline">아래 카드를 고르면 이 화면에서 바로 재생됩니다. 화면을 누르면 재생·일시정지, 아래 바에서 위치를 옮깁니다.</p>
         </div>
         <div class="rp-grid" id="rpGrid"></div>
       </div>
@@ -642,12 +641,11 @@ p{margin:0}
   }
 
   /* 다시보기 그리드 */
+  /* 실제로 있는 파일 3편만. 길이는 파일에서 읽은 값(10·8·8초) 그대로. */
   var RP = [
-    { t: '1주 차 · 코드 네 개로 한 곡', who: '정하윤', dur: '12:34', badge: 'REPLAY', img: 'live/thumb-1.jpg', src: 'live/live-piano-1.mp4' },
-    { t: '2주 차 · 왼손 반주와 박자', who: '정하윤', dur: '09:10', badge: 'NEW', img: 'live/thumb-2.jpg', src: 'live/live-piano-1.mp4' },
-    { t: '3주 차 · 건반 위 손 모양', who: '정하윤', dur: '14:02', badge: 'REPLAY', img: 'live/thumb-3.jpg', src: 'live/live-piano-1.mp4' },
-    { t: '라테아트 · 하트 푸어링', who: '김도현', dur: '08:20', badge: 'REPLAY', img: 'live/thumb-4.jpg', src: 'live/live-latte.mp4' },
-    { t: '브랜딩 · 사진 톤 잡기', who: '김도현', dur: '11:05', badge: 'REPLAY', img: 'live/thumb-5.jpg', src: 'live/live-brand.mp4' }
+    { t: '피아노 첫걸음', who: '제작 영상', dur: '0:10', badge: '제작', img: 'live/thumb-1.jpg', src: 'live/live-piano-1.mp4' },
+    { t: '라테아트 · 하트 푸어링', who: '제작 영상', dur: '0:08', badge: '제작', img: 'live/thumb-4.jpg', src: 'live/live-latte.mp4' },
+    { t: '브랜딩 · 사진 톤', who: '제작 영상', dur: '0:08', badge: '제작', img: 'live/thumb-5.jpg', src: 'live/live-brand.mp4' }
   ];
   var rpGrid = document.getElementById('rpGrid');
   if (rpGrid) {
@@ -656,9 +654,8 @@ p{margin:0}
         '<img src="' + r.img + '" alt="' + esc(r.t) + ' 썸네일" width="640" height="360" loading="lazy" data-fb>' +
         '<video muted loop playsinline preload="none" src="' + r.src + '" poster="' + r.img + '" aria-hidden="true"></video>' +
         '<span class="ov" aria-hidden="true"></span>' +
-        '<span class="bd' + (r.badge === 'NEW' ? ' new' : '') + '">' + r.badge + '</span>' +
+        '<span class="bd">' + r.badge + '</span>' +
         '<span class="du">' + r.dur + '</span>' +
-        '<span class="pl" aria-hidden="true">▶</span>' +
         '<span class="meta2"><b>' + esc(r.t) + '</b><i>' + esc(r.who) + ' · ' + r.dur + '</i></span>' +
       '</button>';
     }).join('');
@@ -719,11 +716,11 @@ p{margin:0}
     card.addEventListener('blur', off);
     card.addEventListener('click', function () {
       var r = RP[+card.dataset.i];
-      var p = document.querySelector('.player .info b');
-      var info = document.querySelector('.player .info p');
-      if (p) p.textContent = r.t;
-      if (info) info.textContent = r.who + ' · ' + r.dur + ' · 다시보기';
+      if (acApi) { acApi.setSource(r.src, r.img, r.t); acApi.play(); }
+      if (acTitle) acTitle.textContent = r.t;
+      if (acMeta) acMeta.textContent = r.who + ' · ' + r.dur + ' · 소리 없음 · 실제 수업 녹화가 아닙니다';
       document.getElementById('vod').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { if (acApi) acApi.show(); }, 400);
     });
   });
 
@@ -744,22 +741,11 @@ p{margin:0}
   var hv = document.getElementById('acLiveVideo');
   if (hv && reduce) { try { hv.pause(); } catch (e) {} }
 
-  /* 플레이어 목업 */
-  var play = document.getElementById('acPlay');
-  var prog = document.getElementById('acProg');
-  var playing = false, pos = 0.35;
-  if (play) play.addEventListener('click', function () {
-    playing = !playing;
-    play.textContent = playing ? '❚❚' : '▶';
-    if (playing) step();
-  });
-  function step() {
-    if (!playing) return;
-    pos = Math.min(1, pos + 0.0016);
-    if (prog) prog.style.width = (pos * 100).toFixed(1) + '%';
-    if (pos >= 1) { playing = false; if (play) play.textContent = '▶'; return; }
-    setTimeout(step, 120);
-  }
+  /* 다시보기 플레이어 — 실제 파일을 그대로 재생한다 */
+  var acPlayer = document.getElementById('acPlayer');
+  var acTitle = document.getElementById('acTitle');
+  var acMeta = document.getElementById('acMeta');
+  var acApi = acPlayer && window.CinemaPlayer ? window.CinemaPlayer.init(acPlayer) : null;
 
   /* 신청 폼 */
   var form = document.getElementById('acForm');

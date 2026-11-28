@@ -217,6 +217,23 @@ h2{font-family:var(--font-display);font-weight:400;font-size:20.5px;letter-spaci
   width:20px;height:20px;border-radius:6px;display:grid;place-items:center;
   font-family:var(--font-display);font-size:11.5px;color:#fff;background:#7ea9d0;
 }
+/* 결과 플레이어 컨트롤 (v7.7) — 화면 위에는 아무것도 두지 않고, 조작할 때만 아래 바가 뜬다 */
+.player{cursor:pointer}
+.player:focus-visible{outline:3px solid #c48a2e;outline-offset:3px}
+.plbar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:8px;
+  padding:7px 8px;color:#FFF9F0;
+  background:linear-gradient(180deg,rgba(36,26,22,0),rgba(36,26,22,.62) 38%,rgba(36,26,22,.88));
+  transition:opacity .24s ease,transform .24s ease}
+.player.uihide .plbar{opacity:0;transform:translateY(8px);pointer-events:none}
+.plb{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;
+  background:transparent;color:#FFF9F0;cursor:pointer;padding:0}
+.plb svg{width:22px;height:22px;display:block}
+.plb:hover{background:rgba(255,255,255,.16)}
+.plb:focus-visible{outline:2px solid #FFD9E4;outline-offset:1px;background:rgba(255,255,255,.16)}
+.plt{flex:0 0 auto;font-family:var(--mono);font-size:12px;font-weight:700;color:#FFF9F0;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.plbar #timeline{height:44px;flex:1 1 90px;min-width:72px}
+@media (prefers-reduced-motion:reduce){.plbar{transition:none}}
 .anglebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .angle{
   flex:1 1 0;min-width:72px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -233,7 +250,7 @@ h2{font-family:var(--font-display);font-weight:400;font-size:20.5px;letter-spaci
 .angle[data-a="C"].on{background:#d0829f}
 .angle[data-a="D"].on{background:#6ea985}
 
-.tlwrap{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.tlwrap{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--dim2)}
 .tlnow{font-family:var(--mono);font-size:12.5px;color:#7f7268;font-variant-numeric:tabular-nums;min-width:58px}
 #timeline{
   -webkit-appearance:none;appearance:none;flex:1 1 160px;min-width:120px;height:30px;background:transparent;cursor:pointer;
@@ -520,9 +537,15 @@ img{max-width:100%;height:auto}
 
       <div class="result" id="resultBody" hidden>
         <div>
-          <div class="player">
+          <div class="player" id="plWrap" tabindex="0" role="group" aria-label="녹화 장면 플레이어 — 화면을 누르면 재생·일시정지">
             <canvas data-pl aria-hidden="true"></canvas>
             <span class="anglechip"><b id="plKey">A</b><span id="plName">정면</span></span>
+            <div class="plbar" id="plBar">
+              <button class="plb" id="playBtn" type="button" aria-label="녹화 장면 재생" aria-pressed="false"></button>
+              <span class="plt" id="tlNow">00:00:00</span>
+              <input id="timeline" type="range" min="0" max="10" step="0.05" value="0" aria-label="녹화 타임라인">
+              <span class="plt" id="tlDur">00:00:00</span>
+            </div>
           </div>
 
           <div class="anglebar" role="group" aria-label="앵글 선택">
@@ -532,11 +555,7 @@ img{max-width:100%;height:auto}
             <button class="angle" data-a="D" type="button" aria-pressed="false"><b>D</b><span>와이드</span></button>
           </div>
 
-          <div class="tlwrap">
-            <button class="btn sm" id="playBtn" type="button">▶ 재생</button>
-            <input id="timeline" type="range" min="0" max="10" step="0.05" value="0" aria-label="녹화 타임라인">
-            <span class="tlnow" id="tlNow">00:00:00</span>
-          </div>
+          <p class="tlwrap">화면을 누르면 재생·일시정지됩니다. 가운데 타임라인을 옮기면 그 순간의 앵글이 보입니다.</p>
         </div>
 
         <div class="cutbox">
@@ -1214,6 +1233,7 @@ function showResult(d){
   tl.max = String(d);
   tl.value = '0';
   $('#tlNow').textContent = fmt(0);
+  $('#tlDur') && ($('#tlDur').textContent = fmt(d*1000));
   $('#tlMaxText') && ($('#tlMaxText').textContent = fmt(d*1000));
 
   updatePlayBtn();
@@ -1251,10 +1271,34 @@ function updatePlayerUI(){
   syncTimelineUI();
 }
 
+/* 플레이어 컨트롤 바 — 재생 중 3초 조작이 없으면 숨고, 화면을 누르면 다시 뜬다 */
+var PLICON = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.6c0-.8.9-1.3 1.6-.9l9 5.7c.7.4.7 1.4 0 1.8l-9 5.7c-.7.4-1.6-.1-1.6-.9z" fill="currentColor"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.6" y="5.2" width="3.8" height="13.6" rx="1.3" fill="currentColor"/><rect x="13.6" y="5.2" width="3.8" height="13.6" rx="1.3" fill="currentColor"/></svg>'
+};
+var plHideT = null;
+function showBar(){
+  var w = $('#plWrap');
+  if(!w) return;
+  w.classList.remove('uihide');
+  clearTimeout(plHideT);
+  if(player.playing) plHideT = setTimeout(function(){ w.classList.add('uihide'); }, 3000);
+}
+function hideBarSoon(ms){
+  var w = $('#plWrap');
+  if(!w) return;
+  clearTimeout(plHideT);
+  plHideT = setTimeout(function(){ w.classList.add('uihide'); }, ms == null ? 3000 : ms);
+}
 function updatePlayBtn(){
   var b = $('#playBtn');
-  b.textContent = player.playing ? '❚❚ 일시정지' : '▶ 재생';
-  b.setAttribute('aria-label', player.playing ? '재생 일시정지' : '녹화 장면 재생');
+  b.innerHTML = player.playing ? PLICON.pause : PLICON.play;
+  b.setAttribute('aria-label', player.playing ? '일시정지' : (player.t >= state.dur - 0.03 ? '다시 재생' : '재생'));
+  b.setAttribute('aria-pressed', player.playing ? 'true' : 'false');
+  if(player.playing) showBar(); else {
+    var w = $('#plWrap');
+    if(w){ w.classList.remove('uihide'); clearTimeout(plHideT); }
+  }
 }
 
 function renderCuts(){
@@ -1340,9 +1384,10 @@ $('#timeline').addEventListener('input', function(){
   player.t = parseFloat(this.value) || 0;
   updatePlayBtn();
   updatePlayerUI();
+  showBar();
 });
 
-$('#playBtn').addEventListener('click', function(){
+function togglePlay(){
   if(player.playing){ player.playing = false; }
   else {
     if(player.t >= state.dur - 0.03) player.t = 0;
@@ -1350,6 +1395,24 @@ $('#playBtn').addEventListener('click', function(){
   }
   updatePlayBtn();
   say(player.playing ? '재생합니다.' : '일시정지했습니다.');
+}
+$('#playBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  togglePlay();
+});
+/* 화면 탭 = 재생/일시 (숨은 바를 먼저 꺼낸다) */
+$('#plWrap').addEventListener('click', function(e){
+  if($('#plBar').contains(e.target)) return;
+  if($('#plWrap').classList.contains('uihide')){ showBar(); return; }
+  togglePlay();
+});
+$('#plWrap').addEventListener('pointermove', function(){ if(player.playing) showBar(); });
+$('#plWrap').addEventListener('keydown', function(e){
+  if(e.target !== e.currentTarget) return;
+  if(e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter'){ e.preventDefault(); togglePlay(); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); player.playing = false; player.t = Math.max(0, player.t - 0.5); updatePlayBtn(); updatePlayerUI(); }
+  else if(e.key === 'ArrowRight'){ e.preventDefault(); player.playing = false; player.t = Math.min(state.dur, player.t + 0.5); updatePlayBtn(); updatePlayerUI(); }
+  else if(e.key === 'm' || e.key === 'M'){ /* 이 시연 화면에는 소리가 없습니다 */ }
 });
 
 $('#clearCuts').addEventListener('click', function(){
