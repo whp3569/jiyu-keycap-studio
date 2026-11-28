@@ -87,7 +87,7 @@
     var old = document.getElementById(GUARD_ID);
     if (old) old.remove();
     if (!missingHome && !missingBack) return;
-    var tabs = document.querySelector('.ps-tabs');
+    var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs');
     var tabsVisible = tabs && css(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 10;
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;

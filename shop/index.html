@@ -1558,7 +1558,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 <body class="vw-page">
 <div class="store-bar" role="note">파리(PARIS) 목동점 · 주문·결제는 매장에서 <span>가격은 기준 확인 중 — 매장에서 확정합니다</span></div>
 <style>html{--demo-h:0px}
-.mk-scope{top:var(--demo-h,0px)}
+.mk-scope{top:var(--demo-h,0px);height:calc(100% - var(--demo-h,0px))}
+html:not([data-view="web"]) .mk-scope .app{height:100%}
 .store-bar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
  background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
  padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}

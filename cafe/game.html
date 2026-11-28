@@ -452,7 +452,6 @@ b{font-weight:800}
 </head>
 <body data-theme="cream">
 
-<a id="exitBig" href="../cafe/" aria-label="원래 화면으로 나가기" style="position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:95;width:44px;height:44px;border-radius:12px;background:rgba(255,253,248,.94);border:1px solid rgba(180,87,122,.35);color:#8F4162;font:800 18px/1 -apple-system,sans-serif;display:grid;place-items:center;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)">✕</a>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <div class="k6-app" id="app">
@@ -2448,7 +2447,7 @@ window.V6_SONGS = [
   applyBrand();
   paintCoins();
   if (EMBED) { ctaBig.hidden = false; }
-  if (homeLink) homeLink.hidden = false;
+  if (homeLink && !EMBED) homeLink.hidden = false;
   var wantName = (WANT_SONG && BY_ID[WANT_SONG]) ? BY_ID[WANT_SONG].name : '';
   if (wantName) PLAY.song = BY_ID[WANT_SONG];
   renderHome();
