@@ -238,6 +238,8 @@ h1{font-size:30px;color:var(--ink)}
   /* 테마 5종 × 9 = 45종. 패드·조작·레이아웃은 그대로, 데이터만 바꾼다. */
   var FRUIT_IMG={'키위':'images/fruit/kiwi.jpg','딸기':'images/fruit/strawberry.jpg','복숭아':'images/fruit/peach.jpg','포도':'images/fruit/grape.jpg','레몬':'images/fruit/lemon.jpg','블루베리':'images/fruit/blueberry.jpg','체리':'images/fruit/cherry.jpg','오렌지':'images/fruit/orange.jpg','멜론':'images/fruit/melon.jpg'};
   var ANIMAL_IMG={'고양이':'animal/cat.webp','강아지':'animal/dog.webp','토끼':'animal/rabbit.webp','햄스터':'animal/hamster.webp','판다':'animal/panda.webp','여우':'animal/fox.webp','부엉이':'animal/owl.webp','펭귄':'animal/penguin.webp','코알라':'animal/koala.webp'};
+  var CAR_IMG={'경차':'car/kei.webp','세단':'car/sedan.webp','SUV':'car/suv.webp','트럭':'car/truck.webp',
+    '스포츠카':'car/sports.webp','오픈카':'car/convertible.webp','택시':'car/taxi.webp','버스':'car/bus.webp','오토바이':'car/moto.webp'};
   /* ── 상판 규칙(공통) ─────────────────────────────────────────
      테마 5종이 모두 이 함수 하나로 키캡 상판을 그린다. 비율을 테마마다 따로
      계산하지 않는다. 64 단위 상자 기준: 상판 판(cream 링) 60, 그 위 그림 면 58.
@@ -283,7 +285,7 @@ h1{font-size:30px;color:var(--ink)}
     '<rect x="14" y="42" width="36" height="4" rx="2" fill="'+f.c1+'"/>'+
     '<circle cx="20" cy="47" r="5" fill="#2B2530"/><circle cx="44" cy="47" r="5" fill="#2B2530"/>'+
     '<rect x="24" y="22" width="7" height="6" rx="2" fill="#E9F1F7" opacity=".8"/>'; }
-  function carSvg(f){ var src=f.img, face=carFace(f);
+  function carSvg(f){ var src=f.img||CAR_IMG[f.n], face=carFace(f);
     return src ? photoPlate(f, src, face) : plate('kfc'+(kfcId++), f.c1, face); }
   function dessertSvg(f){ return plate('kfc'+(kfcId++), f.c1, '<rect x="12" y="26" width="40" height="22" rx="9" fill="'+f.c2+'"/>'+
     '<path d="M14 30q18-12 36 0z" fill="'+f.c1+'"/><circle cx="32" cy="20" r="4" fill="'+f.c1+'"/>'); }
