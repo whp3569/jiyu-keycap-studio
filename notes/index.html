@@ -50,7 +50,11 @@ h1{font-size:36px;margin:10px 0 10px}
 h1 em{font-style:normal;color:var(--rose-d)}
 .lead{font-size:14px;color:var(--ink2);max-width:52ch}
 .note{font-size:11px;color:var(--dim);margin-top:10px}
-.sec{margin-top:28px}
+.comic{display:block;border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:#fff;
+    box-shadow:0 18px 34px -30px rgba(80,40,55,.8)}
+  .comic img{display:block;width:100%;height:auto}
+  .comic:hover{transform:translateY(-2px);transition:transform .16s}
+  .sec{margin-top:28px}
 .sec h2{font-size:21px;margin-bottom:10px}
 .tl{position:relative;margin-top:6px;padding-left:18px}
 .tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--rose),rgba(180,87,122,.12))}
@@ -97,6 +101,15 @@ h1 em{font-style:normal;color:var(--rose-d)}
     <h2>요청 타임라인</h2>
     <div class="tl" id="timeline"><div class="empty">아직 기록 없음</div></div>
     <p class="more">전체 변경 내역은 <a href="../changelog/">변경 내역</a>에서 버전별로 볼 수 있어요.</p>
+  </section>
+
+  <section class="sec" id="comic">
+    <h2>그날 밤 — 한 장 만화</h2>
+    <p style="font-size:12.5px;color:var(--dim);margin:-2px 0 10px">2026년 11월 28일 밤부터 29일 새벽까지, 실제로 주고받은 요청만 6컷으로 그렸습니다. (탭하면 원본 크기)</p>
+    <a class="comic" href="collab-night-comic.png" target="_blank" rel="noopener" aria-label="만화 원본 크기로 열기">
+      <img src="collab-night-comic.png" alt="그날 밤 만화 — 사이트 대개편 지시부터 v6.3까지 6컷" width="1080" height="1350" loading="lazy">
+    </a>
+    <p class="more">PDF 1쪽: <a href="collab-night-comic.pdf" target="_blank" rel="noopener">collab-night-comic.pdf</a></p>
   </section>
 
   <section class="sec">

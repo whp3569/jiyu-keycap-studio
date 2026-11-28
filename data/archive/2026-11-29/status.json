@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-29T01:46:15",
-  "version": "v6.2",
+  "updated_at": "2026-11-29T02:00:26",
+  "version": "v6.3",
   "today": [
-    "앱 소개(/app/)·1탭 제안(/feedback/)·취향 추천(/taste/)·데이터(/paris-data/)·상태(/status/) 추가",
-    "협업 노트·변경 내역·스토리 페이지, 보상·별점 설정 JSON",
-    "로고 스토리 작도 도해·4컷 업데이트 카드"
+    "내 초대함(초대장 5장·회복일·링크 복사) 추가",
+    "관리자 숨김을 별점 집계에 반영",
+    "협업 노트 6컷 만화(/notes/)"
   ],
   "next_update": "2026-11-30T02:00:00+09:00",
   "counts": {
-    "pages": 15,
+    "pages": 16,
     "songs": 32,
     "classes": 8,
     "reviews": 0,
@@ -18,10 +18,10 @@
   },
   "health": {
     "status": "ok",
-    "pages": 17,
+    "pages": 21,
     "http_fail": 0,
     "fails": [],
-    "checked_at": "2026-11-29T01:46:15"
+    "checked_at": "2026-11-29T02:00:26"
   },
   "activity_7d": [
     {

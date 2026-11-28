@@ -209,8 +209,8 @@
   }
   function inviteLink() {
     loadS();
-    var u = location.origin + location.pathname.replace(/[^/]*$/, '');
-    var base = location.origin + '/jiyu-keycap-studio/';
+    var u = new URL(location.href);
+    var base = u.origin + u.pathname.replace(/[^/]*$/, '');
     return base + '?ref=' + encodeURIComponent(S.code);
   }
   function acceptInvite() {
@@ -247,7 +247,23 @@
       .then(function (j) {
         if (!j || typeof j !== 'object') return null;
         var hidden = (CFG.ratings.hidden_reviews || []);
-        if (Array.isArray(j.reviews)) j.reviews = j.reviews.filter(function (rv) { return hidden.indexOf(rv.id) < 0; });
+        if (!Array.isArray(j.reviews)) j.reviews = [];
+        /* 숨김 항목은 평균·건수·분포에서도 빼고 다시 계산한다 */
+        var sub = {}, subN = 0;
+        j.reviews.forEach(function (rv) {
+          if (hidden.indexOf(rv.id) >= 0) { sub[rv.stars] = (sub[rv.stars] || 0) + 1; subN++; }
+        });
+        if (subN) {
+          var d = j.distribution || {};
+          Object.keys(sub).forEach(function (st) { d[st] = Math.max(0, Number(d[st] || 0) - sub[st]); });
+          j.distribution = d;
+          j.count = Math.max(0, Number(j.count || 0) - subN);
+          var sum = 0, n = 0;
+          Object.keys(d).forEach(function (st) { sum += Number(st) * Number(d[st] || 0); n += Number(d[st] || 0); });
+          j.average = n ? Math.round((sum / n) * 10) / 10 : null;
+          j.hiddenApplied = subN;
+        }
+        j.reviews = j.reviews.filter(function (rv) { return hidden.indexOf(rv.id) < 0; });
         return j;
       })
       .catch(function () { return null; });

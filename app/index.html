@@ -157,6 +157,31 @@ p{margin:0}
 .other.soon{opacity:.72}
 .other.soon span{color:var(--dim)}
 
+/* 초대함 (v6.3) */
+.inv{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.inv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inv-top b{font-family:var(--font-d);font-size:17px;color:var(--ink)}
+.inv-left{margin-left:auto;font-size:11.5px;color:var(--dim)}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--rose);background:transparent;display:block}
+.dots i.on{background:var(--rose);box-shadow:0 0 0 2px rgba(180,87,122,.14)}
+.inv-when{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.55}
+.inv-link{display:flex;gap:6px;margin-top:10px}
+.inv-link input{flex:1;min-width:0;height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;
+  font:inherit;font-size:11.5px;color:var(--ink2);background:#FFFDF8}
+.inv-link button{flex:none;height:40px;padding:0 12px;border-radius:10px;border:0;background:linear-gradient(160deg,#C56687,#8F4162);
+  color:#fff;font-size:12px;font-weight:800}
+.inv-act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.inv-act button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;
+  font-size:12px;font-weight:800;color:var(--ink2)}
+.inv-note{font-size:10px;color:var(--dim);margin-top:8px;line-height:1.5}
+.cps{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.cp{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.cp .code{font-size:12px;font-weight:800;color:var(--rose-d);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.cp .nm{font-size:12px;color:var(--ink2);min-width:0;flex:1}
+.cp .ex{font-size:10px;color:var(--dim);white-space:nowrap}
+.cp.empty{justify-content:center;color:var(--dim);font-size:11.5px}
+
 /* 모달 */
 .modal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.42)}
 .modal.on{display:flex}
@@ -267,6 +292,24 @@ p{margin:0}
       </div>
       <div class="rlist" id="rvList"></div>
     </div>
+  </section>
+
+  <section class="sec" id="invite">
+    <h2>내 초대함</h2>
+    <p style="font-size:11.5px;color:var(--dim);margin:-4px 0 10px">친구도 받고 나도 받아요. 초대받은 분이 첫 행동(별점·게임 한 판·후기)을 하면 양쪽에 포인트와 쿠폰이 가요.</p>
+    <div class="inv">
+      <div class="inv-top">
+        <b id="invTitle">초대장 5장</b>
+        <div class="dots" id="invDots" aria-hidden="true"></div>
+        <span class="inv-left" id="invStats">성공 0 · 남음 5</span>
+      </div>
+      <p class="inv-when" id="invWhen">다음 회복 12월 1일 · 초대가 성공할 때만 1장이 줄어요.</p>
+      <div class="inv-link"><input id="invUrl" readonly aria-label="내 초대 링크"><button id="invCopy" type="button">복사</button></div>
+      <div class="inv-act"><button id="invShare" type="button">초대 링크 공유</button><button id="invPreview" type="button">초대받은 화면 보기</button></div>
+      <p class="inv-note">이 기기에만 저장됩니다. 같은 기기에서 자기 초대는 지급되지 않아요.</p>
+    </div>
+    <h3 style="font-family:var(--font-d);font-size:15px;margin:16px 0 0">내 쿠폰함</h3>
+    <div class="cps" id="couponList"><div class="cp empty">아직 쿠폰이 없어요 — Lv.3부터 매달 쿠폰이 나와요</div></div>
   </section>
 
   <section class="sec">
@@ -486,7 +529,8 @@ p{margin:0}
     }
     renderAggregate();
     var mon = Paris.issueMonthly();
-    if (mon && mon.issued) setTimeout(function () { toast('이번 달 쿠폰 ' + mon.issued + '장이 쿠폰함에 들어왔어요'); }, 900);
+    paintInvite();
+    if (mon && mon.issued) setTimeout(function () { toast('이번 달 쿠폰 ' + mon.issued + '장이 쿠폰함에 들어왔어요'); paintInvite(); }, 900);
   });
 
   var send = $('rvSend');
@@ -498,10 +542,63 @@ p{margin:0}
       return;
     }
     $('rvText').value = ''; $('rvNick').value = ''; $('cnt').textContent = '0';
+    var acc = Paris.acceptInvite();
+    if (acc && acc.ok) setTimeout(function () { toast('초대받은 첫 행동이에요 · +' + acc.pts + 'P'); paintInvite(); }, 700);
     stars = 0;
     Array.prototype.forEach.call(starIn.children, function (x) { x.classList.remove('on'); });
     toast('평가를 남겼어요 · 포인트 +' + r.points);
     renderAggregate();
+  };
+
+  /* ---------------- 초대함 (v6.3) ---------------- */
+  function nextRefill() {
+    var d = new Date();
+    var n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    return n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월 1일';
+  }
+  function paintInvite() {
+    var info = Paris.invite();
+    var st = Paris.state();
+    $('invTitle').textContent = '초대장 ' + info.left + '장';
+    $('invDots').innerHTML = Array.apply(null, Array(info.quota)).map(function (_, i) {
+      return '<i class="' + (i < info.left ? 'on' : '') + '"></i>';
+    }).join('');
+    $('invStats').textContent = '성공 ' + info.ok + ' · 남음 ' + info.left + ' / ' + info.quota;
+    var url = Paris.inviteLink();
+    $('invUrl').value = url;
+    $('invWhen').textContent = info.left
+      ? '다음 회복 ' + nextRefill() + ' · 초대가 성공할 때만 1장이 줄어요.'
+      : '이번 달 초대장을 다 썼어요 · ' + nextRefill() + '에 ' + info.quota + '장으로 채워져요.';
+    var list = (st.coupons || []).slice().reverse();
+    $('couponList').innerHTML = list.length ? list.map(function (c) {
+      var exp = c.exp ? c.exp.slice(0, 7).replace('-', '.') + '까지' : '기한 없음';
+      return '<div class="cp"><span class="code">' + c.code + '</span><span class="nm">' + c.name + '</span><span class="ex">' + exp + '</span></div>';
+    }).join('') : '<div class="cp empty">아직 쿠폰이 없어요 — Lv.3부터 매달 쿠폰이 나와요</div>';
+  }
+  $('invCopy').onclick = function () {
+    var v = $('invUrl').value;
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = v; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e) {}
+    toast(ok ? '초대 링크를 복사했어요' : '길게 눌러 복사해 주세요');
+  };
+  $('invShare').onclick = function () {
+    Paris.share({ url: $('invUrl').value, title: '파리 스튜디오 초대', text: '파리 스튜디오 — 초대장이 도착했어요' })
+      .then(function (r) { toast(r.ok ? (r.points ? '공유했어요 · +' + r.points + 'P' : '공유했어요') : '링크를 복사했어요'); });
+  };
+  $('invPreview').onclick = function () {
+    var w = window.open('', '_blank');
+    if (!w) { toast('새 창이 막혔어요'); return; }
+    w.document.write('<meta charset="utf-8"><title>초대장</title><body style="margin:0;background:#FBF4EA;font-family:-apple-system,sans-serif;color:#33242C;display:grid;place-items:center;min-height:100vh">' +
+      '<div style="max-width:340px;text-align:center;padding:28px;background:#fff;border:1px solid rgba(180,87,122,.3);border-radius:22px">' +
+      '<div style="font-size:11px;letter-spacing:.18em;color:#8F4162;font-weight:800">INVITATION</div>' +
+      '<h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:10px 0">초대장 1장이<br>도착했어요</h1>' +
+      '<p style="font-size:13px;color:#6E5C67;line-height:1.6">별점을 남기거나 게임 한 판을 끝내면<br>포인트와 쿠폰을 드려요.</p>' +
+      '<a href="' + $('invUrl').value + '" style="display:inline-block;margin-top:16px;background:#B4577A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none">지금 시작하기</a></div></body>');
+    w.document.close();
   };
 
   /* 관리자 — 비밀번호 1234 (사이트 관례) */
