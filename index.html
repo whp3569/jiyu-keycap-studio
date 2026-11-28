@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="키캡 놀이">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" id="themeColor" content="#FFF7F0">
-<meta name="app-version" content="3.0-game">
+<meta name="app-version" content="4.0-controls">
 <title>지유의 키캡 놀이</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%EB%8F%84%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,15 +88,61 @@ h1{
   text-shadow:0 1px 0 rgba(255,255,255,.6);
 }
 .sub{font-size:10.5px;color:var(--dim);margin-top:1px;letter-spacing:.1px;white-space:nowrap}
-.sound{
-  flex:none;display:flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:19px;
-  background:var(--card);border:1px solid var(--card-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.8);
-  font-family:var(--font-display);font-size:13px;color:var(--ink);transition:transform .12s ease,opacity .2s;
+/* ---------- sound · haptic · volume console ---------- */
+.console{
+  flex:none;display:flex;align-items:center;gap:6px;padding:5px;border-radius:22px;
+  background:var(--card);border:1px solid var(--card-line);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.8);
 }
-.sound:active{transform:scale(.95)}
-.sound .ic{font-size:15px;line-height:1}
-.sound.off{opacity:.55}
-.sound.off .ic{filter:grayscale(1)}
+.ctl{
+  position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:40px;padding:0 12px;border-radius:16px;overflow:hidden;
+  background:var(--chip-bg);border:1px solid var(--chip-br);
+  font-family:var(--font-display);font-size:12.5px;letter-spacing:-.2px;color:var(--dim2);
+  transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .12s ease;
+  -webkit-user-select:none;user-select:none;
+}
+.ctl:active{transform:scale(.95)}
+.ctl .ic{font-size:17px;line-height:1;filter:grayscale(1);opacity:.55;transition:filter .22s ease,opacity .22s ease}
+.ctl .tx{line-height:1}
+.ctl.on{color:#fff;border-color:transparent;
+  background:linear-gradient(150deg,var(--acc1),var(--acc2));
+  box-shadow:0 8px 18px -10px var(--acc-shadow),inset 0 1px 0 rgba(255,255,255,.45)}
+.ctl.on .ic{filter:none;opacity:1}
+.ctl .hapsw{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.vol{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;padding:0 9px 0 7px}
+.vol .ic{flex:none;font-size:15px;line-height:1;opacity:.85}
+.vol input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:48px;height:40px;margin:0;
+  background:transparent;--v:50%;touch-action:pan-y;cursor:pointer;
+}
+.vol input[type=range]:focus{outline:none}
+.vol input[type=range]:focus-visible{outline:2px solid var(--acc1);outline-offset:2px;border-radius:999px}
+.vol input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:999px;
+  background:linear-gradient(90deg,var(--acc1),var(--acc2)) 0/var(--v) 100% no-repeat,rgba(140,120,160,.26);
+  background:linear-gradient(90deg,var(--acc1),var(--acc2)) 0/var(--v) 100% no-repeat,color-mix(in srgb,var(--ink) 16%,transparent);
+}
+.vol input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;
+  background:#fff;border:0;box-shadow:0 2px 7px -1px rgba(80,40,100,.45),0 0 0 1px rgba(120,90,140,.10);
+}
+.vol input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(140,120,160,.26)}
+.vol input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--acc1),var(--acc2))}
+.vol input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;
+  box-shadow:0 2px 7px -1px rgba(80,40,100,.45)}
+
+/* ---------- soft toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;
+  max-width:86vw;padding:10px 16px;border-radius:16px;text-align:center;line-height:1.35;
+  background:var(--sheet-bg);border:1px solid var(--card-line);color:var(--ink);
+  box-shadow:0 16px 34px -14px rgba(40,10,70,.5),inset 0 1px 0 rgba(255,255,255,.7);
+  font-family:var(--font-display);font-size:13.5px;letter-spacing:-.2px;
+  opacity:0;pointer-events:none;transform:translate(-50%,10px) scale(.96);
+  transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.3,.4,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 
 /* ---------- mode tabs ---------- */
 .modes{
@@ -147,7 +193,7 @@ h1{
 /* ---------- stage / board ---------- */
 .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
 .deck{
-  width:min(100%,calc(100dvh - 320px),470px);
+  width:min(100%,calc(100dvh - 370px),470px);
   padding:9px;border-radius:30px;
   background:var(--deck);border:1px solid var(--deck-line);
   box-shadow:0 16px 34px -22px rgba(70,40,90,.55),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -6px 14px -8px rgba(90,60,110,.18);
@@ -286,26 +332,28 @@ h1{
 .sheetbtns{display:flex;gap:8px;margin-top:16px}
 .sheetbtns .btn{height:48px;font-size:14px}
 
-/* ---------- haptic switch (iOS 17.4+) ---------- */
-.haptic{position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:.01;pointer-events:none}
-.haptic input{width:1px;height:1px}
-
 /* ---------- small height ---------- */
 @media (max-height:740px){
   .app{gap:8px}
   h1{font-size:19px}
+  .console{padding:4px;border-radius:20px;gap:5px}
+  .ctl{height:40px;font-size:12px;padding:0 11px}
+  .vol input[type=range]{height:40px}
   .mode{height:43px;font-size:12px}
   .status{min-height:46px;padding:7px 11px 8px}
   .btn{height:46px}
-  .deck{width:min(100%,calc(100dvh - 296px),470px);padding:8px;border-radius:26px}
+  .deck{width:min(100%,calc(100dvh - 348px),470px);padding:8px;border-radius:26px}
 }
 @media (max-height:660px){
   .sub{display:none}
   .app{gap:7px;padding-top:calc(5px + env(safe-area-inset-top))}
+  .ctl{height:40px;font-size:11.5px;padding:0 10px}
+  .ctl .ic{font-size:15px}
+  .vol input[type=range]{height:40px}
   .status{min-height:42px}
   .hint{font-size:12px}
   .btn{height:44px;font-size:13px}
-  .deck{width:min(100%,calc(100dvh - 270px),470px)}
+  .deck{width:min(100%,calc(100dvh - 326px),470px)}
 }
 </style>
 </head>
@@ -324,10 +372,21 @@ h1{
         <div class="sub">톡톡 누르면 소리가 나요</div>
       </div>
     </div>
-    <button class="sound" id="soundBtn" aria-label="소리 켜짐" aria-pressed="true">
+  </header>
+
+  <div class="console" role="group" aria-label="소리와 진동 조절">
+    <button class="ctl on" id="soundBtn" aria-pressed="true" aria-label="소리 켜짐">
       <span class="ic" id="soundIc">🔊</span><span class="tx">소리</span>
     </button>
-  </header>
+    <label class="ctl on" id="hapticBtn">
+      <span class="ic" id="hapticIc">📳</span><span class="tx">진동</span>
+      <input type="checkbox" switch class="hapsw" id="hapticInput" checked tabindex="-1" aria-label="진동 켜기">
+    </label>
+    <div class="vol">
+      <span class="ic" id="volIc" aria-hidden="true">🔉</span>
+      <input type="range" id="volRange" min="0" max="100" step="1" value="50" aria-label="음량">
+    </div>
+  </div>
 
   <nav class="modes" role="tablist" aria-label="놀이 고르기">
     <button class="mode active" data-mode="free" role="tab" aria-selected="true"><span class="ico">🎈</span>자유</button>
@@ -362,6 +421,8 @@ h1{
 
 <div class="fx" id="fx" aria-hidden="true"></div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="card" role="dialog" aria-modal="true" aria-label="반짝이 잡기 결과">
     <div class="medal" id="medal">🏅</div>
@@ -374,8 +435,6 @@ h1{
     </div>
   </div>
 </div>
-
-<label class="haptic" aria-hidden="true"><input type="checkbox" switch id="hapticInput" tabindex="-1"></label>
 
 <script>
 (function(){
@@ -461,6 +520,12 @@ h1{
   var timerFill = document.getElementById('timerFill');
   var soundBtn = document.getElementById('soundBtn');
   var soundIc = document.getElementById('soundIc');
+  var hapticBtn = document.getElementById('hapticBtn');
+  var hapticIc = document.getElementById('hapticIc');
+  var volRange = document.getElementById('volRange');
+  var volIc = document.getElementById('volIc');
+  var toastEl = document.getElementById('toast');
+  var stageEl = document.querySelector('.stage');
   var themeBtn = document.getElementById('themeBtn');
   var restartBtn = document.getElementById('restartBtn');
   var sheet = document.getElementById('sheet');
@@ -493,10 +558,11 @@ h1{
 
   /* ---------------- state ---------------- */
   var S = {
-    mode:'free', sound:true, theme:0, taps:0,
+    mode:'free', sound:true, haptic:true, vol:0.5, theme:0, taps:0,
     seq:[], step:0, accepting:false, showing:false, memBest:1,
     score:0, combo:0, catchBest:0, catchActive:false, endAt:0,
-    timers:[], interval:null, spawnTimer:null, sparkles:new Map()
+    timers:[], interval:null, spawnTimer:null, sparkles:new Map(),
+    vibrateState:'idle'
   };
   window.__jiyu = S;
 
@@ -506,7 +572,14 @@ h1{
   S.memBest = Number(lsGet('jk_mem_best', '0')) || 0;
   S.catchBest = Number(lsGet('jk_catch_best', '0')) || 0;
   S.sound = lsGet('jk_sound', '1') === '1';
+  S.haptic = lsGet('jk_haptic', '1') === '1';
   S.theme = Number(lsGet('jk_theme', '0')) || 0;
+  (function(){
+    var v = Number(lsGet('jk_vol', '50'));
+    if (!isFinite(v)) v = 50;
+    if (v > 1) v = v / 100;          // 저장은 0~100
+    S.vol = Math.max(0, Math.min(1, v));
+  })();
 
   function schedule(fn, ms){
     var id = setTimeout(fn, ms);
@@ -537,7 +610,8 @@ h1{
         if (!AC) return;
         ac = new AC();
         master = ac.createGain();
-        master.gain.value = 0.5;
+        master.gain.value = S.vol;
+        window.__jiyuMaster = master;   // 음량 확인용
         var comp = ac.createDynamicsCompressor();
         comp.threshold.value = -20; comp.knee.value = 22; comp.ratio.value = 4;
         master.connect(comp); comp.connect(ac.destination);
@@ -595,13 +669,60 @@ h1{
     setTimeout(function(){ tone(311.13, 0.42, 0.16, 'sine'); tone(155.56, 0.4, 0.05, 'triangle'); }, 150);
   }
 
-  function hapticStrong(){
-    try{ if (navigator.vibrate) navigator.vibrate([12,18,12]); }catch(e){}
-    try{ hapticInput.click(); }catch(e){}
+  /* ---------------- haptics ----------------
+     안드로이드(크롬·삼성인터넷 등): navigator.vibrate 로 진동.
+     아이폰/아이패드: 웹에는 Vibration API 자체가 없다. iOS 17.4+ 의
+     <input type=checkbox switch> 햅틱을 이용해 '진짜 탭'이 들어온 토글에서만 살짝 진동.
+     어느 방향으로도 안 되면 조용히 넘기지 않고 짧게 안내한다. */
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var CAN_VIBRATE = typeof navigator.vibrate === 'function';
+  var hapticNoticeShown = false;
+
+  function fireHaptic(pattern){
+    if (!S.haptic) return;
+    if (CAN_VIBRATE){
+      try{
+        // 일부 안드로이드 브라우저는 문서가 포커스 상태일 때만 진동한다
+        if (document.hasFocus && !document.hasFocus()){
+          try{ window.focus(); }catch(e){}
+        }
+        S.vibrateState = navigator.vibrate(pattern) ? 'ok' : 'blocked';
+      }catch(e){ S.vibrateState = 'error'; }
+      return;
+    }
+    if (IS_IOS) iosSwitchTick();
+    else S.vibrateState = 'unsupported';
   }
-  function hapticLight(){
-    try{ if (navigator.vibrate) navigator.vibrate(12); }catch(e){}
-    try{ hapticInput.click(); }catch(e){}
+
+  function iosSwitchTick(){
+    try{
+      var lab = document.createElement('label');
+      lab.setAttribute('aria-hidden', 'true');
+      lab.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:.01;';
+      var inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.setAttribute('switch', '');
+      inp.tabIndex = -1;
+      lab.appendChild(inp);
+      document.body.appendChild(lab);
+      lab.click();
+      setTimeout(function(){ if (lab.parentNode) lab.parentNode.removeChild(lab); }, 80);
+      S.vibrateState = 'switch';
+    }catch(e){ S.vibrateState = 'error'; }
+  }
+
+  function hapticStrong(){ fireHaptic([12,18,24,18,12]); }
+  function hapticLight(){ fireHaptic(12); }
+
+  function hapticCapabilityHint(){
+    if (CAN_VIBRATE){
+      if (S.vibrateState === 'blocked') showToast('폰 설정에서 진동이 꺼져 있는 것 같아요 😢');
+      else if (S.vibrateState === 'error') showToast('이 기기에서는 진동이 안 올 수 있어요 😢');
+      return;
+    }
+    if (IS_IOS) showToast('이 폰은 키캡 진동이 잘 안 와요. 소리로 톡톡 놀자! 🎵');
+    else showToast('이 기기에서는 진동이 안 올 수 있어요. 소리로 놀자! 🎵');
   }
 
   /* ---------------- visual bits ---------------- */
@@ -1004,6 +1125,42 @@ h1{
   function hideSheet(){ showSheet(false); }
 
   /* ---------------- controls ---------------- */
+  var toastTimer = null;
+  function showToast(msg, ms){
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2700);
+  }
+
+  function volIcon(v, muted){
+    if (muted || v <= 0.004) return '🔇';
+    if (v < 0.35) return '🔈';
+    if (v < 0.72) return '🔉';
+    return '🔊';
+  }
+
+  function applyVolume(){
+    if (master){ try{ master.gain.value = S.vol; }catch(e){} }
+  }
+
+  function paintControls(){
+    soundBtn.classList.toggle('on', S.sound);
+    soundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', S.sound ? '소리 켜짐' : '소리 꺼짐');
+    soundIc.textContent = volIcon(S.vol, !S.sound);
+
+    hapticBtn.classList.toggle('on', S.haptic);
+    hapticInput.checked = !!S.haptic;
+    hapticInput.setAttribute('aria-label', S.haptic ? '진동 끄기' : '진동 켜기');
+
+    var pct = Math.round(S.vol * 100);
+    if (volRange.value !== String(pct)) volRange.value = String(pct);
+    volRange.style.setProperty('--v', pct + '%');
+    volIc.textContent = volIcon(S.vol, !S.sound);
+  }
+
   document.querySelectorAll('.mode').forEach(function(b){
     b.addEventListener('click', function(){
       ensureAudio();
@@ -1015,15 +1172,56 @@ h1{
   soundBtn.addEventListener('click', function(){
     S.sound = !S.sound;
     lsSet('jk_sound', S.sound ? '1' : '0');
-    soundBtn.classList.toggle('off', !S.sound);
-    soundIc.textContent = S.sound ? '🔊' : '🔇';
-    soundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    soundBtn.setAttribute('aria-label', S.sound ? '소리 켜짐' : '소리 꺼짐');
+    paintControls();
     if (S.sound){
       ensureAudio();
+      applyVolume();
       playChime();
       hapticLight();
     }
+  });
+
+  // 진동 토글은 <label> 안의 실제 switch를 '진짜로 탭'하게 해서 iOS에서도 햅틱이 나게 한다
+  hapticInput.addEventListener('change', function(){
+    S.haptic = !!hapticInput.checked;
+    lsSet('jk_haptic', S.haptic ? '1' : '0');
+    paintControls();
+    if (!S.haptic) return;
+    hapticLight();
+    if (!hapticNoticeShown){
+      hapticNoticeShown = true;
+      setTimeout(function(){
+        if (CAN_VIBRATE && S.vibrateState === 'ok') return;
+        hapticCapabilityHint();
+      }, 320);
+    }
+  });
+
+  var volStamp = 0;
+  function previewVolume(){
+    if (!S.sound) return;
+    var now = Date.now();
+    if (now - volStamp < 200) return;
+    volStamp = now;
+    ensureAudio();
+    applyVolume();
+    tone(880, 0.16, 0.34, 'sine');
+  }
+
+  volRange.addEventListener('input', function(){
+    var v = Math.max(0, Math.min(100, Number(volRange.value) || 0)) / 100;
+    S.vol = v;
+    lsSet('jk_vol', String(Math.round(v * 100)));
+    if (v > 0 && !S.sound){ S.sound = true; lsSet('jk_sound', '1'); }
+    applyVolume();
+    paintControls();
+    previewVolume();
+  });
+
+  volRange.addEventListener('change', function(){
+    ensureAudio();
+    applyVolume();
+    if (S.sound) tone(880, 0.2, 0.3, 'sine');
   });
 
   themeBtn.addEventListener('click', function(){
@@ -1063,9 +1261,22 @@ h1{
 
   /* ---------------- boot ---------------- */
   applyTheme(S.theme, false);
-  soundBtn.classList.toggle('off', !S.sound);
-  soundIc.textContent = S.sound ? '🔊' : '🔇';
-  soundBtn.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+  paintControls();
+
+  // 보드를 화면 안에 꼭 맞춘다 (컨트롤 줄이 늘어도 스크롤·잘림 없이)
+  function fitDeck(){
+    if (!stageEl) return;
+    var w = stageEl.clientWidth;
+    var h = stageEl.clientHeight;
+    var s = Math.min(w, h - 2, 470);
+    if (s > 120) deck.style.width = Math.floor(s) + 'px';
+  }
+  fitDeck();
+  window.addEventListener('resize', fitDeck);
+  window.addEventListener('orientationchange', function(){ setTimeout(fitDeck, 150); });
+  if (window.ResizeObserver && stageEl){
+    try{ new ResizeObserver(function(){ fitDeck(); }).observe(stageEl); }catch(e){}
+  }
 
   // star field for the night theme
   (function stars(){
