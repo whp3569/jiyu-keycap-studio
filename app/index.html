@@ -294,7 +294,13 @@ p{margin:0}
     </ul>
   </section>
 
-  <section class="sec" id="reviews">
+  <div id="invBanner" hidden style="margin-top:14px;background:linear-gradient(160deg,#FFF3F7,#F6E2EA);border:1px solid var(--line2);border-radius:16px;padding:14px">
+    <b style="font-family:var(--font-d);font-size:18px;color:var(--rose-d)">초대장이 도착했어요</b>
+    <p style="font-size:12px;color:var(--ink2);margin-top:4px">아래에서 별점을 남기면 <b>+300P</b>와 쿠폰이 함께 들어옵니다. 한 번만 적용돼요.</p>
+    <a href="#reviews" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--rose-d)">별점 남기러 가기 →</a>
+  </div>
+
+<section class="sec" id="reviews">
     <h2>평가 및 리뷰</h2>
     <div class="rate-box">
       <div class="rate-top">
@@ -553,6 +559,12 @@ p{margin:0}
     paintRecord();
     var mon = Paris.issueMonthly();
     paintInvite();
+    try {
+      if (new URLSearchParams(location.search).get('invite') === '1') {
+        var ib = document.getElementById('invBanner');
+        if (ib) ib.hidden = false;
+      }
+    } catch (e5) {}
     if (mon && mon.issued) setTimeout(function () { toast('이번 달 쿠폰 ' + mon.issued + '장이 쿠폰함에 들어왔어요'); paintInvite(); }, 900);
   });
 
@@ -626,16 +638,9 @@ p{margin:0}
       .then(function (r) { toast(r.ok ? (r.points ? '공유했어요 · +' + r.points + 'P' : '공유했어요') : '링크를 복사했어요'); });
   };
   $('invPreview').onclick = function () {
-    var w = window.open('', '_blank');
-    if (!w) { toast('새 창이 막혔어요'); return; }
-    w.document.write('<meta charset="utf-8"><title>초대장</title><body style="margin:0;background:#FBF4EA;font-family:-apple-system,sans-serif;color:#33242C;display:grid;place-items:center;min-height:100vh">' +
-      '<div style="max-width:340px;text-align:center;padding:28px;background:#fff;border:1px solid rgba(180,87,122,.3);border-radius:22px">' +
-      '<div style="font-size:11px;letter-spacing:.18em;color:#8F4162;font-weight:800">INVITATION</div>' +
-      '<h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:10px 0">초대장 1장이<br>도착했어요</h1>' +
-      '<p style="font-size:13px;color:#6E5C67;line-height:1.6">별점을 남기거나 게임 한 판을 끝내면<br>포인트와 쿠폰을 드려요.</p>' +
-      '<a href="' + $('invUrl').value + '" style="display:inline-block;margin-top:16px;background:#B4577A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none">지금 시작하기</a></div><script src="../assets/paris-track.js"></script>
-</body>');
-    w.document.close();
+    var code = Paris.state().code || '';
+    var w = window.open('../app/?invite=1&ref=' + encodeURIComponent(code), '_blank');
+    if (!w) toast('새 창이 막혔어요');
   };
 
   /* 관리자 — 비밀번호 1234 (사이트 관례) */
