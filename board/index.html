@@ -1035,6 +1035,53 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 [data-view="web"] .adw-empty{font-size:12px;padding:22px}
 [data-view="web"] .adw-hint{font-size:10.5px}
 
+/* 이용 안내 — 사이트 하단 접이식 안내 (모든 페이지 공통) */
+.site-guide{
+  max-width:820px;margin:24px auto 8px;padding:0;
+  background:#FFFDF7;border:1px solid #E7DCC9;border-radius:14px;
+  box-shadow:0 1px 0 rgba(120,100,80,.06);
+  font-family:inherit;color:#4A4238;text-align:left;word-break:keep-all;
+}
+.site-guide>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
+  padding:12px 16px;font-size:13.5px;font-weight:700;color:#5B4B66;
+  border-radius:14px;min-height:44px;
+}
+.site-guide>summary::-webkit-details-marker{display:none}
+.site-guide>summary:focus-visible{outline:2px solid #6C8CD5;outline-offset:2px}
+.site-guide .sg-q{
+  width:18px;height:18px;flex:0 0 18px;border-radius:50%;
+  background:#F2E8D5;color:#8A7452;font-size:12px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.site-guide .sg-arrow{margin-left:auto;font-size:11px;color:#A99B85;transition:transform .16s ease}
+.site-guide[open] .sg-arrow{transform:rotate(180deg)}
+.site-guide .sg-body{padding:0 16px 16px;border-top:1px dashed #EDE3D2;margin-top:0}
+.site-guide .sg-lead{
+  margin:12px 0 14px;font-size:12.5px;line-height:1.7;color:#5F5548;
+  background:#FBF6EA;border-radius:10px;padding:10px 12px;
+}
+.site-guide .sg-lead b{color:#8A4B3B}
+.site-guide .sg-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.site-guide .sg-col h3{
+  margin:0 0 6px;font-size:12.5px;font-weight:800;color:#5B4B66;
+  padding-left:8px;border-left:3px solid #CBBE9E;
+}
+.site-guide .sg-col ol{margin:0;padding-left:18px}
+.site-guide .sg-col li{font-size:12px;line-height:1.65;margin:0 0 4px}
+.site-guide .sg-col li b{color:#8A4B3B}
+.site-guide .sg-note{
+  margin:14px 0 0;padding-top:10px;border-top:1px solid #F0E8DA;
+  font-size:11.5px;color:#8A7F70;line-height:1.6;
+}
+@media (max-width:560px){
+  .site-guide{margin:18px 12px 6px}
+  .site-guide .sg-cols{grid-template-columns:1fr;gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .site-guide .sg-arrow{transition:none}
+}
+
 </style>
 </head>
 <body class="vw-page">
@@ -1125,6 +1172,39 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 
 
     <a class="pt-band" href="../cafe/#partner"><span class="k">추천 파트너</span><span class="n">등재비 없이, 직접 검수한 곳만</span><span class="a" aria-hidden="true">전체 보기 &#8250;</span></a>
+        <details class="site-guide">
+      <summary>
+        <span class="sg-q" aria-hidden="true">?</span>
+        <span>이용 안내 · 처음 오셨다면</span>
+        <span class="sg-ver">v5.3</span>
+        <span class="sg-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="sg-body">
+        <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·배송은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
+        <div class="sg-cols">
+          <div class="sg-col">
+            <h3>손님으로 둘러보기</h3>
+            <ol>
+              <li>키캡 놀이에서 곡을 고르고 연주하면 포인트가 쌓입니다.</li>
+              <li>레벨이 오르면 매달 할인 티켓이 자동으로 발행됩니다.</li>
+              <li>쇼핑몰 결제에서 포인트(결제액 30%까지)와 할인 티켓(1,000원)을 함께 쓸 수 있습니다.</li>
+              <li>게시판 글쓰기, 아카데미 신청도 그대로 눌러 보세요.</li>
+            </ol>
+          </div>
+          <div class="sg-col">
+            <h3>사장님으로 보기</h3>
+            <ol>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 비밀번호 <b>1234</b></li>
+              <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
+              <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
+              <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
+            </ol>
+          </div>
+        </div>
+        <p class="sg-note">이 사이트 <b>v5.3 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.3)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+      </div>
+    </details>
+
     <footer class="kb-foot sf-host">
   <div class="sitefoot">
         <div class="sf-top">
