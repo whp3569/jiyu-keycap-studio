@@ -25,7 +25,7 @@ def main():
             status = {}
     pages = []
     for dirpath, _, files in os.walk(ROOT):
-        if "/." in dirpath or "/data/archive" in dirpath:
+        if "/." in dirpath or "/data/archive" in dirpath or "/_video" in dirpath:
             continue
         for f in files:
             if f.endswith(".html"):
