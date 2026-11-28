@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "포인트·레벨·쿠폰·초대 설정. 값을 바꾸면 배포만으로 사이트에 반영됩니다.",
+  "points": {
+    "daily_cap": 300,
+    "actions": {
+      "rating":      { "points": 50,  "daily": 1,  "label": "별점 남기기" },
+      "review":      { "points": 30,  "daily": 1,  "label": "한 줄 후기" },
+      "share":       { "points": 40,  "daily": 1,  "label": "공유하기" },
+      "attendance":  { "points": 10,  "daily": 1,  "label": "오늘 출석" },
+      "game_clear":  { "points": 20,  "daily": 10, "label": "게임 한 판" },
+      "feedback":    { "points": 20,  "daily": 3,  "label": "의견 보내기" },
+      "feedback_pass": { "points": 50, "daily": 3, "label": "의견 검토 통과" },
+      "feedback_adopt": { "points": 500, "daily": 3, "label": "의견 채택" },
+      "feedback_live":  { "points": 500, "daily": 3, "label": "의견 반영" },
+      "invite_success": { "points": 500, "daily": 3, "label": "초대 성공" },
+      "invite_accepted":{ "points": 300, "daily": 1, "label": "초대받고 첫 행동" }
+    }
+  },
+  "levels": [
+    { "lv": 1, "name": "새싹",       "min": 0 },
+    { "lv": 2, "name": "연습생",     "min": 150 },
+    { "lv": 3, "name": "연주자",     "min": 400 },
+    { "lv": 4, "name": "무대",       "min": 800 },
+    { "lv": 5, "name": "아티스트",   "min": 1400 },
+    { "lv": 6, "name": "마스터",     "min": 2200 },
+    { "lv": 7, "name": "파리 마스터","min": 3200 }
+  ],
+  "monthly_coupons": [
+    { "min_lv": 3, "count": 1, "label": "아카데미 5,000원 할인" },
+    { "min_lv": 5, "count": 2, "label": "아카데미 10,000원 할인 + 우선 체험" },
+    { "min_lv": 7, "count": 3, "label": "브랜드 킷 상담 우선권" }
+  ],
+  "coupons": [
+    { "id": "academy5",  "name": "아카데미 5,000원 할인", "cost": 600,  "note": "수강 신청 시 매장·아카데미에서 확인 후 적용" },
+    { "id": "taste",     "name": "매장 시연 체험 1회",     "cost": 400,  "note": "매장 방문 시 확인 후 적용" },
+    { "id": "brandkit",  "name": "브랜드 킷 상담 우선권",  "cost": 900,  "note": "상담 일정 우선 배정" }
+  ],
+  "invite": {
+    "quota": 5,
+    "refill": "monthly",
+    "bonus_by_level": { "5": 1, "7": 2 },
+    "note": "초대장은 성공 시점에 차감됩니다. 같은 기기 자기 초대는 지급되지 않습니다."
+  },
+  "game": {
+    "clear_by_difficulty": { "easy": 10, "normal": 15, "hard": 25 }
+  },
+  "share": {
+    "message": "파리 스튜디오 — 매장의 얼굴을 만드는 사이트",
+    "hashtags": "#파리스튜디오 #피아노게임 #매장브랜딩"
+  }
+}

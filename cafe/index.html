@@ -2897,6 +2897,15 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 .cf-media .meta{display:block;padding:14px 16px;border-top:1px solid rgba(180,87,122,.12)}
 .cf-media .meta b{display:block;font-size:16px;font-weight:800;letter-spacing:-.4px;color:var(--ps-ink)}
 .cf-media .meta i{display:block;margin-top:3px;font-style:normal;font-size:12.5px;color:#8E7C9A}
+/* 더 보기 카드 (v6.2) */
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[data-view="web"] .more-grid{grid-template-columns:repeat(4,1fr);gap:14px}
+.more-card{display:block;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid rgba(180,87,122,.18);
+  box-shadow:0 12px 26px -26px rgba(90,30,60,.7);text-decoration:none;color:inherit;transition:transform .16s}
+.more-card:hover{transform:translateY(-2px)}
+.more-card b{display:block;font-family:var(--font-d,Jua),sans-serif;font-size:15px;color:var(--ps-ink,#33242C)}
+.more-card p{font-size:11px;color:#8E7C9A;line-height:1.5;margin:5px 0 8px}
+.more-card span{font-size:11px;font-weight:800;color:var(--ps-rose-deep,#8F4162)}
 .cf-vstack{display:flex;flex-direction:column;gap:14px}
 /* 동적 썸네일 (v6.1) */
 .cf-media .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
@@ -3239,6 +3248,18 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         </div>
       </section>
 
+      <section class="cf-sec" id="sec-more" aria-label="파리 스튜디오 더 보기">
+        <div class="cf-sechead">
+          <div class="cf-sectx"><h2>더 보기</h2><p>매장의 얼굴을 만드는 다른 화면들</p></div>
+        </div>
+        <div class="more-grid">
+          <a class="more-card" href="../app/"><b>앱 소개</b><p>지유의 피아노 강습 — 스크린샷·평가·설치 안내</p><span>열기 →</span></a>
+          <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 데모</p><span>열기 →</span></a>
+          <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
+          <a class="more-card" href="../feedback/"><b>업데이트 제안</b><p>한 번 누르면 접수 — 채택되면 포인트·쿠폰</p><span>열기 →</span></a>
+        </div>
+      </section>
+
       <section class="cf-sec" id="sec-partner" aria-label="추천 파트너">
         <a id="partner" class="cf-anchor" aria-hidden="true"></a>
         <div class="cf-sechead">
@@ -3277,7 +3298,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v6.1</span>
+        <span class="sg-ver">v6.2</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -3303,8 +3324,8 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
           </div>
         </div>
         <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
-          <a href="../brand/">브랜드 기준 보기</a></p>
-        <p class="sg-note">이 사이트 <b>v6.1 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=6.1)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+          <a href="../brand/">브랜드 기준 보기</a><a href="../status/">사이트 상태</a><a href="../feedback/">업데이트 제안</a></p>
+        <p class="sg-note">이 사이트 <b>v6.2 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=6.2)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 

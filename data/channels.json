@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "채널별 발행 조건과 형식. 비밀값은 이 파일에 넣지 않습니다.",
+  "channels": [
+    { "id": "site", "name": "파리 사이트", "status": "live", "capability": "browser_publish",
+      "post_url_pattern": "https://whp3569.github.io/jiyu-keycap-studio/", "limits": { "text": 0 },
+      "formatter": "site", "auth": "없음(정적 배포)", "supports_schedule": false, "cost_per_post": "0" },
+    { "id": "blog_naver", "name": "네이버 블로그", "status": "live", "capability": "browser_publish",
+      "post_url_pattern": "https://blog.naver.com/recipeartist", "limits": { "text": 12000, "images": 40 },
+      "formatter": "naver", "auth": "로그인 세션(브라우저 자동화로만 발행, 글쓰기 API 없음)", "supports_schedule": false, "cost_per_post": "0" },
+    { "id": "tistory", "name": "티스토리", "status": "live", "capability": "browser_publish",
+      "post_url_pattern": "https://recipeartist.tistory.com/", "limits": { "text": 20000 },
+      "formatter": "tistory", "auth": "로그인 세션(브라우저 자동화)", "supports_schedule": false, "cost_per_post": "0" },
+    { "id": "kakao", "name": "카카오톡 공유", "status": "ready", "capability": "share",
+      "post_url_pattern": "", "limits": { "text": 200 }, "formatter": "share",
+      "auth": "navigator.share 사용(앱 키 불필요). 카카오 개발자 앱 키·도메인 등록 시 SDK 공유 카드로 승격 가능",
+      "supports_schedule": false, "cost_per_post": "0" },
+    { "id": "x", "name": "X (트위터)", "status": "planned", "capability": "read_only",
+      "post_url_pattern": "https://x.com/", "limits": { "text": 280, "weighted_korean": 140, "link_weight": 23 },
+      "formatter": "x", "auth": "X 연결이 끊겨 있고 읽기 전용. 게시하려면 X 개발자 앱·OAuth·유료 크레딧 필요(사용자 승인)",
+      "supports_schedule": false, "cost_per_post": "URL 포함 글 1건 약 $0.20" },
+    { "id": "instagram", "name": "인스타그램", "status": "planned", "capability": "api_publish",
+      "post_url_pattern": "https://www.instagram.com/", "limits": { "jpeg_only": true, "max_mb": 8, "ratio": "4:5 ~ 1.91:1", "min_width": 320, "caption": 2200, "hashtags": 30, "schedule": false },
+      "formatter": "instagram", "auth": "프로페셔널 계정 필요(본인 계정 게시는 Standard Access, 앱 심사 불필요). 이미지는 공개 URL에서 가져감",
+      "supports_schedule": false, "cost_per_post": "0" }
+  ]
+}

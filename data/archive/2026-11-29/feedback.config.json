@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSci5eqmZI7WtYi4vFg35yR7FuH2QU_ijHPJXiJj4ldim6SkPw/viewform",
+  "note": "1탭 제안 칩. weight가 큰 칩이 앞에 옵니다. cat은 설문 1문항 카테고리와 연결됩니다.",
+  "categories": [
+    { "id": "game",     "label": "게임·곡" },
+    { "id": "design",   "label": "디자인·화면" },
+    { "id": "academy",  "label": "아카데미·강의" },
+    { "id": "data",     "label": "데이터·CCTV" },
+    { "id": "taste",    "label": "취향 추천·음식" },
+    { "id": "etc",      "label": "기타" }
+  ],
+  "chips": [
+    { "id": "more_songs",   "text": "곡이 더 많으면 좋겠어요",      "cat": "game",    "weight": 10 },
+    { "id": "hard_control", "text": "조작이 조금 어려워요",          "cat": "game",    "weight": 9 },
+    { "id": "mobile_bad",   "text": "모바일에서 불편해요",           "cat": "design",  "weight": 9 },
+    { "id": "want_class",   "text": "강의도 듣고 싶어요",            "cat": "academy", "weight": 8 },
+    { "id": "want_store",   "text": "매장에서 써 보고 싶어요",       "cat": "academy", "weight": 8 },
+    { "id": "new_idea",     "text": "새 기능 아이디어가 있어요",     "cat": "etc",     "weight": 7 },
+    { "id": "data_ai",      "text": "매장 데이터·AI에 관심 있어요",  "cat": "data",    "weight": 6 },
+    { "id": "taste_try",    "text": "오늘 뭐 먹지 추천을 써 봤어요", "cat": "taste",   "weight": 5 }
+  ],
+  "keywords": {
+    "game": ["곡", "노래", "음악", "건반", "피아노", "게임", "난이도", "판정"],
+    "design": ["화면", "디자인", "색", "글씨", "레이아웃", "모바일", "버튼"],
+    "academy": ["강의", "수업", "클래스", "아카데미", "다시보기", "라이브"],
+    "data": ["데이터", "cctv", "카메라", "ai", "촬영", "매장 분석"],
+    "taste": ["음식", "메뉴", "추천", "레시피", "먹", "요리"],
+    "etc": []
+  }
+}

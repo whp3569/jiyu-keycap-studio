@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function () {
+  var KEY = 'paris-view-mode';
+  var q = null; try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web';
+  if (q !== 'mobile' && q !== 'web') q = null;
+  var s = null; try { s = localStorage.getItem(KEY); } catch (e) {}
+  if (s !== 'mobile' && s !== 'web') s = null;
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var m = q || s || (w <= 820 ? 'mobile' : 'web');
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+  document.documentElement.setAttribute('data-view', m);
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', m === 'web' ? 'width=1280'
+    : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+})();
+</script>
+<meta name="theme-color" content="#FBF4EA">
+<title>업데이트 제안 · 파리(PARIS)</title>
+<meta name="description" content="한 번 누르면 끝나는 업데이트 제안. 채택되면 포인트와 쿠폰을 드립니다.">
+<meta property="og:title" content="업데이트 제안 · 파리(PARIS)">
+<meta property="og:description" content="한 번 누르면 끝. 채택되면 포인트와 쿠폰.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.30);--font-d:"Jua",-apple-system,sans-serif;
+  --font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.65;letter-spacing:-.2px;word-break:keep-all;
+  background:
+    radial-gradient(900px 520px at 62% -12%, rgba(255,255,255,.85), rgba(255,255,255,0) 62%),
+    radial-gradient(760px 520px at 8% 108%, rgba(243,221,228,.55), rgba(243,221,228,0) 70%),
+    var(--cream);
+  min-height:100vh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(120,90,70,.10) .6px, transparent .6px);background-size:3px 3px;z-index:0}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800;text-decoration:none}
+.top .vws{margin-left:auto}
+header.intro{padding:44px 0 6px}
+.kicker{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-family:var(--font-d);font-weight:400;font-size:34px;line-height:1.2;letter-spacing:-1px;margin:10px 0 8px}
+.lead{font-size:14.5px;color:var(--ink2);max-width:34ch}
+.lead b{color:var(--rose-d)}
+.meta-line{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:11px;color:var(--dim)}
+.meta-line b{color:var(--ink2)}
+
+/* 1탭 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:999px;
+  background:#fff;border:1px solid var(--line2);color:var(--ink2);font-size:13.5px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 6px 14px -12px rgba(80,40,55,.7);
+  transition:transform .14s cubic-bezier(.2,.8,.25,1), box-shadow .14s, background .14s, color .14s, opacity .2s;
+  cursor:pointer;text-align:left}
+.chip:hover{background:#fffdf8;box-shadow:0 10px 20px -14px rgba(80,40,55,.8)}
+.chip:active{transform:scale(.96)}
+.chip:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.chip .hot{font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--rose-d);border-radius:4px;padding:2px 5px}
+.chip.sending{opacity:.55}
+.chip.done{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.chip.done .hot{background:rgba(255,255,255,.22)}
+
+.write-toggle{margin-top:14px;font-size:12.5px;font-weight:800;color:var(--rose-d);background:none;border:0;
+  padding:10px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.write{display:none;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 34px -30px rgba(80,40,55,.7)}
+.write.on{display:block;animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.write textarea{width:100%;min-height:86px;border:1px solid var(--line2);border-radius:12px;padding:11px 12px;
+  font:inherit;font-size:13.5px;background:#FFFDF8;resize:vertical}
+.write textarea:focus{outline:2px solid var(--rose);outline-offset:1px}
+.cnt{font-size:10.5px;color:var(--dim);text-align:right;margin-top:3px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sugg button{font-size:11.5px;font-weight:700;color:var(--rose-d);background:rgba(180,87,122,.08);
+  border:1px dashed var(--line2);border-radius:999px;padding:6px 10px;cursor:pointer}
+.opt-toggle{font-size:11px;color:var(--dim);margin-top:10px;background:none;border:0;cursor:pointer;text-decoration:underline}
+.opt{display:none;gap:6px;margin-top:8px;grid-template-columns:1fr 1fr}
+.opt.on{display:grid}
+.opt input{height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;font:inherit;font-size:12.5px;background:#FFFDF8}
+.send-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 18px;border-radius:12px;
+  font-size:13.5px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2);cursor:pointer}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn.sm{height:34px;padding:0 10px;font-size:11.5px;border-radius:9px}
+
+/* 되돌리기 토스트 */
+.undo{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,24px);
+  display:flex;align-items:center;gap:12px;background:#33242C;color:#FFF9F0;padding:10px 12px 10px 16px;border-radius:14px;
+  font-size:12.5px;font-weight:700;box-shadow:0 18px 34px -18px rgba(0,0,0,.7);opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:60;max-width:92vw}
+.undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:7px 10px;
+  font-size:12px;font-weight:800;cursor:pointer}
+
+/* 제안 목록 */
+.sec{margin-top:34px}
+.sec h2{font-family:var(--font-d);font-weight:400;font-size:21px;letter-spacing:-.5px;margin:0 0 4px}
+.sec .sub{font-size:11.5px;color:var(--dim);margin-bottom:12px}
+.mine{display:flex;flex-direction:column;gap:8px}
+.fb{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:flex;gap:10px;align-items:flex-start}
+.fb .body{min-width:0;flex:1}
+.fb .body b{font-size:12.5px;display:block}
+.fb .body i{font-style:normal;font-size:10.5px;color:var(--dim)}
+.st{flex:none;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;background:#F1E7D8;color:#7A6B58;white-space:nowrap}
+.st.검토중{background:#EFE7FA;color:#6344B4}
+.st.채택{background:#E4F3EA;color:#2F715D}
+.st.반영됨{background:linear-gradient(150deg,#B4577A,#8F4162);color:#fff}
+.empty{font-size:12px;color:var(--dim);padding:14px 0}
+.how{font-size:11px;color:var(--dim);line-height:1.6;background:rgba(255,255,255,.55);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px;margin-top:14px}
+.how b{color:var(--ink2)}
+.rwbar{display:flex;align-items:center;gap:10px;margin-top:14px;background:rgba(255,255,255,.7);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;font-size:11.5px;color:var(--ink2)}
+.rwbar b{color:var(--rose-d)}
+.rwbar .bar{flex:1;height:7px;border-radius:4px;background:#EFE3D4;overflow:hidden}
+.rwbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--rose-d));width:0}
+.rwbar a{color:var(--rose-d);font-weight:800;margin-left:auto;white-space:nowrap}
+@media (max-width:420px){h1{font-size:28px}.chip{font-size:12.5px;padding:0 13px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <a href="../app/" style="color:var(--dim);font-weight:700">앱 소개</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="intro">
+    <div class="kicker">UPDATE FEEDBACK</div>
+    <h1>한 번만 눌러 주세요.</h1>
+    <p class="lead">가장 가까운 문장을 고르면 그대로 접수됩니다. <b>채택되면 포인트와 쿠폰</b>을 드려요.</p>
+    <div class="meta-line"><span>오늘 <b id="todayCount">0</b>건 접수</span><span>·</span><span>내 포인트 <b id="pts">0</b>P</span></div>
+
+    <div class="chips" id="chips" aria-label="제안 고르기"></div>
+
+    <button class="write-toggle" id="writeToggle" type="button">직접 쓰기 ＋</button>
+
+    <div class="write" id="write">
+      <label for="fbText" style="font-size:11.5px;font-weight:800;color:var(--ink2)">하고 싶은 말</label>
+      <textarea id="fbText" maxlength="200" placeholder="예: 연습 모드에서 손가락 위치를 보여 주면 좋겠어요"></textarea>
+      <div class="cnt"><span id="cnt">0</span>/200</div>
+      <div class="sugg" id="sugg" aria-label="추천 문장"></div>
+      <button class="opt-toggle" id="optToggle" type="button">닉네임·연락처 남기기 (선택)</button>
+      <div class="opt" id="opt">
+        <input id="fbNick" maxlength="12" placeholder="닉네임 (선택)" aria-label="닉네임">
+        <input id="fbContact" maxlength="40" placeholder="연락처 (선택)" aria-label="연락처">
+      </div>
+      <div class="send-row">
+        <button class="btn primary" id="fbSend" type="button">보내기</button>
+        <button class="btn" id="fbForm" type="button" hidden>전체 의견에 보내기</button>
+      </div>
+    </div>
+
+    <div class="rwbar">
+      <span>Lv <b id="lvName">1 · 새싹</b></span>
+      <span class="bar"><i id="lvBar"></i></span>
+      <a href="../app/#reviews">별점·쿠폰함 →</a>
+    </div>
+
+    <p class="how"><b>어떻게 쓰이나요.</b> 접수된 문장은 카테고리별로 세어 다음 업데이트 순서를 정하는 데 씁니다.
+      기기 저장은 이 브라우저에만 남고, ‘전체 의견에 보내기’로 보낸 것은 구글 설문에 쌓입니다.</p>
+  </header>
+
+  <section class="sec" id="mine">
+    <h2>내 제안</h2>
+    <p class="sub">접수 → 검토 중 → 채택 → 반영됨. 채택되면 +500, 실제 반영되면 +500을 더 드려요.</p>
+    <div class="mine" id="mineList"></div>
+  </section>
+</div>
+
+<div class="undo" id="undo" role="status" aria-live="polite">
+  <span id="undoText">보냈어요.</span>
+  <button id="undoBtn" type="button">되돌리기</button>
+</div>
+
+<script src="../assets/paris-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var chipsEl = $('chips'), writeEl = $('write'), textEl = $('fbText');
+  var cfg = null, lastItem = null, undoTimer = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function todayKey() { return Paris.today(); }
+  function countToday() {
+    var t = todayKey();
+    return (Paris.state().feedback || []).filter(function (f) { return f.at.slice(0, 10) === t; }).length;
+  }
+  function paintMeta() {
+    $('todayCount').textContent = countToday();
+    $('pts').textContent = Paris.state().points;
+    var l = Paris.level();
+    $('lvName').textContent = l.lv + ' · ' + l.name;
+    $('lvBar').style.width = (l.next ? l.pct : 100) + '%';
+  }
+
+  function showUndo(item) {
+    lastItem = item;
+    $('undoText').textContent = '보냈어요 · +' + (item.pts || 0) + 'P';
+    $('undo').classList.add('on');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(function () { $('undo').classList.remove('on'); lastItem = null; }, 3200);
+  }
+  $('undoBtn').onclick = function () {
+    if (!lastItem) return;
+    var S = Paris.state();
+    S.feedback = S.feedback.filter(function (f) { return f.id !== lastItem.item.id; });
+    S.points = Math.max(0, S.points - (lastItem.pts || 0));
+    S.log = (S.log || []).filter(function (e, i) { return !(e.kind === 'feedback' && e.pts === lastItem.pts && i === S.log.length - 1); });
+    Paris.save();
+    $('undo').classList.remove('on');
+    lastItem = null;
+    renderMine(); paintMeta();
+  };
+
+  function sortChips(list) {
+    var counts = {};
+    (Paris.state().feedback || []).forEach(function (f) { counts[f.cat] = (counts[f.cat] || 0) + 1; });
+    return list.slice().sort(function (a, b) {
+      var d = (b.weight || 0) - (a.weight || 0);
+      if (d) return d;
+      return (counts[b.cat] || 0) - (counts[a.cat] || 0);
+    });
+  }
+
+  function renderChips() {
+    var list = sortChips((cfg.feedback.chips || []).filter(function (c) { return c && c.text; }));
+    chipsEl.innerHTML = list.map(function (c, i) {
+      return '<button class="chip" type="button" data-id="' + esc(c.id) + '" data-cat="' + esc(c.cat) + '" data-text="' + esc(c.text) + '">' +
+        (i === 0 ? '<span class="hot">지금 인기</span>' : '') + esc(c.text) + '</button>';
+    }).join('');
+    chipsEl.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () { sendChip(b); });
+    });
+  }
+
+  function sendChip(btn) {
+    if (btn.classList.contains('sending')) return;
+    btn.classList.add('sending');
+    var r = Paris.feedback(btn.dataset.cat, btn.dataset.text, '');
+    if (!r.ok) {
+      btn.classList.remove('sending');
+      showUndo({ item: { id: 'x' }, pts: 0 });
+      $('undoText').textContent = '쓸 수 없는 표현이 있어요';
+      $('undoBtn').hidden = true;
+      return;
+    }
+    btn.classList.add('done');
+    $('undoBtn').hidden = false;
+    showUndo({ item: r.item, pts: r.points });
+    renderMine(); paintMeta();
+    setTimeout(function () { btn.classList.remove('done', 'sending'); }, 1800);
+    toastForm(btn.dataset.cat, btn.dataset.text);
+  }
+
+  /* 전체 설문으로도 이어 보내기 (설정에 URL이 있을 때만) */
+  function toastForm(cat, text) {
+    var url = cfg.feedback.form_url;
+    if (!url) return;
+    var catLabel = '';
+    (cfg.feedback.categories || []).forEach(function (c) { if (c.id === cat) catLabel = c.label; });
+    try {
+      // 미리 채우기 파라미터가 없어도, 무엇을 골랐는지 안내와 함께 새 창으로 연다
+      var u = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'usp=pp_url';
+      var w = window.open('', '_blank');
+      if (w) { w.location = u; w.document.title = '의견 보내기'; }
+    } catch (e) {}
+  }
+
+  function renderMine() {
+    var list = (Paris.state().feedback || []).slice().reverse();
+    var box = $('mineList');
+    if (!list.length) { box.innerHTML = '<div class="empty">아직 보낸 제안이 없어요. 위에서 한 번 눌러 보세요.</div>'; return; }
+    box.innerHTML = list.map(function (f) {
+      var cls = (f.status || '접수').replace(/\s/g, '');
+      return '<div class="fb"><span class="body"><b>' + esc(f.text) + '</b>' +
+        '<i>' + esc(String(f.at).slice(0, 16).replace('T', ' ')) + ' · ' + esc(catLabel(f.cat)) + '</i></span>' +
+        '<span class="st ' + cls + '">' + esc(f.status || '접수') + '</span></div>';
+    }).join('');
+  }
+  function catLabel(id) {
+    var out = id;
+    (cfg.feedback.categories || []).forEach(function (c) { if (c.id === id) out = c.label; });
+    return out;
+  }
+
+  /* 직접 쓰기 */
+  $('writeToggle').onclick = function () {
+    writeEl.classList.toggle('on');
+    if (writeEl.classList.contains('on')) setTimeout(function () { textEl.focus(); }, 60);
+  };
+  textEl.addEventListener('input', function () {
+    $('cnt').textContent = textEl.value.length;
+    suggestFor(textEl.value);
+  });
+  $('optToggle').onclick = function () { $('opt').classList.toggle('on'); };
+
+  function suggestFor(v) {
+    var box = $('sugg');
+    if (!v || v.length < 2) { box.innerHTML = ''; return; }
+    var kw = cfg.feedback.keywords || {}, hit = [];
+    Object.keys(kw).forEach(function (cat) {
+      (kw[cat] || []).forEach(function (k) { if (v.indexOf(k) >= 0) hit.push(cat); });
+    });
+    var chips = (cfg.feedback.chips || []).filter(function (c) { return hit.indexOf(c.cat) >= 0; }).slice(0, 3);
+    box.innerHTML = chips.map(function (c) {
+      return '<button type="button" data-add="' + esc(c.text) + '">' + esc(c.text) + ' ＋</button>';
+    }).join('');
+    box.querySelectorAll('[data-add]').forEach(function (b) {
+      b.onclick = function () {
+        if (textEl.value.indexOf(b.dataset.add) < 0) {
+          textEl.value = (textEl.value + ' ' + b.dataset.add).trim();
+          $('cnt').textContent = textEl.value.length;
+        }
+      };
+    });
+  }
+
+  $('fbSend').onclick = function () {
+    var v = textEl.value.trim();
+    if (v.length < 2) { textEl.focus(); return; }
+    var cat = guessCat(v);
+    var nick = $('fbNick').value.trim();
+    var r = Paris.feedback(cat, v, nick);
+    if (!r.ok) { $('undoText').textContent = '쓸 수 없는 표현이 있어요'; $('undo').classList.add('on'); $('undoBtn').hidden = true; return; }
+    $('undoBtn').hidden = false;
+    showUndo({ item: r.item, pts: r.points });
+    textEl.value = ''; $('cnt').textContent = '0'; $('sugg').innerHTML = '';
+    renderMine(); paintMeta();
+    toastForm(cat, v);
+  };
+
+  function guessCat(v) {
+    var kw = cfg.feedback.keywords || {}, best = 'etc', score = 0;
+    Object.keys(kw).forEach(function (cat) {
+      var s = 0;
+      (kw[cat] || []).forEach(function (k) { if (k && v.indexOf(k) >= 0) s++; });
+      if (s > score) { score = s; best = cat; }
+    });
+    return best;
+  }
+
+  Paris.ready.then(function (c) {
+    cfg = c;
+    var url = cfg.feedback.form_url;
+    var fb = $('fbForm');
+    if (url && fb) {
+      fb.hidden = false;
+      fb.onclick = function () {
+        window.open(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'usp=pp_url', '_blank', 'noopener');
+      };
+    }
+    renderChips(); renderMine(); paintMeta();
+  });
+})();
+</script>
+<script src="../viewswitch.js"></script>
+</body>
+</html>

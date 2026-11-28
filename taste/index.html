@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function () {
+  var KEY = 'paris-view-mode'; var q = null;
+  try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web'; if (q !== 'mobile' && q !== 'web') q = null;
+  var s = null; try { s = localStorage.getItem(KEY); } catch (e) {}
+  if (s !== 'mobile' && s !== 'web') s = null;
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var m = q || s || (w <= 820 ? 'mobile' : 'web');
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+  document.documentElement.setAttribute('data-view', m);
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', m === 'web' ? 'width=1280'
+    : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+})();
+</script>
+<meta name="theme-color" content="#FBF4EA">
+<title>오늘 뭐 먹지 · 내 취향으로 고르는 한 끼 | PARIS STUDIO</title>
+<meta name="description" content="매운맛·알레르기·조리 시간·예산·냉장고 재료로 오늘 먹을 메뉴 3개를 골라 줍니다. 먹어 본 평가가 다음 추천에 반영됩니다.">
+<meta property="og:title" content="오늘 뭐 먹지 — 내 취향으로 고르는 한 끼">
+<meta property="og:description" content="시간·예산·매운맛·냉장고 재료로 메뉴 3개. 먹어 본 평가가 다음 추천에 반영됩니다.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/taste/img/tteokbokki.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.30);--sage:#5E8C6A;--gold:#C99A3F;
+  --font-d:"Jua",-apple-system,sans-serif;--font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.65;letter-spacing:-.2px;word-break:keep-all;
+  background-image:radial-gradient(820px 500px at 82% -10%, rgba(255,232,214,.85), transparent 62%),
+    radial-gradient(640px 460px at 2% 30%, rgba(243,221,228,.55), transparent 66%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.5px;line-height:1.25}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;padding:11px 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800}
+.top .vws{margin-left:auto}
+
+.hero{padding:30px 0 6px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-size:40px;margin:10px 0 10px;letter-spacing:-1.2px}
+h1 em{font-style:normal;color:var(--rose-d)}
+.lead{font-size:14.5px;color:var(--ink2);max-width:50ch}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:20px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 20px 40px -34px rgba(80,40,55,.8)}
+.row{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row>.lbl{font-size:11.5px;font-weight:800;color:var(--ink2);padding-top:7px;display:flex;align-items:center;gap:5px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;
+  font-size:12px;font-weight:800;color:#6B5A76;transition:background .14s,color .14s,border-color .14s,transform .12s}
+.seg button.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.seg button:active{transform:scale(.97)}
+.seg button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.seg.multi button.on{background:var(--blush);color:var(--rose-d);border-color:var(--rose)}
+.fridge{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fridge input{flex:1;min-width:180px;height:40px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;
+  font:inherit;font-size:13px;background:#fff}
+.hint{font-size:10.5px;color:var(--dim);margin-top:6px}
+.go{display:flex;justify-content:flex-end;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border-radius:12px;
+  font-size:13.5px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+
+.res{margin-top:26px}
+.res-head{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px}
+.res-head h2{font-size:22px}
+.res-head p{font-size:11.5px;color:var(--dim);margin-left:auto;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 16px 30px -28px rgba(80,40,55,.8);display:flex;flex-direction:column}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#F1E6D8}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.04)}
+.card .ph .why{position:absolute;left:9px;bottom:9px;right:9px;display:flex;gap:4px;flex-wrap:wrap}
+.card .ph .why span{font-size:9.5px;font-weight:800;color:#fff;background:rgba(30,20,28,.68);border-radius:5px;padding:3px 6px;backdrop-filter:blur(3px)}
+.card .bd{padding:12px 13px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{font-size:18px}
+.card .meta{display:flex;gap:5px;flex-wrap:wrap}
+.card .meta span{font-size:10.5px;font-weight:700;color:#6B5A76;background:#F5EDE0;border-radius:6px;padding:3px 7px}
+.card .ing{font-size:11px;color:var(--dim);line-height:1.5}
+.card .cost{font-family:var(--font-d);font-size:15px;color:var(--rose-d)}
+.card .cost small{font-family:var(--font-b);font-size:10.5px;color:var(--dim)}
+.card .acts{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:4px}
+.card .acts .lb{font-size:10.5px;color:var(--dim);margin-right:auto}
+.card .acts button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:14px}
+.card .acts button.on{background:var(--blush);border-color:var(--rose);color:var(--rose-d)}
+.card .recipe{margin-top:6px;font-size:11px;font-weight:800;color:var(--rose-d)}
+.empty{background:rgba(255,255,255,.6);border:1px dashed var(--line2);border-radius:16px;padding:18px;font-size:12.5px;color:var(--dim)}
+.explain{margin-top:18px;font-size:10.5px;color:var(--dim);line-height:1.7;background:rgba(255,255,255,.55);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.explain b{color:var(--ink2)}
+.foot{margin:30px auto 0;padding:18px 18px 40px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;
+  font-size:10.5px;color:var(--dim);max-width:1080px}
+.foot a{color:var(--rose-d);font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,18px);background:#33242C;color:#fff;font-size:12px;
+  font-weight:700;padding:9px 13px;border-radius:11px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){h1{font-size:30px}.row{grid-template-columns:1fr;gap:6px}.row>.lbl{padding-top:0}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <a href="https://blog.naver.com/recipeartist" target="_blank" rel="noopener" style="color:var(--dim);font-weight:700">레시피아티스트</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="hero">
+    <div class="kick">TASTE · 오늘 뭐 먹지</div>
+    <h1>오늘 뭐 먹지?<br><em>내 조건</em>으로 고르면 됩니다.</h1>
+    <p class="lead">조리 시간·예산·매운맛·냉장고 재료를 고르면 지금 만들 수 있는 메뉴 세 가지를 골라 드립니다. 먹어 본 평가는 다음 추천에 반영됩니다.</p>
+  </header>
+
+  <section class="panel" aria-label="조건 고르기">
+    <div class="row"><div class="lbl">⏱ 조리 시간</div><div class="seg" data-g="time">
+      <button data-v="10">10분</button><button data-v="20" class="on">20분</button><button data-v="30">30분</button><button data-v="60">1시간</button></div></div>
+    <div class="row"><div class="lbl">💸 1인 예산</div><div class="seg" data-g="budget">
+      <button data-v="3000">3천원</button><button data-v="5000" class="on">5천원</button><button data-v="8000">8천원</button><button data-v="12000">1.2만원</button></div></div>
+    <div class="row"><div class="lbl">🌶 매운맛</div><div class="seg" data-g="spice">
+      <button data-v="0" class="on">안 매움</button><button data-v="1">약간</button><button data-v="2">보통</button><button data-v="3">매움</button></div></div>
+    <div class="row"><div class="lbl">🚫 못 먹는 것</div><div class="seg multi" data-g="allergy">
+      <button data-v="대두">대두</button><button data-v="달걀">달걀</button><button data-v="생선">생선</button><button data-v="돼지고기">돼지고기</button><button data-v="글루텐">글루텐</button><button data-v="유제품">유제품</button></div></div>
+    <div class="row"><div class="lbl">🧊 냉장고</div><div>
+      <div class="fridge"><input id="fridge" placeholder="예: 두부, 계란, 대파 (쉼표로 구분)" aria-label="냉장고에 있는 재료"></div>
+      <div class="hint">있는 재료를 적으면 그 재료로 만들 수 있는 메뉴를 먼저 보여 드려요.</div>
+    </div></div>
+    <div class="row"><div class="lbl">👥 인원</div><div class="seg" data-g="people">
+      <button data-v="1" class="on">1명</button><button data-v="2">2명</button><button data-v="4">4명</button></div></div>
+    <div class="row"><div class="lbl">🎯 목적</div><div class="seg" data-g="purpose">
+      <button data-v="any" class="on">상관없음</button><button data-v="든든">든든하게</button><button data-v="가벼움">가볍게</button><button data-v="야식">야식</button><button data-v="아이">아이와</button></div></div>
+    <div class="go"><button class="btn primary" id="pick" type="button">메뉴 골라 주기</button></div>
+  </section>
+
+  <section class="res">
+    <div class="res-head"><h2 id="resTitle">추천 메뉴</h2><p id="resSub">조건을 고르고 눌러 주세요</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" hidden>조건에 맞는 메뉴가 없어요. 시간이나 예산을 조금 올려 보세요.</div>
+  </section>
+</div>
+
+<p class="explain wrap"><b>어떻게 고르나요.</b> ① 알레르기 재료가 든 메뉴는 먼저 빼고 ② 조리 시간·예산·매운맛 안에 드는 메뉴만 남긴 뒤 ③ 냉장고 재료와 겹치는 수, 목적(든든·가벼움·야식·아이와), 지난 평가(또 먹을래요/별로)로 순서를 정합니다. 평가와 조건은 이 기기에만 저장되고 서버로 보내지 않습니다.</p>
+
+<footer class="foot">
+  <span>© 2026 파리(PARIS) 목동점</span>
+  <a href="../cafe/">통합 홈</a><a href="../academy/">아카데미</a><a href="../app/">앱 소개</a><a href="../feedback/">업데이트 제안</a>
+  <span style="margin-left:auto">레시피 사진·내용: 레시피아티스트</span>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var MENUS = [
+    { id: 'tteok', name: '떡볶이', img: 'img/tteokbokki.jpg', min: 15, cost: 3000, spice: 3, diff: '쉬움',
+      ing: ['떡', '어묵', '고추장', '대파', '양파'], allergens: ['생선', '글루텐'], purpose: ['든든', '야식'],
+      tags: ['매콤', '분식'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'dubu', name: '두부조림', img: 'img/dubujorim.jpg', min: 20, cost: 4000, spice: 2, diff: '쉬움',
+      ing: ['두부', '대파', '마늘', '간장', '고춧가루'], allergens: ['대두'], purpose: ['든든', '가벼움'],
+      tags: ['집밥', '반찬'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'jeyuk', name: '제육볶음', img: 'img/jeyuk.jpg', min: 25, cost: 6500, spice: 3, diff: '보통',
+      ing: ['돼지고기', '양파', '고추장', '마늘', '대파'], allergens: ['돼지고기', '대두'], purpose: ['든든'],
+      tags: ['매콤', '고기'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'egg', name: '계란찜', img: 'img/recipe3-gyeranjjim.jpg', min: 12, cost: 2000, spice: 0, diff: '쉬움',
+      ing: ['달걀', '대파', '새우젓', '물'], allergens: ['달걀', '생선'], purpose: ['든든', '아이'],
+      tags: ['부드러움', '반찬'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'kong', name: '콩나물무침', img: 'img/recipe2-kongnamul-muchim.jpg', min: 10, cost: 1500, spice: 1, diff: '쉬움',
+      ing: ['콩나물', '마늘', '대파', '참기름', '소금'], allergens: ['대두'], purpose: ['가벼움', '아이'],
+      tags: ['가벼움', '반찬'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'doenjang', name: '된장국', img: 'img/recipe5-doenjang-soup.jpg', min: 15, cost: 2500, spice: 0, diff: '쉬움',
+      ing: ['된장', '두부', '애호박', '대파', '마늘'], allergens: ['대두'], purpose: ['든든', '가벼움'],
+      tags: ['국물', '집밥'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'chicken', name: '닭가슴살 구이', img: 'img/recipe4-chicken.jpg', min: 20, cost: 5000, spice: 0, diff: '쉬움',
+      ing: ['닭가슴살', '올리브유', '소금', '후추', '브로콜리'], allergens: [], purpose: ['가벼움'],
+      tags: ['단백질', '다이어트'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'oat', name: '오트밀 죽', img: 'img/oatmeal.jpg', min: 8, cost: 1500, spice: 0, diff: '쉬움',
+      ing: ['오트밀', '우유', '바나나', '꿀'], allergens: ['유제품'], purpose: ['가벼움', '아이'],
+      tags: ['아침', '가벼움'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'gyeranmari', name: '계란말이', img: 'img/recipe2-gyeranmari.jpg', min: 12, cost: 2500, spice: 0, diff: '보통',
+      ing: ['달걀', '당근', '대파', '소금'], allergens: ['달걀'], purpose: ['아이', '든든'],
+      tags: ['도시락', '반찬'], recipe: 'https://blog.naver.com/recipeartist' },
+    { id: 'eomuk', name: '어묵볶음', img: 'img/recipe2-eomuk-bokkeum.jpg', min: 12, cost: 3000, spice: 1, diff: '쉬움',
+      ing: ['어묵', '양파', '간장', '대파', '설탕'], allergens: ['생선', '대두', '글루텐'], purpose: ['야식', '아이'],
+      tags: ['분식', '반찬'], recipe: 'https://blog.naver.com/recipeartist' }
+  ];
+  var SEL = { time: 20, budget: 5000, spice: 0, allergy: [], people: 1, purpose: 'any' };
+  var TKEY = 'paris-taste-v1';
+  function loadT() { try { return JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function saveT(t) { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) {} }
+
+  function toast(m) {
+    var t = $('toast'); t.textContent = m; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    var g = seg.dataset.g, multi = seg.classList.contains('multi');
+    if (!multi) {
+      Array.prototype.forEach.call(seg.children, function (b) {
+        b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+        b.onclick = function () {
+          Array.prototype.forEach.call(seg.children, function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+          SEL[g] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v;
+          if (g === 'people' || g === 'time') { /* 즉시 반영 */ }
+          render();
+        };
+      });
+    } else {
+      Array.prototype.forEach.call(seg.children, function (b) {
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = function () {
+          b.classList.toggle('on');
+          b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+          SEL.allergy = Array.prototype.filter.call(seg.children, function (x) { return x.classList.contains('on'); })
+            .map(function (x) { return x.dataset.v; });
+          render();
+        };
+      });
+    }
+  });
+  $('fridge').addEventListener('input', function () { render(); });
+  $('pick').onclick = function () {
+    render(true);
+    toast('조건에 맞춰 골랐어요');
+  };
+
+  function parseFridge() {
+    return ($('fridge').value || '').split(/[,、\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function score(m, fr, T) {
+    var hit = 0;
+    fr.forEach(function (f) { if (f && m.ing.some(function (i) { return i.indexOf(f) >= 0 || f.indexOf(i) >= 0; })) hit++; });
+    var s = 10 + hit * 6;
+    if (SEL.purpose !== 'any' && m.purpose.indexOf(SEL.purpose) >= 0) s += 5;
+    if (m.min <= SEL.time) s += 2;
+    if (T[m.id] && T[m.id].like === 1) s += 4;
+    if (T[m.id] && T[m.id].like === -1) s -= 5;
+    if (T[m.id] && T[m.id].stars) s += (T[m.id].stars - 3) * 1.5;
+    return { s: s, hit: hit };
+  }
+  function render(force) {
+    var fr = parseFridge(), T = loadT();
+    var hard = MENUS.filter(function (m) {
+      if (SEL.allergy.some(function (a) { return m.allergens.indexOf(a) >= 0; })) return false;
+      if (m.min > SEL.time) return false;
+      if (m.cost > SEL.budget) return false;
+      if (m.spice > SEL.spice) return false;
+      return true;
+    });
+    var relaxed = false;
+    if (!hard.length) {
+      relaxed = true;
+      hard = MENUS.filter(function (m) {
+        return !SEL.allergy.some(function (a) { return m.allergens.indexOf(a) >= 0; });
+      });
+    }
+    var list = hard.map(function (m) { var sc = score(m, fr, T); return { m: m, s: sc.s, hit: sc.hit }; })
+      .sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+    var box = $('cards');
+    $('empty').hidden = list.length > 0;
+    $('resTitle').textContent = relaxed ? '조금 넓혀서 골랐어요' : '오늘의 추천 3';
+    $('resSub').textContent = relaxed
+      ? '조건에 딱 맞는 메뉴가 없어 시간·예산을 넓혔어요 (못 먹는 재료는 그대로 뺐어요)'
+      : (SEL.people + '명 기준 · 최대 ' + SEL.time + '분 · 1인 ' + SEL.budget.toLocaleString() + '원');
+    box.innerHTML = list.map(function (o) {
+      var m = o.m, cost = m.cost * SEL.people;
+      var why = [];
+      if (o.hit) why.push('냉장고 재료 ' + o.hit + '개로 가능');
+      why.push(m.min + '분');
+      if (SEL.purpose !== 'any' && m.purpose.indexOf(SEL.purpose) >= 0) why.push(SEL.purpose + ' 메뉴');
+      var tg = T[m.id] || {};
+      return '<article class="card">' +
+        '<div class="ph"><img src="' + m.img + '" alt="' + m.name + ' 사진" width="640" height="480" loading="lazy">' +
+        '<div class="why">' + why.slice(0, 2).map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div></div>' +
+        '<div class="bd"><h3>' + m.name + '</h3>' +
+        '<div class="meta"><span>' + m.min + '분</span><span>' + m.diff + '</span><span>' + (m.spice ? '매운맛 ' + m.spice : '안 매움') + '</span></div>' +
+        '<div class="ing">' + m.ing.join(' · ') + '</div>' +
+        '<div class="cost">' + cost.toLocaleString() + '원 <small>/ ' + SEL.people + '인</small></div>' +
+        '<div class="acts"><span class="lb">먹어 봤어요</span>' +
+        '<button type="button" data-like="' + m.id + '" data-v="1" class="' + (tg.like === 1 ? 'on' : '') + '" aria-label="또 먹을래요">👍</button>' +
+        '<button type="button" data-like="' + m.id + '" data-v="-1" class="' + (tg.like === -1 ? 'on' : '') + '" aria-label="별로예요">👎</button>' +
+        '<button type="button" data-star="' + m.id + '" aria-label="별점 남기기">' + (tg.stars ? '★' + tg.stars : '☆') + '</button></div>' +
+        '<a class="recipe" href="' + m.recipe + '" target="_blank" rel="noopener">레시피 보기 →</a>' +
+        '</div></article>';
+    }).join('');
+
+    box.querySelectorAll('[data-like]').forEach(function (b) {
+      b.onclick = function () {
+        var T2 = loadT(), id = b.dataset.like, v = +b.dataset.v;
+        T2[id] = T2[id] || {};
+        T2[id].like = T2[id].like === v ? 0 : v;
+        saveT(T2);
+        toast(T2[id].like === 1 ? '또 먹을래요로 기억할게요' : T2[id].like === -1 ? '별로였군요 — 다음엔 덜 보여 드릴게요' : '평가를 지웠어요');
+        render();
+      };
+    });
+    box.querySelectorAll('[data-star]').forEach(function (b) {
+      b.onclick = function () {
+        var T2 = loadT(), id = b.dataset.star;
+        var cur = (T2[id] && T2[id].stars) || 0;
+        var next = cur >= 5 ? 0 : cur + 1;
+        T2[id] = T2[id] || {}; T2[id].stars = next; saveT(T2);
+        toast(next ? '별점 ' + next + '점을 남겼어요' : '별점을 지웠어요');
+        render();
+      };
+    });
+  }
+
+  render();
+})();
+</script>
+<script src="../viewswitch.js"></script>
+</body>
+</html>

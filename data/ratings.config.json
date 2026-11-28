@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSdcz0yOrQL1s6Uz4rKQZlJA7DmyRXPHq8HUqkwLib1iXuWIag/viewform",
+  "banned_words": ["씨발", "ㅅㅂ", "병신", "지랄", "개새끼", "꺼져", "죽어", "광고", "홍보문의", "카톡문의", "텔레그램"],
+  "hidden_reviews": [],
+  "note": "금칙어가 들어간 후기는 자동으로 숨김 처리됩니다. hidden_reviews 에 id를 넣으면 집계분에서도 숨깁니다."
+}
