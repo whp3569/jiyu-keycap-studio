@@ -1770,7 +1770,7 @@ const BASE_PRODUCTS = [
   {
     id: 'tumbler', name: '보온 텀블러 500ml', short: '12시간 보온 · 파스텔 3가지 컬러',
     price: 39000, cat: '굿즈', badge: 'cat', badgeText: '굿즈',
-    img: 'images/tumbler-brand.jpg', stock: 7, sold: false, visible: true,
+    img: 'images/tumbler.jpg', stock: 7, sold: false, visible: true,
     desc: '매장에서 쓰는 디자인 그대로 만들었어요. 이중 진공 스테인리스라 12시간 따뜻하게 유지되고, 원터치 뚜껑이라 한 손으로도 열려요. 손잡이 없는 슬림형이라 가방에 쏙 들어갑니다.',
     benefits: ['무료 각인', '전용 케이스', '픽업 가능'],
     opts: [
@@ -1782,7 +1782,7 @@ const BASE_PRODUCTS = [
   {
     id: 'beans', name: '시그니처 블렌드 원두 200g', short: '매장 에스프레소와 같은 미디엄 로스트',
     price: 18000, cat: '원두', badge: 'cat', badgeText: '원두',
-    img: 'images/beans-brand.jpg', stock: 12, sold: false, visible: true,
+    img: 'images/beans.jpg', stock: 12, sold: false, visible: true,
     desc: '매장 에스프레소에 쓰는 하우스 블렌드예요. 견과와 카카오 향이 도는 미디엄 로스트로, 집에서도 매장과 비슷한 맛을 낼 수 있어요. 주문할 때 원하는 분쇄도로 갈아 드립니다.',
     benefits: ['당일 로스팅', '원하는 분쇄', '픽업 가능'],
     opts: [
@@ -1794,7 +1794,7 @@ const BASE_PRODUCTS = [
   {
     id: 'cookies', name: '수제 버터 쿠키 세트', short: '매일 아침 굽는 쿠키 6종 · 선물 상자',
     price: 18000, cat: '디저트', badge: 'cat', badgeText: '디저트',
-    img: 'images/cookies-brand.jpg', stock: 5, sold: false, visible: true,
+    img: 'images/cookies.jpg', stock: 5, sold: false, visible: true,
     desc: '매일 아침 매장에서 구워 내는 버터 쿠키 6종이에요. 파스텔 선물 상자에 담아 리본을 묶어 드려요. 12구 구성과 선물 포장을 고를 수 있습니다.',
     benefits: ['당일 제조', '선물 포장', '픽업 가능'],
     opts: [
@@ -1806,7 +1806,7 @@ const BASE_PRODUCTS = [
   {
     id: 'giftcard', name: '카페 음료권 (기프티콘)', short: '카카오톡으로 바로 선물 · 유효기간 90일',
     price: 4700, cat: '기프티콘', badge: 'cat', badgeText: '기프티콘',
-    img: 'images/giftcard-brand.jpg', stock: 999, sold: false, visible: true,
+    img: 'images/giftcard.jpg', stock: 999, sold: false, visible: true,
     imgNote: '이미지 예시',
     desc: '카카오톡이나 문자로 바로 보낼 수 있는 모바일 음료권이에요. 받은 분이 매장에서 바코드로 교환하면 됩니다. 유효기간은 발송일로부터 90일이에요.',
     benefits: ['바로 발송', '유효기간 90일', '매장 교환'],
@@ -1872,9 +1872,9 @@ function loadState() {
     });
     s.cart = (s.cart || []).filter((c) => s.products.some((p) => p.id === c.pid && p.visible !== false));
     /* 브랜드 표식 이미지로 갈아끼우기(이전 저장본 대응) — 사진·장바구니·주문은 그대로 */
-    const BRANDED = { tumbler: 1, beans: 1, cookies: 1, giftcard: 1 };
     s.products.forEach((p) => {
-      if (BRANDED[p.id] && p.img && !/-brand\.jpg$/.test(p.img)) p.img = 'images/' + p.id + '-brand.jpg';
+      /* 없는 '-brand.jpg'로 갈아끼우던 규칙 제거(사진 404) — 원래 사진을 그대로 쓴다 */
+      if (/-brand\.jpg$/.test(p.img || '')) p.img = p.img.replace(/-brand\.jpg$/, '.jpg');
       if (p.id === 'giftcard' && !p.imgNote) p.imgNote = '이미지 예시';
     });
     if (!s.mode) s.mode = 'pickup';

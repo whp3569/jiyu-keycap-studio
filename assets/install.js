@@ -31,8 +31,10 @@
       if (m) return m[1] + '/';
     }
     var p = location.pathname.replace(/\/jiyu-keycap-studio/, '');
-    var depth = (p.match(/\//g) || []).length - (p.endsWith('/') ? 1 : 0);
-    if ((p.split('/').pop() || '').indexOf('.') > 0) depth = Math.max(0, depth);
+    var segs = p.split('/').filter(function (x) { return x !== ''; });
+    var depth = segs.length;
+    /* 마지막 칸이 파일 이름이면(예: /cafe/game.html) 그 파일은 폴더가 아니므로 한 단계 뺀다 */
+    if (segs.length && segs[segs.length - 1].indexOf('.') > -1) depth -= 1;
     return '../'.repeat(Math.max(0, depth));
   }
   function standalone() {
