@@ -8,7 +8,7 @@
     --line:rgba(255,235,225,.16); --line2:rgba(255,235,225,.30);
     --rose:#D98BA6; --rose-d:#E7A8BE; --gold:#D8B26A; --sage:#7FB79A;
   }
-  body{background:var(--cream) !important;color:var(--ink)}
+  body{background:var(--cream) !important;background-image:none !important;color:var(--ink)}
   body::after{opacity:.18}
   .card,.panel,.box,.rel,.sec,.stat,.rate-box,.rev,.fb,.write,.chip,.btn,.mk,.other,.table,.model,.card2,.form-card,.safe,.faq,.player,.rp,.tea-card,.br-card,.info,.toc,.row,.item,.tl-row{
     background:var(--paper) !important;color:var(--ink) !important;border-color:var(--line) !important;
