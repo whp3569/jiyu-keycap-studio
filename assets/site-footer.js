@@ -23,7 +23,7 @@
     box.innerHTML =
       '<div style="margin-bottom:6px"><img src="' + prefix() + 'assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="150" height="34" style="display:block;opacity:.9"></div>' +
       '<div>' + rows.join(' <span style="opacity:.4">·</span> ') + '</div>' +
-      '<div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap">' +
+      '<div class="__lg" style="margin-top:2px;display:flex;gap:4px 10px;flex-wrap:wrap">' +
         '<a href="' + prefix() + 'privacy/" style="color:#8F4162;font-weight:700">개인정보처리방침</a>' +
         '<a href="' + prefix() + 'terms/" style="color:#8F4162;font-weight:700">이용약관</a>' +
         '<a href="' + prefix() + 'credits/" style="color:#8F4162;font-weight:700">사진·글 사용 안내</a>' +
@@ -35,6 +35,13 @@
         '<a href="' + prefix() + 'about/greeting/" style="color:#8F4162;font-weight:700">대표 인사</a>' +
       '</div>' +
       '<div style="margin-top:6px">© 2026 PARIS STUDIO. All rights reserved. 이 사이트의 글·사진·영상·화면은 무단 전재·재배포할 수 없습니다.</div>';
+    if (!document.getElementById('__legal-css')) {
+      var st = document.createElement('style'); st.id = '__legal-css';
+      st.textContent = '#__legal .__lg a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}' +
+        '#__legal .__lg{margin-top:-6px}' +
+        '#__legal > div > a{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;padding:0 2px}';
+      document.head.appendChild(st);
+    }
     host.appendChild(box);
     var nav = document.createElement('div');
     nav.setAttribute('data-nav-footer', '1');

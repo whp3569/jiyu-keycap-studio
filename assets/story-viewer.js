@@ -40,7 +40,7 @@
         '<span class="ph"' + (ph ? '' : ' hidden') + '><em>' + esc(s.label || '') + '</em><b>' + esc(s.title || '') + '</b></span>' +
         '<span class="zoom">크게 보기</span></button>';
     });
-    html += '</div><p class="sv-note">고객에게 보여 줄 때는 <b>크게 보기</b>로 열고, 필요하면 <b>이미지로 저장</b>해 카톡으로 보냅니다. 공개해도 되는 내용만 담았습니다.</p>';
+    html += '</div><p class="sv-note">고객에게 보여 줄 때는 <b>크게 보기</b>로 열고, 필요하면 <b>이미지로 저장</b>해 보냅니다. 카톡에는 <b>카톡용 저장</b>(320 미리보기)을 쓰면 글자가 작아도 대화창에서 바로 보입니다. 공개해도 되는 내용만 담았습니다.</p>';
     host.innerHTML = html;
     Array.prototype.forEach.call(host.querySelectorAll('img'), function (img) {
       img.addEventListener('error', function () {
@@ -69,6 +69,7 @@
       '<button class="sv-nav sv-next" type="button" data-next aria-label="다음 자료">›</button></div>' +
       '<div class="sv-bottom"><p class="sv-cap" data-cap></p><div class="sv-acts">' +
       '<button type="button" class="pri" data-save>이미지로 저장</button>' +
+      '<button type="button" data-save320>카톡용 저장</button>' +
       '<button type="button" data-pdf>PDF로 저장</button>' +
       '<button type="button" data-goto>이 사람 영업자 페이지</button></div></div>';
     var toast = document.createElement('div');
@@ -81,6 +82,7 @@
     v.querySelector('[data-prev]').addEventListener('click', function () { step(-1); });
     v.querySelector('[data-next]').addEventListener('click', function () { step(1); });
     v.querySelector('[data-save]').addEventListener('click', saveImage);
+    v.querySelector('[data-save320]').addEventListener('click', saveSmall);
     v.querySelector('[data-pdf]').addEventListener('click', savePdf);
     v.querySelector('[data-goto]').addEventListener('click', function () {
       var a = document.querySelector('[data-story-partner]');
@@ -196,6 +198,18 @@
     };
     img.onerror = function () { openInNewTab(url(s.src), '이미지 파일을 열지 못했어요'); };
     img.src = url(s.src);
+  }
+
+  /* 카톡 공유용 320×400 미리보기 파일(가로 320)을 그대로 내려받는다 */
+  function saveSmall() {
+    var s = slide();
+    var u = s && (s.thumb || s.src);
+    if (!u) { toast('미리보기 파일이 아직 없습니다'); return; }
+    var a = document.createElement('a');
+    a.href = url(u);
+    a.download = 'paris-studio-설명자료-' + (s.no || 1) + '-카톡용.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('카톡용 320 미리보기를 저장했어요');
   }
 
   function openInNewTab(u, msg) {

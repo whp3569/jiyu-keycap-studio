@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated_at": "2026-12-01",
-  "note": "지유의 작품 목록. 아래 형식의 객체를 entries 배열에 추가하면 /jiyu/ 카드와 /contest/ 갤러리 첫 항목이 생깁니다. 지금은 0건 — 작품을 받으면 추가합니다. 얼굴 사진·학교·나이·연락처는 넣지 않습니다.",
+  "note": "지유의 작품 목록. entries에 넣으면 /jiyu/ 카드와 /contest/ 갤러리 첫 항목이 생깁니다. 얼굴 사진·학교·나이·연락처는 넣지 않습니다. example:true 는 심사 대상이 아닌 견본입니다.",
   "example": {
     "title": "작품 제목",
     "desc": "한 줄 소개",
@@ -9,5 +9,16 @@
     "link": "https://...",
     "thumb": ""
   },
-  "entries": []
+  "entries": [
+    {
+      "title": "파리 클로버",
+      "desc": "직접 만든 작품 — 클로버를 키우는 다마고치 게임",
+      "date": "2026-11-29",
+      "link": "../clover/",
+      "thumb": "",
+      "category": "자유",
+      "example": true,
+      "badge": "만 17세 이하 제작"
+    }
+  ]
 }

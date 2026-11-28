@@ -1,23 +1,100 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-11-29",
   "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSdB-4vxAtM3GN5uS4Uroi07KBKjXENVwkdb6YvL56VhXegZAg/viewform",
   "form_id": "1m0xEOHSGnIjM3xQLJ85jJOntYB1hOX9iklYD9pSa8X4",
-  "title": "파리 게임 공모전",
+  "title": "파리 게임·사진 공모전",
   "title_en": "PARIS GAME AWARD",
   "categories": [
-    { "id": "restaurant", "name": "음식점", "desc": "메뉴·조리 과정으로 만드는 게임" },
-    { "id": "cafe", "name": "카페", "desc": "커피·음료 레시피로 만드는 게임" },
-    { "id": "free", "name": "자유", "desc": "가게와 상관없는 창작 미니게임" }
+    {
+      "id": "restaurant",
+      "group": "게임",
+      "name": "음식점",
+      "desc": "메뉴·조리 과정으로 만드는 게임"
+    },
+    {
+      "id": "cafe",
+      "group": "게임",
+      "name": "카페",
+      "desc": "커피·음료 레시피로 만드는 게임"
+    },
+    {
+      "id": "free",
+      "group": "게임",
+      "name": "자유",
+      "desc": "가게와 상관없는 창작 미니게임"
+    },
+    {
+      "id": "squishy",
+      "group": "사진",
+      "name": "말랑이 사진",
+      "desc": "말랑이를 찍은 사진 — 클로즈업·수납 정리·손에 든 모습"
+    }
   ],
   "prizes": [
-    { "award": "대상", "count": 1, "item": "스타벅스 상품권 2만 원" },
-    { "award": "우수", "count": 2, "item": "스타벅스 상품권 1만 원" }
+    {
+      "award": "대상",
+      "count": 1,
+      "item": "스타벅스 상품권 2만 원"
+    },
+    {
+      "award": "우수",
+      "count": 2,
+      "item": "스타벅스 상품권 1만 원"
+    }
   ],
   "prize_total": "4만 원",
   "prize_note": "상품권은 사정에 따라 변경될 수 있습니다.",
   "claim": "상품권은 파리 목동점 매장에서 직접 수령합니다 (영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호)",
   "claim_unreceived": "수령 기한과 미수령 처리 방침은 추후 공지합니다.",
   "schedule_note": "출품 마감과 발표 일정은 추후 공지합니다.",
-  "note": "시상안은 사장 승인 값입니다. 상품권 실제 구매·지급은 별도 승인 후 진행합니다. 금액·부문을 바꾸면 이 파일만 고치면 /contest/ 가 따라옵니다."
+  "note": "시상안은 사장 승인 값입니다(대상 1명 2만 원·우수 2명 1만 원, 총 4만 원). 부문이 늘어난 뒤의 상금 나눔은 reports/contest-photo-prize.md 두 안으로 보고만 했고, 사장 확정 전에는 금액을 바꾸지 않습니다. 상품권 실제 구매·지급은 별도 승인 후 진행합니다.",
+  "prizes_by_category": {
+    "게임": {
+      "prizes": [
+        {
+          "award": "대상",
+          "count": 1,
+          "item": "스타벅스 상품권 2만 원"
+        },
+        {
+          "award": "우수",
+          "count": 2,
+          "item": "스타벅스 상품권 1만 원"
+        }
+      ],
+      "total": "4만 원",
+      "status": "확정"
+    },
+    "사진": {
+      "prizes": [
+        {
+          "award": "대상",
+          "count": 1,
+          "item": "말랑이 4개 (2만 원 상당)",
+          "squishy": 4,
+          "amount_krw": 20000
+        },
+        {
+          "award": "금상",
+          "count": 1,
+          "item": "말랑이 2개 (1만 원 상당)",
+          "squishy": 2,
+          "amount_krw": 10000
+        },
+        {
+          "award": "은상",
+          "count": 2,
+          "item": "말랑이 1개 (5천 원 상당)",
+          "squishy": 1,
+          "amount_krw": 5000
+        }
+      ],
+      "total": "말랑이 8개 · 4만 원 상당",
+      "squishy_total": 8,
+      "status": "확정 · 구매는 사장님 예산 확인 뒤",
+      "basis": "말랑이 1개는 5,000원 정도로 보고 정한 수량입니다. 실제 상품은 매장에서 고를 수 있고, 사정에 따라 변경될 수 있습니다. 가격이 조금 다르면 비슷한 가격대에서 개수를 맞춥니다."
+    }
+  },
+  "photo_prize_note": "사진 부문은 말랑이 실물 상품입니다. 금액은 말랑이 구입 예산(원어치)이며 현금으로 드리지 않습니다. 상품은 사정에 따라 변경될 수 있고, 구매는 사장님 예산 확인 뒤에 진행합니다."
 }

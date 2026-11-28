@@ -1,0 +1,98 @@
+/* PARIS STUDIO — 페이지 껍데기 공통 규격 (v7.5)
+   기준 페이지: /shop/ (2026-11-29 확정). 규격 설명: docs/page-template.md
+   쓰는 곳: 새 페이지는 이 파일 하나만 불러오면 같은 옷을 입는다.
+   상단 안내 바 · 헤더 · 칩 줄 · 통계 줄 · 카드 목록 · 하단 고정 바 */
+
+:root{
+  --ps-cream:#FBF4EA; --ps-paper:#FFFDF8; --ps-rose:#B4577A; --ps-deep:#8F4162;
+  --ps-ink:#33242C; --ps-ink2:#4A3A44; --ps-dim:#7A6470;
+  --ps-line:rgba(180,87,122,.18); --ps-line2:rgba(180,87,122,.32);
+  --ps-ok:#2F9C77; --ps-warn:#B4364A; --ps-gold:#8A6413;
+  --ps-disp:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --ps-body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  /* 규격 값 — 여기만 바꾸면 전 페이지가 따라온다 */
+  --ps-bar-h:36px;      /* 상단 안내 바 */
+  --ps-head-h:52px;     /* 헤더 */
+  --ps-chip-h:44px;     /* 칩(터치 최소) */
+  --ps-radius:18px;     /* 카드 (기준 /shop/) */
+  --ps-gap:10px;        /* 카드 사이 */
+  --ps-gutter:18px;     /* 좌우 여백 */
+  --ps-bottom-h:62px;   /* 하단 고정 바 */
+  --ps-max:820px;       /* 본문 최대 폭 */
+}
+
+.ps-shell{max-width:var(--ps-max);margin:0 auto;padding:0 var(--ps-gutter) 28px;
+  font-family:var(--ps-body);color:var(--ps-ink);font-size:14px;line-height:1.7;letter-spacing:-.2px;word-break:keep-all}
+.ps-shell.ps-has-bottom{padding-bottom:calc(var(--ps-bottom-h) + 34px + env(safe-area-inset-bottom))}
+
+/* ---------- 01 상단 안내 바 ---------- */
+.ps-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  min-height:var(--ps-bar-h);padding:6px 12px;background:#FFF6F2;border-bottom:1px solid #F0CDBD;
+  color:#8A4A33;font-size:11px;font-weight:800;font-family:var(--ps-body);letter-spacing:-.1px}
+.ps-bar span{font-weight:600;color:#A9765E;font-size:10.5px}
+.ps-bar a{color:#8F4162;font-weight:800;text-decoration:none;margin-left:auto;white-space:nowrap}
+
+/* ---------- 02 헤더 ---------- */
+.ps-head{display:flex;align-items:center;gap:10px;min-height:var(--ps-head-h);padding:10px 0 8px}
+.ps-head .logo{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(180deg,#FFF0F6,#FFD3E4);box-shadow:0 4px 0 #E9A2BE,0 8px 14px -5px rgba(190,90,140,.45)}
+.ps-head .logo span{font-weight:800;font-size:18px;color:#8A2E4E;transform:translateY(-1px)}
+.ps-head .titles{min-width:0;flex:1 1 auto}
+.ps-head h1{margin:0;font-family:var(--ps-disp);font-weight:400;font-size:21px;line-height:1.2;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-head .sub{font-size:11px;color:var(--ps-ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-head .acts{display:flex;align-items:center;gap:6px;flex:none}
+.ps-head .acts a,.ps-head .acts button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--ps-line);border-radius:12px;background:#fff;color:var(--ps-ink2);font:inherit;font-size:11.5px;font-weight:800;
+  text-decoration:none;padding:0 10px;cursor:pointer}
+
+/* ---------- 03 칩 줄 ---------- */
+.ps-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ps-chips::-webkit-scrollbar{display:none}
+.ps-chips a,.ps-chips button{flex:none;display:inline-flex;align-items:center;gap:5px;height:var(--ps-chip-h);padding:0 14px;
+  border:1px solid var(--ps-line);border-radius:22px;background:#fff;color:var(--ps-ink2);
+  font:inherit;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.ps-chips .on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+
+/* ---------- 04 통계 줄 ---------- */
+.ps-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 14px}
+.ps-stats div{border:1px solid var(--ps-line);border-radius:12px;padding:9px 8px;background:var(--ps-paper);text-align:center}
+.ps-stats b{display:block;font-size:16px;line-height:1.15;color:var(--ps-ink);font-variant-numeric:tabular-nums}
+.ps-stats span{display:block;font-size:10px;color:var(--ps-dim);margin-top:2px;line-height:1.45}
+
+/* ---------- 05 구역 / 카드 ---------- */
+.ps-sec{margin-top:18px}
+.ps-sec > h2{font-family:var(--ps-disp);font-weight:400;font-size:16px;margin:0 0 8px;letter-spacing:-.3px}
+.ps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ps-gap)}
+@media (min-width:720px){.ps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ps-card{position:relative;display:flex;flex-direction:column;background:var(--ps-paper);border:1px solid var(--ps-line);
+  border-radius:var(--ps-radius);overflow:hidden;text-decoration:none;color:inherit;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 16px 30px -32px rgba(80,40,55,.7)}
+.ps-card .thumb{position:relative;aspect-ratio:1/1;background:#F3EAF1;overflow:hidden}
+.ps-card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-card .badge{position:absolute;left:8px;top:8px;background:#fff;color:#6B4A72;border-radius:999px;
+  font-size:10px;font-weight:800;padding:4px 8px;letter-spacing:-.1px}
+.ps-card .body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ps-card .name{font-size:14px;font-weight:800;line-height:1.35;letter-spacing:-.3px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ps-card .desc{font-size:11.5px;color:var(--ps-ink2);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-card .meta{margin-top:auto;padding-top:8px;display:flex;align-items:baseline;gap:6px}
+.ps-card .price{font-size:15px;font-weight:800;color:var(--ps-ink)}
+.ps-card .price .est{font-size:9px;font-weight:800;color:#8C7A8E;background:rgba(120,90,130,.10);border-radius:5px;padding:1px 4px;margin-right:4px;vertical-align:2px}
+.ps-card .go{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-size:16px;font-weight:800;text-decoration:none}
+.ps-card .state{font-size:10.5px;font-weight:800;color:var(--ps-ok)}
+.ps-card.soon .state{color:var(--ps-gold)}
+.ps-note{font-size:11px;color:var(--ps-dim);margin-top:10px;line-height:1.6}
+
+/* ---------- 06 하단 고정 바 ---------- */
+.ps-bottom{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;
+  min-height:var(--ps-bottom-h);padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(255,253,248,.94);backdrop-filter:blur(10px);border-top:1px solid var(--ps-line)}
+.ps-bottom a,.ps-bottom button{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:0;background:none;color:var(--ps-ink2);font:inherit;font-size:10.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.ps-bottom .pri{flex:1.6 1 0;border-radius:13px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;flex-direction:row;gap:6px;font-size:13px}
+.ps-bottom .pri small{font-size:10.5px;font-weight:700;opacity:.9}
+
+/* ---------- 글자 단계 ---------- */
+.ps-11{font-size:11px} .ps-125{font-size:12.5px} .ps-14{font-size:14px} .ps-16{font-size:16px} .ps-21{font-size:21px}

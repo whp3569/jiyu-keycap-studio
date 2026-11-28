@@ -1,7 +1,7 @@
 /* ==========================================================================
    파리(PARIS) — 레벨 · 포인트(크레딧) · 할인 티켓 (사이트 공용)
    · 저장소는 localStorage 하나 (게임·쇼핑몰·관리자가 같은 값을 본다)
-   · 포인트·티켓은 이 사이트 안에서만 쓰는 데모 값이다 (현금 전환 없음)
+   · 포인트·티켓은 이 사이트 안에서만 쓰는 이 사이트 안에서만 쓰는 값이다 (현금 전환 없음)
    ========================================================================== */
 (function () {
   'use strict';
@@ -288,7 +288,7 @@
         '<div class="rwb-scroll"><table class="rwb-t"><thead><tr>' +
           '<th>레벨</th><th>매달 할인 티켓</th><th>포인트 적립률</th><th>혜택</th>' +
         '</tr></thead><tbody id="rwbBody"></tbody></table></div>' +
-        '<p class="rwb-note">포인트와 티켓은 이 사이트 안에서만 쓰는 데모 값입니다. 현금으로 바꿀 수 없어요.</p>' +
+        '<p class="rwb-note">포인트와 티켓은 이 사이트 안에서만 쓰는 이 사이트 안에서만 쓰는 값입니다. 현금으로 바꿀 수 없어요.</p>' +
         '<button class="rwb-ok" type="button" data-rwb-close>게임으로 돌아가기</button>' +
       '</div>';
     document.body.appendChild(el);
@@ -320,7 +320,7 @@
         : ('지금 Lv' + li.level + ' · 다음 레벨까지 ' + li.left + 'P');
     }
     var note = document.querySelector('.rwb-note');
-    if (note) note.textContent = '포인트와 티켓은 이 사이트 안에서만 쓰는 데모 값입니다. 현금으로 바꿀 수 없어요.';
+    if (note) note.textContent = '포인트와 티켓은 이 사이트 안에서만 쓰는 이 사이트 안에서만 쓰는 값입니다. 현금으로 바꿀 수 없어요.';
   }
 
   function openBenefits() {
@@ -389,8 +389,8 @@
         '<div class="rwa">' +
           '<div class="rwa-tt">포인트 관리<em id="pwBal">0P</em>' +
             '<button class="back" data-rwa-back type="button">← 돌아가기</button></div>' +
-          '<p class="rwa-note">포인트는 이 사이트 안에서만 쓰는 데모 값이며 현금으로 바꿀 수 없습니다.</p>' +
-          '<p class="rwa-note rwa-note2">실제 현금 전환·계좌 이체는 PG·전자금융거래 등록이 필요해 데모 범위 밖입니다. 결제는 데모 카드로만 처리됩니다.</p>' +
+          '<p class="rwa-note">포인트는 이 사이트 안에서만 쓰는 이 사이트 안에서만 쓰는 값이며 현금으로 바꿀 수 없습니다.</p>' +
+          '<p class="rwa-note rwa-note2">실제 현금 전환·계좌 이체는 PG·전자금융거래 등록이 필요해 이 사이트 범위 밖입니다. 결제는 매장에서 합니다.</p>' +
           '<div class="rwa-grid" id="pwStats"></div>' +
           '<div class="rwa-sec"><h3>적립·전환 설정</h3><div id="pwCfg"></div>' +
             '<div class="rwa-btns"><button class="rwa-btn primary" data-rwa-savecfg="points" type="button">설정 저장</button></div></div>' +
@@ -408,7 +408,7 @@
         '<div class="rwa">' +
           '<div class="rwa-tt">할인 티켓<em id="tkHave">0장</em>' +
             '<button class="back" data-rwa-back type="button">← 돌아가기</button></div>' +
-          '<p class="rwa-note">티켓은 이 사이트 안에서만 쓰는 데모 값입니다. 현금으로 바꿀 수 없습니다.</p>' +
+          '<p class="rwa-note">티켓은 이 사이트 안에서만 쓰는 이 사이트 안에서만 쓰는 값입니다. 현금으로 바꿀 수 없습니다.</p>' +
           '<div class="rwa-note rwa-note2">레벨이 오르면 다음 달부터 매달 받는 티켓이 늘어나요. 이번 달 티켓은 <b id="tkMonth">-</b>에 발행됐어요.</div>' +
           '<div class="rwa-grid" id="tkStats"></div>' +
           '<div class="rwa-sec"><h3>발행 설정</h3><div id="tkCfg"></div>' +

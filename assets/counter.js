@@ -182,7 +182,12 @@
 
         Promise.all(jobs).then(function () {
           return Promise.all([
-            api('get', todayKey()).then(function (v) { val.today = v; }).catch(function () { val.today = null; })
+            (function () {
+              var tk = todayKey(), sk = 'ps-hit-' + tk;
+              if (sget(sk)) return api('get', tk).then(function (v) { val.today = v; });
+              sset(sk, '1');
+              return api('hit', tk).then(function (v) { val.today = typeof v === 'number' ? v : null; });
+            })().catch(function () { val.today = null; })
           ]);
         }).then(function () { showChip(box); })
           .catch(function () { if (box) box.style.display = 'none'; });

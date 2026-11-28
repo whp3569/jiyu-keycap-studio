@@ -25,7 +25,7 @@
     DATA.groups.forEach(function (g) {
       html += '<div><b style="display:block;font-size:10.5px;letter-spacing:.06em;color:#8F4162;margin-bottom:5px">' + esc(g.name) + '</b>';
       g.items.forEach(function (it) {
-        html += '<a href="' + BASE + esc(it.href) + '" style="display:block;font-size:11px;color:#4A3A44;font-weight:700;line-height:1.5;text-decoration:none">' +
+        html += '<a href="' + BASE + esc(it.href) + '" style="display:flex;flex-direction:column;justify-content:center;min-height:44px;font-size:11px;color:#4A3A44;font-weight:700;line-height:1.45;text-decoration:none;padding:2px 0">' +
           esc(it.name) + '<span style="display:block;font-weight:500;color:#8E7C88;font-size:10px;line-height:1.45">' + esc(it.desc) + '</span></a>';
       });
       html += '</div>';
@@ -170,7 +170,13 @@
   }
 
   /* 상단 '홈' 버튼 — 모든 페이지에서 /로 바로. 로고 이미지도 클릭 가능하게. */
+  function isAppPage() {
+    var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+    return /^\/(piano|cafe|clover|multicam|board|shop|contract\/print|qr|kiosk)(\/|$)/.test(path);
+  }
   function runHome() {
+    /* 앱처럼 화면을 다 쓰는 페이지는 자기 헤더가 있다 — '홈' 글자를 끼워 넣지 않는다 */
+    if (isAppPage()) return;
     ['.top', '.bd-top', '.foot'].forEach(function (sel) {
       var hosts = [].slice.call(document.querySelectorAll(sel)).filter(function (h) {
         /* 카드 배지(.pk-badge.top)처럼 class에 top/foot이 섞인 요소는 건드리지 않는다 (v7.4) */
@@ -202,7 +208,36 @@
     });
   }
 
+  /* 상단 안내 바 — 모든 일반 페이지에 같은 한 줄. 앱형 화면은 자기 바가 있다. */
+  function runShellBar() {
+    if (document.documentElement.hasAttribute('data-nobar')) return;
+    if (document.querySelector('.ps-bar, .store-bar, [data-ps-bar]')) return;
+    if (isAppPage()) return;
+    var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+    if (/^\/(contract\/print|studio\.html|assets\/)/.test(path)) return;
+    var bar = document.createElement('div');
+    bar.className = 'ps-bar';
+    bar.setAttribute('role', 'note');
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;padding:6px 12px;' +
+      'background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;' +
+      'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.1px;' +
+      'box-sizing:border-box;width:100%;position:relative;z-index:5';
+    var span = document.createElement('span');
+    span.style.cssText = 'font-weight:600;color:#A9765E;font-size:10.5px';
+    span.textContent = '가격·일정은 기준 확인 중 — 매장에서 확정합니다';
+    var a = document.createElement('a');
+    a.href = BASE + 'contact/';
+    a.style.cssText = 'color:#8F4162;font-weight:800;text-decoration:none;margin-left:auto;white-space:nowrap';
+    a.textContent = '상담 ›';
+    bar.appendChild(document.createTextNode('파리(PARIS) 목동점 · 주문·결제는 매장에서'));
+    bar.appendChild(span);
+    bar.appendChild(a);
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
   function run() {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runShellBar);
+    else runShellBar();
     fetch(BASE + 'data/nav.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {

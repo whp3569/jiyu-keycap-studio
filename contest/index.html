@@ -4,16 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF4EA">
-<title>파리 게임 공모전 · PARIS GAME AWARD — PARIS STUDIO</title>
-<meta name="description" content="우리 가게를 게임으로 만드는 사람들. 음식점·카페·자유 세 부문 미니게임 공모전. 출품 접수와 갤러리.">
-<meta property="og:title" content="파리 게임 공모전 · PARIS GAME AWARD">
+<title>파리 게임·사진 공모전 · PARIS GAME AWARD — PARIS STUDIO</title>
+<meta name="description" content="게임과 사진, 두 가지로 받습니다. 음식점·카페·자유 게임 부문과 말랑이 사진 부문. 출품 접수와 갤러리.">
+<meta property="og:title" content="파리 게임·사진 공모전 · PARIS GAME AWARD">
 <meta property="og:description" content="우리 가게를 게임으로 만드는 사람들.">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/contest/">
 <link rel="icon" href="../icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/paris-ui.css">
 <style>
 body{margin:0;overflow-x:hidden;background:var(--ps-cream);color:var(--ps-ink);font-family:var(--ps-font-body);
@@ -30,8 +28,9 @@ img{display:block;max-width:100%;height:auto}
 h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
 .sub{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--ps-dim);margin-top:2px}
 .lead{font-size:13.5px;color:var(--ps-ink2);margin:8px 0 0}
-.cats{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
-@media (min-width:620px){.cats{grid-template-columns:repeat(3,1fr)}}
+.cats{display:block;margin-top:14px}
+.catgroup{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:620px){.catgroup{grid-template-columns:repeat(3,1fr)}.catgroup + .catgroup{grid-template-columns:repeat(3,1fr)}.catgroup + .catgroup .cat{grid-column:span 1}}
 .cat{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);padding:12px 13px;box-shadow:var(--ps-shadow-card)}
 .cat .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:7px}
 .cat b{display:block;font-size:14.5px}
@@ -81,6 +80,18 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .loop a{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#FBF1E2;border:1px solid rgba(251,241,226,.4);border-radius:8px;padding:5px 10px}
 .foot{margin-top:20px;padding-top:12px;border-top:1px solid var(--ps-line);font-size:10.5px;color:var(--ps-dim);display:flex;gap:10px;flex-wrap:wrap}
 .foot a{color:var(--ps-deep);font-weight:700}
+
+.gcard.sample{border-style:dashed}
+.gbadge{display:inline-block;background:#FFF3E3;color:#8A6413;border:1px solid #EBD3A8;border-radius:999px;font-size:10px;font-weight:800;padding:2px 8px;margin:3px 0 2px}
+.gsample{display:block;font-style:normal;font-size:10px;font-weight:700;color:#8A6413;margin-top:4px}
+.gcard.guide{border-style:dashed;color:#6C5A76}
+.gcard.guide .gth{font-size:22px;font-weight:800;color:#B48AA0}
+.gcard.guide .gb span{line-height:1.6}
+
+.catgroup{display:block}
+.cglabel{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:12.5px;color:var(--ps-deep);margin:8px 0 6px}
+.catgroup + .catgroup{margin-top:10px}
+.cat .ico.i4{background:linear-gradient(150deg,#FFF0F6,#E9F3FF)}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -92,14 +103,19 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   </div>
 
   <p class="kick">PARIS GAME AWARD</p>
-  <h1>파리 게임 공모전</h1>
+  <h1>파리 게임·사진 공모전</h1>
   <p class="sub">PARIS GAME AWARD</p>
-  <p class="lead">우리 가게를 게임으로 만드는 사람들.</p>
+  <p class="lead">게임과 사진, 두 가지로 받습니다. 우리 가게를 게임으로 만드는 사람들과, 말랑이를 찍은 사람들.</p>
 
-  <div class="cats" aria-label="부문 3개">
-    <div class="cat"><div class="ico i1" aria-hidden="true">🍽️</div><b>음식점</b><span>메뉴·조리 과정으로 만드는 게임</span></div>
-    <div class="cat"><div class="ico i2" aria-hidden="true">☕</div><b>카페</b><span>커피·음료를 만드는 레시피·매뉴얼로 만드는 게임</span></div>
-    <div class="cat"><div class="ico i3" aria-hidden="true">🎮</div><b>자유</b><span>가게와 상관없는 창작 미니게임</span></div>
+  <div class="cats" aria-label="부문 — 게임 3, 사진 1">
+    <div class="catgroup"><b class="cglabel">게임 부문</b>
+      <div class="cat"><div class="ico i1" aria-hidden="true">🍽️</div><b>음식점</b><span>메뉴·조리 과정으로 만드는 게임</span></div>
+      <div class="cat"><div class="ico i2" aria-hidden="true">☕</div><b>카페</b><span>커피·음료를 만드는 레시피·매뉴얼로 만드는 게임</span></div>
+      <div class="cat"><div class="ico i3" aria-hidden="true">🎮</div><b>자유</b><span>가게와 상관없는 창작 미니게임</span></div>
+    </div>
+    <div class="catgroup"><b class="cglabel">사진 부문</b>
+      <div class="cat"><div class="ico i4" aria-hidden="true">📷</div><b>말랑이 사진</b><span>말랑이 클로즈업 · 수납 정리 · 손에 든 모습</span></div>
+    </div>
   </div>
 
   <section class="enter" aria-labelledby="enterTitle">
@@ -119,12 +135,16 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 
   <section class="prizes" aria-labelledby="prizeTitle">
     <h2 id="prizeTitle">시상</h2>
-    <div class="prow"><b>대상</b><span>1명 — 스타벅스 상품권 2만 원</span></div>
-    <div class="prow"><b>우수</b><span>2명 — 스타벅스 상품권 1만 원</span></div>
-    <p class="ptotal">총 4만 원 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>
+    <div class="prow"><b>게임 대상</b><span>1명 — 스타벅스 상품권 2만 원</span></div>
+    <div class="prow"><b>게임 우수</b><span>2명 — 스타벅스 상품권 1만 원</span></div>
+    <p class="ptotal">게임 부문 총 4만 원 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>
+    <div class="prow"><b>사진 대상</b><span>1명 — 말랑이 4개 (2만 원 상당)</span></div>
+    <div class="prow"><b>사진 금상</b><span>1명 — 말랑이 2개 (1만 원 상당)</span></div>
+    <div class="prow"><b>사진 은상</b><span>2명 — 말랑이 1개 (5천 원 상당)</span></div>
+    <p class="ptotal">사진 부문은 <b>말랑이 실물 8개 · 4만 원 상당</b>입니다. <b>말랑이 1개는 5,000원 정도</b>로 보고 정한 수량이고, 실제 상품은 매장에서 고를 수 있습니다. 사정에 따라 변경될 수 있으며, 가격이 조금 다르면 비슷한 가격대에서 개수를 맞춥니다. 현금으로 드리지 않습니다.</p>
     <p class="ptotal">상품권은 사정에 따라 변경될 수 있습니다.</p>
     <div class="claim">
-      <b>받는 곳</b> — 상품권은 <b>파리 목동점 매장에서 직접 수령</b>합니다. 영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호.
+      <b>받는 곳</b> — 상품권과 말랑이 상품은 <b>파리 목동점 매장에서 직접 수령</b>합니다. 영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호.
       <div class="ps-small" style="margin-top:4px">출품 마감과 발표 일정은 추후 공지합니다. 수령 기한과 미수령 처리 방침도 추후 공지합니다.</div>
       <div class="links">
         <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%20%EC%96%91%EC%B2%9C%EA%B5%AC%20%EB%AA%A9%EB%8F%99%EC%A4%91%EC%95%99%EB%B6%81%EB%A1%9C%2033-20" target="_blank" rel="noopener">매장 위치 보기</a>
@@ -137,6 +157,11 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     <h2 id="ruleTitle">응모 안내</h2>
     <ol>
       <li><b>응모 자격</b> — 누구나 낼 수 있습니다. 본인이 직접 만든 작품이어야 합니다.</li>
+      <li><b>청소년 출품</b> — AI 도구의 이용 약관상 만 16세 미만은 일부 도구를 쓸 수 없습니다. 미성년자 작품은 <b>보호자 확인 후</b> 게재합니다. 만든 사람의 이름·나이·학교는 갤러리에 쓰지 않습니다.</li>
+      <li><b>사진 부문 — 직접 찍은 사진</b> — 본인이 직접 찍은 사진만 냅니다. 남의 사진이나 인터넷에서 받은 이미지는 쓸 수 없습니다.</li>
+      <li><b>사진 부문 — 얼굴</b> — 사람 얼굴이 나오면 <b>본인 또는 보호자 동의</b>가 있어야 합니다. 아이 얼굴은 <b>가려서</b> 내도 됩니다(가림 권장).</li>
+      <li><b>사진 부문 — 내는 방법</b> — 사진 파일을 직접 올리지 않고 <b>링크로</b> 냅니다(구글 드라이브·이미지 주소). 받는 개인정보는 이메일뿐이고, 원본 파일은 서버에 쌓지 않습니다.</li>
+      <li><b>게재</b> — 출품작은 소개 목적으로만 이 사이트에 올리고, 권리는 만든 사람(찍은 사람)에게 있습니다. 내려 달라고 하면 바로 내립니다.</li>
       <li><b>저작물</b> — 타인의 저작물·이미지를 쓰지 않아야 합니다. 출품작의 권리는 만든 사람에게 있고, 이 사이트에는 소개 목적으로만 게재합니다.</li>
       <li><b>개인정보</b> — 남긴 이메일은 출품 확인과 시상 안내에만 씁니다. 주민등록번호·주소·전화번호는 받지 않습니다.</li>
     </ol>
@@ -146,6 +171,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   <section class="gallery" aria-labelledby="galTitle">
     <h2 id="galTitle">출품작</h2>
     <p class="gsub" id="galCount">아직 출품이 없습니다.</p>
+    <p class="ps-small" id="galNote">견본은 심사 대상이 아니고, 어떻게 보이는지 보여 드리는 예시입니다.</p>
     <div class="glist" id="glist">
       <div class="empty"><b>첫 출품을 기다리고 있습니다</b><span>첫 작품이 들어오면 이 자리에 카드로 소개합니다.</span></div>
     </div>
@@ -186,25 +212,38 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     var rows = [];
     if (jiyu && Array.isArray(jiyu.entries)) {
       jiyu.entries.forEach(function (w) {
-        rows.push({ title: w.title, desc: w.desc, cat: '지유의 작품', who: '지유', date: w.date, link: w.link, thumb: w.thumb });
+        /* 만든 사람의 이름·나이·학교는 쓰지 않는다 — 배지와 '직접 만든 작품'만 */
+        rows.push({ title: w.title, desc: w.desc, cat: w.category || '자유', who: '', date: w.date, link: w.link, thumb: w.thumb, example: !!w.example, badge: w.badge || '' });
       });
     }
     if (ent && Array.isArray(ent.entries)) {
       ent.entries.forEach(function (e) {
-        rows.push({ title: e.title, desc: e.desc, cat: e.category || e.cat || '', who: e.author || e.by || '', date: e.date, link: e.link, thumb: e.thumb });
+        rows.push({ title: e.title, desc: e.desc, cat: e.category || e.cat || '', who: e.author || e.by || '', date: e.date, link: e.link, thumb: e.thumb, example: false, badge: e.badge || '' });
       });
     }
     var list = document.getElementById('glist'), cnt = document.getElementById('galCount');
     if (!rows.length) return; /* 빈 상태 문구 그대로 */
-    if (cnt) cnt.textContent = '출품 ' + rows.length + '점';
+    var real = rows.filter(function (r) { return !r.example; }).length;
+    if (cnt) cnt.textContent = real
+      ? '출품 ' + real + '점' + (rows.length > real ? ' · 보기 견본 ' + (rows.length - real) + '점' : '')
+      : '아직 출품이 없습니다 · 보기 견본 ' + rows.length + '점';
+    var guide = '<div class="gcard guide" role="note"><div class="gth">＋</div><div class="gb">' +
+      '<b>이런 작품을 받습니다</b>' +
+      '<span>음식점 — 메뉴·조리 과정으로 만드는 게임<br>카페 — 레시피·매뉴얼로 만드는 게임<br>자유 — 가게와 상관없는 창작 미니게임</span>' +
+      '<i>직접 만든 작품이면 누구나 · 심사 대상이 아닌 안내 카드</i></div></div>';
     list.innerHTML = rows.map(function (r) {
-      var href = r.link || '#';
+      var href = r.link || '';
       var ok = /^https?:\/\//i.test(href);
-      return '<a class="gcard" href="' + esc(ok ? href : '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
+      var inner = /^\.\.\//.test(href) || /^\//.test(href);
+      if (!ok && !inner) href = '';
+      return '<a class="gcard' + (r.example ? ' sample' : '') + '" href="' + esc(href || '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
         '<div class="gth">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
-        '<div class="gb"><b>' + esc(r.title || '제목 없음') + '</b><span>' + esc(r.desc || '') + '</span>' +
-        '<i>' + esc([r.cat, r.who, r.date].filter(Boolean).join(' · ')) + (ok ? ' · 열어 보기 ›' : '') + '</i></div></a>';
-    }).join('');
+        '<div class="gb"><b>' + esc(r.title || '제목 없음') + '</b>' +
+        (r.badge || r.example ? '<span class="gbadge">' + esc(r.badge || '보기 견본') + '</span>' : '') +
+        '<span>' + esc(r.desc || '') + '</span>' +
+        '<i>' + esc([r.cat, r.date].filter(Boolean).join(' · ')) + (href ? ' · 열어 보기 ›' : '') + '</i>' +
+        (r.example ? '<em class="gsample">심사 대상이 아닌 보기 견본입니다</em>' : '') + '</div></a>';
+    }).join('') + guide;
   }).catch(function () {});
 })();
 </script>

@@ -1,32 +1,43 @@
 {
-  "schema": 2,
+  "schema": 3,
   "updated_at": "2026-11-29",
-  "status": "collecting",
-  "note": "조사 근거의 단일 출처. themes의 값이 null이면 화면은 '—'로 두고, 숫자를 지어내지 않는다. 값이 들어오면 sources에 출처·확인 날짜를 함께 적는다. status: collecting(조사 중) / ready(값 있음).",
+  "status": "ready",
+  "note": "조사 근거의 단일 출처(reports/keycap-theme-ranking.md). themes의 값이 null이면 화면은 '—'로 두고, 숫자를 지어내지 않는다. status: collecting(조사 중) / ready(값 있음).",
   "headline": "감으로 고르지 않았습니다.",
-  "lead": "실제 판매·후기 데이터를 확인해 순서를 정하고, 근거와 날짜를 함께 적습니다. 확인하지 못한 것은 추정이라고 적습니다.",
+  "lead": "상품 수와 최다 후기를 실제로 확인해 테마 순서를 정했습니다. 확인하지 못한 값은 비워 두고, 그 사실을 함께 적습니다.",
   "measured": [
     { "id": "products", "label": "상품 수", "how": "같은 이름의 상품이 몇 개인지" },
-    { "id": "reviews", "label": "후기 수", "how": "실제로 산 사람이 몇 명인지" },
-    { "id": "search", "label": "검색량", "how": "찾는 사람이 얼마나 되는지" }
+    { "id": "reviews", "label": "최다 후기", "how": "가장 많이 팔린 상품의 후기 수" },
+    { "id": "search", "label": "검색량", "how": "테마별 비교값 확인 중" }
   ],
-  "checked_at": null,
+  "checked_at": "2026-11-29",
   "themes": [
-    { "name": "과일", "products": null, "reviews": null, "search": null },
-    { "name": "동물", "products": null, "reviews": null, "search": null },
-    { "name": "자동차", "products": null, "reviews": null, "search": null },
-    { "name": "다이어트", "products": null, "reviews": null, "search": null },
-    { "name": "사무실", "products": null, "reviews": null, "search": null }
+    { "name": "동물", "rank": 1, "products": 21, "reviews": 76, "search": null },
+    { "name": "디저트", "rank": 2, "products": 15, "reviews": 109, "search": null },
+    { "name": "과일", "rank": 3, "products": 21, "reviews": 18, "search": null },
+    { "name": "사무실", "rank": 4, "products": 13, "reviews": 8, "search": null },
+    { "name": "자동차", "rank": 5, "products": 9, "reviews": 1, "search": null }
   ],
-  "sources": [],
+  "sources": [
+    { "name": "아이디어스 — 과일 키캡", "what": "작품 21건", "url": "https://www.idus.com/v2/search?keyword=과일%20키캡", "checked": "2026-11-29 04:41" },
+    { "name": "아이디어스 — 동물 키캡", "what": "작품 21건", "url": "https://www.idus.com/v2/search?keyword=동물%20키캡", "checked": "2026-11-29 04:42" },
+    { "name": "아이디어스 — 디저트 키캡", "what": "작품 15건", "url": "https://www.idus.com/v2/search?keyword=디저트%20키캡", "checked": "2026-11-29 04:44" },
+    { "name": "아이디어스 — 자동차 키캡", "what": "작품 9건(전부 번호판 클리커·키케이스)", "url": "https://www.idus.com/v2/search?keyword=자동차%20키캡", "checked": "2026-11-29 04:43" },
+    { "name": "아이디어스 — ESC 키캡", "what": "작품 13건(사무실 테마 기준)", "url": "https://www.idus.com/v2/search?keyword=ESC%20키캡", "checked": "2026-11-29 04:46" },
+    { "name": "아이디어스 — 고양이 키캡", "what": "작품 73건 — 단일 모티프 최다", "url": "https://www.idus.com/v2/search?keyword=고양이%20키캡", "checked": "2026-11-29 04:35" },
+    { "name": "아이디어스 — 딸기 키캡", "what": "작품 31건 — 과일 모티프 최다", "url": "https://www.idus.com/v2/search?keyword=딸기%20키캡", "checked": "2026-11-29 04:52" },
+    { "name": "Etsy — fruit keycap", "what": "딸기 세트 후기 400건대, 디저트 세트 200~400건대", "url": "https://www.etsy.com/search?q=fruit+keycap", "checked": "2026-11-29 04:33" },
+    { "name": "Jelly Key — 아티잔 키캡", "what": "디저트 시리즈·고양이 시리즈 정기 공구", "url": "https://www.jellykey.com/", "checked": "2026-11-29 04:47" },
+    { "name": "키위치 — 고양이 키캡", "what": "고양이 키캡만 모은 국내 전문 카테고리", "url": "https://kiwitch.com/category/고양이-키캡/48/", "checked": "2026-11-29 04:46" }
+  ],
   "decisions": [
+    { "what": "테마 순서", "why": "동물 · 디저트 · 과일 · 사무실 · 자동차 — 작품 수와 최다 후기로 확인한 순위. 첫 방문 기본 테마도 동물(고양이가 첫 칸)" },
     { "what": "첫 화면 진입 버튼 두 개", "why": "무엇을 할 수 있는지 첫 화면에서 바로 보이게" },
     { "what": "핵심 과업 2클릭 이내", "why": "시연·현장에서 막히지 않게" },
-    { "what": "테마 순서·기본 테마", "why": "인기 순위가 오면 data/keycap-themes.json 배열만 바꾼다" },
     { "what": "상담 신청 3칸", "why": "이름·연락처·매장만 받으면 한 화면에서 끝난다" },
     { "what": "영업자 확인 카드", "why": "사진·사번·정식 등록 배지로 사칭을 가릴 수 있게" },
     { "what": "큰 화면에서 돌아가는 길", "why": "열었으면 언제든 나올 수 있게" }
   ],
-  "unchecked": "확인하지 못한 것은 추정이라고 적었습니다. 숫자가 비어 있는 칸은 아직 확인하지 못한 값입니다.",
-  "pending_note": "테마별 상품 수·후기 수·검색량은 조사 중입니다. 값이 확인되면 이 표에 출처와 확인 날짜를 함께 적습니다."
+  "unchecked": "테마별 검색량은 비교할 수 있는 값을 구하지 못해 표에서 비워 두었습니다(—). 판매 건수는 판매처가 공개하지 않아 작품 수와 후기 수로 대신했습니다. 네이버쇼핑 판매처 수는 키워드가 넓게 걸려 순위 근거로 쓰지 않았습니다. 이 조사는 2026-11-29 04:33~04:58의 한 시점 기록이므로 순위는 이후 달라질 수 있습니다.",
+  "pending_note": "테마별 검색량은 아직 확인 중입니다. 값이 확인되면 이 표에 출처와 확인 날짜를 함께 적습니다."
 }

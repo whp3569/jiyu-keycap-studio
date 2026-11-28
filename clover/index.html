@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🍀 클로버 다마고치</title>
+<title>파리 클로버 · 공모전 예시 작품 | PARIS STUDIO</title>
+<meta name="description" content="클로버를 키우는 작은 다마고치 게임. 파리 게임 공모전의 보기 견본 작품입니다. 만 17세 이하 제작.">
+<link rel="icon" href="../favicon-32.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -153,11 +155,25 @@
     opacity: 0.85;
   }
 img{max-width:100%;height:auto}
+
+  .cl-head{width:100%;max-width:370px;display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .cl-head a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;
+    background:rgba(255,255,255,.82);border:1px solid rgba(89,168,127,.35);color:#2f7d57;font-size:12px;font-weight:800;text-decoration:none}
+  .cl-head .t{flex:1 1 auto;min-width:0;text-align:center}
+  .cl-head .t b{display:block;font-size:14px;font-weight:800;color:#1f5f40;line-height:1.2}
+  .cl-head .t span{display:block;font-size:10px;color:#4e7d66;margin-top:1px}
+  .cl-back2{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;padding:0 16px;
+    border-radius:12px;background:rgba(255,255,255,.82);border:1px solid rgba(89,168,127,.35);color:#2f7d57;font-size:12.5px;font-weight:800;text-decoration:none}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body>
-<div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
+<header class="cl-head">
+  <a href="../contest/">‹ 공모전</a>
+  <div class="t"><b>파리 클로버</b><span>공모전 보기 견본 · 만 17세 이하 제작</span></div>
+  <a href="../">홈</a>
+</header>
+<div class="demo-top" role="note">영업용 체험 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 체험 값입니다</span></div>
 <style>.demo-top{position:sticky;top:0;z-index:9997;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
  background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
  padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
@@ -204,7 +220,8 @@ img{max-width:100%;height:auto}
     <button onclick="act('walk')">🚶 산책 가기</button>
     <button onclick="act('check')">💊 건강 체크</button>
   </div>
-  <div class="footer-note">자동 저장돼요 · 친구에게 파일을 보내 같이 키워 보세요!</div>
+  <div class="footer-note">자동 저장돼요 · 브라우저를 닫아도 이 기기에 그대로 남습니다.</div>
+  <a class="cl-back2" href="../contest/">공모전으로 돌아가기</a>
 </div>
 
 <script>
@@ -286,7 +303,7 @@ img{max-width:100%;height:auto}
     let msg = `나: ${user} vs 클로버: ${bot} → `;
     if (user === bot) { msg += '비겼어요! 한 판 더!'; state.exp += 10; }
     else if ((user==='✌️'&&bot==='🖐️')||(user==='✊'&&bot==='✌️')||(user==='🖐️'&&bot==='✊')) {
-      msg += '지유 님 승리! 🎉'; state.happy = clamp(state.happy + 15); state.exp += 25;
+      msg += '네가 이겼어요! 🎉'; state.happy = clamp(state.happy + 15); state.exp += 25;
     } else {
       msg += '클로버 승리! 메롱 😜'; state.happy = clamp(state.happy + 10); state.exp += 15;
     }
@@ -295,6 +312,8 @@ img{max-width:100%;height:auto}
 
   render();
 </script>
+<footer class="foot" data-site-footer style="width:100%;max-width:370px;margin:14px 0 0;font-size:10.5px;color:#4e7d66;display:flex;gap:8px;flex-wrap:wrap"></footer>
+<script src="../assets/site-footer.js"></script>
 <script src="../assets/site-nav.js"></script>
 </body>
 </html>

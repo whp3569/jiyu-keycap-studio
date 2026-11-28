@@ -39,7 +39,7 @@
 </script>
 <meta name="theme-color" content="#FFF7F0">
 <title>파리 보드 (PARIS BOARD) · 파리(PARIS) 목동점</title>
-<meta name="description" content="카페 손님 한 줄 후기 게시판 — 사장님 답글·공지·CSV 내보내기까지. 영업용 데모.">
+<meta name="description" content="카페 손님 한 줄 후기 게시판 — 사장님 답글·공지·CSV 내보내기까지.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파리(PARIS) 목동점">
 <meta property="og:title" content="파리(PARIS) 목동점 · 카페 키캡 보드">
@@ -51,9 +51,7 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 /* ==========================================================================
    파리(PARIS) — 디자인 토큰 (다섯 페이지 공통)
@@ -121,7 +119,7 @@
 .cf-foot,.cf-tabs,.kb-foot,.sitefoot{ border-color:var(--c-line2); }
 
 /* ==========================================================================
-   KB BOARD — 카페 키캡 게시판 (데모)
+   KB BOARD — 카페 키캡 게시판
    --------------------------------------------------------------------------
    · 모든 클래스는 .kb- 접두사로 스코프돼 있어요. 전역 변수는 없습니다.
      (CSS 변수는 .kb-app 안에서만 정의)
@@ -1253,13 +1251,13 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body class="vw-page">
-<div class="demo-top" role="note">영업용 데모 · 실제 결제·배송 없음 <span>화면의 숫자(방문·후기·평점)는 데모 값입니다</span></div>
+<div class="store-bar" role="note">파리(PARIS) 목동점 · 손님 후기 게시판 <span>방문·후기·평점은 기준 확인 중입니다</span></div>
 <style>html{--demo-h:0px}
 .mk-scope{top:var(--demo-h,0px)}
-.demo-top{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+.store-bar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
  background:#FFF6F2;border-bottom:1px solid #F0CDBD;color:#8A4A33;font-size:11px;font-weight:800;
  padding:7px 12px calc(7px + env(safe-area-inset-top,0px));font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
-.demo-top span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
+.store-bar span{font-weight:600;color:#A9765E;font-size:10.5px}</style>
 
 
 <div class="kb-app" id="kbApp">
@@ -1356,7 +1354,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
-        <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·배송은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
+        <p class="sg-lead">파리(PARIS) 목동점 <b>매장 화면</b>입니다. 결제는 매장에서 하고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
         <div class="sg-cols">
           <div class="sg-col">
             <h3>손님으로 둘러보기</h3>
@@ -1399,7 +1397,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         </div>
         <div class="sf-ln">상호 <b>파리(PARIS)</b> · 대표 <b>박현욱</b> · 사업자등록번호 <b>339-67-00629</b> · 서울특별시 양천구 목동중앙북로 33-20, 1층 2호(목동)</div>
         <div class="sf-ln">음식점업·기타 간이 음식점업 · 주류판매신고 <b>117-5-32603</b> · 통신판매업 <b>제2026-서울양천-0000호</b> (임시)</div>
-        <div class="sf-ln">개인정보 보호책임자 박현욱 · <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a> · 영업용 데모</div>
+        <div class="sf-ln">개인정보 보호책임자 박현욱 · <a href="tel:01081823375">010-8182-3375</a> · <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></div>
       </div>
     </footer>
   </section>
@@ -1418,7 +1416,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
       </div>
       <div class="kb-sync-sub is-off" id="kbSyncSub">
         <span class="dot"></span>
-        <span id="kbSyncNote">사진은 드라이브 폴더에 모이는 구조 · 데모라 실제 전송은 없어요</span>
+        <span id="kbSyncNote">사진은 드라이브 폴더로 모읍니다 · 실제 전송은 하지 않아요</span>
       </div>
     </div>
 
@@ -1464,7 +1462,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
         <div class="kb-step"><span class="n">2</span><span class="t"><b>QR 출력</b> — 테이블·계산대에 붙여 두기</span></div>
         <div class="kb-step"><span class="n">3</span><span class="t"><b>후기·답글</b> — 사장님 화면에서 확인하고 답글까지</span></div>
       </div>
-      <div class="kb-note"><b>지금은 데모예요.</b> 실제 서비스는 매장별 주소와 계정(서버)이 필요하고, 이 데모의 후기는 이 브라우저에만 저장돼요.</div>
+      <div class="kb-note"><b>이 화면은 이 브라우저에만 저장됩니다.</b> 매장별 주소와 계정(서버)을 붙이면 다른 기기와도 이어지고, 지금 남긴 후기는 이 기기에만 남아요.</div>
       <div class="kb-shbtns"><button class="kb-btn is-primary" id="kbQrOk" type="button">확인했어요</button></div>
     </div>
   </div>
@@ -1578,7 +1576,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 
 <script>
 /* ==========================================================================
-   KB BOARD — 동작 (데모, 저장은 이 브라우저의 localStorage에만)
+   KB BOARD — 동작 (저장은 이 브라우저의 localStorage에만)
    ========================================================================== */
 (function(){
   "use strict";
@@ -2190,7 +2188,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
     $("kbSyncSub").classList.remove("is-off");
     $("kbSyncNote").textContent = "방금 CSV를 받았어요 · 이 기기에서만 (서버 전송 없음)";
-    toast("CSV로 내보냈어요 · 데모라 서버 전송은 없어요");
+    toast("CSV로 내보냈어요 · 서버로 보내지 않아요");
   }
 
   /* ---------------- wiring ---------------- */
@@ -2286,7 +2284,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
   state.posts = load();
 
   /* 통합 홈페이지의 공용 계정(로그인 한 번)이 있으면 그 닉네임으로 씁니다.
-     이 데모는 회원가입/로그인을 만들지 않고, 없으면 '익명 손님'으로 남겨요. */
+     회원가입/로그인 없이, 없으면 '익명 손님'으로 남겨요. */
   if (window.KB_SHARED_USER && window.KB_SHARED_USER.nick){
     var nickEl = $("kbNick");
     nickEl.value = String(window.KB_SHARED_USER.nick).slice(0, 8);
@@ -2943,9 +2941,9 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 <script src="../assets/site-footer.js"></script>
 
 <script>
-/* 상단 데모 안내 바 높이를 실측해 앱 영역을 그만큼 내린다 (v7.4) */
+/* 상단 안내 바 높이를 실측해 앱 영역을 그만큼 내린다 (v7.4) */
 (function () {
-  var d = document.querySelector('.demo-top');
+  var d = document.querySelector('.store-bar');
   if (!d) return;
   function apply() {
     var h = Math.round(d.getBoundingClientRect().height);

@@ -1,0 +1,7 @@
+/* PARIS STUDIO — 로컬 글꼴 (Google Fonts 반복 요청 제거, v7.6)
+   Jua 한글 서브셋을 사이트 안에서 한 번만 받는다. 없는 글자는 시스템 글꼴로 넘어간다. */
+@font-face{
+  font-family:'Jua';
+  src:url('fonts/Jua-subset.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}

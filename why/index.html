@@ -11,8 +11,7 @@
 <meta property="og:description" content="감으로 고르지 않았습니다. 확인한 것, 정한 것, 출처와 날짜.">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
 <link rel="icon" href="../icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
 <style>
 :root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--ink:#33242C;--ink2:#4A3A44;
@@ -50,6 +49,8 @@ th:first-child,td:first-child{text-align:left;font-weight:800}
 thead th{font-size:10.5px;color:var(--rose-d);letter-spacing:.04em;font-weight:800;background:rgba(180,87,122,.06)}
 tbody td.v{color:var(--ink2)}
 tbody td.v.dash{color:#B9A7B2}
+.rk{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-right:6px;
+  border-radius:6px;background:rgba(180,87,122,.12);color:var(--rose-d);font-size:10px;font-weight:800;vertical-align:1px}
 .table-note{font-size:10.5px;color:var(--dim);margin-top:8px;line-height:1.6}
 /* 모바일: 표 → 카드 */
 @media (max-width:560px){
@@ -83,6 +84,31 @@ tbody td.v.dash{color:#B9A7B2}
 .foot a{color:var(--rose-d);font-weight:700}
 .sig{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;font-size:10.5px;color:var(--dim)}
 .sig b{color:var(--rose-d);letter-spacing:.08em}
+
+/* ---------- 만든 이야기 3장 ---------- */
+.story-list{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.story{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 16px 30px -32px rgba(80,40,55,.7)}
+.story-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px;overflow:hidden;position:relative}
+.story-open img{display:block;width:100%;height:auto;border-radius:10px;background:#F3E7DA}
+.story-open .zoomtag{position:absolute;right:8px;bottom:8px;background:rgba(51,36,44,.72);color:#fff;
+  font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;letter-spacing:-.1px}
+.story figcaption{display:block;padding:9px 6px 5px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.story figcaption b{display:inline-block;color:var(--rose-d);font-size:10.5px;letter-spacing:.08em;margin-right:6px}
+.story figcaption span{display:block;margin-top:3px;font-size:11.5px;color:var(--dim)}
+/* 원본 크기로 보기 */
+.zv{position:fixed;inset:0;z-index:80;background:rgba(30,20,26,.94);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+.zv.on{display:block}
+.zv-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:rgba(30,20,26,.94)}
+.zv-top .n{color:#fff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.zv-top .h{color:#E8CFD8;font-size:11px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zv-top button{min-height:44px;min-width:44px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;
+  border-radius:11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.zv-wrap{padding:4px 12px calc(20px + env(safe-area-inset-bottom))}
+.zv-wrap img{display:block;width:1080px;max-width:none;height:auto;border-radius:8px;margin:0 auto}
+@media (max-width:1120px){.zv-wrap{overflow-x:auto}.zv-wrap{display:flex;justify-content:flex-start}}
+.zv-cap{color:#E8CFD8;font-size:11.5px;line-height:1.6;margin-top:10px;max-width:1080px;margin-left:auto;margin-right:auto}
+@media print{.zv{display:none !important}}
 /* ---------- A4 인쇄 (영업자가 종이로 보여 줄 때) ---------- */
 @page{size:A4 portrait;margin:14mm 14mm 12mm}
 @media print{
@@ -121,13 +147,51 @@ tbody td.v.dash{color:#B9A7B2}
     </div>
   </header>
 
+  <section class="sec" aria-labelledby="s0" id="story">
+    <h2 id="s0"><span class="n">00</span> 만든 이야기 3장</h2>
+    <p class="sub">왜 이렇게 만들었는지 세 장으로 정리했습니다. 눌러서 원본 크기로 열고, PDF로도 받을 수 있습니다.</p>
+    <div class="story-list">
+      <figure class="story">
+        <button class="story-open" type="button" data-zoom="0" aria-label="1장 문제 — 원본 크기로 보기">
+          <img src="../assets/story/story-1.png" width="1080" height="1350" loading="lazy"
+               alt="만든 이야기 1장 문제 — 한 번 더 눌러야 하면, 사람은 나갑니다. 상담 신청을 누른 뒤 다시 품목을 찾아 들어가야 했고, 명함을 크게 열면 나갈 버튼이 없었고, 저장한 이미지는 글자가 겹쳐 그대로 보낼 수 없었고, 홈 화면도 색이 없어 보였다.">
+          <span class="zoomtag">눌러서 크게</span>
+        </button>
+        <figcaption><b>01 문제</b>한 번 더 눌러야 하면, 사람은 나갑니다
+          <span>고객이 말하기 전에 우리가 먼저 눌러 보고, 한 번 더 멈추는 자리 네 곳을 찾았습니다.</span></figcaption>
+      </figure>
+      <figure class="story">
+        <button class="story-open" type="button" data-zoom="1" aria-label="2장 조사 — 원본 크기로 보기">
+          <img src="../assets/story/story-2.png" width="1080" height="1350" loading="lazy"
+               alt="만든 이야기 2장 조사 — 순서도 근거로 정했습니다. 테마별 아이디어스 작품 수와 상위 상품 최다 후기: 동물 21건·후기 76, 디저트 15건·후기 109, 과일 21건·후기 18, 사무실 13건·후기 8, 자동차 9건·후기 1. 검색량 칸은 비교값을 확인하지 못해 비어 있습니다.">
+          <span class="zoomtag">눌러서 크게</span>
+        </button>
+        <figcaption><b>02 조사</b>순서도 근거로 정했습니다
+          <span>상품 수와 상위 상품 최다 후기를 확인해 테마 순서를 정했습니다. 테마별 검색량은 비교값을 확인하지 못해 비워 두었습니다.</span></figcaption>
+      </figure>
+      <figure class="story">
+        <button class="story-open" type="button" data-zoom="2" aria-label="3장 결과 — 원본 크기로 보기">
+          <img src="../assets/story/story-3.png" width="1080" height="1350" loading="lazy"
+               alt="만든 이야기 3장 결과 — 두 번 안에 끝나게, 다섯 가지 취향으로. 상담 신청 3칸, 핵심 과업 2클릭, 말랑 키캡 5테마 45종, 영업자 확인 카드, 어디서든 돌아가기를 바꿨습니다.">
+          <span class="zoomtag">눌러서 크게</span>
+        </button>
+        <figcaption><b>03 결과</b>두 번 안에 끝나게, 다섯 가지 취향으로
+          <span>바꾼 것은 다섯 가지입니다 — 상담 3칸 원스톱, 핵심 과업 2클릭, 말랑 키캡 5테마 45종, 영업자 확인 카드, 어디서든 돌아가기.</span></figcaption>
+      </figure>
+    </div>
+    <div class="acts">
+      <a class="btn pri" href="../assets/story/paris-story-3.pdf" download>3장 PDF로 받기</a>
+      <a class="btn" href="../keycap/">말랑 키캡 5테마 보기</a>
+    </div>
+  </section>
+
   <section class="sec" aria-labelledby="s1">
     <h2 id="s1"><span class="n">01</span> 우리가 확인한 것</h2>
     <p class="sub">테마를 정할 때 본 세 가지 지표입니다. 숫자는 실제 조사값만 적습니다.</p>
     <div class="card">
       <div class="m3" id="metrics"></div>
       <table id="themeTable" hidden>
-        <thead><tr><th scope="col">테마</th><th scope="col">상품 수</th><th scope="col">후기 수</th><th scope="col">검색량</th></tr></thead>
+        <thead><tr><th scope="col">테마</th><th scope="col">상품 수</th><th scope="col">상위 상품 후기 수</th><th scope="col">검색량</th></tr></thead>
         <tbody id="themeBody"></tbody>
       </table>
       <p class="table-note" id="tableNote"></p>
@@ -208,14 +272,15 @@ tbody td.v.dash{color:#B9A7B2}
           function cell(v, label) {
             return '<td class="v' + (v == null ? ' dash' : '') + '" data-l="' + label + '">' + fmt(v) + '</td>';
           }
-          return '<tr><td>' + esc(t.name) + '</td>' + cell(t.products, '상품 수') + cell(t.reviews, '후기 수') + cell(t.search, '검색량') + '</tr>';
+          return '<tr><td>' + (t.rank ? '<span class="rk">' + t.rank + '</span>' : '') + esc(t.name) + '</td>' +
+            cell(t.products, '상품 수') + cell(t.reviews, '상위 상품 후기 수') + cell(t.search, '검색량') + '</tr>';
         }).join('');
       } else {
         table.hidden = true;
       }
-      $('tableNote').textContent = has
-        ? '확인 날짜 ' + (j.checked_at || '—') + ' · 확인한 값만 적었습니다. 빈 칸(—)은 확인하지 못한 값입니다.'
-        : (j.pending_note || '값이 확인되면 이 표에 출처와 확인 날짜를 함께 적습니다.');
+      $('tableNote').innerHTML = has
+        ? esc(j.note_line || ('확인 날짜 ' + (j.checked_at || '—') + ' · 확인한 값만 적었습니다. 빈 칸(—)은 확인하지 못한 값입니다.'))
+        : esc(j.pending_note || '값이 확인되면 이 표에 출처와 확인 날짜를 함께 적습니다.');
 
       /* 02 결정 */
       $('decs').innerHTML = (j.decisions || []).map(function (d) {
@@ -246,6 +311,50 @@ tbody td.v.dash{color:#B9A7B2}
     .catch(function () {
       $('tableNote').textContent = '근거 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
     });
+})();
+</script>
+<script>
+/* 만든 이야기 3장 — 원본 크기로 보기 */
+(function () {
+  'use strict';
+  var IMG = [
+    { src: '../assets/story/story-1.png', t: '01 문제 · 한 번 더 눌러야 하면, 사람은 나갑니다', cap: '상담 신청 후 다시 품목 찾기, 명함 큰 화면에서 나갈 길 없음, 저장 이미지 글자 겹침, 홈 화면 색 없음 — 네 곳을 고객이 말하기 전에 먼저 찾았습니다.' },
+    { src: '../assets/story/story-2.png', t: '02 조사 · 순서도 근거로 정했습니다', cap: '상품 수와 상위 상품 최다 후기를 확인해 테마 순서를 정했습니다. 테마별 검색량은 비교값을 확인하지 못해 비워 두었습니다.' },
+    { src: '../assets/story/story-3.png', t: '03 결과 · 두 번 안에 끝나게, 다섯 가지 취향으로', cap: '상담 3칸 원스톱, 핵심 과업 2클릭, 말랑 키캡 5테마 45종, 영업자 확인 카드, 어디서든 돌아가기.' }
+  ];
+  var box = document.createElement('div');
+  box.className = 'zv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '만든 이야기 원본 크기');
+  box.innerHTML = '<div class="zv-top"><span class="n" data-zn>1/3</span><span class="h" data-zt></span>' +
+    '<button type="button" data-zprev aria-label="이전 장">‹</button><button type="button" data-znext aria-label="다음 장">›</button>' +
+    '<button type="button" data-zx aria-label="닫기">닫기 ✕</button></div>' +
+    '<div class="zv-wrap"><img data-zi alt=""><p class="zv-cap" data-zc></p></div>';
+  document.body.appendChild(box);
+  var i = 0;
+  function paint() {
+    box.querySelector('[data-zn]').textContent = (i + 1) + '/3';
+    box.querySelector('[data-zt]').textContent = IMG[i].t;
+    var im = box.querySelector('[data-zi]');
+    im.src = IMG[i].src; im.alt = IMG[i].t; im.width = 1080; im.height = 1350;
+    box.querySelector('[data-zc]').textContent = IMG[i].cap;
+    box.querySelector('[data-zprev]').disabled = i === 0;
+    box.querySelector('[data-znext]').disabled = i === 2;
+    box.querySelector('.zv-wrap').scrollLeft = 0;
+    box.scrollTop = 0;
+  }
+  function open(n) { i = Math.max(0, Math.min(2, n)); box.classList.add('on'); document.documentElement.style.overflow = 'hidden'; paint(); box.querySelector('[data-zx]').focus({ preventScroll: true }); }
+  function close() { box.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+    b.addEventListener('click', function () { open(Number(b.getAttribute('data-zoom'))); });
+  });
+  box.querySelector('[data-zx]').addEventListener('click', close);
+  box.querySelector('[data-zprev]').addEventListener('click', function () { if (i > 0) { i--; paint(); } });
+  box.querySelector('[data-znext]').addEventListener('click', function () { if (i < 2) { i++; paint(); } });
+  document.addEventListener('keydown', function (e) {
+    if (!box.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && i > 0) { i--; paint(); }
+    else if (e.key === 'ArrowRight' && i < 2) { i++; paint(); }
+  });
 })();
 </script>
 <script src="../viewswitch.js"></script>

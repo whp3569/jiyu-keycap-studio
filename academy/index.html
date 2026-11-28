@@ -35,9 +35,7 @@
 <meta property="og:image:height" content="540">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../viewswitch.css">
 <style>
 :root{
@@ -512,7 +510,7 @@ p{margin:0}
     <span aria-hidden="true">▾</span>
   </summary>
   <div class="sg-body">
-    <p class="sg-lead">파리(PARIS) 목동점 <b>영업용 데모</b>입니다. 실제 결제·송출은 이뤄지지 않고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
+    <p class="sg-lead">파리(PARIS) 목동점 <b>매장 화면</b>입니다. 결제는 매장에서 하고, 입력하신 내용은 보신 브라우저에만 저장됩니다.</p>
     <div class="sg-cols">
       <div class="sg-col">
         <h3>수강생으로 둘러보기</h3>
@@ -780,7 +778,7 @@ p{margin:0}
     try {
       localStorage.setItem('paris-academy-signup', JSON.stringify({ name: name, phone: phone, course: course, at: new Date().toISOString() }));
     } catch (e2) {}
-    if (msg) msg.textContent = '신청을 받았어요. 안내 문자를 보내 드릴게요. (데모: 이 기기에만 저장됩니다)';
+    if (msg) msg.textContent = '신청을 받았어요. 안내 문자를 보내 드릴게요. (이 기기에만 저장됩니다)';
     form.reset();
   });
 })();
