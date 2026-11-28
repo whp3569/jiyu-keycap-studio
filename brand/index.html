@@ -119,6 +119,14 @@ table.ty th{text-align:left;font-size:8pt;color:var(--deep);letter-spacing:.04em
   border-bottom:1.5px solid var(--line);padding:2mm 2mm}
 table.ty td{border-bottom:1px solid rgba(180,87,122,.14);padding:2.6mm 2mm;vertical-align:top}
 table.ty tbody th{font-size:9.2pt;color:var(--ink);border-bottom:1px solid rgba(180,87,122,.14)}
+/* 색의 뜻 표 (v1.2) */
+table.meaning{font-size:8.2pt;margin-top:2mm}
+table.meaning th:nth-child(1){width:34mm}
+table.meaning th:nth-child(2){width:22mm}
+table.meaning td:first-child b{white-space:nowrap}
+table.meaning td{padding:2.2mm 2mm;line-height:1.5}
+table.meaning td b{color:var(--deep)}
+table.meaning .dot{display:inline-block;width:4.2mm;height:4.2mm;border-radius:1.2mm;border:1px solid rgba(51,36,44,.16);vertical-align:-.6mm;margin-right:1.6mm}
 
 /* 로고+캐릭터 배치 */
 .pair{display:flex;align-items:center;justify-content:center;gap:12mm;margin:6mm 0 4mm;
@@ -481,7 +489,38 @@ img[style*="height"]{object-fit:contain;width:auto}
         <div class="chipc" style="background:#F3DDE4;color:#33242C">#F3DDE4</div>
         <b>블러시</b><span>RGB 243,221,228</span><em>보조 면·칩 바탕. 잉크 위 11.4:1</em></div><div class="sw">
         <div class="chipc" style="background:#9DB25F;color:#33242C">#9DB25F</div>
-        <b>세이지</b><span>RGB 157,178,95</span><em>캐릭터 전용. 글자에 쓰지 않는다</em></div></div>
+        <b>올리브</b><span>RGB 157,178,95</span><em>자람 — 캐릭터·확인됨에만. 글자·로고에 쓰지 않는다</em></div></div>
+    <h4>색의 뜻 — 이름 · HEX · 뜻 · 쓰는 자리 · 면적</h4>
+    <table class="ty meaning">
+      <thead><tr><th>색</th><th>HEX</th><th>뜻 (한 문장)</th><th>쓰는 자리 / 쓰지 않는 자리</th><th>면적</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:#FBF4EA"></span><b>크림 — 종이</b></td><td>#FBF4EA</td>
+          <td>손님이 앉는 자리, 기록이 남는 바탕. 매장의 나무·조명과 같은 온도.</td>
+          <td>배경·카드 바탕·여백 / 글자색으로는 쓰지 않는다</td><td>70%</td></tr>
+        <tr><td><span class="dot" style="background:#B4577A"></span><b>로즈 — 손길</b></td><td>#B4577A</td>
+          <td>사람이 만든 것, 손으로 고른 것. 눌러서 반응이 돌아오는 색.</td>
+          <td>버튼·링크·강조 선 / 본문 글자·넓은 면 바탕</td><td>20~25%</td></tr>
+        <tr><td><span class="dot" style="background:#8F4162"></span><b>딥와인 — 책임</b></td><td>#8F4162</td>
+          <td>값·약속·관리자·계약처럼 틀리면 안 되는 자리.</td>
+          <td>가격·작은 강조 글자·관리자·테두리 / 큰 면 바탕</td><td>5~8%</td></tr>
+        <tr><td><span class="dot" style="background:#EEF3FF"></span><b>옅은 연보라 — 상상</b></td><td>#EEF3FF · #F7F0FF</td>
+          <td>놀이와 기다림의 여백. 피아노·게임·클로버가 숨 쉬는 자리.</td>
+          <td>놀이 화면의 배경, 로딩·빈 화면 / 정보 글자 바탕, 본문 영역</td><td>10% 이내</td></tr>
+        <tr><td><span class="dot" style="background:#9DB25F"></span><b>올리브 — 자람</b></td><td>#9DB25F</td>
+          <td>캐릭터 자비스의 색이자 '확인됨·성공·새 것'.</td>
+          <td>캐릭터·체크 표시·성공 상태 / 글자색·버튼 주색·로고</td><td>2% 이내</td></tr>
+        <tr><td><span class="dot" style="background:#33242C"></span><b>잉크 — 읽는 글</b></td><td>#33242C</td>
+          <td>읽으라고 있는 글. 크림 위 13.4:1.</td>
+          <td>본문·제목 / 배경으로 넓게 깔지 않는다</td><td>글자</td></tr>
+        <tr><td><span class="dot" style="background:#F3DDE4"></span><b>블러시 — 보조 면</b></td><td>#F3DDE4</td>
+          <td>칩·보조 카드처럼 한 단 뒤로 물러나는 면.</td>
+          <td>칩 바탕·작은 카드 / 주요 정보·버튼</td><td>보조</td></tr>
+        <tr><td><span class="dot" style="background:#7A6470"></span><b>뮤트 — 설명</b></td><td>#7A6470</td>
+          <td>곁들여 읽는 설명. 주인공이 아닌 글.</td>
+          <td>설명·작은 안내 / 주요 정보·값</td><td>글자</td></tr>
+      </tbody>
+    </table>
+    <p class="cap" style="margin-top:0">사이트의 CSS 변수도 같은 이름을 씁니다 — <code>--c-cream</code> 종이 · <code>--c-rose</code> 손길 · <code>--c-wine</code> 책임 · <code>--c-lilac</code> 상상 · <code>--c-olive</code> 자람 · <code>--c-ink</code> 읽는 글 · <code>--c-blush</code> 보조 면 · <code>--c-mute</code> 설명.</p>
     <div class="cols2">
       <div>
         <h4>비율</h4>
@@ -495,7 +534,7 @@ img[style*="height"]{object-fit:contain;width:auto}
           <li>딥 로즈 / 크림 — <b>6.2 : 1</b> (작은 글자 OK)</li>
           <li>흰 글자 / 로즈 — <b>4.6 : 1</b> (버튼 글자 OK)</li>
           <li>로즈 / 크림 — <b>4.2 : 1</b> (큰 글자·그래픽만)</li>
-          <li>세이지 / 크림 — 2.1 : 1 → <b>글자 금지</b>, 캐릭터에만</li>
+          <li>올리브 / 크림 — 2.1 : 1 → <b>글자 금지</b>, 캐릭터에만</li>
         </ul>
       </div>
     </div>
@@ -541,9 +580,9 @@ img[style*="height"]{object-fit:contain;width:auto}
       <div>
         <h4>색·크기·금지</h4>
         <ul class="tick">
-          <li>몸통 <b>세이지 #9DB25F</b>, 그늘 #A9B330, 테두리 #97A32B.</li>
+          <li>몸통 <b>올리브 #9DB25F</b>, 그늘 #8A9E4E, 테두리 #78893E. 볼·입만 로즈(#C9718C·#8F4162)로 최소한.</li>
           <li>최소 <b>24px</b>. 그 아래에서는 얼굴만 남기지 말고 생략합니다.</li>
-          <li>금지 — 로즈로 색 바꾸기, 입·눈 추가, 사람 옷 입히기, 사진에 얹기, 로고 대신 쓰기.</li>
+          <li>금지 — 몸통을 로즈로 바꾸기(볼·입의 로즈만 허용), 입·눈 추가, 사람 옷 입히기, 사진에 얹기, 로고 대신 쓰기.</li>
           <li>폴더: <code>assets/brand/mascot-*.svg</code> (형태·색 그대로 다시 그린 벡터)</li>
         </ul>
       </div>

@@ -4,8 +4,17 @@
    상단 안내 바 · 헤더 · 칩 줄 · 통계 줄 · 카드 목록 · 하단 고정 바 */
 
 :root{
-  --ps-cream:#FBF4EA; --ps-paper:#FFFDF8; --ps-rose:#B4577A; --ps-deep:#8F4162;
-  --ps-ink:#33242C; --ps-ink2:#4A3A44; --ps-dim:#7A6470;
+  /* 색 — 이름은 브랜드 페이퍼(/brand/ 06 컬러)와 같다. 뜻이 있는 색만 쓴다. */
+  --ps-cream:#FBF4EA; /* 종이 — 손님이 앉는 바탕, 화면의 70% */
+  --ps-paper:#FFFDF8; /* 카드 종이 — 크림 위에 한 장 올린 종이 */
+  --ps-rose:#B4577A;  /* 손길 — 사람이 만든 것. 버튼·링크·강조 */
+  --ps-deep:#8F4162;  /* 책임 — 값·약속·관리자·계약. 틀리면 안 되는 자리 */
+  --ps-ink:#33242C;   /* 읽는 글 — 본문 */
+  --ps-ink2:#4A3A44;
+  --ps-dim:#7A6470;   /* 설명 — 곁들여 읽는 글 */
+  --ps-blush:#F3DDE4; /* 보조 면 — 칩·작은 카드 */
+  --ps-lilac:#EEF3FF; --ps-lilac2:#F7F0FF; /* 상상 — 놀이·기다림의 여백(면적 10% 이내) */
+  --ps-olive:#9DB25F; /* 자람 — 캐릭터·확인됨에만. 글자·버튼에 쓰지 않는다(2% 이내) */
   --ps-line:rgba(180,87,122,.18); --ps-line2:rgba(180,87,122,.32);
   --ps-ok:#2F9C77; --ps-warn:#B4364A; --ps-gold:#8A6413;
   --ps-disp:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;

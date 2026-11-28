@@ -4,76 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF4EA">
-<title>PARIS STUDIO — 말랑 키캡 · 파리 피아노</title>
-<meta name="description" content="책상 위에 올리는 작은 말랑이, 말랑 키캡. 카페 피아노로 박자 맞추기, 파리 피아노. 두 가지만 있으면 됩니다.">
-<meta property="og:title" content="PARIS STUDIO — 말랑 키캡 · 파리 피아노">
-<meta property="og:description" content="책상 위 작은 말랑이와, 카페 피아노로 박자 맞추기.">
+<title>PARIS STUDIO — 가게의 물건과 화면을 만듭니다</title>
+<meta name="description" content="목동 카페 파리(PARIS)에서 말랑 키캡과 명함을 만들고, 매장에서 쓸 게임과 홈페이지를 붙여 드립니다. 키캡 8,800원부터, 명함 12,000원부터.">
+<meta property="og:title" content="PARIS STUDIO — 가게의 물건과 화면을 만듭니다">
+<meta property="og:description" content="목동 카페 파리에서, 말랑 키캡·명함을 만들고 매장 화면을 붙여 드립니다. 키캡 8,800원부터.">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/missions.css">
 <style>
-:root{color-scheme:light}
-.ps-heroband{position:relative}
-.ps-heroband:before{content:"";position:absolute;left:-16px;right:-16px;top:-10px;height:calc(100% + 20px);z-index:-1;
-  background:linear-gradient(160deg,rgba(255,244,236,.9),rgba(251,226,232,.85) 55%,rgba(247,233,240,.55));
-  border-bottom:1px solid rgba(180,87,122,.18);border-top:1px solid rgba(180,87,122,.12)}
-.doors + .docts a:first-child{border-color:rgba(180,87,122,.35)}
-.sec .pm{border-color:rgba(180,87,122,.28);background:linear-gradient(180deg,#FFFDF8,#FDF3F6)}
-
-:root{--cream:#FBF4EA;--paper:#FFFDF8;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;--rose:#B4577A;--deep:#8F4162;
- --line:rgba(180,87,122,.2);--line2:rgba(180,87,122,.3);--wood:#3A2C24;--wood2:#241A15;
- --d:"Jua",-apple-system,sans-serif;--b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif}
+/* PARIS STUDIO — 허브(main) 첫 화면
+   색은 브랜드 페이퍼(/brand/ 06 컬러)의 뜻을 그대로 쓴다.
+   --c-cream 종이 · --c-rose 손길 · --c-wine 책임 · --c-lilac 상상 · --c-olive 자람
+   --c-ink 읽는 글 · --c-blush 보조 면 · --c-mute 설명
+   로고 = 로즈+딥와인(초록 없음) · 캐릭터 = 올리브(자람) */
+:root{
+  color-scheme:light;
+  --c-cream:#FBF4EA;   /* 종이 — 배경 70% */
+  --c-paper:#FFFDF8;   /* 카드 종이 */
+  --c-rose:#B4577A;    /* 손길 — 버튼·링크·강조 */
+  --c-wine:#8F4162;    /* 책임 — 값·약속·작은 강조 */
+  --c-lilac:#EEF3FF;   /* 상상 — 놀이·기다림의 여백 */
+  --c-lilac2:#F7F0FF;  /* 상상 — 더 옅은 결 */
+  --c-olive:#9DB25F;   /* 자람 — 캐릭터·확인됨에만, 2% 이내 */
+  --c-blush:#F3DDE4;   /* 보조 면 */
+  --c-ink:#33242C;     /* 읽는 글 */
+  --c-ink2:#4A3A44;
+  --c-mute:#7A6470;    /* 설명 */
+  --c-line:rgba(180,87,122,.18);
+  --c-line2:rgba(180,87,122,.3);
+  --r:18px;
+  --d:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;overflow-x:hidden;background:var(--cream);color:var(--ink);font-family:var(--b);font-size:15px;line-height:1.65;
- letter-spacing:-.2px;word-break:keep-all;background-image:radial-gradient(720px 420px at 84% -10%,rgba(255,232,208,.85),transparent 62%)}
+body{margin:0;overflow-x:hidden;background:var(--c-cream);color:var(--c-ink);font-family:var(--d);
+  font-size:16px;line-height:1.6;letter-spacing:-.2px;word-break:keep-all;
+  background-image:radial-gradient(760px 460px at 86% -12%,rgba(255,236,214,.7),transparent 60%),
+                   radial-gradient(680px 420px at 4% 88%,rgba(238,243,255,.55),transparent 64%)}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
-h1,h2{margin:0;font-family:var(--d);font-weight:400;letter-spacing:-.8px;line-height:1.2}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px 34px}
-.hd{display:flex;align-items:center;gap:10px;padding:11px 0 6px;flex-wrap:wrap}
-.hd img{width:112px;height:26px}
-.hd nav{margin-left:auto;display:flex;gap:11px;font-size:11.5px;font-weight:800;color:var(--dim)}
-.hd nav a[aria-current]{color:var(--deep)}
-.hero{padding-top:6px}
-.kick{font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--deep);margin:0 0 4px}
-h1{font-size:27px;margin-bottom:5px}
-.lead{font-size:13.5px;color:var(--ink2);margin:0 0 12px}
-.doors{display:flex;flex-direction:column;gap:9px}
-.door{position:relative;display:flex;align-items:center;gap:12px;min-height:86px;padding:12px 14px;border-radius:20px;overflow:hidden}
-.door .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:15px}
-.door .ic svg{width:44px;height:44px;display:block}
-.door .tx{min-width:0;flex:1 1 auto;display:block}
-.door b{display:block;font-family:var(--d);font-weight:400;font-size:21px;line-height:1.15}
-.door i{display:block;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.16em;margin-top:1px}
-.door em{display:block;font-style:normal;font-size:11.5px;margin-top:3px;line-height:1.4}
-.door .go{flex:none;font-size:20px;font-weight:800;opacity:.55}
-.door-k{background:linear-gradient(150deg,#FFF6F8 0%,#FDE7EC 48%,#F9E2C9 100%);border:1px solid rgba(180,87,122,.26);
- box-shadow:0 4px 14px rgba(180,87,122,.10)}
-.door-k b{color:#8F4162}.door-k i{color:#B4577A}.door-k em{color:#7A6470}
-.door-k .ic{background:#fff;box-shadow:inset 0 -3px 0 rgba(180,87,122,.14)}
-.door-p{background:linear-gradient(150deg,#4A382C 0%,#33251D 55%,#241A15 100%);border:1px solid #1E1611;
- box-shadow:0 4px 16px rgba(36,26,21,.28)}
-.door-p b{color:#FBF1E2}.door-p i{color:#D9B98C}.door-p em{color:#CDBBAA}.door-p .go{color:#FBF1E2}
-.door-p .ic{background:#1C1410;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
-.docts{display:flex;gap:8px;margin:10px 0 0}
-.docts a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:7px 11px;
- border-radius:12px;background:var(--paper);border:1px solid var(--line)}
-.docts a b{font-size:12px}
-.docts a span{font-size:10px;color:var(--dim);line-height:1.35;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sec{margin-top:16px}
-.sec > .pm{max-width:none}
-.explore{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
-.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
-.foot a{color:var(--deep);font-weight:700}
+h1,h2{margin:0;font-family:var(--d);font-weight:800;letter-spacing:-.8px;line-height:1.22}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 30px}
+
+/* 헤더 — 로고 한 곳, 캐릭터는 로고 옆에 한 번(44px, 정지) */
+.hd{display:flex;align-items:center;gap:18px;min-height:56px;padding:8px 0 6px}
+/* 상단 안내 바는 공통 스크립트가 넣는다. 이 페이지는 가격이 확정(/price/ 2026-11-29 기준)되어
+   '가격·일정은 기준 확인 중' 줄이 바로 아래 8,800원과 부딪히므로 그 한 줄만 숨긴다. */
+.ps-bar span{display:none}
+.hd .brand{flex:none;display:flex;align-items:center}
+.hd .brand img{width:136px;height:34px}
+.hd .jj{width:46px;height:44px;flex:none}
+.hd .where{margin-left:auto;text-align:right;line-height:1.25}
+.hd .where b{display:block;font-size:11.5px;font-weight:800;color:var(--c-wine);letter-spacing:-.1px}
+.hd .where span{display:block;font-size:11px;color:var(--c-mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.hd-nav{display:none}
+
+/* 첫 화면 — 영상 · 한 문장 · 대표 버튼 */
+.hero{position:relative;margin-top:2px;padding:10px 0 18px}
+.hero:before{content:"";position:absolute;left:50%;transform:translateX(-50%);width:100vw;
+  top:-6px;bottom:-10px;z-index:-1;
+  background:linear-gradient(172deg,rgba(255,251,245,.95) 0%,rgba(251,244,234,.55) 38%,rgba(238,243,255,.5) 72%,rgba(251,244,234,0) 100%)}
+.hero-media{position:relative;border-radius:var(--r);overflow:hidden;background:var(--c-blush);
+  border:1px solid var(--c-line);box-shadow:0 10px 26px -18px rgba(143,65,98,.5);aspect-ratio:16/9}
+.hero-media video,.hero-media img{display:block;width:100%;height:100%;object-fit:cover}
+.hero-copy{padding-top:14px}
+.kick{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--c-wine)}
+h1{font-size:26px;color:var(--c-ink)}
+h1 .em{color:var(--c-rose)}
+.lead{margin:10px 0 0;font-size:16px;line-height:1.62;color:var(--c-ink2)}
+.tab{margin:12px 0 0;font-size:16px;font-weight:800;color:var(--c-ink);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.tab b{color:var(--c-wine)}
+.tab i{font-style:normal;color:var(--c-mute);font-weight:700;margin:0 4px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:56px;
+  background:var(--c-rose);color:#fff;border-radius:12px;font-size:17px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 8px 18px -12px rgba(180,87,122,.9)}
+.cta:active{background:var(--c-wine)}
+.cta span{font-size:18px;line-height:1}
+
+/* 구역 — 한 화면에 한 메시지 */
+.sec{margin-top:26px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.sec-h h2{font-size:21px;color:var(--c-ink)}
+.sec-h a{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--c-wine);white-space:nowrap}
+.sec>h2{font-size:21px;color:var(--c-ink);margin-bottom:10px}
+
+/* 대표 가격 */
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;min-height:68px;padding:11px 14px;border-radius:14px;
+  background:var(--c-paper);border:1px solid var(--c-line)}
+.prow .t{min-width:0;flex:1 1 auto}
+.prow .t b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.prow .t i{display:block;font-style:normal;font-size:12.5px;color:var(--c-mute);margin-top:3px;line-height:1.4}
+.prow .p{flex:none;text-align:right;font-size:17px;font-weight:800;color:var(--c-wine);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.prow .p small{display:block;font-size:10.5px;font-weight:700;color:var(--c-mute);margin-top:2px;letter-spacing:.02em}
+.tiny{margin:8px 0 0;font-size:11px;font-weight:700;color:var(--c-mute);letter-spacing:.02em}
+
+/* 무엇을 하는 곳 — 브랜드의 세 동사 */
+.three{display:grid;grid-template-columns:1fr;gap:8px}
+.three a{display:block;padding:13px 14px;border-radius:14px;background:var(--c-paper);border:1px solid var(--c-line)}
+.three b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--c-wine)}
+.three span{display:block;font-size:14.5px;color:var(--c-ink2);margin-top:3px;line-height:1.5}
+
+/* 참여 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two a{display:block;padding:12px 13px;border-radius:14px;background:linear-gradient(170deg,var(--c-paper),rgba(247,240,255,.6));
+  border:1px solid var(--c-line);min-height:86px}
+.two b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+.two span{display:block;font-size:12.5px;color:var(--c-mute);margin-top:4px;line-height:1.45}
+
+/* 기다리는 자리 — 캐릭터 두 번째(그리고 마지막) 자리 */.wait{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 0 6px}
+.wait img{width:44px;height:42px}
+.wait p{margin:0;font-size:13px;color:var(--c-mute)}
+
+.explore{margin-top:26px;padding-top:16px;border-top:1px solid var(--c-line)}
+/* 둘러보기 제목도 같은 타이포(브랜드 페이퍼: 제목 800)로 — 공통 CSS의 Jua 제목만 이 페이지에서 맞춘다 */
+.explore .xp-head h2{font-family:var(--d);font-weight:800;font-size:21px;letter-spacing:-.5px;color:var(--c-ink)}
+.missions-wrap{margin-top:22px}
+.foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--c-line);font-size:12px;color:var(--c-mute);
+  display:flex;gap:12px;flex-wrap:wrap;line-height:1.9}
+.foot a{color:var(--c-wine);font-weight:700;display:inline-flex;align-items:center;min-height:32px}
+/* 푸터의 로고는 헤더 한 곳 원칙에 따라 메인에서만 숨긴다(법적 정보는 그대로) */
+#__legal>div:first-child:has(>img){display:none}
+
 @media (min-width:640px){
- .doors{flex-direction:row}
- .door{flex:1 1 0;flex-direction:column;align-items:flex-start;min-height:150px;padding:16px}
- .door .go{position:absolute;right:14px;bottom:10px}
- .door em{margin-top:6px}
- h1{font-size:32px}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .three a{min-height:104px}
+  .two a{min-height:96px}
+  .sec-h h2,.sec>h2{font-size:22px}
+}
+@media (min-width:760px){
+  .hero{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:32px;align-items:center;padding:22px 0 26px}
+  .hero-media{order:2}
+  .hero-copy{order:1;padding-top:0}
+  h1{font-size:30px}
+  .lead{margin-top:12px;font-size:16.5px}
+  .cta{display:inline-flex;justify-content:center;min-width:264px;padding:0 26px;margin-top:16px}
+  .prow{min-height:74px}
+  .prow .t b,.prow .p{font-size:18px}
+}
+@media (min-width:900px){
+  .hd{min-height:60px}
+  .hd-nav{display:flex;align-items:center;gap:16px;margin-left:6px;font-size:12.5px;font-weight:800;color:var(--c-ink2)}
+  .hd-nav a{padding:4px 2px}
+  .hd-nav a[aria-current]{color:var(--c-wine)}
+  .hd .where{margin-left:0;text-align:left}
+  .plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .prow{flex-direction:column;align-items:flex-start;min-height:112px;gap:6px}
+  .prow .p{text-align:left;margin-top:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-media video{animation:none}
 }
 </style>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -81,64 +163,82 @@ h1{font-size:27px;margin-bottom:5px}
 <body>
 <div class="wrap">
   <header class="hd">
-    <a href="./" aria-label="PARIS STUDIO 홈"><img src="assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="112" height="26"></a>
-    <nav aria-label="두 가지 놀이">
-      <a href="./" aria-current="page">홈</a>
-      <a href="keycap/">말랑 키캡 <i style="font-style:normal;font-size:9px;opacity:.75">눌러 보기</i></a>
-      <a href="piano/">파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></a>
+    <a class="brand" href="./" aria-label="PARIS STUDIO 홈"><img src="brand/assets/logo.svg" alt="PARIS STUDIO" width="136" height="34"></a>
+    <img class="jj" src="brand/assets/mascot-hi.svg" alt="" width="46" height="44" aria-hidden="true">
+    <div class="where"><b>파리(PARIS) 목동점</b><span>매일 08:00–21:00</span></div>
+    <nav class="hd-nav" aria-label="주요 화면">
+      <a href="keycap/">말랑 키캡</a>
+      <a href="piano/">파리 피아노</a>
+      <a href="price/">제작 가격</a>
       <a href="links/">전체 메뉴</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero ps-heroband">
-      <p class="kick">PARIS STUDIO · 파리 목동점</p>
-      <h1>오늘은 어느 쪽으로 놀까요?</h1>
-      <p class="lead">책상 위에 올리는 작은 말랑이, 카페 피아노로 박자 맞추기.</p>
-      <div class="doors">
-        <a class="door door-k" href="keycap/">
-          <span class="ic" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="img" aria-label=""><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FFFDFB"/><stop offset="1" stop-color="#F3D3DD"/></linearGradient></defs>
-              <ellipse cx="32" cy="50" rx="22" ry="5" fill="#E9BFCC" opacity=".55"/>
-              <path d="M13 44V26c0-7 8-11 19-11s19 4 19 11v18z" fill="#F7C9D8"/>
-              <path d="M13 44V26c0-7 8-11 19-11s19 4 19 11v18z" fill="url(#kg)"/>
-              <rect x="17" y="20" width="30" height="20" rx="6" fill="#FFFDFB" opacity=".9"/>
-              <text x="32" y="35" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#B4577A">M</text>
-              <path d="M13 44h38" stroke="#E9BFCC" stroke-width="2"/></svg>
-          </span>
-          <span class="tx"><b>말랑 키캡 <i style="font-style:normal;font-size:9px;opacity:.75">눌러 보기</i></b><i>MALLANG KEYCAP</i><em>책상 위에 올리는 작은 말랑이</em></span>
-          <span class="go" aria-hidden="true">›</span>
-        </a>
-        <a class="door door-p" href="piano/">
-          <span class="ic" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="img" aria-label=""><rect x="7" y="16" width="50" height="34" rx="6" fill="#FBF1E2"/>
-              <g fill="#E7D9C3"><rect x="9" y="18" width="46" height="3"/></g>
-              <g fill="#241A15"><rect x="17" y="16" width="6" height="20"/><rect x="29" y="16" width="6" height="20"/>
-                <rect x="41" y="16" width="6" height="20"/></g>
-              <g stroke="#C9B79B" stroke-width="1"><path d="M17 16v30M29 16v30M41 16v30M23 16v30M35 16v30M47 16v30"/></g>
-              <rect x="7" y="46" width="50" height="4" fill="#D9B98C"/></svg>
-          </span>
-          <span class="tx"><b>파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></b><i>PARIS PIANO</i><em>카페 피아노로 박자 맞추기</em></span>
-          <span class="go" aria-hidden="true">›</span>
-        </a>
+    <section class="hero">
+      <div class="hero-media" data-hero-video>
+        <video autoplay muted loop playsinline preload="metadata" poster="academy/live/poster-piano.jpg"
+               aria-label="PARIS STUDIO — 건반 위의 말랑이. 소리 없이 반복 재생됩니다.">
+          <source src="academy/live/live-piano-1.mp4" type="video/mp4">
+        </video>
       </div>
-      <div class="docts">
-        <a href="contest/"><b>게임 공모전</b><span>우리 가게를 게임으로 — 출품 접수</span></a>
-        <a href="cafe/"><b>매장 모드</b><span>매장 화면 하나에 게임·마켓·보드</span></a>
+      <div class="hero-copy">
+        <p class="kick">목동 카페에서</p>
+        <h1>가게의 물건과<br><span class="em">화면을 만듭니다</span></h1>
+        <p class="lead">말랑 키캡과 명함을 만들고, 매장에서 쓸 게임과 홈페이지를 붙여 드립니다.</p>
+        <p class="tab">키캡 <b>8,800원</b>부터 <i>·</i> 명함 <b>12,000원</b>부터</p>
+        <a class="cta" href="price/">제작 가격 보기<span aria-hidden="true">→</span></a>
       </div>
     </section>
 
-    <section class="sec" aria-label="오늘의 미션">
-      <div data-missions></div>
+    <section class="sec" aria-labelledby="price-h">
+      <div class="sec-h"><h2 id="price-h">대표 가격</h2><a href="price/">전체 가격표 ›</a></div>
+      <div class="plist">
+        <a class="prow" href="keycap/">
+          <span class="t"><b>말랑 키캡</b><i>1개부터 · 5테마 45종 · 눌러 보기</i></span>
+          <span class="p">8,800원부터</span>
+        </a>
+        <a class="prow" href="price/">
+          <span class="t"><b>명함·인쇄</b><i>200매 · 첫 제작 50% 지원</i></span>
+          <span class="p">12,000원</span>
+        </a>
+        <a class="prow" href="cafe/">
+          <span class="t"><b>매장 모드</b><i>매장 이름·색·소리를 넣은 게임 화면</i></span>
+          <span class="p">협의<small>매장별 제작</small></span>
+        </a>
+      </div>
+      <p class="tiny">표시가는 부가세 포함. 결제는 상담 후 매장에서 합니다.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="what-h">
+      <h2 id="what-h">이런 일을 합니다</h2>
+      <div class="three">
+        <a href="price/"><b>만들고</b><span>키캡·명함·인쇄를 한 개부터 손으로 만듭니다.</span></a>
+        <a href="cafe/"><b>연결하고</b><span>매장 화면과 게시판으로 손님과 이어 줍니다.</span></a>
+        <a href="academy/"><b>키우고</b><span>아카데미와 촬영으로 다음을 준비합니다.</span></a>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="join-h">
+      <div class="sec-h"><h2 id="join-h">같이 놀기</h2><a href="links/">전체 메뉴 ›</a></div>
+      <div class="two">
+        <a href="contest/"><b>게임 공모전</b><span>우리 가게를 게임으로 — 출품 접수</span></a>
+        <a href="clover/"><b>파리 클로버</b><span>공모전 예시 작품 · 클로버 다마고치</span></a>
+      </div>
     </section>
 
     <section class="explore" aria-label="사이트 둘러보기">
-      <div data-explore><p style="font-size:12px;color:var(--dim);text-align:center;padding:12px 0">둘러보기를 불러오는 중…</p></div>
+      <div data-explore>
+        <div class="wait"><img src="brand/assets/mascot-hi.svg" alt="" width="44" height="42" loading="lazy"><p>둘러보기를 불러오는 중…</p></div>
+      </div>
+    </section>
+
+    <section class="missions-wrap" aria-label="오늘의 미션">
+      <div data-missions></div>
     </section>
 
     <footer class="foot">
-      <span>© 2026 PARIS STUDIO · 파리 목동점</span>
+      <span>© 2026 PARIS STUDIO · 파리(PARIS) 목동점</span>
       <a href="links/">전체 메뉴</a><a href="privacy/">개인정보처리방침</a><a href="terms/">이용약관</a><a href="contact/">문의</a>
     </footer>
   </main>
@@ -146,5 +246,6 @@ h1{font-size:27px;margin-bottom:5px}
 <script src="assets/missions.js"></script>
 <script src="assets/site-nav.js"></script>
 <script src="assets/site-footer.js"></script>
+<script src="assets/hero-video.js"></script>
 </body>
 </html>
