@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>화면 폭 시험</title>
+<style>
+  html,body{margin:0;background:#2a2430;font:12px/1.5 system-ui,sans-serif;color:#eee}
+  .bar{padding:6px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bar a{color:#ffd7e3}
+  .stage{padding:10px;display:flex;gap:10px;flex-wrap:wrap}
+  .dev{background:#111;border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  .dev b{display:block;font-size:11px;color:#bbb;padding:2px 4px 6px}
+</style></head>
+<body>
+<div class="bar"><span>화면 폭 시험(관리자 점검용)</span>
+  <a href="?u=/admin/&amp;w=390&amp;h=844">390</a>
+  <a href="?u=/admin/&amp;w=360&amp;h=780">360</a>
+  <a href="?u=/admin/&amp;w=414&amp;h=896">414</a>
+  <a href="?u=/admin/&amp;w=768&amp;h=1024">768</a>
+  <a href="?u=/admin/&amp;w=1280&amp;h=900">1280</a>
+  <span id="info"></span>
+</div>
+<div class="stage" id="stage"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u') || '/admin/';
+  var w = parseInt(q.get('w') || '390', 10);
+  var h = parseInt(q.get('h') || '844', 10);
+  document.getElementById('info').textContent = u + ' · ' + w + '×' + h;
+  var box = document.createElement('div');
+  box.className = 'dev';
+  box.innerHTML = '<b>' + w + '×' + h + '</b>';
+  var f = document.createElement('iframe');
+  f.src = u + (u.indexOf('?') >= 0 ? '&' : '?') + 'frame=1&t=' + Date.now();
+  f.width = w; f.height = h; f.style.border = '0'; f.style.borderRadius = '12px'; f.style.background = '#fff';
+  box.appendChild(f);
+  document.getElementById('stage').appendChild(box);
+  document.title = 'frame ' + w;
+</script>
+</body></html>

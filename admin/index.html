@@ -7,8 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/admin/">
 <link rel="icon" href="../icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
 <link rel="stylesheet" href="../assets/badge.css">
 <style>
@@ -153,7 +152,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     <section class="panel" id="p-issued" role="tabpanel">
       <div class="box">
         <h2>발급된 명함</h2>
-        <p class="sub">data/partners.json 기준. 이름을 누르면 그 사람 사원증이 열립니다.</p>
+        <p class="sub">data/partners.json 기준. 이름이나 단추를 누르면 그 사람 사원증이 열립니다. 연락처는 본인이 공개에 동의한 업무 번호라 그대로 보입니다.</p>
         <div id="issuedList"><div class="empty">불러오는 중…</div></div>
       </div>
     </section>
@@ -313,6 +312,28 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
   }
+  /* 한국 시간 기준 날짜 (UTC로 쓰면 오전 9시 전에는 하루 전으로 적힌다) */
+  function kstYMD(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return String(iso || '').slice(0, 10);
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return k.getUTCFullYear() + '-' + p(k.getUTCMonth() + 1) + '-' + p(k.getUTCDate());
+  }
+  function kstDT(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso || '').slice(0, 16).replace('T', ' ');
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return kstYMD(iso) + ' ' + p(k.getUTCHours()) + ':' + p(k.getUTCMinutes());
+  }
+  /* 연락처는 끝 4자리만 — 원문은 이 화면·저장 파일에 남기지 않는다 */
+  function maskContact(v) {
+    var s = String(v || '');
+    var d = s.replace(/[^0-9]/g, '');
+    if (d.length >= 7 && window.ParisMask) return window.ParisMask.phone(s);
+    return s;
+  }
 
   /* 기기 식별자는 이 브라우저가 만든 난수뿐이다 — 이름·IP·위치를 모은다 */
   function deviceId() {
@@ -382,10 +403,14 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       $('gateState').innerHTML = '인증 서버 <b>연결 전</b> — 지금은 잠금이 없습니다';
       fine.innerHTML = '이 사이트는 정적 GitHub Pages라서, 화면 안에서만 하는 확인은 잠금이 되지 않습니다. 그래서 PIN은 <b>서버(Google Apps Script)</b>에만 두고 서버에서 비교하게 만들고 있습니다. <b>지금은 서버가 아직 붙지 않아 이 화면에 잠금이 없습니다</b> — 누구나 열 수 있습니다.';
       $('bypassRow').hidden = false;
+      var pb = document.querySelector('.pinbox'); if (pb) pb.hidden = true;
+      $('pwMsg').hidden = true;
       $('btnCam').disabled = true; $('btnQrFile').setAttribute('aria-disabled', 'true'); $('btnQrFile').style.pointerEvents = 'none'; $('btnQrFile').style.opacity = '.45';
     } else {
       $('gateState').innerHTML = 'PIN을 넣거나 관리자 QR로 열 수 있습니다.';
       $('bypassRow').hidden = true;
+      var pb2 = document.querySelector('.pinbox'); if (pb2) pb2.hidden = false;
+      $('pwMsg').hidden = false;
       $('btnCam').disabled = false; $('btnQrFile').removeAttribute('aria-disabled'); $('btnQrFile').style.pointerEvents = ''; $('btnQrFile').style.opacity = '';
       fine.innerHTML = 'PIN은 <b>서버에만</b> 저장되고 이 페이지·저장소에는 없습니다. 5회 틀리면 10분, 1시간에 20회면 1시간, 하루 50회면 다음 날까지 잠깁니다(잠금 중에는 맞는 PIN도 받지 않습니다). 잊었을 때는 서버에서 새 PIN을 발급합니다.';
     }
@@ -556,7 +581,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       st.innerHTML = '<b>QR(조회 전용)로 열었습니다.</b> 목록만 볼 수 있고, 변경·발급은 PIN으로 들어가야 합니다.';
       st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
     } else if (!S.endpoint) {
-      st.innerHTML = '<b>잠금 없음.</b> 인증 서버 연결 전이라 누구나 이 화면을 열 수 있습니다. 이름·연락처는 가려서 보여 주고, 원본 개인정보는 여기에 두지 않습니다.';
+      st.innerHTML = '<b>잠금 없음.</b> 인증 서버 연결 전이라 누구나 이 화면을 열 수 있습니다. 계약·의견의 고객 정보는 가린 값만 보여 주고, 영업자 본인이 공개에 동의한 이름·업무 번호는 그대로 보입니다. 원본 개인정보는 이 화면에 두지 않습니다.';
       st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
     } else {
       st.innerHTML = '<b>서버 인증을 통과했습니다.</b> 이 세션은 ' + (S.exp ? fmtTime(S.exp) : '잠시') + '까지 유효합니다. QR은 조회 전용, PIN은 전체 권한입니다.';
@@ -656,16 +681,25 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', b.classList.contains('on') ? 'true' : 'false');
     b.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-selected', x === b ? 'true' : 'false');
+      });
       ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
       if (b.dataset.tab === 'sec') secLoad();
     });
   });
 
   function switchTab(k) {
-    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.classList.toggle('on', x.dataset.tab === k); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) {
+      x.classList.toggle('on', x.dataset.tab === k);
+      x.setAttribute('aria-selected', x.dataset.tab === k ? 'true' : 'false');
+    });
     ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (n) { $('p-' + n).classList.toggle('on', n === k); });
+    if (k === 'sec') secLoad();
   }
 
   /* ---------- ① 대기 ---------- */
@@ -702,7 +736,10 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
             '<a class="btn" href="../join/">신청 화면</a></div></div>';
         }).join('');
         Array.prototype.forEach.call($('waitList').querySelectorAll('[data-approve]'), function (b) {
-          b.addEventListener('click', function () { markSteps(); });
+          b.addEventListener('click', function (e) {
+            if (!confirm('이 신청을 승인할까요?\n승인 메일(또는 폼)이 새 창으로 열립니다.')) { e.preventDefault(); return; }
+            markSteps();
+          });
         });
       }).catch(function () {
         $('waitList').innerHTML = '<div class="empty">대기 목록을 불러오지 못했어요.</div>';
@@ -725,7 +762,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         if (!list.length) { $('issuedList').innerHTML = '<div class="empty">아직 발급된 명함이 없습니다.</div>'; return; }
         $('issuedList').innerHTML = list.map(function (p) {
           var slug = p.slug || digits(p.phone);
-          return '<div class="row"><div><div class="nm">' + esc(p.name) + ' <span style="font-weight:700;font-size:11px;color:var(--bd-deep)">' + esc(p.title || '') + '</span></div>' +
+          return '<div class="row"><div><div class="nm"><a href="../s/' + esc(slug) + '/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' + esc(p.name) + '</a> <span style="font-weight:700;font-size:11px;color:var(--bd-deep)">' + esc(p.title || '') + '</span></div>' +
             '<div class="mt">' + esc(p.phone || '') + ' · /s/' + esc(slug) + '/ · /badge/' + esc(slug) + '/</div></div>' +
             '<div class="r"><a class="btn" href="../s/' + esc(slug) + '/" target="_blank" rel="noopener">사원증</a>' +
             '<a class="btn" href="../badge/' + esc(slug) + '/" target="_blank" rel="noopener">명함</a></div></div>';
@@ -738,8 +775,8 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     fetch('../data/partner_feedback.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var items = (j && j.items) || [];
-        var today = new Date().toISOString().slice(0, 10);
-        var t = items.filter(function (x) { return String(x.at || '').slice(0, 10) === today; });
+        var today = kstYMD();
+        var t = items.filter(function (x) { return kstYMD(x.at) === today; });
         var week = items.filter(function (x) { return (Date.now() - new Date(x.at || 0).getTime()) < 7 * 864e5; });
         var avg = function (a) { return a.length ? (a.reduce(function (s, x) { return s + Number(x.rating || 0); }, 0) / a.length).toFixed(1) : '—'; };
         $('voSum').innerHTML = ['오늘 ' + t.length + '건', '이번 주 ' + week.length + '건', '이번 주 평균 ' + avg(week) + '점']
@@ -772,7 +809,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         if (!items.length) { $('voList').innerHTML = '<div class="empty">아직 도착한 의견이 없습니다.<br>영업자 페이지에서 의견이 오면 자비스가 이 목록에 올립니다.</div>'; return; }
         $('voList').innerHTML = items.slice(-5).reverse().map(function (x) {
           return '<div class="row"><div><div class="nm">' + '★'.repeat(Number(x.rating || 0)) + ' ' + esc(x.text || '(한 줄 의견 없음)') + '</div>' +
-            '<div class="mt">' + esc(x.partner || '') + ' · ' + esc(String(x.at || '').slice(0, 16).replace('T', ' ')) + '</div></div></div>';
+            '<div class="mt">' + esc(x.partner || '') + ' · ' + esc(kstDT(x.at)) + '</div></div></div>';
         }).join('');
       }).catch(function () { $('voList').innerHTML = '<div class="empty">의견을 불러오지 못했어요.</div>'; });
   }
@@ -833,15 +870,15 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
         return;
       }
       box.innerHTML = list.map(function (it) {
-        var sel = '<select data-req="' + esc(it.id) + '" style="height:38px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:0 8px;font:inherit;font-size:12px;font-weight:800;color:var(--bd-deep)">' +
+        var sel = '<select data-req="' + esc(it.id) + '" aria-label="' + esc(it.store || '요청') + ' 진행 상태" style="height:38px;border:1px solid var(--bd-line2);border-radius:10px;background:#FFFDF8;padding:0 8px;font:inherit;font-size:12px;font-weight:800;color:var(--bd-deep)">' +
           REQ_STATES.map(function (st) { return '<option' + (st === it.status ? ' selected' : '') + '>' + st + '</option>'; }).join('') + '</select>';
         return '<div class="row"><div><div class="nm">' + esc(it.store) + ' <span style="font-weight:700;font-size:11px;color:var(--bd-deep)">' + esc(it.budget || '') + '</span></div>' +
-          '<div class="mt">' + esc(String(it.at || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(it.contact || '연락처 없음') +
+          '<div class="mt">' + esc(kstDT(it.at)) + ' · ' + esc(it.contact ? maskContact(it.contact) : '연락처 없음') +
           (it.when ? ' · 희망 ' + esc(it.when) : '') + '</div>' +
           '<div class="mt" style="color:var(--bd-ink2)">' + esc(typeof it.needs === 'string' ? it.needs.slice(0, 120) : '') + '</div></div>' +
           '<div class="r">' + sel + '</div></div>';
       }).join('');
-      $('reqJson').value = JSON.stringify({ updated_at: new Date().toISOString().slice(0, 10), items: list }, null, 2);
+      writeReqJson(list);
       Array.prototype.forEach.call(box.querySelectorAll('select[data-req]'), function (sel) {
         sel.addEventListener('change', function () {
           var id = sel.getAttribute('data-req');
@@ -850,7 +887,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
           st[id] = sel.value;
           try { localStorage.setItem('paris-custom-status', JSON.stringify(st)); } catch (e4) {}
           list.forEach(function (x) { if (x.id === id) x.status = sel.value; });
-          $('reqJson').value = JSON.stringify({ updated_at: new Date().toISOString().slice(0, 10), items: list }, null, 2);
+          writeReqJson(list);
           $('reqMsg').textContent = '상태를 "' + sel.value + '"로 바꿨습니다. JSON을 복사해 보내면 파일에 반영됩니다.';
         });
       });
@@ -864,6 +901,16 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     });
   }
 
+  /* 파일에 넣을 JSON — 연락처는 가린 값만 (공개 저장소에 원문을 넣지 않는다) */
+  function writeReqJson(list) {
+    var items = list.map(function (it) {
+      var o = {}; for (var k in it) o[k] = it[k];
+      if (o.contact) o.contact = maskContact(o.contact);
+      return o;
+    });
+    $('reqJson').value = JSON.stringify({ updated_at: kstYMD(), items: items }, null, 2);
+  }
+
   function loadPerms() {
     Promise.all([
       fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
@@ -874,7 +921,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       var out = { default: { contract: false, badge: false, stats: false }, partners: {} };
       $('permList').innerHTML = ps.map(function (p) {
         var c = Object.assign({ contract: false, badge: false, stats: false }, conf[p.slug] || {});
-        out.partners[p.slug] = { contract: c.contract, badge: c.badge, stats: c.stats };
+        out.partners[p.slug] = Object.assign({}, conf[p.slug] || {}, { contract: !!c.contract, badge: !!c.badge, stats: !!c.stats });
         return '<div class="row" data-slug="' + esc(p.slug) + '"><div><div class="nm">' + esc(p.name) + '</div><div class="mt">' + esc(p.slug) + '</div></div>' +
           '<div class="r">' + ['contract', 'badge', 'stats'].map(function (k) {
             var label = { contract: '계약서', badge: '명함 발급', stats: '실적' }[k];
@@ -922,7 +969,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       slug: slug, name: name, title: $('aTitle').value.trim() || '영업 파트너',
       intro: $('aIntro').value.trim(), area: $('aArea').value.trim(),
       phone: phone, email: email, photo: $('aPhoto').files[0] ? 'assets/people/<사진 파일>' : '',
-      registered: new Date().toISOString().slice(0, 10),
+      registered: kstYMD(),
       consent: true, active: true,
       phone_public: true, company_links: true
     };
