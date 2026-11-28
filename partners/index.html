@@ -77,6 +77,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
         '<span class="ti" style="display:block">'+esc(p.title||'영업 파트너')+'</span>'+
         (p.area?'<span class="ar" style="display:block">'+esc(p.area)+'</span>':'')+
         (p.intro?'<span class="it">'+esc(p.intro)+'</span>':'')+
+        (p.phone?'<span class="ar" style="display:block">'+esc(String(p.phone).replace(/^0?(\d{2,3})?(\d{3,4})(\d{4})$/,'010-****-$3'))+'</span>':'')+
         '<span class="go">사원증 보기 →</span></span></a>';
     }).join('');
   }
@@ -84,13 +85,28 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
     all=((j&&j.partners)||[]).filter(function(p){return p.active&&p.consent;});
     render(all);
   }).catch(function(){ render([]); });
-  q.addEventListener('input',function(){
-    var v=q.value.trim().toLowerCase();
+  var timer=null, lastRaw='';
+  function digits(x){return String(x||'').replace(/[^0-9]/g,'');}
+  function match(p,v,dg){
+    var text=(p.name+' '+(p.en||'')+' '+(p.title||'')+' '+(p.area||'')+' '+(p.store||'')+' '+(p.emp_no||'')+' '+(p.slug||'')).toLowerCase();
+    if(text.indexOf(v)>=0) return true;
+    if(dg && digits(p.phone).indexOf(dg)>=0) return true;
+    if(dg && String(p.slug||'').indexOf(dg)>=0) return true;
+    return false;
+  }
+  function run(){
+    var raw=q.value.trim(), v=raw.toLowerCase(), dg=digits(raw);
+    lastRaw=raw;
     if(!v){ render(all); return; }
-    render(all.filter(function(p){
-      return (p.name+' '+(p.en||'')+' '+(p.title||'')+' '+(p.area||'')).toLowerCase().indexOf(v)>=0;
-    }));
-  });
+    var hit=all.filter(function(p){return match(p,v,dg);});
+    if(!hit.length){
+      list.innerHTML='<div class="empty" aria-live="polite"><b>일치하는 영업자가 없어요</b><p>이름·번호·지역으로 다시 찾아보거나, 영업자로 신청해 주세요.</p><p><a href="../join/" style="color:var(--deep);font-weight:800">영업자 신청 →</a></p></div>';
+      return;
+    }
+    render(hit);
+  }
+  q.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(run,150); });
+  q.addEventListener('keydown',function(e){ if(e.key==='Escape'){ q.value=''; render(all); } });
 })();
 </script>
 <script src="../assets/site-footer.js"></script>

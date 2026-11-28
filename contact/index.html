@@ -97,6 +97,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body>
+<p id="consultPartner" hidden style="max-width:840px;margin:8px auto 0;padding:0 16px;font-size:12px;color:#7F4162;font-weight:800"></p>
 <div id="formDirectBar" style="display:flex;gap:8px;flex-wrap:wrap;max-width:840px;margin:10px auto 0;padding:0 16px"><a href="https://docs.google.com/forms/d/e/1FAIpQLSei0UyLBeJoTse-RyRDRQv4DqiRu10hwlpSeMxdD_6GRlWcdA/viewform" target="_blank" rel="noopener" style="flex:1 1 180px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#8F4162;color:#fff;font-weight:800;text-decoration:none;font-size:13px">신청서 바로 쓰기</a><a href="tel:01081823375" style="flex:1 1 140px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid rgba(180,87,122,.4);color:#8F4162;font-weight:800;text-decoration:none;font-size:13px">전화 010-8182-3375</a></div>
 <div class="wrap">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a><a href="../demo/" style="color:var(--dim);font-weight:700">데모 링크 만들기</a>
@@ -226,5 +227,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
 <script src="../assets/share.js"></script>
 <script src="../viewswitch.js"></script>
 <script src="../assets/site-footer.js"></script>
+<script>
+(function(){ try { var n=sessionStorage.getItem('paris_partner'); if(n){ var el=document.getElementById('consultPartner'); if(el){ el.hidden=false; el.textContent='담당 영업자에게 바로 전달됩니다 ('+n+') · 다른 담당자를 찾으시려면 주소 모음의 담당 영업자 목록을 보세요.'; } } } catch(e){} })();
+</script>
 </body>
 </html>
