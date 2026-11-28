@@ -1,0 +1,94 @@
+/* PARIS STUDIO 서비스 워커 — 앱 껍데기 캐시 + 오프라인 마지막 화면
+   · 캐시 버전(CACHE)은 사이트 판 번호(SITE_VERSION)와 따로 올린다.
+     사이트 내용만 바뀌면 CACHE 를 그대로 두고, 캐시 규칙이 바뀌면 여기만 올린다. */
+const CACHE = 'paris-shell-2026-11-29a';
+const OFFLINE_URL = '/jiyu-keycap-studio/cafe/';
+const SHELL = [
+  '/jiyu-keycap-studio/',
+  '/jiyu-keycap-studio/cafe/',
+  '/jiyu-keycap-studio/cafe/game.html',
+  '/jiyu-keycap-studio/content.js',
+  '/jiyu-keycap-studio/rewards.css',
+  '/jiyu-keycap-studio/rewards.js',
+  '/jiyu-keycap-studio/manifest.webmanifest',
+  '/jiyu-keycap-studio/icons/icon-192.png',
+  '/jiyu-keycap-studio/icons/icon-512.png',
+  '/jiyu-keycap-studio/apple-touch-icon.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // 하나가 실패해도 나머지는 담는다
+    await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'skip-waiting') self.skipWaiting();
+});
+
+function isShell(url) {
+  return SHELL.indexOf(url.pathname) >= 0;
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // 화면 이동: 네트워크 먼저 → 실패하면 그 화면 캐시 → 마지막으로 카페 화면
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          const c = await caches.open(CACHE);
+          c.put(req, res.clone());
+        }
+        return res;
+      } catch (err) {
+        const c = await caches.open(CACHE);
+        return (await c.match(req)) || (await c.match(OFFLINE_URL)) ||
+               new Response('오프라인입니다. 앱을 한 번 열어 두면 이 화면이 남습니다.',
+                            { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
+  // 앱 껍데기·아이콘: 캐시 먼저(빠르게), 없으면 네트워크
+  if (isShell(url)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) c.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+
+  // 그 밖의 정적 자산(이미지·폰트): 캐시 있으면 쓰고, 백그라운드에서 갱신
+  if (/\.(?:png|jpg|jpeg|webp|gif|svg|woff2?|ttf)$/i.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) c.put(req, res.clone());
+      return res;
+    })());
+  }
+});

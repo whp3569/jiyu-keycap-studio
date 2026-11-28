@@ -5,11 +5,28 @@
 
 | 주소 | 화면 | 내용 |
 |---|---|---|
-| [`/`](https://whp3569.github.io/jiyu-keycap-studio/) | 지유의 키캡 놀이 (v5) | 3×3 키캡 놀이 — 자유 / 따라누르기 / 반짝이 |
+| [`/`](https://whp3569.github.io/jiyu-keycap-studio/) | 지유의 피아노 강습 (v6.0) | 큰 건반 4개 · 세로 낙하 · 4단 판정 · 동요/클래식 20곡 |
 | [`/board/`](https://whp3569.github.io/jiyu-keycap-studio/board/) | 카페 키캡 보드 | 손님 한 줄 후기 · 사장님 답글 · CSV 내보내기 · 관리자 PIN `1234` |
 | [`/shop/`](https://whp3569.github.io/jiyu-keycap-studio/shop/) | 카페 셀렉트숍 | 상품·장바구니·주문 · 회원가입(이메일 인증) · 관리자 PIN `1234` |
-| [`/cafe/`](https://whp3569.github.io/jiyu-keycap-studio/cafe/) | 통합 홈페이지 | 키캡 플레이 + 커뮤니티 + 굿즈·메뉴 + 추천 파트너 |
-| [`/academy/`](https://whp3569.github.io/jiyu-keycap-studio/academy/) | OO 아카데미 | 라이브·다시보기 클래스 샘플 화면 |
+| [`/cafe/`](https://whp3569.github.io/jiyu-keycap-studio/cafe/) | 통합 홈페이지 | 키캡 플레이 + 커뮤니티 + 굿즈·메뉴 + 추천 파트너 (웹앱 설치 시작 화면) |
+| [`/academy/`](https://whp3569.github.io/jiyu-keycap-studio/academy/) | 파리 아카데미 | 라이브·다시보기 클래스 샘플 화면 |
+| [`/brand/`](https://whp3569.github.io/jiyu-keycap-studio/brand/) | 브랜드 페이퍼 | 로고·캐릭터·컬러·타이포 기준 + 브랜드 킷 의뢰 |
+
+## 웹앱(PWA) — 홈 화면에 추가
+
+아이폰 사파리에서 `/cafe/`를 연 뒤 **공유 → 홈 화면에 추가**를 누르면 앱처럼(주소창 없이) 열립니다.
+안드로이드 크롬은 설치 안내가 자동으로 뜹니다.
+
+| 파일 | 역할 |
+|---|---|
+| `manifest.webmanifest` | 이름 PARIS STUDIO · 짧은 이름 PARIS · 시작 `/cafe/` · standalone · 크림/로즈 |
+| `sw.js` | 앱 껍데기 캐시 + 오프라인 시 마지막 화면. 캐시 버전(`CACHE`)은 사이트 판 번호와 따로 관리 |
+| `icons/icon-192.png` `icon-512.png` `maskable-512.png` | 앱 아이콘 (키캡 P 심볼) |
+| `apple-touch-icon.png` | iOS 홈 화면 아이콘 180px |
+
+- 오프라인: 한 번 열어 둔 화면(`/cafe/`, `/`)은 인터넷이 끊겨도 열립니다. 캐시에 없는 화면은 마지막에 본 카페 화면으로 대신 열립니다.
+- 사이드 안내 카드: 아이폰 사파리에서 처음 열 때 한 번만 뜨고, 닫으면 30일 동안 다시 뜨지 않습니다.
+- 캐시 규칙 자체를 바꿀 때만 `sw.js`의 `CACHE` 이름을 올립니다. 글·이미지만 고쳤다면 그대로 두어도 다음 방문에 새로 받습니다.
 
 ## 모바일 / 웹 버전
 

@@ -5,10 +5,10 @@
 <link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#FBF4EA">
 <style>/* PARIS STUDIO 브랜드 페이퍼 — A4 인쇄 + 웹 공용 */
-@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-Regular.ttf') format('truetype');font-weight:400}
-@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-Bold.ttf') format('truetype');font-weight:700}
-@font-face{font-family:'NanumG';src:url('../fonts/NanumGothic-ExtraBold.ttf') format('truetype');font-weight:800}
-@font-face{font-family:'InterB';src:url('../assets/brand/Inter-latin.woff2') format('woff2');font-weight:100 900}
+
+
+
+@font-face{font-family:'InterB';src:url('assets/Inter-latin.woff2') format('woff2');font-weight:100 900}
 
 :root{
   --cream:#FBF4EA; --rose:#B4577A; --deep:#8F4162; --ink:#33242C; --blush:#F3DDE4;
@@ -54,7 +54,7 @@ code{font-family:'InterB',ui-monospace,monospace;font-size:.92em;background:rgba
 .note p{font-size:9.2pt;line-height:1.7}
 
 /* 한 장 요약 시트 */
-.sheet{display:flex;flex-direction:column;gap:5mm}
+.sheet{display:flex;flex-direction:column;gap:3.5mm}
 .sh-top{display:flex;align-items:flex-end;justify-content:space-between}
 .shlogo{height:22mm}
 .shmascot{height:30mm}
@@ -71,10 +71,17 @@ code{font-family:'InterB',ui-monospace,monospace;font-size:.92em;background:rgba
 .sh-type b{font-size:12pt}
 .sh-type span{font-size:8.6pt;color:var(--dim)}
 .sh-tone{font-size:11pt;color:var(--deep);line-height:1.55;margin:0}
-.sh-shot{position:relative;border-radius:4mm;overflow:hidden;border:1px solid var(--line)}
-.sh-shot img{display:block;width:100%}
-.sh-shot span{position:absolute;left:4mm;bottom:4mm;background:rgba(251,244,234,.92);color:var(--deep);
-  font-size:8pt;padding:1.5mm 3mm;border-radius:2mm}
+.sh-apply{display:flex;flex-direction:column;gap:4mm;margin-top:1mm}
+.sh-fig{margin:0;border-radius:4mm}
+.sh-fig img{display:block;width:100%;border:1px solid var(--line);border-radius:4mm;background:#fff}
+.sh-fig.hero{width:76%;margin:0 auto}
+.sh-fig figcaption{font-size:8pt;color:var(--dim);margin-top:2mm;letter-spacing:-.1pt;line-height:1.45}
+.sh-fig figcaption b{color:var(--deep);margin-right:2.5mm}
+.sh-band{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;
+  margin-top:auto;background:var(--rose);color:#FBF4EA;border-radius:4mm;padding:4.5mm 6mm}
+.sh-band b{display:block;font-size:10pt;letter-spacing:-.2pt}
+.sh-band span{display:block;font-size:8pt;margin-top:1mm;opacity:.92}
+.sh-band .r{text-align:right}
 
 /* 표지 */
 .cover{display:flex;align-items:center;justify-content:center;text-align:center;
@@ -195,15 +202,72 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
   border:1px solid rgba(180,87,122,.16);box-shadow:0 20px 46px -34px rgba(60,30,40,.6)}
 .sheet-hero p{margin:12px 0 0;font-size:13px;color:#7A6470}
 @media (max-width:720px){.topbar{padding:12px 16px 0}.sheet-hero{padding:0 16px}}
+
+/* ---------- 브랜드 킷 의뢰 (웹 전용) ---------- */
+.bk{padding:8px 40px 72px}
+.bk-in{max-width:1000px;margin:0 auto;background:var(--cream);border:1px solid var(--line);
+  border-radius:22px;padding:44px 44px 40px;box-shadow:0 20px 46px -34px rgba(60,30,40,.5)}
+.bk-eyebrow{font-family:'InterB';font-size:11px;letter-spacing:.22em;color:var(--rose);margin:0 0 10px}
+.bk h2{font-size:30px;line-height:1.25;margin:0 0 14px}
+.bk-lead{font-size:15px;line-height:1.7;color:#41323B;margin:0 0 10px;max-width:760px;word-break:keep-all}
+.bk-note{font-size:13px;line-height:1.65;color:var(--dim);margin:0 0 26px;max-width:760px;word-break:keep-all}
+.bk-note b{color:var(--deep)}
+.bk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.bk-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:22px 20px 20px;transition:box-shadow 160ms,border-color 160ms}
+.bk-card:hover{box-shadow:0 14px 30px -22px rgba(60,30,40,.55);border-color:rgba(180,87,122,.4)}
+.bk-card.bk-on{border-color:var(--rose);background:linear-gradient(180deg,rgba(243,221,228,.55),#fff 42%)}
+.bk-card-h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.bk-name{font-family:'InterB';font-size:13px;letter-spacing:.16em;color:var(--deep)}
+.bk-ko{font-size:12px;color:var(--dim)}
+.bk-pick{margin-left:auto;font-size:10.5px;font-weight:800;color:#fff;background:var(--rose);
+  border-radius:999px;padding:3px 9px;letter-spacing:0}
+.bk-tag{font-size:15px;font-weight:800;letter-spacing:-.3px;margin:6px 0 14px;color:var(--ink)}
+.bk-price{border-top:1px dashed var(--line);padding-top:12px;margin:0 0 4px}
+.bk-price b{display:block;font-size:24px;line-height:1.3;letter-spacing:-.8px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bk-price span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.bk-price em{font-style:normal;font-weight:800;color:var(--deep)}
+.bk-meta{font-size:11.5px;color:var(--dim);margin:0 0 14px;font-variant-numeric:tabular-nums}
+.bk-items{list-style:none;padding:0;margin:0 0 18px;flex:1}
+.bk-items li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.55;color:#41323B;margin-bottom:7px;word-break:keep-all}
+.bk-items li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;
+  background:var(--rose);opacity:.55}
+.bk-btn{display:block;text-align:center;text-decoration:none;background:var(--rose);color:#fff;
+  font-size:13px;font-weight:800;letter-spacing:-.2px;border-radius:12px;padding:12px 10px;
+  transition:background 160ms}
+.bk-btn:hover,.bk-btn:focus-visible{background:var(--deep)}
+.bk-terms{font-size:11.5px;color:var(--dim);text-align:center;margin:18px 0 0}
+.bk-bundle{margin:26px 0 0;background:rgba(243,221,228,.5);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.bk-bundle h3{font-size:17px;letter-spacing:-.4px;color:var(--ink);margin:0 0 10px}
+.bk-bundle p{font-size:13.5px;line-height:1.75;color:#41323B;margin:0 0 8px;word-break:keep-all}
+.bk-bundle .bk-line{font-size:12.5px;color:var(--deep);margin:0}
+.bk-faqs{margin:22px 0 0;border-top:1px solid var(--line)}
+.bk-faq{border-bottom:1px solid var(--line)}
+.bk-faq summary{cursor:pointer;list-style:none;position:relative;padding:15px 34px 15px 0;
+  font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.bk-faq summary::-webkit-details-marker{display:none}
+.bk-faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:19px;font-weight:400;color:var(--rose)}
+.bk-faq[open] summary::after{content:"—"}
+.bk-faq p{font-size:13px;line-height:1.75;color:#41323B;margin:0 0 16px;max-width:820px;word-break:keep-all}
+.bk-cta{margin:26px 0 0;text-align:center;background:var(--rose);border-radius:14px;padding:26px 20px}
+.bk-cta p{color:#fff;font-size:16px;font-weight:800;letter-spacing:-.3px;margin:0 0 14px;word-break:keep-all}
+.bk-cta .bk-btn{display:inline-block;background:#FBF4EA;color:var(--deep);padding:13px 26px;border-radius:12px}
+.bk-cta .bk-btn:hover,.bk-cta .bk-btn:focus-visible{background:#fff}
+.bk-phone{display:block;color:#FBF4EA;font-size:12px;margin-top:12px;opacity:.92}
+.bk-fine{font-size:11px;line-height:1.65;color:var(--dim);margin:18px 0 0;text-align:center;word-break:keep-all}
+@media (max-width:900px){.bk-grid{grid-template-columns:1fr;gap:14px}}
+@media (max-width:720px){.bk{padding:0 16px 56px}.bk-in{padding:28px 20px 26px;border-radius:16px}
+  .bk h2{font-size:24px}.bk-lead{font-size:14px}.bk-price b{font-size:22px}}
+
 </style></head>
 <body class="mode-web">
-<div class="topbar"><a href="../cafe/">← 파리 통합 홈</a><a href="../cafe/#manual">사용 매뉴얼</a><a href="assets/brand-guide.pdf" download>PDF 내려받기</a></div><div class="coverbar"><h1>브랜드 페이퍼</h1><p>PARIS STUDIO — 로고·캐릭터·컬러·타이포·문장·업데이트 원칙</p><nav><a href="#def">정의</a><a href="#story">스토리</a><a href="#logo">로고</a><a href="#lock">로고+캐릭터</a><a href="#color">컬러</a><a href="#type">타이포</a><a href="#char">캐릭터</a><a href="#photo">이미지</a><a href="#tone">문장</a><a href="#apply">적용</a><a href="#rule">업데이트 원칙</a></nav></div>
+<div class="topbar"><a href="../cafe/">← 파리 통합 홈</a><a href="../cafe/#manual">사용 매뉴얼</a><a href="assets/brand-guide.pdf" download>PDF 내려받기</a></div><div class="coverbar"><h1>브랜드 페이퍼</h1><p>PARIS STUDIO — 로고·캐릭터·컬러·타이포·문장·업데이트 원칙</p><nav><a href="#def">정의</a><a href="#story">스토리</a><a href="#logo">로고</a><a href="#lock">로고+캐릭터</a><a href="#color">컬러</a><a href="#type">타이포</a><a href="#char">캐릭터</a><a href="#photo">이미지</a><a href="#tone">문장</a><a href="#apply">적용</a><a href="#rule">업데이트 원칙</a><a href="#brand-kit">브랜드 킷</a></nav></div>
 <div class="sheet-hero"><img src="assets/brand-sheet.png" alt="PARIS STUDIO 브랜드 한 장 요약"><p>한 장 요약 — 아래로 내리면 로고·캐릭터·컬러·타이포·문장·업데이트 원칙이 이어집니다.</p></div><section class="page cover" id="top">
       <div class="cv">
         <img class="cvlogo" src="assets/logo.svg" alt="PARIS STUDIO">
         <p class="cvdef">작은 가게가 자기 이야기를 갖도록<br>만들고 연결하고 키우는 스튜디오</p>
         <div class="cvpair"><img src="assets/logo-mark.svg" alt=""><span>+</span><img src="assets/mascot-hi.svg" alt=""></div>
-        <p class="cvfoot">브랜드 페이퍼 v1.0 · 2026-11-28 · 파리(PARIS) 목동점 · 대표 박현욱</p>
+        <p class="cvfoot">브랜드 페이퍼 v1.1 · 2026-11-29 · 파리(PARIS) 목동점 · 대표 박현욱</p>
       </div>
     </section><section class="page" id="def"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>02</span></header><h2>정의</h2><p class="lead">PARIS STUDIO는 작은 가게가 자기 이야기를 갖도록, <b>만들고 연결하고 키우는</b> 스튜디오입니다.</p>
         <div class="three">
@@ -211,7 +275,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
           <div><span class="n">02</span><b>연결하고</b><p>글과 콘텐츠로 손님과 이어 줍니다.</p></div>
           <div><span class="n">03</span><b>키웁니다</b><p>촬영과 아카데미로 다음을 준비합니다.</p></div>
         </div>
-        <p>매장 하나(파리(PARIS) 목동점)에서 시작해, 같은 방식으로 다른 가게의 홈페이지와 콘텐츠를 만드는 일로 넓힙니다.</p><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="story"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>03</span></header><h2>스토리</h2>
+        <p>매장 하나(파리(PARIS) 목동점)에서 시작해, 같은 방식으로 다른 가게의 홈페이지와 콘텐츠를 만드는 일로 넓힙니다.</p><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="story"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>03</span></header><h2>스토리</h2>
     <div class="cols2">
       <div>
         <p class="lead">2026년 11월 25일, 집에서 딸 지유(초3)와 키캡을 눌러 놀던 것이 이 사업의 시작이었습니다.</p>
@@ -227,7 +291,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
         <h4>캐릭터가 이 모양인 이유</h4>
         <p>키캡을 옆에서 본 실루엣(<b>ㅍ</b>)에 두 눈과 입만 붙였습니다. 처음 만든 자비스 탄생 카드 3장에 나온 그 캐릭터를 그대로 이어받았습니다.</p>
       </div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="logo"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>04</span></header><h2>로고</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="logo"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>04</span></header><h2>로고</h2>
     <div class="cols2">
       <div class="fig"><img src="assets/logo.svg" alt="PARIS STUDIO 가로형 로고" style="width:100%"></div>
       <div class="fig alt"><img src="assets/logo-mark.svg" alt="심볼 단독" style="height:120px">
@@ -254,7 +318,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
         </ul>
       </div>
     </div>
-    <p class="cap">대안 2안은 부록(<code>assets/brand/alt/</code>)에 보관했습니다. 음표 모노그램은 카페·놀이 쪽으로만 읽혀 제작 대행까지 담기 어려웠고, ㅍ 모노그램은 캐릭터와 구분이 흐려져 정본에서 뺐습니다.</p><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="lock"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>05</span></header><h2>로고 + 캐릭터</h2>
+    <p class="cap">대안 2안은 부록(<code>assets/brand/alt/</code>)에 보관했습니다. 음표 모노그램은 카페·놀이 쪽으로만 읽혀 제작 대행까지 담기 어려웠고, ㅍ 모노그램은 캐릭터와 구분이 흐려져 정본에서 뺐습니다.</p><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="lock"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>05</span></header><h2>로고 + 캐릭터</h2>
     <div class="pair">
       <div><img src="assets/logo-mark.svg" style="height:96px" alt="로고 심볼"></div>
       <div class="plus">+</div>
@@ -280,7 +344,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
           <li>캐릭터를 로고 대신 쓰지 않습니다(간판·파비콘·서명).</li>
         </ul>
       </div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="color"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>06</span></header><h2>컬러</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="color"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>06</span></header><h2>컬러</h2>
     <div class="sws"><div class="sw">
         <div class="chipc" style="background:#FBF4EA;color:#33242C">#FBF4EA</div>
         <b>크림</b><span>RGB 251,244,234</span><em>배경·종이. 전체 면적의 70%</em></div><div class="sw">
@@ -311,7 +375,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
         </ul>
       </div>
     </div>
-    <p class="cap">하지 말 것 — 로즈 위에 크림 작은 글자, 세이지를 글자색으로, 크림 위 회색(#999) 본문, 형광·보라 그라디언트 배경.</p><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="type"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>07</span></header><h2>타이포그래피</h2>
+    <p class="cap">하지 말 것 — 로즈 위에 크림 작은 글자, 세이지를 글자색으로, 크림 위 회색(#999) 본문, 형광·보라 그라디언트 배경.</p><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="type"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>07</span></header><h2>타이포그래피</h2>
     <table class="ty">
       <thead><tr><th>단</th><th>크기 (PC · 390 · 카드)</th><th>굵기</th><th>자간</th><th>행간</th><th>쓰는 곳</th></tr></thead>
       <tbody><tr><th>제목</th><td>30px / 26px / 22px</td><td>800</td><td>-0.6 ~ -2.6px</td><td>1.22</td><td>화면 폭 1280 · 390 · 카드</td></tr><tr><th>부제</th><td>18px / 15px / 13px</td><td>700</td><td>-0.3px</td><td>1.45</td><td>섹션 제목 아래 한 줄</td></tr><tr><th>본문</th><td>16px / 15px / 14px</td><td>400</td><td>-0.2px</td><td>1.55 ~ 1.62</td><td>안내·매뉴얼 본문(모바일 16px 이상)</td></tr><tr><th>캡션</th><td>11px / 10.5px / 10px</td><td>700</td><td>+0.04 ~ +0.22em</td><td>1.4</td><td>라벨·버전·저작 표기</td></tr></tbody>
@@ -335,7 +399,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
           <li>본문 최소 14px, 모바일 매뉴얼 본문은 16px 이상.</li>
         </ul>
       </div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="char"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>08</span></header><h2>캐릭터</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="char"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>08</span></header><h2>캐릭터</h2>
     <div class="cols3">
       <div class="fig"><img src="assets/mascot-hi.svg" style="height:120px"><span>기본 (hi)</span></div>
       <div class="fig"><img src="assets/mascot-wave.svg" style="height:120px"><span>손 흔들기 (wave)</span></div>
@@ -359,7 +423,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
           <li>폴더: <code>assets/brand/mascot-*.svg</code> (형태·색 그대로 다시 그린 벡터)</li>
         </ul>
       </div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="photo"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>09</span></header><h2>사진 · 이미지 톤</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="photo"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>09</span></header><h2>사진 · 이미지 톤</h2>
     <div class="cols2">
       <div>
         <h4>사진</h4>
@@ -379,7 +443,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
           <li>실제 매장·상품 사진과 생성 이미지를 한 화면에 섞지 않습니다.</li>
         </ul>
       </div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="tone"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>10</span></header><h2>문장 톤</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="tone"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>10</span></header><h2>문장 톤</h2>
     <div class="cols2">
       <div>
         <h4>말투</h4>
@@ -403,7 +467,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
     <div class="say">
       <div><b>이렇게</b><p>“홈페이지·블로그·쇼핑몰을 한 곳에서 만들고, 글과 사진까지 함께 준비합니다.”</p></div>
       <div class="no"><b>이렇게는 안 됩니다</b><p>“업계 최고의 전문가가 압도적인 퀄리티로 완벽하게 만들어 드립니다!!”</p></div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="apply"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>11</span></header><h2>적용 예시</h2>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="apply"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>11</span></header><h2>적용 예시</h2>
     <div class="shots">
       <figure><img src="assets/shots/apply-header.png" alt="적용 예 — 헤더"><figcaption>헤더 — 심볼 44px + PARIS / 목동점 + 도구 3개</figcaption></figure>
       <figure><img src="assets/shots/apply-card.png" alt="적용 예 — 취지 카드"><figcaption>취지 카드 — 한 장에 정의·키워드·캐릭터</figcaption></figure>
@@ -412,7 +476,7 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
       <li><b>버튼</b> — 높이 44px 이상, 로즈 바탕 + 흰 글자(4.6:1), 모서리 12 ~ 999px.</li>
       <li><b>푸터</b> — 지점 · 주소 · 운영 · 문의를 라벨/값 두 단으로. 사업자 정보는 그 아래 한 줄.</li>
       <li><b>빈 화면</b> — 캐릭터 + 한 줄 안내 + 다음 행동 버튼 하나.</li>
-    </ul><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section><section class="page" id="rule"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>12</span></header><h2>업데이트 원칙</h2>
+    </ul><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="page" id="rule"><header class="ph"><span>PARIS STUDIO 브랜드 페이퍼</span><span>12</span></header><h2>업데이트 원칙</h2>
     <div class="check">
       <h4>새 섹션·기능을 넣기 전에 확인</h4>
       <ol>
@@ -430,5 +494,5 @@ body.mode-web{background:linear-gradient(180deg,#FBF4EA,#F6EEE4 40%,#FBF4EA)}
     <div class="cols2 dodont">
       <div><h4>Do</h4><ul class="tick"><li>크림 바탕에 로즈 한 점</li><li>제목 한 줄에 22자 이내</li><li>로고 + 캐릭터는 한 화면에 한 번</li></ul></div>
       <div class="no"><h4>Don’t</h4><ul class="tick"><li>로즈 넓은 면 + 크림 작은 글자</li><li>세 가지 웨이트 이상</li><li>캐릭터 색을 임의로 바꾸기</li></ul></div>
-    </div><footer class="pf"><span>v1.0 · 2026-11-28</span><span>PARIS STUDIO</span></footer></section>
+    </div><footer class="pf"><span>v1.1 · 2026-11-29</span><span>PARIS STUDIO</span></footer></section><section class="bk" id="brand-kit" aria-label="브랜드 킷 의뢰하기"><div class="bk-in"><p class="bk-eyebrow">BRAND KIT</p><h2>이름 옆에 붙는 얼굴부터</h2><p class="bk-lead">홈페이지를 만들기 전에 정할 것이 하나 있습니다. 간판·명함·배달앱·인스타·홈페이지가 같은 얼굴이 되도록, 로고·색·글씨·캐릭터·규칙을 한 세트로 만들어 드립니다.</p><p class="bk-note">로고만 5만 원짜리와 다른 점은 <b>규칙이 남는다</b>는 것입니다. 다음에 누가 만져도 같은 얼굴이 나옵니다.</p><div class="bk-grid"><article class="bk-card" id="kit-seed"><div class="bk-card-h"><span class="bk-name">SEED</span><span class="bk-ko">씨앗</span></div><p class="bk-tag">로고 하나, 제대로.</p><p class="bk-price"><b>39만 원</b><span>홈페이지와 함께 <em>29만 원</em></span></p><p class="bk-meta">5영업일 · 수정 2회</p><ul class="bk-items"><li>로고 3종 SVG (가로형 · 심볼 · 1색)</li><li>PNG 3크기 + 파비콘</li><li>컬러 5색 카드 (HEX · RGB)</li><li>사용 규칙 1쪽 — 최소 크기 · 여백 · 금지</li></ul><a class="bk-btn" href="#kit-cta">이 세트로 상담하기</a></article><article class="bk-card bk-on" id="kit-sign"><div class="bk-card-h"><span class="bk-name">SIGN</span><span class="bk-ko">간판</span><span class="bk-pick">권장</span></div><p class="bk-tag">가게 얼굴 한 세트.</p><p class="bk-price"><b>79만 원</b><span>홈페이지와 함께 <em>59만 원</em></span></p><p class="bk-meta">8영업일 · 수정 3회</p><ul class="bk-items"><li>씨앗의 모든 것 (로고 4종)</li><li>컬러 6색 시스템 — 면적 비율 · 대비표</li><li>타이포 4단 시스템</li><li>캐릭터 2포즈</li><li>취지 카드 1장 (1080×1350)</li><li>브랜드 가이드 PDF 6쪽</li></ul><a class="bk-btn" href="#kit-cta">이 세트로 상담하기</a></article><article class="bk-card" id="kit-story"><div class="bk-card-h"><span class="bk-name">STORY</span><span class="bk-ko">이야기</span></div><p class="bk-tag">브랜드 북까지, 자료 전부.</p><p class="bk-price"><b>179만 원</b><span>홈페이지와 함께 <em>129만 원</em></span></p><p class="bk-meta">15영업일 · 수정 4회</p><ul class="bk-items"><li>간판의 모든 것 (로고 5종)</li><li>캐릭터 4포즈 + 표정 규칙</li><li>촬영 가이드 · 문장 톤(금지어 표)</li><li>브랜드 가이드 PDF 13쪽 + 웹 1쪽</li><li>요약 시트 1장 · SNS 템플릿 4종</li><li>웹 소스 · 템플릿 원본 인도</li></ul><a class="bk-btn" href="#kit-cta">이 세트로 상담하기</a></article></div><p class="bk-terms">부가세 별도 · 착수 50% · 납품 50% · 납품 후 30일 안의 파일 오류는 무상 수정</p><div class="bk-bundle"><h3>홈페이지와 함께 하면 25~28% 낮게</h3><p>브랜드 킷에서 정한 색과 글씨가 그대로 홈페이지의 설계도가 됩니다. 그래서 디자인 시안을 두 번 고치는 대신, 확정된 규칙으로 바로 제작에 들어갑니다. 첫 화면이 3~5일 빨리 나옵니다.</p><p class="bk-line">먼저 단독으로 하시고 6개월 안에 홈페이지를 계약하시면, 차액(10 · 20 · 50만 원)을 홈페이지 값에서 빼 드립니다.</p></div><div class="bk-faqs"><details class="bk-faq"><summary>로고 파일만 받으면 되는데, 왜 세트로 파나요?</summary><p>로고만 있으면 명함집·현수막집·인스타 담당자에게 매번 다른 색과 글씨를 설명해야 합니다. 세트에는 그 설명이 적힌 규칙 한 장이 들어갑니다. 파일 3개보다, 다음에 누가 만져도 같은 얼굴이 나오는 기준이 오래 씁니다.</p></details><details class="bk-faq"><summary>저작권과 원본은 누구 것인가요?</summary><p>납품하는 파일과 사용권은 사장님 것입니다. 다른 업체에 넘기셔도 추가 비용이 없습니다. 저희는 제작 사례에 쓰고 싶을 때만 따로 동의를 구합니다 — 거절하시면 쓰지 않습니다.</p></details><details class="bk-faq"><summary>폰트 때문에 추가로 돈이 들나요?</summary><p>기본은 무료 상업용 폰트(나눔고딕 · Inter)라 라이선스 비용이 0원입니다. 유료 폰트를 원하시면 사장님 명의로 직접 구매하시고, 저희는 대신 사지 않습니다. 나중에 라이선스 문제가 생기지 않게 하려는 것입니다.</p></details></div><div class="bk-cta" id="kit-cta"><p>가게 이름만 알려 주세요. 상담은 무료입니다.</p><a class="bk-btn big" href="tel:01081823375">브랜드 킷 상담하기</a><span class="bk-phone">카톡 · 전화 010-8182-3375</span></div><p class="bk-fine">위 세트는 저희 브랜드(PARIS STUDIO)로 직접 만든 결과물을 기준으로 안내합니다. 고객 후기는 실제 계약과 동의가 있을 때만 싣습니다.</p></div></section>
 </body></html>

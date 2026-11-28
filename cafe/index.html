@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 (function () {
   /* 보기 모드 결정 — head 에서 가장 먼저 실행 (깜빡임 없이)
@@ -31,13 +31,21 @@
       /* 폰에서 '웹 버전 보기'를 눌러도 가로 스크롤 없이 1280 레이아웃이 들어오게 */
       meta.setAttribute('content', 'width=1280');
     } else {
-      meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+      meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
     }
   }
 })();
 
 </script>
 <meta name="theme-color" content="#FFF7F0">
+<!-- 웹앱(PWA) — 홈 화면에 추가 -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PARIS STUDIO">
+<meta name="application-name" content="PARIS STUDIO">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="파리(PARIS)">
 <title>PARIS STUDIO · 파리(PARIS) 목동점 — 파리 키캡 · 마켓 · 보드 · 시네마 · 라이브</title>
 <meta name="description" content="키캡 플레이 · 커뮤니티 게시판 · 굿즈·메뉴 쇼핑몰을 한 페이지에서. 파리(PARIS) 목동점 영업용 데모.">
@@ -2962,6 +2970,33 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="mobile"] .cf-foot-meta{margin-top:5px;padding-top:5px;gap:3px 8px;font-size:8.5px}
 [data-view="mobile"] .cf-foot-meta button,[data-view="mobile"] .cf-foot-meta a{font-size:8.5px}
 
+
+/* ---------- 웹앱(PWA): 안전 영역 · 홈 화면 추가 안내 ---------- */
+.cf-page{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@supports (padding:env(safe-area-inset-left)){
+  .cf-bar{padding-left:calc(12px + env(safe-area-inset-left,0px));
+          padding-right:calc(12px + env(safe-area-inset-right,0px))}
+}
+.cf-install{position:fixed;left:12px;right:12px;z-index:520;
+  bottom:calc(46px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:10px;padding:11px 12px;
+  background:#FFFDFA;border:1px solid rgba(180,87,122,.28);border-radius:14px;
+  box-shadow:0 16px 34px -20px rgba(90,40,60,.6);
+  font-family:var(--cf-font);color:#33243E;
+  opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease}
+.cf-install.on{opacity:1;transform:none}
+.cf-install[hidden]{display:none}
+.cf-install-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:#FBF4EA;border:1px solid rgba(180,87,122,.22)}
+.cf-install-ic svg{width:24px;height:24px}
+.cf-install-tx{min-width:0;flex:1}
+.cf-install-tx b{display:block;font-size:12.5px;letter-spacing:-.3px;line-height:1.35}
+.cf-install-tx span{display:block;font-size:11px;color:#7E6C88;line-height:1.45;margin-top:2px;letter-spacing:-.2px}
+.cf-install-tx span b{display:inline;font-size:inherit;color:#8F4162}
+.cf-install-x{flex:none;width:28px;height:28px;border:0;border-radius:9px;background:rgba(180,87,122,.08);
+  color:#8F4162;font-size:13px;line-height:1;cursor:pointer}
+[data-view="web"] .cf-install{left:auto;right:24px;bottom:24px;max-width:360px}
+@media (max-width:360px){.cf-install-tx b{font-size:12px}.cf-install-tx span{font-size:10.5px}}
 </style>
 <link rel="stylesheet" href="../rewards.css">
 </head>
@@ -3177,7 +3212,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.7</span>
+        <span class="sg-ver">v5.8</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -3204,7 +3239,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
         </div>
         <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
           <a href="../brand/">브랜드 기준 보기</a></p>
-        <p class="sg-note">이 사이트 <b>v5.7 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.7)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <p class="sg-note">이 사이트 <b>v5.8 · 2026-11-29 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.8)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 
@@ -3695,9 +3730,11 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
       <span class="sep" aria-hidden="true"></span>
       <a href="../brand/">브랜드</a>
       <span class="sep" aria-hidden="true"></span>
+      <a href="../brand/#brand-kit">브랜드 킷 의뢰</a>
+      <span class="sep" aria-hidden="true"></span>
       <a href="../clover/">파리 클로버</a>
       <span class="grow"></span>
-      <span class="ver">v5.7</span>
+      <span class="ver">v5.8</span>
     </div>
   </footer>
 
@@ -3855,7 +3892,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 
       </div>
       <div class="ps-m-foot">
-        <span class="ver" id="cfManualVer">v5.7</span>
+        <span class="ver" id="cfManualVer">v5.8</span>
         <a href="../brand/">브랜드 기준 보기 <span aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -8206,5 +8243,56 @@ window.PARIS_SHOP = {
 </script>
 <script src="../rewards.js"></script>
 <script src="../content.js"></script>
+<!-- ================= 웹앱(PWA): 홈 화면에 추가 안내 ================= -->
+<div class="cf-install" id="cfInstall" role="note" aria-label="홈 화면에 추가 안내" hidden>
+  <span class="cf-install-ic" aria-hidden="true">
+    <svg viewBox="0 0 64 64"><rect x="2" y="7" width="60" height="55" rx="16" fill="#8F4162"/><rect x="2" y="2" width="60" height="52" rx="16" fill="#B4577A"/><path fill="#FBF4EA" fill-rule="evenodd" d="M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z"/></svg>
+  </span>
+  <span class="cf-install-tx">
+    <b>홈 화면에 추가하면 앱처럼 열려요</b>
+    <span>사파리 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>를 누르면 됩니다.</span>
+  </span>
+  <button class="cf-install-x" id="cfInstallX" type="button" aria-label="안내 닫기">&#10005;</button>
+</div>
+<script>
+/* 웹앱(PWA) — 서비스 워커 등록 + iOS '홈 화면에 추가' 안내(1회, 닫으면 30일) */
+(function () {
+  'use strict';
+  var KEY = 'paris-install-hint-dismissed-at';
+  var GAP = 30 * 24 * 60 * 60 * 1000;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try {
+        navigator.serviceWorker.register('../sw.js').catch(function () {});
+      } catch (e) {}
+    });
+  }
+
+  var el = document.getElementById('cfInstall');
+  if (!el) return;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true ||
+                   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var last = 0;
+  try { last = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
+  if (!isIOS || standalone) return;
+  if (last && (Date.now() - last) < GAP) return;
+
+  setTimeout(function () {
+    el.hidden = false;
+    requestAnimationFrame(function () { el.classList.add('on'); });
+  }, 1400);
+
+  var close = document.getElementById('cfInstallX');
+  if (close) close.addEventListener('click', function () {
+    el.classList.remove('on');
+    el.hidden = true;
+    try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>
