@@ -10,8 +10,8 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" id="themeColor" content="#FAF7F3">
 <meta name="app-version" content="6.1-piano-lesson">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>지유의 피아노 강습 · v6.1</title>
 <meta name="description" content="지유의 피아노 강습 — 큰 건반 4개, 세로로 떨어지는 음, 딱!/좋아요/아쉬워요/놓쳤어요 판정. 동요·클래식 32곡, 진도 게이지, 건반·반주 볼륨 조절.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='10' width='84' height='80' rx='22' fill='%23C0627C'/%3E%3Crect x='19' y='24' width='62' height='50' rx='6' fill='%23FFF8F2'/%3E%3Crect x='30' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='50' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='70' y='24' width='9' height='30' fill='%232B2530'/%3E%3C/svg%3E">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../rewards.css">
+<link rel="stylesheet" href="rewards.css">
 <style>
 /* ============================================================
    지유의 피아노 강습 · v6.1
@@ -457,12 +457,13 @@ b{font-weight:800}
     <a class="k6-home-link" id="homeLink" href="./" hidden>← 파리 홈</a>
     <div class="k6-brand">
       <span class="k6-logo" id="brandMark" aria-hidden="true">지</span>
-      <div class="k6-tt"><b id="brandName">지유의 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v6.1</span></div>
+      <div class="k6-tt"><b id="brandName">지유의 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v7.0</span></div>
     </div>
     <div class="k6-chips">
       <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
       <span class="k6-chip p" data-rw-points>P <b>0</b></span>
       <span class="k6-chip lv" data-rw-level>Lv1</span>
+      <button class="k6-chip" type="button" data-install title="홈 화면에 추가" style="border:0;cursor:pointer;font-weight:800">＋ 홈</button>
     </div>
   </header>
 
@@ -547,7 +548,7 @@ b{font-weight:800}
 <template id="cfgSlot"><!--CFG_BTN--></template>
 
 
-<script src="../rewards.js"></script>
+<script src="rewards.js"></script>
 <script>
 /* ============================================================
    v6.1 곡 데이터 — 공공영역 원곡을 계이름으로 직접 채보한 선율
@@ -939,7 +940,7 @@ window.V6_SONGS = [
     return '';
   }
   function loadSongFile() {
-    return fetch('data/songs.json', { cache: 'no-store' })
+    return fetch('../data/songs.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !Array.isArray(j.songs) || !j.songs.length) return false;
@@ -2461,5 +2462,6 @@ window.V6_SONGS = [
 
 </script>
 <script src="assets/paris-track.js"></script>
+<script src="assets/install.js"></script>
 </body>
 </html>

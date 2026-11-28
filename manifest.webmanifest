@@ -14,7 +14,7 @@
   ],
   "orientation": "portrait",
   "background_color": "#FBF4EA",
-  "theme_color": "#B4577A",
+  "theme_color": "#FBF4EA",
   "categories": [
     "shopping",
     "entertainment",
@@ -34,36 +34,22 @@
       "purpose": "any"
     },
     {
-      "src": "/jiyu-keycap-studio/icons/maskable-512.png",
+      "src": "/jiyu-keycap-studio/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/jiyu-keycap-studio/icons/icon-mono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
     }
   ],
   "shortcuts": [
     {
-      "name": "파리 키캡 놀이",
-      "url": "/jiyu-keycap-studio/index.html",
-      "icons": [
-        {
-          "src": "/jiyu-keycap-studio/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "파리 마켓",
-      "url": "/jiyu-keycap-studio/shop/",
-      "icons": [
-        {
-          "src": "/jiyu-keycap-studio/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "파리 보드",
-      "url": "/jiyu-keycap-studio/board/",
+      "name": "피아노 게임",
+      "url": "/jiyu-keycap-studio/cafe/game.html",
       "icons": [
         {
           "src": "/jiyu-keycap-studio/icons/icon-192.png",

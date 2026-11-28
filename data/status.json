@@ -3,10 +3,10 @@
   "updated_at": "2026-11-29T02:00:26",
   "version": "v7.0",
   "today": [
-    "익명 자체 집계(/insight/)와 개인정보 안내",
-    "상담(/contact/)·매장 데모(/demo/) 신청 흐름",
-    "영문 4페이지·sitemap·JSON-LD·OG",
-    "학습 코스 4단계·내 기록·songs.json 분리"
+    "홈 화면 추가 원스톱(Android 네이티브·iOS 3단계 시트)",
+    "아이콘 세트(1024~32·maskable·mono) 교체",
+    "버전 표기 site.config.json 단일화",
+    "/app/ ‘함께 보기’ 카드 실제 링크"
   ],
   "next_update": "2026-11-30T02:00:00+09:00",
   "counts": {
