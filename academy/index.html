@@ -289,21 +289,61 @@ body{background:#FFF8F2}
 .ac-price{margin-left:auto;font-size:14px;font-weight:800;letter-spacing:-.3px}
 .ac-price .u{font-size:10px;font-weight:700;color:var(--ac-mut);margin-left:1px}
 
-/* 라이브 */
-.ac-live{position:relative;border-radius:20px;padding:16px;overflow:hidden;color:#fff;
-  background:linear-gradient(150deg,#5B2A6E 0%,#8E3A7A 45%,#C0447E 100%);
+/* ---------- 라이브 뮤직 (데모) ---------- */
+#live{scroll-margin-top:64px}
+.ac-livestop{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+.ac-livebadge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;
+  font-size:10px;font-weight:800;letter-spacing:.5px;color:#fff;
+  background:linear-gradient(150deg,#E05B8C,#7E5BD6);box-shadow:0 6px 14px -8px rgba(224,91,140,.9)}
+.ac-livebadge i{width:5px;height:5px;border-radius:50%;background:#fff;font-style:normal;
+  animation:acPulse 1.6s ease-in-out infinite}
+.ac-livekicker{font-size:10.5px;font-weight:800;color:#8A2E4E;letter-spacing:.2px}
+.ac-livebox{margin-top:2px;border-radius:20px;padding:12px;overflow:hidden;
+  background:linear-gradient(155deg,#4C2A63 0%,#7A3472 52%,#B44A79 100%);
   box-shadow:0 22px 44px -28px rgba(110,30,80,.7)}
-.ac-live-badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;
-  font-size:10.5px;font-weight:800;letter-spacing:.4px;background:rgba(255,255,255,.18);
-  border:1px solid rgba(255,255,255,.35)}
-.ac-live-badge i{width:6px;height:6px;border-radius:50%;background:#FF5D8F;
-  box-shadow:0 0 0 3px rgba(255,93,143,.3);animation:acPulse 1.4s ease-in-out infinite;font-style:normal}
-.ac-live h3{margin:10px 0 4px;font-family:var(--ac-disp);font-weight:400;font-size:20px;line-height:1.3}
-.ac-live p{margin:0;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.85)}
-.ac-count{display:flex;align-items:baseline;gap:6px;margin:12px 0 10px;font-size:11px;color:rgba(255,255,255,.8)}
-.ac-count b{font-size:22px;letter-spacing:-.5px;color:#fff;font-variant-numeric:tabular-nums}
-.ac-live .ac-btn{background:rgba(255,255,255,.94);color:#7A2F5E;border-color:transparent;
-  box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
+.ac-livevideo{position:relative;border-radius:13px;overflow:hidden;background:#1B0F26;
+  aspect-ratio:16/9;box-shadow:0 10px 26px -18px rgba(0,0,0,.8);isolation:isolate}
+.ac-vid{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;background:#1B0F26}
+.ac-vbadge{position:absolute;left:9px;top:9px;z-index:3;display:inline-flex;align-items:center;gap:5px;
+  height:22px;padding:0 8px;border-radius:11px;font-size:9.5px;font-weight:800;color:#fff;
+  letter-spacing:.2px;background:rgba(214,36,104,.92);border:1px solid rgba(255,255,255,.35)}
+.ac-vbadge i{width:5px;height:5px;border-radius:50%;background:#fff;font-style:normal;
+  animation:acPulse 1.6s ease-in-out infinite}
+.ac-vplay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;background:rgba(22,8,34,.34)}
+.ac-vplay[hidden]{display:none!important}
+.ac-vplay .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:17px;
+  color:#4A2A44;background:rgba(255,255,255,.94);box-shadow:0 10px 26px -10px rgba(0,0,0,.7)}
+.ac-vplay .tx{font-size:10.5px;font-weight:800;color:#fff;background:rgba(26,10,34,.6);
+  padding:4px 9px;border-radius:9px}
+.ac-liveinfo{padding:13px 5px 4px;color:#fff}
+.ac-lvtag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;color:#FFE3EF;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:3px 8px}
+.ac-liveinfo h3{margin:8px 0 4px;font-family:var(--ac-disp);font-weight:400;font-size:19px;line-height:1.32;
+  letter-spacing:-.3px}
+.ac-livewho{margin:0;font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.82)}
+.ac-livewho b{color:#fff;font-weight:800}
+.ac-livepoints{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.ac-livepoints li{position:relative;padding-left:13px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.8)}
+.ac-livepoints li:before{content:"";position:absolute;left:2px;top:6px;width:5px;height:5px;
+  border-radius:50%;background:#FF9CC0}
+.ac-liverow{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.ac-liverow .ac-btn{height:42px;padding:0 16px;font-size:12.5px;color:#7A2F5E;
+  background:rgba(255,255,255,.95);border-color:transparent;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
+.ac-livenote{font-size:9.5px;line-height:1.4;color:rgba(255,255,255,.62)}
+
+/* 강의 카드 상태 표시 */
+.ac-pill.st-live{color:#8A2E4E;background:rgba(255,214,232,.95);border-color:rgba(224,91,140,.35)}
+.ac-pill.st-demo{color:#2F6B7C;background:rgba(222,240,250,.95);border-color:rgba(120,180,210,.4)}
+.ac-pill.st-soon{color:#7A7080;background:rgba(242,238,246,.92);border-color:rgba(150,140,165,.25)}
+.ac-crev{display:block;margin-top:5px;font-size:9.5px;font-weight:700;color:#8A7A96;letter-spacing:-.1px}
+.ac-crev.soon{color:#A797B0}
+.ac-card.is-soon{background:rgba(255,255,255,.52);border-color:rgba(255,255,255,.8);
+  box-shadow:none;cursor:default;color:var(--ac-ink)}
+.ac-card.is-soon .ac-thumb{filter:saturate(.5) brightness(1.06)}
+.ac-card.is-soon .ac-price{color:#5C5066}
+.ac-teacher+.ac-teacher{margin-top:9px}
+.ac-face.alt{color:#3F2E6B;background:linear-gradient(180deg,#EFF0FF,#D6D4F8);box-shadow:0 3px 0 #B4AEDD,inset 0 1px 0 #fff}
 
 /* VOD 플레이어 목업 */
 .ac-player{border-radius:18px;overflow:hidden;background:rgba(30,18,44,.94);
@@ -426,6 +466,23 @@ body{background:#FFF8F2}
 [data-view="web"] .ac-live h3{font-size:26px}
 [data-view="web"] .ac-live p{font-size:13px}
 [data-view="web"] .ac-count b{font-size:30px}
+[data-view="web"] .ac-livebox{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,.86fr);
+  gap:26px;padding:16px;align-items:center;max-width:1100px}
+[data-view="web"] .ac-livevideo{border-radius:16px}
+[data-view="web"] .ac-liveinfo{padding:4px 16px 4px 0}
+[data-view="web"] .ac-liveinfo h3{font-size:26px;margin:10px 0 6px}
+[data-view="web"] .ac-lvtag{font-size:10.5px}
+[data-view="web"] .ac-livewho{font-size:13px}
+[data-view="web"] .ac-livepoints li{font-size:12.5px;line-height:1.55}
+[data-view="web"] .ac-liverow{margin-top:18px;gap:12px}
+[data-view="web"] .ac-liverow .ac-btn{height:48px;padding:0 22px;font-size:14px}
+[data-view="web"] .ac-livenote{font-size:10.5px}
+[data-view="web"] .ac-vplay .ic{width:64px;height:64px;font-size:20px}
+[data-view="web"] .ac-vbadge{left:14px;top:14px;height:26px;font-size:11px;padding:0 11px}
+[data-view="web"] .ac-live{padding:26px 28px;border-radius:24px}
+[data-view="web"] .ac-live h3{font-size:26px}
+[data-view="web"] .ac-live p{font-size:13px}
+[data-view="web"] .ac-count b{font-size:30px}
 [data-view="web"] .ac-player{max-width:760px}
 [data-view="web"] .ac-form{max-width:620px}
 [data-view="web"] .ac-form .ac-field input,[data-view="web"] .ac-form .ac-field select{height:50px;font-size:14px}
@@ -451,6 +508,11 @@ body{background:#FFF8F2}
   .ac-hero h1{font-size:24px}
   .ac-sec h2{font-size:17px}
   .ac-thumb{width:64px;height:64px;font-size:26px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ac-livebadge i,.ac-vbadge i,.ac-kicker .dot{animation:none}
+  .ac-btn:active,.ac-play:active{transform:none}
 }
 
 /* ==========================================================================
@@ -674,32 +736,55 @@ body{background:#FFF8F2}
       </div>
       <div class="ac-hero-card">
         <div class="ac-shot">
-          <span class="tag">LIVE</span>
+          <span class="tag">DEMO(데모)</span>
           <span class="cup" aria-hidden="true">☕️</span>
           <span class="who">김서연 강사 · 4주 과정</span>
         </div>
       </div>
     </section>
 
-    <!-- ============ 강의 목록 ============ -->
+    <!-- ============ 라이브 뮤직 (데모) ============ -->
+    <section class="ac-sec ac-sec-live" id="live">
+      <div class="ac-livestop">
+        <span class="ac-livebadge"><i aria-hidden="true"></i>LIVE</span>
+        <span class="ac-livekicker">라이브 뮤직 · 매장 무대</span>
+      </div>
+      <h2>실시간 라이브(데모)</h2>
+      <p class="sub">지금은 데모 영상이며 실제 실시간 방송은 향후 업데이트 예정입니다.</p>
+      <div class="ac-livebox">
+        <div class="ac-livevideo">
+          <video class="ac-vid" id="acLiveVideo" poster="live/live-piano-poster.jpg"
+                 src="live/live-piano-demo.mp4" muted playsinline loop preload="metadata"
+                 aria-label="피아노 첫걸음 라이브 클래스 데모 영상 (무음 반복)"></video>
+          <span class="ac-vbadge"><i aria-hidden="true"></i>LIVE(데모)</span>
+          <button class="ac-vplay" id="acVidPlay" type="button" aria-label="데모 영상 재생">
+            <span class="ic" aria-hidden="true">▶</span>
+            <span class="tx">데모 영상 재생</span>
+          </button>
+        </div>
+        <div class="ac-liveinfo">
+          <span class="ac-lvtag">이번 주 라이브 클래스</span>
+          <h3>피아노 첫걸음 — 라이브 클래스</h3>
+          <p class="ac-livewho"><b>정하윤</b> 강사 · 1주 차 “C–Am–F–G 네 코드로 한 곡”</p>
+          <ul class="ac-livepoints">
+            <li>건반 위 손과 코드 표시를 그대로 보며 따라 합니다</li>
+            <li>4주 · 주 2회 라이브 진행, 다시보기 38분 제공</li>
+            <li>매장 무대에서 소규모로 여는 클래스입니다</li>
+          </ul>
+          <div class="ac-liverow">
+            <a class="ac-btn primary" href="#signup" data-course="piano">이 강의 신청</a>
+            <span class="ac-livenote">데모 영상 · 실제 송출 없음</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
     <section class="ac-sec" id="courses">
-      <h2>강의 목록 <em id="acCourseCount">6</em></h2>
+      <h2>강의 목록 <em id="acCourseCount">7</em></h2>
       <p class="sub">난이도와 시간을 보고 골라 담으세요. 라이브 강의는 다시보기가 함께 제공됩니다.</p>
       <div class="ac-grid" id="acCourses"></div>
       <div class="ad-slot ad-acad" data-ad-slot="academy-bottom" hidden></div>
-    </section>
-
-    <!-- ============ 라이브 ============ -->
-    <section class="ac-sec" id="live">
-      <h2>실시간 라이브</h2>
-      <p class="sub">지금 열려 있는 라이브 강의예요.</p>
-      <div class="ac-live">
-        <span class="ac-live-badge"><i aria-hidden="true"></i>LIVE</span>
-        <h3>라테아트 실전 — 우유 스티밍부터 푸어링까지</h3>
-        <p>김서연 강사 · 3주 차 2교시 · 오늘 저녁 8:00 시작</p>
-        <div class="ac-count">다음 라이브까지 <b id="acCountdown">01:24:10</b></div>
-        <button class="ac-btn" id="acLiveJoin" type="button">라이브 입장</button>
-      </div>
     </section>
 
     <!-- ============ 다시보기(플레이어 목업) ============ -->
@@ -754,6 +839,18 @@ body{background:#FFF8F2}
           </ul>
         </div>
       </div>
+      <div class="ac-teacher alt">
+        <div class="ac-face alt" aria-hidden="true">윤</div>
+        <div>
+          <b>정하윤</b>
+          <i>재즈 피아노 · 라이브 클래스 진행</i>
+          <p>매장 무대에서 매주 라이브로 진행합니다. 악보를 몰라도 코드 네 개로 한 곡을 끝까지 칩니다.</p>
+          <ul>
+            <li>피아노·코드 반주 클래스 6년</li>
+            <li>소규모 매장 라이브 진행 다수</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- ============ FAQ ============ -->
@@ -778,7 +875,7 @@ body{background:#FFF8F2}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.4</span>
+        <span class="sg-ver">v5.6</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -803,7 +900,7 @@ body{background:#FFF8F2}
             </ol>
           </div>
         </div>
-        <p class="sg-note">이 사이트 <b>v5.4 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.4)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <p class="sg-note">이 사이트 <b>v5.6 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.6)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 
@@ -826,7 +923,7 @@ body{background:#FFF8F2}
   </footer>
 
   <div class="ac-bottombar">
-    <div class="ac-bb-price">4주 과정<b>68,000원</b></div>
+    <div class="ac-bb-price" id="acBbMeta">4주 · 주 2회<b id="acBbPrice">72,000원</b></div>
     <a class="ac-btn primary" href="#signup">수강 신청</a>
   </div>
 </div>
@@ -840,19 +937,30 @@ body{background:#FFF8F2}
   'use strict';
 
   var COURSES = [
+    { id: 'piano', name: '피아노 첫걸음 — 라이브 클래스', desc: '네 코드로 한 곡, 건반 위 손을 보며', lv: 1, lvName: '초급',
+      weeks: '4주 · 주 2회', price: 72000, emoji: '🎹', bg: 'linear-gradient(150deg,#E6DCFF,#FFD9E8)',
+      status: 'live', vod: '38분' },
     { id: 'latte', name: '왕초보 라테아트 4주', desc: '우유 스티밍부터 하트 푸어링까지', lv: 1, lvName: '초급',
-      weeks: '4주 · 주 2회', price: 68000, emoji: '☕️', bg: 'linear-gradient(150deg,#FFD9E8,#E7DDFF)' },
+      weeks: '4주 · 주 2회', price: 68000, emoji: '☕️', bg: 'linear-gradient(150deg,#FFD9E8,#E7DDFF)',
+      status: 'demo', vod: '35분' },
     { id: 'dessert', name: '수제 디저트 마스터', desc: '쿠키·스콘·케이크 12가지', lv: 2, lvName: '중급',
-      weeks: '6주 · 주 1회', price: 96000, emoji: '🍪', bg: 'linear-gradient(150deg,#FFE6C7,#FFD1E3)' },
+      weeks: '6주 · 주 1회', price: 96000, emoji: '🍪', bg: 'linear-gradient(150deg,#FFE6C7,#FFD1E3)',
+      status: 'demo', vod: '42분' },
     { id: 'english', name: '비즈니스 영어 회화', desc: '회의·이메일에서 바로 쓰는 표현', lv: 2, lvName: '중급',
-      weeks: '8주 · 주 2회', price: 120000, emoji: '🗣️', bg: 'linear-gradient(150deg,#D8E7FF,#E6DCFF)' },
+      weeks: '8주 · 주 2회', price: 120000, emoji: '🗣️', bg: 'linear-gradient(150deg,#D8E7FF,#E6DCFF)',
+      status: 'soon' },
     { id: 'swim', name: '수영 자유형 교정반', desc: '호흡·롤링 3주 집중 교정', lv: 1, lvName: '초급',
-      weeks: '8주 · 주 2회', price: 88000, emoji: '🏊', bg: 'linear-gradient(150deg,#CFEFF6,#D9E4FF)' },
+      weeks: '8주 · 주 2회', price: 88000, emoji: '🏊', bg: 'linear-gradient(150deg,#CFEFF6,#D9E4FF)',
+      status: 'soon' },
     { id: 'brand', name: '사진으로 배우는 카페 브랜딩', desc: '메뉴판·인스타 사진 톤 잡기', lv: 3, lvName: '고급',
-      weeks: '5주 · 주 1회', price: 110000, emoji: '📷', bg: 'linear-gradient(150deg,#E4DCFF,#FFD9E8)' },
+      weeks: '5주 · 주 1회', price: 110000, emoji: '📷', bg: 'linear-gradient(150deg,#E4DCFF,#FFD9E8)',
+      status: 'soon' },
     { id: 'finance', name: '사장님을 위한 매장 회계', desc: '원가·인건비·손익 3주 정리', lv: 2, lvName: '중급',
-      weeks: '3주 · 주 1회', price: 45000, emoji: '📊', bg: 'linear-gradient(150deg,#DDF3E4,#DCEEFF)' }
+      weeks: '3주 · 주 1회', price: 45000, emoji: '📊', bg: 'linear-gradient(150deg,#DDF3E4,#DCEEFF)',
+      status: 'soon' }
   ];
+
+  var ST_LABEL = { live: 'LIVE(데모)', demo: '데모', soon: '준비 중' };
 
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -865,16 +973,22 @@ body{background:#FFF8F2}
   var grid = document.getElementById('acCourses');
   if (grid) {
     grid.innerHTML = COURSES.map(function (c) {
-      return '<button class="ac-card" type="button" data-course="' + c.id + '">' +
+      var soon = c.status === 'soon';
+      var rev = c.vod ? '<span class="ac-crev">다시보기 ' + esc(c.vod) + ' 재생</span>'
+                      : '<span class="ac-crev soon">편성 준비 중 · 다시보기 미정</span>';
+      return '<button class="ac-card' + (soon ? ' is-soon' : '') + '" type="button"' +
+        (soon ? ' disabled aria-disabled="true"' : ' data-course="' + c.id + '"') + '>' +
         '<span class="ac-thumb" style="background:' + c.bg + '" aria-hidden="true">' + c.emoji + '</span>' +
         '<span class="ac-cbody">' +
           '<span class="ac-cname">' + esc(c.name) + '</span>' +
           '<span class="ac-cdesc">' + esc(c.desc) + '</span>' +
           '<span class="ac-cmeta">' +
+            '<span class="ac-pill st-' + c.status + '">' + ST_LABEL[c.status] + '</span>' +
             '<span class="ac-pill lv' + c.lv + '">' + esc(c.lvName) + '</span>' +
             '<span class="ac-pill">' + esc(c.weeks) + '</span>' +
             '<span class="ac-price">' + won(c.price) + '<span class="u">원</span></span>' +
           '</span>' +
+          rev +
         '</span>' +
       '</button>';
     }).join('');
@@ -885,7 +999,7 @@ body{background:#FFF8F2}
   /* ---------------- 과목 선택 ---------------- */
   var sel = document.getElementById('acCourseSel');
   if (sel) {
-    COURSES.forEach(function (c) {
+    COURSES.filter(function (c) { return c.status !== 'soon'; }).forEach(function (c) {
       var o = document.createElement('option');
       o.value = c.id;
       o.textContent = c.name + ' · ' + won(c.price) + '원';
@@ -893,38 +1007,61 @@ body{background:#FFF8F2}
     });
   }
 
-  /* 카드 누르면 신청 폼으로 */
+  /* 카드·라이브 버튼을 누르면 신청 폼으로 */
+  var bbMeta = document.getElementById('acBbMeta');
+  var bbPrice = document.getElementById('acBbPrice');
+  function syncBottomBar() {
+    if (!sel) return;
+    var c = COURSES.filter(function (x) { return x.id === sel.value; })[0];
+    if (!c) return;
+    if (bbMeta) bbMeta.textContent = c.weeks;
+    if (bbPrice) bbPrice.textContent = won(c.price) + '원';
+  }
+  if (sel) sel.addEventListener('change', syncBottomBar);
   document.addEventListener('click', function (e) {
     var card = e.target.closest ? e.target.closest('[data-course]') : null;
     if (!card) return;
     var id = card.getAttribute('data-course');
     if (sel) sel.value = id;
+    syncBottomBar();
     var sec = document.getElementById('signup');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  /* ---------------- 다음 라이브 카운트다운 ---------------- */
-  var cd = document.getElementById('acCountdown');
-  function nextLive() {
-    var now = new Date();
-    var t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0, 0);
-    if (now >= t) t = new Date(t.getTime() + 24 * 3600 * 1000);
-    return t;
-  }
+  /* ---------------- 라이브 뮤직 데모 영상 ----------------
+     실제 송출이 아니라 직접 만든 데모 영상 한 편을 muted+loop로 돌린다.
+     화면에 들어오면 재생, 벗어나면 정지. 소리는 넣지 않았으므로 음소거 해제 버튼도 없다. */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  var liveBtn = document.getElementById('acLiveJoin');
-  function tickCountdown() {
-    if (!cd) return;
-    var left = Math.max(0, nextLive() - new Date());
-    var h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, s = Math.floor(left / 1000) % 60;
-    cd.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+  var vid = document.getElementById('acLiveVideo');
+  if (vid) {
+    var vplay = document.getElementById('acVidPlay');
+    var vReduce = false;
+    try { vReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    var showVplay = function () { if (vplay) vplay.hidden = false; };
+    var hideVplay = function () { if (vplay) vplay.hidden = true; };
+    var vPlay = function () {
+      var p = vid.play();
+      if (p && p.then) p.then(hideVplay, showVplay); else hideVplay();
+    };
+    var vStop = function () { if (!vid.paused) { try { vid.pause(); } catch (e) {} } };
+    vid.addEventListener('playing', hideVplay);
+    vid.addEventListener('pause', showVplay);
+    if (vplay) vplay.addEventListener('click', function () { vPlay(); });
+    if (vReduce) {
+      showVplay();                    /* 움직임을 줄이는 설정이면 정지 이미지 + 재생 버튼 */
+    } else if ('IntersectionObserver' in window) {
+      var vIO = new IntersectionObserver(function (rows) {
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].isIntersecting && rows[i].intersectionRatio >= 0.35) vPlay();
+          else vStop();
+        }
+      }, { threshold: [0, 0.35, 0.75] });
+      vIO.observe(vid);
+    } else {
+      vPlay();
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) vStop(); });
   }
-  tickCountdown();
-  setInterval(tickCountdown, 1000);
-  if (liveBtn) liveBtn.addEventListener('click', function () {
-    liveBtn.textContent = '곧 시작해요 · 알림 신청 완료';
-    setTimeout(function () { liveBtn.textContent = '라이브 입장'; }, 2400);
-  });
 
   /* ---------------- 플레이어 목업 ---------------- */
   var play = document.getElementById('acPlay');
