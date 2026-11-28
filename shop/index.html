@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF7F0">
+<title>파리(PARIS) · 카페 쇼핑몰 데모</title>
+<script>
+(function () {
+  /* 보기 모드 결정 — head 에서 가장 먼저 실행 (깜빡임 없이)
+     1) ?view=mobile | ?view=web(pc)  2) 저장된 선택  3) 기기 폭(≤820 = 모바일) */
+  var KEY = 'paris-view-mode';
+  var q = null;
+  try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web';
+  if (q !== 'mobile' && q !== 'web') q = null;
+
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored !== 'mobile' && stored !== 'web') stored = null;
+
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var mode = q || stored || (w <= 820 ? 'mobile' : 'web');
+
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+
+  document.documentElement.setAttribute('data-view', mode);
+  window.__VIEW_MODE = mode;
+
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) {
+    if (mode === 'web') {
+      /* 폰에서 '웹 버전 보기'를 눌러도 가로 스크롤 없이 1280 레이아웃이 들어오게 */
+      meta.setAttribute('content', 'width=1280');
+    } else {
+      meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+    }
+  }
+})();
+
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%ED%8C%8C%3C/text%3E%3C/svg%3E">
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
+/* ============================================================
+   파리 목동점 · 카페 셀렉트숍 데모
+   파스텔 유리 톤 + 상용 커머스 정보 위계 (390×844 기준)
+   ============================================================ */
+.mk-scope{
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+  --ink:#33243E; --sub:#65536F; --muted:#7E6C88;
+  --bg:linear-gradient(168deg,#FFF8F2 0%,#FFEFF6 36%,#EEF3FF 70%,#F7F0FF 100%);
+  --card:rgba(255,255,255,.72); --card-line:rgba(255,255,255,.96);
+  --deck:rgba(255,255,255,.5); --deck-line:rgba(255,255,255,.9);
+  --line:rgba(96,66,120,.10);
+  --acc1:#FF9FC4; --acc2:#AE9CFF;
+  --cta1:#E05B8C; --cta2:#7E5BD6;
+  --blob1:#FFC9DE; --blob2:#BFE4FF; --blob3:#FFE6A8; --blob4:#D9C7FF;
+  --chip-bg:rgba(255,255,255,.8); --chip-br:rgba(255,255,255,.95);
+  --shadow:0 12px 28px -18px rgba(80,45,105,.55);
+  --shadow2:0 18px 40px -22px rgba(80,45,105,.55);
+  --ok:#2F9C77; --warn:#C43D68; --gold:#8A6413;
+}
+.mk-scope *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.mk-scope, .mk-scope{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
+.mk-scope{font-family:var(--font);color:var(--ink);background:var(--bg);position:fixed;inset:0;width:100%}
+.mk-scope button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;outline:none;
+  touch-action:manipulation;text-align:left}
+.mk-scope button:focus-visible{outline:2px solid var(--cta2);outline-offset:2px}
+.mk-scope input, .mk-scope select{font:inherit;color:inherit}
+.mk-scope img{display:block;max-width:100%}
+.mk-scope b{font-weight:800}
+
+.mk-scope /* ---------- background ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
+.mk-scope .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.5}
+.mk-scope .b1{width:64vw;height:64vw;max-width:360px;max-height:360px;left:-24vw;top:-16vh;background:var(--blob1);animation:mksdrift1 20s ease-in-out infinite}
+.mk-scope .b2{width:56vw;height:56vw;max-width:320px;max-height:320px;right:-22vw;top:6vh;background:var(--blob2);animation:mksdrift2 24s ease-in-out infinite}
+.mk-scope .b3{width:46vw;height:46vw;max-width:260px;max-height:260px;left:8vw;bottom:-16vh;background:var(--blob3);opacity:.38;animation:mksdrift1 22s ease-in-out infinite}
+.mk-scope .b4{width:58vw;height:58vw;max-width:330px;max-height:330px;right:-18vw;bottom:-8vh;background:var(--blob4);opacity:.42;animation:mksdrift2 27s ease-in-out infinite reverse}
+@keyframes mksdrift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,4vh) scale(1.07)}}
+@keyframes mksdrift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5vw,6vh) scale(1.09)}}
+
+.mk-scope /* ---------- app frame ---------- */
+.app{
+  position:relative;z-index:1;height:100vh;height:100dvh;max-width:430px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:calc(8px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom));
+  gap:8px;
+}
+
+.mk-scope /* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:46px;
+  transition:min-height .22s ease}
+.mk-scope .brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mk-scope .logo{
+  width:40px;height:40px;border-radius:13px;flex:none;position:relative;display:grid;place-items:center;
+  background:linear-gradient(180deg,#FFF0F6,#FFD3E4);
+  box-shadow:0 4px 0 #E9A2BE,0 8px 14px -5px rgba(190,90,140,.45),inset 0 1px 0 #fff;
+  transition:width .22s ease,height .22s ease,border-radius .22s ease;
+}
+.mk-scope .logo span{font-weight:800;font-size:18px;color:#8A2E4E;transform:translateY(-1px);
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.mk-scope .titles{min-width:0}
+.mk-scope h1{margin:0;font-weight:800;font-size:19px;line-height:1.15;letter-spacing:-.5px;color:var(--ink);
+  white-space:nowrap;transition:font-size .22s ease}
+.mk-scope .sub{font-size:10.5px;color:var(--sub);margin-top:2px;letter-spacing:-.1px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.mk-scope .topr{display:flex;align-items:center;gap:6px;flex:none}
+.mk-scope .top.shrink{min-height:38px}
+.mk-scope .top.shrink .logo{width:32px;height:32px;border-radius:10px}
+.mk-scope .top.shrink .logo span{font-size:15px}
+.mk-scope .top.shrink h1{font-size:16px}
+.mk-scope .top.shrink .sub{display:none}
+.mk-scope .demo-chip{
+  display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;border-radius:13px;
+  font-size:10px;font-weight:700;letter-spacing:-.1px;color:#8A2E4E;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 3px 8px -5px rgba(120,70,130,.5),inset 0 1px 0 #fff;
+}
+.mk-scope .demo-chip i{width:6px;height:6px;border-radius:50%;background:#FF7DAE;font-style:normal}
+.mk-scope .iconbtn{position:relative;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 5px 12px -8px rgba(90,50,110,.7),inset 0 1px 0 #fff;font-size:16px;line-height:1}
+.mk-scope .iconbtn:active{transform:scale(.94)}
+.mk-scope .nbadge{position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff;
+  background:linear-gradient(150deg,#E4577F,#C63D67);box-shadow:0 2px 5px -2px rgba(150,40,80,.6);
+  transform:scale(0);transition:transform .18s cubic-bezier(.2,1.6,.4,1)}
+.mk-scope .nbadge.on{transform:scale(1)}
+
+.mk-scope /* ---------- screens ---------- */
+.screens{position:relative;flex:1;min-height:0;z-index:1}
+.mk-scope .screen{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;min-height:0}
+.mk-scope .screen.on{display:flex}
+.mk-scope .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding:1px 1px 6px;position:relative}
+.mk-scope .scroll::-webkit-scrollbar{display:none}
+
+.mk-scope /* ---------- promo ---------- */
+.promo{position:relative;display:flex;align-items:center;gap:10px;width:100%;flex:none;
+  padding:11px 12px;border-radius:18px;overflow:hidden;text-align:left;
+  background:linear-gradient(120deg,#FFE3EC 0%,#F4E7FF 52%,#E4EEFF 100%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 24px -18px rgba(150,70,130,.7),inset 0 1px 0 rgba(255,255,255,.9)}
+.mk-scope .promo:active{transform:scale(.99)}
+.mk-scope .promo .pico{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;
+  font-size:17px;background:rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff}
+.mk-scope .promo .ptext{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mk-scope .promo .pt1{font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:#6B3D63}
+.mk-scope .promo .pt2{font-size:10.5px;color:#6A5B78;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-scope .promo .parr{margin-left:auto;flex:none;font-size:15px;color:#8A6E96}
+
+.mk-scope /* ---------- section ---------- */
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 3px 0}
+.mk-scope .sechead .st{font-size:15px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}
+.mk-scope .sechead .st em{font-style:normal;color:#C2456F;margin-left:3px;font-size:13px}
+.mk-scope .sechead .sc{font-size:10.5px;color:var(--sub)}
+
+.mk-scope /* ---------- product grid ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mk-scope .pcard{
+  position:relative;text-align:left;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);border:1px solid var(--card-line);border-radius:18px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .14s cubic-bezier(.2,1,.4,1),box-shadow .2s ease}
+.mk-scope .pcard:active{transform:scale(.985)}
+.mk-scope .pcard .thumb{position:relative;aspect-ratio:1/1;overflow:hidden;background:#F3EAF1}
+.mk-scope .pcard .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.mk-scope .pcard:active .thumb img{transform:scale(1.03)}
+.mk-scope .pcard .thumb:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -22px 26px -22px rgba(60,30,70,.28)}
+.mk-scope .badges{position:absolute;top:7px;left:7px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;z-index:2}
+.mk-scope .badge{font-size:9px;font-weight:800;letter-spacing:-.1px;line-height:1;padding:4px 7px;border-radius:8px;
+  box-shadow:0 3px 8px -5px rgba(90,40,90,.7)}
+.mk-scope .badge.hot{color:#fff;background:#D6416D}
+.mk-scope .badge.best{color:#6E4A05;background:#FFE7A8}
+.mk-scope .badge.new{color:#4B3A85;background:#E9E3FF}
+.mk-scope .pcard .body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mk-scope .pname{font-size:12.5px;font-weight:700;letter-spacing:-.3px;color:var(--ink);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mk-scope .pdesc{font-size:10px;color:var(--sub);letter-spacing:-.1px;line-height:1.35;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.mk-scope .prow{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin-top:auto;padding-top:5px}
+.mk-scope .pprice{font-size:15.5px;font-weight:800;letter-spacing:-.5px;color:var(--ink);line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.mk-scope .pprice .u{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
+.mk-scope .qadd{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:17px;
+  font-weight:700;line-height:1;color:#fff;background:linear-gradient(140deg,var(--cta1),var(--cta2));
+  box-shadow:0 5px 12px -6px rgba(120,60,150,.8);transition:transform .12s ease}
+.mk-scope .qadd:active{transform:scale(.9)}
+.mk-scope .qadd[disabled]{opacity:.35;pointer-events:none;background:#9C8AA6;box-shadow:none}
+.mk-scope .pcard.sold .thumb img{filter:grayscale(.7) opacity(.6)}
+.mk-scope .pcard.sold .body{opacity:.55}
+.mk-scope .soldveil{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+.mk-scope .soldveil b{font-size:11px;font-weight:800;color:#5C3C50;letter-spacing:.2px;padding:6px 11px;border-radius:10px;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 5px 12px -8px rgba(90,50,110,.7)}
+.mk-scope .aitag{position:absolute;right:6px;bottom:5px;z-index:2;font-size:7px;letter-spacing:-.1px;color:rgba(70,45,85,.55);
+  background:rgba(255,255,255,.72);border-radius:6px;padding:2px 4px;line-height:1.2}
+.mk-scope .storeinfo{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.5);border:1px dashed rgba(140,110,160,.25);font-size:10.5px;
+  color:var(--sub);letter-spacing:-.15px;line-height:1.45}
+.mk-scope .storeinfo b{color:var(--ink);font-weight:700}
+
+.mk-scope /* ---------- bottom tabs ---------- */
+.tabs{flex:none;display:flex;gap:3px;padding:5px;border-radius:22px;z-index:5;
+  background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 14px 28px -18px rgba(80,45,105,.65),inset 0 1px 0 #fff;backdrop-filter:blur(12px)}
+.mk-scope .tab{position:relative;flex:1;height:47px;border-radius:18px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;font-size:9.5px;font-weight:700;letter-spacing:-.2px;
+  color:var(--sub);transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.mk-scope .tab .ic{font-size:17px;line-height:1;font-weight:400}
+.mk-scope .tab.on{color:#5B2F74;background:linear-gradient(150deg,#FFE4EF,#EBE4FF);
+  box-shadow:0 7px 16px -12px rgba(120,70,150,.8),inset 0 1px 0 #fff}
+.mk-scope .tab .nbadge{top:2px;left:calc(50% + 7px)}
+
+.mk-scope /* ---------- cart ---------- */
+.carthead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 3px 8px}
+.mk-scope .carthead .ct{font-size:17px;font-weight:800;letter-spacing:-.5px}
+.mk-scope .carthead .ct em{font-style:normal;color:#C2456F;font-size:14px;margin-left:2px}
+.mk-scope .carthead .cc{font-size:10.5px;color:var(--sub)}
+.mk-scope .mode{flex:none;display:flex;gap:4px;padding:4px;border-radius:17px;background:var(--deck);
+  border:1px solid var(--deck-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.mk-scope .mode button{flex:1;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:12px;font-weight:800;letter-spacing:-.3px;color:var(--sub);transition:all .18s ease;text-align:center}
+.mk-scope .mode button .em{font-size:14px;line-height:1}
+.mk-scope .mode button .fee{font-size:9.5px;color:var(--muted);letter-spacing:-.1px;font-weight:600}
+.mk-scope .mode button.on{color:#fff;background:linear-gradient(140deg,var(--cta1),var(--cta2));
+  box-shadow:0 8px 18px -12px rgba(120,60,150,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+.mk-scope .mode button.on .fee{color:rgba(255,255,255,.9)}
+.mk-scope .citem{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:9px;
+  padding:9px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
+.mk-scope .citem+.citem{margin-top:8px}
+.mk-scope .cthumb{width:58px;height:58px;border-radius:12px;overflow:hidden;background:#F3EAF1;flex:none}
+.mk-scope .cthumb img{width:100%;height:100%;object-fit:cover}
+.mk-scope .cmain{min-width:0;display:flex;flex-direction:column;gap:1px;justify-content:center}
+.mk-scope .cname{font-size:12.5px;font-weight:700;letter-spacing:-.3px;line-height:1.25;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-scope .copt{font-size:10px;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-scope .cprice{font-size:12.5px;color:var(--sub);letter-spacing:-.3px;margin-top:2px;font-variant-numeric:tabular-nums}
+.mk-scope .cprice b{color:var(--ink);font-weight:800;font-size:14px}
+.mk-scope .cside{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.mk-scope .cdel{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;line-height:1;
+  color:var(--muted);background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9)}
+.mk-scope .stepper{display:flex;align-items:center;gap:1px;padding:2px;border-radius:12px;background:rgba(255,255,255,.85);
+  border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff}
+.mk-scope .stepper button{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:700;
+  color:#5B2F74;line-height:1}
+.mk-scope .stepper button:active{background:rgba(224,91,140,.16)}
+.mk-scope .stepper .n{min-width:18px;text-align:center;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.mk-scope .csold{display:inline-block;font-size:8.5px;font-weight:800;color:#B02C52;background:rgba(224,91,140,.16);
+  border-radius:6px;padding:2px 5px;margin-left:4px;vertical-align:1px}
+.mk-scope .notice{display:flex;align-items:flex-start;gap:7px;padding:9px 11px;border-radius:14px;font-size:10.5px;
+  line-height:1.45;color:var(--sub);letter-spacing:-.15px;
+  background:linear-gradient(100deg,rgba(255,159,196,.13),rgba(174,156,255,.12));
+  border:1px solid rgba(255,255,255,.9)}
+.mk-scope .notice .em{font-size:13px;line-height:1.25;flex:none}
+.mk-scope .notice b{color:var(--ink);font-weight:700}
+.mk-scope .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:40px 10px;text-align:center}
+.mk-scope .empty .bub{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:32px;
+  background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.96);
+  box-shadow:var(--shadow),inset 0 1px 0 #fff}
+.mk-scope .empty .t{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.mk-scope .empty .d{font-size:11px;color:var(--sub);line-height:1.45}
+.mk-scope .empty .go{margin-top:4px;height:40px;padding:0 20px;border-radius:20px;font-size:12.5px;font-weight:800;color:#fff;
+  background:linear-gradient(140deg,var(--cta1),var(--cta2));box-shadow:0 10px 20px -12px rgba(120,60,150,.9)}
+.mk-scope .checkout{flex:none;padding:10px 12px 11px;border-radius:18px;background:var(--card);
+  border:1px solid var(--card-line);box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,.9);
+  display:flex;flex-direction:column;gap:5px}
+.mk-scope .krow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;color:var(--sub);
+  letter-spacing:-.15px;line-height:1.25}
+.mk-scope .krow .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;font-size:11.5px}
+.mk-scope .krow.free .v{color:var(--ok);font-weight:700}
+.mk-scope .krow.total{margin-top:2px;padding-top:7px;border-top:1px dashed rgba(110,80,130,.22);font-size:12px;
+  color:var(--ink);font-weight:700}
+.mk-scope .krow.total .v{font-size:20px;font-weight:800;letter-spacing:-.6px}
+.mk-scope .krow.total .v .u{font-size:11.5px;font-weight:700;color:var(--sub);margin-left:1px}
+.mk-scope .cta{height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14.5px;font-weight:800;letter-spacing:-.3px;color:#fff;
+  background:linear-gradient(135deg,var(--cta1),var(--cta2));
+  box-shadow:0 12px 24px -14px rgba(110,55,145,.9),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .13s ease,opacity .2s ease}
+.mk-scope .cta:active{transform:scale(.988)}
+.mk-scope .cta[disabled]{opacity:.4;box-shadow:none;pointer-events:none}
+.mk-scope .cta .u{font-size:11px;font-weight:700;opacity:.9}
+.mk-scope .cta.ghost{color:#5B2F74;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 6px 14px -12px rgba(90,50,110,.9)}
+
+.mk-scope /* ---------- admin ---------- */
+.adminhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 3px 7px}
+.mk-scope .adminhead .at{font-size:16px;font-weight:800;letter-spacing:-.4px}
+.mk-scope .adminhead .at span{font-size:10px;font-weight:600;color:var(--sub);margin-left:5px;letter-spacing:-.2px}
+.mk-scope .addbtn{height:34px;padding:0 13px;border-radius:17px;display:flex;align-items:center;gap:3px;font-size:11.5px;
+  font-weight:800;color:#5B2F74;background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 6px 14px -10px rgba(90,50,110,.9);white-space:nowrap}
+.mk-scope .addbtn:active{transform:scale(.96)}
+.mk-scope .subtabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--deck);
+  border:1px solid var(--deck-line);margin-bottom:9px}
+.mk-scope .subtabs button{flex:1;height:36px;border-radius:12px;text-align:center;font-size:12px;font-weight:800;
+  letter-spacing:-.2px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:4px}
+.mk-scope .subtabs button em{font-style:normal;font-size:9.5px;font-weight:800;min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;display:grid;place-items:center;background:rgba(120,90,140,.14);color:var(--sub)}
+.mk-scope .subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 5px 12px -9px rgba(90,50,110,.8)}
+.mk-scope .subtabs button.on em{background:#E4577F;color:#fff}
+.mk-scope .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:var(--card);
+  border:1px solid var(--card-line);border-radius:17px;padding:9px 8px;box-shadow:var(--shadow);margin-bottom:9px}
+.mk-scope .stat{position:relative;text-align:center;min-width:0}
+.mk-scope .stat+.stat:before{content:"";position:absolute;left:0;top:16%;bottom:16%;width:1px;background:rgba(110,80,130,.14)}
+.mk-scope .stat .v{font-size:15.5px;font-weight:800;line-height:1.15;letter-spacing:-.4px;font-variant-numeric:tabular-nums;
+  white-space:nowrap}
+.mk-scope .stat .v .u{font-size:9.5px;color:var(--sub);font-weight:700;margin-left:1px}
+.mk-scope .stat .k{font-size:9px;color:var(--sub);margin-top:2px;letter-spacing:-.1px;white-space:nowrap}
+.mk-scope .alist{display:flex;flex-direction:column;gap:7px}
+.mk-scope .arow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 9px;
+  border-radius:15px;background:var(--card);border:1px solid var(--card-line);
+  box-shadow:0 8px 18px -16px rgba(90,50,110,.75),inset 0 1px 0 rgba(255,255,255,.85)}
+.mk-scope .arow.dim{opacity:.58}
+.mk-scope .arow .cthumb{width:48px;height:48px;border-radius:11px}
+.mk-scope .amain{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mk-scope .aname{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.3px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-scope .ameta{font-size:10px;color:var(--sub);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums}
+.mk-scope .ameta .dot{margin:0 3px;opacity:.5}
+.mk-scope .aside{display:flex;align-items:center;gap:5px;flex:none}
+.mk-scope .sw{position:relative;width:42px;height:25px;border-radius:13px;background:rgba(130,110,145,.28);
+  border:1px solid rgba(255,255,255,.9);transition:background .18s ease;flex:none;
+  box-shadow:inset 0 1px 2px rgba(90,60,110,.12)}
+.mk-scope .sw:before{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 5px -1px rgba(90,60,110,.45);transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
+.mk-scope .sw.on{background:linear-gradient(140deg,#E6668F,#8E6BDA)}
+.mk-scope .sw.on:before{transform:translateX(17px)}
+.mk-scope .sw.warn.on{background:linear-gradient(140deg,#E4577F,#C63D67)}
+.mk-scope .ebtn{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:#5B2F74;
+  background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95)}
+.mk-scope .order{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--card);
+  border:1px solid var(--card-line);box-shadow:0 10px 22px -18px rgba(90,50,110,.8),inset 0 1px 0 rgba(255,255,255,.9)}
+.mk-scope .order+.order{margin-top:8px}
+.mk-scope .order.new{border-color:rgba(224,91,140,.45);box-shadow:0 10px 24px -14px rgba(200,60,110,.55),inset 0 1px 0 #fff}
+.mk-scope .ohead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mk-scope .ono{font-size:11px;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.mk-scope .otime{font-size:9.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.mk-scope .ost{font-size:8.5px;font-weight:800;padding:3px 7px;border-radius:7px;flex:none}
+.mk-scope .ost.s0{color:#A03055;background:#FFDDE7}
+.mk-scope .ost.s1{color:#7A5308;background:#FFEDBC}
+.mk-scope .ost.s2{color:#1F7A5A;background:#D8F3E7}
+.mk-scope .oitems{font-size:10.5px;color:var(--sub);line-height:1.45;letter-spacing:-.1px}
+.mk-scope .ofoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:2px}
+.mk-scope .oamt{font-size:13px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.mk-scope .opay{font-size:9.5px;color:var(--sub)}
+.mk-scope .ostep{height:28px;padding:0 10px;border-radius:9px;font-size:10px;font-weight:800;color:#5B2F74;
+  background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.96);box-shadow:0 4px 10px -8px rgba(90,50,110,.8)}
+
+.mk-scope /* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:60;display:none}
+.mk-scope .overlay.on{display:block}
+.mk-scope .scrim{position:absolute;inset:0;background:rgba(48,32,60,.32);backdrop-filter:blur(3px);animation:mksfadeIn .2s ease}
+@keyframes mksfadeIn{from{opacity:0}to{opacity:1}}
+.mk-scope .panel{position:absolute;inset:0;max-width:430px;margin:0 auto;background:var(--bg);
+  display:flex;flex-direction:column;box-shadow:0 0 60px rgba(60,30,90,.28);animation:mksup .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes mksup{from{transform:translateY(22px);opacity:.45}to{transform:none;opacity:1}}
+.mk-scope .pbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 6px;
+  background:linear-gradient(180deg,rgba(255,250,253,.94) 55%,rgba(255,250,253,0));
+  position:relative;z-index:4}
+.mk-scope .pbar .pttl{font-size:13px;font-weight:800;letter-spacing:-.3px}
+.mk-scope .iconb{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:16px;line-height:1;
+  color:var(--ink);background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 5px 14px -10px rgba(90,50,110,.8),inset 0 1px 0 #fff;backdrop-filter:blur(8px)}
+.mk-scope .iconb:active{transform:scale(.94)}
+.mk-scope .iconb[disabled]{opacity:.35;pointer-events:none}
+
+.mk-scope /* ---------- detail ---------- */
+.dscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  padding-bottom:8px}
+.mk-scope .dscroll::-webkit-scrollbar{display:none}
+.mk-scope .gallery{position:relative;margin:0 14px;border-radius:22px;overflow:hidden;background:#F3EAF1;
+  box-shadow:0 18px 36px -24px rgba(80,45,105,.65)}
+.mk-scope .gtrack{display:flex;transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+.mk-scope .gslide{flex:0 0 100%;aspect-ratio:1/1;overflow:hidden;position:relative}
+.mk-scope .gslide img{width:100%;height:100%;object-fit:cover}
+.mk-scope .gslide.zoom img{transform:scale(1.55);object-position:44% 34%}
+.mk-scope .gdots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:2}
+.mk-scope .gdots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(60,30,70,.35)}
+.mk-scope .gdots i.on{background:#fff;width:14px;border-radius:3px}
+.mk-scope .gthumbs{display:flex;gap:6px;padding:8px 14px 0}
+.mk-scope .gthumb{width:46px;height:46px;border-radius:11px;overflow:hidden;border:2px solid transparent;
+  opacity:.62;transition:all .16s ease;background:#F3EAF1}
+.mk-scope .gthumb.on{border-color:var(--cta1);opacity:1}
+.mk-scope .gthumb img{width:100%;height:100%;object-fit:cover}
+.mk-scope .gthumb.zoom img{transform:scale(1.5);object-position:44% 34%}
+.mk-scope .aimark{display:inline-flex;align-items:center;gap:4px;font-size:8.5px;color:var(--muted);letter-spacing:-.1px;
+  margin:7px 2px 0}
+.mk-scope .dinfo{padding:10px 16px 2px;display:flex;flex-direction:column;gap:4px}
+.mk-scope .dbrand{font-size:10px;font-weight:800;color:#8A5A79;letter-spacing:.2px}
+.mk-scope .dname{font-size:22px;font-weight:800;line-height:1.25;letter-spacing:-.7px;margin:0;color:var(--ink)}
+.mk-scope .ddesc{font-size:11.5px;line-height:1.55;color:var(--sub);letter-spacing:-.25px;margin:0}
+.mk-scope .dprice{display:flex;align-items:baseline;gap:6px;margin-top:3px}
+.mk-scope .dprice .pct{font-size:11px;font-weight:800;color:#C43D68}
+.mk-scope .dprice .v{font-size:21px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.mk-scope .dprice .u{font-size:11px;color:var(--sub);font-weight:700}
+.mk-scope .dprice .was{font-size:10.5px;color:var(--muted);text-decoration:line-through}
+.mk-scope .benefits{display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px 0}
+.mk-scope .bchip{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:9px;font-size:9.5px;
+  font-weight:700;color:#5B4B66;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95);
+  letter-spacing:-.1px}
+.mk-scope .dsec{padding:14px 14px 0}
+.mk-scope .dsech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 7px}
+.mk-scope .dsech .t{font-size:13px;font-weight:800;letter-spacing:-.4px}
+.mk-scope .dsech .s{font-size:9.5px;color:var(--sub)}
+.mk-scope .ogroup{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:10px 11px 11px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
+.mk-scope .ogroup+.ogroup{margin-top:8px}
+.mk-scope .olabel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.mk-scope .olabel .n{font-size:11.5px;font-weight:800;letter-spacing:-.3px}
+.mk-scope .olabel .p{font-size:10px;color:var(--sub)}
+.mk-scope .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mk-scope .choices.c3{grid-template-columns:repeat(3,1fr)}
+.mk-scope .choice{position:relative;min-height:40px;padding:5px 8px;border-radius:11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:700;letter-spacing:-.3px;
+  color:var(--sub);background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff;transition:all .15s ease;overflow:hidden}
+.mk-scope .choice .add{font-size:9px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.mk-scope .choice.on{color:#fff;background:linear-gradient(140deg,var(--cta1),var(--cta2));border-color:transparent;
+  box-shadow:0 7px 16px -10px rgba(110,55,145,.9),inset 0 1px 0 rgba(255,255,255,.28)}
+.mk-scope .choice.on .add{color:rgba(255,255,255,.92)}
+.mk-scope .dqty{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);
+  border:1px solid var(--card-line);border-radius:16px;padding:9px 11px;box-shadow:var(--shadow);
+  margin-top:8px}
+.mk-scope .dqty .l{font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.mk-scope .qty{display:flex;align-items:center;gap:1px;padding:2px;border-radius:11px;background:rgba(255,255,255,.86);
+  border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff}
+.mk-scope .qty button{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;font-weight:700;
+  color:#5B2F74;line-height:1}
+.mk-scope .qty button:active{background:rgba(224,91,140,.16)}
+.mk-scope .qty .n{min-width:26px;text-align:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.mk-scope .dtable{background:var(--card);border:1px solid var(--card-line);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow)}
+.mk-scope .drow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 11px;font-size:10.5px;
+  line-height:1.45;letter-spacing:-.15px;color:var(--sub)}
+.mk-scope .drow+.drow{border-top:1px solid var(--line)}
+.mk-scope .drow .k{flex:none;color:var(--muted);min-width:52px}
+.mk-scope .drow .v{text-align:right;color:var(--ink);font-weight:600}
+.mk-scope .dbottom{flex:none;display:flex;align-items:center;gap:7px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,253,251,.9);border-top:1px solid rgba(255,255,255,.98);backdrop-filter:blur(16px)}
+.mk-scope .dsum{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+.mk-scope .dsum .k{font-size:9px;color:var(--sub);font-weight:600}
+.mk-scope .dsum .v{font-size:18px;font-weight:800;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-scope .dsum .v .u{font-size:10.5px;font-weight:700;color:var(--sub);margin-left:1px}
+.mk-scope .dbottom .cta{height:46px;flex:none;padding:0 13px;font-size:13px;min-width:88px}
+.mk-scope .dbottom .cta.buy{min-width:96px}
+
+.mk-scope /* ---------- checkout ---------- */
+.costeps{display:flex;align-items:center;gap:5px;padding:0 14px 8px}
+.mk-scope .costep{flex:1;display:flex;flex-direction:column;gap:4px}
+.mk-scope .costep i{height:3px;border-radius:2px;background:rgba(120,90,140,.18);display:block}
+.mk-scope .costep.on i{background:linear-gradient(90deg,var(--cta1),var(--cta2))}
+.mk-scope .costep.done i{background:#B79FCF}
+.mk-scope .costep span{font-size:8.5px;color:var(--muted);font-weight:700;letter-spacing:-.1px}
+.mk-scope .costep.on span{color:var(--ink)}
+.mk-scope .cobody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0 14px 12px;display:flex;
+  flex-direction:column;gap:9px}
+.mk-scope .cobody::-webkit-scrollbar{display:none}
+.mk-scope .cocard{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:11px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9)}
+.mk-scope .cocard h3{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:-.3px;display:flex;
+  align-items:center;justify-content:space-between;gap:8px}
+.mk-scope .cocard h3 .h{font-size:9.5px;font-weight:600;color:var(--sub)}
+.mk-scope .addr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 0;font-size:11px;
+  color:var(--sub);line-height:1.45}
+.mk-scope .addr b{color:var(--ink);font-weight:700}
+.mk-scope .oitem{display:flex;align-items:center;gap:8px;padding:6px 0}
+.mk-scope .oitem+.oitem{border-top:1px solid var(--line)}
+.mk-scope .oitem .th{width:40px;height:40px;border-radius:9px;overflow:hidden;flex:none;background:#F3EAF1}
+.mk-scope .oitem .th img{width:100%;height:100%;object-fit:cover}
+.mk-scope .oitem .nm{min-width:0;flex:1;font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1.3}
+.mk-scope .oitem .nm small{display:block;font-size:9.5px;color:var(--sub);font-weight:600;margin-top:1px}
+.mk-scope .oitem .pr{font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.mk-scope .cmp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mk-scope .cmp button{height:30px;padding:0 10px;border-radius:9px;font-size:10.5px;font-weight:700;color:var(--sub);
+  background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95)}
+.mk-scope .cmp button.on{color:#fff;background:#5B2F74;border-color:transparent}
+.mk-scope .memo{width:100%;height:40px;border-radius:11px;padding:0 11px;border:1px solid rgba(255,255,255,.95);
+  background:rgba(255,255,255,.8);font-size:11.5px;box-shadow:inset 0 1px 0 #fff}
+.mk-scope .memo::placeholder{color:var(--muted)}
+.mk-scope .paytabs{display:flex;gap:4px;padding:4px;border-radius:15px;background:var(--deck);
+  border:1px solid var(--deck-line)}
+.mk-scope .paytabs button{flex:1;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:var(--sub)}
+.mk-scope .paytabs button .dot{width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font-size:8px;
+  font-weight:800;color:#fff}
+.mk-scope .paytabs button.on{background:#fff;color:var(--ink);box-shadow:0 5px 12px -10px rgba(90,50,110,.9)}
+.mk-scope .payhint{font-size:10px;line-height:1.5;color:var(--sub);letter-spacing:-.15px;margin:7px 1px 0}
+.mk-scope .cardlist{display:flex;flex-direction:column;gap:6px}
+.mk-scope .cardopt{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;
+  background:rgba(255,255,255,.7);border:1.5px solid transparent;transition:all .15s ease;text-align:left}
+.mk-scope .cardopt.on{border-color:var(--cta2);background:#fff;box-shadow:0 7px 16px -12px rgba(90,50,110,.9)}
+.mk-scope .cardopt .cc{width:34px;height:24px;border-radius:6px;flex:none;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#F6E7C8,#E8D6FF)}
+.mk-scope .cardopt .cc:before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:rgba(80,50,110,.18)}
+.mk-scope .cardopt .cc:after{content:"";position:absolute;right:5px;bottom:4px;width:9px;height:9px;border-radius:50%;
+  background:rgba(255,255,255,.75)}
+.mk-scope .cardopt .ci{min-width:0;flex:1}
+.mk-scope .cardopt .cn{font-size:11.5px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:4px}
+.mk-scope .cardopt .cn .tag{font-size:8px;font-weight:800;color:#8A2E4E;background:#FFE0EC;border-radius:5px;padding:2px 4px}
+.mk-scope .cardopt .cd{font-size:9.5px;color:var(--sub);letter-spacing:-.1px;font-variant-numeric:tabular-nums;margin-top:1px}
+.mk-scope .radio{width:18px;height:18px;border-radius:50%;border:2px solid rgba(120,90,140,.3);flex:none;display:grid;
+  place-items:center}
+.mk-scope .cardopt.on .radio{border-color:var(--cta2)}
+.mk-scope .cardopt.on .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--cta2)}
+.mk-scope .othercard{margin-top:7px;border-top:1px dashed rgba(110,80,130,.2);padding-top:7px}
+.mk-scope .linkbtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 2px;
+  font-size:11px;font-weight:700;color:#5B2F74}
+.mk-scope .linkbtn .ar{font-size:13px;color:var(--muted);transition:transform .2s ease}
+.mk-scope .linkbtn.open .ar{transform:rotate(90deg)}
+.mk-scope .form{display:flex;flex-direction:column;gap:7px;margin-top:7px}
+.mk-scope .frow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mk-scope .field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mk-scope .field label{font-size:9.5px;font-weight:700;color:var(--sub);padding-left:3px;letter-spacing:-.1px}
+.mk-scope .field input, .mk-scope .field select{height:42px;border-radius:11px;padding:0 10px;font-size:12.5px;letter-spacing:-.1px;
+  border:1.5px solid rgba(255,255,255,.95);background:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff;
+  font-variant-numeric:tabular-nums;width:100%;appearance:none;-webkit-appearance:none}
+.mk-scope .field input::placeholder{color:rgba(100,80,115,.45)}
+.mk-scope .field input:focus, .mk-scope .field select:focus{outline:none;border-color:#A98AD8;background:#fff}
+.mk-scope .field.bad input, .mk-scope .field.bad select{border-color:#D6416D;background:#FFF5F8}
+.mk-scope .field .err{font-size:8.5px;color:#B02C52;font-weight:700;padding-left:3px;min-height:0}
+.mk-scope .field select{background-image:linear-gradient(45deg,transparent 50%,#7E6C88 50%),linear-gradient(135deg,#7E6C88 50%,transparent 50%);
+  background-position:calc(100% - 15px) 18px,calc(100% - 10px) 18px;background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat}
+.mk-scope .benefitrow{display:flex;align-items:center;gap:8px;padding:7px 0}
+.mk-scope .benefitrow+.benefitrow{border-top:1px solid var(--line)}
+.mk-scope .benefitrow .bi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex:none;
+  background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95)}
+.mk-scope .benefitrow .bt{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.mk-scope .benefitrow .bt b{font-size:10.5px;font-weight:800;letter-spacing:-.2px}
+.mk-scope .benefitrow .bt small{font-size:9px;color:var(--sub);letter-spacing:-.1px}
+.mk-scope .benefitrow .sw{width:38px;height:22px}
+.mk-scope .benefitrow .sw:before{width:16px;height:16px}
+.mk-scope .benefitrow .sw.on:before{transform:translateX(16px)}
+.mk-scope .benefitrow .auto{font-size:8.5px;font-weight:800;color:#1F7A5A;background:#D8F3E7;border-radius:6px;padding:2px 5px}
+.mk-scope .sumlist{display:flex;flex-direction:column;gap:4px}
+.mk-scope .sumrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--sub)}
+.mk-scope .sumrow .v{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.mk-scope .sumrow.minus .v{color:#C43D68}
+.mk-scope .sumtotal{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px;padding-top:8px;
+  border-top:1px dashed rgba(110,80,130,.24)}
+.mk-scope .sumtotal .k{font-size:11.5px;font-weight:800}
+.mk-scope .sumtotal .v{font-size:22px;font-weight:800;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.mk-scope .sumtotal .v .u{font-size:11px;color:var(--sub);margin-left:1px}
+.mk-scope .trust{display:flex;align-items:center;gap:6px;justify-content:center;font-size:9px;color:var(--muted);
+  letter-spacing:-.1px;padding:1px 0 2px}
+.mk-scope .trust b{color:#5B4B66;font-weight:700}
+.mk-scope .failtoggle{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
+  background:rgba(255,236,210,.55);border:1px dashed rgba(190,130,60,.45);font-size:9.5px;color:#7A5410;
+  line-height:1.35;letter-spacing:-.1px;font-weight:600}
+.mk-scope .failtoggle .sw{width:36px;height:21px}
+.mk-scope .failtoggle .sw:before{width:15px;height:15px}
+.mk-scope .failtoggle .sw.warn.on:before{transform:translateX(15px)}
+.mk-scope .cofoot{flex:none;padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(255,253,251,.92);border-top:1px solid rgba(255,255,255,.98);backdrop-filter:blur(16px);
+  display:flex;flex-direction:column;gap:6px}
+.mk-scope .cofoot .cta{height:50px}
+.mk-scope .coback{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:700;
+  color:var(--sub);padding:2px}
+.mk-scope .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);
+  border-top-color:#fff;animation:mksspin .7s linear infinite;flex:none}
+@keyframes mksspin{to{transform:rotate(360deg)}}
+.mk-scope .busy{position:absolute;inset:0;z-index:5;background:rgba(255,250,253,.9);backdrop-filter:blur(4px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:0;
+  animation:mksfadeIn .2s ease}
+.mk-scope .busy .bigspin{width:42px;height:42px;border-radius:50%;border:4px solid rgba(120,90,140,.18);
+  border-top-color:var(--cta1);border-right-color:var(--cta2);animation:mksspin .8s linear infinite}
+.mk-scope .busy .bt1{font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+.mk-scope .busy .bt2{font-size:10.5px;color:var(--sub)}
+
+.mk-scope /* ---------- payment result ---------- */
+.result{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;
+  padding:4px 18px calc(14px + env(safe-area-inset-bottom));gap:12px;text-align:center}
+.mk-scope .result::-webkit-scrollbar{display:none}
+.mk-scope .checkwrap{position:relative;width:96px;height:96px;margin:14px auto 0;flex:none;display:grid;place-items:center}
+.mk-scope .checkwrap .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(120,90,220,.16),transparent 68%);
+  animation:mkspulse 2.2s ease-out infinite}
+@keyframes mkspulse{0%{transform:scale(.8);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
+.mk-scope .checkwrap svg{width:76px;height:76px;display:block;filter:drop-shadow(0 10px 18px rgba(60,140,110,.3))}
+.mk-scope .checkwrap .ccircle{fill:#2F9C77;stroke:none;transform-origin:50% 50%;animation:mkspop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mkspop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.mk-scope .checkwrap .chk{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:34;stroke-dashoffset:34;animation:mksdraw .45s .25s ease forwards}
+@keyframes mksdraw{to{stroke-dashoffset:0}}
+.mk-scope .rtitle{font-size:21px;font-weight:800;letter-spacing:-.7px;margin:0}
+.mk-scope .rsub{font-size:11.5px;color:var(--sub);line-height:1.5;letter-spacing:-.2px;margin-top:-6px}
+.mk-scope .ramount{display:flex;flex-direction:column;gap:2px;align-items:center;padding:2px 0}
+.mk-scope .ramount .k{font-size:10px;color:var(--sub);font-weight:600}
+.mk-scope .ramount .v{font-size:29px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.mk-scope .ramount .v .u{font-size:14px;color:var(--sub);margin-left:2px}
+.mk-scope .rcard{background:var(--card);border:1px solid var(--card-line);border-radius:16px;padding:10px 12px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);text-align:left;display:flex;
+  flex-direction:column;gap:5px}
+.mk-scope .rcard h4{margin:0;font-size:11px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px}
+.mk-scope .rcard h4 small{font-size:9px;color:var(--sub);font-weight:600}
+.mk-scope .rrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:10.5px;
+  color:var(--sub);line-height:1.45;letter-spacing:-.15px}
+.mk-scope .rrow .v{color:var(--ink);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.mk-scope .rrow .v.big{font-size:13px}
+.mk-scope .rdemo{display:flex;align-items:flex-start;gap:6px;font-size:10px;line-height:1.5;color:#7A5410;
+  background:rgba(255,236,205,.6);border:1px dashed rgba(180,130,60,.45);border-radius:12px;padding:8px 10px;
+  text-align:left;letter-spacing:-.15px}
+.mk-scope .rdemo b{font-weight:800}
+.mk-scope .rbtns{display:flex;flex-direction:column;gap:7px;margin-top:auto;padding-top:4px}
+.mk-scope .rbtns .cta{height:48px}
+.mk-scope .rbtns .cta.ghost{height:42px}
+
+.mk-scope /* ---------- failure ---------- */
+.failmark{width:78px;height:78px;border-radius:50%;margin:18px auto 2px;display:grid;place-items:center;
+  font-size:32px;color:#fff;background:linear-gradient(140deg,#E4577F,#B23A5D);
+  box-shadow:0 14px 28px -16px rgba(160,40,80,.8),inset 0 1px 0 rgba(255,255,255,.4);
+  animation:mkspop .4s cubic-bezier(.2,1.6,.4,1) both}
+.mk-scope .failcode{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+
+.mk-scope /* ---------- sheet ---------- */
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:#FFFCFA;
+  border-radius:24px 24px 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  border:1px solid rgba(255,255,255,.98);box-shadow:0 -18px 50px -22px rgba(60,30,90,.55);
+  display:flex;flex-direction:column;gap:10px;max-height:90%;animation:mkssheetUp .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes mkssheetUp{from{transform:translateY(36px);opacity:.5}to{transform:none;opacity:1}}
+.mk-scope .sheet .handle{width:40px;height:4px;border-radius:2px;background:rgba(120,90,135,.18);margin:0 auto 2px;flex:none}
+.mk-scope .sheet h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.5px}
+.mk-scope .sheet .ssub{font-size:10.5px;color:var(--sub);line-height:1.45;letter-spacing:-.1px;margin-top:-4px}
+.mk-scope .sheet .sbody{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.mk-scope .sheet .sbody::-webkit-scrollbar{display:none}
+.mk-scope .sbtns{display:flex;gap:7px;flex:none}
+.mk-scope .sbtns button{flex:1;height:44px;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:-.2px}
+.mk-scope .sbtns .ghost{color:#5B2F74;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.98)}
+.mk-scope .sbtns .primary{color:#fff;background:linear-gradient(135deg,var(--cta1),var(--cta2))}
+.mk-scope .rcpt{display:flex;flex-direction:column;gap:8px}
+.mk-scope .rcpt .top{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px dashed rgba(110,80,130,.25)}
+.mk-scope .rcpt .top b{font-size:14px;font-weight:800}
+.mk-scope .rcpt .top small{font-size:10px;color:var(--sub)}
+
+.mk-scope /* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  z-index:95;max-width:88vw;padding:10px 16px;border-radius:14px;text-align:center;line-height:1.4;
+  background:rgba(48,34,60,.94);color:#fff;box-shadow:0 14px 30px -16px rgba(40,20,60,.8);
+  font-size:12px;font-weight:700;letter-spacing:-.2px;opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease}
+.mk-scope .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.mk-scope /* ---------- small screens ---------- */
+@media (max-height:720px){
+  .app{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(6px + env(safe-area-inset-bottom));gap:6px}
+  .top{min-height:40px}
+  .logo{width:36px;height:36px;border-radius:12px}
+  h1{font-size:17px}
+  .gslide{aspect-ratio:1/1}
+  .dname{font-size:20px}
+  .tab{height:43px}
+  .cta{height:46px}
+  .stats{padding:7px 6px}
+}
+@media (max-height:620px){
+
+  .mk-scope .gallery{margin:0 12px}
+  .mk-scope .dname{font-size:18px}
+  .mk-scope .dinfo{padding-top:7px}
+  .mk-scope .dsec{padding-top:10px}
+  .mk-scope .choice{min-height:36px}
+  .mk-scope .dbottom .cta{height:42px;font-size:12px;min-width:78px}
+  .mk-scope .dbottom .cta.buy{min-width:86px}
+  .mk-scope .dsum .v{font-size:16px}
+  .mk-scope .checkwrap{width:82px;height:82px;margin-top:8px}
+  .mk-scope .checkwrap svg{width:66px;height:66px}
+  .mk-scope .ramount .v{font-size:25px}
+  .mk-scope .rtitle{font-size:19px}
+  .mk-scope .result{gap:9px}
+
+}
+@media (max-width:360px){
+
+  .mk-scope .app{padding-left:11px;padding-right:11px}
+  .mk-scope .pcard .body{padding:8px 9px 9px}
+  .mk-scope .pname{font-size:12px}
+  .mk-scope .pprice{font-size:14.5px}
+  .mk-scope .qadd{width:26px;height:26px;font-size:15px}
+  .mk-scope .dbrand{font-size:9px}
+  .mk-scope .dname{font-size:19px}
+  .mk-scope .citem{grid-template-columns:48px minmax(0,1fr) auto;padding:8px;gap:8px}
+  .mk-scope .cthumb{width:48px;height:48px}
+  .mk-scope .cname{font-size:12px}
+  .mk-scope .stepper button{width:23px;height:23px}
+  .mk-scope .stepper .n{min-width:16px}
+  .mk-scope .cta{font-size:13.5px}
+  .mk-scope .tab{font-size:9px}
+  .mk-scope .mode button{font-size:11px}
+  .mk-scope .mode button .fee{font-size:8.5px}
+  .mk-scope .arow{grid-template-columns:42px minmax(0,1fr) auto;padding:7px 8px;gap:8px}
+  .mk-scope .arow .cthumb{width:42px;height:42px}
+  .mk-scope .aname{font-size:12px}
+  .mk-scope .ameta{font-size:9.5px}
+  .mk-scope .ebtn{width:24px;height:24px}
+  .mk-scope .dprice .v{font-size:19px}
+  .mk-scope .cofoot .cta{height:48px;font-size:13.5px}
+  .mk-scope .cardopt .cn{font-size:11px}
+  .mk-scope .sumtotal .v{font-size:20px}
+  .mk-scope .krow.total .v{font-size:19px}
+  .mk-scope .field input, .mk-scope .field select{height:40px;font-size:12px}
+  .mk-scope .rsub{font-size:11px}
+
+}
+.mk-scope /* ============================================================
+   통합 홈페이지 대비: 모든 스타일은 .mk-scope 하위로 스코프
+   ============================================================ */
+.mk-scope{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+
+.mk-scope /* ---------- header account ---------- */
+.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:11px;
+  font-weight:800;color:#fff;background:linear-gradient(140deg,var(--cta1),var(--cta2));
+  box-shadow:0 3px 8px -4px rgba(110,55,145,.8)}
+
+.mk-scope /* ---------- auth ---------- */
+.auth{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px 18px 18px;
+  display:flex;flex-direction:column;gap:10px}
+.mk-scope .auth::-webkit-scrollbar{display:none}
+.mk-scope .ahero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
+.mk-scope .ahero .ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(150deg,#FFE4EF,#EBE4FF);
+  box-shadow:0 10px 22px -16px rgba(120,70,150,.9),inset 0 1px 0 #fff}
+.mk-scope .ahero h2{margin:4px 0 0;font-size:19px;font-weight:800;letter-spacing:-.6px}
+.mk-scope .ahero p{margin:0;font-size:11px;color:var(--sub);line-height:1.5;letter-spacing:-.15px}
+.mk-scope .acard{background:var(--card);border:1px solid var(--card-line);border-radius:18px;padding:12px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);display:flex;flex-direction:column;gap:9px}
+.mk-scope .afield{display:flex;flex-direction:column;gap:3px}
+.mk-scope .afield label{font-size:10px;font-weight:700;color:var(--sub);padding-left:3px;display:flex;
+  justify-content:space-between;gap:8px;letter-spacing:-.1px}
+.mk-scope .afield label em{font-style:normal;font-weight:600;color:var(--muted)}
+.mk-scope .afield input{height:46px;border-radius:12px;padding:0 12px;font-size:13px;width:100%;
+  border:1.5px solid rgba(255,255,255,.95);background:rgba(255,255,255,.88);
+  box-shadow:inset 0 1px 0 #fff;letter-spacing:-.1px}
+.mk-scope .afield input:focus{outline:none;border-color:#A98AD8;background:#fff}
+.mk-scope .afield input::placeholder{color:rgba(100,80,115,.42)}
+.mk-scope .afield.bad input{border-color:#D6416D;background:#FFF5F8}
+.mk-scope .afield .err{font-size:9px;color:#B02C52;font-weight:700;padding-left:3px;line-height:1.35}
+.mk-scope .afield .ok{font-size:9px;color:var(--ok);font-weight:700;padding-left:3px}
+.mk-scope .acheck{display:flex;align-items:flex-start;gap:8px;padding:2px 1px;font-size:10.5px;line-height:1.45;
+  color:var(--sub);letter-spacing:-.15px}
+.mk-scope .afield label.acheck{justify-content:flex-start;align-items:flex-start;padding:2px 1px;
+  font-size:10.5px;font-weight:400;color:var(--sub);line-height:1.45}
+.mk-scope .afield label.acheck span{flex:1;min-width:0;text-align:left}
+.mk-scope .afield label.acheck b{font-size:10.5px}
+.mk-scope .acheck input{width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:#7E5BD6}
+.mk-scope .acheck b{color:var(--ink);font-weight:700}
+.mk-scope .acheck .sub2{display:block;font-size:8.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+.mk-scope .abtn{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14px;font-weight:800;letter-spacing:-.3px;color:#fff;
+  background:linear-gradient(135deg,var(--cta1),var(--cta2));
+  box-shadow:0 12px 24px -14px rgba(110,55,145,.9),inset 0 1px 0 rgba(255,255,255,.28)}
+.mk-scope .abtn:active{transform:scale(.988)}
+.mk-scope .abtn[disabled]{opacity:.45;pointer-events:none;box-shadow:none}
+.mk-scope .abtn.ghost{color:#5B2F74;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.98);box-shadow:none}
+.mk-scope .alinks{display:flex;justify-content:center;gap:14px;padding:1px 0;flex-wrap:wrap}
+.mk-scope .alink{font-size:11px;font-weight:700;color:#6B3E86;text-decoration:underline;text-underline-offset:2px;
+  text-decoration-color:rgba(107,62,134,.4)}
+.mk-scope .asep{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:9px;padding:1px 0}
+.mk-scope .asep:before, .mk-scope .asep:after{content:"";flex:1;height:1px;background:rgba(110,80,130,.18)}
+.mk-scope .ademo{display:flex;align-items:flex-start;gap:6px;font-size:9.5px;line-height:1.5;color:#7A5410;
+  background:rgba(255,236,205,.55);border:1px dashed rgba(180,130,60,.45);border-radius:11px;
+  padding:8px 10px;letter-spacing:-.15px}
+.mk-scope .ademo b{font-weight:800}
+.mk-scope .otp{display:flex;gap:6px;justify-content:center;margin:2px 0}
+.mk-scope .otp input{width:45px;height:54px;text-align:center;font-size:21px;font-weight:800;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.95);background:#fff;box-shadow:inset 0 1px 0 #fff;
+  font-variant-numeric:tabular-nums;padding:0}
+.mk-scope .otp input:focus{outline:none;border-color:#A98AD8}
+.mk-scope .otp input.filled{border-color:#CBB8F5;background:#FBF8FF}
+.mk-scope .otpmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--sub)}
+.mk-scope .otpmeta b{color:#C43D68;font-variant-numeric:tabular-nums;font-weight:800}
+.mk-scope .resend{font-size:10.5px;font-weight:700;color:#6B3E86}
+.mk-scope .resend[disabled]{color:var(--muted);text-decoration:none}
+.mk-scope .demo-code{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;
+  border-radius:12px;background:rgba(255,236,205,.55);border:1px dashed rgba(190,140,70,.5);
+  font-size:9.5px;color:#7A5410;line-height:1.4}
+.mk-scope .demo-code b{font-size:15px;letter-spacing:3px;font-variant-numeric:tabular-nums;color:#5F3F08}
+.mk-scope .mprof{display:flex;align-items:center;gap:11px}
+.mk-scope .mprof .av{width:50px;height:50px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:20px;
+  font-weight:800;color:#fff;background:linear-gradient(140deg,var(--cta1),var(--cta2));
+  box-shadow:0 8px 18px -12px rgba(110,55,145,.9),inset 0 1px 0 rgba(255,255,255,.3)}
+.mk-scope .mprof .nm{font-size:15px;font-weight:800;letter-spacing:-.4px}
+.mk-scope .mprof .em{font-size:10.5px;color:var(--sub);letter-spacing:-.1px;margin-top:1px;word-break:break-all}
+.mk-scope .mset{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 11px;
+  border-radius:12px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.92);font-size:10.5px}
+.mk-scope .mset .l{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mk-scope .mset b{font-weight:800;font-size:10.5px}
+.mk-scope .mset small{font-size:9px;color:var(--sub);line-height:1.4}
+.mk-scope .msec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:3px 2px 0}
+.mk-scope .msec .t{font-size:13px;font-weight:800;letter-spacing:-.4px}
+.mk-scope .msec .c{font-size:10px;color:var(--sub)}
+.mk-scope .authfoot{margin-top:auto;text-align:center;font-size:9.5px;color:var(--muted);letter-spacing:-.1px;
+  padding:12px 0 2px}
+
+.mk-scope /* ---------- PIN ---------- */
+.pinwrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+  padding:14px 12px 12px;min-height:100%}
+.mk-scope .pinlock{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;
+  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 12px 26px -18px rgba(90,50,110,.9),inset 0 1px 0 #fff}
+.mk-scope .pinwrap h2{margin:2px 0 0;font-size:18px;font-weight:800;letter-spacing:-.5px}
+.mk-scope .pinwrap p{margin:0;font-size:10.5px;color:var(--sub);line-height:1.45;max-width:250px;letter-spacing:-.15px}
+.mk-scope .pindots{display:flex;gap:12px;margin:7px 0 1px}
+.mk-scope .pindots i{width:13px;height:13px;border-radius:50%;background:rgba(120,90,140,.18);
+  border:1px solid rgba(120,90,140,.14);transition:all .15s ease}
+.mk-scope .pindots i.on{background:linear-gradient(140deg,var(--cta1),var(--cta2));border-color:transparent;transform:scale(1.06)}
+.mk-scope .pinerr{font-size:10px;font-weight:700;color:#B02C52;min-height:14px;line-height:1.3}
+.mk-scope .keypad{display:grid;grid-template-columns:repeat(3,68px);gap:8px;margin-top:1px}
+.mk-scope .keypad button{height:52px;border-radius:16px;font-size:20px;font-weight:700;color:var(--ink);
+  background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 9px 18px -16px rgba(90,50,110,.9),inset 0 1px 0 #fff;
+  display:grid;place-items:center;transition:transform .1s ease,background .1s ease}
+.mk-scope .keypad button:active{transform:scale(.95);background:#fff}
+.mk-scope .keypad .blank{background:transparent;border:0;box-shadow:none;pointer-events:none}
+.mk-scope .keypad .del{font-size:16px;color:var(--sub)}
+.mk-scope .pinback{margin-top:7px;font-size:11px;font-weight:700;color:#6B3E86;text-decoration:underline;
+  text-underline-offset:2px}
+.mk-scope .demopin{font-size:8.5px;color:var(--muted);line-height:1.5;margin-top:1px;max-width:260px}
+.mk-scope .demopin b{color:#8A5410;font-size:9.5px;letter-spacing:.5px}
+.mk-scope .shake{animation:mksshake .4s ease}
+@keyframes mksshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.mk-scope .exitbtn{height:32px;padding:0 11px;border-radius:16px;font-size:10.5px;font-weight:800;color:#6B3E86;
+  background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.97);
+  box-shadow:0 6px 14px -11px rgba(90,50,110,.9);white-space:nowrap;flex:none}
+.mk-scope .adminbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px 5px}
+.mk-scope .adminbar .hint{font-size:9px;color:var(--sub);line-height:1.4;letter-spacing:-.1px;text-align:right}
+
+.mk-scope /* ---------- footer (재사용 블록) ---------- */
+.sitefoot{margin:14px 0 2px;padding:13px 4px 6px;border-top:1px solid rgba(110,80,130,.14);
+  display:flex;flex-direction:column;gap:7px;text-align:left}
+.mk-scope .sf-brand{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mk-scope .sf-brand b{font-size:13px;font-weight:800;letter-spacing:-.3px}
+.mk-scope .sf-brand span{font-size:9.5px;color:var(--sub)}
+.mk-scope .sf-lines{display:flex;flex-direction:column;gap:3px;font-size:9px;line-height:1.5;color:var(--sub);
+  letter-spacing:-.1px;word-break:keep-all}
+.mk-scope .sf-lines b{font-weight:600;color:#4C3C57}
+.mk-scope .sf-lines .ex{font-style:normal;font-size:7.5px;color:#7A5410;background:rgba(255,231,168,.75);
+  border-radius:4px;padding:1px 3px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.mk-scope .sf-lines a{color:#4C3C57;text-decoration:underline;text-underline-offset:1px}
+.mk-scope .sf-links{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9px;color:var(--muted);margin-top:1px}
+.mk-scope .sf-links button{font-size:9.5px;font-weight:700;color:#5B4B66;text-decoration:underline;text-underline-offset:2px}
+.mk-scope .sf-demo{font-size:8.5px;color:#7A5410;background:rgba(255,236,205,.5);
+  border:1px dashed rgba(180,130,60,.35);border-radius:7px;padding:5px 7px;line-height:1.45}
+.mk-scope .sf-copy{font-size:8.5px;color:var(--muted);letter-spacing:.1px}
+.mk-scope .legal{padding-right:2px;color:var(--sub);font-size:11px;line-height:1.62;letter-spacing:-.15px}
+.mk-scope .legal h4{margin:11px 0 3px;font-size:11.5px;font-weight:800;color:var(--ink)}
+.mk-scope .legal h4:first-child{margin-top:0}
+.mk-scope .legal p{margin:0 0 5px}
+.mk-scope .legal .small{font-size:9.5px;color:var(--muted);margin-top:8px}
+
+@media (min-height:720px){
+
+  .mk-scope .pinwrap{justify-content:center;padding-bottom:30px}
+
+}
+
+@media (max-width:360px){
+
+  .mk-scope .auth{padding-left:14px;padding-right:14px}
+  .mk-scope .otp{gap:5px}
+  .mk-scope .otp input{width:40px;height:50px;font-size:19px}
+  .mk-scope .keypad{grid-template-columns:repeat(3,62px);gap:7px}
+  .mk-scope .keypad button{height:48px;font-size:18px}
+  .mk-scope .afield input{height:44px;font-size:12.5px}
+
+}
+
+@media (prefers-reduced-motion:reduce){
+
+  .mk-scope *, .mk-scope *:before, .mk-scope *:after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important}
+
+}
+
+/* ==========================================================================
+   보기 전환 버튼 (모바일 ↔ 웹) — 세 페이지 공통, 상단 내비 오른쪽 같은 자리
+   ========================================================================== */
+.vw-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:30px;min-width:32px;padding:0 10px;border-radius:10px;flex:0 0 auto;
+  font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+  color:#6B5A76;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 3px 8px -6px rgba(120,70,130,.5),inset 0 1px 0 #fff;
+  cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vw-toggle:active{transform:scale(.97)}
+.vw-toggle .vw-ic{font-size:12px;line-height:1;font-style:normal}
+.vw-toggle .tx,.vw-toggle .tx2{font-style:normal}
+@media (max-width:380px){ .vw-toggle .tx2{display:none} }
+@media (max-width:340px){ .vw-toggle{padding:0 8px} .vw-toggle .tx{display:none} }
+
+/* 웹 레이아웃에서는 조금 더 크게 */
+[data-view="web"] .vw-toggle{height:38px;padding:0 14px;border-radius:12px;font-size:13px;gap:6px}
+[data-view="web"] .vw-toggle .vw-ic{font-size:15px}
+
+/* ==========================================================================
+   쇼핑몰 — 웹(데스크톱) 레이아웃
+   모바일: 상단 헤더 + 하단 탭바 + 상품 2열 카드
+   웹: 1280 기준 상단 가로 내비 · 넓은 여백 · 상품 3~4열 그리드 · 가운데 모달
+   ========================================================================== */
+html[data-view="web"] body.vw-page{height:auto;overflow:auto}
+
+[data-view="web"] .mk-scope{position:relative;inset:auto;height:auto;min-height:100vh;overflow:visible}
+[data-view="web"] body.vw-page .mk-scope .bg{position:fixed}
+
+/* ---------- 프레임 ---------- */
+[data-view="web"] .mk-scope .app{height:auto;max-width:1280px;margin:0 auto;
+  padding:0 40px 40px;gap:0}
+[data-view="web"] .mk-scope .top{min-height:76px;padding:12px 2px;border-bottom:1px solid var(--line);
+  margin-bottom:4px;order:-2}
+[data-view="web"] .mk-scope .logo{width:44px;height:44px;border-radius:14px}
+[data-view="web"] .mk-scope .logo span{font-size:20px}
+[data-view="web"] .mk-scope h1{font-size:23px}
+[data-view="web"] .mk-scope .sub{font-size:12px}
+[data-view="web"] .mk-scope .iconbtn{width:42px;height:42px;border-radius:13px}
+
+/* ---------- 하단 탭 → 상단 가로 내비 ---------- */
+[data-view="web"] body.vw-page .mk-scope .tabs{
+  order:-1;justify-content:flex-start;gap:6px;padding:0 0 16px;background:none;
+  border:0;border-radius:0;box-shadow:none;margin-bottom:2px}
+[data-view="web"] body.vw-page .mk-scope .tabs .tab{
+  flex:0 0 auto;flex-direction:row;gap:6px;height:42px;padding:0 18px;border-radius:12px;font-size:13px}
+[data-view="web"] body.vw-page .mk-scope .tabs .tab .ic svg{width:17px;height:17px}
+
+/* ---------- 스크린을 문서 흐름으로 ---------- */
+[data-view="web"] body.vw-page .mk-scope .screens{display:block;flex:none}
+[data-view="web"] body.vw-page .mk-scope .screen{position:relative;inset:auto;display:none}
+[data-view="web"] body.vw-page .mk-scope .screen.on{display:flex;position:relative;inset:auto;
+  flex-direction:column;gap:14px}
+[data-view="web"] body.vw-page .mk-scope .scroll{flex:none;overflow:visible;height:auto;padding-bottom:0}
+
+/* ---------- 상품 그리드 ---------- */
+[data-view="web"] .mk-scope .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+[data-view="web"] .mk-scope .pcard{border-radius:20px}
+[data-view="web"] .mk-scope .pname{font-size:15px}
+[data-view="web"] .mk-scope .pprice{font-size:17px}
+[data-view="web"] .mk-scope .pcard .body{padding:12px 13px 13px}
+[data-view="web"] .mk-scope .sechead{margin:2px 0 2px}
+[data-view="web"] .mk-scope .st{font-size:19px}
+[data-view="web"] .mk-scope .promo{padding:16px 18px;border-radius:20px}
+[data-view="web"] .mk-scope .ptext .pt1{font-size:15px}
+[data-view="web"] .mk-scope .storeinfo{font-size:12px;padding:14px 16px}
+[data-view="web"] .mk-scope .sitefoot{margin-top:18px;padding-top:18px}
+
+/* ---------- 장바구니 / 주문 ---------- */
+[data-view="web"] .mk-scope .carthead .ct{font-size:19px}
+[data-view="web"] .mk-scope .mode button{height:52px;font-size:13.5px}
+[data-view="web"] .mk-scope .citem{grid-template-columns:78px minmax(0,1fr) auto;padding:14px;gap:14px}
+[data-view="web"] .mk-scope .cthumb{width:78px;height:78px;border-radius:14px}
+[data-view="web"] .mk-scope .checkout{margin-top:12px;border-radius:18px;padding:14px 16px}
+[data-view="web"] .mk-scope .checkout .cta{height:52px;font-size:15px}
+
+/* ---------- 상세 · 결제 · 인증은 가운데 모달로 ---------- */
+[data-view="web"] .mk-scope .overlay{padding:28px;align-items:center;justify-content:center}
+[data-view="web"] .mk-scope .overlay.on{display:flex}
+[data-view="web"] .mk-scope .panel{position:relative;inset:auto;width:min(100%,620px);max-width:none;
+  height:auto;max-height:calc(100vh - 56px);margin:0;border-radius:24px;overflow:hidden;
+  box-shadow:0 40px 90px -40px rgba(40,10,70,.6)}
+[data-view="web"] .mk-scope .panel .pbar{padding:14px 18px 10px}
+[data-view="web"] .mk-scope .dscroll{padding-bottom:12px}
+[data-view="web"] .mk-scope .gallery{margin:0 18px}
+[data-view="web"] .mk-scope .dbottom{padding:12px 18px}
+[data-view="web"] .mk-scope .sheet{position:relative;width:min(100%,620px);max-height:calc(100vh - 120px);
+  border-radius:22px;overflow:auto}
+[data-view="web"] .mk-scope .toast{position:fixed;bottom:32px;font-size:13px;padding:12px 18px}
+
+/* ---------- 사장님 화면 ---------- */
+[data-view="web"] .mk-scope .adminwrap{max-width:980px}
+[data-view="web"] .mk-scope .arow{grid-template-columns:60px minmax(0,1fr) auto;padding:11px 12px}
+
+/* ---------- 모바일 보정: 큰 터치 타깃 ---------- */
+/* 넓은 화면에서 '모바일 버전 보기' → 폰 폭 컬럼으로 */
+@media (min-width:821px){
+  [data-view="mobile"] body.vw-page .mk-scope{max-width:480px;margin:0 auto;left:0;right:0;
+    box-shadow:0 0 0 1px rgba(140,110,160,.14),0 40px 90px -50px rgba(60,20,90,.45)}
+}
+[data-view="mobile"] .mk-scope .demo-chip{display:none}
+[data-view="mobile"] .mk-scope .top{gap:8px}
+[data-view="mobile"] .mk-scope .tabs .tab{min-height:48px}
+[data-view="mobile"] .mk-scope .tabs{padding:5px 4px}
+[data-view="mobile"] .mk-scope .checkout .cta{height:52px}
+
+@media (max-width:1180px){
+  [data-view="web"] .mk-scope .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1500px){
+  [data-view="web"] .mk-scope .app{max-width:1400px;padding:0 56px 48px}
+  [data-view="web"] .mk-scope .grid{gap:22px}
+}
+
+/* ==========================================================================
+   추천 파트너 — 카테고리 칩 + 업체 카드 (샘플 데이터)
+   cafe 안에서는 섹션, board/shop 에서는 푸터 위 짧은 띠
+   ========================================================================== */
+.pt-wrap{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:6px 12px 14px;max-width:540px;margin:0 auto;width:100%}
+.pt-head{position:sticky;top:0;z-index:2;padding:2px 0 8px;
+  background:linear-gradient(180deg,rgba(255,248,245,.98) 72%,rgba(255,248,245,0))}
+.pt-tt{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800;letter-spacing:-.5px}
+.pt-tt em{font-style:normal;font-size:10px;font-weight:800;color:#8A2E4E;background:rgba(255,255,255,.9);
+  border-radius:8px;padding:2px 6px}
+.pt-tt .back{margin-left:auto;font-size:10px;font-weight:700;color:#6B5A76;text-decoration:underline;
+  text-underline-offset:2px}
+.pt-desc{margin:5px 0 0;font-size:10.5px;line-height:1.5;color:#7E6C88;letter-spacing:-.2px}
+.pt-desc b{color:#5B4B66}
+.pt-chips{display:flex;gap:4px;overflow-x:auto;padding:7px 0 3px;scrollbar-width:none}
+.pt-chips::-webkit-scrollbar{display:none}
+.pt-chip{flex:none;height:29px;padding:0 10px;border-radius:10px;font-size:11px;font-weight:700;
+  color:#6B5A76;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 3px 8px -7px rgba(120,70,130,.5);white-space:nowrap;letter-spacing:-.2px}
+.pt-chip.on{color:#fff;background:linear-gradient(150deg,#E05B8C,#7E5BD6);border-color:transparent;
+  box-shadow:0 6px 14px -9px rgba(224,91,140,.75)}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.pt-card{border-radius:14px;overflow:hidden;background:rgba(255,255,255,.8);
+  border:1px solid rgba(255,255,255,.96);box-shadow:0 10px 24px -22px rgba(80,45,105,.6)}
+.pt-img{position:relative;aspect-ratio:16/10;display:grid;place-items:center;font-size:26px}
+.pt-img .rec{position:absolute;left:6px;top:6px;height:18px;padding:0 6px;border-radius:9px;
+  display:inline-flex;align-items:center;gap:3px;font-size:8.5px;font-weight:800;color:#fff;
+  background:linear-gradient(150deg,#E05B8C,#7E5BD6);box-shadow:0 3px 8px -4px rgba(120,40,90,.6)}
+.pt-body{padding:7px 8px 8px}
+.pt-name{font-size:11.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pt-line{font-size:9.5px;color:#7E6C88;margin-top:2px;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pt-reg{margin-top:5px;font-size:9px;font-weight:700;color:#8A7A96;display:flex;align-items:center;gap:3px}
+.pt-empty{grid-column:1/-1;text-align:center;font-size:11px;color:#8A7A96;padding:20px 0}
+
+/* 넓은 화면(웹)에서는 4열 */
+[data-view="web"] .pt-wrap{max-width:1200px;padding:14px 40px 24px}
+[data-view="web"] .pt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+[data-view="web"] .pt-tt{font-size:23px}
+[data-view="web"] .pt-desc{font-size:12.5px}
+[data-view="web"] .pt-img{font-size:38px}
+[data-view="web"] .pt-name{font-size:14px}
+[data-view="web"] .pt-line{font-size:11px}
+[data-view="web"] .pt-reg{font-size:10px}
+[data-view="web"] .pt-chip{height:34px;font-size:12.5px;padding:0 13px}
+
+/* 푸터 위 짧은 띠 (게시판 · 쇼핑몰) */
+.pt-band{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:7px 10px;border-radius:12px;
+  background:linear-gradient(100deg,rgba(255,159,196,.16),rgba(174,156,255,.14));
+  border:1px solid rgba(255,255,255,.9);text-decoration:none;color:#6B5A76;
+  box-shadow:0 6px 16px -16px rgba(80,45,105,.6)}
+.pt-band .k{font-size:9.5px;font-weight:800;color:#8A2E4E;letter-spacing:-.2px;flex:none;
+  background:rgba(255,255,255,.9);border-radius:8px;padding:2px 6px}
+.pt-band .n{font-size:9.5px;color:#77687F;letter-spacing:-.2px;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-band .a{margin-left:auto;flex:none;font-size:9.5px;font-weight:800;color:#5B4B66}
+.pt-band:active{transform:scale(.995)}
+[data-view="web"] .pt-band{padding:10px 14px;border-radius:14px}
+[data-view="web"] .pt-band .k,[data-view="web"] .pt-band .n,[data-view="web"] .pt-band .a{font-size:11.5px}
+
+.sf-links a{font-size:9.5px;font-weight:700;color:#5B4B66;text-decoration:underline;text-underline-offset:2px}
+</style>
+</head>
+<body class="vw-page">
+<div class="mk-scope" id="parisShop">
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <div class="app" id="app">
+    <header class="top" id="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>파</span></div>
+        <div class="titles">
+          <h1>파리(PARIS)</h1>
+          <div class="sub" id="topSub">목동점 · 카페 셀렉트숍</div>
+        </div>
+      </div>
+      <div class="topr">
+        <button class="iconbtn" id="topAuth" type="button" aria-label="로그인 · 마이페이지">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>
+        </button>
+        <button class="iconbtn" id="topCart" type="button" aria-label="장바구니 열기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.2 13H7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          <i class="nbadge" id="topCartN">0</i>
+        </button>
+        <span class="demo-chip"><i></i>데모</span>
+        <button class="vw-toggle" type="button" data-view-toggle aria-label="웹 버전 보기"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">웹 버전</span><span class="tx2"> 보기</span></button>
+      </div>
+    </header>
+
+    <div class="screens">
+      <!-- ================= 상품 ================= -->
+      <section class="screen on" id="scShop" aria-label="상품">
+        <div class="scroll" id="shopScroll">
+          <button class="promo" id="promo" type="button">
+            <span class="pico" aria-hidden="true">🎟️</span>
+            <span class="ptext">
+              <span class="pt1">첫 주문 3,000원 쿠폰</span>
+              <span class="pt2">15,000원 이상 주문 시 결제 단계에서 사용</span>
+            </span>
+            <span class="parr" aria-hidden="true">›</span>
+          </button>
+          <div class="sechead">
+            <div class="st">MD 추천 <em id="prodCount">4</em></div>
+            <div class="sc">오늘 13시 전 주문 · 당일 픽업</div>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="storeinfo">
+            <span aria-hidden="true">📍</span>
+            <span><b>파리(PARIS) 목동점</b> · 서울 양천구 목동중앙북로 33-20, 1층 2호 · 매일 08:00–21:00<br>픽업 15분 · 배달 3,000원 (2만 원 이상 무료)</span>
+          </div>
+
+          <a class="pt-band" href="../cafe/#partner"><span class="k">추천 파트너</span><span class="n">등재비 없이, 직접 검수한 곳만</span><span class="a" aria-hidden="true">전체 보기 &#8250;</span></a>
+          <footer class="sitefoot">
+            <div class="sf-brand"><b>파리(PARIS)</b><span>카페 & 셀렉트숍 · 목동점</span></div>
+            <div class="sf-lines">
+              <span>상호 <b>파리(PARIS)</b></span>
+              <span>대표 <b>박현욱</b></span>
+              <span>사업자등록번호 <b>339-67-00629</b></span>
+              <span>사업장 주소 <b>서울특별시 양천구 목동중앙북로 33-20, 1층 2호(목동)</b></span>
+              <span>업종 <b>음식점업 · 기타 간이 음식점업</b></span>
+              <span>주류판매신고번호 <b>117-5-32603</b></span>
+              <span>통신판매업 신고번호 <b>제2026-서울양천-0000호</b><i class="ex">(임시)</i></span>
+              <span>개인정보 보호책임자 <b>박현욱</b></span>
+              <span>대표전화 <a href="tel:01081823375">010-8182-3375</a></span>
+              <span>이메일 <a href="mailto:whp3569@gmail.com">whp3569@gmail.com</a></span>
+            </div>
+            <div class="sf-links">
+              <button type="button" data-legal="terms">이용약관</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" data-legal="privacy">개인정보처리방침</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" data-legal="refund">환불정책</button><span aria-hidden="true">·</span><a href="../academy/">아카데미</a>
+            </div>
+            <div class="sf-demo">영업용 데모 화면입니다 · 실제 결제·메일 발송이 없습니다</div>
+            <div class="sf-copy">© 2026 파리(PARIS)</div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ================= 장바구니 ================= -->
+      <section class="screen" id="scCart" aria-label="장바구니">
+        <div class="scroll" id="cartScroll">
+          <div class="carthead">
+            <div class="ct">장바구니 <em id="cartN">0</em></div>
+            <div class="cc" id="cartCC">매장 픽업</div>
+          </div>
+          <div class="mode" id="modeSel" role="group" aria-label="수령 방법">
+            <button type="button" data-mode="pickup" class="on"><span class="em" aria-hidden="true">🏃</span>매장 픽업<span class="fee">무료</span></button>
+            <button type="button" data-mode="delivery"><span class="em" aria-hidden="true">🛵</span>배달<span class="fee">3,000원</span></button>
+          </div>
+          <div id="cartList" style="margin-top:9px"></div>
+          <div class="notice" id="cartNotice">
+            <span class="em" aria-hidden="true">💡</span>
+            <span><b>데모 쇼핑몰</b>입니다. 실제 주문·결제는 되지 않고, 결제는 <b>데모 카드</b>로만 진행돼요.</span>
+          </div>
+        </div>
+        <div class="checkout" id="cartFoot">
+          <div class="krow"><span>상품 금액</span><span class="v" id="sumItems">0원</span></div>
+          <div class="krow" id="sumDelivRow"><span>배달비</span><span class="v" id="sumDeliv">0원</span></div>
+          <div class="krow total"><span>총 결제 예정</span><span class="v" id="sumTotal">0<span class="u">원</span></span></div>
+          <button class="cta" id="ctaOrder" type="button">주문하기</button>
+        </div>
+      </section>
+
+      <!-- ================= 관리자 (PIN) ================= -->
+      <section class="screen" id="scAdmin" aria-label="관리자">
+        <div class="scroll" id="adminScroll"><div id="adminBody"></div></div>
+      </section>
+    </div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="주요 메뉴">
+      <button type="button" class="tab on" data-tab="shop" role="tab" aria-selected="true">
+        <span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span>상품
+      </button>
+      <button type="button" class="tab" data-tab="cart" role="tab" aria-selected="false">
+        <span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 13H7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>장바구니
+        <i class="nbadge" id="tabCartN">0</i>
+      </button>
+      <button type="button" class="tab" data-tab="admin" role="tab" aria-selected="false">
+        <span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>관리
+        <i class="nbadge" id="tabAdminN">0</i>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 상품 상세 -->
+  <div class="overlay" id="ovDetail" aria-hidden="true">
+    <div class="scrim" data-close="detail"></div>
+    <div class="panel" id="dPanel" role="dialog" aria-modal="true" aria-label="상품 상세"></div>
+  </div>
+
+  <!-- 주문 / 결제 -->
+  <div class="overlay" id="ovCheckout" aria-hidden="true">
+    <div class="scrim"></div>
+    <div class="panel" id="coPanel" role="dialog" aria-modal="true" aria-label="주문과 결제"></div>
+  </div>
+
+  <!-- 로그인 / 가입 -->
+  <div class="overlay" id="ovAuth" aria-hidden="true">
+    <div class="scrim" data-close="auth"></div>
+    <div class="panel" id="authPanel" role="dialog" aria-modal="true" aria-label="회원 가입과 로그인"></div>
+  </div>
+
+  <!-- 시트 -->
+  <div class="overlay" id="ovSheet" aria-hidden="true">
+    <div class="scrim" data-close="sheet"></div>
+    <div class="sheet" id="sheetCard" role="dialog" aria-modal="true" aria-label="상세 시트"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* ============================================================
+   파리 쇼핑 데모 — 코어 (상품 · 장바구니 · 사장님)
+   ============================================================ */
+'use strict';
+
+const KEY = 'paris-shop-demo-v1';
+const $id = (s) => document.getElementById(s);
+const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* ---------- 상품 데이터 (가격 근거는 최종 보고 참고) ---------- */
+const BASE_PRODUCTS = [
+  {
+    id: 'tumbler', name: '보온 텀블러 500ml', short: '12시간 보온 · 파스텔 3가지 컬러',
+    price: 39000, cat: '굿즈', badge: 'best', badgeText: 'BEST',
+    img: 'images/tumbler.jpg', stock: 7, sold: false, visible: true,
+    desc: '매장에서 쓰는 디자인 그대로 만들었어요. 이중 진공 스테인리스라 12시간 따뜻하게 유지되고, 원터치 뚜껑이라 한 손으로도 열려요. 손잡이 없는 슬림형이라 가방에 쏙 들어갑니다.',
+    benefits: ['무료 각인', '전용 케이스', '픽업 가능'],
+    opts: [
+      { name: '색상', choices: [{ n: '크림' }, { n: '라벤더' }, { n: '민트' }] },
+      { name: '각인', choices: [{ n: '각인 없음' }, { n: '이름 각인', add: 3000 }] }
+    ],
+    info: [['용량', '500ml'], ['소재', '스테인리스 304'], ['구성', '텀블러 + 전용 케이스'], ['배송', '택배 2–3일 · 매장 픽업']]
+  },
+  {
+    id: 'beans', name: '시그니처 블렌드 원두 200g', short: '매장 에스프레소와 같은 미디엄 로스트',
+    price: 18000, cat: '원두', badge: 'hot', badgeText: '인기',
+    img: 'images/beans.jpg', stock: 12, sold: false, visible: true,
+    desc: '매장 에스프레소에 쓰는 하우스 블렌드예요. 견과와 카카오 향이 도는 미디엄 로스트로, 집에서도 매장과 비슷한 맛을 낼 수 있어요. 주문할 때 원하는 분쇄도로 갈아 드립니다.',
+    benefits: ['당일 로스팅', '원하는 분쇄', '픽업 가능'],
+    opts: [
+      { name: '분쇄', choices: [{ n: '홀빈' }, { n: '에스프레소' }, { n: '핸드드립' }] },
+      { name: '용량', choices: [{ n: '200g' }, { n: '500g', add: 24000 }] }
+    ],
+    info: [['원산지', '콜롬비아 · 브라질 블렌드'], ['로스팅', '미디엄'], ['보관', '개봉 후 밀폐 냉동 보관'], ['배송', '택배 2–3일 · 매장 픽업']]
+  },
+  {
+    id: 'cookies', name: '수제 버터 쿠키 세트', short: '매일 아침 굽는 쿠키 6종 · 선물 상자',
+    price: 18000, cat: '디저트', badge: 'new', badgeText: '신상',
+    img: 'images/cookies.jpg', stock: 5, sold: false, visible: true,
+    desc: '매일 아침 매장에서 구워 내는 버터 쿠키 6종이에요. 파스텔 선물 상자에 담아 리본을 묶어 드려요. 12구 구성과 선물 포장을 고를 수 있습니다.',
+    benefits: ['당일 제조', '선물 포장', '픽업 가능'],
+    opts: [
+      { name: '구성', choices: [{ n: '6구' }, { n: '12구', add: 15000 }] },
+      { name: '포장', choices: [{ n: '기본 포장' }, { n: '선물 포장', add: 2000 }] }
+    ],
+    info: [['구성', '버터 쿠키 6종'], ['보관', '상온 5일 · 냉동 14일'], ['알레르기', '밀 · 우유 · 견과류'], ['배송', '택배 2–3일 · 매장 픽업']]
+  },
+  {
+    id: 'giftcard', name: '카페 음료권 (기프티콘)', short: '카카오톡으로 바로 선물 · 유효기간 90일',
+    price: 4700, cat: '기프티콘', badge: '', badgeText: '',
+    img: 'images/giftcard.jpg', stock: 999, sold: false, visible: true,
+    desc: '카카오톡이나 문자로 바로 보낼 수 있는 모바일 음료권이에요. 받은 분이 매장에서 바코드로 교환하면 됩니다. 유효기간은 발송일로부터 90일이에요.',
+    benefits: ['바로 발송', '유효기간 90일', '매장 교환'],
+    opts: [
+      { name: '음료', choices: [{ n: '아메리카노' }, { n: '카페라떼', add: 600 }] },
+      { name: '발송 방법', choices: [{ n: '카카오톡' }, { n: '문자' }] }
+    ],
+    info: [['유효기간', '발송일로부터 90일'], ['사용', '파리 전 지점'], ['환불', '미등록 기프티콘 7일 이내'], ['발송', '결제 후 즉시']]
+  }
+];
+
+/* ---------- 상태 ---------- */
+function seedOrders() {
+  const now = Date.now();
+  const d = new Date(now);
+  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  return [
+    {
+      no: `PR-${ymd}-001`, ts: now - 1000 * 60 * 132, amount: 21000, mode: 'delivery', pay: '데모 카드',
+      status: 2, seen: true, memo: '문 앞에 놓아 주세요',
+      items: [{ pid: 'cookies', name: '수제 버터 쿠키 세트', opt: '12구 · 기본 포장', qty: 1, unit: 33000, total: 33000 }]
+    },
+    {
+      no: `PR-${ymd}-002`, ts: now - 1000 * 60 * 46, amount: 9400, mode: 'pickup', pay: '데모 카드',
+      status: 1, seen: true, memo: '',
+      items: [{ pid: 'giftcard', name: '카페 음료권 (기프티콘)', opt: '아메리카노 · 카카오톡', qty: 2, unit: 4700, total: 9400 }]
+    }
+  ];
+}
+// 첫 주문 금액 보정: 쿠키 12구(33,000) 배달 주문은 배달비 포함 36,000원이 자연스러움
+function normalizeSeed(list) {
+  list.forEach((o) => {
+    if (o.items && o.items.length === 1 && o.items[0].pid === 'cookies' && o.items[0].opt.indexOf('12구') === 0) {
+      o.items[0].total = 33000;
+      o.amount = 36000;
+    }
+  });
+  return list;
+}
+
+function freshState() {
+  return {
+    products: clone(BASE_PRODUCTS),
+    cart: [],
+    mode: 'pickup',
+    orders: normalizeSeed(seedOrders()),
+    unread: 0,
+    adminTab: 'prod'
+  };
+}
+
+let S = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return freshState();
+    const s = JSON.parse(raw);
+    if (!s || !Array.isArray(s.products) || !Array.isArray(s.orders)) return freshState();
+    s.products.forEach((p) => {
+      if (typeof p.sold !== 'boolean') p.sold = false;
+      if (typeof p.visible !== 'boolean') p.visible = true;
+      if (!Array.isArray(p.opts)) p.opts = [];
+    });
+    s.cart = (s.cart || []).filter((c) => s.products.some((p) => p.id === c.pid && p.visible !== false));
+    if (!s.mode) s.mode = 'pickup';
+    if (typeof s.unread !== 'number') s.unread = 0;
+    if (!s.adminTab) s.adminTab = 'prod';
+    return s;
+  } catch (e) {
+    return freshState();
+  }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 실패는 데모에서 무시 */ }
+}
+
+/* ---------- 금액 계산 ---------- */
+function unitPrice(p, sel) {
+  let v = p.price;
+  (p.opts || []).forEach((g, i) => {
+    const c = g.choices[sel[i]] || g.choices[0];
+    v += c.add || 0;
+  });
+  return v;
+}
+function optText(p, sel) {
+  return (p.opts || []).map((g, i) => (g.choices[sel[i]] || g.choices[0]).n).join(' · ');
+}
+function cartLines() {
+  const out = [];
+  (S.cart || []).forEach((ci, idx) => {
+    const p = S.products.find((x) => x.id === ci.pid);
+    if (!p) return;
+    const sel = Array.isArray(ci.sel) ? ci.sel : p.opts.map(() => 0);
+    const unit = unitPrice(p, sel);
+    out.push({ idx, key: ci.pid + '|' + sel.join(','), ci, p, sel, unit, total: unit * ci.qty, sold: !!p.sold || (p.stock <= 0) });
+  });
+  return out;
+}
+function cartTotals() {
+  const lines = cartLines();
+  const subtotal = lines.reduce((a, l) => a + l.total, 0);
+  const qty = lines.reduce((a, l) => a + l.ci.qty, 0);
+  const fee = S.mode === 'delivery' ? (subtotal >= 20000 ? 0 : 3000) : 0;
+  return { lines, subtotal, fee, qty, total: subtotal + fee };
+}
+
+/* ---------- 이미지 / 카드 ---------- */
+function imgHTML(p, cls) {
+  if (p.img) return `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`;
+  return `<div class="ph" aria-hidden="true"><span>${esc(p.name.slice(0, 1))}</span><i>사진 준비 중</i></div>`;
+}
+function badgeHTML(p) {
+  if (!p.badge) return '';
+  const cls = p.badge === 'hot' ? 'hot' : p.badge === 'new' ? 'new' : 'best';
+  return `<span class="badge ${cls}">${esc(p.badgeText)}</span>`;
+}
+function cardHTML(p) {
+  const sold = p.sold || p.stock <= 0;
+  return `<div class="pcard ${sold ? 'sold' : ''}" data-pid="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name)} 상세 보기">
+    <div class="thumb">
+      ${imgHTML(p)}
+      <div class="badges">${badgeHTML(p)}</div>
+      ${sold ? '<div class="soldveil"><b>품절</b></div>' : ''}
+      <span class="aitag">AI 생성 이미지</span>
+    </div>
+    <div class="body">
+      <div class="pname">${esc(p.name)}</div>
+      <div class="pdesc">${esc(p.short)}</div>
+      <div class="prow">
+        <div class="pprice">${Number(p.price).toLocaleString('ko-KR')}<span class="u">원</span></div>
+        <button class="qadd" type="button" data-qadd="${p.id}" ${sold ? 'disabled' : ''} aria-label="${esc(p.name)} 장바구니에 담기">+</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 탭 ---------- */
+function switchTab(name) {
+  document.querySelectorAll('#tabs .tab').forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on'));
+  $id('sc' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('on');
+  if (name === 'cart') renderCart();
+  if (name === 'admin') {
+    renderAdmin();
+    if (adminUnlocked && S.unread > 0) toast('새 주문 ' + S.unread + '건이 들어왔어요');
+  }
+  $id('top').classList.toggle('shrink', name !== 'shop');
+}
+
+/* ---------- 배지 ---------- */
+function renderBadges() {
+  const t = cartTotals();
+  [['topCartN', 0], ['tabCartN', 0]].forEach(([id]) => {
+    const el = $id(id);
+    el.textContent = t.qty;
+    el.classList.toggle('on', t.qty > 0);
+  });
+  const a = $id('tabAdminN');
+  a.textContent = S.unread;
+  a.classList.toggle('on', S.unread > 0);
+  const ao = $id('aoN');
+  if (ao) {
+    ao.textContent = S.orders.length;
+    ao.style.background = S.unread > 0 ? '#E4577F' : '';
+    ao.style.color = S.unread > 0 ? '#fff' : '';
+  }
+}
+
+/* ---------- 상품 ---------- */
+function renderShop() {
+  const list = S.products.filter((p) => p.visible !== false);
+  $id('grid').innerHTML = list.map(cardHTML).join('');
+  $id('prodCount').textContent = list.length;
+}
+
+/* ---------- 장바구니 ---------- */
+function renderCart() {
+  const t = cartTotals();
+  $id('cartN').textContent = t.qty;
+  $id('cartCC').textContent = S.mode === 'delivery' ? '배달 주문' : '매장 픽업';
+  document.querySelectorAll('#modeSel button').forEach((b) => b.classList.toggle('on', b.dataset.mode === S.mode));
+
+  const box = $id('cartList');
+  if (!t.lines.length) {
+    box.innerHTML = `<div class="empty">
+      <div class="bub" aria-hidden="true">🛍️</div>
+      <div class="t">장바구니가 비어 있어요</div>
+      <div class="d">매장에서 쓰는 텀블러부터<br>오늘 구운 쿠키까지 담아 보세요.</div>
+      <button class="go" type="button" data-goshop>상품 보러 가기</button>
+    </div>`;
+    $id('cartFoot').style.display = 'none';
+    $id('cartNotice').style.display = 'none';
+    renderBadges();
+    return;
+  }
+  $id('cartFoot').style.display = '';
+  $id('cartNotice').style.display = '';
+  box.innerHTML = t.lines.map((l) => `
+    <div class="citem" data-key="${esc(l.key)}">
+      <div class="cthumb">${imgHTML(l.p)}</div>
+      <div class="cmain">
+        <div class="cname">${esc(l.p.name)}${l.sold ? '<span class="csold">품절</span>' : ''}</div>
+        <div class="copt">${esc(optText(l.p, l.sel))}</div>
+        <div class="cprice"><b>${won(l.total)}</b>${l.ci.qty > 1 ? ` <span>· ${l.ci.qty}개</span>` : ''}</div>
+      </div>
+      <div class="cside">
+        <button class="cdel" type="button" data-del="${esc(l.key)}" aria-label="${esc(l.p.name)} 삭제">✕</button>
+        <div class="stepper">
+          <button type="button" data-qty="${esc(l.key)}" data-d="-1" aria-label="수량 줄이기">−</button>
+          <span class="n">${l.ci.qty}</span>
+          <button type="button" data-qty="${esc(l.key)}" data-d="1" aria-label="수량 늘리기">+</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  $id('sumItems').textContent = won(t.subtotal);
+  const feeEl = $id('sumDeliv');
+  feeEl.textContent = t.fee ? won(t.fee) : '무료';
+  $id('sumDelivRow').classList.toggle('free', !t.fee);
+  $id('sumTotal').innerHTML = Number(t.total).toLocaleString('ko-KR') + '<span class="u">원</span>';
+  const hasSold = t.lines.some((l) => l.sold);
+  const cta = $id('ctaOrder');
+  cta.disabled = hasSold || !t.lines.length;
+  cta.textContent = hasSold ? '품절 상품을 빼 주세요' : '주문하기 · ' + won(t.total);
+  renderBadges();
+}
+
+function addToCart(pid, sel, qty, silent) {
+  const p = S.products.find((x) => x.id === pid);
+  if (!p) return false;
+  if (p.sold || p.stock <= 0) { toast('지금은 품절된 상품이에요'); return false; }
+  const s = Array.isArray(sel) ? sel.slice() : p.opts.map(() => 0);
+  const q = Math.max(1, Math.min(qty || 1, p.stock > 0 && p.stock < 999 ? p.stock : 99));
+  const key = pid + '|' + s.join(',');
+  const ex = S.cart.find((c) => c.pid === pid && (c.sel || []).join(',') === s.join(','));
+  if (ex) {
+    const max = p.stock > 0 && p.stock < 999 ? p.stock : 99;
+    ex.qty = Math.min(max, ex.qty + q);
+  } else {
+    S.cart.push({ pid, sel: s, qty: q });
+  }
+  save();
+  renderCart();
+  if (!silent) toast('장바구니에 담았어요 · ' + won(unitPrice(p, s) * q));
+  return true;
+}
+
+/* ---------- 상품 상세 ---------- */
+let D = null;
+function openDetail(pid) {
+  const p = S.products.find((x) => x.id === pid);
+  if (!p) return;
+  D = { pid, sel: p.opts.map(() => 0), qty: 1, slide: 0 };
+  renderDetail();
+  $id('ovDetail').classList.add('on');
+  $id('ovDetail').setAttribute('aria-hidden', 'false');
+}
+function closeDetail() {
+  $id('ovDetail').classList.remove('on');
+  $id('ovDetail').setAttribute('aria-hidden', 'true');
+  D = null;
+}
+function detailPrice() {
+  const p = S.products.find((x) => x.id === D.pid);
+  return unitPrice(p, D.sel) * D.qty;
+}
+function renderDetail() {
+  const p = S.products.find((x) => x.id === D.pid);
+  if (!p) return;
+  const sold = p.sold || p.stock <= 0;
+  const slides = [0, 1].map((i) => `<div class="gslide ${i ? 'zoom' : ''}">${imgHTML(p)}</div>`).join('');
+  const thumbs = [0, 1].map((i) => `<button type="button" class="gthumb ${i ? 'zoom' : ''} ${D.slide === i ? 'on' : ''}" data-slide="${i}" aria-label="이미지 ${i + 1}">${imgHTML(p)}</button>`).join('');
+  const dots = [0, 1].map((i) => `<i class="${D.slide === i ? 'on' : ''}"></i>`).join('');
+  const groups = p.opts.map((g, gi) => `
+    <div class="ogroup">
+      <div class="olabel"><span class="n">${esc(g.name)}</span><span class="p">${g.choices.length}가지</span></div>
+      <div class="choices ${g.choices.length === 3 ? 'c3' : ''}">
+        ${g.choices.map((c, ci) => `<button type="button" class="choice ${D.sel[gi] === ci ? 'on' : ''}" data-g="${gi}" data-c="${ci}">
+          <span class="nm">${esc(c.n)}</span>${c.add ? `<span class="add">+${Number(c.add).toLocaleString('ko-KR')}원</span>` : ''}
+        </button>`).join('')}
+      </div>
+    </div>`).join('');
+  const benefits = (p.benefits || []).map((b) => `<span class="bchip">✓ ${esc(b)}</span>`).join('');
+  const infoRows = (p.info || []).map(([k, v]) => `<div class="drow"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('');
+
+  $id('dPanel').innerHTML = `
+    <div class="pbar">
+      <button class="iconb" type="button" data-close="detail" aria-label="뒤로">←</button>
+      <div class="pttl">상품 상세</div>
+      <button class="iconb" type="button" data-gocart aria-label="장바구니 열기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.2 13H7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <i class="nbadge" id="dCartN">${cartTotals().qty}</i>
+      </button>
+    </div>
+    <div class="dscroll" id="dScroll">
+      <div class="gallery">
+        <div class="gtrack" id="gTrack" style="transform:translateX(-${D.slide * 100}%)">${slides}</div>
+        <div class="gdots">${dots}</div>
+      </div>
+      <div class="gthumbs">${thumbs}</div>
+      <div class="aimark">🖼 AI로 생성한 예시 이미지예요 · 실제 상품과 다를 수 있어요</div>
+      <div class="dinfo">
+        <div class="dbrand">파리 목동점 · ${esc(p.cat)}</div>
+        <h2 class="dname">${esc(p.name)}</h2>
+        <p class="ddesc">${esc(p.desc)}</p>
+        <div class="dprice"><span class="v">${Number(p.price).toLocaleString('ko-KR')}</span><span class="u">원</span></div>
+      </div>
+      <div class="benefits">${benefits}</div>
+      ${sold ? `<div class="dsec"><div class="notice" style="background:rgba(255,222,232,.6)"><span class="em">⛔</span><span>지금은 <b>품절</b>된 상품이에요. 사장님 화면에서 재고를 채우면 바로 살 수 있어요.</span></div></div>` : ''}
+      <div class="dsec">
+        <div class="dsech"><div class="t">옵션 선택</div><div class="s">필수</div></div>
+        ${groups || '<div class="ogroup" style="font-size:11px;color:var(--sub)">추가 옵션 없이 바로 담을 수 있어요.</div>'}
+        <div class="dqty">
+          <span class="l">수량${p.stock > 0 && p.stock < 999 ? ` <span style="font-weight:600;color:var(--sub);font-size:10px">· 재고 ${p.stock}개</span>` : ''}</span>
+          <div class="qty">
+            <button type="button" data-dq="-1" aria-label="수량 줄이기">−</button>
+            <span class="n" id="dQty">${D.qty}</span>
+            <button type="button" data-dq="1" aria-label="수량 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="dsec">
+        <div class="dsech"><div class="t">상품 정보</div><div class="s">데모</div></div>
+        <div class="dtable">${infoRows}</div>
+      </div>
+      <div class="dsec" style="padding-bottom:12px">
+        <div class="notice"><span class="em">💳</span><span>결제는 <b>데모 카드</b>로만 진행돼요. 실제 청구는 없습니다.</span></div>
+      </div>
+    </div>
+    <div class="dbottom">
+      <div class="dsum"><div class="k">총 상품 금액</div><div class="v" id="dTotal">${Number(detailPrice()).toLocaleString('ko-KR')}<span class="u">원</span></div></div>
+      <button class="cta ghost" type="button" id="dAdd" ${sold ? 'disabled' : ''}>담기</button>
+      <button class="cta buy" type="button" id="dBuy" ${sold ? 'disabled' : ''}>바로 구매</button>
+    </div>`;
+  $id('dScroll').scrollTop = 0;
+}
+function refreshDetailTotals() {
+  const p = S.products.find((x) => x.id === D.pid);
+  const t = detailPrice();
+  $id('dTotal').innerHTML = Number(t).toLocaleString('ko-KR') + '<span class="u">원</span>';
+  $id('dQty').textContent = D.qty;
+  document.querySelectorAll('#dPanel .choice').forEach((b) => {
+    b.classList.toggle('on', D.sel[+b.dataset.g] === +b.dataset.c);
+  });
+  $id('gTrack').style.transform = `translateX(-${D.slide * 100}%)`;
+  document.querySelectorAll('#dPanel .gthumb').forEach((b) => b.classList.toggle('on', +b.dataset.slide === D.slide));
+  document.querySelectorAll('#dPanel .gdots i').forEach((d, i) => d.classList.toggle('on', i === D.slide));
+  $id('dCartN').textContent = cartTotals().qty;
+}
+
+/* ---------- 사장님 화면 ---------- */
+function statusMeta(s) {
+  return s === 0 ? { t: '접수', c: 's0' } : s === 1 ? { t: '준비중', c: 's1' } : { t: '준비완료', c: 's2' };
+}
+function timeStr(ts) {
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function renderAdmin() {
+  if (!adminUnlocked) { renderPin(); return; }
+  const body = $id('adminBody');
+  const ordersToday = S.orders.length;
+  const revenue = S.orders.reduce((a, o) => a + o.amount, 0);
+  const head = `<div class="adminhead">
+      <div class="at">쇼핑몰 관리자 <span>데모</span></div>
+      <button class="exitbtn" type="button" data-exit-admin>쇼핑몰로 ↩</button>
+    </div>
+    <div class="subtabs" id="adminTabs" role="tablist">
+      <button type="button" data-at="prod" class="${S.adminTab === 'prod' ? 'on' : ''}" role="tab">상품 관리 <em id="apN">${S.products.length}</em></button>
+      <button type="button" data-at="order" class="${S.adminTab === 'order' ? 'on' : ''}" role="tab">주문 <em id="aoN">${S.orders.length}</em></button>
+    </div>
+    <div class="adminbar">
+      <button class="addbtn" type="button" data-addprod>+ 상품 추가</button>
+      <span class="hint">가격·재고·품절·노출 변경은<br>손님 화면에 바로 반영돼요</span>
+    </div>`;
+  const stats = `<div class="stats">
+    <div class="stat"><div class="v">${ordersToday}<span class="u">건</span></div><div class="k">오늘 주문</div></div>
+    <div class="stat"><div class="v">${revenue.toLocaleString('ko-KR')}<span class="u">원</span></div><div class="k">오늘 매출</div></div>
+    <div class="stat"><div class="v">${S.products.filter((p) => p.visible !== false && !p.sold && p.stock > 0).length}<span class="u">개</span></div><div class="k">판매 중 상품</div></div>
+  </div>`;
+
+  if (S.adminTab === 'prod') {
+    body.innerHTML = head + stats + `<div class="alist">${S.products.map((p) => {
+      const sold = p.sold || p.stock <= 0;
+      return `<div class="arow ${p.visible === false ? 'dim' : ''}" data-apid="${p.id}">
+        <div class="cthumb">${imgHTML(p)}</div>
+        <div class="amain">
+          <div class="aname">${esc(p.name)}</div>
+          <div class="ameta">${won(p.price)}<span class="dot">·</span>재고 ${p.stock >= 999 ? '∞' : p.stock}<span class="dot">·</span>${p.visible === false ? '숨김' : sold ? '품절' : '판매중'}</div>
+        </div>
+        <div class="aside">
+          <button class="sw warn ${sold ? 'on' : ''}" type="button" data-sold="${p.id}" aria-label="${esc(p.name)} 품절 전환" aria-pressed="${sold}"></button>
+          <button class="ebtn" type="button" data-edit="${p.id}" aria-label="${esc(p.name)} 수정">✎</button>
+          <button class="ebtn" type="button" data-remove="${p.id}" aria-label="${esc(p.name)} 삭제">✕</button>
+        </div>
+      </div>`;
+    }).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 4px 4px">
+      <div style="font-size:9.5px;color:var(--sub);line-height:1.45">가격·재고·노출은 ✎에서 바꿀 수 있어요.<br>바꾸면 손님 화면에 바로 반영됩니다.</div>
+      <button class="ostep" type="button" data-reset style="flex:none">데이터 초기화</button>
+    </div>`;
+  } else {
+    body.innerHTML = head + stats + (S.orders.length ? S.orders.slice().reverse().map((o) => {
+      const m = statusMeta(o.status);
+      const itemTxt = o.items.map((it) => `${it.name}${it.qty > 1 ? ' ×' + it.qty : ''}`).join(', ');
+      return `<div class="order ${o.status === 0 ? 'new' : ''}" data-ono="${o.no}">
+        <div class="ohead"><div class="ono">${esc(o.no)} <span class="otime">· ${timeStr(o.ts)}</span></div><span class="ost ${m.c}">${m.t}</span></div>
+        <div class="oitems">${esc(itemTxt)}<br>${o.mode === 'delivery' ? '배달' : '매장 픽업'} · ${esc(o.pay)}${o.user ? ' · ' + esc(o.user) : ' · 비회원'}</div>
+        <div class="ofoot"><div><span class="oamt">${won(o.amount)}</span> <span class="opay">결제 완료(데모)</span></div>
+          ${o.status < 2 ? `<button class="ostep" type="button" data-step="${o.no}">${o.status === 0 ? '준비 시작' : '준비 완료'}</button>` : '<span class="opay">수령 대기</span>'}
+        </div>
+      </div>`;
+    }).join('') : `<div class="empty" style="padding:26px 10px"><div class="bub" aria-hidden="true">🧾</div><div class="t">아직 주문이 없어요</div><div class="d">손님이 결제하면 이곳에 바로 쌓여요.</div></div>`);
+  }
+  renderBadges();
+}
+
+/* ---------- 사장님: 시트들 ---------- */
+function openSheet(html) {
+  $id('sheetCard').innerHTML = html;
+  $id('ovSheet').classList.add('on');
+  $id('ovSheet').setAttribute('aria-hidden', 'false');
+}
+function closeSheet() {
+  $id('ovSheet').classList.remove('on');
+  $id('ovSheet').setAttribute('aria-hidden', 'true');
+}
+function editSheet(pid) {
+  const p = S.products.find((x) => x.id === pid);
+  if (!p) return;
+  openSheet(`
+    <div class="handle"></div>
+    <h2>상품 수정</h2>
+    <div class="ssub">${esc(p.name)}</div>
+    <div class="sbody">
+      <div class="frow">
+        <div class="field"><label for="edPrice">가격(원)</label><input id="edPrice" inputmode="numeric" value="${p.price}"></div>
+        <div class="field"><label for="edStock">재고</label><input id="edStock" inputmode="numeric" value="${p.stock}"></div>
+      </div>
+      <div class="cocard" style="box-shadow:none;background:rgba(255,255,255,.55)">
+        <div class="benefitrow"><span class="bi" aria-hidden="true">⛔</span><span class="bt"><b>품절로 표시</b><small>손님 화면에 품절 표시가 돼요</small></span><button type="button" class="sw warn ${(p.sold || p.stock <= 0) ? 'on' : ''}" data-flag="sold" aria-label="품절"></button></div>
+        <div class="benefitrow"><span class="bi" aria-hidden="true">👀</span><span class="bt"><b>손님 화면에 노출</b><small>끄면 상품 목록에서 숨겨져요</small></span><button type="button" class="sw ${p.visible !== false ? 'on' : ''}" data-flag="visible" aria-label="노출"></button></div>
+      </div>
+      <div class="notice"><span class="em">💡</span><span>저장하면 손님 화면에 <b>바로</b> 반영돼요. (데모)</span></div>
+    </div>
+    <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="saveProd" data-id="${p.id}">저장</button></div>`);
+}
+function addSheet() {
+  openSheet(`
+    <div class="handle"></div>
+    <h2>상품 추가</h2>
+    <div class="ssub">사진은 나중에 등록할 수 있어요. 지금은 기본 이미지로 보여요.</div>
+    <div class="sbody">
+      <div class="field"><label for="addName">상품 이름</label><input id="addName" maxlength="24" placeholder="예: 시즌 한정 밀크티"></div>
+      <div class="frow">
+        <div class="field"><label for="addPrice">가격(원)</label><input id="addPrice" inputmode="numeric" placeholder="6500"></div>
+        <div class="field"><label for="addStock">재고</label><input id="addStock" inputmode="numeric" placeholder="10"></div>
+      </div>
+      <div class="field"><label for="addCat">카테고리</label><select id="addCat">
+        <option>음료</option><option>디저트</option><option>원두</option><option>굿즈</option><option>기프티콘</option>
+      </select></div>
+      <div class="notice"><span class="em">🧪</span><span>데모 상품이라 실제 판매·결제는 되지 않아요.</span></div>
+    </div>
+    <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="saveAdd">추가하기</button></div>`);
+}
+function removeConfirm(pid) {
+  const p = S.products.find((x) => x.id === pid);
+  if (!p) return;
+  openSheet(`
+    <div class="handle"></div>
+    <h2>상품을 삭제할까요?</h2>
+    <div class="ssub">${esc(p.name)} · 장바구니에 담긴 것도 함께 사라져요.</div>
+    <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="doRemove" data-id="${p.id}" style="background:linear-gradient(135deg,#D6416D,#A62E55)">삭제</button></div>`);
+}
+function resetConfirm() {
+  openSheet(`
+    <div class="handle"></div>
+    <h2>데모 데이터를 초기화할까요?</h2>
+    <div class="ssub">상품·장바구니·주문이 처음 상태로 돌아가요.</div>
+    <div class="sbtns"><button class="ghost" type="button" data-act="sheetClose">취소</button><button class="primary" type="button" data-act="doReset">초기화</button></div>`);
+}
+
+/* ---------- 토스트 ---------- */
+let toastT = null;
+function toast(msg) {
+  const el = $id('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const tab = t.closest('#tabs .tab');
+  if (tab) { switchTab(tab.dataset.tab); return; }
+
+  const goshop = t.closest('[data-goshop]');
+  if (goshop) { switchTab('shop'); return; }
+
+  const qadd = t.closest('[data-qadd]');
+  if (qadd) {
+    e.stopPropagation();
+    const p = S.products.find((x) => x.id === qadd.dataset.qadd);
+    if (p) addToCart(p.id, p.opts.map(() => 0), 1);
+    return;
+  }
+  const card = t.closest('[data-pid]');
+  if (card) { openDetail(card.dataset.pid); return; }
+
+  const qbtn = t.closest('[data-qty]');
+  if (qbtn) {
+    const key = qbtn.dataset.qty;
+    const line = S.cart.find((c) => {
+      const p = S.products.find((x) => x.id === c.pid);
+      return p && (c.pid + '|' + (c.sel || []).join(',')) === key;
+    });
+    if (line) {
+      const p = S.products.find((x) => x.id === line.pid);
+      const d = +qbtn.dataset.d;
+      const max = p.stock > 0 && p.stock < 999 ? p.stock : 99;
+      line.qty = Math.max(1, Math.min(max, line.qty + d));
+      if (d > 0 && line.qty === max && max < 99) toast('재고가 ' + max + '개 남았어요');
+      save(); renderCart();
+    }
+    return;
+  }
+  const del = t.closest('[data-del]');
+  if (del) {
+    S.cart = S.cart.filter((c) => {
+      const p = S.products.find((x) => x.id === c.pid);
+      return !p || (c.pid + '|' + (c.sel || []).join(',')) !== del.dataset.del;
+    });
+    save(); renderCart(); toast('장바구니에서 뺐어요');
+    return;
+  }
+  const mode = t.closest('#modeSel [data-mode]');
+  if (mode) { S.mode = mode.dataset.mode; save(); renderCart(); return; }
+
+  const at = t.closest('#adminTabs [data-at]');
+  if (at) {
+    S.adminTab = at.dataset.at;
+    if (at.dataset.at === 'order') { S.unread = 0; }
+    save(); renderAdmin();
+    return;
+  }
+  const soldT = t.closest('[data-sold]');
+  if (soldT) {
+    const p = S.products.find((x) => x.id === soldT.dataset.sold);
+    if (p) {
+      p.sold = !(p.sold || p.stock <= 0);
+      save(); renderAdmin(); renderShop();
+      toast(p.sold ? '품절로 바꿨어요 · 손님 화면에 바로 반영' : '판매를 다시 시작했어요');
+    }
+    return;
+  }
+  const editB = t.closest('[data-edit]');
+  if (editB) { editSheet(editB.dataset.edit); return; }
+  const remB = t.closest('[data-remove]');
+  if (remB) { removeConfirm(remB.dataset.remove); return; }
+  const stepB = t.closest('[data-step]');
+  if (stepB) {
+    const o = S.orders.find((x) => x.no === stepB.dataset.step);
+    if (o && o.status < 2) { o.status += 1; save(); renderAdmin(); toast('주문 상태를 바꿨어요'); }
+    return;
+  }
+  const resetB = t.closest('[data-reset]');
+  if (resetB) { resetConfirm(); return; }
+  if (t.closest('[data-addprod]')) { addSheet(); return; }
+  const legal = t.closest('[data-legal]');
+  if (legal) { openLegal(legal.dataset.legal); return; }
+
+  const closeB = t.closest('[data-close]');
+  if (closeB) {
+    const k = closeB.dataset.close;
+    if (k === 'detail') closeDetail();
+    if (k === 'sheet') closeSheet();
+    if (k === 'checkout') closeCheckout();
+    return;
+  }
+  const gocart = t.closest('[data-gocart]');
+  if (gocart) { closeDetail(); switchTab('cart'); return; }
+
+  const flag = t.closest('[data-flag]');
+  if (flag) { flag.classList.toggle('on'); return; }
+
+  const act = t.closest('[data-act]');
+  if (act) { handleSheetAction(act); return; }
+});
+
+/* 상세 패널 내부 */
+$id('dPanel').addEventListener('click', (e) => {
+  const t = e.target;
+  if (!D) return;
+  const p = S.products.find((x) => x.id === D.pid);
+  if (!p) return;
+  const ch = t.closest('.choice');
+  if (ch) { D.sel[+ch.dataset.g] = +ch.dataset.c; refreshDetailTotals(); return; }
+  const thumb = t.closest('.gthumb');
+  if (thumb) { D.slide = +thumb.dataset.slide; refreshDetailTotals(); return; }
+  const dq = t.closest('[data-dq]');
+  if (dq) {
+    const max = p.stock > 0 && p.stock < 999 ? p.stock : 99;
+    const next = Math.max(1, Math.min(max, D.qty + +dq.dataset.dq));
+    if (next === D.qty && +dq.dataset.dq > 0) toast('재고가 ' + max + '개 남았어요');
+    D.qty = next;
+    refreshDetailTotals();
+    return;
+  }
+  if (t.closest('#dAdd')) {
+    if (addToCart(p.id, D.sel, D.qty)) closeDetail();
+    return;
+  }
+  if (t.closest('#dBuy')) {
+    if (addToCart(p.id, D.sel, D.qty, true)) { closeDetail(); openCheckout(); }
+    return;
+  }
+});
+$id('topCart').addEventListener('click', () => switchTab('cart'));
+$id('promo').addEventListener('click', () => toast('쿠폰은 결제 단계에서 쓸 수 있어요'));
+
+/* 관리자 시트 액션 */
+function handleSheetAction(btn) {
+  const act = btn.dataset.act;
+  if (act === 'sheetClose') { closeSheet(); return; }
+  if (act === 'saveProd') {
+    const p = S.products.find((x) => x.id === btn.dataset.id);
+    if (!p) return;
+    const price = parseInt(String($id('edPrice').value).replace(/[^\d]/g, ''), 10);
+    const stock = parseInt(String($id('edStock').value).replace(/[^\d]/g, ''), 10);
+    if (!price || price <= 0) { toast('가격을 확인해 주세요'); return; }
+    if (isNaN(stock) || stock < 0) { toast('재고를 확인해 주세요'); return; }
+    p.price = price;
+    p.stock = stock;
+    p.sold = document.querySelector('#sheetCard [data-flag="sold"]').classList.contains('on') || stock === 0;
+    p.visible = document.querySelector('#sheetCard [data-flag="visible"]').classList.contains('on');
+    if (!p.visible) S.cart = S.cart.filter((c) => c.pid !== p.id);
+    save(); closeSheet(); renderAdmin(); renderShop(); renderCart();
+    toast('저장했어요 · 손님 화면에 반영됐어요');
+    return;
+  }
+  if (act === 'saveAdd') {
+    const name = ($id('addName').value || '').trim();
+    const price = parseInt(String($id('addPrice').value).replace(/[^\d]/g, ''), 10);
+    const stock = parseInt(String($id('addStock').value).replace(/[^\d]/g, ''), 10);
+    if (!name) { toast('상품 이름을 입력해 주세요'); return; }
+    if (!price || price <= 0) { toast('가격을 확인해 주세요'); return; }
+    const p = {
+      id: 'p' + Date.now(), name, price, cat: $id('addCat').value,
+      short: '사장님이 새로 등록한 상품', badge: 'new', badgeText: '새 상품',
+      img: '', stock: isNaN(stock) ? 10 : stock, sold: false, visible: true,
+      desc: '사장님이 사장님 화면에서 직접 등록한 데모 상품이에요. 사진과 설명은 나중에 채울 수 있어요.',
+      benefits: ['새로 등록', '픽업 가능'], opts: [],
+      info: [['분류', $id('addCat').value], ['등록', '사장님 화면 · 데모'], ['배송', '택배 2–3일 · 매장 픽업']]
+    };
+    S.products.unshift(p);
+    save(); closeSheet(); renderAdmin(); renderShop();
+    toast('상품을 추가했어요');
+    return;
+  }
+  if (act === 'doRemove') {
+    const id = btn.dataset.id;
+    S.products = S.products.filter((p) => p.id !== id);
+    S.cart = S.cart.filter((c) => c.pid !== id);
+    save(); closeSheet(); renderAdmin(); renderShop(); renderCart();
+    toast('상품을 삭제했어요');
+    return;
+  }
+  if (act === 'doReset') {
+    S = freshState();
+    save(); closeSheet(); renderAdmin(); renderShop(); renderCart();
+    toast('데모 데이터를 초기화했어요');
+    return;
+  }
+}
+
+/* 헤더 축소 · 키보드 */
+$id('shopScroll').addEventListener('scroll', () => {
+  $id('top').classList.toggle('shrink', $id('shopScroll').scrollTop > 18);
+});
+$id('grid').addEventListener('keydown', (e) => {
+  const card = e.target.closest('[data-pid]');
+  if (card && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); openDetail(card.dataset.pid);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($id('ovSheet').classList.contains('on')) closeSheet();
+  else if ($id('ovCheckout').classList.contains('on')) closeCheckout();
+  else if ($id('ovDetail').classList.contains('on')) closeDetail();
+});
+
+/* ---------- 약관 시트 (푸터에서 열림) ---------- */
+const LEGAL = {
+  terms: { t: '이용약관', b: `
+    <h4>제1조 (목적)</h4><p>이 약관은 파리(데모)가 제공하는 쇼핑몰 데모 화면의 이용 조건을 정합니다.</p>
+    <h4>제2조 (데모 안내)</h4><p>이 화면은 서비스 시연을 위한 데모입니다. 실제 상품 판매, 주문 접수, 결제, 배송은 이루어지지 않습니다.</p>
+    <h4>제3조 (계정)</h4><p>데모 계정은 이용자의 브라우저에만 저장되며, 실제 인증 메일은 발송되지 않습니다. 비밀번호는 평문으로 저장하지 않습니다.</p>
+    <h4>제4조 (책임)</h4><p>데모 화면의 상품·가격·후기 등은 예시이며, 실제 서비스 개시 시 별도의 약관으로 대체됩니다.</p>` },
+  privacy: { t: '개인정보처리방침', b: `
+    <h4>수집하는 항목</h4><p>이메일, 비밀번호(해시 저장), 이름(선택), 휴대폰 번호(선택), 마케팅 정보 수신 동의 여부.</p>
+    <h4>이용 목적</h4><p>회원 식별과 로그인, 주문 내역 확인, 이벤트·소식 안내(별도 동의한 경우).</p>
+    <h4>보관과 파기</h4><p>데모에서는 모든 정보가 이용자 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 브라우저 데이터를 지우면 함께 삭제됩니다.</p>
+    <h4>광고성 정보 수신</h4><p>이벤트·소식 알림은 선택 동의 항목이며, 동의하지 않아도 가입할 수 있습니다. 마이페이지에서 언제든 철회할 수 있습니다.</p>
+    <p class="small">데모 화면이라 실제 개인정보 처리 설비가 없습니다. 실제 서비스에서는 개인정보 보호책임자(박현욱)가 관련 법령에 따라 처리합니다.</p>` },
+  refund: { t: '환불정책', b: `
+    <h4>데모 결제</h4><p>이 데모에서는 실제 결제가 이루어지지 않으므로 환불이 발생하지 않습니다. 결제 화면의 모든 금액은 예시입니다.</p>
+    <h4>실제 서비스 기준(안)</h4><p>제조 음료·디저트는 수령 후 단순 변심 환불이 어려울 수 있습니다. 상품 불량은 수령 당일 매장에서 교환·환불해 드립니다. 기프티콘은 미등록 상태에서 발송일로부터 7일 이내 환불 가능합니다.</p>
+    <p class="small">정확한 기준은 실제 서비스 오픈 시 확정됩니다.</p>` }
+};
+function openLegal(kind) {
+  const L = LEGAL[kind];
+  if (!L) return;
+  openSheet(`<div class="handle"></div><h2>${L.t}</h2>
+    <div class="ssub">파리 데모 · 실제 서비스 약관이 아닙니다</div>
+    <div class="sbody legal">${L.b}</div>
+    <div class="sbtns"><button class="primary" type="button" data-act="sheetClose">확인</button></div>`);
+}
+
+/* ---------- 초기 렌더는 init.js에서 ---------- */
+function renderAll() {
+  renderShop();
+  renderCart();
+  renderAdmin();
+  renderBadges();
+}
+
+
+/* ============================================================
+   파리 쇼핑 데모 — 회원 (가입 · 이메일 인증 · 로그인 · 마이)
+   통합 홈페이지에서 함께 쓸 수 있도록 인증 상태를 Auth 한 곳에서 관리
+   ============================================================ */
+'use strict';
+
+const ADMIN_PIN = '1234';
+const ACC_KEY = 'paris-shop-accounts-v1';
+const SESS_KEY = 'paris-shop-session-v1';
+
+/* ---------- 인증 스토어 ---------- */
+const Auth = (() => {
+  let accounts = {};
+  let user = null;
+  const subs = [];
+  try { accounts = JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch (e) { accounts = {}; }
+  try {
+    const em = localStorage.getItem(SESS_KEY);
+    if (em && accounts[em]) user = Object.assign({ email: em }, accounts[em]);
+  } catch (e) { /* ignore */ }
+
+  function persistAccounts() { try { localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); } catch (e) {} }
+  function persistSession() {
+    try {
+      if (user) localStorage.setItem(SESS_KEY, user.email);
+      else localStorage.removeItem(SESS_KEY);
+    } catch (e) {}
+  }
+  function notify() { subs.forEach((f) => { try { f(user); } catch (e) {} }); }
+  function b64(bytes) { let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); }
+  function salt() { const a = new Uint8Array(16); crypto.getRandomValues(a); return b64(a); }
+
+  async function pbkdf2(pw, saltB64) {
+    if (!window.crypto || !crypto.subtle) throw new Error('이 브라우저에서는 데모 계정을 만들 수 없어요.');
+    const saltBytes = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' }, key, 256);
+    return b64(new Uint8Array(bits));
+  }
+  async function sha256(text) {
+    if (!window.crypto || !crypto.subtle) return '';
+    const bits = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return b64(new Uint8Array(bits));
+  }
+
+  return {
+    get user() { return user; },
+    onChange(fn) { subs.push(fn); },
+    has(email) { return !!accounts[String(email || '').toLowerCase()]; },
+    async signup(d) {
+      const key = String(d.email).toLowerCase();
+      if (accounts[key]) throw new Error('이미 가입된 이메일이에요.');
+      const s = salt();
+      const hash = await pbkdf2(d.pw, s);
+      const phone = String(d.phone || '').replace(/\D/g, '');
+      const acc = {
+        name: (d.name || '').trim(),
+        salt: s, hash,
+        phoneMasked: phone ? phone.slice(0, 3) + '-****-' + phone.slice(-4) : '',
+        phoneHash: phone ? await sha256(phone) : '',
+        marketing: !!d.marketing,
+        created: Date.now()
+      };
+      accounts[key] = acc;
+      persistAccounts();
+      user = Object.assign({ email: key }, acc);
+      persistSession(); notify();
+      return user;
+    },
+    async login(email, pw) {
+      const key = String(email || '').toLowerCase();
+      const acc = accounts[key];
+      if (!acc) throw new Error('이메일 또는 비밀번호를 확인해 주세요.');
+      const h = await pbkdf2(String(pw || ''), acc.salt);
+      if (h !== acc.hash) throw new Error('이메일 또는 비밀번호를 확인해 주세요.');
+      user = Object.assign({ email: key }, acc);
+      persistSession(); notify();
+      return user;
+    },
+    logout() {
+      user = null;
+      persistSession(); notify();
+    },
+    setMarketing(on) {
+      if (!user) return;
+      accounts[user.email].marketing = !!on;
+      user = Object.assign({}, user, { marketing: !!on });
+      persistAccounts(); notify();
+    }
+  };
+})();
+
+/* ---------- 헤더 계정 버튼 ---------- */
+const PERSON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>';
+function renderTopAuth() {
+  const b = $id('topAuth');
+  if (!b) return;
+  if (Auth.user) {
+    const initial = (Auth.user.name || Auth.user.email).trim().slice(0, 1).toUpperCase();
+    b.innerHTML = '<span class="avatar">' + esc(initial) + '</span>';
+    b.setAttribute('aria-label', '마이페이지');
+  } else {
+    b.innerHTML = PERSON_SVG;
+    b.setAttribute('aria-label', '로그인');
+  }
+}
+
+/* ---------- 관리자 PIN ---------- */
+let adminUnlocked = false;
+let pinBuf = '';
+let pinErr = '';
+function lockAdmin() { adminUnlocked = false; pinBuf = ''; pinErr = ''; }
+function renderPin() {
+  $id('adminBody').innerHTML = `<div class="pinwrap">
+    <div class="pinlock" aria-hidden="true">🔒</div>
+    <h2>관리자 입장</h2>
+    <p>사장님 전용 화면이에요.<br>4자리 PIN을 입력해 주세요.</p>
+    <div class="pindots" aria-label="PIN 입력 ${pinBuf.length}/4">
+      ${[0, 1, 2, 3].map((i) => `<i class="${pinBuf.length > i ? 'on' : ''}"></i>`).join('')}
+    </div>
+    <div class="pinerr">${pinErr || '&nbsp;'}</div>
+    <div class="keypad">
+      ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}
+      <button type="button" class="blank" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="del" data-k="del" aria-label="지우기">⌫</button>
+    </div>
+    <button class="pinback" type="button" data-exit-admin>쇼핑몰로 돌아가기</button>
+    <div class="demopin">데모 PIN <b>1234</b> · 실제 서비스에서는 계정 권한으로 보호돼요.<br>입력한 PIN은 저장되지 않아요.</div>
+  </div>`;
+}
+function pinKey(k) {
+  if (k === 'del') { pinBuf = pinBuf.slice(0, -1); pinErr = ''; renderPin(); return; }
+  if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
+  pinBuf += k;
+  if (pinBuf.length === 4) {
+    if (pinBuf === ADMIN_PIN) {
+      adminUnlocked = true; pinBuf = ''; pinErr = '';
+      S.adminTab = 'prod';
+      renderAdmin();
+      toast('관리자 화면으로 들어왔어요');
+    } else {
+      pinErr = 'PIN이 맞지 않아요. 다시 입력해 주세요.';
+      pinBuf = '';
+      renderPin();
+      const el = document.querySelector('#adminBody .pinwrap');
+      if (el) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 450); }
+    }
+    return;
+  }
+  renderPin();
+}
+
+/* ---------- 가입/로그인 상태 ---------- */
+let A = {
+  mode: 'login',
+  form: { name: '', email: '', phone: '', pw: '', pw2: '', terms: false, marketing: false },
+  errs: {},
+  otp: ['', '', '', '', '', ''],
+  code: '',
+  codeExp: 0,
+  resendAt: 0,
+  pending: null,
+  busy: false
+};
+let otpTimer = null;
+
+const digits = (s) => String(s || '').replace(/\D/g, '');
+const emailOK = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
+const phoneOK = (v) => /^01[016789]\d{7,8}$/.test(digits(v));
+function fmtPhone(v) {
+  const d = digits(v).slice(0, 11);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+  if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+  return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+}
+function pwIssues(v) {
+  if (!v) return '비밀번호를 입력해 주세요.';
+  if (v.length < 8) return '8자 이상 입력해 주세요.';
+  if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return '영문과 숫자를 함께 넣어 주세요.';
+  return '';
+}
+function initialOf(u) {
+  return ((u.name || u.email || '?').trim().slice(0, 1) || '?').toUpperCase();
+}
+function openAuth(mode) {
+  if (!mode) mode = Auth.user ? 'mypage' : 'login';
+  A.mode = mode;
+  A.errs = {};
+  renderAuth();
+  $id('ovAuth').classList.add('on');
+  $id('ovAuth').setAttribute('aria-hidden', 'false');
+  if (mode === 'verify') setTimeout(focusOtp, 80);
+}
+function closeAuth() {
+  $id('ovAuth').classList.remove('on');
+  $id('ovAuth').setAttribute('aria-hidden', 'true');
+}
+
+/* ---------- 화면 ---------- */
+function authBar(title) {
+  return `<div class="pbar">
+    <button class="iconb" type="button" data-close="auth" aria-label="닫기">←</button>
+    <div class="pttl">${title}</div>
+    <span style="width:36px"></span>
+  </div>`;
+}
+function fieldHTML(key, label, opts) {
+  opts = opts || {};
+  const v = A.form[key] || '';
+  const err = A.errs[key];
+  return `<div class="afield ${err ? 'bad' : ''}" data-fw="${key}">
+    <label for="af-${key}">${label}${opts.opt ? ' <em>선택</em>' : ''}</label>
+    <input id="af-${key}" data-f="${key}" type="${opts.type || 'text'}" value="${esc(opts.display || v)}"
+      placeholder="${opts.ph || ''}" inputmode="${opts.inputmode || 'text'}"
+      autocomplete="${opts.ac || 'off'}" ${opts.max ? `maxlength="${opts.max}"` : ''}>
+    ${err ? `<div class="err">${esc(err)}</div>` : ''}
+  </div>`;
+}
+function renderAuth() {
+  const el = $id('authPanel');
+  if (A.mode === 'login') el.innerHTML = authBar('로그인') + loginHTML();
+  else if (A.mode === 'signup') el.innerHTML = authBar('회원가입') + signupHTML();
+  else if (A.mode === 'verify') el.innerHTML = authBar('이메일 인증') + verifyHTML();
+  else if (A.mode === 'welcome') el.innerHTML = authBar('가입 완료') + welcomeHTML();
+  else if (A.mode === 'forgot') el.innerHTML = authBar('비밀번호 찾기') + forgotHTML();
+  else if (A.mode === 'forgotDone') el.innerHTML = authBar('비밀번호 찾기') + forgotDoneHTML();
+  else if (A.mode === 'mypage') el.innerHTML = authBar('마이페이지') + mypageHTML();
+  updateOtpUI();
+}
+function loginHTML() {
+  return `<div class="auth">
+    <div class="ahero"><div class="ic" aria-hidden="true">☕</div><h2>다시 만나서 반가워요</h2>
+      <p>로그인하면 주문 내역과 쿠폰을<br>한곳에서 챙길 수 있어요.</p></div>
+    <div class="acard">
+      ${fieldHTML('email', '이메일', { type: 'email', ph: 'paris@example.com', ac: 'email' })}
+      ${fieldHTML('pw', '비밀번호', { type: 'password', ph: '8자 이상', ac: 'current-password' })}
+      ${A.errs.global ? `<div class="err" style="color:#B02C52">${esc(A.errs.global)}</div>` : ''}
+      <button class="abtn" type="button" data-do="login">${A.busy ? '<span class="spin"></span> 로그인 중' : '로그인'}</button>
+      <div class="alinks">
+        <button class="alink" type="button" data-amode="signup">회원가입</button>
+        <button class="alink" type="button" data-amode="forgot">비밀번호 찾기</button>
+      </div>
+    </div>
+    <div class="ademo">🧪 <span><b>데모 계정</b> — 계정은 이 브라우저에만 저장되고 실제 메일 발송은 없어요.</span></div>
+    <div class="authfoot">파리(PARIS) 목동점 · 문의 010-8182-3375</div>
+  </div>`;
+}
+function signupHTML() {
+  return `<div class="auth">
+    <div class="ahero"><div class="ic" aria-hidden="true">🌷</div><h2>파리 회원가입</h2>
+      <p>이메일 인증만 하면 바로 가입돼요.<br>휴대폰은 이벤트·소식 알림에만 써요.</p></div>
+    <div class="acard">
+      ${fieldHTML('name', '이름', { opt: true, ph: '홍길동', max: 20, ac: 'name' })}
+      ${fieldHTML('email', '이메일', { type: 'email', ph: 'paris@example.com', ac: 'email' })}
+      ${fieldHTML('phone', '휴대폰 번호', { ph: '010-0000-0000', inputmode: 'tel', max: 13, display: A.form.phone })}
+      ${fieldHTML('pw', '비밀번호', { type: 'password', ph: '영문 + 숫자 8자 이상', ac: 'new-password' })}
+      ${fieldHTML('pw2', '비밀번호 확인', { type: 'password', ph: '한 번 더 입력', ac: 'new-password' })}
+      <div class="afield ${A.errs.terms ? 'bad' : ''}">
+        <label class="acheck"><input type="checkbox" data-all ${A.form.terms && A.form.marketing ? 'checked' : ''}>
+          <span><b>전체 동의</b><span class="sub2">아래 두 항목을 한 번에 선택해요</span></span></label>
+        <label class="acheck"><input type="checkbox" data-c="terms" ${A.form.terms ? 'checked' : ''}>
+          <span><b>[필수]</b> 만 14세 이상이며 이용약관·개인정보처리방침에 동의합니다.</span></label>
+        <label class="acheck"><input type="checkbox" data-c="marketing" ${A.form.marketing ? 'checked' : ''}>
+          <span>[선택] 이벤트·소식 알림(광고성 정보 수신)에 동의합니다.<span class="sub2">휴대폰 번호로 받아요. 동의하지 않아도 가입할 수 있어요.</span></span></label>
+        ${A.errs.terms ? `<div class="err" style="color:#B02C52">${esc(A.errs.terms)}</div>` : ''}
+        ${A.errs.marketing ? `<div class="err" style="color:#B02C52">${esc(A.errs.marketing)}</div>` : ''}
+      </div>
+      <button class="abtn" type="button" data-do="signup">인증번호 받고 가입하기</button>
+      <div class="alinks"><button class="alink" type="button" data-amode="login">이미 회원이에요 · 로그인</button></div>
+    </div>
+    <div class="ademo">🧪 <span><b>데모 안내</b> — 실제 인증 메일은 발송되지 않아요. 다음 화면에 데모 인증번호가 표시됩니다. 계정은 이 브라우저에만 저장돼요.</span></div>
+  </div>`;
+}
+function verifyHTML() {
+  return `<div class="auth">
+    <div class="ahero"><div class="ic" aria-hidden="true">✉️</div><h2>인증번호를 보냈어요</h2>
+      <p><b>${esc(A.pending ? A.pending.email : '')}</b> 로 6자리를 보냈어요.<br>아래에 입력하면 가입이 끝나요.</p></div>
+    <div class="acard">
+      <div class="otp" role="group" aria-label="인증번호 6자리">
+        ${A.otp.map((v, i) => `<input type="text" data-otp="${i}" value="${esc(v)}" inputmode="numeric"
+          maxlength="1" autocomplete="one-time-code" aria-label="인증번호 ${i + 1}번째 자리" class="${v ? 'filled' : ''}">`).join('')}
+      </div>
+      <div class="otpmeta"><span>남은 시간 <b id="otpTime">3:00</b></span>
+        <button class="resend" type="button" data-do="resend" disabled>재전송 (30초)</button></div>
+      <div class="err" id="otpErr" style="color:#B02C52;font-size:9.5px;font-weight:700;text-align:center;min-height:14px">${esc(A.errs.otp || '')}</div>
+      <button class="abtn" type="button" data-do="verify">인증하고 가입 완료</button>
+      <div class="alinks"><button class="alink" type="button" data-amode="signup">이메일 다시 입력</button></div>
+    </div>
+    <div class="demo-code"><span>데모 인증번호 <b>${esc(A.code)}</b></span><span>실제 메일 발송 없음</span></div>
+    <div class="ademo">🧪 <span>실제 서비스에서는 이메일로 발송돼요. 데모에서는 화면에 표시된 번호를 입력해 주세요.</span></div>
+  </div>`;
+}
+function welcomeHTML() {
+  const u = Auth.user || {};
+  return `<div class="auth">
+    <div class="ahero" style="padding-top:18px"><div class="ic" aria-hidden="true">🎉</div>
+      <h2>가입을 축하해요!</h2>
+      <p><b>${esc(u.name || u.email || '')}</b> 님, 이제 파리의<br>상품과 주문 내역을 한곳에서 볼 수 있어요.</p></div>
+    <div class="acard">
+      <div class="mprof"><div class="av">${esc(initialOf(u))}</div>
+        <div><div class="nm">${esc(u.name || '이름 없음')}</div><div class="em">${esc(u.email || '')}</div></div></div>
+      <div class="mset"><span>휴대폰</span><b>${esc(u.phoneMasked || '등록 안 함')}</b></div>
+      <div class="mset"><span>마케팅 수신</span><b>${u.marketing ? '동의함' : '동의 안 함'}</b></div>
+      <button class="abtn" type="button" data-amode="mypage">마이페이지 보기</button>
+      <button class="abtn ghost" type="button" data-do="shop">쇼핑 시작하기</button>
+    </div>
+    <div class="ademo">🧪 <span>데모 계정이에요. 인증 메일 발송·서버 저장 없이 이 브라우저에만 남아요.</span></div>
+  </div>`;
+}
+function forgotHTML() {
+  return `<div class="auth">
+    <div class="ahero"><div class="ic" aria-hidden="true">🔑</div><h2>비밀번호를 잊으셨나요?</h2>
+      <p>가입한 이메일을 알려 주시면<br>재설정 안내를 보내 드려요.</p></div>
+    <div class="acard">
+      ${fieldHTML('email', '이메일', { type: 'email', ph: 'paris@example.com', ac: 'email' })}
+      <button class="abtn" type="button" data-do="forgot">재설정 안내 받기</button>
+      <div class="alinks"><button class="alink" type="button" data-amode="login">로그인으로 돌아가기</button></div>
+    </div>
+    <div class="ademo">🧪 <span><b>데모</b> — 실제 메일은 발송되지 않고, 안내 화면만 보여 드려요.</span></div>
+  </div>`;
+}
+function forgotDoneHTML() {
+  return `<div class="auth">
+    <div class="ahero" style="padding-top:16px"><div class="ic" aria-hidden="true">📮</div>
+      <h2>안내를 보냈어요</h2>
+      <p>가입된 이메일이라면 재설정 안내가 도착해요.<br>메일이 보이지 않으면 스팸함도 확인해 주세요.</p></div>
+    <div class="acard">
+      <div class="ademo">🧪 <span><b>데모 화면</b> — 실제 이메일은 발송되지 않았습니다.</span></div>
+      <button class="abtn" type="button" data-amode="login">로그인으로 돌아가기</button>
+    </div>
+  </div>`;
+}
+function mypageHTML() {
+  const u = Auth.user;
+  if (!u) { A.mode = 'login'; return loginHTML(); }
+  const mine = S.orders.filter((o) => o.user && o.user.toLowerCase() === u.email.toLowerCase()).slice().reverse();
+  return `<div class="auth">
+    <div class="acard">
+      <div class="mprof"><div class="av">${esc(initialOf(u))}</div>
+        <div style="min-width:0"><div class="nm">${esc(u.name || '이름 없음')}</div><div class="em">${esc(u.email)}</div></div>
+        <button class="alink" type="button" data-do="logout" style="margin-left:auto;flex:none">로그아웃</button></div>
+      <div class="mset"><span>휴대폰</span><b>${esc(u.phoneMasked || '등록 안 함')}</b></div>
+      <div class="mset"><div class="l"><b>마케팅 정보 수신</b><small>이벤트·소식 알림(광고성 정보 수신) 동의</small></div>
+        <button class="sw ${u.marketing ? 'on' : ''}" type="button" data-marketing aria-label="마케팅 수신 동의" aria-pressed="${u.marketing ? 'true' : 'false'}"></button></div>
+      <div class="notice" style="font-size:9px">💡 수신 동의는 언제든 바꿀 수 있어요. 데모 계정이라 실제 발송은 없습니다.</div>
+    </div>
+    <div class="msec"><div class="t">내 주문 내역</div><div class="c">${mine.length}건</div></div>    ${mine.length ? mine.map((o) => {
+      const m = statusMeta(o.status);
+      return `<div class="order">
+        <div class="ohead"><div class="ono">${esc(o.no)} <span class="otime">· ${timeStr(o.ts)}</span></div><span class="ost ${m.c}">${m.t}</span></div>
+        <div class="oitems">${o.items.map((it) => esc(it.name) + (it.qty > 1 ? ' ×' + it.qty : '')).join(', ')}<br>${o.mode === 'delivery' ? '배달' : '매장 픽업'} · ${esc(o.pay)}</div>
+        <div class="ofoot"><span class="oamt">${won(o.amount)}</span><span class="opay">결제 완료(데모)</span></div>
+      </div>`;
+    }).join('') : `<div class="empty" style="padding:24px 10px"><div class="bub" aria-hidden="true">🧾</div>
+      <div class="t">아직 주문 내역이 없어요</div><div class="d">마음에 드는 상품을 담아<br>첫 주문을 시작해 보세요.</div>
+      <button class="go" type="button" data-do="shop">쇼핑하러 가기</button></div>`}
+    <div class="mset" style="justify-content:center;gap:9px;flex-wrap:wrap;font-size:9.5px">
+      <button class="alink" type="button" data-legal="terms">이용약관</button><span aria-hidden="true">·</span>
+      <button class="alink" type="button" data-legal="privacy">개인정보처리방침</button><span aria-hidden="true">·</span>
+      <button class="alink" type="button" data-legal="refund">환불정책</button>
+    </div>
+    <div class="ademo">🧪 <span>데모 계정이라 실제 주문·결제 기록이 아닙니다. 계정은 이 브라우저에만 저장돼요.</span></div>
+  </div>`;
+}
+
+/* ---------- 검증 ---------- */
+function signupErrors() {
+  const f = A.form;
+  const e = {};
+  if (!emailOK(f.email)) e.email = f.email ? '이메일 형식을 확인해 주세요.' : '이메일을 입력해 주세요.';
+  else if (Auth.has(f.email)) e.email = '이미 가입된 이메일이에요.';
+  if (!phoneOK(f.phone)) e.phone = f.phone ? '010-0000-0000 형식으로 입력해 주세요.' : '휴대폰 번호를 입력해 주세요.';
+  const pi = pwIssues(f.pw); if (pi) e.pw = pi;
+  if (f.pw2 !== f.pw) e.pw2 = '비밀번호가 같지 않아요.';
+  if (!f.terms) e.terms = '[필수] 약관에 동의해 주세요.';
+  if (f.marketing && !phoneOK(f.phone)) e.marketing = '마케팅 수신을 원하시면 휴대폰 번호를 입력해 주세요.';
+  return e;
+}
+function updateFieldUI(key) {
+  const wrap = document.querySelector(`#authPanel [data-fw="${key}"]`);
+  if (!wrap) return;
+  const input = wrap.querySelector('input');
+  let old = wrap.querySelector('.err');
+  let msg = A.errs[key] || '';
+  if (input) input.value = key === 'phone' ? fmtPhone(A.form.phone) : A.form[key];
+  if (msg) {
+    wrap.classList.add('bad');
+    if (!old) { old = document.createElement('div'); old.className = 'err'; wrap.appendChild(old); }
+    old.textContent = msg;
+  } else {
+    wrap.classList.remove('bad');
+    if (old) old.remove();
+  }
+}
+
+/* ---------- OTP ---------- */
+function focusOtp() {
+  const first = document.querySelector('#authPanel .otp input');
+  if (first) first.focus();
+}
+function otpValue() { return A.otp.join(''); }
+function updateOtpUI() {
+  if (A.mode !== 'verify') return;
+  const t = $id('otpTime');
+  if (!t) return;
+  const left = Math.max(0, A.codeExp - Date.now());
+  const sec = Math.ceil(left / 1000);
+  t.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  const resend = document.querySelector('#authPanel .resend');
+  if (resend) {
+    const cool = Math.max(0, Math.ceil((A.resendAt - Date.now()) / 1000));
+    resend.disabled = cool > 0;
+    resend.textContent = cool > 0 ? `재전송 (${cool}초)` : '인증번호 재전송';
+  }
+  if (left <= 0) {
+    const err = $id('otpErr');
+    if (err && !A.errs.otp) err.textContent = '인증 시간이 지났어요. 재전송해 주세요.';
+  }
+}
+
+/* ---------- 동작 ---------- */
+async function doLogin() {
+  A.errs = {};
+  if (!emailOK(A.form.email)) A.errs.email = '이메일 형식을 확인해 주세요.';
+  if (!A.form.pw) A.errs.pw = '비밀번호를 입력해 주세요.';
+  if (Object.keys(A.errs).length) { renderAuth(); return; }
+  A.busy = true; renderAuth();
+  try {
+    await Auth.login(A.form.email, A.form.pw);
+    A.busy = false;
+    closeAuth();
+    toast((Auth.user.name || '회원') + '님, 반가워요');
+    renderTopAuth();
+  } catch (err) {
+    A.busy = false;
+    A.errs.global = err.message || '로그인에 실패했어요.';
+    renderAuth();
+  }
+}
+async function submitSignup() {
+  A.errs = signupErrors();
+  if (Object.keys(A.errs).length) { renderAuth(); return; }
+  A.pending = {
+    name: A.form.name.trim(),
+    email: A.form.email.trim().toLowerCase(),
+    pw: A.form.pw,
+    phone: digits(A.form.phone),
+    marketing: !!A.form.marketing
+  };
+  A.code = String(Math.floor(100000 + Math.random() * 900000));
+  A.codeExp = Date.now() + 180000;
+  A.resendAt = Date.now() + 30000;
+  A.otp = ['', '', '', '', '', ''];
+  A.errs = {};
+  A.mode = 'verify';
+  renderAuth();
+  setTimeout(focusOtp, 60);
+  toast('인증번호를 보냈어요 (데모)');
+}
+async function doVerify() {
+  if (Date.now() > A.codeExp) {
+    A.errs.otp = '인증 시간이 지났어요. 재전송해 주세요.';
+    renderAuth(); return;
+  }
+  if (otpValue().length !== 6) { A.errs.otp = '인증번호 6자리를 입력해 주세요.'; renderAuth(); return; }
+  if (otpValue() !== A.code) {
+    A.errs.otp = '인증번호가 맞지 않아요. 다시 확인해 주세요.';
+    A.otp = ['', '', '', '', '', ''];
+    renderAuth(); focusOtp(); return;
+  }
+  try {
+    await Auth.signup(A.pending);
+    A.mode = 'welcome';
+    A.errs = {};
+    A.form = { name: '', email: '', phone: '', pw: '', pw2: '', terms: false, marketing: false };
+    A.pending = null;
+    renderAuth();
+    renderTopAuth();
+  } catch (err) {
+    A.errs.otp = err.message || '가입에 실패했어요.';
+    renderAuth();
+  }
+}
+function resendCode() {
+  A.code = String(Math.floor(100000 + Math.random() * 900000));
+  A.codeExp = Date.now() + 180000;
+  A.resendAt = Date.now() + 30000;
+  A.otp = ['', '', '', '', '', ''];
+  A.errs = {};
+  renderAuth();
+  toast('인증번호를 다시 보냈어요 (데모)');
+}
+function doForgot() {
+  A.errs = {};
+  if (!emailOK(A.form.email)) { A.errs.email = '이메일 형식을 확인해 주세요.'; renderAuth(); return; }
+  A.mode = 'forgotDone';
+  renderAuth();
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const k = t.closest('#adminBody [data-k]');
+  if (k) { pinKey(k.dataset.k); return; }
+  if (t.closest('[data-exit-admin]')) { lockAdmin(); switchTab('shop'); return; }
+
+  if (t.closest('#topAuth')) { openAuth(Auth.user ? 'mypage' : 'login'); return; }
+  if (t.closest('[data-close="auth"]')) { closeAuth(); return; }
+
+  const mk = t.closest('[data-marketing]');
+  if (mk && Auth.user) {
+    Auth.setMarketing(!Auth.user.marketing);
+    renderAuth();
+    toast(Auth.user.marketing ? '마케팅 수신에 동의했어요' : '마케팅 수신을 껐어요');
+    return;
+  }
+  const modeB = t.closest('#authPanel [data-amode]');
+  if (modeB) {
+    A.mode = modeB.dataset.amode;
+    A.errs = {};
+    if (A.mode === 'mypage' && !Auth.user) A.mode = 'login';
+    renderAuth();
+    if (A.mode === 'verify') setTimeout(focusOtp, 60);
+    return;
+  }
+  const all = t.closest('#authPanel [data-all]');
+  if (all) {
+    A.form.terms = all.checked;
+    A.form.marketing = all.checked;
+    renderAuth();
+    return;
+  }
+  const cb = t.closest('#authPanel [data-c]');
+  if (cb) {
+    A.form[cb.dataset.c] = cb.checked;
+    return;
+  }
+  const act = t.closest('#authPanel [data-do]');
+  if (act) {
+    const d = act.dataset.do;
+    if (d === 'login') doLogin();
+    else if (d === 'signup') submitSignup();
+    else if (d === 'verify') doVerify();
+    else if (d === 'resend') resendCode();
+    else if (d === 'forgot') doForgot();
+    else if (d === 'logout') {
+      Auth.logout();
+      closeAuth();
+      toast('로그아웃했어요');
+    } else if (d === 'shop') {
+      closeAuth();
+      switchTab('shop');
+      renderTopAuth();
+    }
+    return;
+  }
+  // 약관 링크(가입 화면) — 시트 위에 열림
+  const legal = t.closest('#authPanel [data-legal]');
+  if (legal) { openLegal(legal.dataset.legal); return; }
+});
+
+/* 입력 */
+$id('authPanel').addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.otp !== undefined) {
+    const i = +el.dataset.otp;
+    const v = digits(el.value).slice(-1);
+    el.value = v;
+    el.classList.toggle('filled', !!v);
+    A.otp[i] = v;
+    A.errs.otp = '';
+    const errEl = $id('otpErr'); if (errEl) errEl.textContent = '';
+    if (v && i < 5) {
+      const next = document.querySelector(`#authPanel [data-otp="${i + 1}"]`);
+      if (next) next.focus();
+    }
+    return;
+  }
+  const f = el.dataset.f;
+  if (!f) return;
+  let v = el.value;
+  if (f === 'phone') { v = fmtPhone(v); el.value = v; }
+  if (f === 'email') v = v.trim();
+  A.form[f] = v;
+  if (A.errs[f]) { delete A.errs[f]; updateFieldUI(f); }
+  if (f === 'pw' || f === 'pw2' || f === 'email' || f === 'phone') {
+    const live = f === 'email' ? (v && !emailOK(v) ? '이메일 형식을 확인해 주세요.' : (v && Auth.has(v) ? '이미 가입된 이메일이에요.' : ''))
+      : f === 'phone' ? (v && !phoneOK(v) ? '010-0000-0000 형식으로 입력해 주세요.' : '')
+      : f === 'pw' ? (v ? pwIssues(v) : '')
+      : (v && v !== A.form.pw ? '비밀번호가 같지 않아요.' : '');
+    if (live) { A.errs[f] = live; updateFieldUI(f); }
+  }
+});
+$id('authPanel').addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.otp !== undefined) {
+    const i = +el.dataset.otp;
+    if (e.key === 'Backspace' && !el.value && i > 0) {
+      const prev = document.querySelector(`#authPanel [data-otp="${i - 1}"]`);
+      if (prev) { prev.focus(); prev.value = ''; A.otp[i - 1] = ''; prev.classList.remove('filled'); }
+      e.preventDefault();
+    }
+  }
+  if (e.key === 'Enter' && A.mode === 'login') doLogin();
+});
+$id('authPanel').addEventListener('paste', (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.otp !== undefined) {
+    const text = digits((e.clipboardData || window.clipboardData).getData('text')).slice(0, 6);
+    if (!text) return;
+    e.preventDefault();
+    A.otp = text.split('').concat(Array(6).fill('')).slice(0, 6);
+    renderAuth();
+    const next = document.querySelector(`#authPanel [data-otp="${Math.min(5, text.length)}"]`);
+    if (next) next.focus();
+  }
+});
+
+Auth.onChange(() => {
+  renderTopAuth();
+  if ($id('ovAuth').classList.contains('on') && (A.mode === 'mypage' || A.mode === 'welcome')) renderAuth();
+});
+
+/* OTP 타이머 */
+otpTimer = setInterval(updateOtpUI, 500);
+
+renderTopAuth();
+
+
+/* ============================================================
+   파리 쇼핑 데모 — 주문 · 결제 (데모 카드 원터치)
+   실제 PG 연동·서버 전송 없음
+   ============================================================ */
+'use strict';
+
+let CO = null;
+
+const CARD_COMPANIES = ['국민카드', '신한카드', '삼성카드', '현대카드', '카카오뱅크', '토스뱅크'];
+const INSTALLMENTS = [['0', '일시불'], ['3', '3개월'], ['6', '6개월']];
+
+function coTotals() {
+  const t = cartTotals();
+  const couponAvail = t.subtotal >= 15000;
+  const coupon = CO && CO.coupon && couponAvail ? Math.min(3000, t.subtotal) : 0;
+  const points = CO && CO.points ? Math.min(1000, Math.max(0, t.subtotal - coupon)) : 0;
+  const total = Math.max(0, t.subtotal + t.fee - coupon - points);
+  return Object.assign({}, t, { coupon, points, total, couponAvail });
+}
+function payLabel() {
+  if (!CO) return '데모 카드';
+  if (CO.method === 'kakao') return '카카오페이 (데모)';
+  if (CO.method === 'naver') return '네이버페이 (데모)';
+  if (CO.other) return (CO.form.company || '카드') + ' (데모)';
+  return '데모 카드';
+}
+function payDetailLabel() {
+  if (CO.method === 'kakao') return '카카오페이 · 앱 이동 없이 데모 처리';
+  if (CO.method === 'naver') return '네이버페이 · 앱 이동 없이 데모 처리';
+  if (CO.other) return (CO.form.company || '카드') + ' · ' + (CO.form.inst === '0' ? '일시불' : CO.form.inst + '개월') + ' · 데모';
+  return '데모 카드 **** ' + (CO.cardId === 'demo2' ? '5678' : '1234') + ' · 국민카드';
+}
+
+function openCheckout() {
+  const t = cartTotals();
+  if (!t.lines.length) { toast('장바구니가 비어 있어요'); return; }
+  if (t.lines.some((l) => l.sold)) { toast('품절 상품을 먼저 빼 주세요'); return; }
+  CO = {
+    step: 1, method: 'card', cardId: 'demo1', other: false,
+    form: { company: '국민카드', inst: '0', num: '', exp: '', pw: '' },
+    errs: {}, coupon: false, points: false, fail: false, busy: false, memo: '', order: null
+  };
+  renderCO();
+  $id('ovCheckout').classList.add('on');
+  $id('ovCheckout').setAttribute('aria-hidden', 'false');
+}
+function closeCheckout() {
+  if (CO && CO.busy) return;
+  $id('ovCheckout').classList.remove('on');
+  $id('ovCheckout').setAttribute('aria-hidden', 'true');
+  CO = null;
+}
+
+/* ---------- 공통 조각 ---------- */
+function stepsHTML(active) {
+  return `<div class="costeps">
+    ${[['주문 확인', 1], ['결제 수단', 2], ['완료', 3]].map(([n, i]) =>
+      `<div class="costep ${active === i ? 'on' : ''} ${active > i ? 'done' : ''}"><i></i><span>${n}</span></div>`).join('')}
+  </div>`;
+}
+function coBar(title) {
+  return `<div class="pbar">
+    <button class="iconb" type="button" data-do="${CO.step === 1 ? 'close' : 'back'}" aria-label="${CO.step === 1 ? '닫기' : '이전'}">←</button>
+    <div class="pttl">${title}</div>
+    <span style="width:36px"></span>
+  </div>`;
+}
+function itemRows(t) {
+  return t.lines.map((l) => `<div class="oitem">
+    <div class="th">${imgHTML(l.p)}</div>
+    <div class="nm">${esc(l.p.name)}<small>${esc(optText(l.p, l.sel))} · ${l.ci.qty}개</small></div>
+    <div class="pr">${won(l.total)}</div>
+  </div>`).join('');
+}
+function modeChips() {
+  return `<div class="cmp">
+    <button type="button" class="${S.mode === 'pickup' ? 'on' : ''}" data-comode="pickup">🏃 매장 픽업</button>
+    <button type="button" class="${S.mode === 'delivery' ? 'on' : ''}" data-comode="delivery">🛵 배달 3,000원</button>
+  </div>`;
+}
+function summaryRows(t) {
+  return `<div class="sumlist">
+    <div class="sumrow"><span>상품 금액</span><span class="v">${won(t.subtotal)}</span></div>
+    <div class="sumrow"><span>배달비</span><span class="v">${t.fee ? won(t.fee) : '무료'}</span></div>
+    ${t.coupon ? `<div class="sumrow minus"><span>첫 주문 쿠폰</span><span class="v">-${won(t.coupon)}</span></div>` : ''}
+    ${t.points ? `<div class="sumrow minus"><span>포인트 사용</span><span class="v">-${won(t.points)}</span></div>` : ''}
+  </div>
+  <div class="sumtotal"><span class="k">최종 결제 금액</span><span class="v">${Number(t.total).toLocaleString('ko-KR')}<span class="u">원</span></span></div>`;
+}
+
+/* ---------- 렌더 ---------- */
+function renderCO() {
+  if (!CO) return;
+  if (CO.step === 3) { renderSuccess(); return; }
+  const t = coTotals();
+  const panel = $id('coPanel');
+  if (CO.step === 1) {
+    panel.innerHTML = coBar('주문 확인') + stepsHTML(1) + `
+      <div class="cobody">
+        <div class="cocard">
+          <h3>수령 방법<span class="h">${S.mode === 'delivery' ? '배달' : '매장 픽업'}</span></h3>
+          ${modeChips()}
+          <div class="addr">
+            <span>${S.mode === 'delivery' ? '배달지' : '픽업 매장'}</span>
+            <b style="text-align:right">${S.mode === 'delivery' ? '서울 양천구 ○○로 00, 000호<br><span style="font-weight:600;color:var(--sub)">데모 배송지</span>' : '파리 목동점<br><span style="font-weight:600;color:var(--sub)">준비 15분 · 매일 08:00–21:00</span>'}</b>
+          </div>
+          <div class="addr"><span>주문자</span><b>${Auth.user ? esc(Auth.user.name || Auth.user.email) : '비회원 주문'}</b></div>
+        </div>
+        <div class="cocard">
+          <h3>주문 상품 <span class="h">${t.qty}개</span></h3>
+          ${itemRows(t)}
+        </div>
+        <div class="cocard">
+          <h3>요청사항 <span class="h">선택</span></h3>
+          <input class="memo" id="coMemo" type="text" maxlength="40" placeholder="예: 덜 달게, 리본 색은 분홍으로" value="${esc(CO.memo)}">
+        </div>
+        <div class="cocard">
+          <h3>결제 금액</h3>
+          <div class="sumlist">
+            <div class="sumrow"><span>상품 금액</span><span class="v">${won(t.subtotal)}</span></div>
+            <div class="sumrow"><span>배달비</span><span class="v">${t.fee ? won(t.fee) : '무료'}</span></div>
+          </div>
+        </div>
+        <div class="trust"><b>데모 결제</b> · 실제 청구 없는 테스트입니다</div>
+      </div>
+      <div class="cofoot">
+        <button class="cta" type="button" data-do="next">결제 수단 선택 · ${won(t.total)}</button>
+        <button class="coback" type="button" data-do="close">장바구니로 돌아가기</button>
+      </div>`;
+    return;
+  }
+
+  if (CO.step === 2) {
+    const cardSection = CO.method === 'card' ? `
+      <div class="cocard">
+        <h3>결제 카드 <span class="h">${CO.other ? '직접 입력' : '등록된 데모 카드'}</span></h3>
+        <div class="cardlist">
+          <button class="cardopt ${!CO.other && CO.cardId === 'demo1' ? 'on' : ''}" type="button" data-card="demo1">
+            <span class="cc" aria-hidden="true"></span>
+            <span class="ci"><span class="cn">데모 카드 <span class="tag">테스트용</span></span><span class="cd">**** 1234 · 국민카드 · 일시불</span></span>
+            <span class="radio" aria-hidden="true"></span>
+          </button>
+          <button class="cardopt ${!CO.other && CO.cardId === 'demo2' ? 'on' : ''}" type="button" data-card="demo2">
+            <span class="cc" aria-hidden="true"></span>
+            <span class="ci"><span class="cn">데모 카드 2</span><span class="cd">**** 5678 · 신한카드 · 일시불</span></span>
+            <span class="radio" aria-hidden="true"></span>
+          </button>
+        </div>
+        <button class="linkbtn ${CO.other ? 'open' : ''}" type="button" data-do="other">
+          <span>${CO.other ? '등록된 데모 카드로 결제' : '다른 카드로 결제'}</span><span class="ar" aria-hidden="true">›</span>
+        </button>
+        ${CO.other ? `<div class="form" id="cardForm">
+          <div class="frow">
+            <div class="field ${CO.errs.company ? 'bad' : ''}"><label for="pf-company">카드사</label>
+              <select id="pf-company" data-pf="company">${CARD_COMPANIES.map((c) => `<option ${CO.form.company === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+              ${CO.errs.company ? `<div class="err">${esc(CO.errs.company)}</div>` : ''}</div>
+            <div class="field"><label for="pf-inst">할부</label>
+              <select id="pf-inst" data-pf="inst">${INSTALLMENTS.map(([v, n]) => `<option value="${v}" ${CO.form.inst === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+          </div>
+          <div class="field ${CO.errs.num ? 'bad' : ''}"><label for="pf-num">카드번호</label>
+            <input id="pf-num" data-pf="num" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000-0000-0000-0000" value="${esc(CO.form.num)}">
+            ${CO.errs.num ? `<div class="err">${esc(CO.errs.num)}</div>` : ''}</div>
+          <div class="frow">
+            <div class="field ${CO.errs.exp ? 'bad' : ''}"><label for="pf-exp">유효기간</label>
+              <input id="pf-exp" data-pf="exp" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="MM/YY" value="${esc(CO.form.exp)}">
+              ${CO.errs.exp ? `<div class="err">${esc(CO.errs.exp)}</div>` : ''}</div>
+            <div class="field ${CO.errs.pw ? 'bad' : ''}"><label for="pf-pw">비밀번호 앞 2자리</label>
+              <input id="pf-pw" data-pf="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="••" value="${esc(CO.form.pw)}">
+              ${CO.errs.pw ? `<div class="err">${esc(CO.errs.pw)}</div>` : ''}</div>
+          </div>
+          <div class="payhint">입력한 카드 정보는 저장하지 않고, 결제 처리 후 바로 사라져요.</div>
+        </div>` : ''}
+      </div>` : `
+      <div class="cocard">
+        <h3>${CO.method === 'kakao' ? '카카오페이' : '네이버페이'}<span class="h">간편결제</span></h3>
+        <div class="payhint" style="margin-top:0">${CO.method === 'kakao'
+          ? '카카오페이 앱으로 이동해 결제해요. 데모에서는 앱 이동 없이 바로 처리돼요.'
+          : '네이버페이로 결제해요. 데모에서는 앱 이동 없이 바로 처리돼요.'}</div>
+        <div class="demoline" style="margin-top:8px">🧪 <span>간편결제 연동은 없어요. 결제 완료 화면까지 데모로 진행됩니다.</span></div>
+      </div>`;
+
+    panel.innerHTML = coBar('결제') + stepsHTML(2) + `
+      <div class="cobody">
+        <div class="paytabs" role="tablist" aria-label="결제 수단">
+          <button type="button" class="${CO.method === 'card' ? 'on' : ''}" data-pm="card"><span class="dot" style="background:#7E5BD6">C</span>카드</button>
+          <button type="button" class="${CO.method === 'kakao' ? 'on' : ''}" data-pm="kakao"><span class="dot" style="background:#E0B100">K</span>카카오페이</button>
+          <button type="button" class="${CO.method === 'naver' ? 'on' : ''}" data-pm="naver"><span class="dot" style="background:#03C75A">N</span>네이버페이</button>
+        </div>
+        ${cardSection}
+        <div class="cocard">
+          <h3>할인과 포인트 <span class="h">데모 혜택</span></h3>
+          <div class="benefitrow">
+            <span class="bi" aria-hidden="true">🎟️</span>
+            <span class="bt"><b>첫 주문 쿠폰 3,000원</b><small>${t.couponAvail ? '지금 주문에 적용할 수 있어요' : '15,000원 이상 주문 시 사용 가능'}</small></span>
+            <button class="sw ${CO.coupon ? 'on' : ''}" type="button" data-benefit="coupon" ${t.couponAvail ? '' : 'disabled style="opacity:.4"'} aria-label="쿠폰 사용" aria-pressed="${CO.coupon}"></button>
+          </div>
+          <div class="benefitrow">
+            <span class="bi" aria-hidden="true">🪙</span>
+            <span class="bt"><b>포인트 1,000P</b><small>보유 포인트에서 사용 (데모)</small></span>
+            <button class="sw ${CO.points ? 'on' : ''}" type="button" data-benefit="points" aria-label="포인트 사용" aria-pressed="${CO.points}"></button>
+          </div>
+        </div>
+        <div class="cocard">
+          <h3>결제 금액 <span class="h">${S.mode === 'delivery' ? '배달' : '매장 픽업'}</span></h3>
+          ${summaryRows(t)}
+        </div>
+        <div class="failtoggle">🧪 <span><b>데모: 결제 실패 재현</b><br>켜면 이번 결제가 승인 거절로 끝나요.</span>
+          <button class="sw warn ${CO.fail ? 'on' : ''}" type="button" data-benefit="fail" style="margin-left:auto;flex:none" aria-label="결제 실패 재현" aria-pressed="${CO.fail}"></button></div>
+        <div class="trust"><b>안전 결제</b> · 카드 정보는 저장되지 않아요</div>
+      </div>
+      <div class="cofoot">
+        <button class="cta" type="button" data-do="pay" ${CO.busy ? 'disabled' : ''}>${Number(t.total).toLocaleString('ko-KR')}원 결제하기</button>
+        <button class="coback" type="button" data-do="back">주문 확인으로</button>
+      </div>` + (CO.busy ? `<div class="busy"><div class="bigspin"></div>
+        <div class="bt1">결제 중입니다</div>
+        <div class="bt2">창을 닫지 마세요 · 데모 카드로 처리 중</div></div>` : '');
+    return;
+  }
+
+  if (CO.step === 'fail') {
+    const t2 = coTotals();
+    panel.innerHTML = coBar('결제 실패') + stepsHTML(2) + `
+      <div class="result">
+        <div class="failmark" aria-hidden="true">!</div>
+        <h2 class="rtitle">결제가 완료되지 않았어요</h2>
+        <p class="rsub">카드 승인이 거절됐어요.<br>한도를 확인하거나 다른 결제 수단을 이용해 주세요.</p>
+        <div class="failcode">승인 거절 · 한도 초과 (DEMO-5001)</div>
+        <div class="rcard">
+          <div class="rrow"><span>결제 예정 금액</span><span class="v big">${won(t2.total)}</span></div>
+          <div class="rrow"><span>결제 수단</span><span class="v">${esc(payLabel())}</span></div>
+        </div>
+        <div class="rdemo">🧪 <span><b>데모 화면</b> — '결제 실패 재현' 설정으로 만들어진 실패예요. 다시 시도하면 설정이 풀립니다.</span></div>
+        <div class="rbtns">
+          <button class="cta" type="button" data-do="retry">다시 시도</button>
+          <button class="cta ghost" type="button" data-do="cancel">장바구니로 돌아가기</button>
+        </div>
+      </div>`;
+    return;
+  }
+}
+
+/* ---------- 카드 입력 ---------- */
+const cardDigits = (v) => String(v || '').replace(/\D/g, '');
+function fmtCardNum(v) {
+  const d = cardDigits(v).slice(0, 16);
+  return d.replace(/(\d{4})(?=\d)/g, '$1-');
+}
+function fmtExpiry(v) {
+  const d = cardDigits(v).slice(0, 4);
+  return d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+}
+function expiryError(v) {
+  const d = cardDigits(v);
+  if (!d) return '유효기간을 입력해 주세요.';
+  if (d.length < 4) return 'MM/YY 네 자리를 입력해 주세요.';
+  const mm = parseInt(d.slice(0, 2), 10);
+  const yy = parseInt(d.slice(2), 10);
+  if (mm < 1 || mm > 12) return '월은 01–12 사이로 입력해 주세요.';
+  const now = new Date();
+  const cy = now.getFullYear() % 100;
+  const cm = now.getMonth() + 1;
+  if (yy < cy || (yy === cy && mm < cm)) return '유효기간이 지난 카드예요.';
+  return '';
+}
+function validateCard() {
+  const e = {};
+  if (!cardDigits(CO.form.num)) e.num = '카드번호를 입력해 주세요.';
+  else if (cardDigits(CO.form.num).length < 16) e.num = '카드번호 16자리를 입력해 주세요.';
+  const ex = expiryError(CO.form.exp);
+  if (ex) e.exp = ex;
+  if (cardDigits(CO.form.pw).length < 2) e.pw = '비밀번호 앞 2자리를 입력해 주세요.';
+  return e;
+}
+function clearFieldErr(name) {
+  if (!CO || !CO.errs[name]) return;
+  delete CO.errs[name];
+  const wrap = document.querySelector(`#coPanel [data-pf="${name}"]`)?.closest('.field');
+  if (wrap) { wrap.classList.remove('bad'); const er = wrap.querySelector('.err'); if (er) er.remove(); }
+}
+
+/* ---------- 결제 실행 ---------- */
+function handlePay() {
+  if (!CO || CO.busy) return;
+  if (CO.method === 'card' && CO.other) {
+    CO.errs = validateCard();
+    if (Object.keys(CO.errs).length) {
+      renderCO();
+      const first = document.querySelector('#coPanel .field.bad input, #coPanel .field.bad select');
+      if (first) first.focus();
+      return;
+    }
+  }
+  CO.busy = true;
+  renderCO();
+  const delay = 1500;
+  setTimeout(() => {
+    if (!CO) return;
+    if (CO.fail) {
+      CO.busy = false;
+      CO.step = 'fail';
+      renderCO();
+      return;
+    }
+    completePayment();
+  }, delay);
+}
+function completePayment() {
+  const t = coTotals();
+  const d = new Date();
+  const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const seq = String(S.orders.length + 1).padStart(3, '0');
+  const items = t.lines.map((l) => ({
+    pid: l.p.id, name: l.p.name, opt: optText(l.p, l.sel), qty: l.ci.qty, unit: l.unit, total: l.total
+  }));
+  const order = {
+    no: 'PR-' + ymd + '-' + seq, ts: Date.now(), amount: t.total,
+    subtotal: t.subtotal, fee: t.fee, coupon: t.coupon, points: t.points,
+    mode: S.mode, pay: payLabel(), payDetail: payDetailLabel(),
+    status: 0, seen: false, memo: CO.memo || '',
+    user: Auth.user ? Auth.user.email : null,
+    items
+  };
+  // 재고 차감 (데모)
+  t.lines.forEach((l) => {
+    const p = S.products.find((x) => x.id === l.p.id);
+    if (p && p.stock < 999) {
+      p.stock = Math.max(0, p.stock - l.ci.qty);
+      if (p.stock === 0) p.sold = true;
+    }
+  });
+  S.orders.push(order);
+  S.unread = (S.unread || 0) + 1;
+  S.cart = [];
+  save();
+  renderShop(); renderCart(); renderAdmin(); renderBadges();
+  CO.order = order;
+  CO.step = 3;
+  CO.busy = false;
+  CO.form = { company: '국민카드', inst: '0', num: '', exp: '', pw: '' };
+  renderSuccess();
+}
+
+/* ---------- 완료 ---------- */
+function renderSuccess() {
+  const o = CO.order;
+  if (!o) return;
+  const itemTxt = o.items.map((it) => `<div class="rrow"><span>${esc(it.name)}${it.qty > 1 ? ' ×' + it.qty : ''}<br><small style="color:var(--muted)">${esc(it.opt)}</small></span><span class="v">${won(it.total)}</span></div>`).join('');
+  $id('coPanel').innerHTML = `
+    <div class="pbar"><div class="pttl">결제 완료</div><button class="iconb" type="button" data-do="done" aria-label="닫기">✕</button></div>
+    <div class="result">
+      <div class="checkwrap">
+        <span class="ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="ccircle" cx="40" cy="40" r="34"></circle>
+          <path class="chk" d="M25 41.5 35.5 52 56 31"></path>
+        </svg>
+      </div>
+      <h2 class="rtitle">결제가 완료되었습니다</h2>
+      <p class="rsub">주문이 매장으로 접수됐어요.<br>사장님 화면의 주문 탭에서 바로 확인할 수 있어요.</p>
+      <div class="ramount"><div class="k">결제 금액</div><div class="v">${Number(o.amount).toLocaleString('ko-KR')}<span class="u">원</span></div></div>
+      <div class="rcard">
+        <h4>주문 상품 <small>${o.items.reduce((a, i) => a + i.qty, 0)}개</small></h4>
+        ${itemTxt}
+        ${(o.coupon || o.points) ? `<div class="rrow" style="border-top:1px dashed rgba(110,80,130,.24);margin-top:3px;padding-top:6px"><span>상품 금액</span><span class="v">${won(o.subtotal)}</span></div>
+        <div class="rrow"><span>쿠폰·포인트 할인</span><span class="v" style="color:#C43D68">-${won((o.coupon || 0) + (o.points || 0))}</span></div>` : ''}
+      </div>
+      <div class="rcard">
+        <h4>수령 안내 <small>${o.mode === 'delivery' ? '배달' : '매장 픽업'}</small></h4>
+        <div class="rrow"><span>주문번호</span><span class="v">${esc(o.no)}</span></div>
+        <div class="rrow"><span>${o.mode === 'delivery' ? '배달지' : '픽업 매장'}</span><span class="v">${o.mode === 'delivery' ? '서울 양천구 ○○로 00<br><small style="color:var(--muted)">데모 배송지</small>' : '파리 목동점<br><small style="color:var(--muted)">준비 15분</small>'}</span></div>
+        <div class="rrow"><span>결제 수단</span><span class="v">${esc(o.pay)}<br><small style="color:var(--muted)">${esc(o.payDetail || '')}</small></span></div>
+      </div>
+      <div class="rdemo">🧪 <span><b>데모 카드 · 실제 청구 없음</b><br>실제 결제·PG 연동 없는 시연 화면이에요. 주문도 데모 데이터로만 저장됩니다.</span></div>
+      <div class="trust">주문 내역은 마이페이지에서 다시 볼 수 있어요</div>
+      <div class="rbtns">
+        <button class="cta" type="button" data-do="receipt">영수증 보기</button>
+        <button class="cta ghost" type="button" data-do="done">확인</button>
+      </div>
+    </div>`;
+}
+function openReceipt() {
+  const o = CO && CO.order;
+  if (!o) return;
+  const when = new Date(o.ts);
+  const date = `${when.getFullYear()}.${String(when.getMonth() + 1).padStart(2, '0')}.${String(when.getDate()).padStart(2, '0')} ${timeStr(o.ts)}`;
+  openSheet(`<div class="handle"></div>
+    <h2>영수증</h2>
+    <div class="ssub">파리 목동점 · 데모 영수증</div>
+    <div class="sbody">
+      <div class="rcpt">
+        <div class="top"><b>${esc(o.no)}</b><small>${date} · ${o.mode === 'delivery' ? '배달' : '매장 픽업'}</small></div>
+        ${o.items.map((it) => `<div class="rrow"><span>${esc(it.name)}<br><small style="color:var(--muted)">${esc(it.opt)} × ${it.qty}</small></span><span class="v">${won(it.total)}</span></div>`).join('')}
+        <div class="rrow" style="border-top:1px dashed rgba(110,80,130,.24);padding-top:6px"><span>상품 금액</span><span class="v">${won(o.subtotal ?? o.amount)}</span></div>
+        <div class="rrow"><span>배달비</span><span class="v">${o.fee ? won(o.fee) : '무료'}</span></div>
+        ${o.coupon ? `<div class="rrow"><span>쿠폰 할인</span><span class="v">-${won(o.coupon)}</span></div>` : ''}
+        ${o.points ? `<div class="rrow"><span>포인트</span><span class="v">-${won(o.points)}</span></div>` : ''}
+        <div class="rrow" style="border-top:1px solid rgba(110,80,130,.18);padding-top:7px"><span><b>결제 금액</b></span><span class="v big">${won(o.amount)}</span></div>
+        <div class="rrow"><span>결제 수단</span><span class="v">${esc(o.pay)}</span></div>
+      </div>
+      <div class="rdemo">🧪 <span>데모 영수증입니다. 실제 결제·세금계산서 효력이 없습니다.</span></div>
+    </div>
+    <div class="sbtns"><button class="primary" type="button" data-act="sheetClose">닫기</button></div>`);
+}
+
+/* ---------- 이벤트 ---------- */
+$id('ctaOrder').addEventListener('click', openCheckout);
+$id('coPanel').addEventListener('click', (e) => {
+  const t = e.target;
+  if (!CO) return;
+  const pm = t.closest('[data-pm]');
+  if (pm) { CO.method = pm.dataset.pm; renderCO(); return; }
+  const card = t.closest('[data-card]');
+  if (card) { CO.cardId = card.dataset.card; CO.other = false; renderCO(); return; }
+  const comode = t.closest('[data-comode]');
+  if (comode) { S.mode = comode.dataset.comode; save(); renderCart(); renderCO(); return; }
+  const ben = t.closest('[data-benefit]');
+  if (ben) {
+    if (ben.disabled) return;
+    const k = ben.dataset.benefit;
+    if (k === 'fail') CO.fail = !CO.fail;
+    else CO[k] = !CO[k];
+    renderCO();
+    return;
+  }
+  const act = t.closest('[data-do]');
+  if (!act) return;
+  const d = act.dataset.do;
+  if (d === 'close' || d === 'cancel') { closeCheckout(); return; }
+  if (d === 'back') { CO.step = 1; renderCO(); return; }
+  if (d === 'next') { CO.step = 2; renderCO(); return; }
+  if (d === 'other') { CO.other = !CO.other; CO.errs = {}; renderCO(); return; }
+  if (d === 'pay') { handlePay(); return; }
+  if (d === 'retry') { CO.fail = false; CO.busy = false; CO.step = 2; CO.errs = {}; renderCO(); toast('결제 실패 설정을 해제했어요'); return; }
+  if (d === 'receipt') { openReceipt(); return; }
+  if (d === 'done') {
+    closeCheckout();
+    switchTab('shop');
+    toast('주문이 접수됐어요 · 사장님 화면에서 확인할 수 있어요');
+    return;
+  }
+});
+
+$id('coPanel').addEventListener('input', (e) => {
+  const el = e.target;
+  if (!CO) return;
+  if (el.id === 'coMemo') { CO.memo = el.value; return; }
+  const f = el.dataset.pf;
+  if (!f) return;
+  let v = el.value;
+  if (f === 'num') v = fmtCardNum(v);
+  else if (f === 'exp') v = fmtExpiry(v);
+  else if (f === 'pw') v = cardDigits(v).slice(0, 2);
+  if (el.value !== v) el.value = v;
+  CO.form[f] = v;
+  clearFieldErr(f);
+  if (f === 'num' && cardDigits(v).length === 16) {
+    const next = $id('pf-exp'); if (next) next.focus();
+  }
+  if (f === 'exp' && cardDigits(v).length === 4) {
+    const next = $id('pf-pw'); if (next) next.focus();
+  }
+});
+$id('coPanel').addEventListener('change', (e) => {
+  const f = e.target.dataset.pf;
+  if (CO && f && (f === 'company' || f === 'inst')) CO.form[f] = e.target.value;
+});
+
+/* 바깥 클릭으로 결제창을 닫지 않고, ESC는 공통 핸들러가 처리 */
+
+
+'use strict';
+/* 초기 실행 */
+renderAll();
+renderTopAuth();
+
+</script>
+<script>
+(function () {
+  /* 보기 전환 버튼 — 페이지마다 같은 자리(상단 내비 오른쪽)에 같은 문구·아이콘 */
+  var KEY = 'paris-view-mode';
+
+  function mode() {
+    return document.documentElement.getAttribute('data-view') === 'web' ? 'web' : 'mobile';
+  }
+
+  function paint() {
+    var m = mode();
+    var btns = document.querySelectorAll('[data-view-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var label = m === 'web' ? '모바일 버전 보기' : '웹 버전 보기';
+      b.innerHTML = '<span class="vw-ic" aria-hidden="true">' + (m === 'web' ? '\uD83D\uDCF1' : '\uD83D\uDDA5\uFE0F') + '</span>' +
+                    '<span class="tx">' + (m === 'web' ? '모바일 버전' : '웹 버전') + '</span>' +
+                    '<span class="tx2"> 보기</span>';
+      b.setAttribute('aria-label', label);
+      b.setAttribute('title', label);
+      b.setAttribute('aria-pressed', m === 'web' ? 'true' : 'false');
+    }
+  }
+
+  function go(next) {
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    var u;
+    try { u = new URL(location.href); } catch (e) { u = null; }
+    if (u) {
+      u.searchParams.set('view', next);
+      location.replace(u.toString());
+    } else {
+      location.search = '?view=' + next;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('[data-view-toggle]') : null;
+    if (!b) return;
+    e.preventDefault();
+    go(mode() === 'web' ? 'mobile' : 'web');
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+  else paint();
+  paint();
+  window.ViewSwitch = { mode: mode, go: go, paint: paint };
+})();
+
+</script>
+</body>
+</html>
