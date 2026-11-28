@@ -14,6 +14,7 @@
     if (c.address) rows.push('주소 ' + esc(c.address));
     if (c.hours) rows.push('운영 ' + esc(c.hours));
     if (c.phone) rows.push('영업·문의 <a href="tel:' + esc(String(c.phone).replace(/[^0-9+]/g,'')) + '" style="color:#8F4162;font-weight:800">' + esc(c.phone) + '</a>');
+    if (c.email) rows.push('메일 <a href="mailto:' + esc(c.email) + '" style="color:#8F4162;font-weight:700">' + esc(c.email) + '</a>');
     rows.push('<a href="' + prefix() + 'contact/">문의 남기기</a>');
     var box = document.createElement('div');
     box.id = '__legal';
