@@ -347,25 +347,126 @@ h1{font-size:30px;color:var(--ink)}
     try{ var u=new URL(location.href); u.searchParams.set('theme',theme); history.replaceState(null,'',u.pathname+u.search); }catch(e){}
   }
 
-  function beep(f, th){
+  /* ── 소리 엔진: 테마마다 다른 합성 ─────────────────────────────
+     과일=물방울 튀는 톡, 동물=숨 섞인 짧은 울음, 자동차=두 음이 겹친 경적,
+     디저트=말랑한 저음 통통, 사무실=또각. 음원 파일 없이 Web Audio만 쓴다. */
+  var live=[], lastT=-9000;
+  var clamp=function(v,a,b){ return v<a?a:v>b?b:v; };
+
+  function chain(ctx){
+    if(ctx.__kpOut) return ctx.__kpOut;
+    /* 보통 크기에서는 그대로 두고, 여럿이 겹쳐 0.6을 넘을 때만 부드럽게 눌러 주는 리미터 */
+    var g=ctx.createGain(), ws=ctx.createWaveShaper(), n=2048, cur=new Float32Array(n);
+    for(var i=0;i<n;i++){
+      var x=i/(n-1)*2-1, a=Math.abs(x), y=a<=.6?a:.6+.4*Math.tanh((a-.6)/.4);
+      cur[i]=x<0?-y:y;
+    }
+    ws.curve=cur; ws.oversample='2x';
+    g.gain.value=1;
+    g.connect(ws); ws.connect(ctx.destination);
+    ctx.__kpOut=g; return g;
+  }
+  function noiseBuf(ctx){
+    if(ctx.__kpNoise) return ctx.__kpNoise;
+    var n=Math.floor(ctx.sampleRate*.4), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0), s=1;
+    for(var i=0;i<n;i++){ s=(s*16807)%2147483647; d[i]=s/2147483647*2-1; }
+    ctx.__kpNoise=b; return b;
+  }
+  function tone(ctx,out,type,f0,f1,atk,rampAt,dur,peak,t0){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f0,t0);
+    if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t0+rampAt);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak,.0003),t0+atk);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+dur+.02);
+  }
+  function puff(ctx,out,type,freq,Q,atk,dur,peak,t0){
+    var s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    s.buffer=noiseBuf(ctx); f.type=type; f.frequency.value=freq; f.Q.value=Q;
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak,.0003),t0+atk);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t0); s.stop(t0+dur+.02);
+  }
+
+  /* 과일 · 과즙 톡 — 밝은 물방울이 떨어졌다 튀는 소리 (80~140ms) */
+  function vFruit(ctx,out,f,th,t0,peak){
+    var p=640+(clamp(f.f,240,1300)-280)*.85, dur=clamp(f.d*.5+.075,.09,.135);
+    tone(ctx,out,'sine',p*1.7,p,.004,dur*.5,dur,peak*.78,t0);
+    tone(ctx,out,'triangle',p*2.5,p*1.2,.006,dur*.35,dur*.72,peak*.16,t0);
+    puff(ctx,out,'highpass',2600,.7,.002,.028,peak*.2,t0);
+    if(f.d>=.12) tone(ctx,out,'sine',p*1.2,p*.95,.005,.04,dur*.45,peak*.32,t0+dur*.55);
+    return t0+dur+.005;
+  }
+
+  /* 동물 · 울음 한 번 — 사인에 비브라토, 숨결 노이즈 (180~280ms) */
+  function vAnimal(ctx,out,f,th,t0,peak){
+    var hi=f.f>=800, p=clamp(f.f*.92,200,720);
+    var dur=hi?clamp(f.d*1.6,.16,.18):clamp(f.d*.9,.19,.25);
+    var o=ctx.createOscillator(), g=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(p*.95,t0);
+    o.frequency.linearRampToValueAtTime(p*1.05,t0+dur*.35);
+    o.frequency.linearRampToValueAtTime(hi?p:p*.84,t0+dur*.95);
+    lfo.frequency.value=hi?7.5:5.2; lg.gain.value=p*.035;
+    lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(peak*.82,t0+.028);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0+dur+.03);
+    lfo.start(t0); lfo.stop(t0+dur+.03);
+    puff(ctx,out,'bandpass',hi?2200:1300,1.1,.02,dur*.9,peak*.18,t0);
+    if(f.t!=='sine') tone(ctx,out,f.t,p*.98,p*1.06,.008,.03,dur*.45,peak*.2,t0);  /* 짖는 결 */
+    return t0+dur+.03;
+  }
+
+  /* 자동차 · 경적 빵 — 두 음(3도/5도)이 겹치는 부드러운 경적 (150~220ms) */
+  function vCar(ctx,out,f,th,t0,peak){
+    var base=clamp(f.f,190,760), wide=f.d>=.25, r=wide?1.5:1.26, dur=clamp(f.d,.15,.21);
+    var lp=ctx.createBiquadFilter();
+    lp.type='lowpass'; lp.frequency.value=clamp(base*3.2,900,2600); lp.Q.value=.7; lp.connect(out);
+    tone(ctx,lp,'square',base,base,.012,dur*.55,dur,peak*.58,t0);
+    tone(ctx,lp,'sawtooth',base*r*1.003,base*r*1.003,.014,dur*.5,dur*.94,peak*.42,t0);
+    return t0+dur+.01;
+  }
+
+  /* 디저트 · 말랑 톡 — 부드러운 어택의 둥근 저음 (120~240ms) */
+  function vDessert(ctx,out,f,th,t0,peak){
+    var p=clamp(f.f*.5,120,340), dur=clamp(f.d,.12,.23);
+    tone(ctx,out,'sine',p*.86,p,.02,dur*.45,dur,peak*.82,t0);
+    tone(ctx,out,'sine',p*2.02,p*2,.03,dur*.28,dur*.6,peak*.14,t0);
+    puff(ctx,out,'lowpass',520,.8,.01,.045,peak*.18,t0);
+    return t0+dur+.01;
+  }
+
+  /* 사무실 · 또각 — 아주 짧은 클릭 + 낮은 몸통 소리 (45~75ms) */
+  function vOffice(ctx,out,f,th,t0,peak){
+    var hi=clamp(f.f,600,1500), dur=clamp(f.d*.9,.045,.058);
+    puff(ctx,out,'bandpass',hi*3.2,.9,.001,.014,peak*.78,t0);
+    tone(ctx,out,f.t==='sine'?'sine':'triangle',hi,hi*.93,.002,.012,dur,peak*.52,t0);
+    tone(ctx,out,'sine',185,150,.004,dur*.6,dur*.95,peak*.38,t0);
+    return t0+dur+.012;
+  }
+  var VOICE={fruit:vFruit,animal:vAnimal,car:vCar,dessert:vDessert,office:vOffice};
+
+  function beep(f, th, id){
     if(!soundOn) return;
     try{
       ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-      var vol=(th.vol||.14);
-      var t=ac.currentTime;
-      var o=ac.createOscillator(), g=ac.createGain();
-      o.type=f.t; o.frequency.setValueAtTime(f.f,t);
-      if(f.slide) o.frequency.linearRampToValueAtTime(f.f*f.slide,t+f.d);
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.006);
-      g.gain.exponentialRampToValueAtTime(.0008,t+f.d);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+f.d+0.02);
-      if(f.rep){
-        var o2=ac.createOscillator(), g2=ac.createGain();
-        o2.type=f.t; o2.frequency.setValueAtTime(f.f*1.06,t+f.d+0.04);
-        g2.gain.setValueAtTime(.0001,t+f.d+0.04); g2.gain.exponentialRampToValueAtTime(vol*.8,t+f.d+0.05);
-        g2.gain.exponentialRampToValueAtTime(.0008,t+f.d+0.05+f.d);
-        o2.connect(g2).connect(ac.destination); o2.start(t+f.d+0.04); o2.stop(t+f.d+0.1+f.d);
-      }
+      if(ac.state==='suspended'&&ac.resume) ac.resume();
+      var t=ac.currentTime, vol=(th.vol||.14);
+      /* 오디오 시계 대신 실제 시각으로 겹침을 세야, 오디오가 잠깐 멈춰도 소리가 영영 막히지 않는다 */
+      var now=(window.performance&&performance.now)?performance.now():Date.now();
+      live=live.filter(function(e){ return e>now; });
+      var room=live.length<3;                          /* 동시 발음은 3개까지 */
+      var peak=vol*(!room ? .22 : live.length===0 ? 1 : live.length===1 ? .82 : .64);
+      var gap=now-lastT;
+      if(gap<60) peak*=.74;                            /* 연타하면 살짝 눌러 준다 */
+      if(gap<30) peak*=.8;
+      lastT=now;
+      var end=(VOICE[id]||vFruit)(ac,chain(ac),f,th,t,peak);
+      if(room) live.push(now+Math.max(40,(end-t)*1000));   /* 넘칠 땐 아주 작게만 울린다 */
     }catch(e){}
   }
 
@@ -374,7 +475,7 @@ h1{font-size:30px;color:var(--ink)}
     var th=T[theme], f=th.items[Number(b.dataset.i)||0];
     b.classList.add('down'); setTimeout(function(){ b.classList.remove('down'); },130);
     b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); },260);
-    beep(f, th);
+    beep(f, th, theme);
     try{ if(navigator.vibrate) navigator.vibrate(f.v); }catch(e){}
     try{ if(window.ParisMission) ParisMission.openCard(theme+'-'+f.n); }catch(e){}
   });
@@ -413,7 +514,8 @@ h1{font-size:30px;color:var(--ink)}
     .catch(function () {});
 
   render();
-  window.__kpad={themes:ORDER, map:function(){ var o={}; ORDER.forEach(function(k){ o[k]=T[k].items.map(function(f){ return {n:f.n,f:f.f,d:Math.round(f.d*1000),t:f.t,v:f.v.join('-')}; }); }); return o; }, theme:function(){ return theme; }};
+  window.__kpad={themes:ORDER, map:function(){ var o={}; ORDER.forEach(function(k){ o[k]=T[k].items.map(function(f){ return {n:f.n,f:f.f,d:Math.round(f.d*1000),t:f.t,v:f.v.join('-')}; }); }); return o; }, theme:function(){ return theme; },
+    voice:function(ctx,id,i,t0,peak){ var th=T[id]; return (VOICE[id]||vFruit)(ctx,chain(ctx),th.items[i],th,t0,peak==null?(th.vol||.14):peak); }};
 })();
 </script>
 <script src="../assets/site-footer.js"></script>
