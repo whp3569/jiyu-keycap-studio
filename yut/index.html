@@ -76,13 +76,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .field svg line{stroke:#CDA98C;stroke-width:1.35;stroke-linecap:round}
 .st{position:absolute;width:15%;height:15%;transform:translate(-50%,-50%);padding:0;border:0;background:none;
-  display:grid;grid-template-columns:1fr 1fr;place-items:center;border-radius:50%;cursor:default;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;border-radius:50%;cursor:default;
   -webkit-tap-highlight-color:transparent}
 .st.corner{width:17%;height:17%}
 .st::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#BE9A7C;opacity:.7}
 .st.corner::after{width:9px;height:9px;opacity:.85}
 .st.has::after{display:none}
-.st .pc{position:relative;width:46%;height:46%;border-radius:50%;color:#fff;font-size:9px;font-weight:800;
+.st .pc{position:relative;width:40%;height:40%;flex:none;border-radius:50%;color:#fff;font-size:9px;font-weight:800;
   display:grid;place-items:center;line-height:1;
   box-shadow:0 2px 3px rgba(40,20,30,.35),inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.45);
   transition:transform 140ms ease}
@@ -535,7 +535,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       } else if (result.extra) {
         msgEl.innerHTML = result.name + '! 말을 옮기고 <b>한 번 더</b> 던져요.';
       } else {
-        msgEl.innerHTML = '<b>말을 고르세요</b> — 깜빡이는 말이나 아래 기다리는 말.';
+        msgEl.innerHTML = '<b>말을 고르세요</b> — 깜빡이는 말을 누르거나 <b>새 말 놓기</b>.';
       }
       render();
     }, 620);
@@ -717,10 +717,30 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       tr += '</div>';
     });
     traysEl.innerHTML = tr;
+
+    /* 버튼 한 곳에서 — 던지기 / 새 말 놓기 / 말 고르세요 */
+    if (phase === 'over') {
+      throwBtn.disabled = true;
+      throwBtn.textContent = '판이 끝났어요';
+    } else if (busy) {
+      throwBtn.disabled = true;
+    } else if (phase === 'move') {
+      throwBtn.disabled = !legal.wait;
+      throwBtn.textContent = legal.wait ? '새 말 놓기' : '말을 고르세요';
+    } else if (phase === 'throw') {
+      throwBtn.disabled = false;
+      throwBtn.textContent = credits > 0 ? '한 번 더 던지기' : '윷 던지기';
+    }
   }
 
   /* ── 버튼 ─────────────────────────────────── */
-  throwBtn.addEventListener('click', throwYut);
+  throwBtn.addEventListener('click', function () {
+    if (phase === 'move') {
+      if (legalSet().wait) pick('wait');
+      return;
+    }
+    throwYut();
+  });
   $('restartBtn').addEventListener('click', function () {
     if (busy || phase === 'after' || phase === 'move') return;
     makePlayers(players.length);
