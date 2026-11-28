@@ -520,6 +520,7 @@ h1{
     if (S.spawnTimer){ clearTimeout(S.spawnTimer); S.spawnTimer = null; }
     S.sparkles.forEach(function(sp){ clearTimeout(sp.timer); if (sp.el && sp.el.parentNode) sp.el.remove(); });
     S.sparkles.clear();
+    if (S.hintTimer){ clearTimeout(S.hintTimer); S.hintTimer = null; }
     keys.forEach(function(k){ k.classList.remove('lit','hot','down','hit'); });
     board.classList.remove('shake');
     S.accepting = false; S.showing = false; S.catchActive = false;
