@@ -38,11 +38,11 @@
 
 </script>
 <meta name="theme-color" content="#FFF7F0">
-<title>OO 아카데미 · 라이브 클래스 (데모)</title>
-<meta name="description" content="라이브와 다시보기로 배우는 클래스 — 강의 목록·LIVE·VOD 플레이어·수강 신청.">
+<title>파리 아카데미 (PARIS ACADEMY) · 라이브 클래스</title>
+<meta name="description" content="파리 아카데미 — 라이브와 다시보기로 배우는 클래스. 강의 목록·LIVE·VOD·수강 신청.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파리(PARIS) 목동점">
-<meta property="og:title" content="OO 아카데미 · 라이브 클래스">
+<meta property="og:title" content="파리 아카데미 · 라이브 클래스">
 <meta property="og:description" content="라이브와 다시보기로 배우는 클래스 — 강의 목록·LIVE·VOD·수강 신청.">
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/academy/">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
@@ -50,7 +50,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%ED%8C%8C%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -111,10 +111,10 @@
 
 /* 카드 호버 리프트 (데스크톱만) */
 @media (hover:hover) and (min-width:900px){
-  .cf-bcard:hover,.cf-pcard:hover,.cf-partner .p:hover,.adw-row:hover,.rwa-li:hover{
+  .cf-bcard:hover,.cf-pcard:hover,.pk-card:hover,.adw-row:hover,.rwa-li:hover{
     transform:translateY(-2px); box-shadow:var(--sh-2);
   }
-  .cf-bcard,.cf-pcard,.cf-partner .p,.adw-row,.rwa-li{ transition:transform var(--t), box-shadow var(--t); }
+  .cf-bcard,.cf-pcard,.adw-row,.rwa-li{ transition:transform var(--t), box-shadow var(--t); }
 }
 
 /* 구분선 색 통일 */
@@ -168,23 +168,44 @@
 }
 
 /* ==========================================================================
-   보기 전환 버튼 (모바일 ↔ 웹) — 세 페이지 공통, 상단 내비 오른쪽 같은 자리
+   보기 전환 — PC 버전 / 모바일 버전 세그먼트 (모든 페이지 공통)
+   · 두 쪽을 항상 글자로 보여 주고, 지금 보고 있는 쪽을 채워서 표시한다.
+   · 터치 영역 44px 이상(보이는 높이 36/40px + ::after 히트 영역)
+   · 대비: 선택 #FFF on #B4577A ≈ 5.1:1, 비선택 #6B5A76 on #FFFFFF ≈ 6.2:1 (AA)
    ========================================================================== */
-.vw-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  height:30px;min-width:32px;padding:0 10px;border-radius:10px;flex:0 0 auto;
-  font-family:inherit;font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1;white-space:nowrap;
-  color:#6B5A76;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.96);
-  box-shadow:0 3px 8px -6px rgba(120,70,130,.5),inset 0 1px 0 #fff;
-  cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.vw-toggle:active{transform:scale(.97)}
-.vw-toggle .vw-ic{font-size:12px;line-height:1;font-style:normal}
-.vw-toggle .tx,.vw-toggle .tx2{font-style:normal}
-@media (max-width:380px){ .vw-toggle .tx2{display:none} }
-@media (max-width:340px){ .vw-toggle{padding:0 8px} .vw-toggle .tx{display:none} }
+.vw-switch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  padding:3px;border-radius:13px;background:rgba(255,255,255,.74);
+  border:1px solid rgba(140,90,120,.18);
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px -10px rgba(120,70,130,.6)}
+.vw-opt{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:36px;padding:0 10px;border-radius:10px;border:0;background:none;
+  font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1;
+  color:#6B5A76;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.vw-opt::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.vw-opt .vw-ic{font-size:12px;line-height:1;font-style:normal;flex:none}
+.vw-opt .tx{font-style:normal}
+.vw-opt:hover{color:#4E3D59;background:rgba(255,255,255,.7)}
+.vw-opt:active{transform:scale(.98)}
+.vw-opt[aria-pressed="true"],.vw-opt[aria-pressed="true"]:hover{
+  color:#fff;background:linear-gradient(150deg,#B4577A,#8F4162);
+  box-shadow:0 4px 10px -6px rgba(140,40,90,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+.vw-opt:focus-visible{outline:2px solid #B4577A;outline-offset:2px}
 
-/* 웹 레이아웃에서는 조금 더 크게 */
-[data-view="web"] .vw-toggle{height:38px;padding:0 14px;border-radius:12px;font-size:13px;gap:6px}
-[data-view="web"] .vw-toggle .vw-ic{font-size:15px}
+@media (min-width:821px){
+  .vw-switch{border-radius:14px}
+  .vw-opt{min-height:40px;padding:0 14px;font-size:13px;gap:6px}
+  .vw-opt .vw-ic{font-size:14px}
+}
+/* 좁은 화면: 아이콘만 빼고 라벨(PC 버전 / 모바일 버전)은 그대로 둔다 */
+@media (max-width:400px){
+  .vw-switch{padding:2px;gap:1px}
+  .vw-opt{padding:0 9px;font-size:11px;gap:0}
+  .vw-opt .vw-ic{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .vw-opt{transition:none}
+}
 
 /* ==========================================================================
    OO 아카데미 — 라이브 · VOD 클래스 샘플 페이지
@@ -462,10 +483,6 @@ body{background:#FFF8F2}
 [data-view="web"] .ac-cname{font-size:15px}
 [data-view="web"] .ac-cdesc{font-size:11.5px}
 [data-view="web"] .ac-price{font-size:16px}
-[data-view="web"] .ac-live{padding:26px 28px;border-radius:24px}
-[data-view="web"] .ac-live h3{font-size:26px}
-[data-view="web"] .ac-live p{font-size:13px}
-[data-view="web"] .ac-count b{font-size:30px}
 [data-view="web"] .ac-livebox{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,.86fr);
   gap:26px;padding:16px;align-items:center;max-width:1100px}
 [data-view="web"] .ac-livevideo{border-radius:16px}
@@ -509,7 +526,6 @@ body{background:#FFF8F2}
   .ac-sec h2{font-size:17px}
   .ac-thumb{width:64px;height:64px;font-size:26px}
 }
-
 @media (prefers-reduced-motion:reduce){
   .ac-livebadge i,.ac-vbadge i,.ac-kicker .dot{animation:none}
   .ac-btn:active,.ac-play:active{transform:none}
@@ -705,7 +721,7 @@ body{background:#FFF8F2}
     <div class="ac-brand">
       <div class="ac-logo" aria-hidden="true">아</div>
       <div>
-        <b>OO 아카데미</b>
+        <b>파리 아카데미</b>
         <i>라이브 · 다시보기 클래스</i>
       </div>
     </div>
@@ -715,7 +731,7 @@ body{background:#FFF8F2}
       <a href="../shop/">쇼핑몰</a>
     </nav>
     <div class="ac-acts">
-<button class="vw-toggle" type="button" data-view-toggle aria-label="웹 버전 보기"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">웹 버전</span><span class="tx2"> 보기</span></button>
+<div class="vw-switch" role="group" aria-label="화면 버전 선택"><button class="vw-opt" type="button" data-view-go="web" aria-pressed="false"><span class="vw-ic" aria-hidden="true">🖥️</span><span class="tx">PC 버전</span></button><button class="vw-opt" type="button" data-view-go="mobile" aria-pressed="false"><span class="vw-ic" aria-hidden="true">📱</span><span class="tx">모바일 버전</span></button></div>
     </div>
   </header>
 
@@ -779,9 +795,9 @@ body{background:#FFF8F2}
       </div>
     </section>
 
-
+    <!-- ============ 강의 목록 ============ -->
     <section class="ac-sec" id="courses">
-      <h2>강의 목록 <em id="acCourseCount">7</em></h2>
+      <h2>강의 목록 <em id="acCourseCount">6</em></h2>
       <p class="sub">난이도와 시간을 보고 골라 담으세요. 라이브 강의는 다시보기가 함께 제공됩니다.</p>
       <div class="ac-grid" id="acCourses"></div>
       <div class="ad-slot ad-acad" data-ad-slot="academy-bottom" hidden></div>
@@ -875,7 +891,7 @@ body{background:#FFF8F2}
       <summary>
         <span class="sg-q" aria-hidden="true">?</span>
         <span>이용 안내 · 처음 오셨다면</span>
-        <span class="sg-ver">v5.6</span>
+        <span class="sg-ver">v5.7</span>
         <span class="sg-arrow" aria-hidden="true">▾</span>
       </summary>
       <div class="sg-body">
@@ -900,12 +916,14 @@ body{background:#FFF8F2}
             </ol>
           </div>
         </div>
-        <p class="sg-note">이 사이트 <b>v5.6 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.6)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
+        <p class="sg-links"><a href="../cafe/#manual" data-manual-link>📖 사용 매뉴얼 열기</a>
+          <a href="../brand/">브랜드 기준 보기</a></p>
+        <p class="sg-note">이 사이트 <b>v5.7 · 2026-11-28 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=5.7)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
 
   <footer class="sitefoot ac-foot">
-    <div class="sf-brand"><b>OO 아카데미</b><span>라이브 · 다시보기 클래스</span></div>
+    <div class="sf-brand"><b>파리 아카데미</b><span>라이브 · 다시보기 클래스</span></div>
     <div class="sf-lines">
       <span>상호 <b>파리(PARIS)</b> · 대표 <b>박현욱</b></span>
       <span>사업자등록번호 <b>339-67-00629</b></span>
@@ -919,7 +937,7 @@ body{background:#FFF8F2}
       <a href="../board/">게시판</a><span aria-hidden="true">·</span>
       <a href="../shop/">쇼핑몰</a>
     </div>
-    <div class="sf-note">© 2026 OO 아카데미</div>
+    <div class="sf-note">© 2026 파리 아카데미</div>
   </footer>
 
   <div class="ac-bottombar">
@@ -1117,7 +1135,8 @@ body{background:#FFF8F2}
 </script>
 <script>
 (function () {
-  /* 보기 전환 버튼 — 페이지마다 같은 자리(상단 내비 오른쪽)에 같은 문구·아이콘 */
+  /* 보기 전환 — PC 버전 / 모바일 버전 세그먼트
+     페이지마다 같은 자리(상단 내비 오른쪽)에 같은 두 버튼. 지금 쪽을 눌러 표시. */
   var KEY = 'paris-view-mode';
 
   function mode() {
@@ -1126,20 +1145,26 @@ body{background:#FFF8F2}
 
   function paint() {
     var m = mode();
-    var btns = document.querySelectorAll('[data-view-toggle]');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      var label = m === 'web' ? '모바일 버전 보기' : '웹 버전 보기';
-      b.innerHTML = '<span class="vw-ic" aria-hidden="true">' + (m === 'web' ? '\uD83D\uDCF1' : '\uD83D\uDDA5\uFE0F') + '</span>' +
-                    '<span class="tx">' + (m === 'web' ? '모바일 버전' : '웹 버전') + '</span>' +
-                    '<span class="tx2"> 보기</span>';
-      b.setAttribute('aria-label', label);
-      b.setAttribute('title', label);
-      b.setAttribute('aria-pressed', m === 'web' ? 'true' : 'false');
+    var opts = document.querySelectorAll('[data-view-go]');
+    for (var i = 0; i < opts.length; i++) {
+      var b = opts[i];
+      var on = b.getAttribute('data-view-go') === m;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('title', on ? '지금 ' + (m === 'web' ? 'PC' : '모바일') + ' 버전으로 보고 있어요'
+                                 : (b.getAttribute('data-view-go') === 'web' ? 'PC 버전으로 보기' : '모바일 버전으로 보기'));
+    }
+    /* 예전 단일 버튼(.vw-toggle)도 남아 있으면 라벨만 맞춰 준다 */
+    var old = document.querySelectorAll('[data-view-toggle]');
+    for (var j = 0; j < old.length; j++) {
+      var t = old[j];
+      t.innerHTML = '<span class="vw-ic" aria-hidden="true">' + (m === 'web' ? '\uD83D\uDCF1' : '\uD83D\uDDA5\uFE0F') + '</span>' +
+                    '<span class="tx">' + (m === 'web' ? '모바일 버전' : 'PC 버전') + '</span>';
+      t.setAttribute('aria-label', m === 'web' ? '모바일 버전 보기' : 'PC 버전 보기');
     }
   }
 
   function go(next) {
+    if (next !== 'web' && next !== 'mobile') return;
     try { localStorage.setItem(KEY, next); } catch (e) {}
     var u;
     try { u = new URL(location.href); } catch (e) { u = null; }
@@ -1153,10 +1178,18 @@ body{background:#FFF8F2}
 
   document.addEventListener('click', function (e) {
     var t = e.target;
-    var b = t && t.closest ? t.closest('[data-view-toggle]') : null;
-    if (!b) return;
-    e.preventDefault();
-    go(mode() === 'web' ? 'mobile' : 'web');
+    if (!t || !t.closest) return;
+    var seg = t.closest('[data-view-go]');
+    if (seg) {
+      e.preventDefault();
+      if (seg.getAttribute('data-view-go') !== mode()) go(seg.getAttribute('data-view-go'));
+      return;
+    }
+    var one = t.closest('[data-view-toggle]');
+    if (one) {
+      e.preventDefault();
+      go(mode() === 'web' ? 'mobile' : 'web');
+    }
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
