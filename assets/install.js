@@ -24,8 +24,16 @@
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function prefix() {
+    /* currentScript에 기대지 않는다(비동기 로드 시 null). 사이트 루트 기준 경로를 직접 계산. */
     var s = (document.currentScript && document.currentScript.src) || '';
-    return s ? s.replace(/assets\/install\.js.*$/, '') : '../';
+    if (s) {
+      var m = s.match(/^(.*?)\/assets\/install\.js/);
+      if (m) return m[1] + '/';
+    }
+    var p = location.pathname.replace(/\/jiyu-keycap-studio/, '');
+    var depth = (p.match(/\//g) || []).length - (p.endsWith('/') ? 1 : 0);
+    if ((p.split('/').pop() || '').indexOf('.') > 0) depth = Math.max(0, depth);
+    return '../'.repeat(Math.max(0, depth));
   }
   function standalone() {
     try {

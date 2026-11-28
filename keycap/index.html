@@ -74,6 +74,20 @@ h1{font-size:30px;color:var(--ink)}
 .sheet-card dd{margin:0;color:var(--ink2)}
 .sheet-card .close{width:100%;height:44px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--deep);
  font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+
+.kpad{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px}
+.kpad-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin-bottom:8px}
+.kpad-head b{font-family:var(--d);font-weight:400;font-size:15px;color:var(--ink)}
+.kpad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp{position:relative;aspect-ratio:1;min-height:64px;border-radius:14px;border:1px solid rgba(180,87,122,.28);
+ background:linear-gradient(180deg,#FFFDFB,#F6DDE6);color:#8F4162;font:800 20px/1 var(--d);
+ display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
+ box-shadow:0 4px 0 #E7C2D0,0 8px 14px -8px rgba(143,65,98,.45);transition:transform .06s ease,box-shadow .06s ease,background .2s}
+.kp:nth-child(3n+2){background:linear-gradient(180deg,#FFFDFB,#FCE6CF);color:#A9762F;box-shadow:0 4px 0 #EBCFA9,0 8px 14px -8px rgba(160,110,40,.4)}
+.kp:nth-child(3n){background:linear-gradient(180deg,#FFFDFB,#DCEFE4);color:#2F6B4F;box-shadow:0 4px 0 #BFD9CB,0 8px 14px -8px rgba(47,107,79,.4)}
+.kp.down{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 rgba(0,0,0,.12),0 2px 5px -3px rgba(0,0,0,.3)}
+.kp.flash{background:#FFE9F0}
+@media (max-width:360px){.kp{font-size:17px}}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -81,13 +95,19 @@ h1{font-size:30px;color:var(--ink)}
 <div class="wrap">
   <div class="top">
     <a href="../">‹ PARIS STUDIO</a>
-    <nav aria-label="두 가지 놀이"><a href="../">홈</a><a href="./" aria-current="page">말랑 키캡</a><a href="../piano/">파리 피아노</a></nav>
+    <nav aria-label="두 가지 놀이"><a href="../">홈</a><a href="./" aria-current="page">말랑 키캡 <i style="font-style:normal;font-size:9px;opacity:.75">눌러 보기</i></a><a href="../piano/">파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></a></nav>
   </div>
 
   <p class="kick">MALLANG KEYCAP</p>
-  <h1>말랑 키캡</h1>
+  <h1>말랑 키캡 <i style="font-style:normal;font-size:9px;opacity:.75">눌러 보기</i></h1>
   <p class="sub">SMALL SOFT THINGS</p>
-  <p class="lead">누르면 말랑하고, 눈에 두면 기분이 풀리는 작은 키. 책상 위에 하나씩 올려 보세요.</p>
+  <p class="lead">말랑 키캡은 <b>눌러 보는 체험</b>이고, 연주 놀이는 <a href="../piano/" style="color:var(--deep);font-weight:800">파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></a>에 있어요. 가격은 문의로 안내해 드립니다.</p>
+
+  <section class="kpad" aria-label="말랑 키캡 9키 체험">
+    <div class="kpad-head"><b>눌러 보세요</b><span>9개 키캡 · 소리 끄기</span>
+      <button type="button" id="kpadSound" aria-pressed="true" style="margin-left:auto;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--deep);font:800 11px/1 inherit">🔊 소리 켜짐</button></div>
+    <div class="kpad-grid" id="kpadGrid"></div>
+  </section>
 
   <div class="grid" id="cards"></div>
   <p class="note">지금은 소개만 합니다. 주문·결제는 열지 않았습니다. 가격과 재고는 매장에서 문의해 주세요.</p>
@@ -100,13 +120,13 @@ h1{font-size:30px;color:var(--ink)}
   </div>
 
   <div class="other">
-    <b>파리 피아노</b><span>카페 피아노로 박자 맞추기</span>
+    <b>파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></b><span>카페 피아노로 박자 맞추기</span>
     <a href="../piano/">열기 ›</a>
   </div>
 
   <footer class="foot">
     <span>© 2026 PARIS STUDIO · 파리 목동점</span>
-    <a href="../links/">주소 모음</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a>
+    <a href="../links/">전체 메뉴</a><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../contact/">문의</a>
   </footer>
 </div>
 
@@ -201,6 +221,45 @@ h1{font-size:30px;color:var(--ink)}
   document.getElementById('sheetClose').addEventListener('click', close);
   sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+
+<script>
+(function(){
+  var KEYS=[['M','말랑 엠'],['ESC','이에스씨'],['♥','하트'],['⌘','커맨드'],['A','에이'],['＋','플러스'],['★','별'],['☺','말랑이'],['#','샵']];
+  var grid=document.getElementById('kpadGrid'); if(!grid) return;
+  var soundOn=true, ac=null;
+  KEYS.forEach(function(k,i){
+    var b=document.createElement('button'); b.type='button'; b.className='kp'; b.textContent=k[0];
+    b.setAttribute('aria-label', k[1]+' 키캡 눌러 보기'); b.dataset.i=String(i);
+    grid.appendChild(b);
+  });
+  function beep(i){
+    if(!soundOn) return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(), g=ac.createGain();
+      var f=[420,360,520,300,480,560,330,610,390][i%9];
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(.14,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.13);
+    }catch(e){}
+  }
+  function press(b){
+    var i=Number(b.dataset.i)||0;
+    b.classList.add('down'); setTimeout(function(){ b.classList.remove('down'); }, 120);
+    b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); }, 240);
+    beep(i);
+    try{ if(window.ParisMission) ParisMission.openCard('pad'+i); }catch(e){}
+  }
+  grid.addEventListener('click', function(e){ var b=e.target.closest('.kp'); if(b) press(b); });
+  grid.addEventListener('touchstart', function(e){ var b=e.target.closest('.kp'); if(b){ e.preventDefault(); press(b); } }, {passive:false});
+  document.addEventListener('keydown', function(e){
+    var n=Number(e.key); if(!(n>=1&&n<=9)) return;
+    var b=grid.querySelector('.kp[data-i="'+(n-1)+'"]'); if(b){ e.preventDefault(); press(b); }
+  });
+  var sb=document.getElementById('kpadSound');
+  sb.addEventListener('click', function(){ soundOn=!soundOn; sb.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; sb.setAttribute('aria-pressed', String(soundOn)); });
 })();
 </script>
 <script src="../assets/site-footer.js"></script>

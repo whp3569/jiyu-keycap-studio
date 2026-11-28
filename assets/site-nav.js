@@ -32,7 +32,7 @@
     });
     html += '</div>';
     html += '<div style="margin-top:10px"><a href="' + BASE + 'links/" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;width:auto;box-sizing:border-box;' +
-      'padding:0 14px;border-radius:12px;background:#8F4162;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none">주소 모음 — 이 한 장만 공유</a></div>';
+      'padding:0 14px;border-radius:12px;background:#8F4162;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none">전체 메뉴 — 이 한 장만 공유</a></div>';
     box.innerHTML = html;
     host.appendChild(box);
   }

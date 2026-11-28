@@ -51,13 +51,13 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
 </head><body>
 <div class="wrap">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a>
-    <nav><a href="../badge/">명함</a><a href="../join/">명함 신청</a><a href="../contact/">문의</a></nav></div>
+    <nav><a href="../badge/">명함</a><a href="../join/">내 명함 만들기</a><a href="../contact/">문의</a></nav></div>
   <h1>담당 영업자 <span class="count" id="cnt"></span></h1>
   <p class="lead">PARIS STUDIO에서 확인한 담당 영업자입니다. 카드를 누르면 그 사람의 사원증이 열립니다.</p>
   <div class="search"><input id="q" type="search" placeholder="이름으로 찾기 (한글·영문)" aria-label="담당 영업자 이름 검색" autocomplete="off"></div>
   <div class="grid" id="list"><div class="empty"><b>불러오는 중…</b></div></div>
   <div class="acts"><a href="../join/">영업자 명함 신청</a><a href="../badge/">대표 명함 보기</a><a href="../contact/">문의</a></div>
-  <p class="note">등록·공개에 동의한 담당 영업자만 나옵니다. 명함의 QR로도 확인할 수 있습니다. 이름이 없으면 사칭을 의심하고 회사로 문의해 주세요.</p>
+  <p class="note">등록순으로 보여 줍니다(광고·상단 고정 없음). 등록·공개에 동의한 담당 영업자가 모두 나옵니다. 명함의 QR로도 확인할 수 있습니다. 이름이 없으면 사칭을 의심하고 회사로 문의해 주세요.</p>
 </div>
 <script>
 (function(){
@@ -66,7 +66,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
   function render(items){
     cnt.textContent = all.length ? '(' + all.length + '명)' : '';
     if(!items.length){
-      list.innerHTML='<div class="empty"><b>아직 등록된 담당 영업자가 없습니다</b><p>영업자라면 <a href="../join/">명함 신청</a>으로 자기 사원증을 받을 수 있습니다.</p></div>';
+      list.innerHTML='<div class="empty"><b>아직 등록된 담당 영업자가 없습니다</b><p>영업자라면 <a href="../join/">내 명함 만들기</a>으로 자기 사원증을 받을 수 있습니다.</p></div>';
       return;
     }
     list.innerHTML=items.map(function(p){
@@ -78,7 +78,9 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
         (p.area?'<span class="ar" style="display:block">'+esc(p.area)+'</span>':'')+
         (p.intro?'<span class="it">'+esc(p.intro)+'</span>':'')+
         (p.phone?'<span class="ar" style="display:block">'+esc(String(p.phone).replace(/^0?(\d{2,3})?(\d{3,4})(\d{4})$/,'010-****-$3'))+'</span>':'')+
-        '<span class="go">사원증 보기 →</span></span></a>';
+        (p.emp_no?'<span class="ar" style="display:block">사번 '+esc(p.emp_no)+'</span>':'')+
+        '<span class="ar" style="display:block;color:#2F6B4F;font-weight:800">✓ PARIS STUDIO 정식 등록 영업자</span>'+
+        '<span class="go">확인 카드 보기 →</span></span></a>';
     }).join('');
   }
   fetch('../data/partners.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -100,7 +102,9 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;margin:8px 0 4px}
     if(!v){ render(all); return; }
     var hit=all.filter(function(p){return match(p,v,dg);});
     if(!hit.length){
-      list.innerHTML='<div class="empty" aria-live="polite"><b>일치하는 영업자가 없어요</b><p>이름·번호·지역으로 다시 찾아보거나, 영업자로 신청해 주세요.</p><p><a href="../join/" style="color:var(--deep);font-weight:800">영업자 신청 →</a></p></div>';
+      list.innerHTML='<div class="empty" aria-live="polite"><b>일치하는 담당자를 찾지 못했어요</b>'+
+        '<p>이름 표기가 다를 수 있어요. 본사 <a href="tel:01081823375" style="color:var(--deep);font-weight:800">010-8182-3375</a>로 확인해 주세요.</p>'+
+        '<p>영업자라면 <a href="../join/" style="color:var(--deep);font-weight:800">내 명함 만들기</a>으로 등록할 수 있어요.</p></div>';
       return;
     }
     render(hit);
