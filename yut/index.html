@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>윷놀이 · 한 기기에서 2~4명 | PARIS STUDIO</title>
+<meta name="description" content="한 기기에서 2~4명이 돌아가며 하는 윷놀이 — 말 4개, 도·개·걸·윷·모·빽도, 윷·모·잡기 한 번 더, 업기·잡기, 지름길까지 기본 룰 그대로. 설치 없이 지금.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/yut/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="윷놀이 · 한 기기에서 2~4명">
+<meta property="og:description" content="말 4개, 도·개·걸·윷·모·빽도. 윷·모·잡기는 한 번 더, 같은 칸 내 말은 업고 상대 말은 잡습니다.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/yut/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/shell.css">
+<style>
+/* 파리 윷놀이 (v1) — 29칸 윷판 · 한 기기 다인용
+   여백 8px 배수, 모서리 14/18/22, 터치 44px 이상, 가로 넘침 없음. */
+body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-image:
+  radial-gradient(680px 420px at 92% -10%,rgba(255,224,236,.55),transparent 62%),
+  radial-gradient(520px 360px at -6% 6%,rgba(238,243,255,.55),transparent 60%)}
+.ps-shell{padding-left:12px;padding-right:12px}
+@media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+.h-ico{width:22px;height:22px;margin-left:4px;vertical-align:-4px;color:var(--ps-deep)}
+
+/* ── 공통 버튼 ─────────────────────────────── */
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ps-line);
+  background:#fff;color:var(--ps-ink2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.btn-main{min-height:52px;padding:0 22px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:15px;font-weight:800;
+  background:linear-gradient(160deg,#C56687,#8F4162);box-shadow:0 8px 18px -10px rgba(143,65,98,.9),inset 0 1px 0 rgba(255,255,255,.3);
+  cursor:pointer;transition:transform 120ms ease,box-shadow 120ms ease}
+.btn-main:active{transform:translateY(1px);box-shadow:0 4px 10px -8px rgba(143,65,98,.9)}
+.btn-main[disabled]{background:#D9C6CF;box-shadow:none;cursor:default}
+.btn:focus-visible,.btn-main:focus-visible{outline:3px solid rgba(180,87,122,.5);outline-offset:2px}
+
+/* ── 시작 화면 ─────────────────────────────── */
+.setup{margin-top:6px;padding:14px 14px 12px;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:18px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 30px -34px rgba(80,40,55,.8)}
+.setup h2{font-family:var(--ps-disp);font-weight:400;font-size:16px;margin:0 0 8px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1 1 0;min-height:48px;border-radius:12px;border:1px solid var(--ps-line);background:#fff;
+  color:var(--ps-ink2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.seg button.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.names label{display:flex;align-items:center;gap:7px;min-width:0;background:#fff;border:1px solid var(--ps-line);
+  border-radius:12px;padding:4px 8px 4px 10px}
+.names .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.names input{min-width:0;width:100%;min-height:38px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ps-ink);outline:none}
+.setup .go{display:flex;justify-content:center;margin-top:12px}
+.setup .go .btn-main{width:100%}
+
+/* ── 진행 표시 ─────────────────────────────── */
+.play{max-width:520px;margin:0 auto}
+.hud{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.hud .p{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:11px;background:var(--ps-paper);
+  border:1px solid var(--ps-line);font-size:11.5px;color:var(--ps-ink2);min-height:34px;flex:1 1 auto}
+.hud .p .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.hud .p b{font-size:12.5px;color:var(--ps-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .p .fin{margin-left:auto;font-size:11px;font-weight:800;color:var(--ps-dim);white-space:nowrap}
+.hud .p.on{border-color:rgba(180,87,122,.55);box-shadow:0 0 0 2px rgba(180,87,122,.14)}
+.hud .p.on .fin{color:var(--ps-deep)}
+
+/* ── 윷판 ─────────────────────────────────── */
+.board-wrap{display:flex;justify-content:center;margin:10px 0 0}
+.board{position:relative;width:100%;max-width:430px;aspect-ratio:1/1;border-radius:18px;
+  background:
+    radial-gradient(120% 100% at 50% 0%,#FFFCF4,#FBF2E2 70%,#F7EBD8);
+  border:1px solid rgba(160,110,80,.28);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 2px 4px rgba(80,40,55,.06),0 24px 40px -38px rgba(60,30,45,.85)}
+.field{position:absolute;inset:10%}
+.field svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.field svg line{stroke:#CDA98C;stroke-width:1.35;stroke-linecap:round}
+.st{position:absolute;width:15%;height:15%;transform:translate(-50%,-50%);padding:0;border:0;background:none;
+  display:grid;grid-template-columns:1fr 1fr;place-items:center;border-radius:50%;cursor:default;
+  -webkit-tap-highlight-color:transparent}
+.st.corner{width:17%;height:17%}
+.st::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#BE9A7C;opacity:.7}
+.st.corner::after{width:9px;height:9px;opacity:.85}
+.st.has::after{display:none}
+.st .pc{position:relative;width:46%;height:46%;border-radius:50%;color:#fff;font-size:9px;font-weight:800;
+  display:grid;place-items:center;line-height:1;
+  box-shadow:0 2px 3px rgba(40,20,30,.35),inset 0 -2px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform 140ms ease}
+.st .pc .n{transform:translateY(-.3px)}
+.st.legal{cursor:pointer}
+.st.legal::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(180,87,122,.20),rgba(180,87,122,0) 70%);
+  animation:yutPulse 1.15s ease-in-out infinite}
+.st.legal .pc{outline:2px solid rgba(143,65,98,.75);outline-offset:1px;transform:scale(1.1)}
+.st.legal:focus-visible{outline:3px solid rgba(180,87,122,.6);outline-offset:2px}
+@keyframes yutPulse{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+.st .ring{position:absolute;inset:0;border-radius:50%}
+.st.bump .pc{animation:yutBump 380ms ease}
+@keyframes yutBump{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1.1)}}
+.lbl{position:absolute;font-size:9.5px;font-weight:800;color:#A58872;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+.board-foot{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font-size:10.5px;color:var(--ps-dim);flex-wrap:wrap;text-align:center}
+.again-mini{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--ps-line);background:#fff;
+  color:var(--ps-deep);font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+/* ── 던지기 ─────────────────────────────────*/
+.thrower{margin:10px 0 0;padding:10px 12px;border-radius:18px;background:var(--ps-paper);border:1px solid var(--ps-line);
+  display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(80,40,55,.05)}
+.t-line{display:flex;align-items:center;gap:8px;min-height:22px}
+.controls{display:flex;align-items:center;gap:10px}
+.controls .btn-main{flex:1 1 auto;min-width:0}
+.turn{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--ps-ink);white-space:nowrap}
+.turn .dot{width:11px;height:11px;border-radius:50%}
+.sticks{display:flex;gap:6px;padding:8px 10px;border-radius:14px;background:#F4E3CE;
+  box-shadow:inset 0 2px 6px rgba(120,80,50,.18)}
+.stick{width:10px;height:44px;border-radius:6px;transform-origin:50% 50%;
+  background:linear-gradient(180deg,#F6E4C9,#E6C89F);border:1px solid #C9A470;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 3px rgba(90,60,30,.25);
+  transition:transform 160ms ease,background 160ms ease}
+.stick.up{background:linear-gradient(180deg,#8C5B34,#6B4326);border-color:#4E3018;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 3px rgba(60,35,15,.35)}
+.stick.mark::before{content:"•";display:block;text-align:center;font-size:13px;line-height:20px;color:#B4577A}
+.stick.up.mark::before{color:#F3C9D6}
+.sticks.toss .stick{animation:yutToss 560ms cubic-bezier(.3,.9,.4,1)}
+.sticks.toss .stick:nth-child(2){animation-delay:60ms}
+.sticks.toss .stick:nth-child(3){animation-delay:120ms}
+.sticks.toss .stick:nth-child(4){animation-delay:180ms}
+@keyframes yutToss{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-26px) rotate(150deg)}60%{transform:translateY(4px) rotate(300deg)}100%{transform:translateY(0) rotate(360deg)}}
+.res{font-family:var(--ps-disp);font-size:15px;line-height:1.2;color:var(--ps-deep);margin-left:auto;text-align:right}
+.res small{font-family:var(--ps-body);font-size:11px;font-weight:700;color:var(--ps-dim);margin-left:4px}
+.msg{margin:0;font-size:12px;color:var(--ps-ink2);text-align:center;min-height:18px;line-height:1.5}
+.msg b{color:var(--ps-deep)}
+
+/* ── 말 트레이 ─────────────────────────────── */
+.trays{margin:8px 0 0;display:grid;gap:6px}
+.tray{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--ps-paper);border:1px solid var(--ps-line)}
+.tray .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.tray .nm{font-size:12px;font-weight:800;color:var(--ps-ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tray .wait{display:flex;gap:4px;margin-left:2px;flex:1 1 auto;flex-wrap:wrap}
+.tray .mini{width:15px;height:15px;border-radius:50%;opacity:.32}
+.tray .pick{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(143,65,98,.35);background:#fff;
+  color:var(--ps-deep);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tray .pick.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
+.tray .done{margin-left:auto;font-size:11px;font-weight:800;color:var(--ps-dim);white-space:nowrap}
+
+/* ── 결과 ─────────────────────────────────── */
+.over{margin:12px 0 0;padding:16px 14px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,#FFF6FA,#FBE9F0);border:1px solid rgba(180,87,122,.3)}
+.over h2{font-family:var(--ps-disp);font-weight:400;font-size:20px;margin:0 0 4px;color:var(--ps-deep)}
+.over p{margin:0 0 10px;font-size:12px;color:var(--ps-ink2)}
+.over .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.over .row .btn{min-height:46px}
+.ps-note b{color:var(--ps-ink2)}
+.ps-foot{margin-top:22px;padding:14px 0 8px;border-top:1px solid var(--ps-line);font-size:11px;color:var(--ps-dim);
+  display:flex;gap:12px;flex-wrap:wrap;line-height:1.8}
+.ps-foot a{color:var(--ps-deep);font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="ps-bar">파리(PARIS) 목동점 · 놀이 마당 <span>한 기기에서 2~4명 · 설치 없음</span><a href="../omok/">오목 ›</a></div>
+
+<div class="ps-shell">
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>윷</span></div>
+    <div class="titles">
+      <h1>윷놀이<svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14.5 9.2 9.3l3.1 3.1-5.2 5.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.6 9.9 19.4 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.4" cy="17.6" r="1.5" fill="currentColor"/></svg></h1>
+      <div class="sub">PARIS YUT · 윷가락 네 개로 말 4개 내보내기</div>
+    </div>
+    <div class="acts">
+      <a href="../omok/" aria-label="오목">오목</a>
+      <a href="../ladder/" aria-label="사다리">사다리</a>
+    </div>
+  </header>
+
+  <nav class="ps-chips" aria-label="놀이 마당">
+    <a href="../yut/" class="on" aria-current="page">🪵 윷놀이</a>
+    <a href="../omok/">⚫ 오목</a>
+    <a href="../ladder/">🎢 사다리</a>
+    <a href="../karaoke/">🎤 노래방</a>
+    <a href="../clover/">🍀 클로버</a>
+  </nav>
+
+  <!-- 시작 -->
+  <section class="setup" id="setup" aria-labelledby="setupH">
+    <h2 id="setupH">몇 명이서 놀까요?</h2>
+    <div class="seg" id="seg" role="group" aria-label="인원">
+      <button type="button" data-n="2" class="on" aria-pressed="true">2명</button>
+      <button type="button" data-n="3" aria-pressed="false">3명</button>
+      <button type="button" data-n="4" aria-pressed="false">4명</button>
+    </div>
+    <div class="names" id="names"></div>
+    <div class="go"><button type="button" class="btn-main" id="startBtn">시작하기</button></div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="game" hidden aria-label="윷놀이 판">
+  <div class="play">
+    <div class="hud" id="hud"></div>
+
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="field" id="field">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" y1="0" x2="100" y2="0"></line>
+            <line x1="100" y1="0" x2="100" y2="100"></line>
+            <line x1="100" y1="100" x2="0" y2="100"></line>
+            <line x1="0" y1="100" x2="0" y2="0"></line>
+            <line x1="0" y1="0" x2="100" y2="100"></line>
+            <line x1="100" y1="0" x2="0" y2="100"></line>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="board-foot"><span>참먹이에서 나가 · 모·뒷모·찌모와 방에 딱 멈추면 지름길</span>
+      <button type="button" class="again-mini" id="restartBtn">다시 하기</button></div>
+
+    <div class="thrower">
+      <div class="t-line">
+        <span class="turn" id="turnLine"><span class="dot" id="turnDot"></span><span id="turnName">1번</span> 차례</span>
+        <span class="res" id="res">윷을 던져 주세요</span>
+      </div>
+      <div class="controls">
+        <div class="sticks" id="sticks" aria-hidden="true"></div>
+        <button type="button" class="btn-main" id="throwBtn">윷 던지기</button>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+
+  <!-- 결과 -->
+  <section class="over" id="over" hidden aria-live="polite">
+    <h2 id="overTitle">우승!</h2>
+    <p id="overSub"></p>
+    <div class="row">
+      <button type="button" class="btn-main" id="againBtn">다시 하기</button>
+      <button type="button" class="btn" id="setupBtn">인원 바꾸기</button>
+    </div>
+  </section>
+
+    <div class="trays" id="trays"></div>
+
+
+  </section>
+
+  <p class="ps-note">
+    <b>룰 한 줄</b> — 도·개·걸·윷·모로 말을 옮겨 <b>말 4개를 먼저 다 내보내면</b> 이겨요. 윷·모·잡기는 한 번 더, 같은 칸에 내 말이 오면 업고 상대 말은 잡아 처음으로 돌려보냅니다.
+    모서리(모·뒷모·찌모)나 가운데 방에 <b>딱 멈춘</b> 말은 다음 수에 지름길로 가고, 지나치기만 하면 바깥 길로 갑니다. 한 기기를 돌려 가며 놀고, 점수·금전은 없습니다.
+  </p>
+
+  <footer class="ps-foot">
+    <a href="../omok/">오목</a>
+    <a href="../ladder/">사다리게임</a>
+    <a href="../privacy/">개인정보처리방침</a>
+    <div data-nav-footer style="flex-basis:100%"></div>
+    <a href="../links/">전체 메뉴</a>
+  </footer>
+</div>
+
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ── 판(29칸) ─────────────────────────────────────────────
+     바깥 20칸은 0(참먹이)에서 출발해 5(모)·10(뒷모)·15(찌모)를 지나 19를 거쳐 0으로 돌아옵니다.
+     대각선 9칸: A1·A2(모에서) B1·B2(뒷모에서) Y1·Y2(찌모에서) → C(방) → X1·X2 → 나감 */
+  var RING = [
+    [100,100],[100,80],[100,60],[100,40],[100,20],[100,0],
+    [80,0],[60,0],[40,0],[20,0],[0,0],
+    [0,20],[0,40],[0,60],[0,80],[0,100],
+    [20,100],[40,100],[60,100],[80,100]
+  ];
+  var CORNERS = { 0: '참먹이', 5: '모', 10: '뒷모', 15: '찌모' };
+  var DIAG = {
+    A1: [83.3,16.7], A2: [66.7,33.3],
+    B1: [16.7,16.7], B2: [33.3,33.3],
+    Y1: [16.7,83.3], Y2: [33.3,66.7],
+    C:  [50,50],
+    X1: [66.7,66.7], X2: [83.3,83.3]
+  };
+  var STEP = { A1:'A2', A2:'C', B1:'B2', B2:'C', Y1:'Y2', Y2:'C', C:'X1', X1:'X2', X2:'OUT' };
+  var ARMOF = { A1:'A', A2:'A', B1:'B', B2:'B', Y1:'Y', Y2:'Y' };
+
+  var COLORS = ['#8F4162', '#2E6F86', '#A9761B', '#5B6FA8'];
+  var NAMES = ['1번', '2번', '3번', '4번'];
+  var RESULTS = {
+    1: { name: '도', han: '돼지', step: 1, extra: false },
+    2: { name: '개', han: '개', step: 2, extra: false },
+    3: { name: '걸', han: '양', step: 3, extra: false },
+    4: { name: '윷', han: '소', step: 4, extra: true },
+    5: { name: '모', han: '말', step: 5, extra: true }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var setupEl = $('setup'), gameEl = $('game'), overEl = $('over');
+  var field = $('field'), boardEl = $('board');
+  var hudEl = $('hud'), traysEl = $('trays'), sticksEl = $('sticks');
+  var throwBtn = $('throwBtn'), msgEl = $('msg'), resEl = $('res');
+  var turnDot = $('turnDot'), turnName = $('turnName');
+
+  var playerCount = 2;
+  var players = [];
+  var turn = 0;
+  var phase = 'throw';       /* throw | move | over */
+  var result = null;         /* {name, step, back, extra} */
+  var credits = 0;           /* 남은 한 번 더 */
+  var busy = false;
+  var lastMoved = '';        /* 마지막으로 움직인 칸(깜빡임) */
+
+  /* ── 칸 이동 계산 ─────────────────────────── */
+  function nextOf(pos) {
+    if (STEP[pos]) return STEP[pos];
+    var n = Number(pos);
+    if (n === 5) return 'A1';
+    if (n === 10) return 'B1';
+    if (n === 15) return 'Y1';
+    if (n === 0) return 'OUT';          /* 참먹이에 서면 다음 무엇이든 나감 */
+    return String((n + 1) % 20);
+  }
+  function advance(pos, arm, steps) {
+    /* 길은 출발할 때 한 번만 정한다 — 모서리에 서 있으면 지름길, 지나가기만 하면 바깥 길 */
+    var n0 = Number(pos);
+    var onDiag = (pos === 'C') || !!ARMOF[pos] || pos === 'X1' || pos === 'X2';
+    var corner = (!isNaN(n0) && (n0 === 5 || n0 === 10 || n0 === 15));
+    var route = (onDiag || corner) ? 'D' : 'R';
+    var p = pos, a = arm || null;
+    for (var i = 0; i < steps; i++) {
+      var nx;
+      if (route === 'R') {
+        var nn = Number(p);
+        nx = (nn === 0) ? 'OUT' : String((nn + 1) % 20);
+      } else if (p === '5') { nx = 'A1'; }
+      else if (p === '10') { nx = 'B1'; }
+      else if (p === '15') { nx = 'Y1'; }
+      else { nx = STEP[p]; }
+      if (!nx || nx === 'OUT') return { pos: 'done', arm: null };
+      p = nx;
+      if (ARMOF[p]) a = ARMOF[p];
+    }
+    return { pos: p, arm: a };
+  }
+  function backOne(pos, arm) {
+    if (pos === 'A1') return { pos: '5', arm: null };
+    if (pos === 'B1') return { pos: '10', arm: null };
+    if (pos === 'Y1') return { pos: '15', arm: null };
+    if (pos === 'A2') return { pos: 'A1', arm: 'A' };
+    if (pos === 'B2') return { pos: 'B1', arm: 'B' };
+    if (pos === 'Y2') return { pos: 'Y1', arm: 'Y' };
+    if (pos === 'C') {
+      if (arm === 'B') return { pos: 'B2', arm: 'B' };
+      if (arm === 'Y') return { pos: 'Y2', arm: 'Y' };
+      return { pos: 'A2', arm: 'A' };
+    }
+    if (pos === 'X1') return { pos: 'C', arm: arm || 'A' };
+    if (pos === 'X2') return { pos: 'X1', arm: arm || 'A' };
+    var n = Number(pos);
+    if (n === 1) return { pos: 'done', arm: null };   /* 첫 칸에서 뒤로 = 판 밖 */
+    return { pos: String((n - 1 + 20) % 20), arm: null };
+  }
+
+  /* ── 상태 만들기 ─────────────────────────── */
+  function makePlayers(n) {
+    players = [];
+    for (var i = 0; i < n; i++) {
+      var pieces = [];
+      for (var k = 0; k < 4; k++) pieces.push({ pos: 'wait', arm: null });
+      players.push({ name: NAMES[i], color: COLORS[i], pieces: pieces });
+    }
+    turn = 0; phase = 'throw'; result = null; credits = 0; busy = false; lastMoved = '';
+  }
+
+  function setupNames(n) {
+    var box = $('names');
+    box.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var lab = document.createElement('label');
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = COLORS[i];
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.maxLength = 8;
+      inp.value = NAMES[i];
+      inp.setAttribute('aria-label', (i + 1) + '번 이름');
+      inp.addEventListener('input', function () {});
+      lab.appendChild(dot); lab.appendChild(inp);
+      box.appendChild(lab);
+    }
+    $('seg').querySelectorAll('button').forEach(function (b) {
+      var on = Number(b.dataset.n) === n;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  $('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]');
+    if (!b) return;
+    playerCount = Number(b.dataset.n);
+    setupNames(playerCount);
+  });
+
+  $('startBtn').addEventListener('click', function () {
+    var inputs = $('names').querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      var v = (inputs[i].value || '').trim();
+      NAMES[i] = v ? v.slice(0, 8) : (i + 1) + '번';
+    }
+    makePlayers(playerCount);
+    setupEl.hidden = true;
+    overEl.hidden = true;
+    gameEl.hidden = false;
+    stickFaces([]);
+    resEl.textContent = '윷을 던져 주세요';
+    msgEl.textContent = '';
+    buildBoard();
+    render();
+    throwBtn.disabled = false;
+    throwBtn.textContent = '윷 던지기';
+    throwBtn.focus();
+  });
+
+  /* ── 판 그리기 ─────────────────────────────── */
+  var stationEls = {};
+  function buildBoard() {
+    // 지난번 칸을 지우고 다시 생성
+    Array.prototype.slice.call(field.querySelectorAll('.st, .lbl')).forEach(function (el) { el.remove(); });
+    stationEls = {};
+    var addLbl = function (pos, text, dx, dy) {
+      var l = document.createElement('span');
+      l.className = 'lbl';
+      l.style.left = pos[0] + '%';
+      l.style.top = pos[1] + '%';
+      l.style.marginLeft = dx + 'px';
+      l.style.marginTop = dy + 'px';
+      l.textContent = text;
+      field.appendChild(l);
+      return l;
+    };
+    RING.forEach(function (xy, i) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'st' + (CORNERS[i] !== undefined ? ' corner' : '');
+      el.style.left = xy[0] + '%';
+      el.style.top = xy[1] + '%';
+      el.dataset.pos = String(i);
+      el.setAttribute('aria-label', '칸 ' + i);
+      field.appendChild(el);
+      stationEls[String(i)] = el;
+    });
+    Object.keys(DIAG).forEach(function (k) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'st';
+      el.style.left = DIAG[k][0] + '%';
+      el.style.top = DIAG[k][1] + '%';
+      el.dataset.pos = k;
+      el.setAttribute('aria-label', '칸 ' + k);
+      field.appendChild(el);
+      stationEls[k] = el;
+    });
+    addLbl([100, 100], '참먹이', 0, 17);
+    addLbl([100, 0], '모', 2, -15);
+    addLbl([0, 0], '뒷모', -2, -15);
+    addLbl([0, 100], '찌모', -2, 17);
+    addLbl([50, 50], '방', 16, 14);
+  }
+
+  field.addEventListener('click', function (e) {
+    var st = e.target.closest('.st');
+    if (!st || !st.classList.contains('legal')) return;
+    pick(st.dataset.pos);
+  });
+  traysEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.pick');
+    if (!b || !b.classList.contains('on')) return;
+    pick('wait');
+  });
+
+  /* ── 합법 수 ───────────────────────────────── */
+  function legalSet() {
+    var set = {};
+    if (phase !== 'move') return set;
+    var cur = players[turn];
+    var onBoard = {}, any = false;
+    cur.pieces.forEach(function (p) {
+      if (p.pos !== 'wait' && p.pos !== 'done') { onBoard[p.pos] = true; any = true; }
+    });
+    if (result.back) {
+      if (!any) { set.wait = true; return set; }   /* 판에 말이 없으면 도처럼 */
+      Object.keys(onBoard).forEach(function (k) { set[k] = true; });
+      return set;
+    }
+    if (cur.pieces.some(function (p) { return p.pos === 'wait'; })) set.wait = true;
+    Object.keys(onBoard).forEach(function (k) { set[k] = true; });
+    return set;
+  }
+
+  /* ── 던지기 ───────────────────────────────── */
+  function throwYut() {
+    if (phase !== 'throw' || busy) return;
+    busy = true;
+    throwBtn.disabled = true;
+    msgEl.textContent = '';
+    resEl.textContent = '던지는 중…';
+    var faces = [];
+    for (var i = 0; i < 4; i++) faces.push(Math.random() < 0.5);
+    var backdo = faces[0] && faces.filter(Boolean).length === 1;
+
+    sticksEl.classList.remove('toss');
+    void sticksEl.offsetWidth;
+    stickFaces([]);
+    sticksEl.classList.add('toss');
+
+    setTimeout(function () {
+      stickFaces(faces);
+      sticksEl.classList.remove('toss');
+      if (backdo) {
+        result = { name: '빽도', step: -1, back: true, extra: false };
+        resEl.innerHTML = '빽도<small>한 칸 뒤로</small>';
+      } else {
+        var flats = 0;
+        for (var i2 = 0; i2 < 4; i2++) if (faces[i2]) flats++;
+        var r = flats === 0 ? RESULTS[5] : RESULTS[flats];
+        result = { name: r.name, step: r.step, back: false, extra: r.extra, han: r.han };
+        resEl.innerHTML = r.name + '<small>' + r.step + '칸' + (r.extra ? ' · 한 번 더' : '') + '</small>';
+      }
+      phase = 'move';
+      busy = false;
+      throwBtn.disabled = true;
+      throwBtn.textContent = '말을 고르세요';
+      var any = players[turn].pieces.some(function (p) { return p.pos !== 'wait' && p.pos !== 'done'; });
+      if (result.back && !any) {
+        msgEl.innerHTML = '판에 내 말이 없어서 <b>도처럼 새 말</b>을 올려요.';
+      } else if (result.extra) {
+        msgEl.innerHTML = result.name + '! 말을 옮기고 <b>한 번 더</b> 던져요.';
+      } else {
+        msgEl.innerHTML = '<b>말을 고르세요</b> — 깜빡이는 말이나 아래 기다리는 말.';
+      }
+      render();
+    }, 620);
+  }
+
+  function stickFaces(faces) {
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      var up = faces.length ? faces[i] : (i % 2 === 0);
+      html += '<span class="stick' + (up ? ' up' : '') + (i === 0 ? ' mark' : '') + '"></span>';
+    }
+    sticksEl.innerHTML = html;
+  }
+
+  /* ── 수 두기 ───────────────────────────────── */
+  function pick(pos) {
+    if (phase !== 'move' || busy) return;
+    var cur = players[turn];
+    var moved = [];
+
+    if (pos === 'wait') {
+      var steps = result.back ? 1 : result.step;
+      for (var i = 0; i < cur.pieces.length; i++) {
+        if (cur.pieces[i].pos === 'wait') {
+          cur.pieces[i].pos = String(steps);
+          cur.pieces[i].arm = ARMOF[String(steps)] || null;
+          moved.push(cur.pieces[i]);
+          break;
+        }
+      }
+    } else {
+      cur.pieces.forEach(function (p) { if (p.pos === pos) moved.push(p); });
+      moved.forEach(function (p) {
+        var np;
+        if (result.back) np = backOne(p.pos, p.arm);
+        else np = advance(p.pos, p.arm, result.step);
+        p.pos = np.pos === 'OUT' ? 'done' : np.pos;
+        p.arm = np.arm;
+      });
+    }
+    if (!moved.length) return;
+
+    /* 업기·잡기는 도착한 칸에서만 */
+    var captured = 0;
+    moved.forEach(function (p) {
+      if (p.pos === 'done') return;
+      players.forEach(function (o, oi) {
+        if (oi === turn) return;
+        o.pieces.forEach(function (q) {
+          if (q.pos === p.pos) { q.pos = 'wait'; q.arm = null; captured++; }
+        });
+      });
+    });
+
+    lastMoved = moved[0].pos;
+    phase = 'after';
+    render();
+
+    var curName = cur.name;
+    var won = cur.pieces.every(function (p) { return p.pos === 'done'; });
+    var gained = captured > 0 ? 1 : 0;
+
+    setTimeout(function () {
+      if (won) {
+        phase = 'over';
+        showOver(cur);
+        return;
+      }
+      if (result.extra) credits += 1;
+      credits += gained;
+      if (credits > 0) {
+        credits -= 1;
+        result = null;
+        phase = 'throw';
+        throwBtn.disabled = false;
+        throwBtn.textContent = '한 번 더 던지기';
+        resEl.textContent = '한 번 더!';
+        msgEl.innerHTML = captured > 0
+          ? '<b>' + captured + '개 잡았어요!</b> ' + esc(curName) + '님이 한 번 더 던집니다.'
+          : esc(curName) + '님이 한 번 더 던집니다.';
+      } else {
+        turn = (turn + 1) % players.length;
+        result = null;
+        phase = 'throw';
+        throwBtn.disabled = false;
+        throwBtn.textContent = '윷 던지기';
+        resEl.textContent = '윷을 던져 주세요';
+        msgEl.innerHTML = captured > 0
+          ? '<b>' + captured + '개 잡았어요!</b> 이제 ' + esc(players[turn].name) + '님 차례예요.'
+          : esc(players[turn].name) + '님 차례예요.';
+      }
+      render();
+    }, 380);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+
+  function showOver(winner) {
+    $('overTitle').textContent = '🏆 ' + winner.name + ' 우승!';
+    var fin = players.map(function (p) {
+      var n = p.pieces.filter(function (q) { return q.pos === 'done'; }).length;
+      return p.name + ' ' + n + '/4';
+    }).join(' · ');
+    $('overSub').textContent = '말 4개를 먼저 다 내보냈어요. ' + fin;
+    overEl.hidden = false;
+    throwBtn.disabled = true;
+    throwBtn.textContent = '판이 끝났어요';
+    resEl.textContent = winner.name + ' 우승!';
+    msgEl.textContent = '다시 하기 또는 인원 바꾸기로 이어서 놀 수 있어요.';
+    overEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ── 그리기 ───────────────────────────────── */
+  function render() {
+    /* 차례 */
+    var cur = players[turn];
+    turnDot.style.background = cur.color;
+    turnName.textContent = cur.name;
+
+    /* 판 위 말 */
+    var groups = {};
+    players.forEach(function (p, pi) {
+      p.pieces.forEach(function (q) {
+        if (q.pos === 'wait' || q.pos === 'done') return;
+        (groups[q.pos] = groups[q.pos] || []).push(pi);
+      });
+    });
+    var legal = legalSet();
+
+    Object.keys(stationEls).forEach(function (pos) {
+      var el = stationEls[pos];
+      el.innerHTML = '';
+      el.classList.remove('has', 'bump');
+      var g = groups[pos] || [];
+      el.classList.toggle('has', g.length > 0);
+      el.classList.toggle('legal', !!legal[pos] && g.length > 0);
+      if (legal[pos] && g.length) el.setAttribute('aria-label', '내 말 옮기기');
+      g.forEach(function (pi, idx) {
+        var d = document.createElement('span');
+        d.className = 'pc';
+        d.style.background = players[pi].color;
+        var count = g.filter(function (x) { return x === pi; }).length;
+        d.innerHTML = '<span class="n">' + (count > 1 ? count : '') + '</span>';
+        el.appendChild(d);
+      });
+      if (lastMoved && lastMoved === pos) el.classList.add('bump');
+    });
+
+    /* 진행 표시 */
+    var hud = '';
+    players.forEach(function (p, pi) {
+      var done = p.pieces.filter(function (q) { return q.pos === 'done'; }).length;
+      hud += '<div class="p' + (pi === turn && phase !== 'over' ? ' on' : '') + '">' +
+        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<b>' + esc(p.name) + '</b>' +
+        '<span class="fin">완주 ' + done + '/4</span></div>';
+    });
+    hudEl.innerHTML = hud;
+
+    /* 기다리는 말 */
+    var tr = '';
+    players.forEach(function (p, pi) {
+      var waiting = p.pieces.filter(function (q) { return q.pos === 'wait'; }).length;
+      var done = p.pieces.filter(function (q) { return q.pos === 'done'; }).length;
+      var canNew = pi === turn && legal.wait;
+      tr += '<div class="tray' + (pi === turn && phase !== 'over' ? ' on' : '') + '">' +
+        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<span class="nm">' + esc(p.name) + '</span>' +
+        '<span class="wait">';
+      for (var k = 0; k < waiting; k++) tr += '<span class="mini" style="background:' + p.color + '"></span>';
+      if (!waiting) tr += '<span style="font-size:10.5px;color:#7A6470">기다리는 말 없음</span>';
+      tr += '</span>';
+      if (canNew) tr += '<button type="button" class="pick on">새 말 놓기</button>';
+      else if (done) tr += '<span class="done">완주 ' + done + '</span>';
+      tr += '</div>';
+    });
+    traysEl.innerHTML = tr;
+  }
+
+  /* ── 버튼 ─────────────────────────────────── */
+  throwBtn.addEventListener('click', throwYut);
+  $('restartBtn').addEventListener('click', function () {
+    if (busy || phase === 'after' || phase === 'move') return;
+    makePlayers(players.length);
+    overEl.hidden = true;
+    stickFaces([]);
+    resEl.textContent = '윷을 던져 주세요';
+    msgEl.textContent = '';
+    throwBtn.disabled = false;
+    throwBtn.textContent = '윷 던지기';
+    render();
+  });
+  $('againBtn').addEventListener('click', function () {
+    if (phase === 'after') return;
+    makePlayers(players.length);
+    overEl.hidden = true;
+    stickFaces([]);
+    resEl.textContent = '윷을 던져 주세요';
+    msgEl.textContent = '';
+    throwBtn.disabled = false;
+    throwBtn.textContent = '윷 던지기';
+    render();
+  });
+  $('setupBtn').addEventListener('click', function () {
+    overEl.hidden = true;
+    gameEl.hidden = true;
+    setupEl.hidden = false;
+    setupNames(playerCount);
+    $('startBtn').focus();
+  });
+
+  /* 시작 상태 */
+  setupNames(playerCount);
+  makePlayers(playerCount);
+
+  /* 규칙 함수 점검용 (화면에는 영향 없음) */
+  window.PARIS_YUT = { nextOf: nextOf, advance: advance, backOne: backOne };
+})();
+</script>
+</body>
+</html>
