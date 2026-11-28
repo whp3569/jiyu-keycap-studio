@@ -833,7 +833,7 @@ window.V6_SONGS = [
   function paintRW() { try { if (RW) RW.paint(); } catch (e) {} }
 
   /* ---------------- 오디오 ---------------- */
-  var ac = null, master = null;
+  var ac = null, master = null, acWasRunning = false;
   var anchorC = 0, anchorP = 0;
 
   function ensureAudio() {
@@ -850,7 +850,9 @@ window.V6_SONGS = [
     anchorC = ac.currentTime; anchorP = performance.now();
     try {
       ac.addEventListener('statechange', function () {
-        if (ac.state === 'suspended' && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
+        if (ac.state === 'running') acWasRunning = true;
+        // 한 번이라도 소리가 나던 중에 멈춘 경우(전화 수신·화면 잠금)에만 자동 일시정지
+        else if (acWasRunning && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
       });
     } catch (e) {}
     return ac;
@@ -1401,6 +1403,7 @@ window.V6_SONGS = [
     lastCount = 0;
     if (ac) {
       try { ac.resume(); } catch (e) {}
+      acWasRunning = ac.state === 'running';
       PLAY.t0 = ac.currentTime + 1.55;
       anchorC = ac.currentTime; anchorP = performance.now();
       blip(24, PLAY.t0 - 1.0, 0.07, 0.05);
