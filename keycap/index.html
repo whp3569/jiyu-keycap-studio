@@ -79,15 +79,22 @@ h1{font-size:30px;color:var(--ink)}
 .kpad-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin-bottom:8px}
 .kpad-head b{font-family:var(--d);font-weight:400;font-size:15px;color:var(--ink)}
 .kpad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kp{position:relative;aspect-ratio:1;min-height:64px;border-radius:14px;border:1px solid rgba(180,87,122,.28);
- background:linear-gradient(180deg,#FFFDFB,#F6DDE6);color:#8F4162;font:800 20px/1 var(--d);
- display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
- box-shadow:0 4px 0 #E7C2D0,0 8px 14px -8px rgba(143,65,98,.45);transition:transform .06s ease,box-shadow .06s ease,background .2s}
-.kp:nth-child(3n+2){background:linear-gradient(180deg,#FFFDFB,#FCE6CF);color:#A9762F;box-shadow:0 4px 0 #EBCFA9,0 8px 14px -8px rgba(160,110,40,.4)}
-.kp:nth-child(3n){background:linear-gradient(180deg,#FFFDFB,#DCEFE4);color:#2F6B4F;box-shadow:0 4px 0 #BFD9CB,0 8px 14px -8px rgba(47,107,79,.4)}
-.kp.down{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 rgba(0,0,0,.12),0 2px 5px -3px rgba(0,0,0,.3)}
-.kp.flash{background:#FFE9F0}
-@media (max-width:360px){.kp{font-size:17px}}
+.kp{position:relative;aspect-ratio:1;min-height:68px;border-radius:16px;border:1px solid rgba(120,90,80,.18);
+ background:linear-gradient(180deg,#FFFDFB,var(--c1,#F6DDE6));color:var(--c2,#8F4162);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;
+ box-shadow:0 4px 0 var(--drop,#E7C2D0),0 8px 14px -8px rgba(90,60,50,.35);transition:transform .06s ease,box-shadow .06s ease,background .2s}
+.kp .kp-art{display:block;line-height:0}
+.kp .kp-art svg{width:62%;height:auto;max-width:44px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.08))}
+.kp .kp-nm{font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#5A4550;opacity:.8}
+.kp.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.10),0 2px 5px -3px rgba(0,0,0,.25)}
+.kp.flash{background:#FFFFFF}
+.kp.buzz{animation:kpBuzz .18s 3}
+@keyframes kpBuzz{0%,100%{transform:none}50%{transform:translateX(2px) rotate(-1deg)}}
+.kpad-tabs{display:flex;gap:5px;overflow-x:auto;margin:0 0 9px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.kpad-tabs button{flex:0 0 auto;min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);
+ background:#fff;color:var(--dim);font:800 12px/1 inherit;cursor:pointer;white-space:nowrap}
+.kpad-tabs button[aria-selected="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.kpad-tabs button i{font-style:normal;font-size:9px;opacity:.8}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -104,8 +111,9 @@ h1{font-size:30px;color:var(--ink)}
   <p class="lead">말랑 키캡은 <b>눌러 보는 체험</b>이고, 연주 놀이는 <a href="../piano/" style="color:var(--deep);font-weight:800">파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></a>에 있어요. 가격은 문의로 안내해 드립니다.</p>
 
   <section class="kpad" aria-label="말랑 키캡 9키 체험">
-    <div class="kpad-head"><b>눌러 보세요</b><span>9개 키캡 · 소리 끄기</span>
+    <div class="kpad-head"><b>눌러 보세요</b><span id="kpadCopy">9종</span>
       <button type="button" id="kpadSound" aria-pressed="true" style="margin-left:auto;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--deep);font:800 11px/1 inherit">🔊 소리 켜짐</button></div>
+    <div class="kpad-tabs" id="kpadTabs" role="tablist" aria-label="키캡 테마"></div>
     <div class="kpad-grid" id="kpadGrid"></div>
   </section>
 
@@ -226,40 +234,150 @@ h1{font-size:30px;color:var(--ink)}
 
 <script>
 (function(){
-  var KEYS=[['M','말랑 엠'],['ESC','이에스씨'],['♥','하트'],['⌘','커맨드'],['A','에이'],['＋','플러스'],['★','별'],['☺','말랑이'],['#','샵']];
+  /* 테마 5종 × 9 = 45종. 패드·조작·레이아웃은 그대로, 데이터만 바꾼다. */
+  function fruitSvg(f){ return '<circle cx="32" cy="34" r="19" fill="'+f.c2+'"/><circle cx="32" cy="34" r="12" fill="'+f.c1+'" opacity=".85"/>'; }
+  function animalSvg(f){ return '<circle cx="32" cy="36" r="17" fill="'+f.c2+'"/>'+
+    '<path d="M18 22l4-10 8 8zM46 22l-4-10-8 8z" fill="'+f.c1+'"/>'+
+    '<circle cx="26" cy="34" r="2.6" fill="#3B2A2E"/><circle cx="38" cy="34" r="2.6" fill="#3B2A2E"/>'+
+    '<path d="M29 41q3 3 6 0" stroke="#3B2A2E" stroke-width="2" fill="none" stroke-linecap="round"/>'; }
+  function carSvg(f){ return '<path d="M8 42h48v-8c0-3-2-4-5-5l-8-9c-2-2-4-3-7-3H24c-3 0-5 1-7 3l-6 9c-3 1-3 2-3 5z" fill="'+f.c2+'"/>'+
+    '<rect x="14" y="42" width="36" height="4" rx="2" fill="'+f.c1+'"/>'+
+    '<circle cx="20" cy="47" r="5" fill="#2B2530"/><circle cx="44" cy="47" r="5" fill="#2B2530"/>'+
+    '<rect x="24" y="22" width="7" height="6" rx="2" fill="#E9F1F7" opacity=".8"/>'; }
+  function dessertSvg(f){ return '<rect x="12" y="26" width="40" height="22" rx="9" fill="'+f.c2+'"/>'+
+    '<path d="M14 30q18-12 36 0z" fill="'+f.c1+'"/><circle cx="32" cy="20" r="4" fill="'+f.c1+'"/>'; }
+  function officeSvg(f){ return '<rect x="12" y="16" width="40" height="36" rx="8" fill="'+f.c2+'"/>'+
+    '<rect x="17" y="21" width="30" height="26" rx="4" fill="'+f.c1+'"/>'; }
+
+  var T = {
+    fruit:{label:'과일', copy:'과즙 톡', make:fruitSvg, items:[
+      {n:'키위',c1:'#DCEF8E',c2:'#8FBF3F',f:880,d:.07,t:'square',v:[12]},
+      {n:'딸기',c1:'#FFC2CC',c2:'#E8455F',f:660,d:.05,t:'triangle',v:[10,40,10]},
+      {n:'복숭아',c1:'#FFD9B8',c2:'#F49B6A',f:392,d:.18,t:'sine',v:[45]},
+      {n:'포도',c1:'#D9C6F2',c2:'#7E5BC0',f:520,d:.12,t:'sine',v:[8,30,8]},
+      {n:'레몬',c1:'#FFF0A8',c2:'#F2C81E',f:1180,d:.04,t:'square',v:[8]},
+      {n:'블루베리',c1:'#BCCBF2',c2:'#3E58A8',f:300,d:.06,t:'triangle',v:[6]},
+      {n:'체리',c1:'#FFB3B8',c2:'#B3122E',f:740,d:.05,t:'sawtooth',v:[8,25,8]},
+      {n:'오렌지',c1:'#FFD0A0',c2:'#F07A1A',f:330,d:.2,t:'triangle',v:[60]},
+      {n:'멜론',c1:'#F2F7C8',c2:'#B9CE5A',f:470,d:.15,t:'sine',v:[10,20,10,20,10]}
+    ]},
+    animal:{label:'동물', copy:'울음 한 번', make:animalSvg, items:[
+      {n:'고양이',c1:'#F7D9B8',c2:'#D99B5C',f:540,d:.22,t:'sine',v:[30],slide:1.35},
+      {n:'강아지',c1:'#EBD3B0',c2:'#B47A4A',f:300,d:.12,t:'square',v:[14,40,14],rep:2},
+      {n:'토끼',c1:'#FBE6EC',c2:'#E7A9BC',f:760,d:.09,t:'sine',v:[16]},
+      {n:'햄스터',c1:'#F5DCB8',c2:'#CE9A64',f:920,d:.06,t:'triangle',v:[10,20,10]},
+      {n:'판다',c1:'#F2F2F2',c2:'#8A8A8A',f:250,d:.18,t:'sine',v:[40]},
+      {n:'여우',c1:'#FFD2A6',c2:'#E06A2B',f:660,d:.14,t:'sawtooth',v:[12,30,12]},
+      {n:'부엉이',c1:'#E6D6B8',c2:'#8A6A3A',f:430,d:.26,t:'sine',v:[26],slide:.8},
+      {n:'펭귄',c1:'#E6F0F7',c2:'#4A6A86',f:340,d:.1,t:'square',v:[12]},
+      {n:'코알라',c1:'#DCDCE2',c2:'#8E8E9A',f:290,d:.3,t:'sine',v:[50]}
+    ]},
+    car:{label:'자동차', copy:'경적 빵', vol:.45, make:carSvg, items:[
+      {n:'경차',c1:'#FFE08A',c2:'#E8A21A',f:520,d:.15,t:'square',v:[20]},
+      {n:'세단',c1:'#CFE3F5',c2:'#4A7EA8',f:440,d:.22,t:'square',v:[22],rep:2},
+      {n:'SUV',c1:'#D8E6D2',c2:'#4A6A44',f:360,d:.3,t:'square',v:[30]},
+      {n:'트럭',c1:'#E8D6C0',c2:'#8A6440',f:220,d:.5,t:'square',v:[60]},
+      {n:'스포츠카',c1:'#FFC8C8',c2:'#C03030',f:760,d:.18,t:'square',v:[16]},
+      {n:'오픈카',c1:'#D9E9F7',c2:'#5A86A8',f:600,d:.2,t:'square',v:[18],slide:1.2},
+      {n:'택시',c1:'#FFF0B8',c2:'#D9A800',f:480,d:.12,t:'square',v:[12],rep:2},
+      {n:'버스',c1:'#CFE0D8',c2:'#2F6B5A',f:300,d:.4,t:'square',v:[40]},
+      {n:'오토바이',c1:'#F2D9F7',c2:'#8A4AA8',f:980,d:.3,t:'sawtooth',v:[14],slide:1.5}
+    ]},
+    dessert:{label:'디저트', copy:'말랑 톡', make:dessertSvg, items:[
+      {n:'마카롱',c1:'#FFD9E6',c2:'#E88AAE',f:620,d:.1,t:'sine',v:[14]},
+      {n:'도넛',c1:'#F7C9A8',c2:'#C97A4A',f:480,d:.12,t:'sine',v:[18]},
+      {n:'케이크',c1:'#FFF0E0',c2:'#D9A88A',f:380,d:.2,t:'sine',v:[28]},
+      {n:'푸딩',c1:'#FFE8A8',c2:'#D9B84A',f:520,d:.16,t:'sine',v:[22],slide:.9},
+      {n:'아이스크림',c1:'#E6F0FF',c2:'#8AAED9',f:700,d:.14,t:'sine',v:[16]},
+      {n:'쿠키',c1:'#E8D2B0',c2:'#A87A4A',f:440,d:.06,t:'triangle',v:[10,20,10]},
+      {n:'와플',c1:'#F0D6A8',c2:'#B07A3A',f:560,d:.09,t:'triangle',v:[12]},
+      {n:'젤리',c1:'#FFC8D2',c2:'#D9506A',f:820,d:.18,t:'sine',v:[20],slide:1.25},
+      {n:'브라우니',c1:'#C9A48A',c2:'#6A4430',f:320,d:.24,t:'sine',v:[34]}
+    ]},
+    office:{label:'사무실', copy:'또각', make:officeSvg, vol:.6, items:[
+      {n:'ESC',c1:'#FBF3E6',c2:'#8F4162',f:1200,d:.03,t:'square',v:[8]},
+      {n:'ENTER',c1:'#FBF3E6',c2:'#4A6A86',f:900,d:.05,t:'triangle',v:[10]},
+      {n:'SPACE',c1:'#FBF3E6',c2:'#2F6B4F',f:640,d:.08,t:'triangle',v:[14]},
+      {n:'SHIFT',c1:'#FBF3E6',c2:'#8A6440',f:780,d:.04,t:'square',v:[9]},
+      {n:'TAB',c1:'#FBF3E6',c2:'#7E5BC0',f:1050,d:.03,t:'square',v:[8]},
+      {n:'⌘',c1:'#FBF3E6',c2:'#C97A4A',f:520,d:.09,t:'triangle',v:[12]},
+      {n:'DEL',c1:'#FBF3E6',c2:'#B3122E',f:300,d:.06,t:'square',v:[18]},
+      {n:'↑',c1:'#FBF3E6',c2:'#4A7EA8',f:1120,d:.04,t:'triangle',v:[8]},
+      {n:'♥',c1:'#FBF3E6',c2:'#D9506A',f:700,d:.1,t:'sine',v:[16]}
+    ]}
+  };
+  var ORDER=['fruit','animal','car','dessert','office'];
   var grid=document.getElementById('kpadGrid'); if(!grid) return;
+  var tabs=document.getElementById('kpadTabs');
   var soundOn=true, ac=null;
-  KEYS.forEach(function(k,i){
-    var b=document.createElement('button'); b.type='button'; b.className='kp'; b.textContent=k[0];
-    b.setAttribute('aria-label', k[1]+' 키캡 눌러 보기'); b.dataset.i=String(i);
-    grid.appendChild(b);
-  });
-  function beep(i){
+  var theme='fruit';
+  try{ var q=(location.search.match(/[?&]theme=(\w+)/)||[])[1] || (location.hash||'').replace('#',''); if(q && T[q]) theme=q; }catch(e){}
+  if(!T[theme]) theme='fruit';
+  if(!location.search && !location.hash) { try{ var saved=localStorage.getItem('paris_keycap_theme'); if(saved && T[saved]) theme=saved; }catch(e){} }
+
+  function render(){
+    if(tabs){
+      tabs.innerHTML=ORDER.map(function(k){
+        return '<button type="button" role="tab" data-th="'+k+'" aria-selected="'+(k===theme)+'">'+T[k].label+'<i>'+(k===theme?' · '+T[k].copy:'')+'</i></button>';
+      }).join('');
+      Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
+        b.addEventListener('click', function(){ theme=b.getAttribute('data-th'); render(); });
+        b.addEventListener('keydown', function(e){ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault();
+          var i=ORDER.indexOf(theme), n=ORDER[(i+(e.key==='ArrowRight'?1:ORDER.length-1))%ORDER.length]; theme=n; render(); } });
+      });
+    }
+    var th=T[theme];
+    grid.innerHTML=th.items.map(function(f,i){
+      return '<button type="button" class="kp" data-i="'+i+'" aria-label="'+f.n+' 키캡 눌러 보기" style="--c1:'+f.c1+';--c2:'+f.c2+';--drop:'+f.c2+'">'+
+        '<span class="kp-art" aria-hidden="true"><svg viewBox="0 0 64 64">'+th.make(f)+'</svg></span>'+
+        '<span class="kp-nm">'+f.n+'</span></button>';
+    }).join('');
+    var note=document.getElementById('kpadCopy');
+    if(note) note.textContent=th.copy+' · 9종';
+    try{ localStorage.setItem('paris_keycap_theme', theme); }catch(e){}
+    try{ var u=new URL(location.href); u.searchParams.set('theme',theme); history.replaceState(null,'',u.pathname+u.search); }catch(e){}
+  }
+
+  function beep(f, th){
     if(!soundOn) return;
     try{
       ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var vol=(th.vol||.14);
+      var t=ac.currentTime;
       var o=ac.createOscillator(), g=ac.createGain();
-      var f=[420,360,520,300,480,560,330,610,390][i%9];
-      o.type='triangle'; o.frequency.value=f;
-      g.gain.setValueAtTime(.14,ac.currentTime); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);
-      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.13);
+      o.type=f.t; o.frequency.setValueAtTime(f.f,t);
+      if(f.slide) o.frequency.linearRampToValueAtTime(f.f*f.slide,t+f.d);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.006);
+      g.gain.exponentialRampToValueAtTime(.0008,t+f.d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+f.d+0.02);
+      if(f.rep){
+        var o2=ac.createOscillator(), g2=ac.createGain();
+        o2.type=f.t; o2.frequency.setValueAtTime(f.f*1.06,t+f.d+0.04);
+        g2.gain.setValueAtTime(.0001,t+f.d+0.04); g2.gain.exponentialRampToValueAtTime(vol*.8,t+f.d+0.05);
+        g2.gain.exponentialRampToValueAtTime(.0008,t+f.d+0.05+f.d);
+        o2.connect(g2).connect(ac.destination); o2.start(t+f.d+0.04); o2.stop(t+f.d+0.1+f.d);
+      }
     }catch(e){}
   }
-  function press(b){
-    var i=Number(b.dataset.i)||0;
-    b.classList.add('down'); setTimeout(function(){ b.classList.remove('down'); }, 120);
-    b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); }, 240);
-    beep(i);
-    try{ if(window.ParisMission) ParisMission.openCard('pad'+i); }catch(e){}
-  }
-  grid.addEventListener('click', function(e){ var b=e.target.closest('.kp'); if(b) press(b); });
-  grid.addEventListener('touchstart', function(e){ var b=e.target.closest('.kp'); if(b){ e.preventDefault(); press(b); } }, {passive:false});
+
+  grid.addEventListener('click', function(e){
+    var b=e.target.closest('.kp'); if(!b) return;
+    var th=T[theme], f=th.items[Number(b.dataset.i)||0];
+    b.classList.add('down'); setTimeout(function(){ b.classList.remove('down'); },130);
+    b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); },260);
+    beep(f, th);
+    try{ if(navigator.vibrate) navigator.vibrate(f.v); }catch(e){}
+    try{ if(window.ParisMission) ParisMission.openCard(theme+'-'+f.n); }catch(e){}
+  });
   document.addEventListener('keydown', function(e){
     var n=Number(e.key); if(!(n>=1&&n<=9)) return;
-    var b=grid.querySelector('.kp[data-i="'+(n-1)+'"]'); if(b){ e.preventDefault(); press(b); }
+    var b=grid.querySelector('.kp[data-i="'+(n-1)+'"]'); if(b){ e.preventDefault(); b.click(); }
   });
   var sb=document.getElementById('kpadSound');
-  sb.addEventListener('click', function(){ soundOn=!soundOn; sb.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; sb.setAttribute('aria-pressed', String(soundOn)); });
+  if(sb) sb.addEventListener('click', function(){ soundOn=!soundOn;
+    sb.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; sb.setAttribute('aria-pressed', String(soundOn)); });
+  render();
+  window.__kpad={themes:ORDER, map:function(){ var o={}; ORDER.forEach(function(k){ o[k]=T[k].items.map(function(f){ return {n:f.n,f:f.f,d:Math.round(f.d*1000),t:f.t,v:f.v.join('-')}; }); }); return o; }, theme:function(){ return theme; }};
 })();
 </script>
 <script src="../assets/site-footer.js"></script>
