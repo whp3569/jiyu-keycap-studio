@@ -75,6 +75,11 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .health{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 3px rgba(79,142,114,.16)}
 .dot.warn{background:var(--gold);box-shadow:0 0 0 3px rgba(201,154,63,.18)}
+.prv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prv div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prv b{font-size:11.5px;color:var(--rose-d)}
+.prv p{font-size:11.5px;color:var(--ink2);line-height:1.6;margin-top:3px}
+@media (max-width:560px){.prv{grid-template-columns:1fr}}
 .tl{display:flex;flex-direction:column;gap:0;margin-top:4px}
 .tl-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
 .tl-row>span{min-width:0;overflow-wrap:anywhere}
@@ -93,6 +98,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 @media (prefers-reduced-motion:reduce){.pulse i{animation:none}}
 </style>
 <link rel="stylesheet" href="../assets/dark.css">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/status/">
 </head>
 <body>
 <div class="wrap">
@@ -125,6 +131,17 @@ h1 em{font-style:normal;color:var(--rose-d)}
   <section class="sec">
     <div class="hd"><h2>최근 7일 활동</h2><small id="actNote">배포·수정 횟수</small></div>
     <div class="chart" id="chart" role="img" aria-label="최근 7일 활동 막대 그래프"></div>
+  </section>
+
+  <section class="sec" id="privacy">
+    <div class="hd"><h2>개인정보 — 무엇을 세고, 무엇을 안 세나</h2><small>익명 카운터만</small></div>
+    <div class="prv">
+      <div><b>세는 것</b><p>페이지 경로 조회 수, 게임 시작·곡 선택·완주·평가·의견 횟수, 세션 구분용 무작위 ID(탭을 닫으면 사라짐)</p></div>
+      <div><b>안 세는 것</b><p>IP 주소, 위치, 기기 정보, 이름·전화·이메일, 쿠키, 광고 식별자</p></div>
+      <div><b>보관</b><p>일별 카운터만 90일, 이후 자동 삭제. 기본은 이 기기 브라우저 안에만</p></div>
+      <div><b>밖으로</b><p>없음 — 원격 집계 주소가 비어 있어 전송하지 않습니다</p></div>
+    </div>
+    <p class="note">삭제는 /insight/ 대시보드의 ‘이 기기 기록 지우기’로 즉시 됩니다. 대시보드는 비밀번호 1234이고 검색에 노출되지 않습니다.</p>
   </section>
 
   <section class="sec">
@@ -214,5 +231,6 @@ h1 em{font-style:normal;color:var(--rose-d)}
 </script>
 <script src="../viewswitch.js"></script>
 <script src="../assets/share.js"></script>
+<script src="../assets/paris-track.js"></script>
 </body>
 </html>

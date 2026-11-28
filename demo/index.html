@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+(function () {
+  var KEY = 'paris-view-mode'; var q = null;
+  try { q = new URLSearchParams(location.search).get('view'); } catch (e) {}
+  if (q === 'pc') q = 'web'; if (q !== 'mobile' && q !== 'web') q = null;
+  var s = null; try { s = localStorage.getItem(KEY); } catch (e) {}
+  if (s !== 'mobile' && s !== 'web') s = null;
+  var w = window.innerWidth || document.documentElement.clientWidth || 390;
+  var m = q || s || (w <= 820 ? 'mobile' : 'web');
+  if (q) { try { localStorage.setItem(KEY, q); } catch (e) {} }
+  document.documentElement.setAttribute('data-view', m);
+  var meta = document.querySelector('meta[name="viewport"]');
+  if (meta) meta.setAttribute('content', m === 'web' ? 'width=1280'
+    : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+})();
+</script>
+<meta name="theme-color" content="#FBF4EA">
+<title>매장 데모 링크 만들기 · PARIS STUDIO</title>
+<meta name="description" content="매장 이름·로고 글자·강조색만 넣으면 우리 매장 피아노 게임 링크가 바로 나옵니다.">
+<meta property="og:title" content="매장 데모 링크 만들기">
+<meta property="og:description" content="매장 이름만 넣으면 바로 우리 매장 게임 화면.">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.3);
+  --font-d:"Jua",-apple-system,sans-serif;--font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;letter-spacing:-.2px;word-break:keep-all;
+  background-image:radial-gradient(720px 420px at 90% -8%, rgba(255,236,214,.8), transparent 62%)}
+a{color:inherit;text-decoration:none}
+h1,h2{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.5px}
+p{margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800}
+.top .vws{margin-left:auto}
+.hero{padding:24px 0 4px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-size:32px;margin:8px 0}
+h1 em{font-style:normal;color:var(--rose-d)}
+.lead{font-size:13px;color:var(--ink2);max-width:54ch}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:16px;margin-top:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 34px -34px rgba(80,40,55,.8)}
+.fld{display:block;margin-bottom:10px}
+.fld span{display:block;font-size:11.5px;font-weight:800;color:#6B5A76;margin-bottom:5px}
+.fld input{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;background:#FFFDF8;padding:0 12px;font:inherit;font-size:13.5px}
+.sw{display:flex;gap:6px}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line2) inset}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 16px;border-radius:12px;
+  font-size:13px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2);cursor:pointer}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent;width:100%}
+.link{display:flex;gap:6px;margin-top:10px}
+.link input{flex:1;min-width:0;height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;font-size:11.5px;background:#FFFDF8;color:var(--ink2)}
+.link button{flex:none;height:42px;padding:0 12px;border-radius:10px;border:0;background:var(--rose-d);color:#fff;font-size:12px;font-weight:800}
+.preview{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#F1E6D8;position:relative}
+.preview iframe{width:100%;height:640px;border:0;display:block;background:#FBF4EA}
+.preview .bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.preview .bar b{color:var(--ink2)}
+.note{font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.6}
+.foot{margin:26px auto 0;padding:16px 18px 40px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);max-width:980px}
+.foot a{color:var(--rose-d);font-weight:700}
+</style>
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/demo/">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../cafe/">‹ 파리 홈</a><a href="../contact/" style="color:var(--dim);font-weight:700">상담 신청</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="hero">
+    <div class="kick">DEMO LINK · 매장 모드</div>
+    <h1>우리 매장 게임, <em>링크 하나로</em>.</h1>
+    <p class="lead">매장 이름과 색만 넣으면 그 자리에서 우리 매장용 피아노 게임이 만들어집니다. 링크를 복사해 사장님께 보내면, 받은 분이 바로 자기 매장 화면을 봅니다.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <label class="fld"><span>매장 이름</span><input id="dName" maxlength="14" value="파리 목동점" placeholder="예: 파리 목동점"></label>
+      <label class="fld"><span>로고 글자 (1자)</span><input id="dMark" maxlength="1" value="파" placeholder="파"></label>
+      <div class="fld"><span>강조색</span>
+        <div class="sw" id="dColors">
+          <button type="button" data-c="rose" class="on" style="background:#B4577A" aria-label="더스티 로즈"></button>
+          <button type="button" data-c="forest" style="background:#3E8E76" aria-label="포레스트"></button>
+          <button type="button" data-c="gold" style="background:#B08948" aria-label="앤티크 골드"></button>
+          <button type="button" data-c="violet" style="background:#7E5BD6" aria-label="라벤더"></button>
+        </div>
+      </div>
+      <div class="fld"><span>건반 소리</span>
+        <div class="sw" id="dTones">
+          <button type="button" data-t="piano" class="btn on" style="width:auto;padding:0 12px;height:38px">피아노</button>
+          <button type="button" data-t="box" class="btn" style="width:auto;padding:0 12px;height:38px">뮤직박스</button>
+          <button type="button" data-t="organ" class="btn" style="width:auto;padding:0 12px;height:38px">오르간</button>
+        </div>
+      </div>
+      <button class="btn primary" id="dMake" type="button">시연 링크 만들기</button>
+      <div class="link"><input id="dUrl" readonly aria-label="시연 링크"><button id="dCopy" type="button">복사</button></div>
+      <p class="note">받은 링크로 열면 매장 이름·색·소리가 <b>임시로</b> 적용됩니다. 그 기기에 저장된 기존 설정은 바뀌지 않아요.</p>
+    </div>
+
+    <div class="preview">
+      <div class="bar"><b>미리보기</b><span id="pvLabel">파리 목동점 · 더스티 로즈 · 피아노</span><span style="margin-left:auto">실제 게임 화면</span></div>
+      <iframe id="pv" title="매장 모드 미리보기" src="../cafe/game.html?embed=1" allow="autoplay" loading="lazy"></iframe>
+    </div>
+  </div>
+  <p class="note">※ 이 링크는 영업용 데모입니다. 결제·예약과 연결되지 않고, 실제 매장 적용은 상담 후 진행합니다.</p>
+</div>
+<footer class="foot"><span>© 2026 파리(PARIS) 목동점</span><a href="../cafe/">홈</a><a href="../contact/">상담</a><a href="../brand/">브랜드</a></footer>
+
+<script src="../assets/paris-track.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var color = 'rose', tone = 'piano';
+  var CNAME = { rose: '더스티 로즈', forest: '포레스트', gold: '앤티크 골드', violet: '라벤더' };
+  var TNAME = { piano: '피아노', box: '뮤직박스', organ: '오르간' };
+
+  function build() {
+    var name = $('dName').value.trim().slice(0, 14) || '우리 매장';
+    var mark = $('dMark').value.trim().slice(0, 1) || name.charAt(0);
+    var q = '?store=' + encodeURIComponent(name) + '&mark=' + encodeURIComponent(mark) +
+            '&color=' + color + '&tone=' + tone;
+    var base = location.origin + location.pathname.replace(/[^/]*$/, '').replace(/demo\/$/, '') + 'cafe/game.html';
+    $('dUrl').value = base + q;
+    $('pv').src = '../cafe/game.html?embed=1' + q.slice(1).replace(/^/, '&').replace(/^&/, '?') ;
+    $('pv').src = '../cafe/game.html?embed=1&store=' + encodeURIComponent(name) + '&mark=' + encodeURIComponent(mark) + '&color=' + color + '&tone=' + tone;
+    $('pvLabel').textContent = name + ' · ' + CNAME[color] + ' · ' + TNAME[tone];
+  }
+  Array.prototype.forEach.call($('dColors').children, function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call($('dColors').children, function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); color = b.dataset.c; build();
+    };
+  });
+  Array.prototype.forEach.call($('dTones').children, function (b) {
+    b.onclick = function () {
+      Array.prototype.forEach.call($('dTones').children, function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); tone = b.dataset.t; build();
+    };
+  });
+  ['dName', 'dMark'].forEach(function (id) { $(id).addEventListener('input', build); });
+  $('dMake').onclick = function () {
+    build();
+    try { if (window.ParisTrack) ParisTrack.track('demo_link', { page: '/demo/' }); } catch (e) {}
+    $('dUrl').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('dCopy').onclick = function () {
+    var v = $('dUrl').value || '';
+    if (!v) { build(); v = $('dUrl').value; }
+    var ok = false;
+    try { var ta = document.createElement('textarea'); ta.value = v; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) {}
+    $('dCopy').textContent = ok ? '복사했어요' : '길게 눌러 복사';
+    try { if (window.ParisTrack) ParisTrack.track('demo_copy', { page: '/demo/' }); } catch (e2) {}
+  };
+  build();
+})();
+</script>
+<script src="../viewswitch.js"></script>
+</body>
+</html>

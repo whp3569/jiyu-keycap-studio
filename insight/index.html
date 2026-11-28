@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>인사이트 · 운영 대시보드 | PARIS STUDIO</title>
+<meta name="theme-color" content="#FBF4EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../viewswitch.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.3);--sage:#4F8E72;
+  --font-d:"Jua",-apple-system,sans-serif;--font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:14.5px;line-height:1.6;letter-spacing:-.2px;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{margin:0;font-family:var(--font-d);font-weight:400;letter-spacing:-.5px}
+p{margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:12px}
+.top a{color:var(--rose-d);font-weight:800}
+.top .vws{margin-left:auto}
+.hero{padding:24px 0 6px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-size:32px;margin:8px 0 8px}
+h1 em{font-style:normal;color:var(--rose-d)}
+.lead{font-size:13px;color:var(--ink2);max-width:56ch}
+.gate{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px;max-width:420px}
+.gate b{font-family:var(--font-d);font-size:17px}
+.gate p{font-size:12px;color:var(--dim);margin:6px 0 10px}
+.gate input{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;font:inherit}
+.gate button{margin-top:8px;width:100%;height:44px;border-radius:10px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+@media (max-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:var(--font-d);font-size:24px;color:var(--rose-d);line-height:1.1}
+.stat span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
+.sec{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sec .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.sec h2{font-size:17px}
+.sec .hd small{margin-left:auto;font-size:10.5px;color:var(--dim)}
+.fn{display:flex;flex-direction:column;gap:8px}
+.fnrow{display:grid;grid-template-columns:110px 1fr 92px;gap:10px;align-items:center;font-size:12px}
+.fnrow .lbl{color:var(--ink2);font-weight:700}
+.fnrow .bar{height:12px;border-radius:6px;background:#F0E4D6;overflow:hidden}
+.fnrow .bar i{display:block;height:100%;background:linear-gradient(90deg,#D98BA6,#8F4162);border-radius:6px;width:0}
+.fnrow .num{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.fnrow .num b{color:var(--ink)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.chart i{width:100%;max-width:32px;background:linear-gradient(180deg,#D98BA6,#B4577A);border-radius:6px 6px 2px 2px;min-height:3px}
+.chart span{font-size:9px;color:var(--dim)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+th{font-size:10px;letter-spacing:.1em;color:var(--rose-d);border-top:0}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.empty{font-size:12px;color:var(--dim);padding:10px 0}
+.tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tools button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:800}
+.note{font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.6}
+.foot{margin:24px auto 0;padding:16px 18px 40px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim);max-width:980px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../cafe/">‹ 파리 홈</a><a href="../status/" style="color:var(--dim);font-weight:700">사이트 상태</a>
+    <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
+  </div>
+
+  <header class="hero">
+    <div class="kick">INSIGHT · 운영 대시보드</div>
+    <h1>숫자로 보는 <em>파리</em></h1>
+    <p class="lead">외부 분석 도구·쿠키·IP 없이, 이 사이트가 스스로 남긴 기록만 봅니다. 값이 없으면 0으로 표시하고 지어내지 않습니다.</p>
+  </header>
+
+  <div class="gate" id="gate">
+    <b>관리자 확인</b>
+    <p>대시보드는 관리자만 봅니다. 비밀번호는 사이트 관례와 같습니다.</p>
+    <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="관리자 비밀번호">
+    <button id="pwGo" type="button">열기</button>
+    <p id="pwMsg" style="color:#B4364A"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="grid">
+      <div class="stat"><b id="sSessions">0</b><span>세션(이 기기)</span></div>
+      <div class="stat"><b id="sEvents">0</b><span>이벤트 합계</span></div>
+      <div class="stat"><b id="sDays">0</b><span>기록된 날</span></div>
+      <div class="stat"><b id="sSongs">0</b><span>시작된 곡 수</span></div>
+    </div>
+
+    <section class="sec">
+      <div class="hd"><h2>전환 퍼널</h2><small>이 기기 기준 · 단계별 인원</small></div>
+      <div class="fn" id="funnel"><div class="empty">아직 데이터가 없어요</div></div>
+      <p class="note">페이지뷰 → 게임 시작 → 곡 선택 → 완주 → 평가 → 의견. 전환율은 앞 단계 대비입니다.</p>
+    </section>
+
+    <section class="sec">
+      <div class="hd"><h2>최근 7일</h2><small id="chartNote">이벤트 수</small></div>
+      <div class="chart" id="chart"><div class="empty">아직 기록 없음</div></div>
+    </section>
+
+    <div class="two">
+      <section class="sec" style="margin-top:0">
+        <div class="hd"><h2>인기 페이지</h2><small>이 기기</small></div>
+        <table id="pagesT"><thead><tr><th>경로</th><th>조회</th></tr></thead><tbody><tr><td colspan="2" class="empty">아직 기록 없음</td></tr></tbody></table>
+      </section>
+      <section class="sec" style="margin-top:0">
+        <div class="hd"><h2>인기 곡</h2><small>이 기기</small></div>
+        <table id="songsT"><thead><tr><th>곡</th><th>시작</th></tr></thead><tbody><tr><td colspan="2" class="empty">아직 기록 없음</td></tr></tbody></table>
+      </section>
+    </div>
+
+    <div class="tools">
+      <button id="resetBtn" type="button">이 기기 기록 지우기</button>
+      <a href="../status/"><button type="button">사이트 상태</button></a>
+      <a href="../feedback/"><button type="button">의견 보기</button></a>
+    </div>
+    <p class="note">집계 파일(<code>data/metrics.json</code>)이 있으면 그 값도 함께 보여 줍니다. 현재 파일 집계: <b id="fileAgg">없음</b></p>
+  </div>
+</div>
+<footer class="foot">© 2026 파리(PARIS) 목동점 · 이 화면은 검색에 노출되지 않습니다(noindex).</footer>
+
+<script src="../assets/paris-track.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var OK = false;
+  try { OK = sessionStorage.getItem('paris-insight-ok') === '1'; } catch (e) {}
+  function open() {
+    $('gate').hidden = true; $('panel').hidden = false; render();
+  }
+  if (OK) open();
+  $('pwGo').onclick = function () {
+    if ($('pw').value === '1234') {
+      try { sessionStorage.setItem('paris-insight-ok', '1'); } catch (e) {}
+      open();
+    } else { $('pwMsg').textContent = '비밀번호가 맞지 않아요'; }
+  };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pwGo').click(); });
+
+  var LABEL = { pageview: '페이지뷰', game_start: '게임 시작', song_select: '곡 선택', game_finish: '완주', rating: '평가', feedback: '의견' };
+
+  function render() {
+    if (!window.ParisTrack) return;
+    var s = ParisTrack.snapshot();
+    $('sSessions').textContent = s.summary.sessions;
+    $('sEvents').textContent = s.summary.events;
+    $('sDays').textContent = s.summary.days;
+    $('sSongs').textContent = Object.keys(s.songs || {}).length;
+
+    var total = (s.funnel[0] && s.funnel[0].count) || 0;
+    $('funnel').innerHTML = s.funnel.map(function (f) {
+      var pct = total ? Math.round((f.count / total) * 100) : 0;
+      var conv = f.fromPrev == null ? '' : ' · ' + f.fromPrev + '%';
+      return '<div class="fnrow"><span class="lbl">' + LABEL[f.step] + '</span>' +
+        '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="num"><b>' + f.count + '</b>' + conv + '</span></div>';
+    }).join('') + (total === 0 ? '<div class="empty">아직 데이터가 없어요 — 페이지를 몇 번 열면 여기부터 쌓입니다.</div>' : '');
+
+    var days = s.days || {}, keys = Object.keys(days).sort().slice(-7);
+    if (!keys.length) {
+      $('chart').innerHTML = '<div class="empty">아직 기록 없음</div>';
+    } else {
+      var vals = keys.map(function (k) { return Object.keys(days[k]).reduce(function (a, n) { return a + days[k][n]; }, 0); });
+      var max = Math.max.apply(null, vals.concat([1]));
+      $('chart').innerHTML = keys.map(function (k, i) {
+        return '<div><i style="height:' + Math.round((vals[i] / max) * 100) + '%"></i><span>' + k.slice(5) + '</span></div>';
+      }).join('');
+    }
+
+    function table(el, obj, empty) {
+      var rows = Object.keys(obj || {}).sort(function (a, b) { return obj[b] - obj[a]; }).slice(0, 8);
+      el.querySelector('tbody').innerHTML = rows.length
+        ? rows.map(function (k) { return '<tr><td>' + k + '</td><td>' + obj[k] + '</td></tr>'; }).join('')
+        : '<tr><td colspan="2" class="empty">' + empty + '</td></tr>';
+    }
+    table($('pagesT'), s.pages, '아직 기록 없음');
+    table($('songsT'), s.songs, '아직 기록 없음');
+
+    fetch('../data/metrics.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        $('fileAgg').textContent = j && j.updated_at ? (j.updated_at.slice(0, 16).replace('T', ' ') + ' · 세션 ' + (j.sessions || 0)) : '없음';
+      }).catch(function () { $('fileAgg').textContent = '없음'; });
+  }
+
+  $('resetBtn').onclick = function () {
+    if (!confirm('이 기기의 측정 기록을 지울까요?')) return;
+    ParisTrack.reset(); render();
+  };
+})();
+</script>
+<script src="../viewswitch.js"></script>
+</body>
+</html>

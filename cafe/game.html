@@ -902,8 +902,7 @@ window.V6_SONGS = [
   function keyName(lane) {
     return NAMES[lane.i % 7] + (lane.t === 'b' ? '♯' : (lane.i >= 7 ? '′' : ''));
   }
-  SONGS.forEach(function (s) {
-    BY_ID[s.id] = s;
+  function parseSong(s) {
     var beat = 0, notes = [];
     s.mel.split(/\s+/).forEach(function (tok) {
       if (!tok) return;
@@ -922,7 +921,39 @@ window.V6_SONGS = [
     s.sec = beat * 60 / s.bpm;
     s.minLane = Math.min.apply(null, notes.map(function (n) { return n.lane.i; }));
     s.maxLane = Math.max.apply(null, notes.map(function (n) { return n.lane.i; }));
-  });
+  }
+  SONGS.forEach(function (s) { BY_ID[s.id] = s; parseSong(s); });
+
+  /* v7.0 — 곡 목록은 data/songs.json 에서도 읽는다(있으면 그쪽이 우선).
+     파일이 없거나 깨지면 내장 32곡으로 그대로 동작한다. */
+  var COURSES = [
+    { id: 'intro', name: '입문', stages: [1, 2] },
+    { id: 'basic', name: '기초', stages: [3, 4] },
+    { id: 'mid', name: '중급', stages: [5, 6] },
+    { id: 'adv', name: '상급', stages: [7, 8] }
+  ];
+  function courseOf(st) {
+    for (var i = 0; i < COURSES.length; i++) {
+      if ((COURSES[i].stages || []).indexOf(st) >= 0) return COURSES[i].name;
+    }
+    return '';
+  }
+  function loadSongFile() {
+    return fetch('../data/songs.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.songs) || !j.songs.length) return false;
+        var ok = j.songs.every(function (x) { return x && x.id && x.mel && x.path && x.stage; });
+        if (!ok) return false;
+        SONGS.length = 0;
+        BY_ID = {};
+        j.songs.forEach(function (x) { SONGS.push(x); BY_ID[x.id] = x; parseSong(x); });
+        if (Array.isArray(j.courses) && j.courses.length) COURSES = j.courses;
+        renderHome();
+        return true;
+      })
+      .catch(function () { return false; });
+  }
 
   function stageSongs(path, st) { return SONGS.filter(function (s) { return s.path === path && s.stage === st; }); }
   function maxStage(path) {
@@ -981,8 +1012,10 @@ window.V6_SONGS = [
     organ: { parts: [[1, 1], [2, 0.52], [3, 0.30], [4, 0.18], [6, 0.09]],
              attack: 0.022, hold: 0.55, release: 0.9, lp: 1800, sub: 0.22 }
   };
+  var QB = null;   /* 시연 링크(?store=&mark=&color=&tone=)로 들어온 임시 브랜드 */
+  function brandNow() { return QB || DB.brand || {}; }
   function presetNow() {
-    var t = (DB.brand && DB.brand.tone) || 'piano';
+    var t = brandNow().tone || 'piano';
     return TONE_PRESETS[t] || TONE_PRESETS.piano;
   }
   function makeImpulse(dur, decay) {
@@ -1337,7 +1370,9 @@ window.V6_SONGS = [
     var lastSt = maxStage(curPath);
     for (var st = 1; st <= lastSt; st++) {
       var open = stageOpen(curPath, st), ss = stageStars(curPath, st);
-      html += '<div class="k6-stagediv"><span>' + (curPath === 'kid' ? '🧸' : '🎼') + ' ' + st + '단계</span>' +
+      var cn = courseOf(st);
+      html += '<div class="k6-stagediv"><span>' + (curPath === 'kid' ? '🧸' : '🎼') + ' ' + st + '단계' +
+        (cn ? ' <b class="lk" style="font-weight:800">· ' + cn + '</b>' : '') + '</span>' +
         '<span class="ln"></span><span class="' + (open ? '' : 'lk') + '">' +
         (open ? '★ ' + ss + '/6' : '🔒 별 4개 또는 250코인') + '</span></div>';
       stageSongs(curPath, st).forEach(function (s) {
@@ -1580,7 +1615,7 @@ window.V6_SONGS = [
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
   function applyBrand() {
-    var b = DB.brand || {};
+    var b = brandNow();
     if ($('brandName')) $('brandName').textContent = b.name || '지유의 피아노';
     if ($('brandSub')) $('brandSub').textContent = (b.sub || '박자에 맞춰 톡톡') + ' · v6.1';
     if ($('brandMark')) $('brandMark').textContent = b.mark || (b.name || '지').charAt(0);
@@ -1726,6 +1761,7 @@ window.V6_SONGS = [
   function startSong(song, opt) {
     opt = opt || {};
     ensureAudio();
+    try { if (window.ParisTrack && !opt.practice) { ParisTrack.track('game_start', { song: song.id }); ParisTrack.track('song_select', { song: song.id }); } } catch (e) {}
     PLAY.song = song;
     PLAY.weekly = !!opt.weekly;
     PLAY.practice = !!opt.practice;
@@ -2229,6 +2265,7 @@ window.V6_SONGS = [
       }
     }
     earn += PLAY.noteCoins;
+    try { if (window.ParisTrack && !PLAY.practice) ParisTrack.track('game_finish', { song: song.id }); } catch (e) {}
     saveDB(); paintCoins(); paintRW();
     showResult(song, stars, acc, earn, isFirst, unlocked);
     haptic('done');
@@ -2385,6 +2422,21 @@ window.V6_SONGS = [
 
   /* ---------------- boot ---------------- */
   applyTheme();
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var store = q.get('store'), mark = q.get('mark'), color = q.get('color'), tone = q.get('tone');
+      if (store || mark || color || tone) {
+        QB = {
+          name: (store || DB.brand.name || '지유의 피아노').slice(0, 14),
+          mark: (mark || (store || '지').charAt(0)).slice(0, 1),
+          color: BRAND_COLORS[color] ? color : (DB.brand.color || 'rose'),
+          tone: BRAND_TONES[tone] ? tone : (DB.brand.tone || 'piano'),
+          sub: '매장 시연 링크'
+        };
+      }
+    } catch (e) {}
+  })();
   applyBrand();
   paintCoins();
   if (EMBED) { ctaBig.hidden = false; }
@@ -2392,6 +2444,7 @@ window.V6_SONGS = [
   var wantName = (WANT_SONG && BY_ID[WANT_SONG]) ? BY_ID[WANT_SONG].name : '';
   if (wantName) PLAY.song = BY_ID[WANT_SONG];
   renderHome();
+  loadSongFile();
   if (wantName) toast('‘' + wantName + '’를 누르면 바로 시작해요');
   paintRW();
   try { if (RW) RW.ensureMonth(); } catch (e) {}
@@ -2407,5 +2460,6 @@ window.V6_SONGS = [
 })();
 
 </script>
+<script src="../assets/paris-track.js"></script>
 </body>
 </html>

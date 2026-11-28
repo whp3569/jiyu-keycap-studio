@@ -267,7 +267,9 @@ h1{font-family:var(--font-d);font-weight:400;font-size:34px;line-height:1.2;lett
       return;
     }
     btn.classList.add('done');
+    try { if (window.ParisTrack) ParisTrack.track('feedback', { page: '/feedback/' }); } catch (e) {}
     $('undoBtn').hidden = false;
+    try { if (window.ParisTrack) ParisTrack.track('feedback', { page: '/feedback/' }); } catch (e) {}
     showUndo({ item: r.item, pts: r.points });
     renderMine(); paintMeta();
     setTimeout(function () { btn.classList.remove('done', 'sending'); }, 1800);
@@ -378,5 +380,6 @@ h1{font-family:var(--font-d);font-weight:400;font-size:34px;line-height:1.2;lett
 <script src="../viewswitch.js"></script>
 <script src="../assets/share.js"></script>
 <div style="text-align:center;font-size:11px;color:#7A6470;padding:14px"><a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a><a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a></div>
+<script src="../assets/paris-track.js"></script>
 </body>
 </html>

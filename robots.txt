@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /insight/
+Disallow: /data/
+
+Sitemap: https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml

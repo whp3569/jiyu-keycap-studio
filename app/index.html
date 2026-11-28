@@ -28,7 +28,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="지유의 피아노 강습 · v6.1">
 <meta property="og:description" content="동요·클래식 32곡. 진도 게이지, 건반·반주 볼륨, 매장 모드까지. 홈 화면에 추가해서 앱처럼.">
-<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/app/shots/shot-1.jpg">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/assets/og/app.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/app/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
@@ -96,6 +98,11 @@ p{margin:0}
 
 /* 설명 */
 .sec{margin-top:26px}
+.rec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:520px){.rec{grid-template-columns:1fr 1fr}}
+.rec div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:center}
+.rec b{display:block;font-family:var(--font-d);font-size:22px;color:var(--rose-d);line-height:1.1}
+.rec span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px}
 .sec h2{font-size:18px;margin-bottom:8px}
 .desc p{font-size:13.5px;color:var(--ink2);line-height:1.75;margin-bottom:10px}
 .desc p b{color:var(--rose-d)}
@@ -205,6 +212,10 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
 </style>
 <link rel="stylesheet" href="../assets/dark.css">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"지유의 피아노 강습","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"author":{"@type":"Organization","name":"PARIS STUDIO"},"aggregateRating":null}
+</script>
 </head>
 <body>
 
@@ -248,6 +259,17 @@ p{margin:0}
       <figure><img src="shots/shot-5.jpg" alt="매장 모드" width="390" height="844" loading="lazy"><figcaption>매장 모드</figcaption></figure>
     </div>
     <div class="dots" id="shotDots" aria-hidden="true"></div>
+  </section>
+
+  <section class="sec" id="myrecord">
+    <h2>내 기록 <span style="font-size:11px;color:var(--dim);font-family:var(--font-b)">이 기기</span></h2>
+    <div class="rec" id="recBox">
+      <div><b id="rcSongs">0</b><span>완주한 곡</span></div>
+      <div><b id="rcStars">0</b><span>모은 별</span></div>
+      <div><b id="rcStreak">0</b><span>연속 플레이(일)</span></div>
+      <div><b id="rcCoins">0</b><span>별코인</span></div>
+    </div>
+    <p style="font-size:10.5px;color:var(--dim);margin-top:8px">계정 없이 이 기기에만 저장됩니다. 게임을 한 판 끝내면 여기에 바로 쌓입니다.</p>
   </section>
 
   <section class="sec desc">
@@ -338,7 +360,7 @@ p{margin:0}
   <span>© 2026 파리(PARIS) 목동점 · 박현욱</span>
   <a href="../cafe/">통합 홈</a><a href="../academy/">아카데미</a><a href="../brand/">브랜드</a>
   <a href="#" id="adminLink" style="margin-left:auto;color:var(--dim)">관리자</a>
-</footer>
+<a href="../en/">English</a></footer>
 
 <!-- 홈 화면 추가 안내 -->
 <div class="modal" id="installModal" aria-hidden="true">
@@ -528,6 +550,7 @@ p{margin:0}
       };
     }
     renderAggregate();
+    paintRecord();
     var mon = Paris.issueMonthly();
     paintInvite();
     if (mon && mon.issued) setTimeout(function () { toast('이번 달 쿠폰 ' + mon.issued + '장이 쿠폰함에 들어왔어요'); paintInvite(); }, 900);
@@ -546,9 +569,22 @@ p{margin:0}
     if (acc && acc.ok) setTimeout(function () { toast('초대받은 첫 행동이에요 · +' + acc.pts + 'P'); paintInvite(); }, 700);
     stars = 0;
     Array.prototype.forEach.call(starIn.children, function (x) { x.classList.remove('on'); });
+    try { if (window.ParisTrack) ParisTrack.track('rating', { page: '/app/' }); } catch (e) {}
     toast('평가를 남겼어요 · 포인트 +' + r.points);
     renderAggregate();
   };
+
+  /* ---------------- 내 기록 (v7.0) ---------------- */
+  function paintRecord() {
+    var db = null;
+    try { db = JSON.parse(localStorage.getItem('jk6_v1') || 'null'); } catch (e) { db = null; }
+    var stars = 0;
+    if (db && db.stars) Object.keys(db.stars).forEach(function (k) { stars += db.stars[k] || 0; });
+    $('rcSongs').textContent = db && db.firsts ? Object.keys(db.firsts).length : 0;
+    $('rcStars').textContent = stars;
+    $('rcStreak').textContent = db && db.streak ? db.streak : 0;
+    $('rcCoins').textContent = db && db.coins ? db.coins : 0;
+  }
 
   /* ---------------- 초대함 (v6.3) ---------------- */
   function nextRefill() {
@@ -597,7 +633,8 @@ p{margin:0}
       '<div style="font-size:11px;letter-spacing:.18em;color:#8F4162;font-weight:800">INVITATION</div>' +
       '<h1 style="font-family:Jua,sans-serif;font-weight:400;font-size:30px;margin:10px 0">초대장 1장이<br>도착했어요</h1>' +
       '<p style="font-size:13px;color:#6E5C67;line-height:1.6">별점을 남기거나 게임 한 판을 끝내면<br>포인트와 쿠폰을 드려요.</p>' +
-      '<a href="' + $('invUrl').value + '" style="display:inline-block;margin-top:16px;background:#B4577A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none">지금 시작하기</a></div></body>');
+      '<a href="' + $('invUrl').value + '" style="display:inline-block;margin-top:16px;background:#B4577A;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;text-decoration:none">지금 시작하기</a></div><script src="../assets/paris-track.js"></script>
+</body>');
     w.document.close();
   };
 
