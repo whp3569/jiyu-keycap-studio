@@ -769,6 +769,9 @@ h1{
     S.vibrateState = 'unsupported';
   }
 
+  // 아이폰에서도 '진동 끄기'가 진짜로 먹히도록: 끄면 스위치를 놔두지 않는다
+  function keySwitchLive(){ return KEY_TAP_HAPTIC && !!S.haptic; }
+
   function hapticStrong(){ fireHaptic('heavy'); }
   function hapticLight(){ fireHaptic('light'); }
 
@@ -940,11 +943,11 @@ h1{
     var btn = e.target.closest ? e.target.closest('.key') : null;
     if (!btn) return;
     // 아이폰은 스위치의 기본 동작(토글)을 막으면 햅틱도 안 온다 — 막지 않는다
-    if (!KEY_TAP_HAPTIC) e.preventDefault();
+    if (!keySwitchLive()) e.preventDefault();
     ensureAudio();
     var idx = Number(btn.dataset.i);
     pressVisual(btn);
-    if (KEY_TAP_HAPTIC) return;   // 게임 로직은 스위치 change 에서 딱 한 번
+    if (keySwitchLive()) return;   // 게임 로직은 스위치 change 에서 딱 한 번
     var r = btn.getBoundingClientRect();
     var x = (e.clientX || r.left + r.width/2);
     var y = (e.clientY || r.top + r.height/2);
@@ -1227,6 +1230,16 @@ h1{
     hapticBtn.classList.toggle('on', S.haptic);
     hapticInput.checked = !!S.haptic;
     hapticInput.setAttribute('aria-label', S.haptic ? '진동 끄기' : '진동 켜기');
+
+    // 아이폰: 진동을 끄면 키캡 스위치를 잠재운다 (시스템 햅틱까지 진짜로 꺼짐)
+    if (KEY_TAP_HAPTIC){
+      keys.forEach(function(k){
+        var sw = k.querySelector('.keysw');
+        if (!sw) return;
+        sw.disabled = !S.haptic;
+        sw.style.pointerEvents = S.haptic ? '' : 'none';
+      });
+    }
 
     // 진동 세기: 안드로이드는 3단계 선택, 아이폰은 고를 수 없어 한 단계로 보인다
     var hapMode = CAN_VIBRATE ? 'levels' : (KEY_TAP_HAPTIC ? 'solo' : 'off');
