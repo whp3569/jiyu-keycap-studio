@@ -562,6 +562,24 @@ kbd.cap{
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 
+/* ---------- 갤러리 보기 ---------- */
+.gallery{background:var(--stage);z-index:5}
+body[data-view="gallery"] .panel-left{display:none}
+body[data-view="gallery"] .main{grid-template-columns:minmax(0,1fr) 296px}
+body[data-view="gallery"] .theme-block,
+body[data-view="gallery"] .panel-right .p-head.sub,
+body[data-view="gallery"] .panel-right .insp-section{display:none}
+.sheet-panel{display:none}
+body[data-view="gallery"] .sheet-panel{display:block}
+.sheet-lead{margin:0 0 12px;font-size:11.5px;color:var(--txt-2);line-height:1.5}
+.sheet-stat{display:flex;align-items:baseline;gap:5px;margin-bottom:12px}
+.sheet-stat b{font-size:26px;font-weight:600;letter-spacing:-.5px}
+.sheet-stat span{font-size:11px;color:var(--txt-3)}
+@media (max-width:959px){
+  body[data-view="gallery"] .main{grid-template-columns:1fr}
+  .sheet-panel{display:none !important}
+}
+
 /* ---------- 보완 ---------- */
 [hidden]{display:none !important}
 body[data-view="gallery"] .slotstrip{display:none}
@@ -684,6 +702,17 @@ body[data-view="gallery"] .slotstrip{display:none}
     </section>
 
     <aside class="panel panel-right" id="panelRight" aria-label="테마와 속성">
+      <div class="sheet-panel" id="sheetPanel">
+        <div class="p-head">9칸 시트</div>
+        <div class="insp-section" style="border-bottom:0">
+          <p class="sheet-lead">만든 키캡을 한 장에 모아 저장할 수 있어요.</p>
+          <div class="sheet-stat"><b id="sheetCount">9</b><span>/ 9칸</span></div>
+          <button class="btn btn-primary" id="btnSheet3" style="width:100%;justify-content:center;height:32px">
+            <span data-icon="download"></span>시트 PNG로 내려받기
+          </button>
+          <p class="help-note">빈 칸은 ‘빈 칸’으로 남아요. 칸을 누르면 그 칸을 크게 고칠 수 있어요.</p>
+        </div>
+      </div>
       <div class="theme-block">
         <div class="p-head">테마 <span class="p-head-sub">9가지 분위기</span></div>
         <div class="insp-section" style="border-bottom:0">
@@ -1603,6 +1632,7 @@ function paintSlot(ctx, slot, w, h) {
     var slots = [];
     for (var i = 0; i < 9; i++) slots.push(null);
     slots[0] = makeSlot('soda', 'bear');
+    slots[0].cap.y = 880; slots[0].label.y = 1380;
     return { v: 3, slots: slots, active: 0 };
   }
   function normalizeSlot(s) {
@@ -2571,6 +2601,7 @@ function paintSlot(ctx, slot, w, h) {
     var slot = activeSlot();
     var filled = doc.slots.filter(Boolean).length;
     $('#stSlot').textContent = (doc.active + 1) + ' / 9';
+    var sc = $('#sheetCount'); if (sc) sc.textContent = filled;
     $('#stTheme').textContent = slot ? themeOf(slot.theme).name : '빈 칸';
     var pct = Math.round(viewInfo.scale * 100);
     $('#stZoom').textContent = pct + '%';
@@ -3262,6 +3293,7 @@ function paintSlot(ctx, slot, w, h) {
     $('#btnExport').onclick = exportPNG;
     $('#btnSheet').onclick = exportSheet;
     $('#btnSheet2').onclick = exportSheet;
+    var bs3 = $('#btnSheet3'); if (bs3) bs3.onclick = exportSheet;
     $('#btnZoomIn').onclick = zoomIn;
     $('#btnZoomOut').onclick = zoomOut;
     $('#btnFit').onclick = zoomFit;
