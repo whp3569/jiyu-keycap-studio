@@ -54,9 +54,11 @@ table.tb td.r,table.tb th.r{text-align:right;white-space:nowrap}
 table.tb tr.rep{cursor:pointer}
 table.tb tr.rep:hover td{background:#FFF7F2}
 .tierbox{margin-top:10px}
-.pc-tb{min-width:800px}
+.pc-tb{min-width:900px}
 .pc-tb td,.pc-tb th{white-space:nowrap}
 .pc-tb td.wrap{white-space:normal;min-width:128px}
+.pc-tb th:last-child,.pc-tb td:last-child{position:sticky;right:0;background:var(--ps-paper);box-shadow:-8px 0 8px -6px rgba(51,36,44,.14)}
+.pc-tb td:last-child .pc-acts{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:150px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .filters .f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;color:#6E5C68}
 .filters .f.full{grid-column:1 / -1}
@@ -159,7 +161,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
   </div>
   <p class="foot"><a href="../">계약서 화면</a> · <a href="../../contact/">문의</a></p>
 </main>
-<script src="../../assets/contract-store.js?v=7.84.3"></script>
+<script src="../../assets/contract-store.js?v=7.84.4"></script>
 <script>
 (function () {
   'use strict';
