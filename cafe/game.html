@@ -358,7 +358,7 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 .k6-dim.on{opacity:1;pointer-events:auto}
 .k6-panel{position:fixed;top:0;left:50%;width:100%;max-width:560px;z-index:129;
   transform:translate(-50%,-100%) scale(.995);opacity:0;background:var(--surface);
-  border-radius:0 0 16px 16px;padding:calc(4px + env(safe-area-inset-top)) 13px 14px;
+  border-radius:0 0 16px 16px;padding:calc(4px + env(safe-area-inset-top)) 13px 10px;
   box-shadow:0 10px 26px rgba(30,26,34,.20),inset 0 -1px 0 var(--line-2);
   transition:transform .2s cubic-bezier(.2,.9,.25,1),opacity .12s ease,box-shadow .2s ease;
   will-change:transform;max-height:min(85dvh,calc(100vh - 56px));display:flex;flex-direction:column;overflow:hidden}
@@ -1822,7 +1822,7 @@ window.V6_SONGS = [
       marks.push(body.scrollHeight);
       var best = 0;
       for (var i = 0; i < marks.length; i++) if (marks[i] <= cap + 0.6) best = Math.max(best, marks[i]);
-      if (best >= 200) h = Math.min(cap, best + 12);   /* 경계 + 여백 — 이름 줄이 걸치지 않게 */
+      if (best >= 200) h = Math.min(cap, best + 14);   /* 경계 + 아래 여백 — 이름 줄이 걸치지 않게 */
     }
     pn.style.maxHeight = Math.round(h) + 'px';
     return h;
