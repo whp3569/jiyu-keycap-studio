@@ -7183,9 +7183,13 @@ window.PARIS_SHOP = {
   var secs = ['home', 'today', 'shop', 'notice', 'greet', 'rank', 'board', 'video', 'live', 'now', 'partner'].map(function (k) { return document.getElementById('sec-' + k); }).filter(Boolean);
   function paintActiveTab() {
     if (!scroller || !secs.length) return;
-    var y = scroller.scrollTop + scroller.clientHeight * 0.35;
+    /* offsetTop 은 offsetParent(여기서는 .cf-main) 기준이라 스크롤 위치와 어긋난다.
+       (2026-11-30) '파리 보드'를 눌러도 탭 표시가 '시네마'에 켜지던 원인.
+       scrollToSec 과 같이 화면 좌표로 계산하고, 기준선은 '지금 보고 있는 맨 위'
+       (섹션 scroll-margin-top 56px)로 둔다 — 35% 미리보기로는 짧은 섹션을 건너뛰었다. */
+    var y = scroller.getBoundingClientRect().top + 56;
     var cur = secs[0];
-    secs.forEach(function (s) { if (s.offsetTop <= y) cur = s; });
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= y) cur = s; });
     var k = (cur.id || '').replace('sec-', '');
     /* 공지·대표 인사·순위는 따로 탭이 없다 — 가까운 위 탭(메뉴·판매)을 켜 둔다 */
     if (k === 'notice' || k === 'greet' || k === 'rank') k = 'shop';

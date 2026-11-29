@@ -1,7 +1,7 @@
 /* PARIS STUDIO 서비스 워커 — 앱 껍데기 캐시 + 오프라인 마지막 화면
    · 캐시 버전(CACHE)은 사이트 판 번호(SITE_VERSION)와 따로 올린다.
      사이트 내용만 바뀌면 CACHE 를 그대로 두고, 캐시 규칙이 바뀌면 여기만 올린다. */
-const CACHE = 'paris-shell-2026-11-29g';
+const CACHE = 'paris-shell-2026-11-30a';
 const OFFLINE_URL = '/jiyu-keycap-studio/cafe/';
 const SHELL = [
   '/jiyu-keycap-studio/',
@@ -67,15 +67,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 앱 껍데기·아이콘: 캐시 먼저(빠르게), 없으면 네트워크
+  // 앱 껍데기: 네트워크 먼저 → 실패하면 캐시 (v2, 2026-11-30)
+  //   예전에는 캐시 먼저라서, 앱 껍데기의 스크립트(content.js·rewards.js)를 고쳐 배포해도
+  //   한 번 방문한 기기는 CACHE 이름을 바꾸기 전까지 계속 옛 스크립트를 돌렸다.
+  //   카페 화면에서 '눌러도 아무 일이 없거나 되돌아오지 않는' 증상의 한 원인.
   if (isShell(url)) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      const hit = await c.match(req);
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res && res.ok) c.put(req, res.clone());
-      return res;
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) c.put(req, res.clone());
+        return res;
+      } catch (err) {
+        return (await c.match(req)) || Response.error();
+      }
     })());
     return;
   }
