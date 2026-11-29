@@ -34,6 +34,7 @@
     var k = String(el.getAttribute('data-like') || '').replace(/[^a-z0-9-]/gi, '');
     if (!k || el.querySelector('.ps-like')) return;
     var label = el.getAttribute('data-like-label') || '좋아요';
+    var aria = /좋아요/.test(label) ? label : (label + ' 좋아요');
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ps-like';
@@ -45,13 +46,15 @@
     var nEl = btn.querySelector('[data-n]'), ic = btn.querySelector('[data-ic]');
     var mine = store(k);
     function paint(v) {
-      nEl.textContent = (typeof v === 'number' ? fmt(v) : '–');
+      /* 값이 없으면(아직 센 적 없는 키·API 실패) 숫자 자리만 비운다 — 0이나 오류 문구를 쓰지 않는다 */
+      nEl.textContent = (typeof v === 'number' ? fmt(v) : '');
+      nEl.hidden = (typeof v !== 'number');
       ic.textContent = mine ? '💗' : '🤍';
       if (mine) { btn.style.background = '#FF6FA3'; btn.style.color = '#fff'; btn.style.borderColor = '#D94A7E'; btn.setAttribute('aria-pressed', 'true'); }
       else { btn.style.background = '#FFF0F6'; btn.style.color = '#8F2853'; btn.style.borderColor = '#F5B6CF'; btn.setAttribute('aria-pressed', 'false'); }
     }
     btn.setAttribute('aria-pressed', mine ? 'true' : 'false');
-    btn.setAttribute('aria-label', label + ' 좋아요');
+    btn.setAttribute('aria-label', aria);
     api('get', k).then(paint).catch(function () { paint(null); });
     btn.addEventListener('click', function () {
       if (mine) return;               /* 취소는 숫자가 줄어 아이가 속상하니 — 한 번 누르면 유지 */
