@@ -24,21 +24,26 @@ img{display:block;max-width:100%;height:auto}
 .top nav{margin-left:auto;display:flex;gap:11px;flex-wrap:wrap}
 .top nav a{color:var(--ps-dim)}
 .top nav a[aria-current]{color:var(--ps-deep)}
-.kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
-h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
-.sub{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--ps-dim);margin-top:2px}
+/* ── 제목 굵기 기준 (v7.18) ──────────────────────────────────
+   제목다운 제목(h1·섹션 제목·카드 제목)은 본문 글꼴 800 하나로,
+   작은 라벨(kick·sub·배지·캡션)은 한 단계 가벼운 700으로.
+   Jua 는 400 한 굵기뿐이라 제목에 쓰면 브라우저가 굵기를 지어내
+   글자마다 굵기가 튀었다 — 제목에서는 쓰지 않는다. */
+.kick{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
+h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);line-height:1.22;margin:0;letter-spacing:-.7px}
+.sub{font-size:9.5px;font-weight:700;letter-spacing:.22em;color:var(--ps-dim);margin-top:2px}
 .lead{font-size:13.5px;color:var(--ps-ink2);margin:8px 0 0}
 .cats{display:block;margin-top:14px}
 .catgroup{display:grid;grid-template-columns:1fr;gap:8px}
 @media (min-width:620px){.catgroup{grid-template-columns:repeat(3,1fr)}.catgroup + .catgroup{grid-template-columns:repeat(3,1fr)}.catgroup + .catgroup .cat{grid-column:span 1}}
 .cat{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);padding:12px 13px;box-shadow:var(--ps-shadow-card)}
 .cat .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:7px}
-.cat b{display:block;font-size:14.5px}
+.cat b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.3px}
 .cat span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.55}
 .i1{background:#FBE6DA}.i2{background:#EFE3D2}.i3{background:#E4E9F7}
 .enter{margin-top:var(--ps-gap-section);background:var(--ps-paper);border:1px solid var(--ps-line2);
  border-radius:var(--ps-radius-card);padding:14px;box-shadow:var(--ps-shadow-card)}
-.enter h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 4px}
+.enter h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);margin:0 0 4px;letter-spacing:-.4px}
 .steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .steps li{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--ps-ink2)}
 .steps b{flex:none;width:18px;height:18px;border-radius:50%;background:var(--ps-deep);color:#fff;font-size:10px;
@@ -47,7 +52,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .cta .ps-btn{width:100%}
 .cta em{font-style:normal;font-size:10.5px;color:var(--ps-dim);text-align:center}
 .prizes{margin-top:var(--ps-gap-section)}
-.prizes h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 8px}
+.prizes h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);margin:0 0 8px;letter-spacing:-.4px}
 .prow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;background:var(--ps-paper);border:1px solid var(--ps-line);
  border-radius:14px;padding:11px 13px;margin-bottom:7px}
 .prow b{font-size:13px;color:var(--ps-deep)}
@@ -58,23 +63,23 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .claim .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .claim .links a{font-size:11px;font-weight:800;color:var(--ps-deep);border:1px solid var(--ps-line2);border-radius:8px;padding:5px 9px}
 .rules{margin-top:var(--ps-gap-section)}
-.rules h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 6px}
+.rules h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);margin:0 0 6px;letter-spacing:-.4px}
 .rules ol{margin:0;padding-left:18px;font-size:11.5px;color:var(--ps-ink2);line-height:1.8}
 .rules p{font-size:10.5px;color:var(--ps-dim);margin:6px 0 0}
 .gallery{margin-top:var(--ps-gap-section)}
-.gallery h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);margin:0 0 4px}
+.gallery h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);margin:0 0 4px;letter-spacing:-.4px}
 .gallery .gsub{font-size:11.5px;color:var(--ps-dim);margin:0 0 10px}
 .glist{display:grid;grid-template-columns:1fr;gap:8px}
 @media (min-width:620px){.glist{grid-template-columns:repeat(2,1fr)}}
 .gcard{display:block;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);overflow:hidden;box-shadow:var(--ps-shadow-card)}
 .gcard .gth{aspect-ratio:16/9;background:linear-gradient(150deg,#F7E6EC,#EFE0CF);display:grid;place-items:center;font-size:26px}
 .gcard .gb{padding:10px 12px}
-.gcard b{display:block;font-size:13px}
+.gcard b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px}
 .gcard span{display:block;font-size:11px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
-.gcard i{display:block;font-style:normal;font-size:10px;color:var(--ps-deep);font-weight:800;margin-top:6px}
-.gcard .gstat{color:#7A6470;font-weight:800;font-size:10.5px;margin-top:4px}
+.gcard i{display:block;font-style:normal;font-size:10px;color:var(--ps-deep);font-weight:700;margin-top:6px}
+.gcard .gstat{color:#7A6470;font-weight:700;font-size:10.5px;margin-top:4px}
 .empty{background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);padding:18px 14px;text-align:center}
-.empty b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:16px}
+.empty b{display:block;font-family:var(--ps-font-body);font-weight:800;font-size:16px;letter-spacing:-.3px}
 .empty span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:3px}
 .loop{margin-top:var(--ps-gap-section);background:linear-gradient(150deg,#3A2C24,#241A15);color:#FBF1E2;border-radius:var(--ps-radius-card);padding:13px 15px;font-size:12px;line-height:1.7}
 .loop b{color:#FBF1E2}
@@ -83,18 +88,53 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .foot a{color:var(--ps-deep);font-weight:700}
 
 .gcard.sample{border-style:dashed}
-.gbadge{display:inline-block;background:#FFF3E3;color:#8A6413;border:1px solid #EBD3A8;border-radius:999px;font-size:10px;font-weight:800;padding:2px 8px;margin:3px 0 2px}
+.gbadge{display:inline-block;background:#FFF3E3;color:#8A6413;border:1px solid #EBD3A8;border-radius:999px;font-size:10px;font-weight:700;padding:2px 8px;margin:3px 0 2px}
 .gsample{display:block;font-style:normal;font-size:10px;font-weight:700;color:#8A6413;margin-top:4px}
 .gcard.guide{border-style:dashed;color:#6C5A76}
 .gcard.guide .gth{font-size:22px;font-weight:800;color:#B48AA0}
 .gcard.guide .gb span{line-height:1.6}
-.hitline{margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--ps-dim);min-height:16px}
+.hitline{margin:6px 0 0;font-size:11.5px;font-weight:700;color:var(--ps-dim);min-height:16px}
 .hitline b{color:var(--ps-ink2)}
 .prize-notice{margin:10px 0 0;padding:8px 11px;border-radius:10px;background:#FFF8E1;
  border:1px solid #EBD3A8;color:#7A5A10;font-size:11.5px;font-weight:800;line-height:1.6}
 
+/* ── '지난 수상작 바로 놀아보기' — 제목 바로 아래 한 줄 띠 (v7.18) ──
+   공모전에서 상을 받은 작품만 가로로 늘어놓는다. 사이트 기본 놀이
+   (오목·욷·사다리·노래방·피아노·키캡)는 들어오지 않는다.
+   세로로 길어지지 않게 카드 한 줄 높이(76px)로 묶고 옆으로만 넘긴다. */
+.wn{margin:12px 0 0}
+.wn-h{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}
+.wn-h h2{font-family:var(--ps-font-body);font-weight:800;font-size:13.5px;letter-spacing:-.3px;
+ margin:0;color:var(--ps-ink)}
+.wn-h span{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ps-dim);white-space:nowrap}
+.wn-rail{display:flex;gap:8px;margin:0 -2px;padding:2px 2px 4px;overflow-x:auto;overscroll-behavior-x:contain;
+ scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.wn-rail::-webkit-scrollbar{display:none}
+.wn-card{flex:none;box-sizing:border-box;width:198px;height:76px;display:flex;align-items:center;gap:9px;
+ padding:8px 10px;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:14px;
+ box-shadow:var(--ps-shadow-card);scroll-snap-align:start;-webkit-tap-highlight-color:rgba(180,87,122,.12)}
+.wn-card:active{background:#FBF3F6}
+.wn-th{flex:none;width:52px;height:52px;border-radius:11px;display:grid;place-items:center;font-size:23px;
+ background:linear-gradient(150deg,#FBE6DA,#EFE3D2);overflow:hidden}
+.wn-th img{width:100%;height:100%;object-fit:cover}
+.wn-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+.wn-tx b{font-size:12.5px;font-weight:800;line-height:1.28;letter-spacing:-.2px;color:var(--ps-ink);
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wn-go{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--ps-deep);line-height:1}
+.wn-g{font-style:normal;font-weight:800;font-size:9.5px;padding:2px 6px;border-radius:999px;color:#7A5A10;
+ background:#FFF3E3;border:1px solid #EBD3A8}
+.wn-g.g1{color:#8F4162;background:#FBE9F0;border-color:#EBC3D5}
+.wn-g.g2{color:#4A5A7A;background:#EAF0FA;border-color:#C9D6EA}
+.wn-g.g3{color:#4F6048;background:#EDF3E6;border-color:#CFDCC2}
+.wn-empty{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+ box-sizing:border-box;min-height:62px;padding:10px 12px;
+ border:1px dashed var(--ps-line2);border-radius:14px;background:var(--ps-paper);
+ font-size:11.5px;font-weight:700;color:var(--ps-dim);line-height:1.5}
+.wn-empty b{font-size:12.5px;font-weight:800;color:var(--ps-ink2);white-space:nowrap}
+.wn[hidden]{display:none}
+
 .catgroup{display:block}
-.cglabel{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:12.5px;color:var(--ps-deep);margin:8px 0 6px}
+.cglabel{display:block;font-family:var(--ps-font-body);font-weight:800;font-size:12.5px;letter-spacing:-.2px;color:var(--ps-deep);margin:8px 0 6px}
 .catgroup + .catgroup{margin-top:10px}
 .cat .ico.i4{background:linear-gradient(150deg,#FFF0F6,#E9F3FF)}
 
@@ -151,16 +191,14 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   <p class="hitline"><span data-hits hidden></span></p>
   <p class="lead">게임과 사진, 두 가지로 받습니다. 우리 가게를 게임으로 만드는 사람들과, 말랑이를 찍은 사람들.</p>
 
-  <div class="cats" aria-label="부문 — 게임 3, 사진 1">
-    <div class="catgroup"><b class="cglabel">게임 부문</b>
-      <div class="cat"><div class="ico i1" aria-hidden="true">🍽️</div><b>음식점</b><span>메뉴·조리 과정으로 만드는 게임</span></div>
-      <div class="cat"><div class="ico i2" aria-hidden="true">☕</div><b>카페</b><span>커피·음료를 만드는 레시피·매뉴얼로 만드는 게임</span></div>
-      <div class="cat"><div class="ico i3" aria-hidden="true">🎮</div><b>자유</b><span>가게와 상관없는 창작 미니게임</span></div>
+  <!-- 지난 수상작 바로 놀아보기 — 제목 바로 아래 한 줄 띠. 내용은 data/*.json 에서만 채운다 -->
+  <section class="wn" id="wn" aria-labelledby="wnTitle" hidden>
+    <div class="wn-h">
+      <h2 id="wnTitle">🏆 지난 수상작 바로 놀아보기</h2>
+      <span id="wnCount"></span>
     </div>
-    <div class="catgroup"><b class="cglabel">사진 부문</b>
-      <div class="cat"><div class="ico i4" aria-hidden="true">📷</div><b>말랑이 사진</b><span>말랑이 클로즈업 · 수납 정리 · 손에 든 모습</span></div>
-    </div>
-  </div>
+    <div class="wn-rail" id="wnRail" role="list"></div>
+  </section>
 
   <section class="enter" aria-labelledby="enterTitle">
     <h2 id="enterTitle">출품하기</h2>
@@ -176,6 +214,17 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
       <em>구글 계정 로그인 없이도 제출할 수 있습니다.</em>
     </div>
   </section>
+
+  <div class="cats" aria-label="부문 — 게임 3, 사진 1">
+    <div class="catgroup"><b class="cglabel">게임 부문</b>
+      <div class="cat"><div class="ico i1" aria-hidden="true">🍽️</div><b>음식점</b><span>메뉴·조리 과정으로 만드는 게임</span></div>
+      <div class="cat"><div class="ico i2" aria-hidden="true">☕</div><b>카페</b><span>커피·음료를 만드는 레시피·매뉴얼로 만드는 게임</span></div>
+      <div class="cat"><div class="ico i3" aria-hidden="true">🎮</div><b>자유</b><span>가게와 상관없는 창작 미니게임</span></div>
+    </div>
+    <div class="catgroup"><b class="cglabel">사진 부문</b>
+      <div class="cat"><div class="ico i4" aria-hidden="true">📷</div><b>말랑이 사진</b><span>말랑이 클로즈업 · 수납 정리 · 손에 든 모습</span></div>
+    </div>
+  </div>
 
   <section class="prizes" aria-labelledby="prizeTitle">
     <h2 id="prizeTitle">시상</h2>
@@ -288,14 +337,114 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     if (nt && cfg.prize_notice_line) nt.textContent = cfg.prize_notice_line;
   }
 
+  /* 지난 수상작 띠 — 등급이 실제로 기록된 작품만. 없는 수상작은 만들지 않는다.
+     등급은 data/judgment-rules.json(awarded) · data/jiyu-works.json(badge) ·
+     data/contest-entries.json(grade/badge) 세 곳에서만 읽고,
+     작품 페이지 주소는 지유 작품·출품작 데이터의 link 를 그대로 쓴다. */
+  var GRADES = ['대상', '금상', '은상', '동상'];
+  function gradeOf(text) {
+    var m = String(text || '').match(/(대상|금상|은상|동상)/);
+    return m ? m[1] : '';
+  }
+  function norm(s) { return String(s || '').replace(/\s|·|ㆍ/g, ''); }
+  function safeHref(href) {
+    if (!href) return '';
+    if (/^https?:\/\//i.test(href)) return href;
+    if (/^\.\.\//.test(href) || /^\//.test(href)) return href;
+    return '';
+  }
+  function renderWinners(cfg, ent, jiyu, rules) {
+    var host = document.getElementById('wn');
+    var rail = document.getElementById('wnRail');
+    var cnt = document.getElementById('wnCount');
+    if (!host || !rail) return;
+    var loaded = !!(jiyu || ent || rules);
+    if (!loaded) return;                       /* 파일을 못 읽었으면 띠를 지어내지 않고 숨긴다 */
+    var order = (cfg && Array.isArray(cfg.grades) && cfg.grades.length) ? cfg.grades : GRADES;
+
+    /* 1) 작품 사전 — 제목으로 등급과 페이지 주소를 이어 붙인다 */
+    var pool = [];
+    function addPool(title, link, icon, thumb, badge, date, desc) {
+      if (!title) return;
+      pool.push({ title: title, link: safeHref(link), icon: icon || '🎮', thumb: thumb || '',
+        badge: badge || '', date: date || '', desc: desc || '' });
+    }
+    (jiyu && Array.isArray(jiyu.entries) ? jiyu.entries : []).forEach(function (w) {
+      addPool(w.title, w.link, w.icon, w.thumb, w.badge, w.date, w.desc);
+    });
+    (ent && Array.isArray(ent.entries) ? ent.entries : []).forEach(function (e) {
+      addPool(e.title, e.link, e.icon || e.em, e.thumb, e.badge || e.grade, e.date, e.desc);
+    });
+
+    var list = [], seen = {};
+    function push(row) {
+      var key = row.link ? 'L:' + row.link : 'T:' + norm(row.title);
+      if (seen[key]) {
+        if (!seen[key].grade && row.grade) seen[key].grade = row.grade;
+        return;
+      }
+      row.grade = row.grade || '';
+      row.rank = row.grade ? order.indexOf(row.grade) : -1;
+      seen[key] = row; list.push(row);
+    }
+
+    /* 1-a) 시상 기록이 있는 작품 */
+    ((rules && Array.isArray(rules.awarded)) ? rules.awarded : []).forEach(function (a) {
+      var g = a.grade || gradeOf(a.badge);
+      if (!g) return;
+      var hit = pool.filter(function (p) { return norm(p.title) === norm(a.work); })[0] ||
+                pool.filter(function (p) { return norm(p.title).indexOf(norm(a.work)) >= 0 && norm(a.work); })[0];
+      push(hit ? { title: hit.title, link: hit.link, icon: hit.icon, thumb: hit.thumb, date: hit.date, grade: g }
+               : { title: a.work, link: '', icon: '🏅', thumb: '', date: a.date, grade: g });
+    });
+
+    /* 1-b) 데이터에 등급이 적힌 작품(시상 기록에 아직 안 올라온 것) */
+    pool.forEach(function (p) {
+      var g = gradeOf(p.badge);
+      if (!g) return;
+      push({ title: p.title, link: p.link, icon: p.icon, thumb: p.thumb, date: p.date, grade: g });
+    });
+
+    if (!list.length) {
+      rail.innerHTML = '<div class="wn-empty"><b>아직 수상작이 없어요</b>' +
+        '<span>첫 수상작이 나오면 여기서 바로 놀 수 있게 올려 둡니다.</span></div>';
+      if (cnt) cnt.textContent = '';
+      host.hidden = false;
+      return;
+    }
+
+    list.sort(function (a, b) {
+      var d = (a.rank < 0 ? 99 : a.rank) - (b.rank < 0 ? 99 : b.rank);
+      if (d) return d;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+
+    rail.innerHTML = list.map(function (r) {
+      var gi = GRADES.indexOf(r.grade);
+      var cls = 'wn-g' + (gi === 0 ? ' g1' : gi === 1 ? ' g2' : gi === 2 ? ' g3' : '');
+      var badge = r.grade ? '<em class="' + cls + '">' + esc(r.grade) + '</em>' : '';
+      var go = r.link ? '<span class="wn-go">' + badge + '놀아보기 ›</span>' : '<span class="wn-go">준비 중</span>';
+      var thumb = r.thumb ? '<img src="' + esc(r.thumb) + '" alt="">' : esc(r.icon || '🎮');
+      var inner = '<span class="wn-th" aria-hidden="true">' + thumb + '</span>' +
+        '<span class="wn-tx"><b>' + esc(r.title) + '</b>' + go + '</span>';
+      return r.link
+        ? '<a class="wn-card" role="listitem" href="' + esc(r.link) + '" aria-label="' + esc(r.grade + ' ' + r.title + ' 놀아보기') + '">' + inner + '</a>'
+        : '<div class="wn-card" role="listitem">' + inner + '</div>';
+    }).join('');
+    if (cnt) cnt.textContent = '수상작 ' + list.length + '점';
+    host.hidden = false;
+  }
+
   /* 설정·출품작·지유 작품 읽기 — 파일이 없거나 비면 있는 그대로(빈 상태) 보여 준다 */
   Promise.all([
     fetch('../data/contest.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch('../data/contest-entries.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch('../data/jiyu-works.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch('../data/jiyu-works.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('../data/judgment-rules.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
-    var cfg = res[0], ent = res[1], jiyu = res[2];
+    var cfg = res[0], ent = res[1], jiyu = res[2], rules = res[3];
     renderPrizes(cfg);
+    renderWinners(cfg, ent, jiyu, rules);
     if (cfg && cfg.form_url) {
       var b = document.getElementById('formBtn');
       if (b) b.href = cfg.form_url;

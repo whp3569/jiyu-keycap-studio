@@ -10,7 +10,7 @@
 
   var CSS = '\n' +
     '.pt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
-    '.pt-head h2{font-family:"Jua",-apple-system,sans-serif;font-weight:400;font-size:21px;margin:0;letter-spacing:-.4px}' +
+    '.pt-head h2{font-family:inherit;font-weight:800;font-size:21px;margin:0;letter-spacing:-.4px}' +
     '.pt-badge{display:inline-flex;align-items:center;gap:4px;background:#EAF2FF;color:#2B5EA8;border:1px solid #CFE0FA;border-radius:999px;' +
     'font-size:11.5px;font-weight:800;padding:4px 10px;cursor:pointer;font-family:inherit}' +
     '.pt-badge.rose{background:#FFF0F6;color:#8F4162;border-color:#F3D3E0}' +

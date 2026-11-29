@@ -41,13 +41,19 @@
 .ps-bar span{font-weight:600;color:#A9765E;font-size:10.5px}
 .ps-bar a{color:#8F4162;font-weight:800;text-decoration:none;margin-left:auto;white-space:nowrap}
 
+/* ---------- 제목 굵기 기준 (v7.18) ----------
+   제목다운 제목(h1·섹션 제목)은 본문 글꼴 800 한 가지.
+   Jua 는 400 굵기 하나뿐이라 제목에 쓰면 브라우저가 굵기를 지어내
+   글자마다 굵기가 튄다(제목 안에서 굵기가 섞여 보이던 원인) — 제목에는 안 쓴다.
+   작은 라벨은 700으로 한 단계 가볍게. */
+
 /* ---------- 02 헤더 ---------- */
 .ps-head{display:flex;align-items:center;gap:10px;min-height:var(--ps-head-h);padding:10px 0 8px}
 .ps-head .logo{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
   background:linear-gradient(180deg,#FFF0F6,#FFD3E4);box-shadow:0 4px 0 #E9A2BE,0 8px 14px -5px rgba(190,90,140,.45)}
 .ps-head .logo span{font-weight:800;font-size:18px;color:#8A2E4E;transform:translateY(-1px)}
 .ps-head .titles{min-width:0;flex:1 1 auto}
-.ps-head h1{margin:0;font-family:var(--ps-disp);font-weight:400;font-size:21px;line-height:1.2;letter-spacing:-.4px;
+.ps-head h1{margin:0;font-family:var(--ps-body);font-weight:800;font-size:21px;line-height:1.2;letter-spacing:-.5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-head .sub{font-size:11px;color:var(--ps-ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-head .acts{display:flex;align-items:center;gap:6px;flex:none}
@@ -71,7 +77,7 @@
 
 /* ---------- 05 구역 / 카드 ---------- */
 .ps-sec{margin-top:18px}
-.ps-sec > h2{font-family:var(--ps-disp);font-weight:400;font-size:16px;margin:0 0 8px;letter-spacing:-.3px}
+.ps-sec > h2{font-family:var(--ps-body);font-weight:800;font-size:16px;margin:0 0 8px;letter-spacing:-.4px}
 .ps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ps-gap)}
 @media (min-width:720px){.ps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ps-card{position:relative;display:flex;flex-direction:column;background:var(--ps-paper);border:1px solid var(--ps-line);

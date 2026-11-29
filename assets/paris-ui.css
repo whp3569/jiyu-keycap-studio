@@ -48,11 +48,18 @@
   :root{--ps-fs-h1:32px;--ps-fs-h2:22px;--ps-gap-section:32px;--ps-pad-wrap:20px}
 }
 
+/* ---------- 제목 굵기 기준 (v7.18) ----------
+   제목다운 제목(h1·h2·섹션 제목·카드 제목)은 본문 글꼴 800 한 가지로 쓴다.
+   Jua 는 400 굵기 하나뿐이라, 제목에 쓰면 브라우저가 굵기를 지어내
+   한 제목 안에서 글자마다 굵기가 튄다 — 제목에는 쓰지 않는다.
+   작은 라벨·배지·캡션은 제목보다 한 단계 가벼운 700.
+   새 화면도 이 두 줄만 지키면 제목 굵기가 페이지마다 달라지지 않는다. */
+
 /* ---------- 공통 요소 ---------- */
 .ps-wrap{max-width:760px;margin:0 auto;padding:0 var(--ps-pad-wrap) 34px}
 .ps-section{margin-top:var(--ps-gap-section)}
-.ps-h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);line-height:1.2;letter-spacing:-.8px;margin:0}
-.ps-h2{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h2);line-height:1.25;letter-spacing:-.4px;margin:0}
+.ps-h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);line-height:1.2;letter-spacing:-.7px;margin:0}
+.ps-h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);line-height:1.25;letter-spacing:-.4px;margin:0}
 .ps-lead{font-size:var(--ps-fs-body);color:var(--ps-ink2);line-height:1.7;margin:6px 0 0}
 .ps-small{font-size:var(--ps-fs-small);color:var(--ps-dim)}
 .ps-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ps-btn-h);
@@ -84,7 +91,7 @@ body.ps-has-tabs{padding-bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bo
 
 /* ---------- 둘러보기 (data/nav.json 순서 그대로) ---------- */
 .xp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
-.xp-head h2{font-family:var(--ps-font-display);font-weight:400;font-size:21px;margin:0;color:var(--ps-ink)}
+.xp-head h2{font-family:var(--ps-font-body);font-weight:800;font-size:21px;margin:0;color:var(--ps-ink);letter-spacing:-.4px}
 .xp-head p{font-size:11.5px;color:var(--ps-dim);margin:0}
 .xp-head b{color:var(--ps-deep)}
 .xp-grp{margin-top:14px}

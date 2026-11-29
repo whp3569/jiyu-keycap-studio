@@ -6,7 +6,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);f
   background-image:radial-gradient(760px 440px at 88% -10%, rgba(255,236,214,.7), transparent 62%)}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
-h1,h2,h3{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:-.4px;line-height:1.2}
+h1,h2,h3{margin:0;font-family:var(--body);font-weight:800;letter-spacing:-.5px;line-height:1.2}
 p{margin:0}
 .wrap{max-width:960px;margin:0 auto;padding:0 22px}
 .top{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
