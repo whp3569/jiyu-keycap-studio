@@ -1,0 +1,184 @@
+/* ==========================================================================
+   PARIS STUDIO — 파리 카페 홈 (2026-11-29 개편)
+   이 파일은 cafe/index.html 의 <style> 뒤에 가장 마지막으로 붙는다.
+   1) 첫 화면(히어로 · 오늘의 놀이 · 메뉴·판매 · 공지 · 대표 인사 · 나가기) 규격
+   2) 카페 화면을 사이트 공통값(크림 · 더스티 로즈 · 딥 로즈 · 잉크)으로 맞추는 층
+   개념: docs/site-concept.md · 공통값: assets/shell.css
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 0. 색·모서리·글자 (사이트 공통값) */
+.cf-page{
+  --c-ink:#33242C; --c-ink2:#4A3A44; --c-dim:#7A6470; --c-faint:#9C8A94;
+  --c-paper:#FFFDF8; --c-cream:#FBF4EA; --c-pink:#FBEFF3; --c-lilac:#EEF3FF; --c-lilac2:#F7F0FF;
+  --c-line:rgba(180,87,122,.18); --c-line2:rgba(180,87,122,.30);
+  --c-acc:#B4577A; --c-acc2:#8F4162; --c-gold:#8A6413; --c-green:#2F9C77;
+  --c-rose:#8F4162;
+  --r-sm:8px; --r-md:14px; --r-lg:22px;
+  --cf-acc:#B4577A; --cf-acc2:#8F4162; --cf-ink:#33242C; --cf-dim:#7A6470;
+  --cf-t:160ms;
+}
+body,.cf-page,.cf-view{
+  background-color:#FBF4EA;
+  background-image:
+    radial-gradient(760px 460px at 88% -12%,rgba(255,236,214,.62),transparent 62%),
+    radial-gradient(680px 420px at 2% 88%,rgba(238,243,255,.5),transparent 66%);
+}
+.cf-tab,.cf-ic,.cf-tool,.cf-brand,.cfh-play,.cfh-go,.cfh-price,.cfh-bubble-x{transition:background var(--cf-t,160ms) ease,color var(--cf-t,160ms) ease,transform var(--cf-t,160ms) ease,box-shadow var(--cf-t,160ms) ease}
+
+/* 하단 탭 — 손가락 44px, 줄이 길면 옆으로 밀린다(탭 폭이 좁아 옆 탭이 눌리던 문제) */
+.cf-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.cf-tabs::-webkit-scrollbar{display:none}
+.cf-tab{flex:0 0 auto;min-width:64px;height:44px;padding:0 12px;font-size:12px}
+.cf-tab .em{font-size:13px}
+
+/* ---------------------------------------------------------------- 1. 첫 화면 */
+.cf-sec-home{padding-top:8px}
+
+.cfh-hero{
+  position:relative;padding:14px 14px 16px;border-radius:22px;
+  background:linear-gradient(168deg,#FFFDF8 0%,#FBF4EA 62%,#F6E9EE 100%);
+  border:1px solid rgba(180,87,122,.18);
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 22px 40px -34px rgba(80,40,55,.8);
+}
+.cfh-top{display:flex;align-items:center;gap:12px}
+.cfh-mascot{flex:none;width:74px;height:72px;display:grid;place-items:center;border-radius:20px;
+  background:#F7F1E4;border:1px solid rgba(180,87,122,.16)}
+.cfh-mascot img{width:62px;height:auto;display:block}
+.cfh-store{min-width:0}
+.cfh-store b{display:block;font-size:13px;font-weight:800;letter-spacing:-.3px;color:#8F4162}
+.cfh-store em{display:flex;align-items:center;gap:5px;margin-top:3px;font-style:normal;
+  font-size:12px;font-weight:700;color:#4A3A44;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.cfh-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#2F9C77;box-shadow:0 0 0 3px rgba(47,156,119,.16)}
+
+.cfh-bubble{display:flex;align-items:flex-start;gap:6px;margin-top:12px;padding:10px 8px 10px 12px;
+  border-radius:14px;background:#FFF8E4;border:1px solid #EBD3A8;color:#5A4410}
+.cfh-bubble[hidden]{display:none}
+.cfh-bubble-tx{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.5;letter-spacing:-.2px}
+.cfh-bubble-tx b{color:#8A5A00}
+.cfh-bubble-x{flex:none;width:44px;height:44px;margin:-9px -4px -9px 0;border:0;border-radius:12px;
+  background:transparent;color:#8A5A00;font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.cfh-bubble-x:active{background:rgba(138,90,0,.10)}
+
+.cfh-h1{margin:16px 0 8px;font-family:inherit;font-size:26px;line-height:1.24;font-weight:800;
+  letter-spacing:-.9px;color:#33242C}
+.cfh-sub{margin:0;font-size:14px;line-height:1.65;color:#4A3A44;letter-spacing:-.2px;max-width:30em}
+
+.cfh-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.cfh-go{grid-column:1/-1;min-height:54px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:14px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;
+  font-size:15px;font-weight:800;letter-spacing:-.3px;text-decoration:none;
+  box-shadow:0 10px 20px -14px rgba(143,65,98,.9)}
+.cfh-go:active{transform:translateY(1px)}
+.cfh-go.ghost{grid-column:auto;min-height:46px;background:#FFFDF8;color:#8F4162;
+  border:1px solid rgba(180,87,122,.28);box-shadow:none;font-size:13px}
+.cfh-go.ghost:active{background:#FBEFF3}
+
+.cfh-line{margin:12px 0 0;font-size:11.5px;line-height:1.6;color:#7A6470;letter-spacing:-.1px}
+.cfh-line-sep{color:#C2AEBA;margin:0 2px}
+
+/* 오늘의 놀이 — 6칸 */
+.cfh-plays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cfh-play{display:flex;flex-direction:column;gap:2px;min-height:98px;padding:11px 9px;border-radius:14px;
+  background:#FFFDF8;border:1px solid rgba(180,87,122,.18);text-decoration:none;color:#33242C;
+  box-shadow:0 1px 2px rgba(80,40,55,.04)}
+.cfh-play .em{font-size:19px;line-height:1.25}
+.cfh-play b{font-size:12.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+.cfh-play i{font-style:normal;font-size:10.5px;line-height:1.4;color:#7A6470;letter-spacing:-.2px}
+.cfh-play:active{transform:scale(.985);background:#FBEFF3}
+
+/* 메뉴·판매 — 대표 가격 3줄 */
+.cfh-prices{display:grid;gap:8px;margin-bottom:10px}
+.cfh-price{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;
+  min-height:64px;padding:10px 13px;border-radius:14px;background:#FFFDF8;
+  border:1px solid rgba(180,87,122,.18);text-decoration:none;color:inherit}
+.cfh-price b{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.cfh-price i{grid-column:1;font-style:normal;font-size:11px;color:#7A6470;letter-spacing:-.2px}
+.cfh-price em{grid-column:2;grid-row:1/3;font-style:normal;font-size:13.5px;font-weight:800;
+  color:#8F4162;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfh-price:active{background:#FBEFF3}
+
+/* 공지 */
+.cfh-notice{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cfh-notice li{min-height:44px;border-radius:12px;background:#FFFDF8;border:1px solid rgba(180,87,122,.16)}
+.cfh-notice a,.cfh-notice-skel,.cfh-notice-row{display:flex;align-items:flex-start;gap:8px;
+  min-height:44px;padding:11px 12px;text-decoration:none;color:#4A3A44}
+.cfh-notice time{flex:none;padding:2px 6px;border-radius:6px;background:rgba(180,87,122,.10);
+  font-size:10px;font-weight:800;color:#8F4162;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cfh-notice span{font-size:12.5px;line-height:1.55;letter-spacing:-.2px}
+.cfh-notice-skel{padding:11px 12px;font-size:12px;color:#9C8A94}
+
+/* 대표 인사 */
+.cfh-greet{display:flex;gap:12px;padding:14px;border-radius:18px;
+  background:linear-gradient(170deg,#FFFDF8,#FFF7F2);border:1px solid rgba(180,87,122,.20)}
+.cfh-gm{flex:none;width:54px;height:52px}
+.cfh-gbody{min-width:0;flex:1 1 auto}
+.cfh-gk{margin:0 0 4px;font-size:10px;font-weight:800;letter-spacing:.14em;color:#B4577A}
+.cfh-gtx{margin:0;font-size:13.5px;line-height:1.7;color:#33242C;letter-spacing:-.2px}
+.cfh-gtx p{margin:0 0 4px}
+.cfh-sign{margin:8px 0 0;font-size:12px;font-weight:800;color:#8F4162}
+.cfh-glinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cfh-glinks > a{min-height:44px;display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#8F4162}
+.cfh-glinks .cf-am-card{width:100%;margin:0}
+
+/* 나가기 */
+.cfh-exit h2{font-family:inherit;font-size:16px;font-weight:800;margin:0 0 8px;letter-spacing:-.4px;color:#33242C}
+.cfh-exit-row{display:grid;gap:8px}
+.cfh-exit-row .cfh-go{min-height:50px;font-size:14px}
+.cfh-exit-note{margin:10px 0 0;font-size:11px;line-height:1.6;color:#7A6470}
+.cfh-exit-note b{color:#8F4162}
+
+/* 불러오는 중 — 캐릭터 */
+.cfh-loading{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:11.5px;color:#7A6470}
+.cfh-loading img{width:30px;height:29px;flex:none}
+
+/* 넓은 화면(PC 보기) — 히어로는 두 칸, 놀이는 6칸 한 줄
+   주의: 화면 폭이 아니라 '보기 모드'([data-view="web"])로 가른다.
+   폰 보기(최대 540px)는 화면이 넓어도 한 칸짜리로 남아야 넘치지 않는다. */
+@media (min-width:760px){
+  [data-view="web"] .cfh-hero{padding:22px 24px 24px}
+  [data-view="web"] .cfh-h1{font-size:34px;line-height:1.18;letter-spacing:-1.1px}
+  [data-view="web"] .cfh-sub{font-size:15px}
+  [data-view="web"] .cfh-cta{grid-template-columns:auto auto auto;justify-content:start}
+  [data-view="web"] .cfh-go{grid-column:auto;min-width:210px}
+  [data-view="web"] .cfh-plays{grid-template-columns:repeat(6,minmax(0,1fr))}
+  [data-view="web"] .cfh-play{min-height:110px}
+  [data-view="web"] .cfh-prices{grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-view="web"] .cfh-exit-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:900px){
+  [data-view="web"] .cfh-hero{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);column-gap:40px;
+    align-items:start;align-content:center;padding:28px 32px 26px}
+  [data-view="web"] .cfh-top{grid-column:1;grid-row:1;align-self:start;flex-direction:row;align-items:center;gap:14px}
+  [data-view="web"] .cfh-mascot{width:104px;height:100px;border-radius:24px}
+  [data-view="web"] .cfh-mascot img{width:84px}
+  [data-view="web"] .cfh-store b{font-size:14.5px}
+  [data-view="web"] .cfh-store em{font-size:12.5px}
+  [data-view="web"] .cfh-bubble{grid-column:1;grid-row:2;align-self:start;margin-top:14px}
+  [data-view="web"] .cfh-h1{grid-column:2;grid-row:1;margin:0 0 10px;align-self:end}
+  [data-view="web"] .cfh-sub{grid-column:2;grid-row:2;align-self:start}
+  [data-view="web"] .cfh-cta{grid-column:2;grid-row:3;margin-top:18px}
+  [data-view="web"] .cfh-line{grid-column:1;grid-row:3;align-self:end;margin-top:0}
+}
+@media (max-width:359px){
+  .cfh-plays{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cfh-h1{font-size:23px}
+}
+
+/* ---------------------------------------------------------------- 2. 카페 하단 푸터 — 한 줄 요약 */
+.cf-foot{padding-top:8px}
+.cf-foot-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0;
+  font-size:10.5px;line-height:1.5;color:#7A6470;letter-spacing:-.1px}
+.cf-foot-info .fi{display:inline-flex;align-items:baseline;gap:4px;min-width:0}
+.cf-foot-info .k{font-size:8.5px;font-weight:800;letter-spacing:.1em;color:#A08CA9;text-transform:uppercase}
+.cf-foot-info .store{font-size:11.5px;font-weight:800;color:#33242C}
+.cf-foot-info .sep{color:#C8B6C2}
+[data-view="web"] .cf-foot-info{font-size:11.5px}
+[data-view="web"] .cf-foot-info .store{font-size:13px}
+[data-view="mobile"] .cf-foot{padding:6px 12px calc(6px + env(safe-area-inset-bottom));min-height:0}
+[data-view="mobile"] .cf-foot-info{gap:1px 5px;font-size:10px}
+[data-view="mobile"] .cf-foot-meta{margin-top:4px;padding-top:4px;font-size:8.5px;row-gap:0}
+
+/* 넓은 화면의 섹션 사이 간격 — 96px는 너무 벌어져 길을 잃는다 */
+.cf-scroll > .cf-sec{margin-bottom:24px}
+[data-view="web"] .cf-sec{margin-bottom:40px}
+[data-view="web"] .cf-scroll{padding-bottom:8px}
