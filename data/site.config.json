@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "7.83.0",
-  "version_label": "v7.83",
+  "version": "7.84.0",
+  "version_label": "v7.84",
   "updated_at": "2026-11-29",
   "name": "파리(PARIS) 목동점",
   "legal_name": "파리(PARIS)",
@@ -14,5 +14,5 @@
   "effective_date": "2026-11-29",
   "hosting": "GitHub Pages (https://whp3569.github.io/jiyu-keycap-studio/)",
   "note": "사이트 버전·사업자 정보의 단일 출처. 값이 없는 항목(전화·이메일)은 표기하지 않는다.",
-  "versionLabel": "v7.83"
+  "versionLabel": "v7.84"
 }

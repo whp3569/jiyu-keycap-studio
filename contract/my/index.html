@@ -142,30 +142,6 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
     });
   });
 
-  function counterChips(d) {
-    var a = Number(d.savedCount) || 0, p = Number(d.printedCount) || 0, s = Number(d.sharedCount) || 0;
-    return '<div class="chips"><span class="chip">저장 ' + a + '</span><span class="chip">출력 ' + p + '</span>' +
-      '<span class="chip">공유 ' + s + '</span><span class="chip gray">열람 ' + (Number(d.openedCount) || 0) + '</span></div>';
-  }
-  function lastLine(d) {
-    if (!d.lastPrintedAt) return '';
-    var when = PC.ts(d.lastPrintedAt).slice(5);
-    var by = d.lastPrintedBy ? PC.maskEmail(d.lastPrintedBy === 'guest' ? '' : d.lastPrintedBy) : '';
-    return '<p class="last">최근 출력 ' + when + (by ? ' (' + by + ')' : '') + '</p>';
-  }
-  function docRow(d, label) {
-    if (!d) return '<div class="doc"><div class="dl"><b>' + label + '</b><span>없음</span></div></div>';
-    var no = d.kind === 'quote' ? (d.docNo || '') : (d.docNo || '');
-    return '<div class="doc" data-token="' + PC.esc(d.__token || '') + '" data-kind="' + (d.kind || 'contract') + '">' +
-      '<div class="dl"><b>' + label + '</b><span>' + PC.esc(no) + '</span></div>' +
-      '<a href="' + PC.viewURL(d.__token) + '" style="font-size:12px;color:var(--ps-deep);font-weight:800;text-decoration:underline">열기</a>' +
-      counterChips(d) + lastLine(d) +
-      '<div class="acts"><button class="btn pri" data-act="save" type="button">저장</button>' +
-      '<div class="acts2"><button class="btn" data-act="print" type="button">출력</button>' +
-      '<button class="btn" data-act="share" type="button">카톡·문자</button></div></div>' +
-      '<p class="msg" data-msg></p></div>';
-  }
-
   async function render() {
     var u = PC.auth.user();
     $('who').textContent = PC.maskEmail(u.email);
@@ -173,104 +149,23 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
     try {
       var items = await PC.mine();
       if (!items.length) {
-        $('list').innerHTML = '<div class="card"><p class="empty">아직 계약서가 없어요 · 아래에서 이름과 핸드폰 번호로 찾아보세요.</p></div>';
         $('claimBox').open = true;
         $('claimBox').querySelector('summary').textContent = '이름과 핸드폰 번호로 내 계약 찾기';
-        return;
+      } else {
+        $('claimBox').open = false;
+        $('claimBox').querySelector('summary').textContent = '다른 이메일로 계약하셨나요?';
       }
-      $('claimBox').open = false;
-      $('claimBox').querySelector('summary').textContent = '다른 이메일로 계약하셨나요?';
-      /* 같은 계약(pairToken)끼리 묶는다 */
-      var pairs = {}, order = [];
+      /* 목록·보존기간·PDF·출력·공유는 assets/contract-store.js 의 공용 함수를 쓴다. */
+      var docs = {};
       items.forEach(function (it) {
-        var key = [it.token, it.pairToken || ''].sort().join('|');
-        if (!pairs[key]) { pairs[key] = { contract: null, quote: null }; order.push(key); }
-        var d = it.data ? Object.assign({}, it.data, { __token: it.token }) : { __token: it.token, kind: it.kind, docNo: it.docNo };
-        pairs[key][it.kind === 'quote' ? 'quote' : 'contract'] = d;
+        docs[it.token] = it.data ? Object.assign({}, it.data, { __token: it.token })
+          : { __token: it.token, kind: it.kind, docNo: it.docNo };
       });
-      $('list').innerHTML = order.map(function (k) {
-        var p = pairs[k], any = p.contract || p.quote;
-        var c = (any && any.customer) || {};
-        var a = (any && any.amounts) || {};
-        var status = (p.contract && p.contract.status === 'signed') ? '서명 완료' : '서명 대기';
-        return '<div class="card">' +
-          '<div class="chead"><b>' + PC.esc(c.company || '고객') + '</b><span class="amt">' + PC.won(a.total) + '원</span></div>' +
-          '<p class="meta">계약일 ' + PC.esc(((any && any.docs && any.docs.issued_on) || (any && any.createdAt || '').slice(0, 10) || '')) + ' · ' + status + '</p>' +
-          (p.contract ? docRow(p.contract, '계약서') : docRow(null, '계약서')) +
-          (p.quote ? docRow(p.quote, '견적서') : '<div class="doc"><div class="dl"><b>견적서</b><span>견적서 없음</span></div></div>') +
-          '</div>';
-      }).join('');
-      bindActs();
+      $('list').innerHTML = PC.myCardsHTML(items);
+      PC.bindList($('list'), { docs: docs });
     } catch (e) {
       msg($('listMsg'), (e && e.message) || '목록을 불러오지 못했어요.');
     }
-  }
-
-  function bindActs() {
-    $('list').querySelectorAll('.doc [data-act]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var row = b.closest('.doc');
-        var token = row.getAttribute('data-token');
-        var act = b.getAttribute('data-act');
-        doAct(row, token, act, b);
-      });
-    });
-  }
-  async function doAct(row, token, act, btn) {
-    var m = row.querySelector('[data-msg]');
-    var d = await PC.get(token);
-    if (!d) { msg(m, '문서를 불러오지 못했어요.'); return; }
-    var kind = d.kind === 'quote' ? 'quote' : 'contract';
-    var label = kind === 'quote' ? '견적서' : '계약서';
-    var link = PC.viewURL(token);
-    if (act === 'print') {
-      PC.bump(token, 'print');
-      $('printArea').innerHTML = PC.docHTML(d);
-      document.body.classList.add('printing');
-      var saw = false;
-      window.addEventListener('beforeprint', function once() { saw = true; window.removeEventListener('beforeprint', once); });
-      window.print();
-      setTimeout(function () {
-        document.body.classList.remove('printing'); $('printArea').innerHTML = '';
-        if (!saw) msg(m, "인쇄 창이 안 열리면 '저장'을 눌러 주세요.");
-      }, 1200);
-      await refreshRow(row, token);
-      return;
-    }
-    btn.disabled = true;
-    msg(m, act === 'save' ? 'PDF 만드는 중…' : '공유 준비 중…');
-    var r = await PC.pdf({ customer: d.customer, items: d.items, amounts: d.amounts, terms: d.terms, docs: d.docs, signature: d.signature }, kind);
-    btn.disabled = false;
-    if (act === 'save') {
-      PC.bump(token, 'save');
-      if (!r.ok) { msg(m, r.error || 'PDF를 만들지 못했어요.'); return; }
-      PC.download(r.blob, r.name);
-      msg(m, label + ' PDF를 저장했어요 · ' + (r.encrypted ? '열 때 비밀번호 6자리를 넣어 주세요.' : '이 파일에는 비밀번호가 걸리지 않았어요.'), true);
-    } else {
-      PC.bump(token, 'share');
-      var text = label + ' 보기: ' + link + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.';
-      if (r.ok && navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'application/pdf' })] })) {
-        msg(m, '공유창을 열었어요.');
-        navigator.share({ files: [new File([r.blob], r.name, { type: 'application/pdf' })], title: label, text: text }).catch(function () {});
-      } else if (navigator.share) {
-        msg(m, '공유창을 열었어요.');
-        navigator.share({ title: label, text: text }).catch(function () {});
-      } else {
-        location.href = 'sms:?&body=' + encodeURIComponent(text);
-        msg(m, '문자 앱으로 넘겼어요.');
-      }
-    }
-    await refreshRow(row, token);
-  }
-  async function refreshRow(row, token) {
-    var fresh = await PC.get(token); if (!fresh) return;
-    var chips = row.querySelector('.chips');
-    var tmp = document.createElement('div');
-    tmp.innerHTML = counterChips(fresh);
-    if (chips) chips.replaceWith(tmp.firstChild);
-    var last = row.querySelector('.last');
-    var html = lastLine(fresh);
-    if (html) { if (last) last.outerHTML = html; else row.querySelector('.chips').insertAdjacentHTML('afterend', html); }
   }
 
   boot();

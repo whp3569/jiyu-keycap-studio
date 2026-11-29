@@ -54,7 +54,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    /* ── 계약서 보관 (v1, 2026-11-29) ──────────────────────── */
+    /* ── 계약서 보관 (v2, 2026-11-29) — 운영자 삭제 추가 ──────── */
+    function isOperator() {
+      return request.auth != null
+        && request.auth.token.email.lower() == 'whp3569@gmail.com';
+    }
     function counterOnly() {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
         'savedCount', 'printedCount', 'sharedCount', 'openedCount',
@@ -67,8 +71,7 @@ service cloud.firestore {
     match /contracts/{token} {
       allow get: if true;
       /* 목록은 원래 막혀 있었다. 운영자(관리자 화면)만 목록을 읽는다 — 영업 실적 집계용. */
-      allow list: if request.auth != null
-        && request.auth.token.email.lower() == 'whp3569@gmail.com';
+      allow list: if isOperator();
       allow create: if request.resource.data.ownerEmail is string
         && request.resource.data.ownerEmail.lower() == request.resource.data.ownerEmail
         && request.resource.data.pinHash is string
@@ -76,13 +79,17 @@ service cloud.firestore {
       allow update: if counterOnly()
         && (!('pinHash' in request.resource.data.diff(resource.data).affectedKeys())
             || resource.data.pinHash == '');
-      allow delete: if false;
+      /* 삭제는 운영자만. 보존기간 검사는 규칙에서 기산일(문자열 날짜)을 계산할 수 없어
+         클라이언트(관리자 화면)가 잠그고, 여기서는 운영자 신원만 확인한다. */
+      allow delete: if isOperator();
 
       match /events/{eventId} {
-        allow create: if request.resource.data.type in ['save', 'print', 'share', 'open']
-          && request.resource.data.by is string;
-        allow read: if request.auth != null
-          && request.auth.token.email.lower() == get(/databases/$(database)/documents/contracts/$(token)).data.ownerEmail;
+        allow create: if (request.resource.data.type in ['save', 'print', 'share', 'open']
+            && request.resource.data.by is string)
+          || (isOperator() && request.resource.data.type == 'delete');
+        allow read: if isOperator()
+          || (request.auth != null
+            && request.auth.token.email.lower() == get(/databases/$(database)/documents/contracts/$(token)).data.ownerEmail);
         allow update, delete: if false;
       }
     }
@@ -91,7 +98,9 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.token.email.lower() == email;
       allow create: if request.resource.data.token is string
         && request.resource.data.ownerEmail.lower() == email;
-      allow update, delete: if false;
+      /* 운영자가 계약을 지울 때 마이페이지 색인도 함께 정리한다. */
+      allow delete: if isOperator();
+      allow update: if false;
     }
 
     /* ── 홈페이지 무료 진단 — 익명 카운터 (2026-11-29) ────────────────

@@ -713,6 +713,356 @@
       '<p class="doc-note">이 문서는 작성 시점의 내용을 그대로 보관한 사본입니다.</p>';
   }
 
+  /* ═════════════════════════════════════════════════════════════
+     목록 · 보존 잠금 · 삭제 · PDF 내려받기 (v2, 2026-11-29)
+     관리자(/contract/admin/)와 마이페이지(/contract/my/)가 같은 함수를 쓴다.
+     ───────────────────────────────────────────────────────────── */
+
+  /* ---------- 보존기간 (법정 의무보관) ----------
+     계약서 10년(상법 제33조) · 견적서 5년(전자상거래법 제6조).
+     기산일: 계약서 = 서명일(signedAt) → 발행일 → 만든 날, 견적서 = 발행일 → 만든 날.
+     기간 값은 data/contract.config.json 의 retention 에서 바꾼다(없으면 아래 기본값). */
+  var RET_DEF = {
+    contract: { years: 10, law: '상법 제33조' },
+    quote: { years: 5, law: '전자상거래법 제6조' }
+  };
+  function retentionCfg(kind) {
+    var r = (STORE.cfg && STORE.cfg.retention) || {};
+    var c = r[kind] || {}, d = RET_DEF[kind] || RET_DEF.contract;
+    var y = Number(c.years);
+    return { years: (isFinite(y) && y > 0) ? Math.floor(y) : d.years, law: c.law || d.law };
+  }
+  function parseWhen(s) {
+    var v = String(s == null ? '' : s).trim();
+    if (!v) return 0;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) v += 'T00:00:00+09:00';
+    var t = Date.parse(v);
+    return isNaN(t) ? 0 : t;
+  }
+  function addYearsMs(ms, years) {
+    var d = new Date(ms), y = d.getFullYear() + years, m = d.getMonth(), day = d.getDate();
+    var out = new Date(y, m, day);
+    if (out.getMonth() !== m) out = new Date(y, m + 1, 0);
+    return out.getTime();
+  }
+  function retention(d) {
+    var kind = (d && d.kind === 'quote') ? 'quote' : 'contract';
+    var cfg = retentionCfg(kind), docs = (d && d.docs) || {};
+    var raw = kind === 'contract'
+      ? ((d && d.signedAt) || docs.issued_on || (d && d.createdAt))
+      : (docs.issued_on || (d && d.createdAt));
+    var basis = parseWhen(raw);
+    if (!basis) {
+      return { kind: kind, known: false, locked: true, years: cfg.years, law: cfg.law, left: 0, basis: '', until: 0, untilYmd: '' };
+    }
+    var until = addYearsMs(basis, cfg.years), left = until - Date.now();
+    return {
+      kind: kind, known: true, locked: left > 0, years: cfg.years, law: cfg.law,
+      basis: String(raw).slice(0, 10), until: until, untilYmd: ymd(new Date(until)), left: left
+    };
+  }
+  function leftText(ms) {
+    var days = Math.ceil(ms / 864e5);
+    if (days <= 0) return '0일';
+    var y = Math.floor(days / 365), m = Math.floor((days % 365) / 30);
+    if (y > 0) return y + '년' + (m > 0 ? ' ' + m + '개월' : '');
+    if (m > 0) return m + '개월';
+    return days + '일';
+  }
+  function retentionHTML(d) {
+    var r = retention(d);
+    if (!r.known) return '<span class="pc-lock" title="기산일을 확인할 수 없어 삭제를 막았습니다">보존 확인 불가 · 삭제 잠금</span>';
+    return r.locked
+      ? '<span class="pc-lock">보존 잠금 · ' + esc(leftText(r.left)) + ' 남음</span><i class="pc-sub">' + esc(r.untilYmd) + '까지 · ' + esc(r.law) + ' ' + r.years + '년</i>'
+      : '<span class="pc-free">보존기간 지남 · 삭제 가능</span><i class="pc-sub">' + esc(r.untilYmd) + ' 지남</i>';
+  }
+
+  /* ---------- 보낸 사람 · 고객 가림 ---------- */
+  function maskOrg(s) {
+    var v = String(s || '').trim();
+    if (!v) return '';
+    if (v.length <= 2) return v.slice(0, 1) + '○';
+    return v.slice(0, 2) + new Array(Math.max(0, v.length - 2)).join('○');
+  }
+  function senderOf(d, sales) {
+    var code = String((d && d.repCode) || '').toUpperCase();
+    var reps = (sales && sales.reps) || [], rep = null;
+    for (var i = 0; i < reps.length; i++) {
+      if (String(reps[i].code || '').toUpperCase() === code) { rep = reps[i]; break; }
+    }
+    var partner = String((d && d.docs && d.docs.partner && d.docs.partner.name) || '');
+    var name, note = '';
+    if (rep) { name = rep.name + (rep.title ? ' ' + rep.title : ''); note = code; }
+    else if (code) { name = code + ' · 목록에 없는 코드'; }
+    else { name = '본사 직접'; }
+    return { code: code, name: name, note: note, partner: partner, owner: String((d && d.ownerEmail) || '') };
+  }
+  function kindText(k) { return k === 'quote' ? '견적서' : '계약서'; }
+  function stateText(d) { return (d && d.status === 'signed') ? '서명' : '대기'; }
+
+  /* ---------- 문서 하나의 표시값 ---------- */
+  function rowOf(d, token) {
+    var c = (d && d.customer) || {}, a = (d && d.amounts) || {};
+    var date = (d && d.docs && d.docs.issued_on) || (d && String(d.createdAt || '').slice(0, 10)) || '';
+    return {
+      token: token, doc: d, kind: (d && d.kind === 'quote') ? 'quote' : 'contract',
+      date: date, docNo: (d && d.docNo) || '',
+      company: maskOrg(c.company), rep: maskOrg(c.rep),
+      total: Number(a.total) || 0, state: stateText(d),
+      ret: retention(d)
+    };
+  }
+
+  /* ---------- 최근 기록 (contracts/{token}/events) ----------
+     운영자만 읽을 수 있다. 권한이 없거나 기록이 없으면 조용히 null. */
+  var EVENT_CACHE = {};
+  async function recentEvent(token) {
+    if (!token) return null;
+    if (EVENT_CACHE[token] !== undefined) return EVENT_CACHE[token];
+    try {
+      await init(); await refresh();
+      var res = await fetch(fsURL('contracts/' + encodeURIComponent(token) + '/events?pageSize=1&orderBy=at%20desc'), { headers: authHeader() });
+      if (!res.ok) { EVENT_CACHE[token] = null; return null; }
+      var j = await res.json().catch(function () { return null; });
+      var arr = (j && j.documents) || [];
+      EVENT_CACHE[token] = arr.length ? docData(arr[0]) : null;
+    } catch (e) { EVENT_CACHE[token] = null; }
+    return EVENT_CACHE[token];
+  }
+  var EV_NAME = { save: '저장', print: '출력', share: '공유', open: '열람', delete: '삭제' };
+  function eventLine(ev) {
+    if (!ev) return '';
+    var t = ts(ev.at).slice(5);
+    var who = ev.by ? (ev.by === 'guest' ? '손님' : maskEmail(ev.by)) : '';
+    return (EV_NAME[ev.type] || ev.type || '기록') + ' · ' + t + (who ? ' · ' + who : '');
+  }
+
+  /* ---------- 목록 HTML (관리자 표 · 마이페이지 카드 공용) ---------- */
+  function styleOnce() {
+    if (document.getElementById('pc-list-style')) return;
+    var st = document.createElement('style');
+    st.id = 'pc-list-style';
+    st.textContent = [
+      '.pc-lock{display:inline-block;font-size:10.5px;font-weight:800;color:#8F4162;background:#FBEDF3;border:1px solid #EFD3DF;border-radius:999px;padding:1px 7px;white-space:nowrap;line-height:1.7}',
+      '.pc-free{display:inline-block;font-size:10.5px;font-weight:800;color:#3F6B55;background:#EDF6F0;border:1px solid #CFE3D6;border-radius:999px;padding:1px 7px;white-space:nowrap;line-height:1.7}',
+      '.pc-sub{display:block;font-style:normal;font-size:10px;color:#8E7C88;margin-top:2px;white-space:normal}',
+      '.pc-sender{font-size:11.5px;line-height:1.5}',
+      '.pc-sender b{display:block;font-size:12px;color:#4C3444}',
+      '.pc-b{min-height:30px;border-radius:8px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:11px;font-weight:800;color:#5E4B56;padding:0 8px;cursor:pointer;white-space:nowrap}',
+      '.pc-b:disabled{opacity:.45;cursor:default}',
+      '.pc-b.del{color:#9C2F4E;border-color:#EBCBD6}',
+      '.pc-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}',
+      '.pc-msg{font-size:11px;font-weight:700;color:#8F4162;margin:4px 0 0;min-height:0}',
+      '.pc-empty{text-align:center;padding:22px 8px;color:#6E5C68;font-size:12.5px}',
+      '.pc-mycard{background:var(--ps-paper,#fff);border:1px solid #EFE4DB;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 2px 10px rgba(51,36,44,.05)}',
+      '.pc-chead{display:flex;align-items:baseline;gap:8px}',
+      '.pc-chead b{font-size:16px}',
+      '.pc-chead .pc-amt{margin-left:auto;font-size:17px;font-weight:800;color:var(--ps-deep,#8F4162);font-variant-numeric:tabular-nums}',
+      '.pc-meta{font-size:12px;color:#6E5C68;margin:4px 0 12px}',
+      '.pc-doc{border-top:1px solid #EFE4DB;padding-top:12px;margin-top:12px}',
+      '.pc-dl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}',
+      '.pc-dl b{font-size:13.5px}',
+      '.pc-dl span{font-size:11.5px;color:#6E5C68}',
+      '.pc-open{font-size:12px;color:var(--ps-deep,#8F4162);font-weight:800;text-decoration:underline;display:inline-block;margin-top:4px}',
+      '.pc-mycard .pc-b{min-height:40px;font-size:12px}',
+      '.pc-mycard .pc-b.pdf{background:var(--ps-deep,#8F4162);border-color:transparent;color:#fff}',
+      '.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}',
+      '.pc-chip{font-size:11px;font-weight:800;color:#4C6B5C;background:#EDF6F0;border:1px solid #CFE3D6;border-radius:999px;padding:2px 8px}',
+      '.pc-chip.gray{color:#6E5C68;background:#F6F1EC;border-color:#E7DAD2}',
+      '.pc-last{font-size:11px;color:#6E5C68;margin:6px 0 0}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function actButtons(r, opt) {
+    opt = opt || {};
+    var h = '<div class="pc-acts">';
+    h += '<button type="button" class="pc-b pdfbtn" data-act="open">열기</button>';
+    if (opt.mode === 'admin') {
+      /* 계약서·견적서 둘 다. 짝이 없는 문서는 그 종류 단추를 잠근다. */
+      var noC = r.kind === 'contract' || !!opt.pairToken;
+      var noQ = r.kind === 'quote' || !!opt.pairToken;
+      h += '<button type="button" class="pc-b" data-act="pdf" data-kind="contract"' + (noC ? '' : ' disabled title="이 문서에는 계약서가 없습니다"') + '>계약서 PDF</button>';
+      h += '<button type="button" class="pc-b" data-act="pdf" data-kind="quote"' + (noQ ? '' : ' disabled title="이 문서에는 견적서가 없습니다"') + '>견적서 PDF</button>';
+      h += '<button type="button" class="pc-b del" data-act="del"' + (r.ret.locked ? ' disabled title="보존기간이 남아 삭제할 수 없습니다"' : '') + '>삭제</button>';
+    } else {
+      h += '<button type="button" class="pc-b pdf" data-act="pdf" data-kind="' + r.kind + '">' + (r.kind === 'quote' ? '견적서 PDF' : '계약서 PDF') + ' 내려받기</button>';
+      h += '<button type="button" class="pc-b" data-act="print">출력</button>';
+      h += '<button type="button" class="pc-b" data-act="share">카톡·문자</button>';
+    }
+    return h + '</div><p class="pc-msg" data-msg></p>';
+  }
+
+  /* 관리자: 표 한 줄 = 문서 하나 */
+  function adminRowsHTML(rows, opt) {
+    styleOnce();
+    opt = opt || {};
+    var by = opt.byToken || {};
+    if (!rows.length) return '<p class="pc-empty">조건에 맞는 계약·견적이 없어요.</p>';
+    var h = '<div class="tblwrap"><table class="tb"><thead><tr>' +
+      '<th>일자</th><th>문서번호</th><th>구분</th><th>보낸 사람</th><th>고객</th>' +
+      '<th class="r">금액</th><th>상태</th><th>보존</th><th>동작</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var s = senderOf(r.doc, opt.sales);
+      var pair = r.doc && r.doc.pairToken ? by[r.doc.pairToken] : null;
+      h += '<tr data-token="' + esc(r.token) + '" data-kind="' + r.kind + '">' +
+        '<td>' + esc(r.date) + '</td>' +
+        '<td>' + esc(r.docNo || '-') + '</td>' +
+        '<td>' + (r.kind === 'quote' ? '견적서' : '계약서') + '</td>' +
+        '<td><span class="pc-sender"><b>' + esc(s.name) + '</b>' +
+          (s.note ? '<span class="pc-sub">' + esc(s.note) + '</span>' : '') +
+          (s.partner ? '<span class="pc-sub">담당 ' + esc(s.partner) + '</span>' : '') +
+          (s.owner ? '<span class="pc-sub">' + esc(maskEmail(s.owner)) + '</span>' : '') +
+          '<span class="pc-sub" data-recent></span></span></td>' +
+        '<td>' + esc(r.company || '-') + (r.rep ? ' <span style="color:#8E7C88">/ ' + esc(r.rep) + '</span>' : '') + '</td>' +
+        '<td class="r">' + won(r.total) + '원</td>' +
+        '<td>' + esc(r.state) + '</td>' +
+        '<td>' + retentionHTML(r.doc) + '</td>' +
+        '<td>' + actButtons(r, { mode: 'admin', pairToken: r.doc && r.doc.pairToken ? r.doc.pairToken : '' }) + '</td></tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+
+  /* 마이페이지: 같은 계약(계약서+견적서)을 카드 하나로 */
+  function myCardsHTML(items) {
+    styleOnce();
+    if (!items.length) return '<div class="pc-mycard"><p class="pc-empty">아직 계약서가 없어요.<br>계약서에 적으신 이메일로 로그인했는지 확인해 주세요. 다른 이메일로 계약하셨다면 아래에서 이름과 핸드폰 번호로 찾을 수 있어요.</p></div>';
+    var pairs = {}, order = [];
+    items.forEach(function (it) {
+      var key = [it.token, it.pairToken || ''].sort().join('|');
+      if (!pairs[key]) { pairs[key] = { contract: null, quote: null }; order.push(key); }
+      var d = it.data ? Object.assign({}, it.data, { __token: it.token }) : { __token: it.token, kind: it.kind, docNo: it.docNo };
+      pairs[key][it.kind === 'quote' ? 'quote' : 'contract'] = d;
+    });
+    return order.map(function (k) {
+      var p = pairs[k], any = p.contract || p.quote;
+      var c = (any && any.customer) || {}, a = (any && any.amounts) || {};
+      var date = ((any && any.docs && any.docs.issued_on) || (any && any.createdAt || '').slice(0, 10) || '');
+      var status = (p.contract && p.contract.status === 'signed') ? '서명 완료' : '서명 대기';
+      var h = '<div class="pc-mycard">' +
+        '<div class="pc-chead"><b>' + esc(c.company || '고객') + '</b><span class="pc-amt">' + won(a.total) + '원</span></div>' +
+        '<p class="pc-meta">계약일 ' + esc(date) + ' · ' + status + (c.rep ? ' · 담당 ' + esc(c.rep) : '') + '</p>';
+      h += myDocHTML(p.contract, '계약서');
+      h += p.quote ? myDocHTML(p.quote, '견적서') : '<div class="pc-doc"><div class="pc-dl"><b>견적서</b><span>견적서 없음</span></div></div>';
+      return h + '</div>';
+    }).join('');
+  }
+  function myDocHTML(d, label) {
+    if (!d) return '<div class="pc-doc"><div class="pc-dl"><b>' + label  + '</b><span>없음</span></div></div>';
+    var token = d.__token || '';
+    var kind = d.kind === 'quote' ? 'quote' : 'contract';
+    var r = { token: token, doc: d, kind: kind, docNo: d.docNo || '', ret: retention(d) };
+    var chips = '<div class="pc-chips"><span class="pc-chip">저장 ' + (Number(d.savedCount) || 0) + '</span>' +
+      '<span class="pc-chip">출력 ' + (Number(d.printedCount) || 0) + '</span>' +
+      '<span class="pc-chip">공유 ' + (Number(d.sharedCount) || 0) + '</span>' +
+      '<span class="pc-chip gray">열람 ' + (Number(d.openedCount) || 0) + '</span></div>';
+    var last = d.lastPrintedAt ? '<p class="pc-last">최근 출력 ' + esc(ts(d.lastPrintedAt).slice(5)) + '</p>' : '';
+    return '<div class="pc-doc" data-token="' + esc(token) + '" data-kind="' + kind + '">' +
+      '<div class="pc-dl"><b>' + label + '</b><span>' + esc(d.docNo || '') + '</span></div>' +
+      '<div style="margin-top:6px">' + retentionHTML(d) + '</div>' +
+      chips + last + actButtons(r, { mode: 'my' }) + '</div>';
+  }
+
+  /* ---------- 목록 동작 (열기 · PDF · 출력 · 공유 · 삭제) ---------- */
+  function bindList(root, opt) {
+    opt = opt || {};
+    [].forEach.call(root.querySelectorAll('button[data-act]'), function (b) {
+      b.addEventListener('click', function () {
+        var row = b.closest('[data-token]');
+        var token = row ? row.getAttribute('data-token') : '';
+        var act = b.getAttribute('data-act');
+        if (act === 'open') { if (token) window.open(viewURL(token), '_blank', 'noopener'); return; }
+        if (act === 'del') { if (opt.onDelete) opt.onDelete(token); return; }
+        var d = (opt.docs && opt.docs[token]) || null;
+        if (!d) { msgIn(row, '문서를 불러오지 못했어요.'); return; }
+        if (act === 'pdf') return doPdf(b, row, token, d, b.getAttribute('data-kind') || d.kind, opt);
+        if (act === 'print') return doPrint(b, row, token, d);
+        if (act === 'share') return doShare(b, row, token, d);
+      });
+    });
+  }
+  function msgIn(row, t, ok) {
+    var m = row && row.querySelector('[data-msg]');
+    if (m) { m.textContent = t || ''; m.style.color = ok ? '#3F6B55' : '#8F4162'; }
+  }
+  async function doPdf(btn, row, token, d, kind, opt) {
+    var label = kind === 'quote' ? '견적서' : '계약서';
+    btn.disabled = true; msgIn(row, label + ' PDF 만드는 중…');
+    var r = await pdf(d, kind);
+    btn.disabled = false;
+    if (!r.ok) { msgIn(row, r.error || 'PDF를 만들지 못했어요.'); return; }
+    bump(token, 'save');
+    download(r.blob, r.name);
+    msgIn(row, label + ' PDF를 저장했어요' + (r.encrypted ? ' · 열 때 비밀번호 6자리' : ''), true);
+    if (opt && opt.onDone) opt.onDone(token, d);
+  }
+  function doPrint(btn, row, token, d) {
+    var area = document.getElementById('printArea');
+    if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+    bump(token, 'print');
+    area.innerHTML = docHTML(d);
+    document.body.classList.add('printing');
+    var saw = false;
+    window.addEventListener('beforeprint', function once() { saw = true; window.removeEventListener('beforeprint', once); });
+    window.print();
+    setTimeout(function () {
+      document.body.classList.remove('printing'); area.innerHTML = '';
+      if (!saw) msgIn(row, "인쇄 창이 안 열리면 PDF 내려받기를 눌러 주세요.");
+    }, 1200);
+  }
+  async function doShare(btn, row, token, d) {
+    var kind = d.kind === 'quote' ? 'quote' : 'contract';
+    var label = kind === 'quote' ? '견적서' : '계약서';
+    btn.disabled = true; msgIn(row, '공유 준비 중…');
+    var r = await pdf(d, kind);
+    btn.disabled = false;
+    bump(token, 'share');
+    var text = label + ' 보기: ' + viewURL(token) + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.';
+    if (r.ok && navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'application/pdf' })] })) {
+      msgIn(row, '공유창을 열었어요.', true);
+      navigator.share({ files: [new File([r.blob], r.name, { type: 'application/pdf' })], title: label, text: text }).catch(function () {});
+    } else if (navigator.share) {
+      msgIn(row, '공유창을 열었어요.', true);
+      navigator.share({ title: label, text: text }).catch(function () {});
+    } else {
+      location.href = 'sms:?&body=' + encodeURIComponent(text);
+      msgIn(row, '문자 앱으로 넘겼어요.', true);
+    }
+  }
+
+  /* ---------- 삭제 (운영자 전용 · 보존기간 지난 문서만) ---------- */
+  async function remove(token) {
+    await init();
+    var u = await refresh();
+    if (!u) return { ok: false, error: '로그인이 필요해요.' };
+    if (!isOperator()) return { ok: false, error: '운영자만 삭제할 수 있어요.' };
+    var d = await get(token);
+    if (!d) return { ok: false, error: '문서를 찾지 못했어요(이미 지운 것일 수 있어요).' };
+    var r = retention(d);
+    if (r.locked) {
+      return { ok: false, locked: true, error: '보존기간이 남아 삭제할 수 없어요' + (r.untilYmd ? ' · ' + r.untilYmd + '까지' : '') };
+    }
+    /* 삭제 기록을 남긴 뒤 문서를 지운다. 기록은 하위 컬렉션에 남고 삭제 뒤에는 부모가 없다. */
+    try {
+      await fetch(fsURL('contracts/' + encodeURIComponent(token) + '/events'), {
+        method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
+        body: JSON.stringify({ fields: { type: enc('delete'), by: enc(u.email || ''), at: enc(new Date().toISOString()), ua: enc(String(navigator.userAgent || '').slice(0, 120)) } })
+      });
+    } catch (e) {}
+    var res = await fetch(fsURL('contracts/' + encodeURIComponent(token)), { method: 'DELETE', headers: authHeader() });
+    if (!res.ok) {
+      var j = await res.json().catch(function () { return null; });
+      var why = (j && j.error && (j.error.status || j.error.message)) || ('HTTP ' + res.status);
+      return { ok: false, error: '삭제하지 못했어요 (' + why + ')' };
+    }
+    var ek = String(d.ownerEmail || '').toLowerCase();
+    if (ek) {
+      try { await fetch(fsURL('owners/' + encodeURIComponent(ek) + '/items/' + encodeURIComponent(token)), { method: 'DELETE', headers: authHeader() }); } catch (e) {}
+    }
+    delete EVENT_CACHE[token];
+    return { ok: true, docNo: d.docNo || '', kind: d.kind || 'contract' };
+  }
+
   window.ParisContracts = {
     init: init, get store() { return STORE; },
     ROOT: ROOT,
@@ -722,6 +1072,11 @@
     pinHashOf: pinHashOf, pinProblem: pinProblem, randomToken: randomToken,
     pdf: pdf, encryptPdf: encryptPdf, payloadFromDoc: payloadFromDoc, download: download, docHTML: docHTML,
     viewURL: viewURL, signURL: signURL, sign: sign, won: won, esc: esc, maskEmail: maskEmail, ts: ts, digits: digits, nameNorm: nameNorm, phoneNorm: phoneNorm,
-    bankInfo: bankInfo, bankHTML: bankHTML, payInfo: payInfo, payLabel: payLabel
+    bankInfo: bankInfo, bankHTML: bankHTML, payInfo: payInfo, payLabel: payLabel,
+    /* v2 — 목록·보존 잠금·삭제 */
+    retention: retention, retentionHTML: retentionHTML, retentionCfg: retentionCfg, leftText: leftText,
+    senderOf: senderOf, maskOrg: maskOrg, kindText: kindText, stateText: stateText, rowOf: rowOf,
+    adminRowsHTML: adminRowsHTML, myCardsHTML: myCardsHTML, actButtons: actButtons,
+    bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn
   };
 })();

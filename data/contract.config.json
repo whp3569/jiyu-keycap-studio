@@ -166,6 +166,19 @@
     "requirePin": false,
     "note": "이름+번호로 내 계약 찾기. requirePin 을 켜면 6자리 비밀번호까지 맞아야 연결한다(기본 꺼짐)."
   },
+  "retention": {
+    "note": "법정 의무보관 기간. 이 기간이 지나기 전에는 관리자 화면에서도 계약서·견적서를 삭제할 수 없다(삭제 단추 잠금). 기산일은 계약서=서명일(signedAt)→발행일→만든 날, 견적서=발행일→만든 날.",
+    "contract": {
+      "years": 10,
+      "law": "상법 제33조",
+      "basis": "signedAt|docs.issued_on|createdAt"
+    },
+    "quote": {
+      "years": 5,
+      "law": "전자상거래법 제6조",
+      "basis": "docs.issued_on|createdAt"
+    }
+  },
   "pdf": {
     "encrypt": true,
     "algorithm": "AES-128",

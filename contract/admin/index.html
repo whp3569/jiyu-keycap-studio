@@ -54,6 +54,23 @@ table.tb td.r,table.tb th.r{text-align:right;white-space:nowrap}
 table.tb tr.rep{cursor:pointer}
 table.tb tr.rep:hover td{background:#FFF7F2}
 .tierbox{margin-top:10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.filters .f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;color:#6E5C68}
+.filters .f.full{grid-column:1 / -1}
+.filters input,.filters select{height:40px;border:1px solid #E7DAD2;border-radius:10px;background:#FFFDF8;font:inherit;font-size:13px;color:var(--ps-ink);padding:0 10px;box-sizing:border-box;width:100%}
+.filters .rowbtn{display:flex;gap:6px;align-items:flex-end}
+.listcount{font-size:11.5px;color:#6E5C68;margin:10px 0 0}
+.pager{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#6E5C68}
+.pager button{min-height:36px;border-radius:10px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:12px;font-weight:800;color:var(--ps-ink2);padding:0 12px;cursor:pointer}
+.pager button[disabled]{opacity:.45}
+.delbox{margin-top:12px;border:1px solid #EBCBD6;background:#FFF7FA;border-radius:12px;padding:12px}
+.delbox b{font-size:13px}
+.delbox p{font-size:11.5px;color:#6E5C68;margin:4px 0 8px}
+.delbox input{width:100%;height:40px;border:1px solid #E7DAD2;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:14px;box-sizing:border-box}
+.delbox .acts{display:flex;gap:6px;margin-top:8px}
+.delbox .acts button{flex:1;min-height:40px;border-radius:10px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.delbox .acts button.go{background:#9C2F4E;border-color:transparent;color:#fff}
+.delbox .acts button[disabled]{opacity:.5}
 </style>
 </head>
 <body>
@@ -117,6 +134,24 @@ table.tb tr.rep:hover td{background:#FFF7F2}
       <p class="sub">계약서에 남은 담당 코드 기준입니다. 고객 이름은 가려서 보여 줍니다.</p>
       <div id="repBox"><p class="sub" style="margin:10px 0 0">불러오는 중…</p></div>
       <p class="sub" style="margin-top:12px">영업자용 화면: <a href="../../sales/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">/sales/</a> (사이트 메뉴에는 걸지 않음)</p>
+    </div>
+
+    <div class="card" id="docsCard">
+      <h2>계약·견적 목록</h2>
+      <p class="sub">넘어온 계약서·견적서를 한 건씩 열고 PDF로 내려받습니다. 고객 이름은 가려서 보여 주고, 법정 보존기간이 남은 문서는 삭제 단추가 잠깁니다. 최근 500건까지.</p>
+      <div class="filters">
+        <label class="f">시작일<input type="date" id="fFrom"></label>
+        <label class="f">끝일<input type="date" id="fTo"></label>
+        <label class="f">구분<select id="fKind"><option value="">전체</option><option value="contract">계약서</option><option value="quote">견적서</option></select></label>
+        <label class="f">상태<select id="fState"><option value="">전체</option><option value="signed">서명</option><option value="pending">대기</option></select></label>
+        <label class="f">보낸 사람<select id="fRep"><option value="">전체</option></select></label>
+        <label class="f">검색<input type="search" id="fQ" placeholder="문서번호·고객"></label>
+        <div class="f full rowbtn"><button class="btn" id="fReset" style="height:40px;font-size:12.5px">조건 지우기</button></div>
+      </div>
+      <p class="listcount" id="listCount">불러오는 중…</p>
+      <div id="docList"></div>
+      <div class="pager" id="docPager"></div>
+      <div id="delBox"></div>
     </div>
   </div>
   <p class="foot"><a href="../">계약서 화면</a> · <a href="../../contact/">문의</a></p>
@@ -349,9 +384,15 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     try { cfg = await fetch(PC.ROOT + 'data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); } catch (e) {}
     REPS.cfg = cfg || { tiers: [], reps: [] };
     var r = await runQuery('contracts', { limit: 500, orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }] });
-    if (r.error) { box.innerHTML = '<p class="sub" style="margin:10px 0 0;color:var(--ps-warn)">' + PC.esc(errLine(r.error)) + '</p>'; return; }
+    if (r.error) {
+      box.innerHTML = '<p class="sub" style="margin:10px 0 0;color:var(--ps-warn)">' + PC.esc(errLine(r.error)) + '</p>';
+      $('listCount').textContent = '';
+      $('docList').innerHTML = '<p class="sub" style="margin:10px 0 0;color:var(--ps-warn)">' + PC.esc(errLine(r.error)) + '</p>';
+      return;
+    }
     REPS.contracts = r.docs || [];
     renderReps();
+    docsInit();
   }
   function renderReps() {
     var box = $('repBox'), cfg = REPS.cfg || { tiers: [], reps: [] }, list = REPS.contracts || [];
@@ -423,6 +464,154 @@ table.tb tr.rep:hover td{background:#FFF7F2}
         return '<tr><td>' + PC.esc(String(d.createdAt || '').slice(0, 10)) + '</td><td>' + PC.esc(d.docNo || '-') + '</td><td>' +
           PC.esc(mask((d.customer || {}).company || (d.customer || {}).rep)) + '</td><td class="r">' + wonK((d.amounts || {}).total) + '</td><td>' + PC.esc(d.status === 'signed' ? '서명' : '대기') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
+  }
+
+  /* ================= 계약·견적 목록 (운영자) =================
+     데이터는 영업 실적과 같은 contracts 조회(최근 500건)를 그대로 쓴다.
+     목록·보존 잔여·PDF·삭제는 assets/contract-store.js 의 공용 함수를 쓴다. */
+  var DOCS = { rows: [], byToken: {}, docs: {}, page: 0, size: 20, seq: 0, inited: false };
+
+  function docsInit() {
+    if (DOCS.inited) return;
+    DOCS.inited = true;
+    var cfg = REPS.cfg || { reps: [] };
+    DOCS.rows = (REPS.contracts || []).map(function (d) {
+      var r = PC.rowOf(d, d._id);
+      DOCS.byToken[r.token] = r; DOCS.docs[r.token] = d;
+      return r;
+    });
+    var sel = $('fRep');
+    sel.innerHTML = '<option value="">전체</option><option value="__none">본사 직접(코드 없음)</option>';
+    var seen = {};
+    (cfg.reps || []).forEach(function (rp) {
+      var code = String(rp.code || '').toUpperCase();
+      seen[code] = 1;
+      var o = document.createElement('option');
+      o.value = code;
+      o.textContent = rp.name + (rp.title ? ' ' + rp.title : '') + ' (' + code + ')';
+      sel.appendChild(o);
+    });
+    var extra = {};
+    DOCS.rows.forEach(function (r) {
+      var c = String((r.doc && r.doc.repCode) || '').toUpperCase();
+      if (c && !seen[c]) extra[c] = 1;
+    });
+    Object.keys(extra).sort().forEach(function (code) {
+      var o = document.createElement('option');
+      o.value = code; o.textContent = code + ' · 목록에 없는 코드';
+      sel.appendChild(o);
+    });
+    ['fFrom', 'fTo', 'fQ'].forEach(function (id) {
+      $(id).addEventListener('input', function () { DOCS.page = 0; renderDocs(); });
+    });
+    ['fKind', 'fState', 'fRep'].forEach(function (id) {
+      $(id).addEventListener('change', function () { DOCS.page = 0; renderDocs(); });
+    });
+    $('fReset').addEventListener('click', function () {
+      ['fFrom', 'fTo', 'fQ'].forEach(function (id) { $(id).value = ''; });
+      $('fKind').value = ''; $('fState').value = ''; $('fRep').value = '';
+      DOCS.page = 0; renderDocs();
+    });
+    renderDocs();
+  }
+
+  function docsFiltered() {
+    var from = $('fFrom').value, to = $('fTo').value;
+    var kind = $('fKind').value, st = $('fState').value, rep = $('fRep').value;
+    var q = $('fQ').value.trim().toLowerCase();
+    return DOCS.rows.filter(function (r) {
+      var d = r.doc || {};
+      if (from && r.date && r.date < from) return false;
+      if (to && r.date && r.date > to) return false;
+      if (kind && r.kind !== kind) return false;
+      if (st && (d.status === 'signed' ? 'signed' : 'pending') !== st) return false;
+      var code = String(d.repCode || '').toUpperCase();
+      if (rep === '__none' && code) return false;
+      if (rep && rep !== '__none' && code !== rep) return false;
+      if (q) {
+        var hay = [r.docNo, (d.customer || {}).company, (d.customer || {}).rep,
+          (d.docs && d.docs.partner && d.docs.partner.name) || ''].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderDocs() {
+    var list = docsFiltered();
+    var pages = Math.max(1, Math.ceil(list.length / DOCS.size));
+    if (DOCS.page >= pages) DOCS.page = pages - 1;
+    if (DOCS.page < 0) DOCS.page = 0;
+    var start = DOCS.page * DOCS.size;
+    var slice = list.slice(start, start + DOCS.size);
+    $('listCount').textContent = DOCS.rows.length
+      ? (list.length + '건' + (list.length ? ' 중 ' + (start + 1) + '–' + (start + slice.length) + ' 표시' : '') + ' · 불러온 전체 ' + DOCS.rows.length + '건(최근 500)')
+      : '';
+    $('docList').innerHTML = PC.adminRowsHTML(slice, { sales: REPS.cfg, byToken: DOCS.byToken });
+    var prev = DOCS.page > 0, next = DOCS.page < pages - 1;
+    $('docPager').innerHTML = pages > 1
+      ? '<button type="button" id="pgPrev"' + (prev ? '' : ' disabled') + '>‹ 이전</button><span>' + (DOCS.page + 1) + ' / ' + pages + '</span><button type="button" id="pgNext"' + (next ? '' : ' disabled') + '>다음 ›</button>'
+      : '';
+    if ($('pgPrev')) $('pgPrev').addEventListener('click', function () { DOCS.page--; renderDocs(); });
+    if ($('pgNext')) $('pgNext').addEventListener('click', function () { DOCS.page++; renderDocs(); });
+    PC.bindList($('docList'), { docs: DOCS.docs, onDelete: openDelete });
+    loadRecent(slice);
+  }
+
+  /* 최근 기록 — contracts/{token}/events 의 마지막 한 줄(운영자 읽기). 권한·기록이 없으면 빈칸. */
+  function loadRecent(slice) {
+    var seq = ++DOCS.seq;
+    slice.forEach(function (r) {
+      PC.recentEvent(r.token).then(function (ev) {
+        if (seq !== DOCS.seq) return;
+        var cell = $('docList').querySelector('tr[data-token="' + r.token + '"] [data-recent]');
+        if (!cell) return;
+        var t = PC.eventLine(ev);
+        cell.textContent = t ? '최근 ' + t : '';
+      });
+    });
+  }
+
+  function openDelete(token) {
+    var r = DOCS.byToken[token];
+    if (!r) return;
+    var ret = PC.retention(r.doc);
+    var box = $('delBox');
+    if (ret.locked) {
+      box.innerHTML = '<div class="delbox"><b>보존기간이 남아 삭제할 수 없습니다</b>' +
+        '<p>' + PC.esc(r.docNo || '') + ' · ' + (ret.untilYmd ? '<b>' + PC.esc(ret.untilYmd) + '</b>까지 ' : '') +
+        '법정 보존기간(' + PC.esc(ret.law) + ' ' + ret.years + '년)이 남아 있습니다. 기간이 지나야 삭제할 수 있어요.</p>' +
+        '<div class="acts"><button type="button" id="delCancel">닫기</button></div></div>';
+      $('delCancel').addEventListener('click', function () { box.innerHTML = ''; });
+      return;
+    }
+    box.innerHTML = '<div class="delbox"><b>정말 삭제할까요?</b>' +
+      '<p>확인하려면 문서번호 <b>' + PC.esc(r.docNo || '') + '</b> 를 그대로 입력해 주세요. 삭제하면 되돌릴 수 없습니다.</p>' +
+      '<input id="delInput" autocomplete="off" placeholder="문서번호" inputmode="text">' +
+      '<div class="acts"><button type="button" id="delCancel">취소</button><button type="button" class="go" id="delGo" disabled>삭제</button></div>' +
+      '<p class="msg" id="delMsg"></p></div>';
+    var input = $('delInput'), go = $('delGo');
+    input.addEventListener('input', function () { go.disabled = input.value.trim() !== String(r.docNo || ''); });
+    $('delCancel').addEventListener('click', function () { box.innerHTML = ''; });
+    go.addEventListener('click', function () { doDelete(token); });
+    input.focus();
+  }
+
+  async function doDelete(token) {
+    var go = $('delGo'), m = $('delMsg');
+    if (go) go.disabled = true;
+    if (m) { m.textContent = '삭제 중…'; m.classList.remove('ok'); }
+    var res = await PC.remove(token);
+    if (!res.ok) { if (m) m.textContent = res.error || '삭제하지 못했어요.'; if (go) go.disabled = false; return; }
+    DOCS.rows = DOCS.rows.filter(function (x) { return x.token !== token; });
+    delete DOCS.byToken[token]; delete DOCS.docs[token];
+    if (REPS.contracts) REPS.contracts = REPS.contracts.filter(function (d) { return d._id !== token; });
+    $('delBox').innerHTML = '';
+    renderDocs();
+    if (REPS.contracts) renderReps();
+    var done = document.getElementById('delDone');
+    if (done) done.parentNode.removeChild(done);
+    $('listCount').insertAdjacentHTML('afterend', '<p class="msg ok" id="delDone">' + PC.esc((res.docNo || '') + ' ' + (res.kind === 'quote' ? '견적서' : '계약서')) + '를 삭제했어요.</p>');
   }
 
   (async function () {
