@@ -441,8 +441,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     document.body.classList.toggle('gated', !logged); }
 
   /* ---------- ① 내 정보 ---------- */
+  /* 방금 가입한 이름 — 세션에 이름이 붙기 전(1초 남짓) 첫 화면이 이메일 앞부분으로 보이지 않게 */
+  var PENDING_NAME = '';
   function paintMe(u) {
-    var nm = (u && (u.name || (u.email || '').split('@')[0])) || '내 계정';
+    if (u && u.name) PENDING_NAME = '';
+    var nm = (u && (u.name || PENDING_NAME || (u.email || '').split('@')[0])) || '내 계정';
     $('meName').textContent = nm;
     $('meEmail').textContent = (u && u.email) || '';
     var ava = $('ava');
@@ -1015,6 +1018,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     emMsg('');
     try {
       if (join) {
+        PENDING_NAME = s2.name;          /* 첫 화면부터 이름이 보이게 */
         await PC.auth.signUpEmail({ email: s1.email, password: s1.password,
           name: s2.name, phone: s2.phone, marketing: s2.marketing });
         if (!PC.auth.consent.given()) await PC.auth.consent.save();   /* 동의 시각·문구를 남긴다 */
@@ -1031,6 +1035,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       /* 접수증에서 넘어온 경우(?join=1) 주소를 지운다 — 새로 고침해도 다시 채우지 않게 */
       try { history.replaceState(null, '', location.pathname); } catch (e2) {}
     } catch (err) {
+      PENDING_NAME = '';
       var code = (err && err.code) || '';
       if (code === 'auth/email-already-in-use') {
         /* 같은 이메일의 계정이 이미 있다 — 합치지 않고, 어느 길로 들어가야 하는지만 알려 준다 */
@@ -1139,6 +1144,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     $('iPw').value = ''; $('iPw2').value = '';
     $('iName').value = ''; $('iPhone').value = '';
     $('pvChk').checked = false; $('mkChk').checked = false;
+    PENDING_NAME = '';
     emMode('join');
     $('emailBox').open = false;
     PC.auth.logout().then(function () { render(null); });
