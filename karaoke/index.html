@@ -32,6 +32,11 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   radial-gradient(520px 360px at -6% 6%,rgba(238,243,255,.55),transparent 60%)}
 .ps-shell{padding-left:12px;padding-right:12px}   /* 본체 좌우 여백 12px (모바일) */
 @media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+/* 제목 굵기 통일 — Jua 서브셋에 없는 글자는 시스템 글꼴로 떨어져 한 제목 안에서 굵기가 섞였다.
+   제목은 본문 글꼴 굵게로 한 가지 굵기만 쓴다. (v7.12) */
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+.list-h{font-family:var(--ps-body);font-weight:800;font-size:15px;letter-spacing:-.3px}
+.list-h span{font-weight:600}
 .header-mic{width:24px;height:24px;margin-left:6px;vertical-align:-4px;color:var(--ps-deep)}
 
 /* ── 01 반주기 본체 ───────────────────────────────────────── */
@@ -136,6 +141,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   font:inherit;font-size:15px;color:var(--ps-ink);-webkit-appearance:none;appearance:none}
 #q::placeholder{color:#7A6470;opacity:1}
 .find-n{flex:none;font-size:11.5px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums}
+.find-tip{margin:8px 2px 0;font-size:11.5px;line-height:1.6;color:var(--ps-dim);letter-spacing:-.1px}
+.find-tip b{color:var(--ps-deep);font-weight:800}
 .find-empty{margin:10px 0 0;padding:12px 14px;font-size:13px;color:var(--ps-ink2);
   background:var(--ps-blush);border:1px dashed var(--ps-line2);border-radius:14px}
 .find-empty p{margin:0}
@@ -180,6 +187,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .songs-msg{grid-column:1/-1;padding:14px;font-size:12.5px;color:var(--ps-ink2);
   background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:14px}
 
+/* ── 04 유튜브 자동 검색 결과 (v7.12) ─────────────────────── */
+
 .ps-foot{margin-top:22px;padding:14px 0 8px;border-top:1px solid var(--ps-line);font-size:11px;color:var(--ps-dim);
   display:flex;gap:12px;flex-wrap:wrap;line-height:1.8}
 .ps-foot a{color:var(--ps-deep);font-weight:800;min-height:44px;display:inline-flex;align-items:center}
@@ -202,6 +211,14 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <a href="../links/" aria-label="전체 메뉴">메뉴</a>
     </div>
   </header>
+
+  <nav class="ps-chips" aria-label="놀이 마당">
+    <a href="../yut/">🪵 윷놀이</a>
+    <a href="../omok/">⚫ 오목</a>
+    <a href="../ladder/">🎢 사다리</a>
+    <a href="../karaoke/" class="on" aria-current="page">🎤 노래방</a>
+    <a href="../clover/">🍀 클로버</a>
+  </nav>
 
   <section class="machine" id="machine" aria-label="노래방 반주기">
     <div class="m-top">
@@ -255,11 +272,17 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     <span class="find-n" id="findCount" role="status" aria-live="polite">34곡</span>
   </div>
   <div class="find-empty" id="findEmpty" role="status" hidden></div>
+  <p class="find-tip">목록에 없는 곡도 <b>검색하면 유튜브에서 바로 찾아</b> 위 반주기에서 틀어 드려요.</p>
 
   <h2 class="list-h">노래 목록 <span>곡을 고르면 위 반주기에서 틀어요</span></h2>
   <div class="songs" id="songs"></div>
 
-  <p class="ps-note">반주는 각 영상의 <b>유튜브 공식 임베드</b>로만 틀고, 가사는 이 페이지에 옮겨 적지 않습니다. 곡은 동요 노래방·뮤직키즈·JW노래방·MR노래방·싱잇·금영 채널 영상 중 실제로 재생되는 것만 골랐고(임베드가 막힌 영상은 뺐습니다), 영상이 내려가면 카드도 함께 정리합니다. 노래방 기계·곡 데이터베이스는 쓰지 않습니다.</p>
+  <div id="liveWrap" hidden>
+    <h2 class="list-h">유튜브에서 찾은 반주 <span>검색어로 그 자리에서 찾았어요</span></h2>
+    <div class="songs" id="liveSongs"></div>
+  </div>
+
+  <p class="ps-note">반주는 각 영상의 <b>유튜브 공식 임베드</b>로만 틀고, 가사는 이 페이지에 옮겨 적지 않습니다. 목록의 곡은 동요 노래방·뮤직키즈·JW노래방·MR노래방·싱잇·금영 채널 영상 중 실제로 재생되는 것만 골랐습니다. 목록에 없는 곡은 검색어를 공개 <b>Piped</b> 서버로 보내 유튜브에서 찾아 아래에 붙입니다(검색어만 보내고 개인정보는 보내지 않습니다). 영상이 내려가면 카드도 함께 정리합니다. 노래방 기계·곡 데이터베이스는 쓰지 않습니다.</p>
 
   <footer class="ps-foot">
     <a href="../privacy/">개인정보처리방침</a>
@@ -284,6 +307,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var posterKick = document.getElementById('posterKick');
   var ledNo = document.getElementById('ledNo');
   var songsBox = document.getElementById('songs');
+  var liveWrap = document.getElementById('liveWrap');
+  var liveSongs = document.getElementById('liveSongs');
   var q = document.getElementById('q');
   var findCount = document.getElementById('findCount');
   var findEmpty = document.getElementById('findEmpty');
@@ -300,9 +325,16 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var SONGS = [];
   var current = null;   /* 지금 반주기에 걸린 곡 번호 */
   var playingSong = null;
+  var lastSong = null;  /* 포스터에 걸린 곡 */
   var player = null;    /* YT.Player 인스턴스 */
   var ytApi = 'loading'; /* loading | ready | failed */
   var watchdog = 0, tapTimer = 0;
+
+  /* ── 유튜브 자동 검색 상태 (v7.12) ───────────────────────── */
+  var liveTerm = '';            /* 지금 붙어 있는 검색어 */
+  var liveState = 'idle';       /* idle | loading | ok | fail */
+  var liveCache = {};           /* 검색어 → 결과 (이 페이지 안에서만) */
+  var liveSeq = 0, liveTimer = 0, liveCtls = [];
 
   var YT_API = 'https://www.youtube.com/iframe_api';
   (function loadApi() {
@@ -355,19 +387,20 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   }
 
   function showPoster(song) {
+    lastSong = song;
     posterImg.setAttribute('src', 'https://i.ytimg.com/vi/' + song.youtube + '/hqdefault.jpg');
     posterTitle.textContent = song.title;
     posterArtist.textContent = song.artist;
-    posterKick.textContent = '다음 곡';
-    ledNo.textContent = song.no;
-    poster.setAttribute('aria-label', song.no + ' ' + song.title + ' — ' + song.artist + ' 재생');
+    posterKick.textContent = song.live ? '유튜브에서 찾은 반주' : '다음 곡';
+    ledNo.textContent = song.live ? '···' : song.no;
+    poster.setAttribute('aria-label', song.title + ' — ' + song.artist + ' 재생');
   }
 
   function showErr(song, code) {
     clearTimeout(watchdog); clearTimeout(tapTimer);
     tapPlay.hidden = true;
     loadBox.hidden = true;
-    errMsg.textContent = '이 영상은 퍼가기가 막혀 있어요.';
+    errMsg.textContent = song.live ? '이 영상은 퍼가기가 막혀 있어요. 다른 결과를 골라 보세요.' : '이 영상은 퍼가기가 막혀 있어요.';
     errLink.href = watchUrl(song.youtube);
     ytChip.href = watchUrl(song.youtube);
     errBox.hidden = false;
@@ -478,12 +511,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var el = document.createElement('article');
     el.className = 'song';
     el.setAttribute('data-no', song.no);
-    el.setAttribute('data-say', song.no + ' ' + song.title + ' ' + song.artist);
+    el.setAttribute('data-say', (song.live ? '' : song.no + ' ') + song.title + ' ' + song.artist);
     el.setAttribute('data-k', norm(song.title + song.artist + song.tag));
     el.innerHTML =
       '<button class="hit" type="button">' +
         '<span class="th"><img src="https://i.ytimg.com/vi/' + esc(song.youtube) + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">' +
-        '<i class="no">' + esc(song.no) + '</i><i class="tg">' + esc(song.tag) + '</i>' +
+        (song.live ? '' : '<i class="no">' + esc(song.no) + '</i>') + '<i class="tg">' + esc(song.tag) + '</i>' +
         '<span class="pl" aria-hidden="true">' + PLAY_SVG + '</span></span>' +
         '<span class="tx"><b>' + esc(song.title) + '</b><em>' + esc(song.artist) + '</em></span>' +
       '</button>' +
@@ -491,6 +524,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>';
     el.querySelector('.hit').addEventListener('click', function () { play(song); });
     return el;
+  }
+
+  var ARROW = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+  function ytSearchUrl(raw) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(raw) + '+%EB%85%B8%EB%9E%98%EB%B0%A9';
   }
 
   function filter() {
@@ -502,19 +541,192 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       el.hidden = !hit;
       if (hit) shown++;
     });
-    findCount.textContent = shown + '곡';
-    findEmpty.hidden = !(key && shown === 0);
-    if (!findEmpty.hidden) {
-      var ytUrl = 'https://www.youtube.com/results?search_query=' +
-                  encodeURIComponent(raw) + '+%EB%85%B8%EB%9E%98%EB%B0%A9';
-      findEmpty.innerHTML =
-        '<p>‘' + esc(raw) + '’ 곡은 목록에 아직 없어요.</p>' +
-        '<a class="find-yt" href="' + ytUrl + '" target="_blank" rel="noopener">유튜브에서 ‘' + esc(raw) + '’ 노래방 검색' +
-          '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>' +
-        '<p class="find-note">지금은 준비된 ' + SONGS.length + '곡(늘리는 중)만 들어 있어요.</p>';
+
+    /* 유튜브에서 찾은 반주는 그 검색어에 붙어 있을 때만 보인다 */
+    var liveOn = !!key && liveState === 'ok' && norm(liveTerm) === key;
+    var liveN = 0;
+    [].forEach.call(liveSongs.querySelectorAll('.song'), function (el) {
+      el.hidden = !liveOn;
+      if (liveOn) liveN++;
+    });
+    liveWrap.hidden = !liveOn;
+
+    findCount.textContent = (shown + liveN) + '곡';
+
+    var loading = !!key && liveState === 'loading' && norm(liveTerm) === key;
+    var showEmpty = !!key && shown === 0 && !liveOn;
+    findEmpty.hidden = !showEmpty;
+    if (showEmpty) {
+      if (loading) {
+        findEmpty.innerHTML = '<p>유튜브에서 ‘' + esc(raw) + '’를 찾고 있어요…</p>';
+      } else {
+        findEmpty.innerHTML =
+          '<p>‘' + esc(raw) + '’ 곡은 목록에 아직 없어요.</p>' +
+          '<a class="find-yt" href="' + ytSearchUrl(raw) + '" target="_blank" rel="noopener">유튜브에서 ‘' + esc(raw) + '’ 노래방 검색' + ARROW + '</a>' +
+          '<p class="find-note">유튜브에서 바로 찾아지지 않았어요. 위 링크로 열면 유튜브에서 곡을 고를 수 있어요.</p>';
+      }
     } else {
       findEmpty.innerHTML = '';
     }
+  }
+
+  /* ── 유튜브 자동 검색 (v7.12) ─────────────────────────────────
+     유튜브 Data API 키 없이, 공개 Piped 인스턴스의 search API를 브라우저에서 직접 부른다.
+     한 인스턴스가 죽어 있으면 다음 인스턴스로 넘어가고, 모두 실패하면
+     기존처럼 '유튜브에서 검색' 링크만 남긴다(소리 없이 폴백).
+     검색어는 abacus 카운터(data/counter.config.json의 ns, 키 'q-<해시>')에 남긴다. */
+  var PIPED = [
+    'api.piped.private.coffee',
+    'pipedapi.ducks.party',
+    'piped-api.lunar.icu',
+    'pipedapi.reallyaweso.me'
+  ];
+  var KARAOKE_HINT = /(노래방|karaoke|TJ|KY|금영|JW|MJ|반주|MR|싱잇|태진|스타)/i;
+
+  var HITS_NS = '', hitsQueue = [];
+  fetch('../data/counter.config.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || j.on === false || !j.ns) return;
+      HITS_NS = String(j.ns);
+      hitsQueue.splice(0).forEach(function (k) { hitKey(k); });
+    })
+    .catch(function () {});
+
+  function searchKey(term) {
+    var s = norm(term), h = 0, i;
+    for (i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return 'q-' + (h >>> 0).toString(36);
+  }
+  function hitKey(key) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+    fetch('https://abacus.jasoncameron.dev/hit/' + encodeURIComponent(HITS_NS) + '/' + key,
+          { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(t); })
+      .catch(function () { clearTimeout(t); });
+  }
+  function logSearch(term) {
+    var key = searchKey(term);
+    try {
+      if (sessionStorage.getItem('kq-' + key)) return;
+      sessionStorage.setItem('kq-' + key, '1');
+    } catch (e) {}
+    if (!HITS_NS) { hitsQueue.push(key); return; }
+    hitKey(key);
+  }
+
+  function pipedSearch(host, term) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    if (ctl) liveCtls.push(ctl);
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2600);
+    var u = 'https://' + host + '/search?q=' + encodeURIComponent(term + ' 노래방') + '&filter=videos';
+    return fetch(u, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      })
+      .then(function (j) { clearTimeout(t); return (j && j.items) || []; })
+      .catch(function (e) { clearTimeout(t); throw e; });
+  }
+
+  function tidyTitle(t) {
+    var s = String(t || '');
+    s = s.replace(/^\s*\[[^\]]{0,26}\]\s*/, function (m) {
+      return /노래방|karaoke|TJ|KY|JW|금영/i.test(m) ? '' : m;
+    });
+    s = s.replace(/\s*\/\s*(TJ|KY|JW|MJ|금영)?\s*karaoke\s*$/i, '');
+    return s.replace(/\s+/g, ' ').trim().slice(0, 70);
+  }
+  function tidyChannel(n) {
+    var s = String(n || '').replace(/\s*공식\s*/, ' ').replace(/\s*유튜브\s*/, ' ')
+      .replace(/\s*채널\s*$/, '').replace(/\s+/g, ' ').trim();
+    return s || '유튜브';
+  }
+
+  function pickItems(items, term) {
+    var tokens = norm(term) ? [norm(term)] : [];
+    /* '윤도현 반지'처럼 띄어 쓴 검색은 낱말이 모두 들어 있는지로 본다 */
+    if (/\s/.test(term.trim())) {
+      tokens = term.trim().split(/\s+/).map(norm).filter(function (t) { return t.length > 1; });
+    }
+    var seen = {}, rows = [];
+    (items || []).forEach(function (it) {
+      if (!it || it.type !== 'stream' || it.isShort) return;
+      var m = /\/watch\?v=([A-Za-z0-9_-]{6,})/.exec(it.url || '');
+      if (!m || seen[m[1]]) return;
+      var dur = Number(it.duration) || 0;
+      if (dur && dur < 70) return;                 /* 짧은 클립은 반주로 부르기 어렵다 */
+      var hay = norm((it.title || '') + (it.uploaderName || ''));
+      var ok = tokens.length ? tokens.every(function (t) { return hay.indexOf(t) !== -1; }) : true;
+      if (!ok) return;
+      seen[m[1]] = 1;
+      var karaoke = KARAOKE_HINT.test((it.title || '') + ' ' + (it.uploaderName || '')) ? 1 : 0;
+      var views = Number(it.views) || 0;
+      rows.push({
+        id: m[1],
+        title: tidyTitle(it.title),
+        artist: tidyChannel(it.uploaderName),
+        score: karaoke * 1e6 + Math.min(views, 2e6) / 1e3 - Math.abs(dur - 240)
+      });
+    });
+    rows.sort(function (a, b) { return b.score - a.score; });
+    return rows.slice(0, 8);
+  }
+
+  function applyLive(term, rows) {
+    liveTerm = term;
+    liveState = 'ok';
+    liveSongs.innerHTML = '';
+    rows.forEach(function (r, i) {
+      liveSongs.appendChild(card({
+        no: 'Y' + (i + 1), title: r.title, artist: r.artist,
+        tag: '유튜브', youtube: r.id, live: true
+      }));
+    });
+    filter();
+  }
+
+  function clearLive() {
+    liveTerm = '';
+    liveState = 'idle';
+    liveSongs.innerHTML = '';
+    liveWrap.hidden = true;
+  }
+
+  function runLiveSearch(raw) {
+    var seq = ++liveSeq, key = norm(raw), i = 0;
+    liveCtls.forEach(function (c) { try { c.abort(); } catch (e) {} });
+    liveCtls = [];
+    logSearch(raw);
+    (function next() {
+      if (seq !== liveSeq) return;
+      if (i >= PIPED.length) { liveState = 'fail'; filter(); return; }
+      pipedSearch(PIPED[i++], raw).then(function (items) {
+        if (seq !== liveSeq) return;
+        if (!items.length) { next(); return; }        /* 그 인스턴스가 빈 답을 주면 다음 것으로 */
+        var rows = pickItems(items, raw);
+        if (!rows.length) { liveState = 'fail'; filter(); return; }   /* 찾았지만 맞는 곡이 없음 */
+        liveCache[key] = rows;
+        applyLive(raw, rows);
+      }, function () { next(); });
+    })();
+  }
+
+  function onSearchInput() {
+    var raw = q.value.trim();
+    var key = norm(raw);
+    clearTimeout(liveTimer);
+    if (key.length < 2) { liveSeq++; clearLive(); filter(); return; }
+    if (liveState === 'ok' && norm(liveTerm) === key) { filter(); return; }
+    if (liveCache[key]) { liveSeq++; applyLive(raw, liveCache[key]); return; }
+    if (liveState === 'loading' && norm(liveTerm) === key) { filter(); return; }
+    clearLive();
+    liveTerm = raw;
+    liveState = 'loading';
+    filter();
+    liveTimer = setTimeout(function () { runLiveSearch(raw); }, 650);
   }
 
   tapPlay.addEventListener('click', function () {
@@ -528,10 +740,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   });
 
   poster.addEventListener('click', function () {
-    var s = SONGS.filter(function (x) { return x.no === current; })[0] || SONGS[0];
-    play(s);
+    play(playingSong || lastSong || SONGS[0]);
   });
-  q.addEventListener('input', filter);
+  q.addEventListener('input', onSearchInput);
 
   fetch(DATA_URL, { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

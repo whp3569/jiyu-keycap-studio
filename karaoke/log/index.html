@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<meta name="robots" content="noindex,nofollow">
+<title>노래방 검색 기록 조회 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/shell.css">
+<style>
+.kq-wrap{max-width:620px;margin:0 auto;padding:0 16px 40px}
+.kq-card{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:18px;padding:16px;margin-top:10px}
+.kq-card h2{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px}
+.kq-card p{margin:0 0 10px;font-size:12px;line-height:1.7;color:var(--ps-dim)}
+.kq-row{display:flex;gap:8px}
+.kq-row input{flex:1 1 auto;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--ps-line2);border-radius:12px;
+  background:#fff;font:inherit;font-size:16px;color:var(--ps-ink)}
+.kq-row button{flex:none;min-height:48px;padding:0 16px;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:inherit;font-size:13.5px;font-weight:800}
+.kq-out{margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--ps-ink2);min-height:24px}
+.kq-out b{color:var(--ps-deep);font-variant-numeric:tabular-nums}
+.kq-out code{font-size:11.5px;color:var(--ps-dim)}
+.kq-sep{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--ps-line)}
+</style>
+</head>
+<body>
+
+<div class="ps-bar">파리(PARIS) 목동점 · 노래방 운영 <span>이 화면은 검색에 노출되지 않습니다</span><a href="../">노래방으로 ›</a></div>
+
+<div class="kq-wrap">
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>파</span></div>
+    <div class="titles">
+      <h1>노래방 검색 기록 조회</h1>
+      <div class="sub">손님이 검색한 곡이 몇 번 있었는지 확인</div>
+    </div>
+  </header>
+
+  <section class="kq-card">
+    <h2>곡 이름을 넣어 보세요</h2>
+    <p>노래방에서 누가 검색한 곡은 검색어별로 한 칸씩 세어 둡니다. 목록에 정식으로 넣을 곡을 고를 때 쓰세요.</p>
+    <div class="kq-row">
+      <label class="sr" for="w" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">곡 이름</label>
+      <input id="w" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="예: 겨울비, 윤도현 반지">
+      <button type="button" id="go">찾아보기</button>
+    </div>
+    <div class="kq-out" id="out" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="kq-card kq-sep">
+    <h2>어떻게 세나요</h2>
+    <p>곳간(abacus) 카운터에 검색어마다 <code>q-</code> 키 하나씩 쌓입니다. 카운터는 키 목록을 공개하지 않아서,
+       궁금한 곡 이름을 넣어 그 곡의 횟수를 직접 확인하는 방식입니다. 띄어쓰기와 대소문자는 무시하고 같은 곡으로 셉니다.
+       저장되는 것은 검색어 횟수뿐이고, 누가 검색했는지는 남기지 않습니다.</p>
+    <p>노래방 목록(<a href="../" style="color:var(--ps-deep);font-weight:800">/karaoke/</a>)에 이미 있는 곡은 자동 검색을 쓰지 않아도 되니, 여기서 숫자가 큰 곡부터 목록에 넣으면 됩니다.</p>
+  </section>
+</div>
+
+<script src="../../assets/page-guard.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = { ns: '', on: true };
+  var input = document.getElementById('w');
+  var out = document.getElementById('out');
+
+  fetch('../../data/counter.config.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j) CFG = j; })
+    .catch(function () {});
+
+  /* 노래방 페이지와 같은 규칙: 공백 제거 + 소문자 → 해시 */
+  function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function keyOf(term) {
+    var s = norm(term), h = 0, i;
+    for (i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return 'q-' + (h >>> 0).toString(36);
+  }
+
+  function show(html) { out.innerHTML = html; }
+
+  function look() {
+    var term = input.value.trim();
+    if (!term) { input.focus(); return; }
+    if (!CFG.ns || CFG.on === false) { show('카운터 설정을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+    var key = keyOf(term);
+    show('‘<b>' + esc(term) + '</b>’ <code>' + esc(key) + '</code> — 확인하는 중…');
+    fetch('https://abacus.jasoncameron.dev/get/' + encodeURIComponent(CFG.ns) + '/' + key, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        var v = j && typeof j.value === 'number' ? j.value : 0;
+        show('‘<b>' + esc(term) + '</b>’ — <b>' + v + '회</b> 검색됨 <code>' + esc(key) + '</code>');
+      })
+      .catch(function () {
+        show('‘<b>' + esc(term) + '</b>’ — 아직 검색된 적이 없어요. <code>' + esc(key) + '</code>');
+      });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+
+  document.getElementById('go').addEventListener('click', look);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); look(); } });
+})();
+</script>
+</body>
+</html>
