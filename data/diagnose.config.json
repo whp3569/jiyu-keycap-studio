@@ -7,7 +7,9 @@
     "strategy": "mobile",
     "categories": ["performance", "accessibility", "best-practices", "seo"],
     "timeout_ms": 75000,
-    "note": "키 없이 호출한다. 구글 공용 일일 할당량이 차면 429가 오고, 그때는 점수를 만들지 않고 '자동 점검 못 함' 화면을 보여 준다."
+    "key": "AIzaSyDVDUSS77q1sCjm_NdkXl96z0vuBChnOaQ",
+    "key_project": "paris-studio-diagnose",
+    "note": "Google Cloud 프로젝트 paris-studio-diagnose 에서 만든 키를 쓴다. 키는 HTTP 리퍼러(https://whp3569.github.io/*, https://*.github.io/jiyu-keycap-studio/*)와 PageSpeed Insights API 에만 묶여 있어 다른 곳에서는 못 쓴다. 이 키로도 일일 한도를 넘기면 429가 오고, 그때는 점수를 만들지 않고 '자동 점검 못 함' 화면을 보여 준다."
   },
   "copy": {
     "kicker": "PARIS STUDIO",

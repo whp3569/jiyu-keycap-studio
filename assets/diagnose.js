@@ -59,6 +59,8 @@
     var base = q.endpoint || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
     var qs = '?url=' + encodeURIComponent(url) + '&strategy=' + (q.strategy || 'mobile');
     (q.categories || ['performance']).forEach(function (c) { qs += '&category=' + encodeURIComponent(c); });
+    /* 키가 있으면 붙인다. 리퍼러 제한 키라 이 사이트 페이지에서 부를 때만 통과한다. */
+    if (q.key) qs += '&key=' + encodeURIComponent(q.key);
     var ms = q.timeout_ms || 75000;
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
