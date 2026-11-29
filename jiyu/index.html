@@ -27,7 +27,9 @@ h1{font-family:inherit;font-weight:800;font-size:var(--ps-fs-h1);margin:0;letter
 @media (min-width:620px){.list{grid-template-columns:repeat(2,1fr)}}
 .work{display:block;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);
  overflow:hidden;box-shadow:var(--ps-shadow-card)}
-.work .th{aspect-ratio:16/9;background:linear-gradient(150deg,#F7E6EC,#F3E3CD);display:grid;place-items:center;font-size:26px}
+.work .th{aspect-ratio:16/9;background:linear-gradient(150deg,#F7E6EC,#F3E3CD);display:grid;place-items:center;font-size:38px}
+.work .badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:#FFF3E3;border:1px solid #EBD3A8;
+ color:#8A6413;font-size:10px;font-weight:700;line-height:1.5}
 .work .bd{padding:11px 13px}
 .work b{display:block;font-size:13.5px}
 .work span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
@@ -78,8 +80,10 @@ h1{font-family:inherit;font-weight:800;font-size:var(--ps-fs-h1);margin:0;letter
         var inner = /^\.\.?\//.test(href) || /^\//.test(href);
         var use = (ok || inner) ? href : '#';
         return '<a class="work" href="' + esc(use) + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
-          '<div class="th">' + (w.thumb ? '<img src="' + esc(w.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
-          '<div class="bd"><b>' + esc(w.title || '제목 없음') + '</b><span>' + esc(w.desc || '') + '</span>' +
+          '<div class="th">' + (w.thumb ? '<img src="' + esc(w.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(w.icon || '🎮')) + '</div>' +
+          '<div class="bd"><b>' + esc(w.title || '제목 없음') + '</b>' +
+          (function(){ var g = String(w.badge || '').match(/(대상|금상|은상|동상)/); return g ? '<span class="badge">🏆 공모전 ' + g[1] + '</span>' : ''; })() +
+          '<span>' + esc(w.desc || '') + '</span>' +
           '<span class="wstat" data-work-stat data-url="' + esc(use) + '" hidden></span>' +
           '<i>' + esc(w.date || '') + (ok || inner ? ' · 열어 보기 ›' : '') + '</i></div></a>';
       }).join('');
