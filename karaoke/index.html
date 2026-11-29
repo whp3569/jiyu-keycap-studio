@@ -1593,28 +1593,39 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
   }
 
   /* ── 시작 ───────────────────────────────────────────────── */
+  function applyStats(st) {
+    var rows = (st && st.songs) || {};
+    SONGS.forEach(function (s) {
+      var r = rows[s.no] || {};
+      s.v = Math.max(Number(r.v) || 0, Number(lget('ps-karaoke-v-' + s.key)) || 0);
+      s.l = Math.max(Number(r.l) || 0, Number(lget('ps-karaoke-l-' + s.key)) || 0);
+      paintCounts(s);
+    });
+  }
+
   fetch(DATA_URL, { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (data) {
       SONGS = (data.songs || []).map(normalizeSong);
       if (!SONGS.length) throw new Error('empty');
       SONGS.forEach(function (s) { s.el = card(s); songsBox.appendChild(s.el); });
-      return fetch(STATS_URL, { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
-    })
-    .then(function (st) {
-      var rows = (st && st.songs) || {};
-      SONGS.forEach(function (s) {
-        var r = rows[s.no] || {};
-        s.v = Math.max(Number(r.v) || 0, Number(lget('ps-karaoke-v-' + s.key)) || 0);
-        s.l = Math.max(Number(r.l) || 0, Number(lget('ps-karaoke-l-' + s.key)) || 0);
-        paintCounts(s);
-      });
+
+      /* 곡 목록이 오면 먼저 그린다 — 집계 파일이 늦거나 없어도 목록·정렬·페이지가 바로 보이게.
+         집계는 뒤따라 와서 숫자와 순서만 채운다. */
       showPoster(SONGS[0]);
       findCount.textContent = SONGS.length + '곡';
       renderAll();
       paintVol();
+
+      var ctl = ('AbortController' in window) ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);   /* 집계가 늦으면 기다리지 않는다 */
+      return fetch(STATS_URL, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; })
+        .catch(function () { clearTimeout(t); return null; })
+        .then(function (st) {
+          applyStats(st);
+          renderAll();
+        });
     })
     .catch(function () {
       songsBox.innerHTML = '<p class="songs-msg">곡 목록을 불러오지 못했어요. 새로 고쳐 주세요.</p>';
