@@ -148,6 +148,65 @@ b,strong{font-weight:800}
 .pss-hint{font-size:10.5px;line-height:1.6;color:var(--ps-dim);margin:8px 0 0}
 .pss-hint b{color:var(--ps-ink2);letter-spacing:.06em}
 
+/* ---------- 따라 치기 방식 · 박자 따라치기 ---------- */
+.pss-ctrl{flex-wrap:nowrap;align-items:center;gap:5px}
+.pss-seg2{display:inline-flex;flex:none;border:1px solid var(--ps-line);border-radius:999px;overflow:hidden;background:#fff}
+.pss-seg2 button{min-height:44px;padding:0 9px;border:0;background:transparent;color:var(--ps-ink2);
+  font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
+.pss-seg2 button[aria-pressed="true"]{background:rgba(180,87,122,.14);color:var(--ps-deep)}
+.pss-seg2 button .k{font-size:11px}
+.pss-ctrl #fwRestart{flex:none}
+
+.pss-rhtip{display:flex;align-items:flex-start;gap:6px;margin:0 0 8px;padding:7px 9px;border-radius:11px;
+  background:#FFF6DA;border:1px solid rgba(200,160,60,.35);font-size:10.5px;line-height:1.5;color:#6B5220}
+.pss-rhtip span{min-width:0;flex:1 1 auto}
+.pss-rhtip b{color:#5A4210}
+.pss-rhtip button{flex:none;width:24px;height:24px;margin:-2px -3px 0 0;border:0;background:transparent;
+  color:#8A7030;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
+
+.pss-rh{margin:8px 0 0}
+.pss-rh-lane{position:relative;height:76px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(120% 90% at 30% 0%,#3A2333,#1C1120 72%);box-shadow:inset 0 2px 10px rgba(0,0,0,.45)}
+.pss-rh-track{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.pss-rh-chip{position:absolute;display:flex;align-items:center;justify-content:center;height:28px;min-width:40px;padding:0 5px;
+  border-radius:9px;background:linear-gradient(180deg,#FFF7FB,#F6D9E6);color:#5A2338;font-size:10.5px;font-weight:800;
+  line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:opacity .18s ease,transform .18s ease}
+.pss-rh-chip.l{background:linear-gradient(180deg,#F6F1FF,#DDD2F8);color:#3E2A78}
+.pss-rh-chip.rest{background:transparent;border:1px dashed rgba(255,255,255,.28);color:rgba(255,255,255,.5);
+  box-shadow:none;min-width:34px;font-weight:700}
+.pss-rh-chip.end{background:transparent;color:rgba(255,255,255,.38);box-shadow:none;font-weight:700}
+.pss-rh-chip.hit{opacity:0;transform:scale(1.35)}
+.pss-rh-chip.miss{opacity:.22}
+.pss-rh-line{position:absolute;top:0;bottom:0;width:2px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,190,215,.05),#FFB8D0 28%,#FFB8D0 72%,rgba(255,190,215,.05));
+  box-shadow:0 0 12px rgba(255,130,180,.75)}
+.pss-rh-pop{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:15px;font-weight:800;
+  letter-spacing:-.3px;opacity:0;pointer-events:none}
+.pss-rh-pop.show{animation:rhpop .62s ease-out}
+@keyframes rhpop{0%{opacity:0;transform:translateY(8px) scale(.86)}22%{opacity:1;transform:translateY(0) scale(1.08)}
+  60%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-10px) scale(1)}}
+.pss-rh-pop.perfect{color:#8FF0C6}
+.pss-rh-pop.good{color:#FFD98A}
+.pss-rh-pop.late,.pss-rh-pop.early{color:#FFB3C4}
+.pss-rh-pop.miss{color:#FF9AA0}
+.pss-rh-meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:10px;font-weight:800;color:var(--ps-dim)}
+.pss-rh-meta .acc{margin-left:auto}
+.pss-rh-beats{display:inline-flex;gap:4px}
+.pss-rh-beats i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:9px;
+  background:rgba(180,87,122,.10);color:var(--ps-dim);transition:background .08s,color .08s,transform .08s}
+.pss-rh-beats i.on{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;transform:scale(1.14)}
+.pss-rh-btns{display:flex;gap:6px;margin-top:8px}
+.pss-rh-btns .pss-btn{flex:1 1 0}
+.pss-rh-res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:9px 0 0}
+.pss-rh-res div{border:1px solid var(--ps-line);border-radius:10px;padding:6px 2px;text-align:center;background:#fff}
+.pss-rh-res b{display:block;font-size:14px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pss-rh-res span{display:block;font-size:8.5px;color:var(--ps-dim);margin-top:1px}
+@media (max-width:374px){
+  .pss-seg2 button{padding:0 7px;font-size:10px}
+  .pss-seg2 button .k{font-size:10px}
+  .pss-rh-chip{font-size:10px;min-width:36px}
+}
+
 /* ---------- 악보 줄 ---------- */
 .pss-score{display:flex;gap:5px;overflow-x:auto;padding:4px 1px 8px;margin-top:4px;scrollbar-width:none;
   scroll-behavior:smooth}
@@ -369,14 +428,42 @@ b,strong{font-weight:800}
           </div>
           <span class="pc" id="fwCount">1/10</span>
         </div>
+
+        <!-- 박자 따라치기(게임식) -->
+        <div class="pss-rh" id="fwRhythm" hidden>
+          <p class="pss-rhtip" id="rhTip" hidden>
+            <span>🎵 박자에 맞춰 치면 돼요 — 건반으로 다가오는 음을 그 박에 눌러요. 천천히 하려면 <b>한 음씩</b>.</span>
+            <button type="button" id="rhTipX" aria-label="안내 닫기">×</button>
+          </p>
+          <div class="pss-rh-lane" id="rhLane">
+            <div class="pss-rh-track" id="rhTrack"></div>
+            <div class="pss-rh-line" id="rhLine" aria-hidden="true"></div>
+            <div class="pss-rh-pop" id="rhPop" aria-hidden="true"></div>
+          </div>
+          <div class="pss-rh-meta">
+            <span class="pss-rh-beats" id="rhBeats" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i></span>
+            <span id="rhCombo">콤보 0</span>
+            <span class="acc" id="rhAcc">정확도 100%</span>
+          </div>
+          <div class="pss-rh-btns">
+            <button class="pss-btn pri" type="button" id="rhStart">▶ 시작</button>
+            <button class="pss-btn" type="button" id="rhStop" disabled>■ 멈춤</button>
+          </div>
+        </div>
+
         <p class="pss-hint" id="fwHint">건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.</p>
         <p class="pss-hint" id="fwResumeNote" hidden></p>
-        <div class="pss-row">
+        <div class="pss-row pss-ctrl">
+          <div class="pss-seg2" role="group" aria-label="따라 치기 방식">
+            <button type="button" id="fsGame" data-fstyle="game" aria-pressed="true"><span class="k">🎵</span>박자 따라치기</button>
+            <button type="button" id="fsOne" data-fstyle="one" aria-pressed="false"><span class="k">👆</span>한 음씩</button>
+          </div>
           <button class="pss-btn" type="button" id="fwRestart">처음부터</button>
         </div>
         <div class="pss-done" id="fwDone" hidden>
           <b id="fwDoneT">이 단계를 완주했어요!</b>
           <p id="fwDoneP">진도에 저장했습니다. 다음 단계로 넘어가 볼까요?</p>
+          <div class="pss-rh-res" id="rhResult" hidden></div>
           <div class="pss-row">
             <button class="pss-btn pri" type="button" id="fwNext">다음 단계 →</button>
             <button class="pss-btn" type="button" id="fwAgain">한 번 더</button>
@@ -475,6 +562,7 @@ b,strong{font-weight:800}
     lessonId: null,
     songId: null,
     mode: 'read',
+    fstyle: 'game',
     song: null,
     steps: [],
     step: 0,
@@ -804,7 +892,8 @@ b,strong{font-weight:800}
     else renderMode();
     if (!opt.silent) {
       if (S.mode === 'read') setStatus(L.no + '단계 · ' + L.title + ' — 설명을 읽고 시연으로 넘어가 보세요.');
-      else if (S.mode === 'follow') setStatus(L.no + '단계 · ' + L.title + ' — 진한 테두리의 건반을 차례로 눌러 보세요.');
+      else if (S.mode === 'follow') setStatus(L.no + '단계 · ' + L.title +
+        (S.fstyle === 'game' ? ' — 박자에 맞춰 시작합니다.' : ' — 진한 테두리의 건반을 차례로 눌러 보세요.'));
       else setStatus(L.no + '단계 · ' + L.title + ' 시연을 재생합니다.');
     }
     if (!opt.noScroll) {
@@ -855,7 +944,9 @@ b,strong{font-weight:800}
      ========================================================================== */
   function drawScore(active) {
     var host = $('pssScore');
-    if (!S.song || S.mode === 'read') { host.hidden = true; host.innerHTML = ''; return; }
+    if (!S.song || S.mode === 'read' || (S.mode === 'follow' && S.fstyle === 'game')) {
+      host.hidden = true; host.innerHTML = ''; return;
+    }
     host.hidden = false;
     var cur = (typeof active === 'number') ? active : (S.mode === 'follow' ? S.step : -1);
     var html = '';
@@ -900,10 +991,13 @@ b,strong{font-weight:800}
     if (m === S.mode && m !== 'demo') return;
     S.mode = m;
     stopDemo();
+    rhStop();
     renderMode();
     if (m === 'demo') { drawScore(-1); playDemo(); setStatus('시연을 재생합니다 — 건반이 순서대로 눌립니다. 박자 1·2·3·4를 보세요.'); }
     if (m === 'follow') {
-      setStatus('진한 테두리의 건반이 다음에 누를 음입니다. 틀리면 그 자리에서 다시 기다려요.');
+      setStatus(S.fstyle === 'game'
+        ? '박자에 맞춰 흘러갑니다. 다가오는 음을 그 박에 누르세요.'
+        : '진한 테두리의 건반이 다음에 누를 음입니다. 틀리면 그 자리에서 다시 기다려요.');
       var p = lp(S.lessonId);
       var start = (p.step || 0);
       if (start >= S.steps.length) start = 0;
@@ -1003,6 +1097,19 @@ b,strong{font-weight:800}
      따라 치기
      ========================================================================== */
   function startFollow(from) {
+    if (S.fstyle === 'game') {
+      $('fwResumeNote').hidden = true;
+      rhStart();
+      return;
+    }
+    startOne(from);
+  }
+
+  /* 한 음씩 — 다음 건반이 깜빡이고, 틀리면 그 자리에 머무는 기존 방식 */
+  function startOne(from) {
+    rhStop();
+    $('fwRhythm').hidden = true;
+    $('rhResult').hidden = true;
     stopDemo();
     S.step = Math.max(0, Math.min(from || 0, S.steps.length));
     S.tries = 0;
@@ -1054,6 +1161,7 @@ b,strong{font-weight:800}
     paintStats();
 
     if (S.mode !== 'follow') { flash(n, 'b-hit', 260); return; }
+    if (S.fstyle === 'game') { rhPress(n); return; }
 
     var st = S.steps[S.step];
     if (!st) { flash(n, 'b-hit', 260); return; }
@@ -1161,6 +1269,306 @@ b,strong{font-weight:800}
   }
 
   /* ==========================================================================
+     박자 따라치기 — 곡이 박자에 맞춰 흘러가고, 그 박에 맞춰 치는 게임식 따라 치기
+     ========================================================================== */
+  var RH = {
+    raf: 0, on: false, start: 0, beatMs: 900, hits: [], rests: [], span: 0,
+    pxSec: 90, strikeX: 80, laneW: 260, combo: 0, bestCombo: 0, sum: 0, judged: 0,
+    counts: null, lastBeat: -999, marks: '', promptKey: ''
+  };
+  var RH_WIN = 340;      /* 이 안에 치면 그 음으로 인정 (ms) */
+  var RH_PERFECT = 100;  /* 정확 */
+  var RH_GOOD = 200;     /* 좋음 */
+  var RH_LABEL = { perfect: '정확', good: '좋음', late: '늦음', early: '빠름', miss: '놓침' };
+
+  function rhReset() {
+    if (RH.raf) { cancelAnimationFrame(RH.raf); RH.raf = 0; }
+    RH.on = false;
+    RH.combo = 0; RH.bestCombo = 0; RH.sum = 0; RH.judged = 0;
+    RH.counts = { perfect: 0, good: 0, late: 0, early: 0, miss: 0 };
+    RH.lastBeat = -999; RH.marks = ''; RH.promptKey = '';
+  }
+
+  /* 곡 → 시간표(박자 위치 + ms) */
+  function rhBuild() {
+    var song = S.song; if (!song) return;
+    var beatMs = 60000 / (song.bpm || 66) / (S.speed || 1);
+    var t = 0, step = 0;
+    RH.hits = []; RH.rests = [];
+    (song.notes || []).forEach(function (it) {
+      var d = it.d || 1;
+      if (it.r) { RH.rests.push({ t: t * beatMs }); t += d; return; }
+      var names = it.ch ? it.ch.slice() : [it.n];
+      var fs = it.ch ? (it.f || []) : [it.f];
+      names.forEach(function (nn, i) {
+        RH.hits.push({
+          n: nn, f: fs[i] || DEF_F[nn] || 0, hand: handOf(nn),
+          t: t * beatMs, step: step, row: names.length > 1 ? i : 0,
+          res: null, el: null
+        });
+      });
+      step++; t += d;
+    });
+    RH.beatMs = beatMs;
+    RH.span = t * beatMs;
+    RH.counts = { perfect: 0, good: 0, late: 0, early: 0, miss: 0 };
+  }
+
+  function rhMetrics() {
+    var lane = $('rhLane');
+    RH.laneW = lane.clientWidth || 260;
+    RH.strikeX = Math.round(RH.laneW * 0.3);
+    RH.pxSec = Math.max(46, RH.laneW / 3.2);
+    $('rhLine').style.left = RH.strikeX + 'px';
+  }
+
+  function rhChips() {
+    var track = $('rhTrack');
+    var out = '';
+    RH.hits.forEach(function (h, i) {
+      out += '<span class="pss-rh-chip' + (h.hand === 'L' ? ' l' : '') + '" data-i="' + i + '"' +
+        ' style="left:' + ((h.t / 1000) * RH.pxSec).toFixed(1) + 'px;top:' + (8 + (h.row % 2) * 32) + 'px">' +
+        esc(koNameSp(h.n)) + '</span>';
+    });
+    RH.rests.forEach(function (r) {
+      out += '<span class="pss-rh-chip rest" style="left:' + ((r.t / 1000) * RH.pxSec).toFixed(1) + 'px;top:38px">쉼</span>';
+    });
+    out += '<span class="pss-rh-chip end" style="left:' + (((RH.span / 1000) * RH.pxSec) + 14).toFixed(1) + 'px;top:38px">끝</span>';
+    track.innerHTML = out;
+    RH.hits.forEach(function (h, i) { h.el = track.querySelector('.pss-rh-chip[data-i="' + i + '"]'); });
+  }
+
+  function rhPlace(elMs) {
+    var tx = RH.strikeX - (elMs / 1000) * RH.pxSec;
+    $('rhTrack').style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+  }
+
+  function setBeatRh(n) {
+    qsa('#rhBeats i').forEach(function (el, i) { el.classList.toggle('on', i === n - 1); });
+  }
+
+  function rhPop(txt, cls) {
+    var el = $('rhPop');
+    el.textContent = txt;
+    el.className = 'pss-rh-pop';
+    void el.offsetWidth;
+    el.className = 'pss-rh-pop show ' + cls;
+  }
+
+  function rhMeta() {
+    var total = RH.hits.length || 1;
+    $('rhCombo').textContent = '콤보 ' + RH.combo;
+    $('rhAcc').textContent = '정확도 ' + (RH.judged ? Math.round(100 * RH.sum / RH.judged) + '%' : '—');
+    $('fwCount').textContent = RH.judged + '/' + total;
+  }
+
+  /* 지금 칠 차례 — 다가오는 음을 카드에 짧게 */
+  function rhPrompt() {
+    var next = null;
+    for (var i = 0; i < RH.hits.length; i++) { if (!RH.hits[i].res) { next = RH.hits[i]; break; } }
+    if (!next) {
+      if (RH.promptKey === 'end') return;
+      RH.promptKey = 'end';
+      $('fwName').textContent = '✓';
+      $('fwWho').textContent = '끝까지 쳤어요';
+      $('fwStat').textContent = '';
+      return;
+    }
+    var same = RH.hits.filter(function (h) { return h.step === next.step && !h.res; });
+    var k = same.map(function (h) { return h.n; }).join('+') + '|' + (RH.on ? 1 : 0) + '|' + RH.judged;
+    if (k === RH.promptKey) return;
+    RH.promptKey = k;
+    $('fwName').textContent = same.map(function (h) { return koNameSp(h.n); }).join(' + ');
+    $('fwWho').textContent = same.map(function (h) { return handKo(h.n) + (h.f ? ' ' + h.f + '번' : ''); }).join(' · ');
+    $('fwStat').textContent = RH.on ? '박자에 맞춰 누르세요' : '시작을 눌러 주세요';
+  }
+
+  function rhJudge(h, kind, err) {
+    if (h.res) return;
+    h.res = kind; h.err = err || 0;
+    RH.judged++;
+    RH.counts[kind]++;
+    if (kind === 'perfect' || kind === 'good') {
+      RH.sum += kind === 'perfect' ? 1 : 0.72;
+      RH.combo++;
+      if (RH.combo > RH.bestCombo) RH.bestCombo = RH.combo;
+    } else if (kind === 'late' || kind === 'early') {
+      RH.sum += 0.42;          /* 콤보는 유지 — 늦거나 빨라도 이어서 친 것으로 */
+    } else {
+      RH.combo = 0;
+    }
+    if (h.el) h.el.classList.add(kind === 'miss' ? 'miss' : 'hit');
+    if (kind !== 'miss') flash(h.n, (kind === 'perfect' || kind === 'good') ? 'b-ok' : 'b-hold', 300);
+    rhPop(RH_LABEL[kind], kind);
+    rhMeta();
+  }
+
+  function rhPress(n) {
+    if (!RH.on) { flash(n, 'b-hit', 180); return; }
+    var el = performance.now() - RH.start;
+    var best = null, bd = 1e9;
+    RH.hits.forEach(function (h) {
+      if (h.res || h.n !== n) return;
+      var d = Math.abs(el - h.t);
+      if (d < bd) { bd = d; best = h; }
+    });
+    if (best && bd <= RH_WIN) {
+      var err = el - best.t, a = Math.abs(err);
+      rhJudge(best, a <= RH_PERFECT ? 'perfect' : a <= RH_GOOD ? 'good' : (err > 0 ? 'late' : 'early'), err);
+      rhPrompt();
+      return;
+    }
+    if (best) {   /* 음은 맞는데 박자에서 많이 벗어남 — 멈추지 않고 알려만 준다 */
+      rhPop(el < best.t ? '빠름' : '늦음', el < best.t ? 'early' : 'late');
+      flash(n, 'b-bad', 260);
+      return;
+    }
+    RH.combo = 0;
+    rhPop('다른 음', 'miss');
+    flash(n, 'b-bad', 300);
+    rhMeta();
+    S.progress.mistakes++;
+    saveProgress();
+  }
+
+  /* 박자 가까운 건반을 진하게 — 다음에 칠 자리 */
+  function rhMarks(el) {
+    var want = {};
+    RH.hits.forEach(function (h) {
+      if (h.res) return;
+      var d = h.t - el;
+      if (d <= 150 && d > -RH_WIN) want[h.n] = 1;
+    });
+    var ks = Object.keys(want).sort().join(',');
+    if (ks === RH.marks) return;
+    RH.marks = ks;
+    qsa('.pss-key').forEach(function (k) {
+      k.classList.toggle('b-next', !!want[k.getAttribute('data-note')]);
+    });
+  }
+
+  function rhTick(ts) {
+    if (!RH.on) return;
+    var el = ts - RH.start;
+    var bi = Math.floor(el / RH.beatMs);
+    if (bi !== RH.lastBeat) {
+      RH.lastBeat = bi;
+      if (el >= -4 * RH.beatMs - 1) {
+        click(((bi % 4) + 4) % 4 === 0);
+        setBeatRh(((bi % 4) + 4) % 4 + 1);
+      }
+    }
+    for (var i = 0; i < RH.hits.length; i++) {
+      var h = RH.hits[i];
+      if (!h.res && el > h.t + RH_WIN) rhJudge(h, 'miss');
+    }
+    rhPlace(el);
+    rhMarks(el);
+    rhPrompt();
+    if (el > RH.span + 900) { rhFinish(); return; }
+    RH.raf = requestAnimationFrame(rhTick);
+  }
+
+  function rhStart() {
+    if (!S.song) return;
+    rhReset();
+    rhBuild();
+    if (!RH.hits.length) return;
+    clearMarks();
+    $('fwRhythm').hidden = false;
+    $('fwDone').hidden = true;
+    $('rhResult').hidden = true;
+    $('rhTip').hidden = !!(S.progress && S.progress.rhTip);
+    rhMetrics();
+    rhChips();
+    drawScore();
+    $('rhStop').disabled = false;
+    ac();
+    RH.start = performance.now() + 4 * RH.beatMs;   /* 하나·둘·셋·넷 */
+    RH.on = true;
+    RH.lastBeat = -999;
+    $('rhStart').textContent = '▶ 다시 시작';
+    rhPlace(-4 * RH.beatMs);
+    rhMeta(); rhPrompt();
+    setStatus('하나·둘·셋·넷 센 뒤 시작해요 — 다가오는 음을 박자에 맞춰 누르세요.');
+    RH.raf = requestAnimationFrame(rhTick);
+  }
+
+  function rhStop() {
+    var was = RH.on;
+    RH.on = false;
+    if (RH.raf) { cancelAnimationFrame(RH.raf); RH.raf = 0; }
+    setBeatRh(0);
+    if (was) {
+      RH.marks = '';
+      qsa('.pss-key').forEach(function (k) { k.classList.remove('b-next'); });
+    }
+    $('rhStop').disabled = true;
+    $('rhStart').textContent = RH.judged ? '▶ 처음부터' : '▶ 시작';
+  }
+
+  function rhFinish() {
+    rhStop();
+    RH.hits.forEach(function (h) { if (!h.res) rhJudge(h, 'miss'); });
+    var total = RH.hits.length || 1;
+    var acc = Math.round(100 * RH.sum / total);
+    var p = lp(S.lessonId);
+    var first = !p.done;
+    p.done = true;
+    p.count = (p.count || 0) + 1;
+    p.at = new Date().toISOString();
+    p.step = 0;
+    p.best = Math.max(Number(p.best) || 0, Math.min(1, RH.sum / total));
+    S.progress.today = (S.progress.today || 0) + 1;
+    saveProgress();
+    drawChips(); drawCur(); drawProgress();
+    $('lsDone').hidden = false;
+    var L = lessonById(S.lessonId) || {};
+    var praise = acc >= 90 ? '박자가 아주 좋아요!'
+      : acc >= 70 ? '잘했어요. 한 번 더 하면 더 좋아져요.'
+      : '끝까지 쳤어요! 느리게로 한 번 더 해 봐요.';
+    $('fwDoneT').textContent = (L.no || '') + '단계 ' + (first ? '완주!' : '또 완주!') + ' 정확도 ' + acc + '%';
+    $('fwDoneP').textContent = praise + ' 가장 길게 이은 콤보는 ' + RH.bestCombo + '번이에요.';
+    $('rhResult').innerHTML =
+      '<div><b>' + RH.counts.perfect + '</b><span>정확</span></div>' +
+      '<div><b>' + RH.counts.good + '</b><span>좋음</span></div>' +
+      '<div><b>' + RH.counts.late + '</b><span>늦음</span></div>' +
+      '<div><b>' + RH.counts.early + '</b><span>빠름</span></div>' +
+      '<div><b>' + RH.counts.miss + '</b><span>놓침</span></div>';
+    $('rhResult').hidden = false;
+    $('fwDone').hidden = false;
+    var nx = nextLesson();
+    S.doneNext = (nx || S.data.lessons[0] || {}).id;
+    $('fwNext').hidden = false;
+    $('fwNext').textContent = nx
+      ? '다음 단계 · ' + nx.title + ' →'
+      : '처음 단계 · ' + (S.data.lessons[0] || {}).title + ' →';
+    $('rhStart').textContent = '▶ 한 번 더';
+    rhPrompt();
+    setStatus('완주! 정확도 ' + acc + '% — 진도에 저장했어요.' +
+      (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ' 5단계를 모두 마쳤어요.'), 'good');
+  }
+
+  /* 모드 단추 상태·안내문 */
+  function paintStyle() {
+    $('fsGame').setAttribute('aria-pressed', S.fstyle === 'game' ? 'true' : 'false');
+    $('fsOne').setAttribute('aria-pressed', S.fstyle === 'one' ? 'true' : 'false');
+    $('fwHint').innerHTML = S.fstyle === 'game'
+      ? '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다. 박자 소리를 켜면 더 잘 맞아요.'
+      : '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.';
+  }
+
+  function setFstyle(f) {
+    f = f === 'one' ? 'one' : 'game';
+    S.fstyle = f;
+    if (S.progress) { S.progress.rhythm = f; saveProgress(); }
+    paintStyle();
+    if (S.mode !== 'follow') return;
+    if (f === 'one') rhStop();
+    startFollow(0);
+  }
+
+  /* ==========================================================================
      입력 — 건반 · 키보드
      ========================================================================== */
   document.addEventListener('pointerdown', function (e) {
@@ -1227,6 +1635,18 @@ b,strong{font-weight:800}
     $('dmStop').addEventListener('click', function () { stopDemo(); setStatus('시연을 멈췄습니다.'); });
     $('fwRestart').addEventListener('click', function () { startFollow(0); setStatus('처음부터 다시 시작합니다.'); });
     $('fwAgain').addEventListener('click', function () { startFollow(0); });
+    $('fsGame').addEventListener('click', function () { setFstyle('game'); });
+    $('fsOne').addEventListener('click', function () { setFstyle('one'); });
+    $('rhStart').addEventListener('click', function () { rhStart(); });
+    $('rhStop').addEventListener('click', function () { rhStop(); setStatus('멈췄어요. “시작”을 누르면 처음부터 다시 해요.'); });
+    $('rhTipX').addEventListener('click', function () {
+      $('rhTip').hidden = true;
+      if (S.progress) { S.progress.rhTip = 1; saveProgress(); }
+    });
+    window.addEventListener('resize', function () {
+      if (S.fstyle !== 'game' || RH.on || !RH.hits.length) return;
+      rhMetrics(); rhChips(); rhPlace(0); rhPrompt();
+    });
     $('fwNext').addEventListener('click', function () {
       var id = S.doneNext || (nextLesson() || S.data.lessons[0] || {}).id;
       if (!id) return;
@@ -1286,7 +1706,7 @@ b,strong{font-weight:800}
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stopDemo();
+      if (document.hidden) { stopDemo(); rhStop(); }
     });
   }
 
@@ -1299,6 +1719,8 @@ b,strong{font-weight:800}
       .then(function (data) {
         S.data = data;
         S.progress = loadProgress();
+        S.fstyle = (S.progress.rhythm === 'one') ? 'one' : 'game';
+        paintStyle();
         drawKeyboard();
         wire();
         if (window.ParisAudio && window.ParisAudio.bind) {
