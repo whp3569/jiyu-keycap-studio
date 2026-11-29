@@ -336,6 +336,8 @@ b{font-weight:800}
   box-shadow:0 14px 30px rgba(30,26,34,.24),inset 0 -1px 0 var(--line-2)}
 .k6-panel.dragging{transition:none}
 .k6-panel h3{font-family:var(--font-display);font-size:17px;margin:0 0 4px}
+.k6-panel .k6-row{grid-template-columns:auto minmax(0,1fr)}
+.k6-panel .k6-row .lbl{min-width:0;max-width:52%;overflow:visible;text-overflow:clip;white-space:nowrap}
 .k6-pgrab{width:44px;height:18px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;
   touch-action:none;cursor:grab;border-radius:8px}
 .k6-pgrab::after{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line-2)}
@@ -1632,15 +1634,25 @@ window.V6_SONGS = [
       if (panelOn) openSettings();
     });
     if (bar) {
-      var by = 0, bx = 0, bdrag = false;
+      var by = 0, bx = 0, bdrag = false, volAtDown = null;
       bar.addEventListener('pointerdown', function (e) {
         if (e.target.closest('#k6Set') || e.target.closest('#barHap')) return;
         bdrag = true; by = e.clientY; bx = e.clientX;
+        volAtDown = (e.target && e.target.id === 'barVol') ? DB.vol : null;
       });
       bar.addEventListener('pointermove', function (e) {
         if (!bdrag) return;
         var dy = e.clientY - by, dx = Math.abs(e.clientX - bx);
-        if (dy > 34 && dy > dx * 1.5) { bdrag = false; openSettings(); }
+        if (dy > 34 && dy > dx * 1.5) {
+          bdrag = false;
+          /* 볼륨 슬라이더를 잡고 내린 경우, 당기는 동안 딸려 간 값은 되돌린다 */
+          if (volAtDown != null && volAtDown !== DB.vol && bv) {
+            DB.vol = volAtDown; saveDB(); volApply(); bv.value = DB.vol;
+            bv.style.setProperty('--p', DB.vol + '%'); paintBar();
+          }
+          volAtDown = null;
+          openSettings();
+        }
       });
       bar.addEventListener('pointerup', function () { bdrag = false; });
       bar.addEventListener('pointercancel', function () { bdrag = false; });
