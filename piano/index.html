@@ -212,8 +212,10 @@ b{font-weight:800}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .k6-songtt i{font-style:normal;font-size:10.5px;color:var(--dim)}
 .k6-stars{margin-left:auto;font-size:13px;letter-spacing:1px;color:var(--gold);flex:none}
-.k6-pause{flex:none;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+.k6-pause{position:relative;z-index:2;flex:none;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
   font-size:12px;font-weight:800;color:var(--ink2)}
+/* ⏸ 멈춤 — 보이는 높이는 30px, 손가락 닿는 높이는 44px */
+.k6-pause::after{content:"";position:absolute;left:-2px;right:-2px;top:-7px;bottom:-7px}
 
 .k6-field{position:relative;flex:1;min-height:150px;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,var(--field1),var(--field2));border:1px solid var(--line);
@@ -309,7 +311,9 @@ b{font-weight:800}
   grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;
   height:44px;margin:0 -13px;padding:0 5px 0 13px;background:var(--surface-2);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);touch-action:none}
+  border-bottom:1px solid var(--line)}
+/* 바 전체에 touch-action:none 을 걸면 아이폰에서 소리 슬라이더를 손가락으로 끌어도
+   값이 따라오지 않는다. 끌기가 필요한 곳(설정 손잡이)에만 건다 — 2026-11-29 B-tap */
 .k6-bvol{display:flex;align-items:center;gap:6px;min-width:0;height:100%;padding-right:6px;
   border-right:1px solid var(--line)}
 .k6-bvol .em{font-size:14px;line-height:1;flex:none}
@@ -331,10 +335,12 @@ b{font-weight:800}
 /* 왼쪽 소리과 짝이 되게 진동 아이콘을 둔다 — 끔·약·중·강이 무엇인지 바로 보이게 (v7.43) */
 .k6-bhapem{display:flex;align-items:center;justify-content:center;padding:0 3px 0 2px;font-size:12px;line-height:1;
   opacity:.85;pointer-events:none}
-.k6-bseg button{min-width:0;padding:0 1px;border:0;border-radius:7px;background:none;
+.k6-bseg button{position:relative;min-width:0;padding:0 1px;border:0;border-radius:7px;background:none;
   color:var(--ink2);font-family:inherit;font-weight:800;font-size:12px;letter-spacing:-.3px;
-  line-height:1;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer;
+  line-height:1;white-space:nowrap;overflow:visible;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
+/* 끔·약·중·강 — 칸은 28px지만 손가락 닿는 높이는 42px (좌우로는 겹치지 않게 그대로) */
+.k6-bseg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .k6-bseg button[aria-checked="true"]{background:var(--surface);color:var(--acc-2);font-weight:900;
   box-shadow:0 1px 3px rgba(0,0,0,.14),inset 0 0 0 1px var(--acc-line)}
 .k6-bseg button[data-hap="0"][aria-checked="true"]{color:var(--dim);

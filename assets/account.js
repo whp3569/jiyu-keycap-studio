@@ -43,13 +43,13 @@
 
   var DEF_COPY = {
     chip_label: '포인트 계정',
-    sheet_title: '지금 포인트, 그대로 가져가세요',
-    sheet_body: '가입하면 지금 모은 {n}P가 계정에 그대로 담겨요. 브라우저를 지워도 남아요.',
-    sheet_body_empty: '가입해 두면 앞으로 모으는 포인트가 브라우저를 지워도 남아요.',
-    move_label: '옮길 포인트',
-    warn_save: '가입하지 않으면 브라우저를 비울 때 같이 사라져요.',
+    sheet_title: '모은 포인트, 그대로 이어가요',
+    sheet_body: '가입하면 {n}P가 계정에 담겨요. 휴대폰을 바꿔도 그대로 남아요.',
+    sheet_body_empty: '가입해 두면 앞으로 모으는 포인트가 휴대폰을 바꿔도 남아요.',
+    move_label: '지금 모은 포인트',
+    warn_save: '가입하지 않으면 브라우저를 비울 때 사라져요.',
     warn_private: '지금 이 창을 닫으면 포인트도 사라져요.',
-    cta: '회원가입하러 가기',
+    cta: '구글 계정으로 이어받기',
     later: '나중에 할게요',
     working: '구글 창을 여는 중이에요…',
     signed_title: '계정에 보관하고 있어요',
@@ -61,7 +61,7 @@
     hint: '가입하면 이 포인트가 사라지지 않아요',
     event_note: '비회원 포인트로도 신청할 수 있어요. 가입하면 다음에도 이어져요.',
     event_cta: '회원가입',
-    privacy: '구글 계정으로 로그인해요. 저장하는 것: 이메일·이름·프로필 사진, 포인트와 옮긴 기록.',
+    privacy: '구글 계정으로 로그인해요. 저장: 이메일·이름·프로필 사진·포인트 기록.',
     privacy_link: '개인정보처리방침',
     fail: '로그인을 마치지 못했어요. 잠시 뒤 다시 해 주세요.',
     offline: '연결이 잠깐 끊겼어요. 포인트는 기기에 두고 다시 보낼게요.'
@@ -509,34 +509,41 @@
     st.textContent = [
       '.ps-a-shade{position:fixed;inset:0;z-index:1400;background:rgba(46,28,36,.44);opacity:0;pointer-events:none;transition:opacity .18s}',
       '.ps-a-shade.on{opacity:1;pointer-events:auto}',
-      '.ps-a-sheet{position:fixed;left:50%;bottom:0;z-index:1401;width:100%;max-width:440px;',
-      '  transform:translate(-50%,104%);transition:transform .26s cubic-bezier(.22,.7,.3,1);',
+      '.ps-a-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;z-index:1401;width:100%;max-width:min(440px,100%);box-sizing:border-box;',
+      '  transform:translateY(104%);transition:transform .26s cubic-bezier(.22,.7,.3,1);',
       '  background:#FFFDF8;border-radius:22px 22px 0 0;box-shadow:0 -10px 34px -18px rgba(60,20,40,.55);',
-      '  padding:10px 18px calc(16px + env(safe-area-inset-bottom));color:#33242C;font-family:inherit;',
-      '  text-align:left;outline:0;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}',
-      '.ps-a-sheet.on{transform:translate(-50%,0)}',
+      '  padding:10px clamp(14px,4.6vw,20px) calc(16px + env(safe-area-inset-bottom));color:#33242C;font-family:inherit;',
+      '  text-align:left;outline:0;max-height:88vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}',
+      '.ps-a-sheet *{box-sizing:border-box}',
+      '.ps-a-sheet.on{transform:translateY(0)}',
       '@media(min-width:560px){.ps-a-sheet{bottom:24px;border-radius:22px;padding-bottom:18px}}',
       '.ps-a-grip{display:block;width:38px;height:4px;border-radius:99px;background:#E8D9DF;margin:4px auto 10px}',
       '@media(min-width:560px){.ps-a-grip{display:none}}',
       '.ps-a-x{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;color:#8B7480;font-size:15px;cursor:pointer;border-radius:12px}',
       '.ps-a-top{display:flex;align-items:center;gap:8px;margin:2px 0 2px}',
       '.ps-a-coin{font-size:20px;line-height:1}',
+      '.ps-a-art{width:54px;height:54px;flex:0 0 54px;display:block;filter:drop-shadow(0 5px 9px rgba(143,65,98,.18))}',
+      '.ps-a-hero{position:relative;display:flex;align-items:center;gap:12px;margin:6px 0 0;padding:14px 14px 13px;',
+      '  border-radius:18px;background:linear-gradient(150deg,#FFF7EE 0%,#FFF0F5 58%,#FDEAF1 100%);',
+      '  border:1px solid rgba(180,87,122,.16)}',
+      '.ps-a-hero .ps-a-hx{min-width:0;flex:1 1 auto}',
       '.ps-a-face{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid #EBD9E0}',
-      '.ps-a-sheet h2{margin:6px 0 0;font-size:19px;line-height:1.35;font-weight:800;letter-spacing:-.5px;padding-right:34px}',
-      '.ps-a-lead{margin:7px 0 0;font-size:13.5px;line-height:1.7;color:#4A3A44;word-break:keep-all}',
+      '.ps-a-sheet h2{margin:0;font-size:19.5px;line-height:1.3;font-weight:800;letter-spacing:-.5px;padding-right:22px;word-break:keep-all}',
+      '.ps-a-lead{margin:6px 0 0;font-size:13px;line-height:1.62;color:#4A3A44;word-break:keep-all}',
       '.ps-a-lead b{color:#8F4162}',
-      '.ps-a-move{display:flex;align-items:center;gap:8px;margin:13px 0 0;padding:11px 13px;border-radius:14px;',
-      '  background:#FFF3F7;border:1px solid rgba(180,87,122,.22)}',
-      '.ps-a-move span{font-size:12px;font-weight:800;color:#7A6470}',
-      '.ps-a-move b{margin-left:auto;font-size:17px;font-weight:800;color:#8F4162;font-variant-numeric:tabular-nums}',
-      '.ps-a-cta{display:block;width:100%;min-height:50px;margin:14px 0 0;border:0;border-radius:14px;color:#fff;',
-      '  font:inherit;font-size:15px;font-weight:800;cursor:pointer;',
-      '  background:linear-gradient(160deg,#C56687,#8F4162);box-shadow:0 8px 18px -10px rgba(143,65,98,.85)}',
+      '.ps-a-move{display:flex;align-items:center;gap:9px;margin:11px 0 0;padding:11px 14px;border-radius:16px;',
+      '  background:linear-gradient(100deg,#FFF4F8,#FFFBF3);border:1px solid rgba(180,87,122,.20)}',
+      '.ps-a-move .ps-a-art{width:28px;height:28px;flex:0 0 28px;filter:none}',
+      '.ps-a-move .ps-a-txt{font-size:12px;font-weight:800;color:#7A6470}',
+      '.ps-a-move b{margin-left:auto;font-size:20px;font-weight:800;color:#8F4162;font-variant-numeric:tabular-nums;letter-spacing:-.4px}',
+      '.ps-a-cta{display:block;width:100%;min-height:52px;margin:13px 0 0;border:0;border-radius:15px;color:#fff;',
+      '  font:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.3px;cursor:pointer;',
+      '  background:linear-gradient(105deg,#D2738F,#A94E72 58%,#8F4162);box-shadow:0 10px 20px -12px rgba(143,65,98,.95)}',
       '.ps-a-cta[disabled]{opacity:.72;cursor:default}',
       '.ps-a-later{display:block;width:100%;min-height:46px;margin:6px 0 0;border:0;background:none;color:#7A6470;',
       '  font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
-      '.ps-a-warn{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:#8B7480;text-align:center}',
-      '.ps-a-foot{margin:12px 0 0;font-size:10.5px;line-height:1.65;color:#94808A;word-break:keep-all}',
+      '.ps-a-warn{margin:7px 0 0;font-size:11.5px;line-height:1.55;color:#8B7480;text-align:center}',
+      '.ps-a-foot{margin:9px 0 0;font-size:10.5px;line-height:1.6;color:#94808A;word-break:keep-all}',
       '.ps-a-foot a{color:#8F4162;font-weight:700;text-decoration:none;white-space:nowrap}',
       '.ps-a-who{display:flex;align-items:center;gap:10px;margin:13px 0 0;padding:11px 13px;border-radius:14px;',
       '  background:#FFF8F1;border:1px solid #EBD3A8}',
@@ -549,6 +556,7 @@
       '  border:1px solid rgba(180,87,122,.28);background:#FFF3F7;color:#8F4162;font:inherit;font-size:12px;',
       '  font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums}',
       '.ps-a-chip b{font-weight:800}',
+      '.ps-a-chipic{width:17px;height:17px;flex:0 0 17px;display:block}',
       '.ps-a-chip.on{background:#FFF;border-color:rgba(180,87,122,.5)}',
       '[data-points]{cursor:pointer}',
       '.ps-a-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(9px);',
@@ -613,7 +621,7 @@
     btn.type = 'button';
     btn.className = 'ps-a-chip';
     btn.setAttribute('data-ps-chip', '');
-    btn.innerHTML = '<span aria-hidden="true">🪙</span><b>0</b>';
+    btn.innerHTML = coinSvg('ps-a-chipic') + '<b>0</b>';
     btn.addEventListener('click', function () { open('chip'); });
     tools.insertBefore(btn, tools.firstChild);
   }
@@ -644,12 +652,25 @@
     } catch (e) {}
     var chip = document.querySelector('[data-ps-chip]');
     if (chip) {
-      chip.innerHTML = '<span aria-hidden="true">🪙</span><b>' + fmt(w.balance) + '</b>';
+      chip.innerHTML = coinSvg('ps-a-chipic') + '<b>' + fmt(w.balance) + '</b>';
       chip.classList.toggle('on', on);
       chip.setAttribute('aria-label', (on ? '내 포인트 ' : '포인트 ') + w.balance + '점 · ' + (on ? '계정' : '계정에 담기'));
     }
     var note = document.querySelector('[data-ps-evnote]');
     if (note) note.hidden = on;
+  }
+
+  /* 포인트 그림 — 이모지 대신 사이트 색(살구·로즈)으로 그린 동전. 화면 어디에 넣어도 어울린다 */
+  function coinSvg(cls) {
+    return '<svg class="' + (cls || 'ps-a-art') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<circle cx="30" cy="36" r="21" fill="#F4C9A6"/>' +
+      '<circle cx="30" cy="36" r="21" fill="none" stroke="#E3AA82" stroke-width="1.6"/>' +
+      '<circle cx="30" cy="36" r="14.5" fill="none" stroke="#FFFDF8" stroke-width="2.6" opacity=".92"/>' +
+      '<path d="M30 27.5v17" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M25.6 32.8h7.4a3.3 3.3 0 0 1 0 6.6h-7.4" fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M46.5 14.5l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" fill="#E7B25C"/>' +
+      '<path d="M14 18l1.3 3.1 3.1 1.3-3.1 1.3L14 27l-1.3-3.3-3.1-1.3 3.1-1.3z" fill="#DA92AB"/>' +
+      '</svg>';
   }
 
   function bodyHTML(mode) {
@@ -659,7 +680,7 @@
     if (on) {
       var face = S.user.photo
         ? '<img class="ps-a-face" src="' + esc(S.user.photo) + '" alt="" referrerpolicy="no-referrer">'
-        : '<span class="ps-a-coin" aria-hidden="true">🪙</span>';
+        : coinSvg();
       var nm = S.user.name || (S.user.email || '').split('@')[0];
       return '<div class="ps-a-top">' + face + '</div>' +
         '<h2 id="psATitle">' + esc(copy('signed_title')) + '</h2>' +
@@ -669,14 +690,14 @@
         foot;
     }
     var move = w.balance > 0
-      ? '<div class="ps-a-move"><span>' + esc(copy('move_label')) + '</span><b>' + fmt(w.balance) + 'P</b></div>'
+      ? '<div class="ps-a-move">' + coinSvg() + '<span class="ps-a-txt">' + esc(copy('move_label')) + '</span><b>' + fmt(w.balance) + 'P</b></div>'
       : '';
     var warn = S.limited ? copy('warn_private') : copy('warn_save');
     var cta = backendOn() ? '<button class="ps-a-cta" type="button" data-ps-join>' + esc(copy('cta')) + '</button>' : '';
     var later = '<button class="ps-a-later" type="button" data-ps-close>' + esc(copy('later')) + '</button>';
-    return '<div class="ps-a-top"><span class="ps-a-coin" aria-hidden="true">🪙</span></div>' +
-      '<h2 id="psATitle">' + esc(copy('sheet_title')) + '</h2>' +
-      '<p class="ps-a-lead">' + bodyLead(w.balance) + '</p>' +
+    return '<div class="ps-a-hero">' + coinSvg() +
+      '<div class="ps-a-hx"><h2 id="psATitle">' + esc(copy('sheet_title')) + '</h2>' +
+      '<p class="ps-a-lead">' + bodyLead(w.balance) + '</p></div></div>' +
       move + cta + later +
       '<p class="ps-a-warn">' + esc(warn) + '</p>' + foot;
   }

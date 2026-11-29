@@ -87,7 +87,7 @@
       'font-size:10.5px;line-height:1.75;color:#7A6470;text-align:left';
     box.innerHTML =
       '<div style="margin-bottom:6px"><img src="' + prefix() + 'assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="150" height="34" style="display:block;opacity:.9"></div>' +
-      '<div>' + rows.join(' <span style="opacity:.4">·</span> ') + '</div>' +
+      '<div class="__info">' + rows.join(' <span style="opacity:.4">·</span> ') + '</div>' +
       '<div class="__lg" style="margin-top:2px;display:flex;gap:4px 10px;flex-wrap:wrap">' +
         '<a href="' + prefix() + 'privacy/" style="color:#8F4162;font-weight:700">개인정보처리방침</a>' +
         '<a href="' + prefix() + 'terms/" style="color:#8F4162;font-weight:700">이용약관</a>' +
@@ -108,9 +108,11 @@
       '<div style="margin-top:6px">© 2026 PARIS STUDIO. All rights reserved. 이 사이트의 글·사진·영상·화면은 무단 전재·재배포할 수 없습니다.</div>';
     if (!document.getElementById('__legal-css')) {
       var st = document.createElement('style'); st.id = '__legal-css';
-      st.textContent = '#__legal .__lg a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}' +
-        '#__legal .__lg{margin-top:-6px}' +
-        '#__legal > div > a{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;padding:0 2px}' +
+      /* 손가락 44px — 겹치지 않게. 예전에는 margin:-13px 로 줄 간격을 18px에 맞췄는데,
+         그러면 이웃 줄의 링크 상자가 서로를 덮어 가운데를 눌러도 옆 링크가 잡혔다(2026-11-29 B-tap). */
+      st.textContent = '#__legal .__lg a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 4px}' +
+        '#__legal .__lg{margin-top:-6px;row-gap:0}' +
+        '#__legal .__info > a{display:inline-flex;align-items:center;min-height:40px;margin:0;padding:0 2px;vertical-align:middle}' +
         /* 공식 채널 — 꺼진 단추 느낌의 회색 칩. 글자는 대비 4.5:1 이상(크림 배경 기준). */
         '#__legal .__sns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}' +
         '#__legal .__sns-k{font-size:10px;font-weight:800;color:#7A6470;letter-spacing:.02em}' +

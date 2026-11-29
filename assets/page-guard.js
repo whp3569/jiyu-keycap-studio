@@ -65,7 +65,7 @@
 
   function hasExit() {
     var links = document.querySelectorAll('a[href], button, [role="button"]');
-    var home = false, back = false, tabsHome = false;
+    var home = false, back = false, tabsHome = false, stickyHub = false;
     for (var i = 0; i < links.length; i++) {
       var el = links[i];
       if (el.closest && el.closest('#' + GUARD_ID)) continue;   /* 내가 붙인 단추는 빼고 센다 */
@@ -73,6 +73,9 @@
       if (el.tagName === 'A' && isHomeLink(el) && nearTop(el)) home = true;
       if (isBackEl(el) && nearTop(el)) back = true;
       if (el.closest && el.closest('.ps-tabs') && el.tagName === 'A' && isHomeLink(el)) tabsHome = true;
+      /* 칩줄처럼 늘 붙어 있는(sticky·fixed) 자리의 카페 링크 — 스크롤해도 보인다.
+         이게 있으면 아래에 뜨는 단추는 목록을 덮기만 하므로 붙이지 않는다. */
+      if (el.tagName === 'A' && isHubLink(el) && stickyAncestor(el)) stickyHub = true;
     }
     /* 파리 홈(/cafe/) 링크도 '홈'으로 인정 — 첫 화면에 있으면 */
     for (var j = 0; j < links.length; j++) {
@@ -80,7 +83,18 @@
       if (a.closest && a.closest('#' + GUARD_ID)) continue;
       if (a.tagName === 'A' && visible(a) && nearTop(a) && (isHomeLink(a) || isHubLink(a))) home = true;
     }
-    return { home: home || tabsHome, back: back };
+    return { home: home || tabsHome, back: back, stickyHub: stickyHub };
+  }
+
+  /* 늘 붙어 있는 자리(sticky·fixed)인지 — 조상 중에 하나라도. */
+  function stickyAncestor(el) {
+    var p = el;
+    while (p && p !== document.body) {
+      var s = css(p);
+      if (s.position === 'sticky' || s.position === 'fixed') return true;
+      p = p.parentElement;
+    }
+    return false;
   }
 
   function buildChip(missingHome, missingBack) {
@@ -174,7 +188,9 @@
        자기 홈 링크가 있어도 '카페' 단추를 꼭 붙인다. (/cafe/ 자체는 자기 탭바가 있다) */
     var p = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
     var cafeChild = /^\/(piano|piano-school|karaoke|ladder|yut|omok|candy|card|clover|jiyu|taste|event)(\/|$)/.test(p) || (window.top !== window.self);
-    buildChip(cafeChild ? true : !st.home, !st.back);
+    /* 늘 보이는 칩줄에 '카페'가 있으면(놀이 페이지) 아래에 뜨는 단추는 만들지 않는다 —
+       곡 목록·게임판 위에 겹쳐 누를 수 없게 만들던 원인(2026-11-29 B-tap). */
+    buildChip((cafeChild && !st.stickyHub) ? true : !st.home, st.stickyHub ? false : !st.back);
   }
 
   /* 바깥 링크는 새 탭 */
