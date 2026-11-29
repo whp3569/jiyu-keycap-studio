@@ -68,6 +68,17 @@
   }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
+  /* 사이트의 다른 지갑(PARIS_RW, rewards.js)과 같은 숫자를 쓰게 맞춘다.
+     게임 화면의 P 칩·파리 카페의 포인트 칩은 그쪽을 읽기 때문에, 여기서 함께 넣지 않으면
+     열심히 놀아도 화면 숫자가 그대로다(현욱 님 지적, 2026-11-29). */
+  function syncRw(pts, why) {
+    try {
+      if (!window.PARIS_RW || typeof window.PARIS_RW.award !== 'function') return;
+      if (pts > 0) window.PARIS_RW.award(pts, why || '놀이 포인트', 'earn');
+      else if (pts < 0) window.PARIS_RW.spend(-pts, why || '포인트 쓰기');
+    } catch (e) {}
+  }
+
   function paint(add) {
     var w = cur();
     var els = document.querySelectorAll('[data-points]');
@@ -118,7 +129,7 @@
     S.balance += pts;
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: pts });
     if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint(pts);
+    save(); paint(pts); syncRw(pts, why);
     if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(pts);
     return pts;
   }
@@ -138,7 +149,7 @@
     S.balance += give; S.earned += give;
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: give });
     if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint(give);
+    save(); paint(give); syncRw(give, why);
     if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(give);
     return give;
   }
@@ -157,6 +168,8 @@
 
   window.addEventListener('storage', function (e) {
     if (e.key === KEY) { S = load(); paint(); }
+    /* 다른 탭·카페 카드에서 포인트가 바뀌면 이 화면의 P 칩도 같이 새로 그린다 */
+    try { if (window.PARIS_RW && window.PARIS_RW.KEY === e.key) { S = load(); paint(); if (window.PARIS_RW.paint) window.PARIS_RW.paint(); } } catch (err) {}
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { S = load(); paint(); });
   else { S = load(); paint(); }
