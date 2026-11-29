@@ -622,7 +622,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/mask.js"></script>
-<script src="../assets/contract-store.js?v=8.01"></script>
+<script src="../assets/contract-store.js?v=8.02"></script>
 <script>
 (function () {
   'use strict';
@@ -1490,7 +1490,8 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     try { sessionStorage.setItem(k, JSON.stringify(arr)); } catch (e) {}
   }
   function statusText(st, msg) {
-    if (st === 403) return '발송 열쇠가 맞지 않아요';
+    if (st === 401) return '운영자 구글 계정으로 로그인해야 보낼 수 있어요';
+    if (st === 403) return '이 계정으로는 본사로 보낼 수 없어요 · 운영자 계정으로 로그인해 주세요';
     if (st === 400) return '입력값을 확인해 주세요' + (msg ? ' (' + msg + ')' : '');
     if (st === 413) return '문서가 너무 커요';
     if (st === 429) return '같은 계약서를 방금 보냈어요. 10분 뒤에 다시 시도해 주세요';
@@ -1508,7 +1509,59 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     try { a.click(); } catch (e) { location.href = href; }
     setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
   }
+  /* ── 발송 창구 신원 확인 (v8.02) ─────────────────────────────
+     창구는 이제 '열쇠'가 아니라 '로그인한 운영자'를 본다. 보낼 때마다
+     ① Firebase ID 토큰 ② 요청 시각(±5분) ③ HMAC 서명을 함께 보낸다.
+     열쇠는 사이트 JSON 에 실려 공개되므로 2차 방어일 뿐이다. */
+  function sendCfgKey() { return (CFG.send && CFG.send.key) || ''; }
+  function sigText(p) {
+    return String(p.at || '') + '|' + String(p.action || '') + '|' + String(p.doc_no || '') + '|' + String(p.token || '');
+  }
+  function hmacHex(key, msg) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('no-crypto'));
+    var e = new TextEncoder();
+    return crypto.subtle.importKey('raw', e.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, e.encode(msg)); })
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+  }
+  function authToken() {
+    var PC = window.ParisContracts;
+    if (!PC || !PC.auth || !PC.auth.refresh) return Promise.resolve('');
+    return PC.auth.refresh().then(function (u) { return (u && u.idToken) || ''; }).catch(function () { return ''; });
+  }
+  function signInIfNeeded() {
+    return authToken().then(function (t) {
+      if (t) return t;
+      var PC = window.ParisContracts;
+      if (!PC || !PC.auth || !PC.auth.signInGoogle) return '';
+      pdfNote('운영자 구글 계정을 확인하는 중…');
+      return PC.auth.signInGoogle().then(function () {
+        return new Promise(function (res) { setTimeout(res, 250); }).then(authToken);
+      }).catch(function () { return ''; });
+    });
+  }
+  function withAuth(p) {
+    var isPdf = String(p.action || '') === 'pdf';
+    return (isPdf ? authToken() : signInIfNeeded()).then(function (t) {
+      p.idToken = t || '';
+      p.at = new Date().toISOString();
+      return hmacHex(sendCfgKey(), sigText(p)).then(function (sig) { p.sig = sig; return p; })
+        .catch(function () { p.sig = ''; return p; });
+    });
+  }
   function sendEndpoint(payload) {
+    var ep = CFG.send && CFG.send.endpoint;
+    if (!ep) return Promise.resolve({ ok: false, skipped: true });
+    return withAuth(payload).then(function (p) {
+      if (!p.idToken && String(p.action || '') !== 'pdf') {
+        return { ok: false, status: 401, error: '운영자 구글 계정으로 로그인해야 보낼 수 있어요' };
+      }
+      return sendFetch(p);
+    });
+  }
+  function sendFetch(payload) {
     return new Promise(function (resolve) {
       var ep = CFG.send && CFG.send.endpoint;
       if (!ep) { resolve({ ok: false, skipped: true }); return; }

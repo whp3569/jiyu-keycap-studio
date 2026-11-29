@@ -17,14 +17,9 @@
   ],
   "notify": {
     "admin": "whp3569@gmail.com",
-    "manager": {
-      "name": "손문희 이사",
-      "phone": "010-5595-1463",
-      "email": ""
-    },
     "endpoint": "https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec",
-    "key_source": "data/contract.config.json 의 send.key 를 그대로 쓴다(계약 메일과 같은 창구)",
-    "note": "접수 뒤 action:'apply-notify' 로 관리자 알림 1통·지원자 확인 1통을 보낸다. 메일이 실패해도 접수는 그대로 둔다."
+    "key_source": "data/contract.config.json 의 send.key 를 HMAC 서명에 쓰고, 요청 시각(at)과 함께 보낸다(로그인 신원이 아닌 2차 방어).",
+    "note": "접수 뒤 action:'apply-notify' 로 관리자 알림 1통·지원자 확인 1통을 보낸다. 메일이 실패해도 접수는 그대로 둔다. 창구는 보낸 내용을 Firestore 접수 기록과 대조하고(임의 주소 발송 차단), 하루 상한을 둔다. 매니저(이사님) 연락처는 공개 JSON 에서 빼고 창구 스크립트 쪽에만 둔다."
   },
   "decision": {
     "note": "자동 1차 판정은 참고값. 최종 합격 통보는 운영자 화면에서만. 근거는 지원서에 적힌 것만 본다.",

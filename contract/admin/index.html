@@ -190,7 +190,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
 </main>
 <div class="dlg" id="delDlg" hidden></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<script src="../../assets/contract-store.js?v=8.01"></script>
+<script src="../../assets/contract-store.js?v=8.02"></script>
 <script>
 (function () {
   'use strict';
@@ -274,11 +274,11 @@ table.tb tr.rep:hover td{background:#FFF7F2}
   $('testSend').addEventListener('click', function () {
     var b = $('testSend'); b.disabled = true; msg($('sendMsg'), '보내는 중…');
     var p = testPayload();
-    fetch(PC.store.send.endpoint, { method: 'POST', body: JSON.stringify(p) })
-      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { j: j, status: r.status }; }); })
+    /* v8.02 — 창구가 로그인 신원·시각·서명을 확인한다. PC.send 가 셋을 붙여 보낸다. */
+    PC.send(p)
       .then(function (o) {
-        var j = o.j || {};
-        var ok = (j.ok === true || j.status === 200 || j.status === 'sent');
+        var j = (o && o.j) || {};
+        var ok = !!(o && o.ok);
         msg($('sendMsg'), ok ? '시험 발송을 보냈어요 · ' + p.to : '보내지 못했어요 · ' + (j.error || ('상태 ' + j.status)), ok);
         addLog({ at: new Date().toLocaleString('ko-KR'), status: ok ? '보냄' : ('실패 ' + (j.status || '')), doc: p.doc_no });
       })

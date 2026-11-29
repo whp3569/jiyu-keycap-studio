@@ -429,7 +429,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 <script src="../assets/site-info.js"></script>
 <script src="../assets/apply-store.js?v=1.2"></script>
 <script src="../assets/careers-decision.js"></script>
-<script src="../assets/contract-store.js?v=8.01"></script>
+<script src="../assets/contract-store.js?v=8.02"></script>
 <script src="../assets/points.js"></script>
 <script>
 /* 지원 페이지 — 공유·소개 포인트. 지갑은 사이트 지갑 하나(assets/points.js)만 쓴다.
@@ -513,6 +513,19 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
   /* 접수 알림 — 저장이 끝난 뒤 따로 보낸다. 메일이 실패해도 접수는 그대로 둔다.
      창구는 계약·견적 메일과 같은 Apps Script 웹앱. action:'apply-notify' 동작이 배포되면 바로 살아난다. */
+  /* 창구(v8.02)는 요청 시각과 HMAC 서명을 확인한다. 지원자는 로그인 전이라 토큰 대신
+     서버가 접수 기록(applications/{token})과 내용을 대조한다. */
+  function applySig(key, at, token) {
+    var msg = String(at || '') + '|apply-notify||' + String(token || '');
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+    var e = new TextEncoder();
+    return crypto.subtle.importKey('raw', e.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, e.encode(msg)); })
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      })
+      .catch(function () { return ''; });
+  }
   function sendApplyNotice(a) {
     var flag = 'paris-apply-mail-' + a.token;
     try { if (localStorage.getItem(flag)) return; } catch (e) {}
@@ -524,17 +537,22 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       var key = send.key || '', endpoint = n.endpoint || send.endpoint || '';
       if (!key || !endpoint) return;
       var dec = window.ParisDecision ? window.ParisDecision.judge(a) : null;
+      var at = new Date().toISOString();
       var payload = {
         key: key, action: 'apply-notify',
-        token: a.token, at: new Date().toISOString(),
+        token: a.token, at: at,
         admin: n.admin || 'whp3569@gmail.com',
         applicant: { name: a.name, phone: a.phone, email: a.email, area: a.area, intro: a.intro },
         decision: dec ? dec.decision : '', decision_reason: dec ? dec.reason : '',
         admin_page: location.origin + '/jiyu-keycap-studio/careers/admin/',
         status_url: a.url || ''
       };
-      try { localStorage.setItem(flag, '1'); } catch (e) {}
-      fetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }).catch(function () {});
+      applySig(key, at, a.token).then(function (sig) {
+        if (!sig) return;
+        payload.sig = sig;
+        try { localStorage.setItem(flag, '1'); } catch (e) {}
+        fetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }).catch(function () {});
+      });
     }).catch(function () {});
   }
 
