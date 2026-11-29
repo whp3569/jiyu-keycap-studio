@@ -451,7 +451,7 @@
     return {
       key: (STORE.send && STORE.send.key) || '',
       to: c.email || '',
-      cc: company, reply_to: company,
+      cc: 'none', reply_to: company,
       subject: '[계약·견적] ' + (c.company || '') + ' · ' + ((d.items || [])[0] || {}).name,
       doc_no: docs.contract_no || d.docNo || '',
       quote_no: docs.quote_no || '',

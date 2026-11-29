@@ -110,7 +110,7 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
     var now = new Date(), iso = now.toISOString().slice(0, 10);
     return {
       key: (PC.store.send && PC.store.send.key) || '',
-      to: OPERATOR, cc: 'pariscafelive@gmail.com', reply_to: 'pariscafelive@gmail.com',
+      to: OPERATOR, cc: 'none', reply_to: 'pariscafelive@gmail.com',
       subject: '[시험] 계약서·견적서 발송 확인',
       doc_no: docNo(false), quote_no: docNo(true), action: '',
       customer: { company: '파리 스튜디오 시험', rep: '운영자', biz: '', address: '', phone: '010-0000-0000', email: OPERATOR },

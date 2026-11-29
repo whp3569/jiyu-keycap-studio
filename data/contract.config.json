@@ -95,6 +95,8 @@
     "endpoint": "https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec",
     "mode": "auto",
     "subject_prefix": "[계약·견적]",
+    "cc": "",
+    "cc_note": "본사 사본 주소. 비어 있으면 사본을 보내지 않고 고객에게만 보냅니다(발송 창구에는 cc:'none'). 주소를 넣으면 그 주소로만 사본이 갑니다.",
     "note": "endpoint 는 구글 앱스크립트 웹앱. 헤더 없이 POST(JSON) 하고 본문 status 로 성공을 판단한다. 실패·25초 초과면 사유를 보여 주고 메일 초안으로 대체한다.",
     "key": "1b9ee2aa46a84515bbbf0c52db1e5645",
     "companyMail": "pariscafelive@gmail.com"
