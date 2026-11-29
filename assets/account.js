@@ -21,6 +21,7 @@
   var K_PROMPT = 'paris-join-prompt-v1';
   var K_OPS = 'paris-account-ops-v1';
   var K_GUEST = 'paris-points';
+  var K_LAST = 'paris-account-last-v1';
 
   var CAP = 100, MERGE_MAX = 5000, MAX_OPS = 60;
   var CFG = null, FB = null, fbp = null, LAST_ERR = null;
@@ -51,6 +52,8 @@
     warn_private: '지금 이 창을 닫으면 포인트도 사라져요.',
     cta: '구글 계정으로 이어받기',
     later: '나중에 할게요',
+    out_note: '포인트는 계정에 그대로 있어요. 다시 로그인하면 이어져요.',
+    kept_note: '앞서 모은 {n}P는 계정에 보관돼 있어요. 다시 로그인하면 그대로 이어져요.',
     working: '구글 창을 여는 중이에요…',
     signed_title: '계정에 보관하고 있어요',
     signed_body: '지금 {n}P · 다른 기기에서도 이어져요',
@@ -444,11 +447,15 @@
 
   function signOut() {
     close();
+    var was = S.user ? (S.user.email || '') : '';
+    var had = S.cache && S.cache.balance != null ? S.cache.balance : null;
     if (!FB || !FB.auth) { S.user = null; S.cache = null; delRaw(K_ACCT); paintAll(); notify(); return; }
     FB.authM.signOut(FB.auth).then(function () {
       S.user = null; S.cache = null; delRaw(K_ACCT);
+      if (was) setJSON(K_LAST, { email: was, balance: had });
       paintAll(); notify();
       try { if (window.ParisPoints && window.ParisPoints.refresh) window.ParisPoints.refresh(); } catch (e) {}
+      toast(copy('out_note'));
     }).catch(function () {});
   }
 
@@ -692,13 +699,17 @@
     var move = w.balance > 0
       ? '<div class="ps-a-move">' + coinSvg() + '<span class="ps-a-txt">' + esc(copy('move_label')) + '</span><b>' + fmt(w.balance) + 'P</b></div>'
       : '';
+    var last = getJSON(K_LAST, null);
+    var kept = (last && last.balance > 0)
+      ? '<p class="ps-a-evnote">' + esc(copy('kept_note', last.balance)) + '</p>'
+      : '';
     var warn = S.limited ? copy('warn_private') : copy('warn_save');
     var cta = backendOn() ? '<button class="ps-a-cta" type="button" data-ps-join>' + esc(copy('cta')) + '</button>' : '';
     var later = '<button class="ps-a-later" type="button" data-ps-close>' + esc(copy('later')) + '</button>';
     return '<div class="ps-a-hero">' + coinSvg() +
       '<div class="ps-a-hx"><h2 id="psATitle">' + esc(copy('sheet_title')) + '</h2>' +
       '<p class="ps-a-lead">' + bodyLead(w.balance) + '</p></div></div>' +
-      move + cta + later +
+      move + kept + cta + later +
       '<p class="ps-a-warn">' + esc(warn) + '</p>' + foot;
   }
   /* 본문의 '30P' 한 곳만 굵게 — esc 처리 뒤에 감싼다(안전) */
