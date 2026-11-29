@@ -92,6 +92,26 @@ body.gated h1,body.gated .sub{position:absolute;width:1px;height:1px;margin:-1px
 .alt>summary::-webkit-details-marker{display:none}
 .alt[open]>summary{color:var(--deep)}
 .alt .in{padding-top:4px}
+/* ── 이메일로 가입·로그인 (v8.03) — 구글 단추 아래에 두는 대체 수단 ──
+   위에서부터: 구글 단추 → '또는' 선 → 이 접이식 칸. 접혀 있을 때는 한 줄이라 게이트가 길어지지 않는다. */
+.orsep{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--dim);font-size:11.5px;font-weight:800;letter-spacing:.02em}
+.orsep::before,.orsep::after{content:'';flex:1 1 auto;height:1px;background:var(--line2)}
+.alt{margin-top:2px;border-top:0;padding-top:0}
+.emf{text-align:left;margin-top:4px}
+.emf .fld{display:block;margin:0 0 10px}
+.emf .fld>span{display:block;font-size:11.5px;font-weight:800;color:var(--dim);margin:0 0 5px}
+.emf input{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
+  color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
+.emf input:focus{outline:2px solid var(--deep);outline-offset:1px;border-color:transparent}
+.emf input.bad{border-color:#D98BA6;box-shadow:0 0 0 3px rgba(180,87,122,.12)}
+.emf .btn{margin-top:2px}
+.seg{display:flex;gap:6px;margin:6px 0 12px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.seg button{flex:1 1 0;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--dim);
+  font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;padding:0 6px}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--deep);box-shadow:0 1px 3px rgba(51,36,44,.08)}
+@media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:#3A2E38} }
+.lnk{border:0;background:transparent;color:var(--deep);font:inherit;font-size:11.5px;font-weight:800;
+  text-decoration:underline;cursor:pointer;min-height:32px;padding:0 2px}
 input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
   color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
 .btn{height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--field);font:inherit;
@@ -204,13 +224,43 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       <span class="spin" aria-hidden="true"></span>
       <span id="gbLabel">Google로 계속하기</span>
     </button>
+
+    <div class="orsep" aria-hidden="true">또는</div>
+
+    <!-- 이메일로 가입·로그인 — 구글 계정이 없는 사람을 위한 대체 수단.
+     5칸(이름·핸드폰 번호·이메일·비밀번호·비밀번호 확인). 로그인은 2칸으로 접힌다. -->
+    <details class="alt" id="emailBox">
+      <summary id="emailSum">이메일로 가입·로그인</summary>
+      <div class="in">
+        <div class="seg" role="group" aria-label="이메일 계정">
+          <button type="button" id="modeJoin" aria-pressed="true">처음이에요 · 가입</button>
+          <button type="button" id="modeLogin" aria-pressed="false">이미 있어요 · 로그인</button>
+        </div>
+        <form class="emf" id="emailForm" novalidate>
+          <label class="fld" id="fName"><span>이름</span>
+            <input id="iName" type="text" autocomplete="name" enterkeyhint="next" maxlength="20" placeholder="홍길동"></label>
+          <label class="fld" id="fPhone"><span>핸드폰 번호</span>
+            <input id="iPhone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="20" placeholder="010-0000-0000"></label>
+          <label class="fld"><span>이메일</span>
+            <input id="iEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="next" placeholder="name@example.com"></label>
+          <label class="fld"><span>비밀번호</span>
+            <input id="iPw" type="password" autocomplete="new-password" enterkeyhint="next" placeholder="8자 이상"></label>
+          <label class="fld" id="fPw2"><span>비밀번호 확인</span>
+            <input id="iPw2" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="한 번 더"></label>
+          <button class="btn pri wide" id="emailGo" type="submit">가입하고 시작하기</button>
+          <p class="msg" id="emailMsg" role="status" aria-live="polite"></p>
+          <p class="tiny">비밀번호는 8자 이상이에요. 잊으면 <button class="lnk" type="button" id="resetBtn">재설정 메일</button>을 받아 다시 정할 수 있어요.</p>
+        </form>
+      </div>
+    </details>
+
     <label class="consent" id="consentBox">
       <input type="checkbox" id="consentChk">
-      <span><b>[필수]</b> 회원 계정 만들기에 동의해요. 이름·이메일만 쓰고, 탈퇴하면 바로 파기합니다.</span>
+      <span><b>[필수]</b> 회원 계정 만들기에 동의해요. 이름·이메일(이메일로 가입하면 핸드폰 번호도)만 쓰고, 탈퇴하면 바로 파기합니다.</span>
     </label>
     <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
     <p class="msg ok" id="authHint" role="status" hidden></p>
-    <p class="gnote">처음이면 이 단추로 회원가입까지 함께 됩니다<br>별도 가입 절차가 없어요</p>
+    <p class="gnote">구글 단추는 처음이면 회원가입까지 함께 됩니다<br>별도 가입 절차가 없어요</p>
     <p class="glinks"><a href="../../terms/">이용약관</a><span class="sep" aria-hidden="true">·</span><a href="../../privacy/">개인정보처리방침</a><span class="sep" aria-hidden="true">·</span><a href="../../contact/">문의</a></p>
   </section>
 
@@ -268,7 +318,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 <div id="printArea"></div>
 
 <script src="../../assets/points.js?v=7.75"></script>
-<script src="../../assets/contract-store.js?v=8.02"></script>
+<script src="../../assets/contract-store.js?v=8.03"></script>
 <script>
 (function () {
   'use strict';
@@ -512,6 +562,124 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     }
   }
 
+  /* ---------- 이메일로 가입·로그인 (v8.03) ----------
+     구글 계정이 없어도 같은 계정 체계로 들어오는 길. 계정은 한 이메일에 하나(Firebase 가 그렇게 막는다) —
+     구글 계정과 이메일 계정을 합치는 일은 없고, 이미 있는 이메일이면 어느 쪽인지에 맞는 안내만 한다.
+     비밀번호 찾기는 Firebase 재설정 메일(sendPasswordResetEmail) — 이메일 링크 로그인은 쓰지 않는다. */
+  var EM_MODE = 'join', EM_BUSY = false;
+  function emMsg(t, ok) { msg($('emailMsg'), t, ok); }
+  function bad(el, on) { if (el) el.classList.toggle('bad', !!on); }
+  function emMode(m) {
+    EM_MODE = m === 'login' ? 'login' : 'join';
+    var join = EM_MODE === 'join';
+    $('fName').hidden = !join; $('fPhone').hidden = !join; $('fPw2').hidden = !join;
+    $('modeJoin').setAttribute('aria-pressed', join ? 'true' : 'false');
+    $('modeLogin').setAttribute('aria-pressed', join ? 'false' : 'true');
+    $('emailGo').textContent = join ? '가입하고 시작하기' : '로그인';
+    $('iPw').setAttribute('autocomplete', join ? 'new-password' : 'current-password');
+    emMsg('');
+    bad($('iName'), false); bad($('iPhone'), false); bad($('iEmail'), false); bad($('iPw'), false); bad($('iPw2'), false);
+  }
+  function emCheck() {
+    var join = EM_MODE === 'join';
+    var name = ($('iName').value || '').trim();
+    var phone = ($('iPhone').value || '').trim();
+    var email = ($('iEmail').value || '').trim();
+    var pw = $('iPw').value || '', pw2 = $('iPw2').value || '';
+    bad($('iName'), false); bad($('iPhone'), false); bad($('iEmail'), false); bad($('iPw'), false); bad($('iPw2'), false);
+    if (join && !name) { bad($('iName'), true); $('iName').focus(); emMsg('이름을 넣어 주세요.'); return null; }
+    if (join && !/^[0-9]{10,11}$/.test(PC.auth.phoneDigits(phone))) {
+      bad($('iPhone'), true); $('iPhone').focus(); emMsg('핸드폰 번호를 다시 확인해 주세요.'); return null; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      bad($('iEmail'), true); $('iEmail').focus(); emMsg('이메일 주소를 다시 확인해 주세요.'); return null; }
+    if (pw.length < 8) { bad($('iPw'), true); $('iPw').focus(); emMsg('비밀번호는 8자 이상으로 정해 주세요.'); return null; }
+    if (join && pw !== pw2) { bad($('iPw2'), true); $('iPw2').focus(); emMsg('비밀번호가 서로 달라요. 다시 확인해 주세요.'); return null; }
+    return { name: name, phone: phone, email: email, password: pw };
+  }
+  function emErr(code, what) {
+    var m = {
+      'auth/invalid-credential': '이메일이나 비밀번호가 맞지 않아요.',
+      'auth/invalid-login-credentials': '이메일이나 비밀번호가 맞지 않아요.',
+      'auth/wrong-password': '이메일이나 비밀번호가 맞지 않아요.',
+      'auth/user-not-found': '이메일이나 비밀번호가 맞지 않아요.',
+      'auth/weak-password': '비밀번호는 8자 이상으로 정해 주세요.',
+      'auth/invalid-email': '이메일 주소를 다시 확인해 주세요.',
+      'auth/missing-password': '비밀번호를 넣어 주세요.',
+      'auth/too-many-requests': '너무 많이 시도했어요. 잠시 뒤 다시 해 주세요.',
+      'auth/network-request-failed': '연결이 잠깐 끊겼어요. 다시 눌러 주세요.',
+      'auth/operation-not-allowed': '이메일 로그인이 아직 켜지지 않았어요. 문의해 주세요.',
+      'auth/user-disabled': '이 계정은 쓸 수 없어요. 문의해 주세요.'
+    };
+    return m[code] || (what === 'login' ? '로그인하지 못했어요. 잠시 뒤 다시 해 주세요.'
+      : what === 'reset' ? '재설정 메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'
+      : '가입을 마치지 못했어요. 잠시 뒤 다시 해 주세요.');
+  }
+  $('modeJoin').addEventListener('click', function () { emMode('join'); try { $('iName').focus(); } catch (e) {} });
+  $('modeLogin').addEventListener('click', function () { emMode('login'); try { $('iEmail').focus(); } catch (e) {} });
+  $('emailForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (EM_BUSY) return;
+    if (!PC.auth.consent.given() && !$('consentChk').checked) {
+      $('consentBox').classList.add('bad'); $('consentChk').focus();
+      emMsg('위 동의에 체크하면 시작할 수 있어요.');
+      return;
+    }
+    var v = emCheck();
+    if (!v) return;
+    EM_BUSY = true;
+    var b = $('emailGo');
+    b.disabled = true; b.textContent = EM_MODE === 'join' ? '만드는 중이에요…' : '들어가는 중이에요…';
+    emMsg('');
+    try {
+      if (EM_MODE === 'join') {
+        await PC.auth.signUpEmail(v);
+        if (!PC.auth.consent.given()) await PC.auth.consent.save();   /* 동의 시각·문구를 남긴다 */
+      } else {
+        await PC.auth.signInEmail(v.email, v.password);
+      }
+      $('iPw').value = ''; $('iPw2').value = '';
+      $('emailBox').open = false;
+    } catch (err) {
+      var code = (err && err.code) || '';
+      if (code === 'auth/email-already-in-use') {
+        /* 같은 이메일의 계정이 이미 있다 — 합치지 않고, 어느 길로 들어가야 하는지만 알려 준다 */
+        var methods = await PC.auth.signInMethods(v.email);
+        if (methods.indexOf('google.com') >= 0) {
+          emMsg('이미 구글 계정으로 가입되어 있어요. 위 \'Google로 계속하기\'를 눌러 주세요.');
+          try { $('google').focus(); } catch (e) {}
+        } else {
+          emMode('login');
+          $('iEmail').value = v.email;
+          try { $('iPw').focus(); } catch (e) {}
+          emMsg('이미 가입된 이메일이에요. 비밀번호로 로그인해 주세요. 구글 계정이면 위 \'Google로 계속하기\'를 눌러 주세요.');
+        }
+      } else {
+        emMsg(emErr(code, EM_MODE === 'login' ? 'login' : 'join'));
+        if (/invalid-credential|wrong-password/.test(code)) bad($('iPw'), true);
+      }
+    } finally {
+      EM_BUSY = false;
+      b.disabled = false;
+      b.textContent = EM_MODE === 'join' ? '가입하고 시작하기' : '로그인';
+    }
+  });
+  /* 비밀번호를 잊었을 때 — 재설정 메일 한 통. 받는편지함 확인은 그 사람 몫이라 문구만 남긴다. */
+  $('resetBtn').addEventListener('click', async function () {
+    var email = ($('iEmail').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      bad($('iEmail'), true); try { $('iEmail').focus(); } catch (e) {}
+      emMsg('재설정 메일을 받을 이메일을 먼저 넣어 주세요.');
+      return;
+    }
+    var b = $('resetBtn'); b.disabled = true; emMsg('');
+    try {
+      await PC.auth.sendReset(email);
+      emMsg('재설정 메일을 보냈어요. ' + email + ' 받은편지함을 확인해 주세요.', true);
+    } catch (err) {
+      emMsg(emErr((err && err.code) || '', 'reset'));
+    } finally { b.disabled = false; }
+  });
+
   /* ---------- 단추 ---------- */
   var busy = false;
   $('google').addEventListener('click', async function () {
@@ -543,6 +711,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       if (code === 'auth/network-request-failed') m = '연결이 잠깐 끊겼어요. 다시 눌러 주세요.';
       if (code === 'auth/unauthorized-domain') m = '이 주소에서는 구글 로그인이 아직 열려 있지 않아요.';
       if (code === 'auth/operation-not-allowed') m = '구글 로그인이 아직 켜지지 않았어요.';
+      if (code === 'auth/account-exists-with-different-credential') m = '이미 이메일·비밀번호로 가입된 이메일이에요. 아래 \'이메일로 가입·로그인\'에서 비밀번호로 들어와 주세요.';
       msg($('authMsg'), m);
       if (PC.auth.isInApp()) {
         $('authHint').hidden = false;
@@ -556,6 +725,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   });
 
   $('logout').addEventListener('click', function () {
+    $('iPw').value = ''; $('iPw2').value = '';
     PC.auth.logout().then(function () { render(null); });
   });
 

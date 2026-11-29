@@ -200,7 +200,12 @@
     FB.user = u;
     STORE.user = {
       kind: 'google', uid: u.uid, email: String(u.email || '').toLowerCase(),
-      name: u.displayName || '', photo: u.photoURL || '', idToken: '', exp: 0
+      name: u.displayName || '', photo: u.photoURL || '', idToken: '', exp: 0,
+      /* 어느 길로 들어왔는지 — 구글 단추는 'google', 이메일·비밀번호는 'email'.
+         세션 자체는 구글과 같은 모양(kind:'google')을 그대로 둔다 — 이 세션을 읽는 화면
+         (지원서·포인트·계약)이 분기 없이 동작하게. */
+      via: (STORE.user && STORE.user.uid === u.uid && STORE.user.via) || 'google',
+      phone: (STORE.user && STORE.user.uid === u.uid && STORE.user.phone) || ''
     };
     fireAuth();
     primeToken();
@@ -257,13 +262,85 @@
     }
   }
 
+  /* ── 이메일·비밀번호 (v8.03) ──
+     구글 계정이 없는 사람을 위한 두 번째 길. Firebase Auth 의 이메일·비밀번호 제공자를 그대로 쓴다.
+     · 이메일 링크(매직링크)는 쓰지 않는다 — 2026-11-29 일일 한도(QUOTA_EXCEEDED)로 소진된 이력이 있다.
+     · 계정은 한 이메일에 하나 — Firebase 가 이미 그렇게 막고 있다(이미 있는 이메일로 또 만들면 EMAIL_EXISTS).
+       그래서 '구글 계정과 이메일 계정을 합치는' 일 자체가 없다. 같은 이메일이면 같은 계정이고,
+       그 이메일의 계정이 이미 있으면 문구로 안내만 한다(자동 병합을 하지 않는다).
+     · 프로필은 accounts/{uid} 의 profile{name, phone, at} — 마이페이지 '내 정보'(계약서 자동 연결)가
+       쓰는 바로 그 칸이다. 이름은 Firebase displayName 에도 같이 넣어 '내 정보' 첫 줄에 바로 보이게 한다.
+     · 세션 모양은 구글과 같게 둔다(kind:'google'). 어느 길로 들어왔는지는 via:'email' 로만 남긴다. */
+  function phoneDigits(p) {
+    return String(p || '').replace(/[^0-9]/g, '').slice(0, 11);
+  }
+  function writeProfile(name, phone) {
+    var u = STORE.user;
+    if (!u || !u.uid) return Promise.resolve(false);
+    var f = {
+      name: { stringValue: String(name || '') },
+      phone: { stringValue: String(phone || '').trim() },
+      at: { stringValue: new Date().toISOString() }
+    };
+    return fetch(fsURL('accounts/' + encodeURIComponent(u.uid) + '?updateMask.fieldPaths=profile'), {
+      method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
+      body: JSON.stringify({ fields: { profile: { mapValue: { fields: f } } } })
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  async function signUpEmail(opt) {
+    await init();
+    if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+    var o = opt || {};
+    var fb = await loadFB();
+    var cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, String(o.email || '').trim(), String(o.password || ''));
+    var name = String(o.name || '').trim();
+    if (name) { try { await fb.mod.updateProfile(cred.user, { displayName: name }); } catch (e) {} }
+    /* 세션은 구글과 같은 모양으로 직접 채운다 — onAuthStateChanged 를 기다리지 않고 토큰까지 여기서 받아 둔다.
+       토큰이 없으면 accounts/{uid} 에 이름·번호를 쓸 수 없다(규칙이 로그인 본인만 허용). */
+    STORE.user = {
+      kind: 'google', uid: cred.user.uid, email: String(cred.user.email || o.email || '').toLowerCase(),
+      name: name || cred.user.displayName || '', photo: cred.user.photoURL || '',
+      idToken: '', exp: 0, via: 'email', phone: String(o.phone || '').trim()
+    };
+    try { var t = await cred.user.getIdToken(); STORE.user.idToken = t; STORE.user.exp = expOf(t); } catch (e) {}
+    fireAuth();
+    if (STORE.user.idToken) await writeProfile(name, o.phone);
+    return { ok: true };
+  }
+  async function signInEmail(email, password) {
+    await init();
+    if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+    var fb = await loadFB();
+    await fb.mod.signInWithEmailAndPassword(fb.auth, String(email || '').trim(), String(password || ''));
+    if (STORE.user) { STORE.user.via = 'email'; fireAuth(); }
+    return { ok: true };
+  }
+  /* 비밀번호 재설정 — Firebase 가 보내는 기본 메일·화면을 쓴다(발송 한도가 넉넉하다). */
+  async function sendReset(email) {
+    await init();
+    if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+    var fb = await loadFB();
+    await fb.mod.sendPasswordResetEmail(fb.auth, String(email || '').trim());
+    return { ok: true };
+  }
+  /* 이 이메일에 어떤 로그인 수단이 붙어 있나 — 프로젝트가 이메일 열람 보호를 켜 두면 늘 빈 배열이 온다.
+     그래도 부르는 이유: 켜져 있지 않은 경우엔 'google.com' 을 받아 문구를 더 정확히 고를 수 있다. */
+  async function signInMethods(email) {
+    try {
+      await init();
+      var fb = await loadFB();
+      var m = await fb.mod.fetchSignInMethodsForEmail(fb.auth, String(email || '').trim());
+      return Array.isArray(m) ? m : [];
+    } catch (e) { return []; }
+  }
+
   /* ── 회원 계정 만들기 동의 ──
      구글 로그인 한 번이면 계정이 만들어지므로, 처음 만드는 사람에게만 동의를 받는다.
      이력: 이 기기(localStorage)에 시각과 함께 남기고, 로그인 뒤에는 계정 문서(accounts/{uid})의
      memberConsent 필드에도 남긴다(규칙이 막으면 기기 기록만 남고 화면은 그대로). */
   var K_CONSENT = 'paris-member-consent-v1';
   function consentText() {
-    return '구글 계정으로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 이름·이메일을 이용하는 데 동의합니다.';
+    return '이름·이메일(이메일로 가입했다면 입력한 핸드폰 번호)로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 그 값을 이용하는 데 동의합니다.';
   }
   function consentGiven() {
     try { return !!localStorage.getItem(K_CONSENT); } catch (e) { return false; }
@@ -1605,6 +1682,8 @@
     ROOT: ROOT,
     auth: { logout: logout, user: user, refresh: refresh, maskEmail: maskEmail,
       signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
+      signUpEmail: signUpEmail, signInEmail: signInEmail, sendReset: sendReset, signInMethods: signInMethods,
+      writeProfile: writeProfile, phoneDigits: phoneDigits,
       consent: { text: consentText, given: consentGiven, save: saveConsent } },
     save: save, get: get, mine: mine, claim: claim, claimHash: claimHash, bump: bump, checkPin: checkPin, setPin: setPin, lockState: lockState,
     send: send, sigText: sigText, hmacHex: hmacHex,
