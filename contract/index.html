@@ -90,6 +90,9 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
  box-shadow:0 10px 24px -14px rgba(0,0,0,.6);display:none}
 #prog.on{display:block}
 .ps-bottom .pri{flex:2.6 1 0;font-size:13px;padding:0 6px;white-space:nowrap;gap:4px}
+@media (min-width:900px){
+  .ps-bottom{padding-left:max(10px, calc((100vw - var(--ps-max)) / 2));padding-right:max(10px, calc((100vw - var(--ps-max)) / 2))}
+}
 .ps-bottom button[disabled]{opacity:.6}
 /* 더 보기 시트 */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:72;background:var(--ps-paper);border-radius:18px 18px 0 0;
