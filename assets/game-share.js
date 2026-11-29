@@ -218,11 +218,11 @@
         else toast('카카오톡 창이 열리지 않았어요 · 링크 복사를 써 주세요');
         return;
       }
+      /* 카카오톡으로 넘긴 시점에 적립한다.
+         휴대폰에서는 카카오톡이 열리며 이 화면이 잠들어 약속(promise)이 끝나지 않기 때문. */
+      rewardShare(path, g);
       if (p && typeof p.then === 'function') {
-        p.then(function () { rewardShare(path, g); })
-         .catch(function () { toast('카카오톡으로 보내지 못했어요 · 링크 복사를 써 주세요'); });
-      } else {
-        rewardShare(path, g);
+        p.catch(function () { });   /* 사용자가 취소해도 이미 준 포인트는 그대로 둔다 */
       }
     });
   }
