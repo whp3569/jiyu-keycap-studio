@@ -412,13 +412,33 @@
       var auth = FB.auth, authM = FB.authM;
       var provider = new authM.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      /* 팝업은 아이폰·사파리에서 막히거나 결과를 놓치는 일이 있어, 한 길로만 간다(리디렉션).
-         돌아오면 onAuthStateChanged 가 이어받아 계정 잔액과 이전을 처리한다. */
-      return authM.signInWithRedirect(auth, provider);
+      return authM.signInWithPopup(auth, provider).catch(function (err) {
+        var code = (err && err.code) || '';
+        /* 팝업이 막히는 환경(아이폰 사파리 등)은 리디렉션으로 넘긴다 */
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          return authM.signInWithRedirect(auth, provider);
+        }
+        /* 팝업이 결과를 놓쳐도 로그인 자체는 끝난 경우가 있다 — 잠깐 기다려 본다 */
+        return waitUser(4000).then(function (ok) { if (!ok) throw err; });
+      });
+    }).then(function () {
+      setCtaBusy(false);
+      if (active()) close();
     }).catch(function (err) {
       setErr('signin', err);
       setCtaBusy(false);
       toast(copy('fail'), 3600);
+    });
+  }
+
+  function waitUser(ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (active()) return resolve(true);
+        if (Date.now() - t0 > ms) return resolve(false);
+        setTimeout(tick, 250);
+      })();
     });
   }
 

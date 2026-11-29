@@ -164,7 +164,7 @@
     var s = document.currentScript || document.querySelector('script[src$="points.js"]');
     if (!s || !s.src || document.querySelector('script[data-ps-account]')) return;
     var t = document.createElement('script');
-    t.src = s.src.replace(/points\.js.*$/, 'account.js') + '?v=6';
+    t.src = s.src.replace(/points\.js.*$/, 'account.js') + '?v=7';
     t.async = true;
     t.setAttribute('data-ps-account', '');
     (document.head || document.documentElement).appendChild(t);
