@@ -2983,13 +2983,15 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="web"] .cf-gamebox{height:min(58dvh,520px)}
 /* 카드 안에서 바로 연주할 때 — 게임이 알려 오면 카드 높이만 키운다(화면 이동 없음, v7.19) */
 .cf-gamebox.is-playing{height:min(88dvh,700px)}
-@media (max-width:820px){.cf-gamebox.is-playing{height:min(88dvh,700px) !important}}
 @media (max-width:820px){
   .cf-gamecard-bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
   .cf-gc-head{flex-direction:column;align-items:flex-start;gap:2px}
   .cf-gc-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-left:0;width:100%}
   .cf-gc-act .lesson,.cf-gc-act .big{width:100%;padding:0 8px;font-size:13px}
   .cf-gamebox{height:clamp(360px,52dvh,460px)}
+  /* 연주할 때는 스크립트가 화면에 남은 높이를 재어 인라인으로 정한다(fit).
+     예전엔 !important 로 그 값을 덮어써 카드 윗부분만 보이고 건반이 화면 밖으로 잘렸다(2026-11-29) */
+  .cf-gamebox.is-playing{height:min(88dvh,700px)}
 }
 @media (max-width:360px){
   .cf-gc-act .lesson,.cf-gc-act .big{font-size:12px;padding:0 4px;gap:2px}
@@ -3332,7 +3334,7 @@ body.cf-locked{overflow:hidden}
           <div class="cf-gamecard-bar">
             <div class="cf-gc-head">
               <span class="lbl">파리 피아노 <em>PARIS PIANO</em></span>
-              <span class="hint">곡을 고르고 연주해요 · 크게 놀기는 전체 화면</span>
+              <span class="hint">건반을 눌러 보거나 곡을 골라 연주해요 · 크게 놀기는 전체 화면</span>
             </div>
             <div class="cf-gc-act">
               <a class="lesson" href="../piano-school/">교습소에서 배우기 <span aria-hidden="true">›</span></a>
