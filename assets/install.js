@@ -111,7 +111,7 @@
     var c = t(kind), more = (t('common').more || '자세히 보기');
     var btn = 'width:100%;height:48px;margin-top:8px;border:0;border-radius:12px;font:800 14px/1 -apple-system,sans-serif;cursor:pointer';
     var sec = 'width:100%;height:44px;margin-top:6px;border:1px solid rgba(180,87,122,.3);border-radius:12px;background:#fff;color:#4A3A44;font:800 13px/1 -apple-system,sans-serif;cursor:pointer';
-    var head = '<h2 style="font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-weight:800;font-size:22px;margin:6px 0 4px;color:#33242C">' + c.title + badge(c.badge) + '</h2>' +
+    var head = '<h2 style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;font-size:22px;margin:6px 0 4px;color:#33242C">' + c.title + badge(c.badge) + '</h2>' +
       '<p style="font-size:12.5px;color:#7A6470;line-height:1.55;margin:0 0 14px">' + c.line + '</p>';
     var body = '';
     if (kind === 'ios') {
