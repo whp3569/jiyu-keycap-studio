@@ -462,13 +462,14 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     if (state !== 'operator') {
       if (entered) location.reload();   /* 로그아웃·계정 변경 → 다시 확인 */
       gate.hidden = false; app.hidden = true;
+      var otherAcct = state === 'denied' || state === 'staff' || state === 'member';
       login.hidden = state !== 'guest';
-      denied.hidden = state !== 'denied';
+      denied.hidden = !otherAcct;
       area.hidden = true;
       $('pwMsg').hidden = false;
       if (state === 'guest') {
         $('gateState').textContent = '운영자 계정으로 로그인하면 열립니다.';
-      } else if (state === 'denied') {
+      } else if (otherAcct) {
         $('gateState').textContent = '이 계정으로는 열 수 없습니다.';
       } else {
         $('gateState').innerHTML = '<b>계정 확인을 할 수 없습니다.</b> 로그인 설정이 닿지 않아 잠근 상태로 둡니다.';

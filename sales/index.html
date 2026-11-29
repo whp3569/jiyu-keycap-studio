@@ -194,7 +194,7 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../assets/contract-store.js?v=7.98"></script>
+<script src="../assets/contract-store.js?v=8.01"></script>
 <script src="../assets/admin-gate.js?v=1"></script>
 <script>
 (function () {
@@ -365,9 +365,9 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
     }
     var s = (st && st.state) || 'off';
     $('gLogin').hidden = s !== 'guest';
-    $('gDenied').hidden = s !== 'denied';
+    $('gDenied').hidden = !(s === 'denied' || s === 'staff' || s === 'member');
     if (s === 'guest') $('gGateState').textContent = '직원 코드가 연결된 구글 계정으로 로그인하면 열립니다.';
-    else if (s === 'denied') $('gGateState').textContent = '이 계정으로는 열 수 없습니다.';
+    else if (s === 'denied' || s === 'staff' || s === 'member') $('gGateState').textContent = '이 계정으로는 열 수 없습니다.';
     else $('gGateState').innerHTML = '<b>계정 확인을 할 수 없습니다.</b> 로그인 설정이 닿지 않아 잠근 상태로 둡니다.';
   }
 
