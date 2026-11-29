@@ -55,6 +55,15 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
 .say{margin-top:10px;font-size:13px;font-weight:700;color:#8F2853;min-height:20px;line-height:1.5}
 .say.bad{color:#C0362F}
 .note{margin:14px 0 0;font-size:11.5px;color:#8E7C88;line-height:1.6;text-align:center}
+/* 나가기 확인 — 진행은 저장되니 아이가 속상하지 않게 */
+.leave{position:fixed;inset:0;background:rgba(61,44,46,.42);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}
+.leave.on{display:flex}
+.leave-card{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 -8px 30px rgba(60,30,45,.2)}
+.leave-card h3{margin:0 0 6px;font-size:15px;color:#B83B6E}
+.leave-card p{margin:0 0 12px;font-size:12.5px;color:#6B5A64;line-height:1.6}
+.leave-card button{width:100%;min-height:48px;border:none;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.leave-card .stay{background:#FF6FA3;color:#fff;box-shadow:0 3px 0 #D94A7E}
+.leave-card .go{background:#FFF0F6;color:#8F2853;box-shadow:0 3px 0 #F5B6CF;margin-top:8px}
 </style>
 </head>
 <body>
@@ -67,7 +76,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
       <div class="sub">CANDY CASTLE ESCAPE · 한 판 5분</div>
     </div>
     <div class="acts">
-      <a href="../cafe/" aria-label="놀이 마당">놀이</a>
+      <a href="../cafe/game.html" id="playLink" aria-label="놀이 마당으로">놀이</a>
       <a href="../links/" aria-label="전체 메뉴">메뉴</a>
     </div>
   </header>
@@ -92,13 +101,36 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   </section>
 
   <p class="note">아이랑 같이 하기 좋은 짧은 방탈출이에요. 정답은 서랍 암호와 마지막 관문 두 곳뿐.</p>
+  <p class="note" id="resumeNote" hidden>지난번에 하던 데서 이어서 하고 있어요.</p>
+</div>
+
+<div class="leave" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+  <div class="leave-card">
+    <h3 id="leaveTitle">놀이 마당으로 나갈까요?</h3>
+    <p>지금 하던 곳은 그대로 저장돼요. 돌아오면 이어서 할 수 있어요.</p>
+    <button type="button" class="stay" id="stayBtn">계속하기</button>
+    <button type="button" class="go" id="goBtn">놀이 마당 가기</button>
+  </div>
 </div>
 
 <script>
 (function () {
   'use strict';
   var state = { stage: 1, hasNote: false, hasStarCandy: false, hasKey: false, drawerOpen: false };
+  var SCREEN = 'room1', KEY = 'paris-candy-v1';
   var $ = function (id) { return document.getElementById(id); };
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ s: state, screen: SCREEN })); } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY); if (!raw) return false;
+      var d = JSON.parse(raw); if (!d || !d.s) return false;
+      state = d.s; SCREEN = d.screen || 'room1';
+      return SCREEN !== 'room1';
+    } catch (e) { return false; }
+  }
   var codeBox = $('codeBox'), sayEl = $('say'), input = $('codeInput'), hintBtn = $('hintBtn');
 
   function say(msg, bad) {
@@ -109,6 +141,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
 
   function render(emoji, html, buttons, stageText) {
     hideCode();
+    save();
     $('stagePill').textContent = stageText || (state.stage + '단계');
     $('scene').innerHTML = '<div class="emoji">' + emoji + '</div><div>' + html + '</div>';
     var items = [];
@@ -130,6 +163,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 
   function room1() {
+    SCREEN = 'room1';
     state.stage = 1;
     render('🍭',
       '달콤한 딸기 향이 나는 비밀의 방에 갇혔어요!<br>문 밖으로 나가려면 <b>황금 사탕 열쇠</b>를 찾아야 해요.',
@@ -141,6 +175,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 
   function desk() {
+    SCREEN = 'desk';
     if (state.drawerOpen) {
       render('🍫', '초콜릿 책상 서랍은 이미 열려 있어요. 안에는 아무것도 없네요!', [
         { label: '↩️ 방 가운데로 돌아가기', fn: room1 }
@@ -184,6 +219,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 
   function shelf() {
+    SCREEN = 'shelf';
     if (state.hasKey) {
       render('🧸', '곰인형이 별사탕을 맛있게 먹으며 활짝 웃고 있어요!', [{ label: '↩️ 돌아가기', fn: room1 }]);
       return;
@@ -201,6 +237,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 
   function door1() {
+    SCREEN = 'door1';
     if (!state.hasKey) {
       render('🚪', '사탕 문이 단단히 잠겨 있어요. 황금 사탕 열쇠가 필요해요!', [{ label: '↩️ 돌아가기', fn: room1 }]);
       return;
@@ -222,6 +259,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 
   function win() {
+    SCREEN = 'win';
     hintBtn.style.display = 'none';
     render('🎉🏰✨',
       '<b>탈출 성공!!</b><br>마법 과자성 밖으로 무사히 나왔어요!<br>오늘도 지유 님과 친구분께 행운만 가득하길 바라요 🍀77777',
@@ -231,8 +269,22 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   function reset() {
     state = { stage: 1, hasNote: false, hasStarCandy: false, hasKey: false, drawerOpen: false };
     hintBtn.style.display = '';
+    try { localStorage.removeItem(KEY); } catch (e) {}
     room1();
   }
+
+  /* 나가기 확인 — 놀이 마당으로 넘어가면 아이가 하던 걸 잃은 느낌이 들지 않게 */
+  var leave = $('leave');
+  $('playLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    leave.classList.add('on');
+    $('stayBtn').focus();
+  });
+  $('stayBtn').addEventListener('click', function () { leave.classList.remove('on'); });
+  $('goBtn').addEventListener('click', function () { window.location.href = '../cafe/game.html'; });
+  leave.addEventListener('click', function (e) { if (e.target === leave) leave.classList.remove('on'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && leave.classList.contains('on')) leave.classList.remove('on'); });
+  window.addEventListener('pagehide', save);
 
   hintBtn.addEventListener('click', function () {
     var msg;
@@ -255,7 +307,12 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
   input.addEventListener('input', function () { input.value = input.value.replace(/[^0-9]/g, '').slice(0, 3); });
 
-  room1();
+  if (load()) {
+    $('resumeNote').hidden = false;
+    ({ room1: room1, desk: desk, shelf: shelf, door1: door1, win: win }[SCREEN] || room1)();
+  } else {
+    room1();
+  }
 })();
 </script>
 <script src="../assets/site-nav.js"></script>
