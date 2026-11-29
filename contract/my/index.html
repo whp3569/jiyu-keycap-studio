@@ -368,6 +368,8 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
   function render(u) {
     paintMe(u);
     view(!!u);
+    /* 동의한 적이 있는 기기에서는 동의 칸을 다시 보여 주지 않는다(로그아웃 뒤에도) */
+    $('consentBox').hidden = PC.auth.consent.given();
     if (!u) { lastEmail = ''; $('list').innerHTML = ''; msg($('listMsg'), ''); $('appCard').hidden = true; $('apHead').hidden = true; paintPts(); return; }
     if (u.email === lastEmail) return;
     lastEmail = u.email;
