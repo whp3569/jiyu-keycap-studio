@@ -482,27 +482,62 @@
     return list.map(function (it, i) { return Object.assign({}, it, { data: full[i] }); });
   }
 
-  /* ---------- 이름+번호로 내 계약 찾기 (서버가 처리) ---------- */
-  async function claim(name, phone) {
+  /* ---------- 발송 창구 공통 호출 (v8.02) ----------
+     창구는 이제 '열쇠'가 아니라 '로그인한 사람'을 본다. 요청마다
+     ① Firebase ID 토큰 ② 요청 시각 ③ HMAC 서명을 붙인다.
+     열쇠는 사이트 JSON 에 실려 누구나 읽을 수 있으므로 서명은 2차 방어일 뿐이다. */
+  function sigText(p) {
+    return String(p.at || '') + '|' + String(p.action || '') + '|' + String(p.doc_no || '') + '|' + String(p.token || '');
+  }
+  function hmacHex(key, msg) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.reject(new Error('no-crypto'));
+    var e = new TextEncoder();
+    return crypto.subtle.importKey('raw', e.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, e.encode(msg)); })
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+  }
+  async function send(p, opt) {
     await init();
     var ep = STORE.send && STORE.send.endpoint;
-    if (!ep) return { ok: false, error: '연결이 아직 없어요.' };
-    var u = await refresh();
-    if (!u) return { ok: false, error: '먼저 로그인해 주세요.' };
+    if (!ep) return { ok: false, status: 0, j: null, error: '연결이 아직 없어요.' };
+    var u = null;
+    if (!(opt && opt.anon)) { try { u = await refresh(); } catch (e) { u = null; } }
+    p.at = new Date().toISOString();
+    p.idToken = (u && u.idToken) || '';
+    try { p.sig = await hmacHex((STORE.send && STORE.send.key) || '', sigText(p)); } catch (e2) { p.sig = ''; }
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
     try {
-      var res = await fetch(ep, {
-        method: 'POST', body: JSON.stringify({
-          key: (STORE.send && STORE.send.key) || '',
-          action: 'claim', idToken: u.idToken,
-          name: String(name || '').trim(), phone: String(phone || '').trim(),
-          require_pin: !!((STORE.cfg && STORE.cfg.claim) || {}).requirePin
-        }), signal: ctl ? ctl.signal : undefined
-      });
+      var res = await fetch(ep, { method: 'POST', body: JSON.stringify(p), signal: ctl ? ctl.signal : undefined });
       clearTimeout(timer);
-      var j = await res.json().catch(function () { return null; });
-      if (!j) return { ok: false, error: '응답을 읽지 못했어요.' };
+      var t = await res.text();
+      var j = null; try { j = JSON.parse(t); } catch (e3) { j = null; }
+      if (!j) return { ok: false, status: res.status, j: null, error: '응답을 읽지 못했어요.' };
+      var st = (j.status !== undefined && j.status !== null) ? j.status : res.status;
+      var ok = (j.ok === true || st === 200 || st === 'sent' || st === 'ok');
+      return { ok: ok, status: st, j: j, http: res.status };
+    } catch (e4) {
+      clearTimeout(timer);
+      return { ok: false, status: 'network', j: null, error: (e4 && e4.name === 'AbortError') ? '응답이 늦어 그만두었어요' : '인터넷 연결을 확인해 주세요.' };
+    }
+  }
+
+  /* ---------- 이름+번호로 내 계약 찾기 (서버가 처리) ---------- */
+  async function claim(name, phone) {
+    await init();
+    var u = await refresh();
+    if (!u) return { ok: false, error: '먼저 로그인해 주세요.' };
+    try {
+      var out = await send({
+        key: (STORE.send && STORE.send.key) || '',
+        action: 'claim',
+        name: String(name || '').trim(), phone: String(phone || '').trim(),
+        require_pin: !!((STORE.cfg && STORE.cfg.claim) || {}).requirePin
+      });
+      if (!out.j) return { ok: false, error: out.error || '응답을 읽지 못했어요.' };
+      var j = out.j;
       if (j.ok === true || j.status === 200) {
         var items = j.items || [];
         /* 서버가 ownerEmail 을 바꿔 주면, 마이페이지 목록(색인)은 내가 만든다. */
@@ -522,7 +557,6 @@
       if (st === 400) return { ok: false, status: 400, error: j.error || '이메일 인증을 먼저 해 주세요.' };
       return { ok: false, status: st, error: j.error || '찾지 못했어요.' };
     } catch (e) {
-      clearTimeout(timer);
       return { ok: false, error: (e && e.name === 'AbortError') ? '응답이 늦어 그만두었어요' : '인터넷 연결을 확인해 주세요.' };
     }
   }
@@ -640,13 +674,11 @@
     if (!ep) return { ok: false, error: 'PDF 저장은 연결되면 바로 돼요.' };
     var body = payloadFromDoc(d, 'pdf');
     body.which = kind || 'contract';
-    var ctl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
     try {
-      var res = await fetch(ep, { method: 'POST', body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
-      clearTimeout(timer);
-      var j = await res.json().catch(function () { return null; });
-      if (!j) return { ok: false, error: '응답을 읽지 못했어요.' };
+      /* PDF 는 메일을 보내지 않는 요청이라 로그인 없이도 만든다(고객 인쇄용). */
+      var out = await send(body, { anon: true });
+      var j = out.j;
+      if (!j) return { ok: false, error: out.error || '응답을 읽지 못했어요.' };
       var st = j.status;
       if (j.ok !== true && !(st === 'sent' || st === 'ok' || st === 200 || st === 'success')) {
         return { ok: false, error: (j.error || ('발송 서버 오류(' + st + ')')) };
@@ -659,7 +691,6 @@
       var enc = await encryptPdf(blobOf(f.base64 || f.data_url), pin);
       return { ok: true, name: name, blob: enc.blob, encrypted: enc.encrypted };
     } catch (e) {
-      clearTimeout(timer);
       return { ok: false, error: (e && e.name === 'AbortError') ? '응답이 늦어 그만두었어요' : '인터넷 연결을 확인해 주세요' };
     }
   }
@@ -1366,7 +1397,25 @@
   }
   function fillTab(w, url) {
     if (!w) return false;
-    try { w.location.replace(url); return true; } catch (e) { return false; }
+    try { w.location.replace(url); } catch (e) { return false; }
+    /* 폰에서 새 탭 이동이 먹지 않아 빈 탭이 그대로면 'PDF 열기' 링크를 남긴다(누르면 그때 열린다) */
+    setTimeout(function () {
+      try {
+        var h = (w.document && w.document.location) ? String(w.document.location.href) : '';
+        if (h.indexOf('about:blank') !== 0) return;
+        w.document.open();
+        w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+          '<meta name="viewport" content="width=device-width,initial-scale=1"><title>출력 화면 · PARIS STUDIO</title></head>' +
+          '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4EA;color:#5B4A55;' +
+          'font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif;text-align:center;padding:24px">' +
+          '<div><p style="font-size:14px;font-weight:800;margin:0 0 14px">출력 화면을 열지 못했어요</p>' +
+          '<a href="' + url + '" style="display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;' +
+          'border-radius:12px;background:#8F4162;color:#fff;text-decoration:none;font-weight:800;font-size:15px">PDF 열기</a>' +
+          '<p style="font-size:12px;color:#7A6470;margin:14px 0 0">인쇄는 PDF 화면에서 공유 → 인쇄로 해 주세요</p></div></body></html>');
+        w.document.close();
+      } catch (e) {}
+    }, 4000);
+    return true;
   }
 
   /* 이 문서만 인쇄 — 인쇄 창이 실제로 열렸는지는 beforeprint 로 확인한다.
@@ -1558,6 +1607,7 @@
       signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
       consent: { text: consentText, given: consentGiven, save: saveConsent } },
     save: save, get: get, mine: mine, claim: claim, claimHash: claimHash, bump: bump, checkPin: checkPin, setPin: setPin, lockState: lockState,
+    send: send, sigText: sigText, hmacHex: hmacHex,
     isOwner: isOwner, isOperator: isOperator,
     pinHashOf: pinHashOf, pinProblem: pinProblem, randomToken: randomToken,
     pdf: pdf, encryptPdf: encryptPdf, payloadFromDoc: payloadFromDoc, download: download, docHTML: docHTML,
