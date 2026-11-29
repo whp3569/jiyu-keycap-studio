@@ -253,6 +253,8 @@
       createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 365 * 864e5).toISOString(),
       version: v.version || ''
     };
+    /* 계약 당시 화면 — 그때의 문서·계좌·조항·금액을 함께 보관한다(읽기 전용) */
+    if (v.snapshot && typeof v.snapshot === 'object') common.snapshot = v.snapshot;
     var out = { contract: null, quote: null };
     if (makeC) {
       var cData = Object.assign({}, common, { kind: 'contract', docNo: v.docs.contract_no, quoteNo: v.docs.quote_no,
