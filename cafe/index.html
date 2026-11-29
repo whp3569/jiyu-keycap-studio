@@ -2735,6 +2735,12 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   .cf-wordmark{height:24px}
 }
 
+/* 381~420px: 라벨까지 넣으면 도구 줄이 화면 밖으로 6px 넘쳐 '관리자'가 잘린다 — 이 구간도 아이콘으로 */
+@media (min-width:381px) and (max-width:420px){
+  .cf-acts .cf-tool .tx{display:none}
+  .cf-acts .cf-tool{padding:0 10px}
+}
+
 /* ---------------------------------------------------------------- 섹션 타이포 (3단 통일) */
 .cf-h1{font-size:var(--ps-fs-title);line-height:var(--ps-lh-title);letter-spacing:var(--ps-ls-title)}
 .cf-h1sub{font-size:var(--ps-fs-sub);line-height:1.55;color:#7E6C88;letter-spacing:-.2px}
