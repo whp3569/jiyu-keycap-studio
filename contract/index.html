@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-notabs>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,7 @@ body{margin:0;background:var(--ps-cream);background-image:radial-gradient(760px 
 a{color:inherit;text-decoration:none}
 [hidden]{display:none !important}
 /* 고정 단추 줄·위쪽 줄에 칸이 가리지 않게 — 스크롤로 칸을 맞출 때 여백을 미리 비워 둔다 */
-html{scroll-padding-top:64px;scroll-padding-bottom:calc(var(--ps-bottom-h) + 28px + env(safe-area-inset-bottom))}
+html{scroll-padding-top:64px;scroll-padding-bottom:24px}
 .top{display:flex;align-items:center;gap:10px;padding:6px 0 2px;font-size:11.5px;flex-wrap:wrap;
  position:sticky;top:0;z-index:45;background:linear-gradient(180deg,rgba(251,244,234,.99) 74%,rgba(251,244,234,.88));
  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -112,28 +112,22 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
 @media (max-width:520px){input,select,textarea{font-size:16px}.itm .q,.itm .ui{font-size:16px}}
 /* 아이폰 안전영역·키보드: 하단 바가 화면 끝에 붙고 본문이 바 높이만큼 비켜 서게 */
 body{overflow-x:clip}
-.ps-shell.ps-has-bottom{padding-bottom:calc(var(--ps-bar-real, 118px) + 32px)}
 .card>h2{flex-wrap:wrap;row-gap:2px}
 .card>h2 .req{white-space:normal;text-align:right}
-html{scroll-padding-bottom:calc(var(--ps-bar-real, 118px) + 28px)}
-/* 하단 고정 바 — 페이지 크림색과 같은 바탕이라 마지막 카드에 붙은 것처럼 보였다.
-   불투명 바탕·윗선·옅은 그림자로 페이지에서 떼어 놓고, 주 단추를 바 폭 전체로 둔다. */
-#bar{bottom:calc(var(--ps-kb,0px));transition:bottom .16s;display:block;min-height:0;
- padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#FFFDF8;
- border-top:1px solid #e9ded4;box-shadow:0 -2px 12px rgba(51,36,44,.06);
- -webkit-backdrop-filter:none;backdrop-filter:none}
-/* 사이트 하단 탭이 있는 화면이면 탭 높이 위로 — 탭과 겹치지 않게 */
-body.ps-has-tabs #bar{bottom:calc(var(--ps-kb,0px) + var(--ps-tabbar-h, 58px) + env(safe-area-inset-bottom))}
-#bar .pri{display:flex;align-items:center;justify-content:center;width:100%;height:52px;min-height:52px;
- border:0;border-radius:14px;background:var(--ps-deep);color:#fff;font:inherit;font-size:15.5px;font-weight:800;
- letter-spacing:-.2px;padding:0 12px;white-space:nowrap}
-/* 더 보기 — 주 단추와 같은 줄에 두지 않는다. 아래 한 줄, 가운데 정렬 텍스트 단추 */
-#bar #moreBtn{display:flex;flex-direction:row;gap:4px;align-items:center;justify-content:center;width:100%;height:44px;min-height:44px;
- margin-top:2px;border:0;background:none;color:var(--ps-ink2);font:inherit;font-size:12.5px;font-weight:700;
- letter-spacing:-.1px;padding:0}
+html{scroll-padding-bottom:40px}
+/* 보내기 줄 — 화면에 고정하지 않고 문서 맨 끝(④ 동의 다음)에 둔다.
+   위 1px 구분선 + 16px 여백, 단추는 좌우 16px 안쪽 전체 폭 48px. */
+#bar{position:static;display:flex;flex-direction:column;min-height:0;
+ margin:18px 0 6px;padding:16px 0 0;border-top:1px solid var(--ps-line);
+ background:none;box-shadow:none;border-radius:0}
+#bar .pri{display:flex;align-items:center;justify-content:center;width:100%;height:48px;min-height:48px;
+ border:0;border-radius:14px;background:var(--ps-deep);color:#fff;font:inherit;font-size:15.5px;font-weight:700;
+ letter-spacing:0;padding:0 12px;white-space:nowrap}
+/* 더 보기 — 보내기 단추 바로 아래 오른쪽 정렬 */
+#bar #moreBtn{display:flex;flex-direction:row;gap:4px;align-items:center;justify-content:flex-end;width:100%;
+ height:44px;min-height:44px;margin-top:8px;border:0;background:none;color:var(--ps-ink2);font:inherit;
+ font-size:12.5px;font-weight:600;letter-spacing:-.1px;padding:0 6px 0 0}
 #bar #moreBtn::after{content:'⌄';font-size:11px;color:var(--ps-dim);margin-left:4px}
-#prog{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, 118px) + 10px)}
-.toast{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, 118px) + 16px)}
 .sheet{bottom:var(--ps-kb,0px);max-height:calc(100% - var(--ps-kb,0px) - 20px);overflow:auto}
 .amtrow{display:grid;grid-template-columns:1fr 74px;gap:8px}
 .help{font-size:11px;color:var(--ps-dim);margin:2px 0 0;line-height:1.55}
@@ -171,14 +165,14 @@ body.ps-has-tabs #bar{bottom:calc(var(--ps-kb,0px) + var(--ps-tabbar-h, 58px) + 
 .foot details{width:100%;font-size:10.5px;color:var(--ps-dim)}
 .foot summary{cursor:pointer;font-weight:800;color:var(--ps-dim)}
 /* 하단 진행 줄 */
-#prog{position:fixed;left:10px;right:10px;bottom:calc(var(--ps-bottom-h) + 10px + env(safe-area-inset-bottom));z-index:59;
+#prog{position:fixed;left:10px;right:10px;bottom:calc(var(--ps-kb,0px) + 16px + env(safe-area-inset-bottom));z-index:59;
  background:rgba(51,36,44,.94);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;
  box-shadow:0 10px 24px -14px rgba(0,0,0,.6);display:none}
 #prog.on{display:block}
 @media (min-width:900px){
-  #bar{padding-left:max(16px, calc((100vw - var(--ps-max)) / 2));padding-right:max(16px, calc((100vw - var(--ps-max)) / 2))}
+  #bar{padding-left:0;padding-right:0}
 }
-.ps-bottom button[disabled]{opacity:.6}
+#bar button[disabled]{opacity:.6}
 /* 더 보기 시트 */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:72;background:var(--ps-paper);border-radius:18px 18px 0 0;
  padding:12px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px -22px rgba(60,30,45,.55);
@@ -218,7 +212,7 @@ body.ps-has-tabs #bar{bottom:calc(var(--ps-kb,0px) + var(--ps-tabbar-h, 58px) + 
 #rateText{margin-top:8px;height:44px}
 .rt{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--ps-line2);background:#fff;font:inherit;
  font-size:12.5px;font-weight:800;color:var(--ps-ink2);cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(var(--ps-bottom-h) + 16px + env(safe-area-inset-bottom));z-index:80;
+.toast{position:fixed;left:50%;bottom:calc(var(--ps-kb,0px) + 20px + env(safe-area-inset-bottom));z-index:80;
  transform:translateX(-50%) translateY(8px);background:rgba(51,36,44,.95);color:#fff;font-size:12px;font-weight:700;
  padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;
  max-width:88vw;text-align:center;line-height:1.5}
@@ -246,7 +240,7 @@ body.ps-has-tabs #bar{bottom:calc(var(--ps-kb,0px) + var(--ps-tabbar-h, 58px) + 
   body[data-print="both"] > #printQuote{page-break-before:always;padding-top:10mm}
   body[data-print] > .pf-head{display:flex !important}
   body[data-print] > .pf-foot{display:flex !important}
-  .ps-shell,.ps-bottom,#prog,.sheet,.scrim,.toast,.top,.draftbar{display:none !important}
+  .ps-shell,#bar,#prog,.sheet,.scrim,.toast,.top,.draftbar{display:none !important}
   #printArea,#printPartner,#printQuote{font-size:10.5pt;line-height:1.7;color:#000;padding:0}
   #printArea .hd,#printPartner h2,#printQuote .hd{text-align:center;font-size:15pt;letter-spacing:.24em;margin:0 0 6pt;font-weight:800}
   #printArea .meta,#printQuote .meta{font-size:8.5pt;color:#333;border-bottom:1pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
@@ -315,10 +309,10 @@ input:focus,select:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0
 .addbtns button{height:48px;border-radius:12px;border-color:#E7DAD2}
 .addbtns .go{background:var(--ps-deep)}
 /* 단추 위계 — 채움은 하나, 높이 48, 모서리 14 */
-.ps-bottom .pri{background:var(--ps-deep)}
+#bar .pri{background:var(--ps-deep)}
 .chips button.on,.chips button[aria-pressed="true"]{background:var(--ps-deep)}
 button{transition:transform .16s ease, background-color .16s ease, border-color .16s ease}
-.card button:active,.ps-bottom button:active,.done-btns button:active,.chips button:active,.addbtn:active{transform:scale(.985)}
+.card button:active,#bar button:active,.done-btns button:active,.chips button:active,.addbtn:active{transform:scale(.985)}
 /* 완료 패널 — 요약 카드 하나 */
 .done{background:#F8FBF7;border-color:#DCE9E1}
 .done h2{font-size:18px;margin:0 0 6px;line-height:1.35}
@@ -362,7 +356,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body>
-<div class="ps-shell ps-has-bottom">
+<div class="ps-shell">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a>
     <nav><a href="../price/">가격</a><a href="my/">내 계약서</a><a href="../partners/">담당자</a><a href="../contact/">문의</a></nav></div>
 
@@ -520,6 +514,12 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         <label class="consent small"><input id="cAgree4" type="checkbox"><div><b>마케팅 정보 수신 (선택)</b><br>동의하지 않아도 계약에는 영향이 없습니다.</div></label>
       </details>
     </section>
+
+    <!-- 보내기 — 화면에 고정하지 않고 문서 맨 끝에 둔다 -->
+    <div id="bar">
+      <button class="pri" type="button" id="doAll">계약서 만들고 본사로 보내기</button>
+      <button type="button" id="moreBtn">더 보기</button>
+    </div>
   </div>
 
   <!-- 완료 -->
@@ -583,10 +583,6 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 </div>
 
 <!-- 하단 -->
-<div class="ps-bottom" id="bar">
-  <button class="pri" type="button" id="doAll">계약서 만들고 본사로 보내기</button>
-  <button type="button" id="moreBtn">더 보기</button>
-</div>
 <div id="prog" role="status" aria-live="polite"></div>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -2001,12 +1997,9 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     }
   }
 
-  /* ---------- 하단 바 높이·키보드 ---------- */
-  function fitBar() {
-    var b = $('bar'); if (!b) return;
-    var h = Math.round(b.getBoundingClientRect().height);
-    if (h > 20) document.documentElement.style.setProperty('--ps-bar-real', h + 'px');
-  }
+  /* ---------- 키보드 ----------
+     보내기 줄은 이제 문서 흐름 안에 있어 위치를 재지 않는다.
+     키보드가 올라올 때 시트·안내가 키보드 위로 오게만 한다. */
   function vvSync() {
     var vv = window.visualViewport, lift = 0;
     if (vv) {
@@ -2014,18 +2007,16 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       if (gap > 100 && vv.height < window.innerHeight * 0.8) lift = gap;
     }
     document.documentElement.style.setProperty('--ps-kb', Math.max(0, lift) + 'px');
-    fitBar();
   }
   window.addEventListener('resize', vvSync);
   window.addEventListener('orientationchange', function () { setTimeout(vvSync, 220); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', vvSync); window.visualViewport.addEventListener('scroll', vvSync); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar).catch(function () {});
 
   /* ---------- 시작 ---------- */
   $('cStart').value = today();
   $('cEnd').value = addYM(new Date(), 12);
   buildPinRow('pinSet'); buildPinRow('pinSet2');
-  fitBar(); vvSync(); renderItems();
+  vvSync(); renderItems();
   amountHelp();
   fitCanvas(true);
   var docQ = new URLSearchParams(location.search).get('doc');
