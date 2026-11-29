@@ -35,18 +35,18 @@ p{margin:0}
   .top nav a{flex:none;padding:5px 0;margin-right:14px}
   .top nav a:last-child{margin-right:0}
 }
-.quick-apply{display:flex;align-items:center;gap:10px;margin:10px 0 0;flex-wrap:wrap}
-.quick-apply .qa-note{flex:1 1 auto;min-width:0;font-size:11px;color:var(--dim);line-height:1.45}
+.quick-apply{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px 0 0;flex-wrap:nowrap}
+.quick-apply .qa-note{flex:none;font-size:11px;color:var(--dim);line-height:1.3;letter-spacing:-.2px;white-space:nowrap}
 .quick-apply .qa-note b{color:var(--deep);font-weight:800}
 .quick-apply a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  height:40px;padding:0 15px;border-radius:11px;
-  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-weight:800;font-size:13.5px;letter-spacing:-.2px;
+  height:44px;padding:0 18px;border-radius:12px;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-weight:800;font-size:15px;letter-spacing:-.3px;
   box-shadow:0 12px 22px -18px rgba(120,50,80,.95)}
 .quick-apply a:active{transform:translateY(1px)}
 @media (max-width:420px){
-  .quick-apply{gap:8px}
+  .quick-apply{gap:7px}
   .quick-apply .qa-note{font-size:10.5px}
-  .quick-apply a{height:38px;padding:0 13px;font-size:13px}
+  .quick-apply a{height:42px;padding:0 15px;font-size:14.5px}
 }
 .comic-wrap{margin-top:16px}
 .comic-wrap img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 18px 36px -32px rgba(80,40,55,.9)}
@@ -139,8 +139,9 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   </div>
 
   <div class="quick-apply">
-    <span class="qa-note"><b>1분</b> · 세 칸이면 끝 · 하루 안에 연락</span>
-    <a href="#form" id="qApply">간편 지원하기 <span aria-hidden="true">↗</span></a>
+    <span class="qa-note">세 가지면</span>
+    <a href="#form" id="qApply">간편 지원 <span aria-hidden="true">↗</span></a>
+    <span class="qa-note">검토 하루</span>
   </div>
 
   <section class="comic-wrap" aria-label="보상 구조 만화">
@@ -189,7 +190,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   <p class="note" style="margin-top:6px">명함 제작 비용은 첫 제작 50%(6,000원)·재제작 20%(2,400원)를 지원합니다. 지원 조건은 회사 정책에 따라 변경될 수 있으며, 변경 시 신청 전에 안내드립니다.</p>
 <p class="note" style="margin-top:6px">근로계약이 아닌 업무위탁(프리랜서·개인사업자) 계약이며, 근로기준법상 근로자에게 적용되는 최저임금·4대보험·퇴직금은 적용되지 않습니다. 정산 기준은 계약 체결과 입금 확인입니다.</p>
 
-  <div class="sticky-cta" id="stickyCta"><a href="#form" id="qApply2">간편 지원하기 <span aria-hidden="true">↗</span></a></div>
+  <div class="sticky-cta" id="stickyCta"><a href="#form" id="qApply2">간편 지원 <span aria-hidden="true">↗</span></a></div>
 
   <form id="form" novalidate style="scroll-margin-top:14px">
     <h2 class="f">지원하기</h2>
