@@ -203,6 +203,7 @@
     var prev = S.user;
     S.user = { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' };
     if (!prev || prev.uid !== u.uid) {
+      entered = {};   /* 다시 로그인해도 계정 구독과 잔액을 새로 받아 온다 */
       var c = readCache();
       S.cache = (c && c.uid === u.uid) ? c : { uid: u.uid, balance: 0, earned: 0, day: today() };
       S.cache.name = S.user.name; S.cache.email = S.user.email; S.cache.photo = S.user.photo;
@@ -447,6 +448,7 @@
 
   function signOut() {
     close();
+    entered = {};
     var was = S.user ? (S.user.email || '') : '';
     var had = S.cache && S.cache.balance != null ? S.cache.balance : null;
     if (!FB || !FB.auth) { S.user = null; S.cache = null; delRaw(K_ACCT); paintAll(); notify(); return; }
