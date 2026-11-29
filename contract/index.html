@@ -622,7 +622,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/mask.js"></script>
-<script src="../assets/contract-store.js"></script>
+<script src="../assets/contract-store.js?v=7.97"></script>
 <script>
 (function () {
   'use strict';
@@ -1384,6 +1384,14 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
   function doPrint(kind) {
     var v = validate(); if (!v) return;
+    /* 폰·인앱 브라우저(카톡·인스타)는 인쇄 창을 열지 못한다 — 인쇄 대신 PDF를 먼저 받게 한다.
+       (영업자용 요약은 PDF가 없어 그대로 인쇄를 시도한다) */
+    if (window.ParisContracts && window.ParisContracts.printBlocked() && kind !== 'partner') {
+      pdfNote('이 화면에서는 인쇄 창이 열리지 않아 PDF로 저장해요 · 파일 앱에서 열어 인쇄해 주세요.');
+      toast('PDF로 저장해요 · 파일 앱에서 인쇄해 주세요');
+      savePdf(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
+      return;
+    }
     if (!window.print) { toast(ui('print_blocked', '이 브라우저는 인쇄를 지원하지 않아요.')); return; }
     var prevTitle = document.title;
     if (kind === 'partner') {

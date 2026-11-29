@@ -711,6 +711,7 @@
     try { a.click(); } catch (e) { window.open(url, '_blank'); }
     setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 3000);
     setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+    return url;
   }
 
   /* ---------- 입금 계좌 ---------- */
@@ -1150,23 +1151,76 @@
     btn.disabled = false;
     if (!r.ok) { msgIn(row, r.error || 'PDF를 만들지 못했어요.'); return; }
     bump(token, 'save');
-    download(r.blob, r.name);
+    var url = download(r.blob, r.name);
+    /* 인앱 브라우저는 내려받기가 조용히 막히기도 한다 — 새 탭으로도 한 번 열어 준다 */
+    if (isInApp() && url) { try { window.open(url, '_blank'); } catch (e) {} }
     msgIn(row, label + ' PDF를 저장했어요' + (r.encrypted ? ' · 열 때 비밀번호 6자리' : ''), true);
     if (opt && opt.onDone) opt.onDone(token, d);
   }
-  function doPrint(btn, row, token, d) {
+  /* 인쇄가 열리지 않는 환경 — 폰(iPhone·Android)과 카톡·인스타 같은 인앱 브라우저에서는
+     window.print() 가 아무 창도 열지 않는다. 눌러도 아무 일이 없는 것처럼 보이던 원인이다. */
+  function printBlocked() {
+    if (typeof window.print !== 'function') return true;
+    if (isInApp()) return true;
+    return /iPhone|iPad|iPod|Android|Mobile/i.test(String(navigator.userAgent || ''));
+  }
+  /* 출력 — 컴퓨터에서는 이 문서만 인쇄하고, 폰·인앱에서는 인쇄 대신 PDF를 먼저 내려받게 한다.
+     파일이 손에 남으므로 파일 앱(또는 다운로드)에서 열어 인쇄할 수 있다. */
+  async function printFlow(token, d, kind, pin) {
+    var k = kind === 'quote' ? 'quote' : 'contract';
+    if (printBlocked()) {
+      var r = await pdf(d, k, pin);
+      if (!r.ok) return { ok: false, mode: 'file', error: r.error || 'PDF를 만들지 못했어요' };
+      if (token) bump(token, 'print');
+      var url = download(r.blob, r.name);
+      if (isInApp() && url) { try { window.open(url, '_blank'); } catch (e) {} }
+      return { ok: true, mode: 'file', name: r.name, url: url };
+    }
     var area = document.getElementById('printArea');
     if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
-    bump(token, 'print');
+    if (token) bump(token, 'print');
     area.innerHTML = docHTML(d);
     document.body.classList.add('printing');
     var saw = false;
-    window.addEventListener('beforeprint', function once() { saw = true; window.removeEventListener('beforeprint', once); });
-    window.print();
-    setTimeout(function () {
+    function onBefore() { saw = true; window.removeEventListener('beforeprint', onBefore); }
+    window.addEventListener('beforeprint', onBefore);
+    try { window.print(); } catch (e) {
       document.body.classList.remove('printing'); area.innerHTML = '';
-      if (!saw) msgIn(row, "인쇄 창이 안 열리면 PDF 내려받기를 눌러 주세요.");
-    }, 1200);
+      return { ok: false, mode: 'print', error: '이 브라우저에서는 인쇄 창이 열리지 않아요' };
+    }
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        document.body.classList.remove('printing'); area.innerHTML = '';
+        resolve({ ok: true, mode: 'print', opened: saw });
+      }, 1200);
+    });
+  }
+  function msgLink(row, text, url, label) {
+    var m = row && row.querySelector('[data-msg]');
+    if (!m) return;
+    m.textContent = '';
+    m.appendChild(document.createTextNode(text));
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = label || '여기서 열기';
+    a.style.cssText = 'color:inherit;font-weight:800;text-decoration:underline';
+    m.appendChild(a);
+    m.style.color = '#3F6B55';
+  }
+  async function doPrint(btn, row, token, d) {
+    var kind = d.kind === 'quote' ? 'quote' : 'contract';
+    var label = kindText(kind);
+    btn.disabled = true;
+    msgIn(row, printBlocked() ? label + ' PDF를 만드는 중…' : '인쇄 창을 여는 중…');
+    var res = await printFlow(token, d, kind);
+    btn.disabled = false;
+    if (!res.ok) { msgIn(row, (res.error || '인쇄하지 못했어요') + ' · PDF 내려받기를 눌러 주세요.'); return; }
+    if (res.mode === 'file') {
+      if (res.url) msgLink(row, 'PDF를 내려받았어요. 파일 앱에서 열어 인쇄해 주세요 · ', res.url, 'PDF 열기');
+      else msgIn(row, 'PDF를 내려받았어요. 파일 앱에서 열어 인쇄해 주세요.', true);
+      return;
+    }
+    msgIn(row, res.opened ? '인쇄 창을 열었어요.' : '인쇄 창이 안 열리면 PDF 내려받기를 눌러 주세요.', !!res.opened);
   }
   async function doShare(btn, row, token, d) {
     var kind = d.kind === 'quote' ? 'quote' : 'contract';
@@ -1260,6 +1314,7 @@
     senderOf: senderOf, maskOrg: maskOrg, kindText: kindText, stateText: stateText, rowOf: rowOf,
     adminRowsHTML: adminRowsHTML, myCardsHTML: myCardsHTML, actButtons: actButtons,
     bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn,
+    printBlocked: printBlocked, printFlow: printFlow, msgLink: msgLink,
     /* 마이페이지가 읽기 전용 보조 자료(지원 상태 등)를 직접 읽을 때 쓰는 도구 */
     fsURL: fsURL, docData: docData, authHeader: authHeader
   };
