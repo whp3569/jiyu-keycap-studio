@@ -144,15 +144,6 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     <h2>③ 확인·서명</h2>
     <div class="doc" id="doc"></div>
     <p class="note" id="partnerNote" hidden></p>
-    <div id="psigBox" style="margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:9px 10px">
-      <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">담당 영업자 서명 <span id="psigState" style="font-weight:600;color:#8a7a86">— 한 번 등록하면 다음 계약부터 자동으로 들어갑니다</span></div>
-      <canvas class="sign" id="psig" width="640" height="220" aria-label="영업자 서명 입력란" style="height:110px"></canvas>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button class="btn" type="button" id="psigSave" style="height:38px;flex:1">이 서명을 등록</button>
-        <button class="btn" type="button" id="psigClear" style="height:38px;flex:1">지우기</button>
-      </div>
-      <img id="psigImg" alt="등록된 영업자 서명" style="display:none;height:74px;margin-top:6px">
-    </div>
     <div style="margin-top:12px">
       <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">고객 서명 (손가락·마우스로 그려 주세요)</div>
       <canvas class="sign" id="sig" width="640" height="300" aria-label="서명 입력란"></canvas>
@@ -304,7 +295,7 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">' +
       '<tr><td style="border:1px solid #ddd;padding:6px 8px;width:50%">고객: ' + esc(v.company) + ' / ' + esc(v.rep) + ' (서명)</td>' +
       '<td style="border:1px solid #ddd;padding:6px 8px">회사: 파리(PARIS) / 박현욱 (서명)</td></tr>' +
-      (pLoad() ? '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px"><div style="font-size:10px;color:#7A6470">담당 영업자 ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' 서명 (전자서명 등록분)</div><img src="' + pLoad() + '" alt="영업자 서명" style="height:56px"></td></tr>' : '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px;font-size:10px;color:#7A6470">담당 영업자 ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + '</td></tr>') + '</table>' +
+      '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px;font-size:10px;color:#7A6470">담당 영업자: ' + esc(v.partner) + ' · 문의 010-8182-3375 (파리 본사)</td></tr></table>' +
       '<p style="font-size:9.5px;color:#7A6470;margin-top:10px">전자서명 확인 기록 — 서명자 ' + esc(v.signer || v.rep) + ' · ' + new Date().toLocaleString('ko-KR') + ' · 기기 ' + esc((navigator.userAgent || '').slice(0, 60)) + '</p>' +
       '<p style="font-size:10px;color:#7A6470;margin-top:6px">담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' · 세금계산서는 별도 안내</p>';
   }
@@ -349,33 +340,6 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     if (!v.amount || v.amount === '0') { $('m2').textContent = '금액을 적어 주세요.'; $('cAmount').focus(); return; }
     $('m2').textContent = ''; show(3);
   };
-
-  /* ---------- 영업자 서명 (한 번 등록) ---------- */
-  var PKEY = 'paris-partner-sign';
-  function pLoad() { try { return localStorage.getItem(PKEY) || ''; } catch (e) { return ''; } }
-  function pShow() {
-    var d = pLoad(), img = $('psigImg');
-    if (d) { img.src = d; img.style.display = 'block'; $('psig').style.display = 'none'; $('psigSave').textContent = '다시 등록'; $('psigState').textContent = '— 등록됨. 계약서에 자동으로 들어갑니다'; }
-    else { img.style.display = 'none'; $('psig').style.display = 'block'; $('psigState').textContent = '— 한 번 등록하면 다음 계약부터 자동으로 들어갑니다'; }
-  }
-  var pcv = $('psig'), pg = pcv.getContext('2d'), pdraw = false, psigned = false;
-  function pfit() { var r = pcv.getBoundingClientRect(); pcv.width = Math.round(r.width * 2); pcv.height = Math.round(r.height * 2); pg.scale(2, 2); pg.lineWidth = 2.2; pg.lineCap = 'round'; pg.strokeStyle = '#1d1d1d'; }
-  setTimeout(pfit, 60);
-  function ppos(e) { var r = pcv.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
-  pcv.addEventListener('pointerdown', function (e) { e.preventDefault(); pdraw = true; psigned = true; var q = ppos(e); pg.beginPath(); pg.moveTo(q.x, q.y); });
-  pcv.addEventListener('pointermove', function (e) { if (!pdraw) return; e.preventDefault(); var q = ppos(e); pg.lineTo(q.x, q.y); pg.stroke(); });
-  pcv.addEventListener('pointerup', function () { pdraw = false; });
-  pcv.addEventListener('pointerleave', function () { pdraw = false; });
-  pcv.addEventListener('touchstart', function (e) { e.preventDefault(); pdraw = true; psigned = true; var q = ppos(e); pg.beginPath(); pg.moveTo(q.x, q.y); }, { passive: false });
-  pcv.addEventListener('touchmove', function (e) { if (!pdraw) return; e.preventDefault(); var q = ppos(e); pg.lineTo(q.x, q.y); pg.stroke(); }, { passive: false });
-  pcv.addEventListener('touchend', function () { pdraw = false; });
-  $('psigSave').onclick = function () {
-    if (!psigned) { $('m3').textContent = '등록할 서명을 먼저 그려 주세요.'; return; }
-    try { localStorage.setItem(PKEY, pcv.toDataURL('image/png')); } catch (e) {}
-    psigned = false; $( 'm3').textContent = '영업자 서명을 등록했습니다. 다음 계약부터 자동으로 들어갑니다.'; pShow();
-  };
-  $('psigClear').onclick = function () { pg.clearRect(0, 0, pcv.width, pcv.height); psigned = false; try { localStorage.removeItem(PKEY); } catch (e) {} pShow(); };
-  pShow();
 
   /* ---------- 서명 ---------- */
   var cv = $('sig'), g = cv.getContext('2d'), drawing = false, signed = false;
