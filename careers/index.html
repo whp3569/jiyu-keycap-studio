@@ -28,6 +28,19 @@ p{margin:0}
 .top{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;gap:12px;padding:12px 0;font-size:12px;border-bottom:1px solid var(--line)}
 .top a{color:var(--deep);font-weight:800}
 .top nav{margin-left:auto;display:flex;gap:12px;color:var(--dim);flex-wrap:wrap}
+@media (max-width:700px){
+  .top{padding:10px 0 9px}
+  .top nav{margin-left:0;width:100%;gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{flex:none;padding:5px 0;margin-right:14px}
+  .top nav a:last-child{margin-right:0}
+}
+.quick-apply{display:block;margin:12px 0 2px}
+.quick-apply a{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;border-radius:14px;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-weight:800;font-size:16px;letter-spacing:-.3px;
+  box-shadow:0 16px 28px -20px rgba(120,50,80,.95)}
+.quick-apply a:active{transform:translateY(1px)}
+.quick-apply span{display:block;text-align:center;font-size:11px;color:var(--dim);margin-top:6px}
 .comic-wrap{margin-top:16px}
 .comic-wrap img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 18px 36px -32px rgba(80,40,55,.9)}
 .comic-cap{font-size:10.5px;color:var(--dim);margin-top:6px;text-align:center}
@@ -118,6 +131,11 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <nav><a href="../about/">소개</a><a href="../brand/">브랜드</a><a href="./">영업 파트너 등록</a><a href="../contact/">문의</a><a href="../badge/">명함</a><a href="../partners/">담당자 확인</a></nav>
   </div>
 
+  <div class="quick-apply">
+    <a href="#form">1분 만에 지원하기 <span aria-hidden="true">↗</span></a>
+    <span>세 가지만 적으면 접수됩니다 · 검토 3일</span>
+  </div>
+
   <section class="comic-wrap" aria-label="보상 구조 만화">
     <a href="../assets/guide/careers-incentive-comic.png" target="_blank" rel="noopener">
       <img src="../assets/guide/careers-incentive-comic.png" alt="6컷 만화 — 아는 가게에서 시작해 성사되면 보상이 생기는 흐름" width="1080" height="1350" loading="lazy">
@@ -135,9 +153,6 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       <li>한 곳을 끝까지 봅니다 — 첫 대화부터 계약, 입금 확인까지.</li>
       <li>현장에서 들은 것을 그대로 가져옵니다. 그것이 다음 제품의 재료가 됩니다.</li>
     </ul>
-
-    <a class="hero-cta" href="#form" id="heroCta">지원서 작성하기 <span aria-hidden="true">↗</span></a>
-    <span class="hero-cta-sub">세 가지만 적으면 1분 · 검토 3일</span>
   </header>
 
   <section class="mini" aria-label="영업 품목 요약">
