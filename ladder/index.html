@@ -286,6 +286,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       p += '<div class="row" data-prow="' + i + '">' +
         '<button type="button" class="ic" data-pop="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목 — 자주 쓰는 내기 고르기">🎁</button>' +
         '<input type="text" maxlength="14" placeholder="' + esc(PPRIZE[i] || '내기 항목') + '" value="' + esc(t) + '" data-p="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목(비우면 ' + esc(PPRIZE[i] || '') + ')">' +
+        '<button type="button" class="del" data-delp="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목 지우기"' + (prizes.length <= MINN ? ' disabled' : '') + '>×</button>' +
         '</div>';
     });
     prizeRows.innerHTML = p;
@@ -355,6 +356,14 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     document.body.style.overflow = '';
   }
   prizeRows.addEventListener('click', function (e) {
+    var d = e.target.closest('[data-delp]');
+    if (d) {
+      if (prizes.length <= MINN) return;
+      prizes.splice(Number(d.dataset.delp), 1);
+      renderRows();
+      statusEl.textContent = '내기 항목을 지웠어요.';
+      return;
+    }
     var b = e.target.closest('[data-pop]');
     if (b) { openPrize(Number(b.dataset.pop)); return; }
     var row = e.target.closest('[data-prow]');
