@@ -66,7 +66,13 @@
   }
 
   /* 지유 작품 카드 — 👀 조회수 · 💗 좋아요 (실제 집계값만, 모르면 그 자리만 비운다) */
-  function fillWorkStats() {
+  function fillWorkStats(tries) {
+    tries = tries || 0;
+    var ready = !!(window.ParisHits && window.ParisHits.get);
+    if (!ready && tries < 15) {              /* counter.js 는 footer 가 늦게 넣는다 — 준비되면 다시 */
+      setTimeout(function () { fillWorkStats(tries + 1); }, 400);
+      return;
+    }
     [].slice.call(document.querySelectorAll('[data-work-stat]')).forEach(function (el) {
       if (el.getAttribute('data-stat-done') === '1') return;
       el.setAttribute('data-stat-done', '1');

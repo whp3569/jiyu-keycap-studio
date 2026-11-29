@@ -301,7 +301,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     if (jiyu && Array.isArray(jiyu.entries)) {
       jiyu.entries.forEach(function (w) {
         /* 만든 사람의 이름·나이·학교는 쓰지 않는다 — 배지와 '직접 만든 작품'만 */
-        rows.push({ title: w.title, desc: w.desc, cat: w.category || '자유', who: '', date: w.date, link: w.link, thumb: w.thumb, example: !!w.example, badge: w.badge || '' });
+        rows.push({ title: w.title, desc: w.desc, cat: w.category || '자유', who: '', date: w.date, link: w.link, thumb: w.thumb, icon: w.icon || '🎮', example: !!w.example, badge: w.badge || '' });
       });
     }
     if (ent && Array.isArray(ent.entries)) {
@@ -325,7 +325,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
       var inner = /^\.\.\//.test(href) || /^\//.test(href);
       if (!ok && !inner) href = '';
       return '<a class="gcard' + (r.example ? ' sample' : '') + '" href="' + esc(href || '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
-        '<div class="gth">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
+        '<div class="gth">' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(r.icon || '🎮')) + '</div>' +
         '<div class="gb"><b>' + esc(r.title || '제목 없음') + '</b>' +
         (r.badge || r.example ? '<span class="gbadge">' + esc(r.badge || '보기 견본') + '</span>' : '') +
         '<span>' + esc(r.desc || '') + '</span>' +
