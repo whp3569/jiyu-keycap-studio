@@ -472,7 +472,7 @@ h1{font-size:30px;color:var(--ink)}
       {n:'브라우니',c1:'#C9A48A',c2:'#6A4430',f:320,d:.24,t:'sine',v:[34]}
     ]},
     office:{label:'사무실 · 퇴사할게요', copy:'퇴사할게요', series:'퇴사할게요', make:officeSvg, vol:.6, items:[
-      {n:'ESC',say:'퇴사할게요요',c1:'#FBF3E6',c2:'#8F4162',f:1200,d:.03,t:'square',v:[8]},
+      {n:'ESC',say:'퇴사할게요',c1:'#FBF3E6',c2:'#8F4162',f:1200,d:.03,t:'square',v:[8]},
       {n:'ENTER',say:'지금?',c1:'#FBF3E6',c2:'#4A6A86',f:900,d:.05,t:'triangle',v:[10]},
       {n:'SPACE',say:'싫어',c1:'#FBF3E6',c2:'#2F6B4F',f:640,d:.08,t:'triangle',v:[14]},
       {n:'SHIFT',say:'안녕',c1:'#FBF3E6',c2:'#8A6440',f:780,d:.04,t:'square',v:[9]},
@@ -528,7 +528,9 @@ h1{font-size:30px;color:var(--ink)}
       });
     }
     var th=T[theme];
-    var useLabel = haptOn();
+    /* 아이폰에서는 진동을 '켜짐'으로 두면 키 위에 숨은 스위치를 얹어 눌림을 가로챘다.
+       (진동 끔에서만 키가 눌리는 문제) — 이제 항상 보통 단추로 그린다. */
+    var useLabel = false;
     grid.innerHTML=th.items.map(function(f,i){
       var tag = useLabel ? 'label' : 'button';
       var attrs = useLabel ? '' : ' type="button"';
@@ -732,10 +734,10 @@ h1{font-size:30px;color:var(--ink)}
     try{ if(window.ParisMission) ParisMission.openCard(theme+'-'+f.n); }catch(e){}
   }
   grid.addEventListener('pointerdown', function(e){
-    if(!haptOn()) return;                     /* 스위치를 얹은 아이폰 키만 */
-    var el=e.target;
-    var b=(el.classList&&el.classList.contains('kp-sw'))?el.parentNode.querySelector('.kp'):el.closest('.kp');
-    if(b) hitKey(b);
+    /* 진동이 켜져 있으면 손이 닿는 순간 한 번 울린다(지원 기기에서만). 키 누름은 click 이 맡는다. */
+    if(!haptOn()) return;
+    var b=e.target.closest?e.target.closest('.kp'):null;
+    if(b) haptic();
   }, true);
   grid.addEventListener('click', function(e){
     var sw=e.target.classList && e.target.classList.contains('kp-sw') ? e.target : null;
