@@ -864,6 +864,7 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
     $('done').hidden = false;
     $('formArea').hidden = true;
     $('bar').hidden = true;
+    $('draftBar').hidden = true;
     openSheet(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     bumpStaff();
@@ -923,7 +924,6 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
   $('toForm').addEventListener('click', function () {
     $('done').hidden = true; $('formArea').hidden = false; $('bar').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setDraftBar(true);
   });
 
   /* ---------- 초기화 ---------- */
