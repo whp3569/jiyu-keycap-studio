@@ -1,7 +1,13 @@
 /* PARIS STUDIO — 로컬 글꼴 (Google Fonts 반복 요청 제거, v7.6)
-   Jua 한글 서브셋을 사이트 안에서 한 번만 받는다. 없는 글자는 시스템 글꼴로 넘어간다. */
+   Jua 전체를 사이트 안에서 한 번만 받는다. (v7.84)
+   - 이전 서브셋(Jua-subset.woff, 347자)은 '노·방·먹·늘·오' 같은 흔한 글자가 빠져
+     같은 제목 안에서 Jua 글자와 시스템 글자가 섞였다(파리 노래방 = 파·리[Jua] + 노·래·방[시스템]).
+   - 지금 파일은 사이트 모든 텍스트에 쓰인 음절(한글 1,006자 포함)을 담은 서브셋이다.
+   - Jua 는 400 한 굵기뿐이라, 굵기를 지정하면 브라우저가 '가짜 굵기'를 지어낸다.
+     font-weight:400 800 으로 이 한 벌이 그 구간을 덮는다고 알려 합성 굵기를 막는다. */
 @font-face{
   font-family:'Jua';
-  src:url('fonts/Jua-subset.woff') format('woff');
-  font-weight:400;font-style:normal;font-display:swap;
+  src:url('fonts/Jua-subset.woff2') format('woff2'),
+      url('fonts/Jua-subset.woff') format('woff');
+  font-weight:400 800;font-style:normal;font-display:swap;
 }

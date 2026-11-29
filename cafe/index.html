@@ -3032,7 +3032,7 @@ button.cf-thumb:focus-visible{outline:3px solid #c48a2e;outline-offset:3px}
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .cf-cine-panel{position:relative;width:min(920px,100%);display:flex;flex-direction:column;gap:9px;outline:none}
 .cf-cine-head{display:flex;align-items:center;gap:9px;color:#FFF9F0;min-width:0}
-.cf-cine-head b{font-family:var(--font-d,Jua),sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px;
+.cf-cine-head b{font-family:'Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:17px;letter-spacing:-.3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-cine-head span{font-size:11.5px;font-weight:800;color:#F2C6D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-cine-x{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
@@ -3052,15 +3052,27 @@ body.cf-locked{overflow:hidden}
 .cf-media .meta{display:block;padding:14px 16px;border-top:1px solid rgba(180,87,122,.12)}
 .cf-media .meta b{display:block;font-size:16px;font-weight:800;letter-spacing:-.4px;color:var(--ps-ink)}
 .cf-media .meta i{display:block;margin-top:3px;font-style:normal;font-size:12.5px;color:#8E7C9A}
-/* 더 보기 카드 (v6.2) */
-.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 더 보기 카드 (v6.2 · 제목 줄 맞춤 v7.86)
+   - 제목은 Jua 400 한 굵기만 쓴다. 굵기를 지정하면 브라우저가 가짜 굵기를 지어내
+     같은 단어 안에서 글자마다 굵기가 달라 보인다(2026-11-29 실측: '파리 노래방'의 노·방만 굵었다).
+   - 이모지는 제목 글자 흐름에서 빼서 줄높이·베이스라인을 흔들지 않게 한다.
+   - 카드를 세로 flex로 두고 설명을 늘려, 설명 줄 수가 달라도 제목·단추 위치가 같다. */
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
 [data-view="web"] .more-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-.more-card{display:block;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid rgba(180,87,122,.18);
-  box-shadow:0 12px 26px -26px rgba(90,30,60,.7);text-decoration:none;color:inherit;transition:transform .16s}
+.more-card{display:flex;flex-direction:column;padding:13px 14px;border-radius:16px;background:#fff;
+  border:1px solid rgba(180,87,122,.18);box-shadow:0 12px 26px -26px rgba(90,30,60,.7);
+  text-decoration:none;color:inherit;transition:transform .16s}
 .more-card:hover{transform:translateY(-2px)}
-.more-card b{display:block;font-family:var(--font-d,Jua),sans-serif;font-size:15px;color:var(--ps-ink,#33242C)}
-.more-card p{font-size:11px;color:#8E7C9A;line-height:1.5;margin:5px 0 8px}
-.more-card span{font-size:11px;font-weight:800;color:var(--ps-rose-deep,#8F4162)}
+.more-card b{display:block;height:22px;min-height:22px;
+  font-family:'Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+  font-weight:400;font-size:15px;line-height:22px;letter-spacing:-.2px;color:var(--ps-ink,#33242C);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more-card b .em{display:inline-block;vertical-align:baseline;margin-right:4px;
+  font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;
+  font-size:13px;line-height:1;font-weight:400}
+.more-card p{flex:1 1 auto;font-size:11px;color:#8E7C9A;line-height:1.5;margin:5px 0 8px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more-card>span{margin-top:auto;font-size:11px;font-weight:800;color:var(--ps-rose-deep,#8F4162)}
 .cf-vstack{display:flex;flex-direction:column;gap:14px}
 /* 동적 썸네일 (v6.1) */
 .cf-media .thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
@@ -3073,7 +3085,8 @@ body.cf-locked{overflow:hidden}
 .cf-media .thumb .dur{position:absolute;top:9px;right:9px;font-size:10.5px;font-weight:800;color:#fff;
   background:rgba(20,14,20,.7);padding:2px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
 .cf-media .thumb .ovt{position:absolute;left:11px;right:11px;bottom:10px;color:#FFF9F0;
-  font-family:var(--font-d,Jua),sans-serif;font-size:15px;letter-spacing:-.3px;line-height:1.25;
+  font-family:'Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-weight:400;
+  font-size:15px;letter-spacing:-.3px;line-height:1.25;
   text-shadow:0 1px 10px rgba(0,0,0,.4)}
 .cf-media .thumb{transition:transform .25s ease}
 .cf-media:hover .thumb{transform:scale(1.012)}
@@ -3198,8 +3211,8 @@ body.cf-locked{overflow:hidden}
           padding-right:calc(12px + env(safe-area-inset-right,0px))}
 }
 .cf-install{position:fixed;left:12px;right:12px;z-index:520;
-  /* 하단 탭줄(높이 56px) 위로 띄운다 — 46px이면 탭 위쪽 10px를 덮어 그 가장자리를 눌러도 배너가 잡혔다(2026-11-29 실측) */
-  bottom:calc(62px + env(safe-area-inset-bottom,0px));
+  /* 하단 탭줄(60px + 안전역역) 위로 띄운다 — 탭바는 화면 아래에 고정되어 있다(2026-11-29) */
+  bottom:calc(68px + env(safe-area-inset-bottom,0px));
   display:flex;align-items:center;gap:10px;padding:11px 12px;
   background:#FFFDFA;border:1px solid rgba(180,87,122,.28);border-radius:14px;
   box-shadow:0 16px 34px -20px rgba(90,40,60,.6);
@@ -3291,6 +3304,7 @@ body.cf-locked{overflow:hidden}
     <a class="cf-tab" href="../brand/"><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
     <a class="cf-tab" href="../badge/"><span class="em" aria-hidden="true">🪪</span>명함</a>
     <a class="cf-tab" href="../partners/"><span class="em" aria-hidden="true">🧑‍💼</span>담당자</a>
+    <a class="cf-tab" href="../contract/my/"><span class="em" aria-hidden="true">👤</span>마이</a>
   </nav>
 
   <!-- ================= 본문(한 페이지 스크롤) ================= -->
@@ -3583,11 +3597,11 @@ body.cf-locked{overflow:hidden}
         <div class="more-grid" data-jiyu-works="more">
           <a class="more-card" href="../karaoke/"><b>파리 노래방</b><p>유튜브 반주로 한 곡 — 검색하고 바로 부르기</p><span>열기 →</span></a>
           <a class="more-card" href="../piano/"><b>파리 피아노</b><p>32곡·매장 모드 — 바로 연주</p><span>열기 →</span></a>
-          <a class="more-card" href="../piano-school/"><b>🎓 피아노 교습소</b><p>화면 건반으로 배우는 5단계 — 자세부터 두 손까지</p><span>배우기 →</span></a>
+          <a class="more-card" href="../piano-school/"><b><span class="em" aria-hidden="true">🎓</span>피아노 교습소</b><p>화면 건반으로 배우는 5단계 — 자세부터 두 손까지</p><span>배우기 →</span></a>
           <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 화면</p><span>열기 →</span></a>
           <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
           <a class="more-card" href="../contact/"><b>상담·체험 신청</b><p>매장 이름과 원하는 것만 — 영업일 1~2일 연락</p><span>신청 →</span></a>
-          <a class="more-card" href="../diagnose/"><b>🔎 홈페이지 무료 진단</b><p>가게 홈페이지 주소만 넣으면 4가지 점검 — 무료</p><span>진단하기 →</span></a>
+          <a class="more-card" href="../diagnose/"><b><span class="em" aria-hidden="true">🔎</span>홈페이지 무료 진단</b><p>가게 홈페이지 주소만 넣으면 4가지 점검 — 무료</p><span>진단하기 →</span></a>
           <a class="more-card" href="../demo/"><b>매장 체험 링크</b><p>이름·색·소리를 넣으면 우리 매장 게임 링크</p><span>만들기 →</span></a>
           <!-- 지유 작품 카드는 data/jiyu-works.json 에서 자동으로 붙는다 (assets/play-yard.js) -->
         </div>

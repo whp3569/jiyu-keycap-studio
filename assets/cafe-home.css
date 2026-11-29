@@ -25,11 +25,36 @@ body,.cf-page,.cf-view{
 }
 .cf-tab,.cf-ic,.cf-tool,.cf-brand,.cfh-play,.cfh-go,.cfh-price,.cfh-bubble-x{transition:background var(--cf-t,160ms) ease,color var(--cf-t,160ms) ease,transform var(--cf-t,160ms) ease,box-shadow var(--cf-t,160ms) ease}
 
-/* 하단 탭 — 손가락 44px, 줄이 길면 옆으로 밀린다(탭 폭이 좁아 옆 탭이 눌리던 문제) */
+/* 하단 탭 — 열 칸(마이 포함)이 360·390 한 줄에 선다 (v7.84)
+   이전: flex:0 0 auto + min-width:64px → 9칸 합 608px 이라 화면을 넘어 옆으로 밀려야 했다.
+   지금: 글자 폭만큼만 차지하고(줄어들 수 있게) 남는 폭을 나눠 가진다.
+   라벨은 줄이지 않는다(사용자 지시: '메뉴·판매'·'파리 보드' 원문 유지) — 글자·간격만 줄인다. */
 .cf-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px}
 .cf-tabs::-webkit-scrollbar{display:none}
-.cf-tab{flex:0 0 auto;min-width:64px;height:44px;padding:0 12px;font-size:12px}
+.cf-tab{flex:1 1 auto;min-width:0;height:44px;padding:0 2px;font-size:12px;white-space:nowrap}
 .cf-tab .em{font-size:13px}
+
+/* 모바일: 화면 아래 고정 (2026-11-29 사용자 지시 — 문서 끝이 아니라 눈에 늘 붙어 있게)
+   - 본문(.cf-main)에 탭 높이만큼 아래 여백을 줘서 마지막 내용이 탭에 가리지 않는다.
+   - 높이 기준값은 --cf-tabbar-h 하나로 두고 '홈 화면에 추가' 배너도 이 값을 쓴다. */
+[data-view="mobile"] .cf-page{--cf-tabbar-h:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:0}
+/* 본문 끝이 탭에 가리지 않게 — 스크롤 끝에 탭 높이만큼 여백을 둔다 */
+[data-view="mobile"] .cf-scroll{padding-bottom:calc(var(--cf-tabbar-h) + 8px)}
+/* 겹쳐 열리는 화면(관리자·광고·게임)도 탭 위에서 끝난다 */
+[data-view="mobile"] .cf-view{bottom:var(--cf-tabbar-h)}
+[data-view="mobile"] .cf-tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;max-width:540px;margin:0 auto;
+  gap:1px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid rgba(140,110,160,.18);background:rgba(255,253,250,.96);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 -10px 26px -22px rgba(60,20,90,.45)}
+[data-view="mobile"] .cf-tabs .cf-tab{flex:1 1 auto;min-width:0;gap:1px;padding:0 1px;
+  font-size:9.5px;letter-spacing:-.35px;justify-content:center;align-items:center}
+[data-view="mobile"] .cf-tabs .cf-tab .em{font-size:16px}
+@media (max-width:360px){
+  [data-view="mobile"] .cf-tabs .cf-tab{font-size:9px;letter-spacing:-.45px}
+  [data-view="mobile"] .cf-tabs .cf-tab .em{font-size:15px}
+}
 
 /* ---------------------------------------------------------------- 1. 첫 화면 */
 .cf-sec-home{padding-top:8px}
