@@ -145,11 +145,13 @@
       }, false));
     }
     if (missingHome) {
-      /* 카페(통합 홈) 안이나 카페에 embed된 놀이에서는 '홈'은 스튜디오 첫 화면이 아니라 카페 홈으로 간다.
-         스튜디오 첫 화면으로 튕기면 카페 여정이 끊긴다(현욱 님 지적, 2026-11-29). */
-      var inCafe = /\/cafe(\/|$)/.test(location.pathname) || (window.top !== window.self);
+      /* 카페·놀이 페이지에서는 '홈'이 스튜디오 첫 화면이 아니라 파리 카페로 간다.
+         스튜디오 첫 화면으로 튕기면 카페 여정이 끊긴다(현욱 님 지적, 2026-11-29).
+         카페에 embed된 놀이(iframe)는 부모창을 직접 옮긴다. */
+      var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+      var inCafe = /^\/(cafe|piano|piano-school|karaoke|ladder|yut|omok|candy|card|clover|event|contest|jiyu|taste|shop|board)(\/|$)/.test(path) || (window.top !== window.self);
       var HOME = inCafe ? (ROOT + 'cafe/') : ROOT;
-      wrap.appendChild(pill('홈', '', function () {
+      wrap.appendChild(pill(inCafe ? '카페' : '홈', '', function () {
         if (window.top !== window.self) {
           try { window.top.location.href = HOME; return; } catch (e) {}
         }
@@ -163,7 +165,11 @@
   function run() {
     if (!document.body) return;
     var st = hasExit();
-    buildChip(!st.home, !st.back);
+    /* 카페 안 놀이 페이지(/piano/·/karaoke/ 등)는 화면 맨 밑 메뉴가 없어져 길을 잃는다.
+       자기 홈 링크가 있어도 '카페' 단추를 꼭 붙인다. (/cafe/ 자체는 자기 탭바가 있다) */
+    var p = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+    var cafeChild = /^\/(piano|piano-school|karaoke|ladder|yut|omok|candy|card|clover|jiyu|taste|event)(\/|$)/.test(p) || (window.top !== window.self);
+    buildChip(cafeChild ? true : !st.home, !st.back);
   }
 
   /* 바깥 링크는 새 탭 */
