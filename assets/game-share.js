@@ -316,6 +316,8 @@
         'border-radius:999px;background:#FEE500;color:#3C1E1E;font-family:inherit;font-size:12px;font-weight:800;' +
         'white-space:nowrap;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}' +
       '.gs-pill:active{transform:translateY(1px)}' +
+      '.gs-pill.gs-compact{padding:0 9px;gap:4px}' +
+      '@media (max-width:404px){.gs-pill .gs-word{display:none}.gs-pill{padding:0 10px}}' +
       '.gs-pill .gs-plus{font-size:10.5px;font-weight:800;color:#8A6D00;letter-spacing:-.2px}' +
       '.gs-pill svg{width:14px;height:14px;flex:none}' +
       '#gsSheet{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;justify-content:center}' +
@@ -343,18 +345,20 @@
       '#gsSheet .gs-url{margin:2px 0 12px;font-size:10px;color:#A894A0;word-break:break-all;line-height:1.4}' +
       '#gsSheet .gs-close{width:100%;min-height:44px;border:0;border-radius:13px;background:#F3E7EC;color:#5A3A48;' +
         'font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
-      'html.gs-lock{overflow:hidden}';
+      'html.gs-lock{overflow:hidden}' +
+      'html.gs-lock #pgExit{display:none !important}';
     document.head.appendChild(st);
   }
 
-  function pill(g, path) {
+  function pill(g, path, compact) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'gs-pill';
+    b.className = 'gs-pill' + (compact ? ' gs-compact' : '');
     b.setAttribute('data-game-share', '');
     b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 10포인트 받기');
     b.title = '공유하면 +10P · 링크로 처음 온 사람도 +10P';
-    b.innerHTML = '<span aria-hidden="true">💬</span>카톡 공유 <i class="gs-plus">+10P</i>';
+    b.innerHTML = '<span aria-hidden="true">💬</span>' + (compact ? '' : '<span class="gs-word">카톡 공유</span> ') +
+      '<i class="gs-plus">+10P</i>';
     b.addEventListener('click', function (e) {
       e.preventDefault();
       if (kakaoReady()) return kakaoShare(g, path);
@@ -366,9 +370,11 @@
 
   function placePill(g, path) {
     if (document.querySelector('[data-game-share]')) return;
-    var meta = document.querySelector('.play-meta') || document.querySelector('.cl-meta') || document.querySelector('[data-share-host]');
+    var slot = document.querySelector('[data-share-host]');
+    var meta = slot || document.querySelector('.play-meta') || document.querySelector('.cl-meta');
     if (!meta) return;
-    var btn = pill(g, path);
+    var compact = !!(slot && (slot.getAttribute('data-share-host') === 'compact' || slot.hasAttribute('data-compact')));
+    var btn = pill(g, path, compact);
     var like = meta.querySelector('.pm-like') || meta.querySelector('[data-like]');
     if (like && like.parentNode === meta) meta.insertBefore(btn, like);
     else meta.appendChild(btn);

@@ -322,7 +322,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var field = $('field'), boardEl = $('board');
   var hudEl = $('hud'), traysEl = $('trays'), sticksEl = $('sticks');
   var throwBtn = $('throwBtn'), msgEl = $('msg'), resEl = $('res');
-  var turnDot = $('turnDot'), turnName = $('turnName');
+  var turnDot = $('turnIcon'), turnName = $('turnName');   /* 머리 그림 id 는 turnIcon — turnDot 은 없는 id 라 render 가 멈추던 것(2026-11-29) */
 
   var playerCount = 2;
   var players = [];
