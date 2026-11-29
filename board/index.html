@@ -680,6 +680,13 @@ body{background:linear-gradient(168deg,#FFF8F2 0%,#FFEFF6 36%,#EEF3FF 70%,#F7F0F
 @media (max-width:430px){
   [data-view="mobile"] .kb-navbtn{width:30px;height:28px;padding:0;justify-content:center}
   [data-view="mobile"] .kb-navbtn .lb{display:none}
+  /* 390폭에서 브랜드+탭7개+보기전환이 한 줄에 들어가지 못해 탭이 제목 위로 겹치고 눌리지 않았다.
+     브랜드와 전환은 첫 줄, 탭은 둘째 줄로 내린다 (2026-11-29 실측). */
+  [data-view="mobile"] .kb-top{flex-wrap:wrap;row-gap:6px}
+  [data-view="mobile"] .kb-brand{flex:1 1 auto}
+  [data-view="mobile"] .kb-nav{order:3;width:100%;justify-content:flex-start;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+  [data-view="mobile"] .kb-nav::-webkit-scrollbar{display:none}
 }
 @media (max-width:379px){
   .sf-ln{font-size:7.5px}

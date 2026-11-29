@@ -3185,7 +3185,8 @@ body.cf-locked{overflow:hidden}
           padding-right:calc(12px + env(safe-area-inset-right,0px))}
 }
 .cf-install{position:fixed;left:12px;right:12px;z-index:520;
-  bottom:calc(46px + env(safe-area-inset-bottom,0px));
+  /* 하단 탭줄(높이 56px) 위로 띄운다 — 46px이면 탭 위쪽 10px를 덮어 그 가장자리를 눌러도 배너가 잡혔다(2026-11-29 실측) */
+  bottom:calc(62px + env(safe-area-inset-bottom,0px));
   display:flex;align-items:center;gap:10px;padding:11px 12px;
   background:#FFFDFA;border:1px solid rgba(180,87,122,.28);border-radius:14px;
   box-shadow:0 16px 34px -20px rgba(90,40,60,.6);

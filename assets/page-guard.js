@@ -99,21 +99,23 @@
 
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '');
-    /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
-       지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
-    if (old && old.getAttribute('data-key') === key) return;
-    if (old) old.remove();
-    if (!missingHome && !missingBack) return;
     var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs');
     var tabsVisible = tabs && css(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 10;
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;
     var lift = tabsVisible ? 74 : (barVisible ? 76 : 14);
+    /* 단추 자리(하단 탭 유무)까지 key에 넣는다 — 단추를 먼저 만들고 하단 탭이 나중에 붙으면
+       lift가 14로 남아 탭 바 밑에 깔리던 문제(2026-11-29 실측). 상태가 바뀌면 다시 만든다. */
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_');
+    /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
+       지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
+    if (old && old.getAttribute('data-key') === key) return;
+    if (old) old.remove();
+    if (!missingHome && !missingBack) return;
 
     var wrap = document.createElement('div');
     wrap.id = GUARD_ID;
-    wrap.setAttribute('data-key', (missingHome ? 'h' : '') + (missingBack ? 'b' : ''));
+    wrap.setAttribute('data-key', key);
     wrap.setAttribute('role', 'navigation');
     wrap.setAttribute('aria-label', '나가는 길');
     /* 넓은 인쇄용 종이(210mm)처럼 줄여서 보는 페이지 —
@@ -127,7 +129,7 @@
       ].join(';');
     } else {
     wrap.style.cssText = [
-      'position:fixed', 'left:10px', 'z-index:60',
+      'position:fixed', 'left:10px', 'z-index:72',
       'bottom:calc(' + lift + 'px + env(safe-area-inset-bottom,0px))',
       'display:flex', 'gap:6px', 'align-items:center',
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'
