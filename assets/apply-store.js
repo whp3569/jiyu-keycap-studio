@@ -204,6 +204,17 @@
   }
   function itURL(method) { return 'https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + encodeURIComponent(key()); }
   function continueURL(next) { return location.origin + ROOT + String(next || 'contract/my/').replace(/^\//, ''); }
+  function authError(msg) {
+    var m = String(msg || '');
+    if (/QUOTA_EXCEEDED/.test(m)) return '오늘 보낼 수 있는 확인 메일 수를 다 썼어요. 내일 다시 시도해 주세요.';
+    if (/TOO_MANY_ATTEMPTS/.test(m)) return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
+    if (/UNAUTHORIZED_DOMAIN|UNAUTHORIZED_CONTINUE/.test(m)) return '지금 주소에서는 확인 메일을 보낼 수 없어요.';
+    if (/INVALID_EMAIL/.test(m)) return '이메일 주소를 확인해 주세요.';
+    if (/EMAIL_NOT_FOUND/.test(m)) return '이 주소로는 확인 메일을 보낼 수 없어요.';
+    if (/OPERATION_NOT_ALLOWED/.test(m)) return '이메일 로그인이 아직 꺼져 있어요.';
+    if (/NETWORK|Failed to fetch/i.test(m)) return '인터넷 연결을 확인해 주세요.';
+    return '메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
   function sendLink(email, next) {
     return init().then(function () {
       if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
@@ -213,7 +224,7 @@
       });
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (j) {
-        if (!res.ok) throw new Error((j && j.error && j.error.message) || ('메일을 보내지 못했어요 (HTTP ' + res.status + ')'));
+        if (!res.ok) throw new Error(authError((j && j.error && j.error.message) || ('HTTP ' + res.status)));
         try { localStorage.setItem('paris-contract-email', email); } catch (e) {}
         return true;
       });
@@ -430,7 +441,7 @@
     init: init, get store() { return STORE; }, ROOT: ROOT,
     STATUS: STATUS, MAIL_KIND: MAIL_KIND,
     statusLabel: statusLabel, statusPlan: statusPlan,
-    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator },
+    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator, authError: authError },
     save: save, get: get, list: list, mine: mine,
     setStatus: setStatus, setInterview: setInterview, setMemo: setMemo, logMail: logMail, remove: remove,
     mailFor: mailFor, mailToURL: mailToURL, fmtWhen: fmtWhen,

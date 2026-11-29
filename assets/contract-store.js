@@ -142,6 +142,15 @@
     return 'https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + encodeURIComponent(key());
   }
   function continueURL() { return location.origin + ROOT + 'contract/my/'; }
+  function authErr(msg) {
+    var m = String(msg || '');
+    if (/QUOTA_EXCEEDED/.test(m)) return '오늘 보낼 수 있는 확인 메일 수를 다 썼어요. 내일 다시 시도해 주세요.';
+    if (/TOO_MANY_ATTEMPTS/.test(m)) return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
+    if (/UNAUTHORIZED_DOMAIN|UNAUTHORIZED_CONTINUE/.test(m)) return '지금 주소에서는 확인 메일을 보낼 수 없어요.';
+    if (/INVALID_EMAIL/.test(m)) return '이메일 주소를 확인해 주세요.';
+    if (/OPERATION_NOT_ALLOWED/.test(m)) return '이메일 로그인이 아직 꺼져 있어요.';
+    return '메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
   async function sendLink(email) {
     await init();
     if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
@@ -150,7 +159,7 @@
       body: JSON.stringify({ requestType: 'EMAIL_SIGNIN', email: email, continueUrl: continueURL(), canHandleCodeInApp: true })
     });
     var j = await res.json().catch(function () { return null; });
-    if (!res.ok) throw new Error((j && j.error && j.error.message) || ('메일을 보내지 못했어요 (HTTP ' + res.status + ')'));
+    if (!res.ok) throw new Error(authErr((j && j.error && j.error.message) || ('HTTP ' + res.status)));
     try { localStorage.setItem('paris-contract-email', email); } catch (e) {}
     return true;
   }
