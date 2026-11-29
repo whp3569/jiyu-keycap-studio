@@ -656,7 +656,7 @@ img{max-width:100%;height:auto}
     </div>
     <div class="k6-chips">
       <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
-      <span class="k6-chip p" data-rw-points hidden>P <b>0</b></span>
+      <a class="k6-chip p" data-rw-points href="../cafe/" title="포인트 — 파리 카페에서 보기" aria-label="포인트 확인하기, 파리 카페로" hidden>P <b>0</b></a>
       <span class="k6-chip lv" data-rw-level hidden>Lv1</span>
       <span data-share-host="compact" style="display:inline-flex"></span>
           </div>
@@ -1816,7 +1816,7 @@ window.V6_SONGS = [
     var hb = $('barHap');
     if (hb) {
       var lvNow = DB.haptic | 0;
-      Array.prototype.forEach.call(hb.children, function (b) {
+      Array.prototype.forEach.call(hb.querySelectorAll('button[data-hap]'), function (b) {
         var on = (+b.getAttribute('data-hap') | 0) === lvNow;
         b.setAttribute('aria-checked', on ? 'true' : 'false');
         b.classList.toggle('on', on);
@@ -1835,7 +1835,7 @@ window.V6_SONGS = [
     n = Math.max(0, Math.min(3, n | 0));
     var changed = (DB.haptic | 0) !== n;
     DB.haptic = n; saveDB(); paintBar();
-    if (focusIt) { var hb = $('barHap'); var b = hb && hb.children[n]; if (b && b.focus) b.focus(); }
+    if (focusIt) { var hb = $('barHap'); var b = hb && hb.querySelector('button[data-hap="' + n + '"]'); if (b && b.focus) b.focus(); }
     if (changed) { buildKeys(); layout(); if (panelOn) openSettings(); }
     if (changed && DB.haptic) haptic('combo');
   }
@@ -2017,6 +2017,14 @@ window.V6_SONGS = [
       head.addEventListener('pointerup', endDrag);
       head.addEventListener('pointercancel', endDrag);
     }
+    /* 포인트 칩 — 카페에 embed된 경우엔 카드 안이 아니라 사이트 전체를 파리 카페로 옮긴다 */
+    var pchip = document.querySelector('a[data-rw-points]');
+    if (pchip) pchip.addEventListener('click', function (e) {
+      if (window.top !== window.self) {
+        e.preventDefault();
+        try { window.top.location.href = pchip.href; } catch (err) { location.href = pchip.href; }
+      }
+    });
     var pclose = $('k6PClose');
     if (pclose) pclose.addEventListener('click', function () {
       /* 같은 스위치를 그 자리에서 넘기는 느낌 — 손잡이가 넘어간 뒤 올라간다 */
