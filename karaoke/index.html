@@ -119,8 +119,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 /* 재생 화면 위 겹침 — 자동재생이 막히면 '▶ 재생', 임베드가 막히면 '유튜브에서 열기' (v7.11) */
 .player{position:absolute;inset:0;z-index:1}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.tap{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
-  padding:0;border:0;background:rgba(18,11,15,.42);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;
+  display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tap b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;
   background:linear-gradient(160deg,#C56687,#8F4162);color:#FFFDF8;font-size:14px;font-weight:800;letter-spacing:-.2px;
   box-shadow:0 10px 22px -12px #000,inset 0 1px 0 rgba(255,255,255,.26)}
@@ -1026,6 +1026,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
         onStateChange: function (e) {
           if (current !== song.no) return;
           paintCtl(e.data);
+          if (e.data === 1 || e.data === 3 || e.data === 5) loadBox.hidden = true;   /* 광고가 먼저 나와도 덮개를 내린다 */
           if (e.data === 1) checkPlaying(song);
           if (e.data === 0) {
             try { if (window.ParisPoints) window.ParisPoints.earn(5, 'karaoke', '노래 한 곡 끝까지'); } catch (err) {}
@@ -1157,6 +1158,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     try { t = player.getCurrentTime() || 0; } catch (e) {}
     try { d = (player.getDuration && player.getDuration()) || 0; } catch (e) {}
     stTime.textContent = mmss(t) + ' / ' + mmss(d);
+    if (t > 0 && !loadBox.hidden) loadBox.hidden = true;
     lyricSync(t);
   }
 
