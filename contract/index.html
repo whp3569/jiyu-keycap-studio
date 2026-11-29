@@ -228,6 +228,8 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
   body[data-print="full"] > #printArea{display:block !important}
   body[data-print="partner"] > #printPartner{display:block !important}
   body[data-print="quote"] > #printQuote{display:block !important}
+  body[data-print="both"] > #printArea,body[data-print="both"] > #printQuote{display:block !important}
+  body[data-print="both"] > #printQuote{page-break-before:always;padding-top:10mm}
   body[data-print] > .pf-head{display:flex !important}
   body[data-print] > .pf-foot{display:flex !important}
   .ps-shell,.ps-bottom,#prog,.sheet,.scrim,.toast,.top,.draftbar{display:none !important}
@@ -248,6 +250,84 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
   .pf-body{padding-top:12mm;padding-bottom:8mm}
   .no-print{display:none !important}
 }
+/* ---------- v7.74 다듬기 — 여백 8px 격자·타이포 위계·단추 위계 ---------- */
+.ps-shell{font-size:15px;line-height:1.65}
+.ps-head h1{font-size:26px;letter-spacing:-.6px;line-height:1.25}
+@media (min-width:600px){.ps-head h1{font-size:34px}}
+.ps-head .sub{font-size:13px;color:var(--ps-ink2);margin-top:4px}
+.card{padding:16px;margin-top:16px;border:1px solid #EFE4DB;border-radius:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+.card>h2{font-size:17px;margin:0 0 12px;gap:8px}
+.no{width:24px;height:24px;font-size:12px}
+.req{font-size:11px;letter-spacing:-.1px}
+.fld{margin-bottom:12px}
+.fld>span{font-size:12px;color:#5E4B56;margin-bottom:6px}
+input,select{height:48px;border-color:#E7DAD2;border-radius:12px;font-size:15px;padding:0 14px}
+input:focus,select:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0}
+.lbl{margin:16px 0 8px;font-size:12px;color:#5E4B56}
+.chips{gap:8px;padding:0 0 8px}
+.chips button{height:44px;padding:0 14px;font-size:13px;border-color:#E7DAD2}
+.help{font-size:12.5px;color:#6E5C68;line-height:1.6;margin-top:8px}
+.more{margin-top:16px;padding-top:12px}
+.more>summary{font-size:12.5px;min-height:44px;color:#6E5C68}
+.signbox{margin-top:8px}
+.consent{padding:12px;border-color:#E7DAD2;border-radius:14px}
+.draftbar{border-radius:12px}
+/* 담은 품목 — 카드 안 카드 대신 구분선 */
+.items{border:0;border-radius:0;background:none;margin-top:8px;border-top:1px solid #EFE4DB}
+.items-empty{padding:16px 0;font-size:12.5px;color:#6E5C68}
+.itm{padding:12px 0;border-top:1px solid #F4ECE6}
+.itm:first-child{border-top:0}
+.itm-head{padding:8px 0 4px;font-size:10px;letter-spacing:.02em;color:#6E5C68}
+.itm .nm{font-size:13px}
+.itm .k{font-size:10px;color:#6E5C68;margin-bottom:4px}
+.itm .q,.itm .ui{height:44px}
+.itm .qb{height:44px;width:30px}
+.itm .q{width:36px;font-size:13px}
+.itm .ui{font-size:13px;border-radius:10px}
+.itm .qty{border-radius:10px}
+.itm .amt b{height:44px;font-size:14px}
+.itm .rm{width:40px;height:40px;border-radius:10px}
+.itm .rerr{font-size:11.5px;margin-top:2px}
+/* 합계 — 구분선 하나로 */
+.tot{margin-top:8px;padding:16px 0 0;border:0;border-radius:0;background:none;border-top:1px dashed #E7DAD2}
+.tot .tr{font-size:13px;line-height:1.9;color:#5E4B56}
+.tot .tr b{color:var(--ps-ink)}
+.tot .tr.disc b{color:var(--ps-deep)}
+.tot .tr.grand{margin-top:8px;padding-top:8px;border-top:1px solid #EFE4DB;font-size:13px}
+.tot .tr.grand b{font-size:22px;letter-spacing:-.6px;color:var(--ps-deep)}
+/* 추가 입력 */
+.addbtn{margin-top:12px;height:48px;border-radius:12px;font-size:13px;border-color:#E7DAD2}
+.addbox{margin-top:12px;padding:12px 0 0;border:0;border-top:1px solid #F4ECE6;background:none}
+.addbtns button{height:48px;border-radius:12px;border-color:#E7DAD2}
+.addbtns .go{background:var(--ps-deep)}
+/* 단추 위계 — 채움은 하나, 높이 48, 모서리 14 */
+.ps-bottom .pri{background:var(--ps-deep)}
+.chips button.on,.chips button[aria-pressed="true"]{background:var(--ps-deep)}
+button{transition:transform .16s ease, background-color .16s ease, border-color .16s ease}
+.card button:active,.ps-bottom button:active,.done-btns button:active,.chips button:active,.addbtn:active{transform:scale(.985)}
+/* 완료 패널 — 요약 카드 하나 */
+.done{background:#F8FBF7;border-color:#DCE9E1}
+.done h2{font-size:18px;margin:0 0 6px;line-height:1.35}
+.done .docno{font-size:12px;color:#4C6B5C;margin:0 0 12px;font-weight:800;letter-spacing:.01em}
+.stepsList{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.stepsList li{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;line-height:1.6;
+ padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #DCE9E1;color:#6E5C68}
+.stepsList li.ok{color:#2F5D4A;background:#EDF6F0;border-color:#CFE3D6}
+.sumtable{font-size:13.5px;margin-bottom:4px}
+.sumtable th,.sumtable td{padding:9px 0;border-bottom:1px solid #E4EEE8}
+.sumtable th{width:26%;font-size:12px;color:#4C6B5C;font-weight:800}
+.sumtable td{font-weight:700;color:var(--ps-ink)}
+.sumtable tr.amt th{color:#2F5D4A}
+.sumtable tr.amt td{font-size:17px;color:var(--ps-deep);text-align:right;font-weight:800;letter-spacing:-.4px}
+.sumtable .dim{font-size:11.5px;color:#6E5C68;font-weight:600}
+.done-note{font-size:12.5px;color:#4C6B5C;line-height:1.65;margin:8px 0 0}
+.done-btns{gap:8px;margin-top:16px}
+.done-btns button,.done-btns a{height:48px;min-height:48px;border-radius:14px;border-color:#DCE9E1;
+ background:#fff;font-size:13.5px;color:var(--ps-ink2)}
+.done-btns .pri{background:var(--ps-deep);background-image:none;border-color:transparent;color:#fff}
+.done-btns .linkbtn{height:auto;min-height:44px;background:none;border:0;color:var(--ps-deep);font-size:11.5px;text-decoration:underline}
+/* 아이폰: 입력칸은 16px 유지 (자동 확대 방지) */
+@media (max-width:520px){input,select,textarea{font-size:16px}.itm .q,.itm .ui{font-size:15px}}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -412,16 +492,16 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
       </div>
       <p class="done-note" id="shareNote">공유 시트에서 카카오톡을 고르고 보낼 사람을 한 번 선택하면 돼요.</p>
       <p class="done-note" id="pdfMsg" role="status" aria-live="polite"></p>
-      <button type="button" class="linkbtn" id="doneMore">개별 저장 · 인쇄</button>
-      <button type="button" id="copySum">요약 복사 (메일·문자에 붙여 넣기)</button>
+      <div class="two">
+        <button type="button" id="printBtn">인쇄</button>
+        <button type="button" id="copySum">요약 복사</button>
+      </div>
       <div class="two">
         <button type="button" id="nextC">다음 계약 시작</button>
         <button type="button" id="toForm">처음으로</button>
       </div>
-      <details class="more" style="border-top-color:#CFE3D6">
-        <summary>카카오톡 자동 발송은 왜 안 되나요? <span>(안내)</span></summary>
-        <p class="help" style="margin-top:6px">번호로 완전 자동 발송(알림톡)은 사업자 채널과 유료 대행이 필요해서, 원하시면 따로 준비할 수 있어요. 지금은 공유 시트에서 카카오톡을 골라 보내면 PDF가 그대로 전달됩니다.</p>
-      </details>
+      <button type="button" class="linkbtn" id="doneMore">개별 저장 · 한 장만 인쇄는 더 보기</button>
+      <p class="done-note" id="kakaoNote">번호로 완전 자동 발송(알림톡)은 사업자 채널·유료 대행이 필요해요.</p>
     </div>
     <details class="more" id="dRate" style="border-top-color:#CFE3D6">
       <summary>담당 영업자에게 별점 남기기 <span>(선택)</span></summary>
@@ -471,8 +551,8 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
   <div class="sb">
     <button type="button" id="doPdf">계약서 PDF만 저장</button>
     <button type="button" id="doQuotePdf">견적서 PDF만 저장</button>
-    <button type="button" id="doPrint">계약서 인쇄</button>
-    <button type="button" id="doQuotePrint">견적서 인쇄</button>
+    <button type="button" id="doPrint">계약서만 인쇄</button>
+    <button type="button" id="doQuotePrint">견적서만 인쇄</button>
     <button type="button" id="doPartnerMail">영업자용 요약 보내기</button>
     <button type="button" id="doPartnerPrint">영업자용 요약 인쇄</button>
     <a id="doForm" href="../contact/" target="_blank" rel="noopener">접수 폼 열기 (Google Forms)</a>
@@ -1113,7 +1193,7 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
   /* ---------- 인쇄 ---------- */
   function restorePrint() { document.body.removeAttribute('data-print'); }
   function setPf(kind, v) {
-    if ($('pfHead')) $('pfHead').innerHTML = '<span>PARIS STUDIO · ' + (kind === 'partner' ? '계약 요약(영업자용)' : kind === 'quote' ? '견적서' : '계약서') + '</span><span>문서번호 ' + (kind === 'quote' ? QDOC : DOCNO) + '</span>';
+    if ($('pfHead')) $('pfHead').innerHTML = '<span>PARIS STUDIO · ' + (kind === 'partner' ? '계약 요약(영업자용)' : kind === 'quote' ? '견적서' : kind === 'both' ? '계약서·견적서' : '계약서') + '</span><span>문서번호 ' + (kind === 'quote' ? QDOC : DOCNO) + '</span>';
     if ($('pfFoot')) $('pfFoot').innerHTML = '<span>출력일 ' + today() + '</span><span>' + esc((kind === 'partner' ? window.ParisMask.company(v.company) : (v.company || '')) + ' · ' + (v.item || '')) + '</span>';
   }
   function doPrint(kind) {
@@ -1125,6 +1205,10 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
     } else if (kind === 'quote') {
       $('printQuote').innerHTML = '<div class="pf-body">' + quoteHTML(v) + '</div>';
       document.title = '견적서_' + (v.company || '고객') + '_' + QDOC;
+    } else if (kind === 'both') {
+      $('printArea').innerHTML = '<div class="pf-body">' + contractHTML(v) + sigBlock(v) + '</div>';
+      $('printQuote').innerHTML = '<div class="pf-body">' + quoteHTML(v) + '</div>';
+      document.title = '계약서·견적서_' + (v.company || '고객') + '_' + DOCNO;
     } else {
       $('printArea').innerHTML = '<div class="pf-body">' + contractHTML(v) + sigBlock(v) + '</div>';
       document.title = '계약서_' + (v.company || '고객') + '_' + DOCNO;
@@ -1138,7 +1222,7 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
     }
     window.addEventListener('beforeprint', function onBefore() { saw = true; window.removeEventListener('beforeprint', onBefore); });
     window.addEventListener('afterprint', function onAfter() { window.removeEventListener('afterprint', onAfter); done(); });
-    var tBlocked = setTimeout(function () { if (!saw) { done(); toast(ui('print_blocked', '인쇄 창이 열리지 않았어요. PDF 저장을 다른 브라우저에서 해 보세요.')); } }, 1600);
+    var tBlocked = setTimeout(function () { if (!saw) { done(); pdfNote("인쇄 창이 안 열리면 'PDF 저장'을 눌러 주세요."); toast("인쇄 창이 안 열리면 'PDF 저장'을 눌러 주세요."); } }, 600);
     var tHard = setTimeout(done, 60000);
     try {
       window.print();
@@ -1289,7 +1373,7 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
     document.body.appendChild(a);
     try { a.click(); } catch (e) { location.href = href; }
     setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
-    pdfNote('문자 앱에 요약을 담았어요 · 보낼 사람을 확인해 주세요.');
+    pdfNote('문자 앱으로 넘겼어요 · 보낼 사람을 확인해 주세요.');
   }
   function shareContract() {
     var v = values();
@@ -1297,7 +1381,8 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
     var text = summaryText(v), title = '계약서·견적서 ' + (v.company || '');
     function fallbackText() {
       if (navigator.share) {
-        navigator.share({ title: title, text: text }).then(function () { pdfNote('공유했어요.'); }, function () {});
+        pdfNote('공유창을 열었어요.');
+        navigator.share({ title: title, text: text }).then(function () {}, function () {});
       } else smsFallback(v, text);
     }
     if (!CFG.send || !CFG.send.endpoint) { fallbackText(); return; }
@@ -1306,8 +1391,9 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
       setProg('');
       var files = (r.ok ? r.files : []).map(function (f) { return new File([f.blob], f.name, { type: 'application/pdf' }); });
       if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
+        pdfNote('공유창을 열었어요.');
         navigator.share({ files: files, title: title, text: '계약서·견적서 PDF예요.' })
-          .then(function () { pdfNote('공유 시트로 보냈어요.'); }, function () {});
+          .then(function () {}, function () {});
       } else fallbackText();
     });
   }
@@ -1403,6 +1489,7 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
   }
   $('savePdf').addEventListener('click', function () { savePdf('both'); });
   $('shareBtn').addEventListener('click', shareContract);
+  $('printBtn').addEventListener('click', function () { pdfNote('인쇄 창을 열었어요 · 안 열리면 PDF 저장을 눌러 주세요.'); doPrint('both'); });
   $('doneMore').addEventListener('click', function () { openSheet(true); });
   $('doPdf').addEventListener('click', function () { openSheet(false); savePdf('contract'); });
   $('doQuotePdf').addEventListener('click', function () { openSheet(false); savePdf('quote'); });
