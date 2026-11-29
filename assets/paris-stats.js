@@ -83,6 +83,7 @@
 
   /* ───────── 설정 ───────── */
   function on() { return !!(CFG && CFG.on !== false && CFG.firebase && CFG.firebase.projectId && CFG.firebase.apiKey); }
+  function stateIsOn() { return STATE === 'on' && on(); }
   function apiBase() {
     return 'https://firestore.googleapis.com/v1/projects/' + CFG.firebase.projectId +
       '/databases/(default)/documents/';
@@ -235,7 +236,7 @@
     Object.keys(days).forEach(function (k) {
       var day = days[k] || {};
       if (mode === 'today' && k !== t) return;
-      if (mode === 'month' && k.slice(0, 6) !== m) return;
+      if (mode === 'month' && k.slice(1, 7) !== m) return;   /* 키는 d20261129 — 앞 d 를 뺀 연월과 비교 */
       out.v += num(day.v); out.s += num(day.s); out.p += num(day.p); out.l += num(day.l);
     });
     return out;
@@ -256,17 +257,19 @@
       var gd = cache.games[keyOf(g.key)] || blankDoc();
       function pack(mode) {
         var pgs = sumDays(pg, mode), gds = sumDays(gd, mode);
-        return { v: pgs.v, s: pgs.s + gds.s, p: gds.p, l: gds.l };
+        /* 공유는 게임 문서의 값만 센다 — 같은 공유가 페이지 문서에도 한 번 더 들어가므로
+           둘을 더하면 한 번 공유가 2로 보인다. */
+        return { v: pgs.v, s: gds.s, p: gds.p, l: gds.l };
       }
       var td = pack('today'), mo = pack('month');
       return {
         key: keyOf(g.key), name: g.name || g.key, short: g.short || g.name || g.key,
         em: g.em || '🎮', href: BASE + String(g.href || (g.key + '/')).replace(/^\//, ''),
-        views: num(pg.views), shares: num(pg.shares) + num(gd.shares),
+        views: num(pg.views), shares: num(gd.shares),
         plays: num(gd.plays), likes: num(gd.likes),
         today: td, month: mo,
         ts: scoreOf(td), ms: scoreOf(mo),
-        all: scoreOf({ v: num(pg.views), s: num(pg.shares) + num(gd.shares), p: num(gd.plays), l: num(gd.likes) })
+        all: scoreOf({ v: num(pg.views), s: num(gd.shares), p: num(gd.plays), l: num(gd.likes) })
       };
     });
   }
@@ -528,9 +531,10 @@
     } catch (e2) {}
   }, true);
 
-  /* 탭을 닫거나 가려질 때 남은 숫자를 바로 보낸다 */
+  /* 탭을 닫거나 가려질 때 남은 숫자를 바로 보낸다. 다시 보이면(10분 지났으면) 조용히 새로 받는다 */
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') flush();
+    if (document.visibilityState === 'hidden') { flush(); return; }
+    if (stateIsOn() && !fresh()) refresh().then(function () { paintHits(); paintRank(); });
   });
   window.addEventListener('pagehide', function () { flush(); });
 
