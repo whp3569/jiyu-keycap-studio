@@ -683,6 +683,23 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     }
     return p;
   }
+  /* 앞서 탈퇴했는데 로그인 계정만 남은 경우(최근 로그인 요구로 deleteUser 가 막힌 경우) —
+     다음 로그인에서 기록(withdrawals)을 보고 로그인 계정을 지워 마무리한다. */
+  async function finishPendingBye(u) {
+    if (!u || !u.uid) return false;
+    try {
+      var r = await fetch(PC.fsURL('withdrawals/' + encodeURIComponent(u.uid)), { headers: PC.authHeader() });
+      if (r.status !== 200) return false;
+      var d = PC.docData(await r.json()) || {};
+      if (!d.doneAt) return false;
+      mark('남은 탈퇴 마무리');
+      await PC.auth.deleteUser();
+      clearLocalAfterBye(String(u.email || '').toLowerCase());
+      $('hub').hidden = true; $('gate').hidden = true; $('byeDone').hidden = false;
+      $('byeDoneNote').textContent = '탈퇴를 마쳤어요. 계정 정보·포인트·지원서는 지웠고, 보낸 계약서·견적서는 법정 보존기간 동안 이름·연락처와 함께 남아 있습니다.';
+      return true;
+    } catch (e) { return false; }
+  }
   async function autoLink(u) {
     var p = PROFILE;
     if (!p || !p.name || !p.phone) return;
@@ -805,7 +822,12 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       $('hub').hidden = true; $('gate').hidden = true; $('byeDone').hidden = false;
       if (!du || !du.ok) {
         mark('계정 삭제 실패 ' + ((du && du.code) || ''));
-        $('byeDoneNote').textContent = '계정 정보·포인트·지원서는 지웠어요. 다만 구글 로그인 계정은 지우지 못했어요 — 로그아웃하고 다시 로그인한 뒤 탈퇴를 한 번 더 눌러 주세요.';
+        /* 로그인 후 오래 지나면 Firebase 가 계정 삭제를 거절한다(auth/requires-recent-login).
+           문서는 이미 정리됐으니 되돌리지 않고, 다시 로그인하면 다음 방문에서 자동으로 마무리한다
+           (아래 finishPendingBye). */
+        $('byeDoneNote').textContent = '계정 정보·포인트·지원서는 지웠어요. 보안상 방금 로그인해야 로그인 계정을 지울 수 있어서, 그건 남겨 두었어요 — 다시 로그인하면 자동으로 마무리됩니다.';
+        try { await PC.auth.logout(); } catch (e) {}
+        return;
       }
       mark('탈퇴 완료 ' + email);
     } catch (e) {
@@ -849,8 +871,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       paintPts();
       /* 탈퇴 링크는 로그인한 본인에게만, 대표 계정에는 보이지 않는다 */
       if ($('byeLine')) $('byeLine').hidden = String(fresh.email || '').toLowerCase() === 'whp3569@gmail.com';
-      /* 이름·번호가 적혀 있으면 조용히 한 번 연결해 본다 */
-      loadProfile(fresh).then(function () { autoLink(fresh); });
+      /* 앞서 끝내지 못한 탈퇴가 있으면 여기서 마무리하고, 아니면 이름·번호로 한 번 연결해 본다 */
+      finishPendingBye(fresh).then(function (done) {
+        if (done) return;
+        loadProfile(fresh).then(function () { autoLink(fresh); });
+      });
     });
   }
 
