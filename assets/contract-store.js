@@ -275,7 +275,7 @@
   function phoneDigits(p) {
     return String(p || '').replace(/[^0-9]/g, '').slice(0, 11);
   }
-  function writeProfile(name, phone) {
+  function writeProfile(name, phone, marketing) {
     var u = STORE.user;
     if (!u || !u.uid) return Promise.resolve(false);
     var f = {
@@ -283,12 +283,18 @@
       phone: { stringValue: String(phone || '').trim() },
       at: { stringValue: new Date().toISOString() }
     };
+    var mk = {
+      agree: { booleanValue: !!marketing },
+      at: { stringValue: new Date().toISOString() },
+      v: { integerValue: '1' }
+    };
     /* profile 은 마이페이지 '내 정보'(계약서 자동 연결)가 읽는 칸, name 은 포인트 계정(account.js)이 읽는 칸 —
-       둘을 같이 적어 어느 화면에서도 이름이 보이게 한다(문서가 없으면 새로 생긴다). */
-    var mask = 'updateMask.fieldPaths=profile&updateMask.fieldPaths=name';
+       둘을 같이 적어 어느 화면에서도 이름이 보이게 한다(문서가 없으면 새로 생긴다).
+       marketing 은 마케팅 수신 동의 — 번호 수집(가입)과 분리된 선택 항목이라 따로 저장한다. */
+    var mask = 'updateMask.fieldPaths=profile&updateMask.fieldPaths=name&updateMask.fieldPaths=marketing';
     return fetch(fsURL('accounts/' + encodeURIComponent(u.uid) + '?' + mask), {
       method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
-      body: JSON.stringify({ fields: Object.assign({ profile: { mapValue: { fields: f } } }, { name: f.name }) })
+      body: JSON.stringify({ fields: { profile: { mapValue: { fields: f } }, name: f.name, marketing: { mapValue: { fields: mk } } } })
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
   async function signUpEmail(opt) {
@@ -296,6 +302,7 @@
     if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
     var o = opt || {};
     var fb = await loadFB();
+    /* 비밀번호는 이 한 줄로 Firebase 인증 서버에만 간다 — 우리 저장소(localStorage·Firestore)와 로그에는 남기지 않는다. */
     var cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, String(o.email || '').trim(), String(o.password || ''));
     var name = String(o.name || '').trim();
     if (name) { try { await fb.mod.updateProfile(cred.user, { displayName: name }); } catch (e) {} }
@@ -311,7 +318,7 @@
     };
     try { var t = await cred.user.getIdToken(); STORE.user.idToken = t; STORE.user.exp = expOf(t); } catch (e) {}
     fireAuth();
-    if (STORE.user.idToken) await writeProfile(name, o.phone);
+    if (STORE.user.idToken) await writeProfile(name, o.phone, o.marketing);
     return { ok: true };
   }
   async function signInEmail(email, password) {
@@ -347,7 +354,7 @@
      memberConsent 필드에도 남긴다(규칙이 막으면 기기 기록만 남고 화면은 그대로). */
   var K_CONSENT = 'paris-member-consent-v1';
   function consentText() {
-    return '이름·이메일(이메일로 가입했다면 입력한 핸드폰 번호)로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 그 값을 이용하는 데 동의합니다.';
+    return '이름·이메일(이메일로 가입했다면 입력한 휴대폰 번호)로 회원 계정을 만들고, 지원·계약·주문 내역 안내에 그 값을 이용하는 데 동의합니다.';
   }
   function consentGiven() {
     try { return !!localStorage.getItem(K_CONSENT); } catch (e) { return false; }

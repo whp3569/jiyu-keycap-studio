@@ -111,7 +111,16 @@ body.gated h1,body.gated .sub{position:absolute;width:1px;height:1px;margin:-1px
 .seg button[aria-pressed="true"]{background:var(--paper);color:var(--deep);box-shadow:0 1px 3px rgba(51,36,44,.08)}
 @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{background:#3A2E38} }
 .lnk{border:0;background:transparent;color:var(--deep);font:inherit;font-size:11.5px;font-weight:800;
-  text-decoration:underline;cursor:pointer;min-height:32px;padding:0 2px}
+  text-decoration:underline;cursor:pointer;min-height:44px;padding:0 2px}
+.lnk.wide{width:100%;min-height:44px;margin-top:6px;text-decoration:none;color:var(--dim)}
+.emf fieldset{border:0;margin:0;padding:0;min-width:0}
+/* 가입 두 단계 — ① 이메일·비밀번호 → ② 이름·휴대폰 */
+.steps{display:flex;gap:6px;margin:0 0 12px;font-size:11px;font-weight:800;color:var(--dim)}
+.steps span{flex:1 1 0;min-height:26px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--soft)}
+.steps span.on{background:#FBEDF3;color:#8F4162}
+@media (prefers-color-scheme: dark){ .steps span.on{background:#3A2530;color:#F0B7C9} }
+.emf .em-cons{margin:0 0 8px}
+.emf .tiny b{color:var(--ink2);font-weight:800}
 input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
   color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
 .btn{height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--field);font:inherit;
@@ -268,19 +277,42 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
           <button type="button" id="modeLogin" aria-pressed="false">이미 있어요 · 로그인</button>
         </div>
         <form class="emf" id="emailForm" novalidate>
-          <label class="fld" id="fName"><span>이름</span>
-            <input id="iName" type="text" autocomplete="name" enterkeyhint="next" maxlength="20" placeholder="홍길동"></label>
-          <label class="fld" id="fPhone"><span>핸드폰 번호</span>
-            <input id="iPhone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" maxlength="20" placeholder="010-0000-0000"></label>
-          <label class="fld"><span>이메일</span>
-            <input id="iEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="next" placeholder="name@example.com"></label>
-          <label class="fld"><span>비밀번호</span>
-            <input id="iPw" type="password" autocomplete="new-password" enterkeyhint="next" placeholder="8자 이상"></label>
-          <label class="fld" id="fPw2"><span>비밀번호 확인</span>
-            <input id="iPw2" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="한 번 더"></label>
-          <button class="btn pri wide" id="emailGo" type="submit">가입하고 시작하기</button>
-          <p class="msg" id="emailMsg" role="status" aria-live="polite"></p>
-          <p class="tiny">비밀번호는 8자 이상이에요. 잊으면 <button class="lnk" type="button" id="resetBtn">재설정 메일</button>을 받아 다시 정할 수 있어요.<br>가입하면 확인 메일이 한 통 가요 — 계약서 자동 연결은 확인한 뒤에 켜져요.</p>
+          <!-- 1단계 — 이메일·비밀번호 (여기만 채우면 2단계로 넘어간다) -->
+          <fieldset id="fs1">
+            <p class="steps" id="stepBar"><span id="stepDot1" class="on">1 이메일·비밀번호</span><span id="stepDot2">2 이름·휴대폰</span></p>
+            <label class="fld"><span>이메일</span>
+              <input id="iEmail" type="email" inputmode="email" autocomplete="email" enterkeyhint="next" placeholder="name@example.com"></label>
+            <label class="fld"><span>비밀번호</span>
+              <input id="iPw" type="password" autocomplete="new-password" enterkeyhint="next" placeholder="8자 이상"></label>
+            <label class="fld" id="fPw2"><span>비밀번호 확인</span>
+              <input id="iPw2" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="한 번 더"></label>
+            <button class="btn pri wide" id="toStep2" type="button">다음 — 이름·휴대폰</button>
+            <button class="btn pri wide" id="loginGo" type="submit" hidden>로그인</button>
+            <p class="msg" id="emailMsg" role="status" aria-live="polite"></p>
+            <p class="tiny" id="pwNote">비밀번호는 <b>우리가 저장하지 않습니다</b> — Firebase 인증 서버가 암호화해 보관하고, 우리는 그 값을 볼 수 없어요.<br>잊으면 <button class="lnk" type="button" id="resetBtn">재설정 메일</button>을 받아 다시 정할 수 있어요.</p>
+          </fieldset>
+
+          <!-- 2단계 — 이름·휴대폰 번호, 동의 (가입은 여기서 끝난다) -->
+          <fieldset id="fs2" hidden>
+            <p class="steps" id="stepBar2"><span id="stepDot1b">1 이메일·비밀번호</span><span id="stepDot2b" class="on">2 이름·휴대폰</span></p>
+            <label class="fld" id="fName"><span>이름</span>
+              <input id="iName" type="text" autocomplete="name" enterkeyhint="next" maxlength="20" placeholder="홍길동"></label>
+            <label class="fld" id="fPhone"><span>휴대폰 번호</span>
+              <input id="iPhone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="decimal" maxlength="20" placeholder="010-0000-0000"></label>
+            <label class="consent em-cons" id="pvRow">
+              <input type="checkbox" id="pvChk">
+              <span><b>[필수]</b> 개인정보 수집·이용에 동의해요 — 이메일·이름·휴대폰 번호를 회원 계정과 계약·지원 안내에 씁니다.
+                <a href="../../privacy/" target="_blank" rel="noopener">개인정보처리방침</a></span>
+            </label>
+            <label class="consent em-cons" id="mkRow">
+              <input type="checkbox" id="mkChk">
+              <span><b>[선택]</b> 마케팅 정보 수신에 동의해요(문자·이메일 소식). 체크하지 않아도 가입과 이용은 그대로 됩니다.</span>
+            </label>
+            <button class="btn pri wide" id="emailGo" type="submit">가입하고 시작하기</button>
+            <button class="lnk wide" id="backStep1" type="button">‹ 이메일·비밀번호로 돌아가기</button>
+            <p class="msg" id="emailMsg2" role="status" aria-live="polite"></p>
+            <p class="tiny">가입하면 확인 메일이 한 통 가요 — 계약서 자동 연결은 메일 확인 뒤에 켜집니다.</p>
+          </fieldset>
         </form>
       </div>
     </details>
@@ -844,36 +876,72 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   /* ---------- 이메일로 가입·로그인 (v8.03) ----------
      구글 계정이 없어도 같은 계정 체계로 들어오는 길. 계정은 한 이메일에 하나(Firebase 가 그렇게 막는다) —
      구글 계정과 이메일 계정을 합치는 일은 없고, 이미 있는 이메일이면 어느 쪽인지에 맞는 안내만 한다.
+     가입은 두 단계: ① 이메일·비밀번호 → ② 이름·휴대폰 번호 + 동의. ①만 맞으면 ②로 넘어가고, 가입은 ②에서 끝난다.
+     · 비밀번호는 우리 쪽 어디(localStorage·Firestore·로그)에도 남기지 않는다 — Firebase 인증 서버로 바로 보낸다.
+     · 이름·번호는 마이페이지 '내 정보'(계약서 자동 연결)와 같은 칸(accounts/{uid}.profile)에 저장한다.
+     · 마케팅 수신 동의는 번호 수집과 분리해 따로 받고 기본은 꺼 둔다(SMS 인증은 하지 않는다).
      비밀번호 찾기는 Firebase 재설정 메일(sendPasswordResetEmail) — 이메일 링크 로그인은 쓰지 않는다. */
-  var EM_MODE = 'join', EM_BUSY = false;
-  function emMsg(t, ok) { msg($('emailMsg'), t, ok); }
+  var EM_MODE = 'join', EM_STEP = 1, EM_BUSY = false;
+  function emBox() { return (EM_MODE === 'join' && EM_STEP === 2) ? $('emailMsg2') : $('emailMsg'); }
+  function emMsg(t, ok) {
+    msg($('emailMsg'), ''); msg($('emailMsg2'), '');
+    var el = emBox(); if (el) msg(el, t, ok);
+  }
   function bad(el, on) { if (el) el.classList.toggle('bad', !!on); }
+  function clearBad() {
+    ['iName', 'iPhone', 'iEmail', 'iPw', 'iPw2'].forEach(function (id) { bad($(id), false); });
+    $('pvRow').classList.remove('bad');
+  }
+  function emStep(n) {
+    EM_STEP = n === 2 ? 2 : 1;
+    var two = EM_MODE === 'join' && EM_STEP === 2;
+    $('fs1').hidden = two;
+    $('fs2').hidden = !two;
+    $('stepDot1').classList.toggle('on', !two);
+    $('stepDot2').classList.toggle('on', two);
+    emMsg('');
+    try { (two ? $('iName') : $('iEmail')).focus({ preventScroll: true }); } catch (e) {}
+  }
   function emMode(m) {
     EM_MODE = m === 'login' ? 'login' : 'join';
     var join = EM_MODE === 'join';
-    $('fName').hidden = !join; $('fPhone').hidden = !join; $('fPw2').hidden = !join;
     $('modeJoin').setAttribute('aria-pressed', join ? 'true' : 'false');
     $('modeLogin').setAttribute('aria-pressed', join ? 'false' : 'true');
-    $('emailGo').textContent = join ? '가입하고 시작하기' : '로그인';
+    $('fPw2').hidden = !join;          /* 로그인은 비밀번호 한 칸 */
+    $('toStep2').hidden = !join;
+    $('loginGo').hidden = join;
     $('iPw').setAttribute('autocomplete', join ? 'new-password' : 'current-password');
-    emMsg('');
-    bad($('iName'), false); bad($('iPhone'), false); bad($('iEmail'), false); bad($('iPw'), false); bad($('iPw2'), false);
+    clearBad();
+    emStep(1);
   }
-  function emCheck() {
+  /* 1단계 — 이메일·비밀번호만 확인한다(여기서 통과하면 2단계로 간다) */
+  function checkStep1() {
     var join = EM_MODE === 'join';
-    var name = ($('iName').value || '').trim();
-    var phone = ($('iPhone').value || '').trim();
     var email = ($('iEmail').value || '').trim();
     var pw = $('iPw').value || '', pw2 = $('iPw2').value || '';
-    bad($('iName'), false); bad($('iPhone'), false); bad($('iEmail'), false); bad($('iPw'), false); bad($('iPw2'), false);
-    if (join && !name) { bad($('iName'), true); $('iName').focus(); emMsg('이름을 넣어 주세요.'); return null; }
-    if (join && !/^[0-9]{10,11}$/.test(PC.auth.phoneDigits(phone))) {
-      bad($('iPhone'), true); $('iPhone').focus(); emMsg('핸드폰 번호를 다시 확인해 주세요.'); return null; }
+    clearBad();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      bad($('iEmail'), true); $('iEmail').focus(); emMsg('이메일 주소를 다시 확인해 주세요.'); return null; }
+      bad($('iEmail'), true); $('iEmail').focus(); emMsg('이메일 주소를 다시 확인해 주세요.'); return null;
+    }
     if (pw.length < 8) { bad($('iPw'), true); $('iPw').focus(); emMsg('비밀번호는 8자 이상으로 정해 주세요.'); return null; }
     if (join && pw !== pw2) { bad($('iPw2'), true); $('iPw2').focus(); emMsg('비밀번호가 서로 달라요. 다시 확인해 주세요.'); return null; }
-    return { name: name, phone: phone, email: email, password: pw };
+    return { email: email, password: pw };
+  }
+  /* 2단계 — 이름·휴대폰 번호와 동의(개인정보 필수, 마케팅 선택·기본 해제) */
+  function checkStep2() {
+    var name = ($('iName').value || '').trim();
+    var phone = ($('iPhone').value || '').trim();
+    clearBad();
+    if (!name) { bad($('iName'), true); $('iName').focus(); emMsg('이름을 넣어 주세요.'); return null; }
+    if (!/^[0-9]{10,11}$/.test(PC.auth.phoneDigits(phone))) {
+      bad($('iPhone'), true); $('iPhone').focus(); emMsg('휴대폰 번호를 다시 확인해 주세요.'); return null;
+    }
+    if (!$('pvChk').checked) {
+      $('pvRow').classList.add('bad'); $('pvChk').focus();
+      emMsg('개인정보 수집·이용에 동의해야 가입할 수 있어요.');
+      return null;
+    }
+    return { name: name, phone: phone, marketing: !!$('mkChk').checked };
   }
   function emErr(code, what) {
     var m = {
@@ -893,30 +961,39 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       : what === 'reset' ? '재설정 메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'
       : '가입을 마치지 못했어요. 잠시 뒤 다시 해 주세요.');
   }
-  $('modeJoin').addEventListener('click', function () { emMode('join'); try { $('iName').focus(); } catch (e) {} });
+  $('modeJoin').addEventListener('click', function () { emMode('join'); try { $('iEmail').focus(); } catch (e) {} });
   $('modeLogin').addEventListener('click', function () { emMode('login'); try { $('iEmail').focus(); } catch (e) {} });
+  /* ① → ② — 이메일·비밀번호만 맞으면 넘어간다 */
+  $('toStep2').addEventListener('click', function () { if (checkStep1()) emStep(2); });
+  $('backStep1').addEventListener('click', function () { emStep(1); });
+  $('pvChk').addEventListener('change', function () {
+    if (this.checked) { $('pvRow').classList.remove('bad'); if ($('emailMsg2').textContent) emMsg(''); }
+  });
   $('emailForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     if (EM_BUSY) return;
-    if (!PC.auth.consent.given() && !$('consentChk').checked) {
-      $('consentBox').classList.add('bad'); $('consentChk').focus();
-      emMsg('위 동의에 체크하면 시작할 수 있어요.');
-      return;
-    }
-    var v = emCheck();
-    if (!v) return;
+    var s1 = checkStep1();
+    if (!s1) return;
+    var join = EM_MODE === 'join';
+    var s2 = join ? checkStep2() : null;
+    if (join && !s2) return;
     EM_BUSY = true;
-    var b = $('emailGo');
-    b.disabled = true; b.textContent = EM_MODE === 'join' ? '만드는 중이에요…' : '들어가는 중이에요…';
+    var b = join ? $('emailGo') : $('loginGo');
+    var label = b.textContent;
+    b.disabled = true;
+    b.textContent = join ? '만드는 중이에요…' : '들어가는 중이에요…';
     emMsg('');
     try {
-      if (EM_MODE === 'join') {
-        await PC.auth.signUpEmail(v);
+      if (join) {
+        await PC.auth.signUpEmail({ email: s1.email, password: s1.password,
+          name: s2.name, phone: s2.phone, marketing: s2.marketing });
         if (!PC.auth.consent.given()) await PC.auth.consent.save();   /* 동의 시각·문구를 남긴다 */
       } else {
-        await PC.auth.signInEmail(v.email, v.password);
+        await PC.auth.signInEmail(s1.email, s1.password);
       }
+      /* 비밀번호 칸은 바로 비운다 — 화면에도 남기지 않는다 */
       $('iPw').value = ''; $('iPw2').value = '';
+      $('mkChk').checked = false; $('pvChk').checked = false;
       $('emailBox').open = false;
       /* 방금 쓴 이름·번호를 '내 정보'가 바로 읽게 한 번 더 그린다 — 첫 화면이 이메일 앞부분으로 보이지 않게 */
       lastEmail = '';
@@ -925,13 +1002,14 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       var code = (err && err.code) || '';
       if (code === 'auth/email-already-in-use') {
         /* 같은 이메일의 계정이 이미 있다 — 합치지 않고, 어느 길로 들어가야 하는지만 알려 준다 */
-        var methods = await PC.auth.signInMethods(v.email);
+        var methods = await PC.auth.signInMethods(s1.email);
+        emMode('login');
+        $('iEmail').value = s1.email;
+        emStep(1);
         if (methods.indexOf('google.com') >= 0) {
           emMsg('이미 구글 계정으로 가입되어 있어요. 위 \'Google로 계속하기\'를 눌러 주세요.');
           try { $('google').focus(); } catch (e) {}
         } else {
-          emMode('login');
-          $('iEmail').value = v.email;
           try { $('iPw').focus(); } catch (e) {}
           emMsg('이미 가입된 이메일이에요. 비밀번호로 로그인해 주세요. 구글 계정이면 위 \'Google로 계속하기\'를 눌러 주세요.');
         }
@@ -942,7 +1020,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     } finally {
       EM_BUSY = false;
       b.disabled = false;
-      b.textContent = EM_MODE === 'join' ? '가입하고 시작하기' : '로그인';
+      b.textContent = label;
     }
   });
   /* 비밀번호를 잊었을 때 — 재설정 메일 한 통. 받는편지함 확인은 그 사람 몫이라 문구만 남긴다. */
