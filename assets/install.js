@@ -184,6 +184,31 @@
   function escClose(e) { if (e.key === 'Escape') closeSheet(); }
 
   /* ---------- 배너 ---------- */
+  /* 아래 띠 자리에 페이지가 이미 쓰는 누를 것(좋아요 줄·곡 줄)이 걸려 있으면 띠를 띄우지 않는다.
+     /piano/·/cafe/game.html 처럼 화면 높이가 고정된 앱 페이지는 스크롤로도 비켜날 수 없어,
+     손님이 좋아요를 누르면 설치 안내가 대신 열렸다(2026-11-30 · B-2026-11-30-02).
+     두 페이지 모두 설정 패널에 '홈 화면에 추가 · 방법 보기'가 있어 설치 길은 남아 있다. */
+  function bandTaken(b) {
+    var r = b.getBoundingClientRect();
+    var sc = null;
+    var el0 = document.querySelector('.cf-scroll');
+    if (el0 && el0.scrollHeight > el0.clientHeight + 4) sc = el0;
+    var room = sc ? (sc.scrollHeight - sc.clientHeight - sc.scrollTop)
+                  : (document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+    if (room > r.height + 8) return false;         /* 스크롤로 비켜날 수 있으면 그대로 띄운다 */
+    var els = document.querySelectorAll('a[href],button,[role=button],input,select,summary');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (b.contains(el) || el.id === '__instX') continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      var e = el.getBoundingClientRect();
+      if (e.height < 10 || e.width < 10) continue;
+      var inter = Math.min(e.bottom, r.bottom) - Math.max(e.top, r.top);
+      if (inter >= e.height * 0.45) return true;
+    }
+    return false;
+  }
   function banner() {
     var kind = kindOf();
     if (kind === 'pc') return;                     /* PC에는 설치 배너를 띄우지 않는다 */
@@ -213,6 +238,7 @@
       }
     });
     if (bottomInset) b.style.bottom = bottomInset + 'px';
+    if (bandTaken(b)) { b.remove(); return; }       /* 누를 것을 덮으면 띠를 띄우지 않는다 */
     document.getElementById('__instX').onclick = function () { store(LS_HIDE, String(Date.now() + 30 * 864e5)); hideAll(); };
     function scroller() {
       var el = document.querySelector('.cf-scroll');
