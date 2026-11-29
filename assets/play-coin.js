@@ -27,9 +27,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
 
-  /* 잔액 — points.js 가 있으면 그쪽(계정 로그인 포함), 없으면 브라우저 지갑을 직접 읽는다. */
+  /* 잔액 — 지갑 하나(assets/points.js, 계정 로그인 포함). 모듈이 없으면 저장소를 읽기만 한다. */
   function balance() {
-    var P = window.ParisPoints;
+    var P = window.ParisWallet || window.ParisPoints;
     if (P && typeof P.balance === 'function') {
       try { return num(P.balance()); } catch (e) {}
     }
@@ -38,30 +38,20 @@
     return num(o && o.balance);
   }
 
-  /* 포인트 쓰기 — points.js 가 10P 단위·계정·기록을 모두 맡는다. */
+  /* 포인트 쓰기 — 지갑 하나(assets/points.js → ParisWallet)가 10P 단위·계정·기록을 모두 맞는다.
+     지갑 모듈이 막힌 기기에서는 직접 저장소를 고치지 않는다(숫자가 갈라지지 않게). */
   function spend(pts, kind, why) {
-    var P = window.ParisPoints;
-    if (P && typeof P.spend === 'function') {
-      var r = null;
-      try { r = P.spend(pts, kind || '', why || ''); } catch (e) { r = null; }
-      if (!r || typeof r !== 'object') return { ok: false, balance: balance() };
-      var left = (typeof r.left === 'number') ? num(r.left) : (typeof r.balance === 'number' ? num(r.balance) : balance());
-      return { ok: !!r.ok, balance: left };
-    }
-    /* points.js 가 막힌 경우 — 같은 키를 직접 고친다(새 지갑을 만들지 않는다) */
-    var o = null;
-    try { o = JSON.parse(localStorage.getItem(POINTS_KEY) || 'null'); } catch (e) { o = null; }
-    if (!o || typeof o !== 'object') return { ok: false, balance: 0 };
-    var bal = num(o.balance);
-    if (bal < pts) return { ok: false, balance: bal };
-    o.balance = bal - pts;
-    if (Array.isArray(o.log)) {
-      o.log.push({ at: new Date().toISOString(), page: kind || '', why: why || '쓰기', pts: -pts });
-      if (o.log.length > 200) o.log = o.log.slice(-200);
-    }
-    try { localStorage.setItem(POINTS_KEY, JSON.stringify(o)); } catch (e) {}
-    if (window.ParisPoints && window.ParisPoints.refresh) { try { window.ParisPoints.refresh(); } catch (e) {} }
-    return { ok: true, balance: o.balance };
+    var P = window.ParisWallet || window.ParisPoints;
+    if (!P || typeof P.pay !== 'function' && typeof P.spend !== 'function') return { ok: false, balance: balance() };
+    var r = null;
+    try {
+      r = (typeof P.pay === 'function')
+        ? P.pay(pts, { page: kind || '', why: why || '쓰기', unit: 10, quiet: true })
+        : P.spend(pts, kind || '', why || '');
+    } catch (e) { r = null; }
+    if (!r || typeof r !== 'object') return { ok: false, balance: balance() };
+    var left = (typeof r.left === 'number') ? num(r.left) : (typeof r.balance === 'number' ? num(r.balance) : balance());
+    return { ok: !!r.ok, balance: left };
   }
 
   function setup(opt) {
@@ -142,6 +132,7 @@
   window.ParisCoin = {
     setup: setup,
     balance: balance,
+    spend: spend,
     key: KEY
   };
 })();
