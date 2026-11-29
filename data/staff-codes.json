@@ -14,5 +14,6 @@
       "monthly_limit": 10,
       "active": true
     }
-  ]
+  ],
+  "deprecated_note": "2026-11-29 부터 계약서 작성 화면은 data/sales.config.json 을 먼저 읽습니다(등급·직함·할인율·코드의 단일 출처). 이 파일은 예전 코드 명단 호환용으로 남겨 둡니다. 코드·할인율을 바꾸려면 sales.config.json 을 고치세요."
 }
