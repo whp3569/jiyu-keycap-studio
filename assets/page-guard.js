@@ -99,6 +99,10 @@
 
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '');
+    /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
+       지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
+    if (old && old.getAttribute('data-key') === key) return;
     if (old) old.remove();
     if (!missingHome && !missingBack) return;
     var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs');
@@ -109,6 +113,7 @@
 
     var wrap = document.createElement('div');
     wrap.id = GUARD_ID;
+    wrap.setAttribute('data-key', (missingHome ? 'h' : '') + (missingBack ? 'b' : ''));
     wrap.setAttribute('role', 'navigation');
     wrap.setAttribute('aria-label', '나가는 길');
     /* 넓은 인쇄용 종이(210mm)처럼 줄여서 보는 페이지 —
@@ -266,7 +271,7 @@
         for (var i = 0; i < muts.length; i++) {
           if (muts[i].addedNodes && muts[i].addedNodes.length) {
             if (pending) clearTimeout(pending);
-            pending = setTimeout(function () { externalize(document); }, 120);
+            pending = setTimeout(function () { run(); externalize(document); }, 120);
             return;
           }
         }
