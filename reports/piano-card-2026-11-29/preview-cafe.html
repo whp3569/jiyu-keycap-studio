@@ -19,8 +19,9 @@
  /* 미리보기 캐시 방지 — 열릴 때마다 새 토큰을 붙인다 */
  var t = Date.now();
  Array.prototype.forEach.call(document.querySelectorAll("iframe[data-src]"), function (f) {
-   var u = f.getAttribute("data-src");
-   f.src = u.replace("#", (u.indexOf("?") < 0 ? "?v=" : "&v=") + t + "#");
+   var u = f.getAttribute("data-src"), i = u.indexOf("#");
+   var base = i >= 0 ? u.slice(0, i) : u, hash = i >= 0 ? u.slice(i) : "";
+   f.src = base + (base.indexOf("?") < 0 ? "?v=" : "&v=") + t + hash;
  });
 </script>
 </body>
