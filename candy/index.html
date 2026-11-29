@@ -43,6 +43,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   font-family:inherit;width:100%;box-sizing:border-box}
 .choices button:active, .g-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #F5B6CF}
 .choices button.primary{background:#FF6FA3;color:#fff;box-shadow:0 3px 0 #D94A7E;text-align:center}
+.like-btn{background:#FFF0F6;color:#B83B6E;box-shadow:0 3px 0 #F5B6CF;font-size:14px}
 .hint-btn{margin-top:10px;background:#FFF8E1;color:#8C6311;box-shadow:0 3px 0 #EBD18A;text-align:center;font-size:13.5px}
 .code{margin-top:12px;display:none}
 .code.on{display:block}
@@ -108,11 +109,13 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
       </div>
       <div id="say" class="say" aria-live="polite"></div>
     </div>
-    <button type="button" id="hintBtn" class="g-btn hint-btn">💡 힌트 보기</button>
+  <button type="button" id="likeBtn" data-like="candy" class="g-btn like-btn">💗 좋아요</button>
+  <button type="button" id="hintBtn" class="g-btn hint-btn">💡 힌트 보기</button>
   </section>
 
   <p class="note">이 게임은 <b>지유가 만든</b> 방탈출이에요 — 이야기·암호·마지막 관문까지 전부. 정답은 두 곳뿐.</p>
-  <p class="note" id="resumeNote" hidden>지난번에 하던 데서 이어서 하고 있어요.</p>
+  <p class="note" style="background:#FFF3E3;border:1px solid #EBD3A8;border-radius:14px;color:#8A6413;padding:11px 12px;font-weight:700"><b>🏆 게임 공모전 대상</b> · 지유 제작<br><span style="font-weight:600">심사평: 2단계 구성과 3자리 암호, 별사탕으로 열쇠를 얻는 이야기 흐름, 힌트까지 스스로 설계한 완성형 방탈출이에요. 이야기와 힌트, 아이템 순서가 한 편의 동화처럼 연결된 게 인상적이에요.</span></p>
+  <p class="note">이 게임은 <b>지유가 만든</b> 방탈출이에요. 아래 심사 기록도 지유 것 그대로 남겨 둘게요.</p>
 </div>
 
 <div class="leave" id="leave" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
@@ -330,6 +333,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   }
 })();
 </script>
+<script src="../assets/like.js"></script>
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script src="../assets/page-guard.js" defer></script>
