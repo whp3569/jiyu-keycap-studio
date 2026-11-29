@@ -190,7 +190,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
 </main>
 <div class="dlg" id="delDlg" hidden></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<script src="../../assets/contract-store.js?v=8.05.2"></script>
+<script src="../../assets/contract-store.js?v=8.13"></script>
 <script>
 (function () {
   'use strict';
@@ -476,7 +476,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     (cfg.reps || []).forEach(function (rp) {
       var t = tiers.filter(function (x) { return x.id === rp.tier; })[0];
       var g = byRep[String(rp.code).toUpperCase()] || { n: 0, sum: 0, mn: 0, ms: 0 };
-      var contact = [rp.phone, rp.email].filter(Boolean).join(' · ');
+      var contact = '';   /* v8.13 — 공개 파일(sales.config.json)에 개인 번호·메일을 두지 않는다 */
       h += '<tr class="rep" data-code="' + PC.esc(String(rp.code).toUpperCase()) + '"><td>' + PC.esc(rp.name) + ' ' + PC.esc(rp.title || '') +
         (contact ? '<span style="display:block;color:#8E7C88;font-size:10.5px;font-weight:600">' + PC.esc(contact) + '</span>' : '') + '</td><td>' + PC.esc(t ? t.name : '') + '</td>' +
         '<td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td><td class="r">' + g.n + '건 · ' + wonK(g.sum) + '</td></tr>';

@@ -1,5 +1,15 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v4, 2026-11-29)
+/* PARIS STUDIO — Firestore 규칙 (v5, 2026-11-30)
+   v5 — 쓰기 구멍 세 곳을 좁힌다(비회원 계약 작성·손님 열람·지원서 접수는 그대로).
+     · owners/{email}/items 만들기: 토큰이 경로와 같고, 그 계약이 실제로 있으며 그 계약의
+       ownerEmail 이 같은 이메일일 때만. 사유: 예전에는 누구나 아무 이메일 밑에 아무 줄이나
+       쓸 수 있어 남의 목록을 오염시키거나 저장소를 채울 수 있었다(만들기에 신원 조건이 없었다).
+       손님(비회원)이 자기 이메일로 계약을 저장하는 길은 그대로 — 방금 만든 계약이 그 이메일
+       소유일 때만 색인이 생긴다. 이메일 없는 계약은 자리 이름 '_none' 에 쌓이는데, 그 자리는
+       아무도 읽을 수 없어 그대로 둔다(배포 전 캐시된 옛 화면이 계속 쓰는 길을 막지 않는다).
+     · contracts 만들기: kind(contract|quote)·docNo·customer·amounts·createdAt 모양 검사.
+     · contracts/{token}/events 만들기: type·by·at·ua 길이 상한.
+   ─────────────────────────────────────────────────────────────
    v4 추가 — 회원 탈퇴(마이페이지): 본인이 자기 지원서·지원 색인·계약 목록 색인을 지울 수 있고,
    탈퇴 기록(withdrawals) 한 줄을 남긴다. 계약서 원본(contracts)은 지우지 않는다(법정 보존 +
    이름·번호 자동 연결). withdrawals/{uid} 는 탈퇴 화면이 '규칙이 준비됐는지' 확인하는 표지이기도 하다
@@ -91,10 +101,16 @@ service cloud.firestore {
       allow get: if true;
       /* 목록은 원래 막혀 있었다. 운영자(관리자 화면)만 목록을 읽는다 — 영업 실적 집계용. */
       allow list: if isOperator();
+      /* v5 — 만들기 모양 검사(비회원 작성은 그대로 허용). 토큰은 24자 난수. */
       allow create: if request.resource.data.ownerEmail is string
         && request.resource.data.ownerEmail.lower() == request.resource.data.ownerEmail
-        && request.resource.data.pinHash is string
-        && request.resource.data.status in ['pending', 'signed'];
+        && request.resource.data.pinHash is string && request.resource.data.pinHash.size() <= 200
+        && request.resource.data.status in ['pending', 'signed']
+        && request.resource.data.kind in ['contract', 'quote']
+        && request.resource.data.docNo is string && request.resource.data.docNo.size() <= 40
+        && request.resource.data.customer is map
+        && request.resource.data.amounts is map
+        && request.resource.data.createdAt is string && request.resource.data.createdAt.size() <= 40;
       allow update: if counterOnly()
         && (!('pinHash' in request.resource.data.diff(resource.data).affectedKeys())
             || resource.data.pinHash == '');
@@ -112,7 +128,9 @@ service cloud.firestore {
 
       match /events/{eventId} {
         allow create: if (request.resource.data.type in ['save', 'print', 'share', 'open']
-            && request.resource.data.by is string)
+            && request.resource.data.by is string && request.resource.data.by.size() <= 80
+            && (!('at' in request.resource.data) || (request.resource.data.at is string && request.resource.data.at.size() <= 40))
+            && (!('ua' in request.resource.data) || (request.resource.data.ua is string && request.resource.data.ua.size() <= 160)))
           || (isOperator() && request.resource.data.type == 'delete');
         allow read: if isOperator()
           || (request.auth != null
@@ -123,8 +141,22 @@ service cloud.firestore {
 
     match /owners/{email}/items/{token} {
       allow read: if myEmail() == email;
-      allow create: if request.resource.data.token is string
-        && request.resource.data.ownerEmail.lower() == email;
+      /* v5 — 색인 한 줄의 모양(contract-store.js summaryOf 와 같다) + 실제 계약과의 연결 확인.
+         이메일 없는 계약의 자리(_none)는 그 계약(ownerEmail '')일 때만 쌓이고 아무도 읽지 못한다. */
+      allow create: if request.resource.data.token == token
+        && request.resource.data.ownerEmail == (email == '_none' ? '' : email)
+        && request.resource.data.kind in ['contract', 'quote']
+        && request.resource.data.docNo is string && request.resource.data.docNo.size() <= 40
+        && request.resource.data.pairToken is string && request.resource.data.pairToken.size() <= 64
+        && request.resource.data.company is string && request.resource.data.company.size() <= 80
+        && request.resource.data.rep is string && request.resource.data.rep.size() <= 60
+        && request.resource.data.total is number
+        && request.resource.data.issued_on is string && request.resource.data.issued_on.size() <= 20
+        && request.resource.data.keys().hasOnly([
+             'token', 'kind', 'docNo', 'pairToken', 'company', 'rep', 'total', 'issued_on', 'ownerEmail'
+           ])
+        && exists(/databases/$(database)/documents/contracts/$(token))
+        && get(/databases/$(database)/documents/contracts/$(token)).data.ownerEmail == request.resource.data.ownerEmail;
       /* 운영자가 계약을 지울 때 마이페이지 색인도 함께 정리한다.
          v4 — 회원 탈퇴에서 본인이 자기 목록 색인을 지운다(계약 원본은 남는다). */
       allow delete: if isOperator() || myEmail() == email;

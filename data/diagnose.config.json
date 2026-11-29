@@ -7,9 +7,8 @@
     "strategy": "mobile",
     "categories": ["performance", "accessibility", "best-practices", "seo"],
     "timeout_ms": 75000,
-    "key": "AIzaSyDVDUSS77q1sCjm_NdkXl96z0vuBChnOaQ",
-    "key_project": "paris-studio-diagnose",
-    "note": "Google Cloud 프로젝트 paris-studio-diagnose 에서 만든 키를 쓴다. 키는 HTTP 리퍼러(https://whp3569.github.io/*, https://*.github.io/jiyu-keycap-studio/*)와 PageSpeed Insights API 에만 묶여 있어 다른 곳에서는 못 쓴다. 이 키로도 일일 한도를 넘기면 429가 오고, 그때는 점수를 만들지 않고 '자동 점검 못 함' 화면을 보여 준다."
+    "proxy": "",
+    "note": "v8.13(2026-11-30) — 이 공개 파일에서 Google API 키를 없앴다. 정적 사이트의 JSON 은 소스를 보면 누구나 읽어, 키를 두면 비밀이 될 수 없다(2026-11-29 GitHub 시크릿 경고). 지금은 키 없이 Google PageSpeed 를 부르고, 할당량이 비어 있지 않으면 429 가 와서 '자동 점검 못 함' 화면과 직접 확인 목록을 보여 준다(점수를 지어내지 않는다). 진단을 늘 살리려면 창구(work/contract-mailer, action:'psi')를 배포하고 그 주소를 proxy 에 넣는다 — 키는 창구의 스크립트 속성 PSI_KEY 에만 둔다. 키를 다시 이 파일에 넣지 말 것."
   },
   "copy": {
     "kicker": "PARIS STUDIO",

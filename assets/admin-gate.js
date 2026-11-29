@@ -4,7 +4,7 @@
 
    · 구글 로그인(팝업 → 막히면 리디렉션) 후 **계정 이메일**로 사람을 가른다.
        operator : whp3569@gmail.com — 관리자 전체
-       staff    : data/sales.config.json 의 reps[] 에 email 또는 uid 가 맞고 active 인 계정 — 자기 실적만
+       staff    : data/sales.config.json 의 reps[] 에 emailHash(계정 이메일의 SHA-256)·uid 가 맞고 active 인 계정 — 자기 실적만
        denied   : 위에 없는 계정 — '권한이 없습니다' 한 줄
        guest    : 로그인 전 — 로그인 안내 한 줄
        off      : 로그인 설정(data/account.config.json)이 없어 확인할 수 없음 — 열지 않는다
@@ -47,6 +47,27 @@
   function emailOf(u) { return String((u && u.email) || '').toLowerCase(); }
   function isOperator(u) { return emailOf(u) === OP; }
 
+  /* 공개 파일(data/sales.config.json)은 누구나 읽는다 — 개인 이메일을 적지 않고
+     계정 이메일의 SHA-256(emailHash)만 적어 맞춘다(마이페이지와 같은 규칙). */
+  var HASH = { email: '', hash: '' };
+  function emailHashOf(email) {
+    var s = String(email || '').trim().toLowerCase();
+    if (!s) return Promise.resolve('');
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+      .then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      })
+      .catch(function () { return ''; });
+  }
+  function repHash(u) {
+    var e = emailOf(u);
+    if (!e) return Promise.resolve('');
+    if (HASH.email === e) return Promise.resolve(HASH.hash);
+    HASH.email = e; HASH.hash = '';
+    return emailHashOf(e).then(function (h) { HASH.hash = h; return h; });
+  }
+
   function loadJSON(path) {
     return fetch(BASE + path, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -71,15 +92,15 @@
       });
   }
 
-  function matchRep(u, list) {
+  function matchRep(u, list, hash) {
     if (!u) return null;
-    var email = emailOf(u), uid = String(u.uid || '');
+    var uid = String(u.uid || ''), h = String(hash || '').toLowerCase();
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       if (!r || r.active === false) continue;
-      var byMail = !!email && String(r.email || '').toLowerCase() === email;
+      var byHash = !!h && String(r.emailHash || '').toLowerCase() === h;
       var byUid = !!uid && !!r.uid && String(r.uid) === uid;
-      if (byMail || byUid) return r;
+      if (byHash || byUid) return r;
     }
     return null;
   }
@@ -88,7 +109,9 @@
   function roleOf(u) {
     if (!u) return Promise.resolve('guest');
     if (isOperator(u)) return Promise.resolve('operator');
-    return sales().then(function (s) { return matchRep(u, s.reps) ? 'staff' : 'member'; });
+    return Promise.all([sales(), repHash(u)]).then(function (a) {
+      return matchRep(u, a[0].reps, a[1]) ? 'staff' : 'member';
+    });
   }
 
   /* ───────── Firebase (로그인만) ───────── */
@@ -131,12 +154,12 @@
     G.firing = true;
     var u = G.user;
     roleOf(u).then(function (role) {
-      return sales().then(function (s) {
+      return Promise.all([sales(), repHash(u)]).then(function (a) {
         var st = {
           state: role, user: u,
           isOperator: role === 'operator',
           isStaff: role === 'staff' || role === 'operator',
-          rep: matchRep(u, s.reps),
+          rep: matchRep(u, a[0].reps, a[1]),
           signIn: signIn, signOut: signOut
         };
         var key = st.state + '|' + (u ? u.email : '') + '|' + (st.rep ? st.rep.code : '');
@@ -162,9 +185,15 @@
     });
   }
 
+  /* 카톡·인스타 같은 인앱 브라우저 — 팝업이 안 뜨므로 처음부터 리디렉션.
+     이름이 붙지 않은 일반 인앱 웹뷰도 있다: iOS 는 Safari 토큰이 없고,
+     안드로이드는 '; wv)' 가 붙는다. (account.js·contract-store.js 의 isInApp 과 같은 모양을 유지한다) */
   function isInApp() {
-    var ua = String(navigator.userAgent || '');
-    return /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua);
+    var ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua)) return true;
+    if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return true;
+    if (/;\s*wv\)/i.test(ua)) return true;
+    return false;
   }
 
   function signIn() {
@@ -184,7 +213,12 @@
             code === 'auth/web-storage-unsupported' || code === 'auth/cookie-disabled') {
           return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; });
         }
-        return waitUser(3500).then(function (u) { if (u) return { ok: true }; throw err; });
+        /* 그 밖의 어떤 팝업 오류든(인앱 웹뷰의 internal-error·popup-blocked 등) 리디렉션으로 넘긴다.
+           리디렉션은 이 창이 그대로 구글 화면에 갔다 돌아오므로 웹뷰에서 더 안전하다. */
+        return waitUser(3500).then(function (u) {
+          if (u) return { ok: true };
+          return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; }).catch(function () { throw err; });
+        });
       });
     });
   }

@@ -292,9 +292,15 @@
       return (Number(j.exp) || 0) * 1000;
     } catch (e) { return Date.now() + 1800000; }
   }
+  /* 카톡·인스타 같은 인앱 브라우저 — 팝업이 안 뜨므로 처음부터 리디렉션.
+     이름이 붙지 않은 일반 인앱 웹뷰도 있다: iOS 는 Safari 토큰이 없고,
+     안드로이드는 '; wv)' 가 붙는다. (account.js·contract-store.js 의 isInApp 과 같은 모양을 유지한다) */
   function isInApp() {
-    var ua = String(navigator.userAgent || '');
-    return /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua);
+    var ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua)) return true;
+    if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return true;
+    if (/;\s*wv\)/i.test(ua)) return true;
+    return false;
   }
   function loadFB() {
     if (!STORE.fb) return Promise.reject(new Error('로그인 연결이 아직 없어요.'));
@@ -362,7 +368,12 @@
             code === 'auth/web-storage-unsupported' || code === 'auth/cookie-disabled') {
           return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; });
         }
-        return waitUser(3500).then(function (okU) { if (okU) return { ok: true }; throw err; });
+        /* 그 밖의 어떤 팝업 오류든(인앱 웹뷰의 internal-error·popup-blocked 등) 리디렉션으로 넘긴다.
+           리디렉션은 이 창이 그대로 구글 화면에 갔다 돌아오므로 웹뷰에서 더 안전하다. */
+        return waitUser(3500).then(function (okU) {
+          if (okU) return { ok: true };
+          return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; }).catch(function () { throw err; });
+        });
       });
     });
   }

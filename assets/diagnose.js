@@ -55,35 +55,53 @@
     return { url: u.href, guessed: !/^https?:\/\//i.test(String(raw || '').trim()) };
   }
 
-  /* ---------- PSI ---------- */
+  /* ---------- PSI ----------
+     v8.13 — 키를 사이트 JSON 에 두지 않는다. 부르는 길은 둘이다.
+     ① 창구(q.proxy) — Apps Script 가 키를 쥐고 대신 부른다. 키는 창구 쪽 스크립트 속성에만 있다.
+     ② 직접 — 키 없이 부른다. Google 무료 한도가 남아 있을 때만 성공하고, 아니면 429 → '못 잼'.
+     어느 길로도 점수를 지어내지 않는다. */
   function psi(url, cfg) {
     var q = cfg.psi || {};
-    var base = q.endpoint || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
-    var qs = '?url=' + encodeURIComponent(url) + '&strategy=' + (q.strategy || 'mobile');
-    (q.categories || ['performance']).forEach(function (c) { qs += '&category=' + encodeURIComponent(c); });
-    /* 키가 있으면 붙인다. 리퍼러 제한 키라 이 사이트 페이지에서 부를 때만 통과한다. */
-    if (q.key) qs += '&key=' + encodeURIComponent(q.key);
+    var strategy = q.strategy || 'mobile';
+    var cats = q.categories || ['performance'];
     var ms = q.timeout_ms || 75000;
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
-    return fetch(base + qs, ctrl ? { signal: ctrl.signal } : {})
-      .then(function (r) {
-        clearTimeout(timer);
-        return r.text().then(function (t) {
-          var j = null; try { j = JSON.parse(t); } catch (e) {}
-          if (r.ok && j && j.lighthouseResult) return { ok: true, json: j };
-          var msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
-          var reason = r.status === 429 ? 'quota' : (r.status === 403 ? 'blocked' : (r.status >= 500 ? 'server' : 'error'));
-          if (r.status === 400 || r.status === 500) {
-            if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS_FAILURE|NO_FCP/i.test(msg)) reason = 'unreachable';
-          }
-          return { ok: false, reason: reason, status: r.status, msg: msg };
-        });
-      })
-      .catch(function (e) {
-        clearTimeout(timer);
-        return { ok: false, reason: (e && e.name === 'AbortError') ? 'timeout' : 'network', msg: (e && e.message) || '' };
+    function parse(r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) {}
+        if (r.ok && j && j.lighthouseResult) return { ok: true, json: j };
+        /* 창구가 돌려준 실패 상태 — 이유를 그대로 쓴다 */
+        if (j && j.ok === false && j.reason) return { ok: false, reason: String(j.reason), status: j.status || r.status, msg: String(j.error || '') };
+        var msg = (j && j.error && j.error.message) || (j && j.error) || ('HTTP ' + r.status);
+        var reason = r.status === 429 ? 'quota' : (r.status === 403 ? 'blocked' : (r.status >= 500 ? 'server' : 'error'));
+        if (r.status === 400 || r.status === 500) {
+          if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS_FAILURE|NO_FCP/i.test(String(msg))) reason = 'unreachable';
+        }
+        return { ok: false, reason: reason, status: r.status, msg: String(msg) };
       });
+    }
+    function attempt(fetchURL, opt) {
+      var ctrl = ('AbortController' in window) ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
+      var o = opt || {};
+      if (ctrl) o.signal = ctrl.signal;
+      return fetch(fetchURL, o)
+        .then(function (r) { clearTimeout(timer); return parse(r); })
+        .catch(function (e) {
+          clearTimeout(timer);
+          return { ok: false, reason: (e && e.name === 'AbortError') ? 'timeout' : 'network', msg: (e && e.message) || '' };
+        });
+    }
+    var directURL = (q.endpoint || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed') +
+      '?url=' + encodeURIComponent(url) + '&strategy=' + encodeURIComponent(strategy);
+    cats.forEach(function (c) { directURL += '&category=' + encodeURIComponent(c); });
+    if (!q.proxy) return attempt(directURL, {});
+    /* 창구는 '단순 요청'(Content-Type 없이 text/plain)으로 받는다 — 사전 확인(preflight) 없이 통과한다. */
+    var body = JSON.stringify({ action: 'psi', url: url, strategy: strategy, categories: cats });
+    return attempt(q.proxy, { method: 'POST', body: body }).then(function (r) {
+      /* 창구가 아직 이 동작을 모르는 배포면(옛 창구·오류) 키 없는 직접 호출로 한 번 더 */
+      if (r.ok || r.reason === 'quota') return r;
+      return attempt(directURL, {});
+    });
   }
 
   /* ---------- 응답에서 근거 모으기 ----------

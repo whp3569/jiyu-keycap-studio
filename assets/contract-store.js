@@ -596,7 +596,9 @@
         status: v.status || 'signed', signedAt: v.signedAt || '', signedBy: v.signedBy || '' });
       await putDoc('contracts/' + ct, cData);
       out.contract = { token: ct, url: viewURL(ct), sign: signURL(ct) };
-      await putDoc('owners/' + encodeURIComponent(ek || '_none') + '/items/' + ct, summaryOf(v, 'contract', v.docs.contract_no, ct, makeQ ? qt : ''));
+      /* v8.13 — 이메일이 없는 계약(_none)은 색인을 만들지 않는다. 아무도 읽을 수 없는 자리이고,
+         규칙(v5)도 그 자리 만들기를 막는다. */
+      if (ek) await putDoc('owners/' + encodeURIComponent(ek) + '/items/' + ct, summaryOf(v, 'contract', v.docs.contract_no, ct, makeQ ? qt : ''));
       await putRepIndex(v, ct, cData).catch(function () { return null; });
     }
     if (makeQ) {
@@ -605,7 +607,7 @@
         status: v.status || 'signed', signedAt: v.signedAt || '', signedBy: v.signedBy || '' });
       await putDoc('contracts/' + qt, qData);
       out.quote = { token: qt, url: viewURL(qt), sign: signURL(qt) };
-      await putDoc('owners/' + encodeURIComponent(ek || '_none') + '/items/' + qt, summaryOf(v, 'quote', v.docs.quote_no, qt, makeC ? ct : ''));
+      if (ek) await putDoc('owners/' + encodeURIComponent(ek) + '/items/' + qt, summaryOf(v, 'quote', v.docs.quote_no, qt, makeC ? ct : ''));
     }
     return out;
   }
