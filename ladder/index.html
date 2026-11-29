@@ -425,7 +425,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     capTop.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
     var b = '';
     for (var k = 0; k < n; k++) {
-      b += '<div class="c"><b>🎁 ' + esc(prizeOf(k) || '—') + '</b></div>';
+      b += '<div class="c"><b>🎁 ' + esc(prizeOf(k) || '꽝') + '</b></div>';
     }
     capBot.innerHTML = b;
     capBot.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
@@ -526,7 +526,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       for (var i3 = 0; i3 < n; i3++) {
         list += '<li><span class="dot" style="background:' + COLORS[i3] + '"></span>' +
           '<b>' + esc(nameOf(i3)) + '</b><span class="arrow">→</span>' +
-          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '—') + '</span></li>';
+          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '꽝') + '</span></li>';
       }
       resList.innerHTML = list;
       afterBtns.style.display = 'flex';

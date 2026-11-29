@@ -20,7 +20,7 @@
       badges: ['🎹 놀이 3가지', '🎵 클래식 7곡', '🪙 포인트 적립'],
       boardTitle: '파리 보드',
       boardSub: '손님이 남긴 한 줄 후기, 사장님 답글까지',
-      shopTitle: '파리 마켓',
+      shopTitle: '파리 굿즈 샵',
       shopSub: '오늘 13시 전 주문 · 매장 픽업 15분',
       partnersTitle: '추천 파트너',
       partnersSub: '등재비 없이, 직접 검수한 12곳',

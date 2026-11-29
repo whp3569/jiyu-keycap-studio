@@ -21,6 +21,8 @@ img{display:block;max-width:100%;height:auto}
 .kick{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ps-deep);margin:14px 0 4px}
 h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);margin:0;letter-spacing:-.8px}
 .lead{font-size:13.5px;color:var(--ps-ink2);margin:8px 0 0}
+.hitsline{margin:6px 0 0;font-size:11.5px;font-weight:800;color:var(--ps-dim);min-height:16px}
+.hitsline b{color:var(--ps-ink2)}
 .list{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
 @media (min-width:620px){.list{grid-template-columns:repeat(2,1fr)}}
 .work{display:block;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);
@@ -46,6 +48,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   <p class="kick">JIYU'S WORKS</p>
   <h1>지유의 작품</h1>
   <p class="lead">지유가 만든 것들을 하나씩 모아 두는 자리입니다.</p>
+  <p class="hitsline"><span data-hits hidden></span></p>
 
   <div class="list" id="list"></div>
 
