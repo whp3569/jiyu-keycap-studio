@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF4EA">
 <title>파리 노래방 · 유튜브 반주로 한 곡 | PARIS STUDIO</title>
-<meta name="description" content="파리 노래방 체험 — 곡 제목이나 가수로 찾아 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드로 트는 노래 8곡, 설치 없이 지금.">
+<meta name="description" content="파리 노래방 체험 — 곡 제목이나 가수로 찾아 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드로 트는 노래 34곡, 설치 없이 지금.">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/karaoke/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파리(PARIS) 목동점">
 <meta property="og:title" content="파리 노래방 · 유튜브 반주로 한 곡">
-<meta property="og:description" content="곡을 검색해 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드 8곡.">
+<meta property="og:description" content="곡을 검색해 반주기 화면에서 바로 부릅니다. 유튜브 공식 임베드 34곡.">
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/karaoke/">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -85,6 +85,31 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   box-shadow:0 6px 14px -6px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.28)}
 .poster:focus-visible{outline:3px solid var(--k-glow);outline-offset:-3px}
 
+/* 재생 화면 위 겹침 — 자동재생이 막히면 '▶ 재생', 임베드가 막히면 '유튜브에서 열기' (v7.11) */
+.player{position:absolute;inset:0;z-index:1}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tap{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+  padding:0;border:0;background:rgba(18,11,15,.42);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#FFFDF8;font-size:14px;font-weight:800;letter-spacing:-.2px;
+  box-shadow:0 10px 22px -12px #000,inset 0 1px 0 rgba(255,255,255,.26)}
+.tap:focus-visible{outline:3px solid var(--k-glow);outline-offset:-3px}
+.err{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:12px;text-align:center;background:#170D12}
+.err p{margin:0;font-size:12px;line-height:1.5;color:#E9C9D6;letter-spacing:-.2px}
+.err a{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 16px;border-radius:12px;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#FFFDF8;font-size:13px;font-weight:800;text-decoration:none;
+  box-shadow:0 8px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.24)}
+.err a:focus-visible{outline:3px solid var(--k-glow);outline-offset:-3px}
+.chip{position:absolute;right:6px;bottom:6px;z-index:5;display:inline-flex;align-items:center;gap:4px;
+  min-height:44px;padding:0 10px;border-radius:10px;background:rgba(18,11,15,.74);color:#FFE7D6;
+  font-size:10.5px;font-weight:800;text-decoration:none;letter-spacing:-.2px;
+  box-shadow:0 2px 10px -6px #000,inset 0 0 0 1px rgba(243,221,228,.22)}
+.chip:focus-visible{outline:2px solid var(--k-glow);outline-offset:-2px}
+.tap[hidden],.err[hidden],.chip[hidden]{display:none}
+.play-hint{margin:8px 2px 0;font-size:11.5px;line-height:1.6;color:var(--ps-dim);letter-spacing:-.1px}
+.play-hint b{color:var(--ps-deep);font-weight:800}
+
 .m-foot{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:26px}
 .m-btns{display:flex;gap:6px}
 .m-btns i{display:block;width:26px;height:14px;border-radius:8px;
@@ -106,6 +131,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .find-n{flex:none;font-size:11.5px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums}
 .find-empty{margin:10px 0 0;padding:12px 14px;font-size:13px;color:var(--ps-ink2);
   background:var(--ps-blush);border:1px dashed var(--ps-line2);border-radius:14px}
+.find-empty p{margin:0}
+.find-empty .find-note{margin-top:6px;font-size:11.5px;color:var(--ps-dim)}
+.find-yt{display:inline-flex;align-items:center;gap:5px;margin-top:10px;min-height:44px;padding:0 14px;
+  border-radius:12px;background:var(--ps-paper);border:1px solid var(--ps-rose);color:var(--ps-deep);
+  font-size:12.5px;font-weight:800;text-decoration:none;word-break:keep-all}
+.find-yt:focus-visible{outline:3px solid rgba(180,87,122,.4);outline-offset:2px}
 
 /* ── 03 곡 카드 ───────────────────────────────────────────── */
 .list-h{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;
@@ -186,6 +217,15 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
           </span>
         </button>
+        <div class="player" id="playerBox"></div>
+        <button class="tap" id="tapPlay" type="button" aria-label="반주 재생" hidden><b>▶ 재생</b></button>
+        <div class="err" id="errBox" role="status" hidden>
+          <p id="errMsg">이 영상은 퍼가기가 막혀 있어요.</p>
+          <a id="errLink" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 열기
+            <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+        </div>
+        <a class="chip" id="ytChip" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>유튜브에서 열기
+          <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>
       </div>
       <span class="grille" aria-hidden="true"></span>
     </div>
@@ -198,13 +238,15 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     </div>
   </section>
 
+  <p class="play-hint" id="playHint">반주가 안 나오면 <b>'유튜브에서 열기'</b>를 눌러 주세요.</p>
+
   <div class="find">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <label class="sr" for="q">곡 제목이나 가수로 찾기</label>
     <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="곡 제목이나 가수로 찾기" aria-describedby="findCount">
-    <span class="find-n" id="findCount" role="status" aria-live="polite">8곡</span>
+    <span class="find-n" id="findCount" role="status" aria-live="polite">34곡</span>
   </div>
-  <p class="find-empty" id="findEmpty" role="status" hidden>그 곡은 아직 없어요.</p>
+  <div class="find-empty" id="findEmpty" role="status" hidden></div>
 
   <h2 class="list-h">노래 목록 <span>곡을 고르면 위 반주기에서 틀어요</span></h2>
   <div class="songs" id="songs"></div>
@@ -238,9 +280,37 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var findCount = document.getElementById('findCount');
   var findEmpty = document.getElementById('findEmpty');
   var machine = document.getElementById('machine');
+  var SCREEN_BOX = document.getElementById('playerBox');
+  var tapPlay = document.getElementById('tapPlay');
+  var errBox = document.getElementById('errBox');
+  var errMsg = document.getElementById('errMsg');
+  var errLink = document.getElementById('errLink');
+  var ytChip = document.getElementById('ytChip');
 
   var SONGS = [];
   var current = null;   /* 지금 반주기에 걸린 곡 번호 */
+  var playingSong = null;
+  var player = null;    /* YT.Player 인스턴스 */
+  var ytApi = 'loading'; /* loading | ready | failed */
+  var watchdog = 0, tapTimer = 0;
+
+  var YT_API = 'https://www.youtube.com/iframe_api';
+  (function loadApi() {
+    var s = document.createElement('script');
+    s.src = YT_API;
+    s.onerror = function () { if (ytApi !== 'ready') ytApi = 'failed'; };
+    document.head.appendChild(s);
+  })();
+  window.onYouTubeIframeAPIReady = function () { ytApi = 'ready'; };
+
+  function watchUrl(id) { return 'https://www.youtube.com/watch?v=' + id; }
+
+  function clearMedia() {
+    clearTimeout(watchdog); clearTimeout(tapTimer);
+    if (player) { try { player.destroy(); } catch (e) {} player = null; }
+    SCREEN_BOX.innerHTML = '';
+    tapPlay.hidden = true; errBox.hidden = true; ytChip.hidden = true;
+  }
 
   var PLAY_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   var ON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></svg>';
@@ -253,10 +323,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
 
   function stopPlayer() {
-    var f = screen.querySelector('iframe');
+    var f = SCREEN_BOX.querySelector('iframe');
     if (f) { f.setAttribute('src', 'about:blank'); f.remove(); }
+    clearMedia();
     if (!screen.querySelector('.poster')) screen.appendChild(poster);
     current = null;
+    playingSong = null;
     setOn(null);
   }
 
@@ -281,22 +353,91 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     poster.setAttribute('aria-label', song.no + ' ' + song.title + ' — ' + song.artist + ' 재생');
   }
 
-  function play(song) {
-    if (!song) return;
-    if (current === song.no && screen.querySelector('iframe')) { stopPlayer(); return; }
-    showPoster(song);
+  function showErr(song, code) {
+    clearTimeout(watchdog); clearTimeout(tapTimer);
+    tapPlay.hidden = true;
+    errMsg.textContent = '이 영상은 퍼가기가 막혀 있어요.';
+    errLink.href = watchUrl(song.youtube);
+    ytChip.href = watchUrl(song.youtube);
+    errBox.hidden = false;
+    ytChip.hidden = true;   /* 오류 화면에는 큰 버튼이 있어 칩은 숨김 */
+  }
+
+  function checkPlaying(song) {
+    if (current !== song.no || !player || !player.getPlayerState) return;
+    var st = player.getPlayerState();
+    if (st === 1 || st === 3) { tapPlay.hidden = true; }
+    else if (st !== 2) { tapPlay.hidden = false; }   /* 2 = 손님이 직접 일시정지 */
+  }
+
+  function startApi(song) {
+    var host = document.createElement('div');
+    SCREEN_BOX.appendChild(host);
+    var ready = false;
+    player = new YT.Player(host, {
+      videoId: song.youtube,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, hl: 'ko', origin: location.origin },
+      events: {
+        onReady: function (e) {
+          ready = true;
+          clearTimeout(watchdog);
+          if (current !== song.no) return;
+          try { e.target.playVideo(); } catch (err) {}
+          tapTimer = setTimeout(function () { checkPlaying(song); }, 1600);
+        },
+        onStateChange: function (e) {
+          if (current !== song.no) return;
+          if (e.data === 1) tapPlay.hidden = true;
+        },
+        onError: function (e) {
+          if (current !== song.no) return;
+          showErr(song, e.data);
+        }
+      }
+    });
+    /* 스크립트는 받았는데 플레이어가 8초 안에 준비되지 않으면 빈 화면 대신 폴백 */
+    watchdog = setTimeout(function () {
+      if (!ready && current === song.no) showErr(song, 0);
+    }, 8000);
+  }
+
+  function startPlain(song) {
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + song.youtube +
-            '?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ko';
+    f.src = 'https://www.youtube.com/embed/' + song.youtube +
+            '?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ko&origin=' + encodeURIComponent(location.origin);
     f.title = song.no + ' ' + song.title + ' — ' + song.artist + ' 반주';
     f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
     f.setAttribute('allowfullscreen', '');
     f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    var old = screen.querySelector('iframe');
-    if (old) { old.setAttribute('src', 'about:blank'); old.remove(); }
+    SCREEN_BOX.appendChild(f);
+    ytChip.hidden = false;
+  }
+
+  function play(song) {
+    if (!song) return;
+    if (current === song.no && playingSong) { stopPlayer(); return; }
+    showPoster(song);
+    clearMedia();
     if (poster.parentNode === screen) screen.removeChild(poster);
-    screen.appendChild(f);
+    current = song.no;
+    playingSong = song;
     setOn(song.no);
+    ytChip.href = watchUrl(song.youtube);
+    ytChip.hidden = false;
+
+    if (ytApi === 'ready' && window.YT && window.YT.Player) {
+      startApi(song);
+    } else if (ytApi === 'failed') {
+      startPlain(song);
+    } else {
+      /* API 스크립트를 3초 안에 못 받으면 기존 iframe 방식 + '유튜브에서 열기' 칩 */
+      var t0 = Date.now();
+      var wait = setInterval(function () {
+        if (ytApi === 'ready' && window.YT && window.YT.Player) { clearInterval(wait); startApi(song); }
+        else if (ytApi === 'failed' || Date.now() - t0 > 3000) { clearInterval(wait); startPlain(song); }
+      }, 150);
+    }
+
     var r = machine.getBoundingClientRect();
     if (r.top < -4 || r.bottom > (window.innerHeight || 0) + 4) {
       machine.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -323,6 +464,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   }
 
   function filter() {
+    var raw = q.value.trim();
     var key = norm(q.value);
     var shown = 0;
     [].forEach.call(songsBox.querySelectorAll('.song'), function (el) {
@@ -331,8 +473,25 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       if (hit) shown++;
     });
     findCount.textContent = shown + '곡';
-    findEmpty.hidden = shown > 0;
+    findEmpty.hidden = !(key && shown === 0);
+    if (!findEmpty.hidden) {
+      var ytUrl = 'https://www.youtube.com/results?search_query=' +
+                  encodeURIComponent(raw) + '+%EB%85%B8%EB%9E%98%EB%B0%A9';
+      findEmpty.innerHTML =
+        '<p>‘' + esc(raw) + '’ 곡은 목록에 아직 없어요.</p>' +
+        '<a class="find-yt" href="' + ytUrl + '" target="_blank" rel="noopener">유튜브에서 ‘' + esc(raw) + '’ 노래방 검색' +
+          '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>' +
+        '<p class="find-note">지금은 준비된 ' + SONGS.length + '곡(늘리는 중)만 들어 있어요.</p>';
+    } else {
+      findEmpty.innerHTML = '';
+    }
   }
+
+  tapPlay.addEventListener('click', function () {
+    tapPlay.hidden = true;
+    if (player && player.playVideo) { try { player.playVideo(); } catch (e) {} }
+    if (playingSong) tapTimer = setTimeout(function () { checkPlaying(playingSong); }, 1600);
+  });
 
   poster.addEventListener('click', function () {
     var s = SONGS.filter(function (x) { return x.no === current; })[0] || SONGS[0];

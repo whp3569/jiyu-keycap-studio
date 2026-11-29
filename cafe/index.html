@@ -3053,7 +3053,12 @@ body.cf-locked{overflow:hidden}
   padding:var(--ps-s4);border-radius:var(--ps-r);background:rgba(255,255,255,.66);
   border:1px solid rgba(180,87,122,.14)}
 [data-view="web"] .cf-now{grid-template-columns:repeat(4,1fr);gap:var(--ps-s5)}
-.cf-now div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-now div,.cf-now a{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-now a{min-height:44px;padding:6px 8px;margin:-6px -8px;border-radius:12px;text-decoration:none;color:inherit;
+  transition:background .16s ease}
+.cf-now a:hover{background:rgba(180,87,122,.07)}
+.cf-now a:focus-visible{outline:3px solid rgba(180,87,122,.4);outline-offset:2px}
+.cf-now a .go{margin-top:3px;font-style:normal;font-size:11px;font-weight:800;color:var(--ps-rose-deep);letter-spacing:-.2px}
 .cf-now b{font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--ps-rose-deep);line-height:1.1}
 .cf-now span{font-size:13px;font-weight:700;color:var(--ps-ink);word-break:keep-all}
 .cf-now i{font-style:normal;font-size:12px;color:#8E7C9A;word-break:keep-all;line-height:1.5}
@@ -3394,7 +3399,7 @@ body.cf-locked{overflow:hidden}
       <section class="cf-sec" id="sec-now" aria-label="지금 이 사이트에 있는 것">
         <a id="now" class="cf-anchor" aria-hidden="true"></a>
         <div class="cf-now">
-          <div><b>6</b><span>가지 놀이</span><i>키캡 · 피아노 · 윷 · 오목 · 사다리 · 노래방</i></div>
+          <a href="../karaoke/" aria-label="파리 노래방 바로 가기 — 6가지 놀이"><b>6</b><span>가지 놀이</span><i>키캡 · 피아노 · 윷 · 오목 · 사다리 · 노래방</i><em class="go">노래방 바로 가기 ›</em></a>
           <div><b>32</b><span>곡</span><i>동요·클래식 각 16곡</i></div>
           <div><b>6</b><span>개 클래스</span><i>라이브 2 · 다시보기 4</i></div>
           <div><b>50</b><span>개 화면</span><i>홈 · 게시판 · 쇼핑 · 아카데미 · 영업 도구</i></div>
@@ -3420,6 +3425,7 @@ body.cf-locked{overflow:hidden}
           <div class="cf-sectx"><h2>더 보기</h2><p>매장의 얼굴을 만드는 다른 화면들</p></div>
         </div>
         <div class="more-grid">
+          <a class="more-card" href="../karaoke/"><b>파리 노래방</b><p>유튜브 반주로 한 곡 — 검색하고 바로 부르기</p><span>열기 →</span></a>
           <a class="more-card" href="../piano/"><b>파리 피아노</b><p>32곡·매장 모드 — 바로 연주</p><span>열기 →</span></a>
           <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 화면</p><span>열기 →</span></a>
           <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
