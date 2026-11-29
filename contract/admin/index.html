@@ -257,7 +257,8 @@ table.tb tr.rep:hover td{background:#FFF7F2}
   function daysAgoMs(n) { return Date.now() - n * 864e5; }
   function errLine(e) {
     if (e === 'nologin') return '로그인이 필요해요.';
-    if (e === 'PERMISSION_DENIED') return '규칙에 막혔어요 — firebase/firestore.rules 를 배포해 주세요.';
+    if (/403|PERMISSION_DENIED/.test(String(e))) return '아직 켜지 않았어요 — firebase/firestore.rules 를 배포하면 이 표가 채워집니다(지금은 규칙에 막힘).';
+    if (/401|UNAUTHENTICATED/.test(String(e))) return '로그인이 만료됐어요. 다시 로그인해 주세요.';
     return '불러오지 못했어요 (' + e + ')';
   }
 
