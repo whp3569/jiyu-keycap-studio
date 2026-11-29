@@ -899,7 +899,7 @@
     opt = opt || {};
     var by = opt.byToken || {};
     if (!rows.length) return '<p class="pc-empty">조건에 맞는 계약·견적이 없어요.</p>';
-    var h = '<div class="tblwrap"><table class="tb"><thead><tr>' +
+    var h = '<div class="tblwrap"><table class="tb pc-tb"><thead><tr>' +
       '<th>일자</th><th>문서번호</th><th>구분</th><th>보낸 사람</th><th>고객</th>' +
       '<th class="r">금액</th><th>상태</th><th>보존</th><th>동작</th></tr></thead><tbody>';
     rows.forEach(function (r) {
@@ -909,12 +909,12 @@
         '<td>' + esc(r.date) + '</td>' +
         '<td>' + esc(r.docNo || '-') + '</td>' +
         '<td>' + (r.kind === 'quote' ? '견적서' : '계약서') + '</td>' +
-        '<td><span class="pc-sender"><b>' + esc(s.name) + '</b>' +
+        '<td class="wrap"><span class="pc-sender"><b>' + esc(s.name) + '</b>' +
           (s.note ? '<span class="pc-sub">' + esc(s.note) + '</span>' : '') +
           (s.partner ? '<span class="pc-sub">담당 ' + esc(s.partner) + '</span>' : '') +
           (s.owner ? '<span class="pc-sub">' + esc(maskEmail(s.owner)) + '</span>' : '') +
           '<span class="pc-sub" data-recent></span></span></td>' +
-        '<td>' + esc(r.company || '-') + (r.rep ? ' <span style="color:#8E7C88">/ ' + esc(r.rep) + '</span>' : '') + '</td>' +
+        '<td class="wrap">' + esc(r.company || '-') + (r.rep ? ' <span style="color:#8E7C88">/ ' + esc(r.rep) + '</span>' : '') + '</td>' +
         '<td class="r">' + won(r.total) + '원</td>' +
         '<td>' + esc(r.state) + '</td>' +
         '<td>' + retentionHTML(r.doc) + '</td>' +
@@ -939,9 +939,10 @@
       var c = (any && any.customer) || {}, a = (any && any.amounts) || {};
       var date = ((any && any.docs && any.docs.issued_on) || (any && any.createdAt || '').slice(0, 10) || '');
       var status = (p.contract && p.contract.status === 'signed') ? '서명 완료' : '서명 대기';
+      var partner = (any && any.docs && any.docs.partner && any.docs.partner.name) || '';
       var h = '<div class="pc-mycard">' +
         '<div class="pc-chead"><b>' + esc(c.company || '고객') + '</b><span class="pc-amt">' + won(a.total) + '원</span></div>' +
-        '<p class="pc-meta">계약일 ' + esc(date) + ' · ' + status + (c.rep ? ' · 담당 ' + esc(c.rep) : '') + '</p>';
+        '<p class="pc-meta">계약일 ' + esc(date) + ' · ' + status + (partner ? ' · 담당 ' + esc(partner) : '') + '</p>';
       h += myDocHTML(p.contract, '계약서');
       h += p.quote ? myDocHTML(p.quote, '견적서') : '<div class="pc-doc"><div class="pc-dl"><b>견적서</b><span>견적서 없음</span></div></div>';
       return h + '</div>';
