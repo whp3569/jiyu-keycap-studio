@@ -550,6 +550,7 @@ b{font-weight:800}
 
 
 <script src="../rewards.js"></script>
+<script src="../assets/audio-unlock.js"></script>
 <script>
 /* ============================================================
    v6.1 곡 데이터 — 공공영역 원곡을 계이름으로 직접 채보한 선율
@@ -1031,14 +1032,56 @@ window.V6_SONGS = [
     }
     return buf;
   }
+  function dropAudio(old) {
+    /* 컨텍스트를 버릴 때는 그 컨텍스트에 매달린 그래프도 같이 버린다(마스터·버스·잔향·노이즈) */
+    ac = null; master = null; busKey = null; busBg = null; revConv = null; revGain = null;
+    anchorC = 0; anchorP = 0;
+    try { if (old && old.close && old.state !== 'closed') { var cp = old.close(); if (cp && cp.catch) cp.catch(function () {}); } } catch (e) {}
+  }
+  var soundWarned = false, soundTimer = null;
+  function soundNotice() {
+    try {
+      var n = document.getElementById('k6Notice');
+      if (!n) {
+        n = document.createElement('span'); n.id = 'k6Notice';
+        n.style.cssText = 'margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--acc-soft,#eee);color:var(--acc-2,#666);font-size:10.5px;font-weight:800';
+        var bar = document.getElementById('k6Bar'); if (bar) bar.appendChild(n);
+      }
+      n.textContent = '소리를 다시 켜는 중…';
+      clearTimeout(soundTimer); soundTimer = setTimeout(function () { n.textContent = ''; }, 2600);
+      if (!soundWarned) { soundWarned = true; if (window.console && console.warn) console.warn('[audio] 소리를 다시 켜는 중입니다'); }
+    } catch (e) {}
+  }
   function ensureAudio() {
-    if (ac) {
-      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
-      return ac;
-    }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    try { ac = new AC(); } catch (e) { ac = null; return null; }
+    if (ac) {
+      var before = ac;
+      /* iOS는 통화·앱 전환 뒤 컨텍스트를 'interrupted'로 두고 스스로 돌려주지 않는다.
+         'suspended'만 보지 말고 running이 아니면 무조건 깨우고, 못 살리면 새로 만든다. */
+      var next = window.ParisAudio ? ParisAudio.ensureRunning(before, function () { return new AC(); }) : before;
+      if (next && next !== before) { dropAudio(before); ac = next; }
+      if (ac && ac.state === 'suspended') {
+        /* 아직 잠김 — resume을 걸어 두고, 그래도 안 풀리면 한 번만 알린다 */
+        var ctx0 = ac;
+        try {
+          var pr = ctx0.resume && ctx0.resume();
+          if (pr && pr.then) pr.then(function () {
+            if (ctx0.state !== 'running') soundNotice();
+          }, soundNotice);
+        } catch (e) { soundNotice(); }
+      }
+      if (!(ac && (ac.state === 'running' || ac.state === 'suspended'))) {
+        dropAudio(ac);
+      } else if (master) {
+        return ac;                 /* 살아 있는 컨텍스트 + 그래프 → 그대로 쓴다 */
+      }
+      /* 그래프가 없으면(새 컨텍스트) 아래에서 새로 짠다 — 잠긴 컨텍스트라도
+         노드를 만들어 두면 resume 되는 순간 그대로 울린다. */
+    }
+    if (!ac) {
+      try { ac = new AC(); } catch (e) { ac = null; return null; }
+    }
     master = ac.createGain();
     master.gain.value = DB.sound ? (DB.vol / 100) * 0.92 : 0;
     master.connect(ac.destination);
@@ -1057,13 +1100,16 @@ window.V6_SONGS = [
 
     anchorC = ac.currentTime; anchorP = performance.now();
     try {
+      var selfAc = ac;
       ac.addEventListener('statechange', function () {
-        if (ac.state === 'running') acWasRunning = true;
+        if (selfAc.state === 'running') acWasRunning = true;
+        else if (selfAc.state === 'closed') return;
         else if (acWasRunning && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
       });
     } catch (e) {}
     return ac;
   }
+  if (window.ParisAudio) ParisAudio.bind(function () { return ac; });
   function volApply() {
     if (!master || !ac) return;
     var m = DB.sound ? (DB.vol / 100) * 0.92 : 0;
@@ -1991,7 +2037,7 @@ window.V6_SONGS = [
     if (progTicks) progTicks.innerHTML = '';
     PLAY.perfect = PLAY.great = PLAY.good = PLAY.miss = PLAY.wrong = PLAY.late = PLAY.early = 0;
     PLAY.combo = 0; PLAY.maxCombo = 0; PLAY.done = false; playDoneGuard = false;
-    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    if (ac && ac.state !== 'running') ensureAudio();
     updateProg(sec);
     toast('연습 모드 · ' + fmtTime(sec) + '부터 이어서 해요');
   }
@@ -1999,7 +2045,7 @@ window.V6_SONGS = [
 
   /* ---------------- 판정 ---------------- */
   function tapKey(id, perf) {
-    if (!ac) ensureAudio();
+    ensureAudio();   /* running이 아니면 여기서 깨우거나 새로 만든다 */
     var isBlack = id.charAt(0) === 'b';
     var i = parseInt(id.slice(1), 10);
     var lane = { t: isBlack ? 'b' : 'w', i: i, x: isBlack ? i + 0.5 : i, black: isBlack };
@@ -2199,7 +2245,7 @@ window.V6_SONGS = [
   function resumeGame(restart) {
     closeSheet();
     PLAY.paused = false;
-    try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
+    if (ac && ac.state !== 'running') ensureAudio();
     if (restart) { startSong(PLAY.song, { practice: PLAY.practice }); return; }
     reanchor();
   }
