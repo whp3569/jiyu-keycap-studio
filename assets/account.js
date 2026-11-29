@@ -176,7 +176,7 @@
       var auth = authM.getAuth(app);
       try { auth.languageCode = 'ko'; } catch (e) {}
       var db = fsM.getFirestore(app);
-      FB = { app: app, auth: auth, db: db, authM: authM, fsM: fsM, unsub: null };
+      FB = { app: app, auth: auth, db: db, authM: authM, fsM: fsM, fs: fsM, unsub: null };
       authM.onAuthStateChanged(auth, onUser);
       S.ready = true;
       return FB;
