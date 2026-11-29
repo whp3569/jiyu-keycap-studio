@@ -198,8 +198,13 @@
       return;
     }
     FB.user = u;
+    var prev = (STORE.user && STORE.user.uid === u.uid) ? STORE.user : null;
     STORE.user = {
-      kind: 'google', uid: u.uid, email: String(u.email || '').toLowerCase(),
+      kind: 'google', uid: u.uid,
+      /* 소셜 로그인(네이버·카카오) 계정은 Firebase 사용자 레코드에 email 이 없다.
+         로그인한 계정의 이메일을 창구에서 받아 세션에 넣었으므로, 세션이 다시 그려질 때
+         그 값을 잃지 않게 이어받는다(계약 목록·지원서가 이메일 기준이라 반드시 필요). */
+      email: String(u.email || (prev && prev.email) || '').toLowerCase(),
       name: u.displayName || ((STORE.user && STORE.user.uid === u.uid && STORE.user.name) || ''),
       photo: u.photoURL || '', idToken: '', exp: 0,
       /* 어느 길로 들어왔는지 — 구글 단추는 'google', 이메일·비밀번호는 'email'.
@@ -323,6 +328,39 @@
     fireAuth();
     if (STORE.user.idToken) await writeProfile(name, o.phone, o.marketing);
     return { ok: true };
+  }
+  /* ── 네이버·카카오 로그인 (v8.06) ──
+     Firebase Auth 에는 두 provider 가 없어서, 창구(Apps Script)가 서비스 계정 키로 서명한
+     **커스텀 토큰**으로 로그인한다. 창구가 인가 코드를 각 서비스에 실제로 물어본 결과만
+     돌아오므로 클라이언트가 이메일·uid 를 지어낼 수 없다.
+     · 세션 모양은 구글과 같게(kind:'google') 두고 via:'naver'|'kakao' 로만 구분한다.
+     · 이메일은 창구 응답값을 쓴다(Firebase 레코드에는 없음). 계약·지원서·포인트 화면이
+       이메일/uid 를 그대로 쓰기 때문이다.
+     · 이름은 accounts/{uid} 프로필에도 남겨 '내 정보' 첫 줄에 바로 보이게 한다. */
+  async function signInSocial(token, info) {
+    await init();
+    if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+    var fb = await loadFB();
+    var cred = await fb.mod.signInWithCustomToken(fb.auth, String(token || ''));
+    var u = cred && cred.user;
+    if (!u) throw new Error('로그인 정보를 받지 못했어요.');
+    var inf = info || {};
+    var via = String(inf.via || inf.provider || 'social').toLowerCase();
+    /* emailTrusted=false(네이버)면 세션 이메일을 비워 둔다 — 그 주소는 서비스가 확인해 준 값이
+       아니라 사용자가 적은 연락처라서, 이메일로 본인을 판정하는 계약 목록(owners/{email})의
+       열쇠로 쓰면 남의 계약을 열 수 있다. 연락처는 contactEmail 로만 들고 있는다. */
+    var trusted = inf.emailTrusted !== false;
+    STORE.user = {
+      kind: 'google', uid: u.uid,
+      email: trusted ? String(inf.email || u.email || '').toLowerCase() : '',
+      name: String(inf.name || u.displayName || ''), photo: u.photoURL || '',
+      idToken: '', exp: 0, via: via, phone: '',
+      contactEmail: String(inf.email || '').toLowerCase()
+    };
+    try { var t = await u.getIdToken(); STORE.user.idToken = t; STORE.user.exp = expOf(t); } catch (e) {}
+    fireAuth();
+    if (STORE.user.name) await writeProfile(STORE.user.name, '');
+    return { ok: true, uid: u.uid, email: STORE.user.email, via: via };
   }
   async function signInEmail(email, password) {
     await init();
@@ -1785,7 +1823,8 @@
     ROOT: ROOT,
     auth: { logout: logout, user: user, refresh: refresh, maskEmail: maskEmail,
       signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
-      signUpEmail: signUpEmail, signInEmail: signInEmail, sendReset: sendReset, signInMethods: signInMethods,
+      signUpEmail: signUpEmail, signInEmail: signInEmail, signInSocial: signInSocial,
+      sendReset: sendReset, signInMethods: signInMethods,
       sendVerify: sendVerify, refreshVerify: refreshVerify, verified: verified,
       writeProfile: writeProfile, phoneDigits: phoneDigits,
       deleteUser: deleteUser, reauth: reauth, provider: provider,
