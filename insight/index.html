@@ -90,6 +90,29 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
     <button id="pwGo" type="button">이 기기 기록 보기</button>
   </div>
 
+    <section class="sec" style="margin-top:20px" id="srvSec">
+      <div class="hd"><h2>사이트 전체 집계 <em style="font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--rose-d);border-radius:999px;padding:1px 7px;vertical-align:2px">서버</em></h2><small id="srvAt">불러오는 중…</small></div>
+      <div class="grid" style="margin-top:0">
+        <div class="stat"><b id="svV">–</b><span>오늘 페이지 조회</span></div>
+        <div class="stat"><b id="svP">–</b><span>오늘 게임 플레이</span></div>
+        <div class="stat"><b id="svS">–</b><span>오늘 공유</span></div>
+        <div class="stat"><b id="svL">–</b><span>오늘 좋아요</span></div>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div>
+          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">게임 순위</h2><small>이달 → 전체</small></div>
+          <table id="srvGames"><thead><tr><th>게임</th><th>이달(조회·플레이·좋아요·공유)</th><th>전체 조회</th></tr></thead>
+            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
+        </div>
+        <div>
+          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">인기 페이지</h2><small>누적 조회</small></div>
+          <table id="srvPages"><thead><tr><th>경로</th><th>조회</th><th>공유</th></tr></thead>
+            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
+        </div>
+      </div>
+      <p class="note">사람들이 실제로 연 화면만 숫자로 남깁니다(Firestore · 무료 한도). IP·이메일·위치·기기 지문은 저장하지 않고, 세션 구분은 이 기기 안에서만 씁니다. 이 화면(인사이트)은 집계에서 뺑니다.</p>
+    </section>
+
   <div id="panel" hidden>
     <div class="grid">
       <div class="stat"><b id="sSessions">0</b><span>세션(이 기기)</span></div>
@@ -119,29 +142,6 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
         <table id="songsT"><thead><tr><th>곡</th><th>시작</th></tr></thead><tbody><tr><td colspan="2" class="empty">아직 기록 없음</td></tr></tbody></table>
       </section>
     </div>
-
-    <section class="sec" style="margin-top:20px" id="srvSec">
-      <div class="hd"><h2>사이트 전체 집계 <em style="font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--rose-d);border-radius:999px;padding:1px 7px;vertical-align:2px">서버</em></h2><small id="srvAt">불러오는 중…</small></div>
-      <div class="grid" style="margin-top:0">
-        <div class="stat"><b id="svV">–</b><span>오늘 페이지 조회</span></div>
-        <div class="stat"><b id="svP">–</b><span>오늘 게임 플레이</span></div>
-        <div class="stat"><b id="svS">–</b><span>오늘 공유</span></div>
-        <div class="stat"><b id="svL">–</b><span>오늘 좋아요</span></div>
-      </div>
-      <div class="two" style="margin-top:12px">
-        <div>
-          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">게임 순위</h2><small>이달 → 전체</small></div>
-          <table id="srvGames"><thead><tr><th>게임</th><th>이달(조회·플레이·좋아요·공유)</th><th>전체 조회</th></tr></thead>
-            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
-        </div>
-        <div>
-          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">인기 페이지</h2><small>누적 조회</small></div>
-          <table id="srvPages"><thead><tr><th>경로</th><th>조회</th><th>공유</th></tr></thead>
-            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
-        </div>
-      </div>
-      <p class="note">사람들이 실제로 연 화면만 숫자로 남깁니다(Firestore · 무료 한도). IP·이메일·위치·기기 지문은 저장하지 않고, 세션 구분은 이 기기 안에서만 씁니다. 이 화면(인사이트)은 집계에서 뺑니다.</p>
-    </section>
 
     <section class="sec" style="margin-top:20px" id="cardsSec">
       <div class="hd"><h2>내 명함 만들기</h2><small>이 기기 접수 · 입금 확인 → 제작 → 발송</small></div>

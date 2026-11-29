@@ -311,6 +311,10 @@
       '.psr-row .psr-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E0A0B8,#B4577A)}',
       '.psr-row .psr-st{flex:0 0 auto;font-size:11px;font-weight:800;color:#7A6470;font-variant-numeric:tabular-nums}',
       '.psr-row .psr-st b{color:#33242C;font-weight:800}',
+      '@media(max-width:430px){.psr-row{flex-wrap:wrap;row-gap:1px}' +
+      '  .psr-row .psr-nm{flex:1 1 auto;max-width:none}' +
+      '  .psr-row .psr-bar{display:none}' +
+      '  .psr-row .psr-st{flex:1 1 100%;padding-left:29px;font-size:10.5px}}',
       '.psr-empty{margin:10px 0 0;font-size:12px;line-height:1.6;color:#7A6470}',
       '.psr-foot{margin:10px 0 0;font-size:10.5px;color:#94808A;line-height:1.6}',
       /* 놀이 페이지 조회·공유 줄 — 기존 .pm-hits 모양을 그대로 쓴다 */
