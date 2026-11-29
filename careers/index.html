@@ -139,7 +139,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   </div>
 
   <div class="quick-apply">
-    <span class="qa-note"><b>1분 만에</b> · 다섯 칸이면 접수 · 하루 안에 연락</span>
+    <span class="qa-note"><b>1분</b> · 세 칸이면 끝 · 하루 안에 연락</span>
     <a href="#form" id="qApply">간편 지원하기 <span aria-hidden="true">↗</span></a>
   </div>
 
@@ -198,8 +198,8 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <label class="fld"><span>이름</span><input id="fName" type="text" maxlength="20" autocomplete="name" placeholder="성함"></label>
     <label class="fld"><span>연락처</span><input id="fPhone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
     <label class="fld"><span>이메일</span><input id="fEmail" type="email" maxlength="80" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
-    <label class="fld"><span>활동 가능 지역</span><input id="fArea" type="text" maxlength="40" placeholder="예: 목동·양천, 서울 서부"></label>
-    <label class="fld"><span>한 줄 소개</span><input id="fIntro" type="text" maxlength="60" placeholder="예: 매장 영업 3년, 목동·양천 쪽을 잘 압니다"></label>
+    <label class="fld"><span>활동 가능 지역 <i>(선택)</i></span><input id="fArea" type="text" maxlength="40" placeholder="예: 목동·양천, 서울 서부"></label>
+    <label class="fld"><span>한 줄 소개 <i>(선택)</i></span><input id="fIntro" type="text" maxlength="60" placeholder="예: 매장 영업 3년, 목동·양천 쪽을 잘 압니다"></label>
 
     <label class="consent">
       <input id="fAgree" type="checkbox">
@@ -286,9 +286,8 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     var area = $('fArea').value.trim();
     if (name.length < 1) { $('fMsg').textContent = '이름을 적어 주세요.'; $('fName').focus(); return; }
     if (phone.replace(/[^0-9]/g, '').length < 8) { $('fMsg').textContent = '연락받으실 번호를 확인해 주세요.'; $('fPhone').focus(); return; }
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('fMsg').textContent = '이메일 주소를 확인해 주세요.'; $('fEmail').focus(); return; }
-    if (area.length < 2) { $('fMsg').textContent = '활동 가능한 지역을 적어 주세요.'; $('fArea').focus(); return; }
-    if (intro.length < 2) { $('fMsg').textContent = '한 줄 소개를 적어 주세요. (20자 안팎이면 충분합니다)'; $('fIntro').focus(); return; }
+    if (!email) { $('fMsg').textContent = '이메일을 적어 주세요. 합격·면접 안내를 메일로 보내 드립니다.'; $('fEmail').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('fMsg').textContent = '이메일 주소를 확인해 주세요.'; $('fEmail').focus(); return; }
     if (!$('fAgree').checked) { $('fMsg').textContent = '개인정보 수집·이용에 동의해 주셔야 접수됩니다.'; $('fAgree').focus(); return; }
     if (!$('fContract').checked) { $('fMsg').textContent = '업무위탁(성과 기반) 계약 조건을 확인해 주세요.'; $('fContract').focus(); return; }
     $('fMsg').textContent = '';
