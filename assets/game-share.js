@@ -5,10 +5,10 @@
      <script src="../assets/game-share.js"></script>   ← points.js 다음에
 
    하는 일
-     · 머리말 통계 줄(.play-meta / .cl-meta)에 '카톡 공유 +500P' 단추를 붙인다.
+     · 머리말 통계 줄(.play-meta / .cl-meta)에 '카톡 공유 +1,000P' 단추를 붙인다.
      · 공유 주소는 지금 보고 있는 게임 그 자체 — /omok/?via=share&s=<내코드>
        링크를 받은 사람은 안내 화면 없이 그 게임이 바로 열린다(시작 단추가 있는 판은 눌러 준다).
-     · 공유한 사람 +500P(계정 통틀어 5번까지), 링크로 처음 들어와 게임을 시작한 사람 +500P(그 게임 1회).
+     · 공유한 사람 +1,000P(계정 통틀어 5번까지), 링크로 처음 들어와 게임을 시작한 사람 +1,000P(그 게임 1회).
        포인트는 assets/points.js 의 지갑(localStorage 'paris-points', 하루 100P 상한) 하나만 쓴다.
      · 같은 게임 공유로 하루 3번까지만 적립한다(복사 연타로 포인트를 긁는 일을 막는다).
        초대 적립은 그 게임에서 한 번만.
@@ -26,8 +26,8 @@
 
   var BASE = '/jiyu-keycap-studio/';
   var KEY = 'paris-share-v2';
-  var SHARE_REWARD = 500;   /* 공유 보너스 — 한 번에 500P, 계정 통틀어 5번까지 */
-  var INVITE_REWARD = 500;  /* 초대받아 처음 들어와 게임을 시작한 사람 — 그 게임에서 1회 */
+  var SHARE_REWARD = 1000;   /* 공유 보너스 — 한 번에 1,000P, 계정 통틀어 5번까지 */
+  var INVITE_REWARD = 1000;  /* 초대받아 처음 들어와 게임을 시작한 사람 — 그 게임에서 1회 */
   var MAX_SHARE = 5;        /* 공유 혜택을 받을 수 있는 전체 횟수(계정 기준, 2026-11-29 결정) */
   var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';   /* 카카오 JavaScript 키 — 파리 스튜디오 (앱 ID 1670934)
                                SDK 도메인: https://whp3569.github.io 등록됨(2026-11-29)
@@ -321,17 +321,17 @@
       '<div class="gs-card">' +
         '<div class="gs-handle" aria-hidden="true"></div>' +
         '<b class="gs-tt">' + esc(g.em) + ' ' + esc(g.name) + ' <span>친구에게 보내기</span></b>' +
-        '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+500P</b><br>링크를 누르면 그 게임이 바로 열려요.</p>' +
+        '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+1,000P</b><br>링크를 누르면 그 게임이 바로 열려요.</p>' +
         '<button class="gs-row gs-kakao" type="button" data-gs="kakao"' + (kakaoKey() ? '' : ' aria-disabled="true"') + '>' +
           '<span class="gs-ic">💬</span><span class="gs-lb">카카오톡으로 보내기</span>' +
-          (kakaoKey() ? '<span class="gs-p">+500P</span>' : '<span class="gs-now">준비 중</span>') +
+          (kakaoKey() ? '<span class="gs-p">+1,000P</span>' : '<span class="gs-now">준비 중</span>') +
         '</button>' +
         (canNative ?
         '<button class="gs-row" type="button" data-gs="native">' +
-          '<span class="gs-ic">📤</span><span class="gs-lb">휴대폰 공유 창에서 보내기</span><span class="gs-p">+500P</span>' +
+          '<span class="gs-ic">📤</span><span class="gs-lb">휴대폰 공유 창에서 보내기</span><span class="gs-p">+1,000P</span>' +
         '</button>' : '') +
         '<button class="gs-row" type="button" data-gs="copy">' +
-          '<span class="gs-ic">🔗</span><span class="gs-lb">링크 복사</span><span class="gs-p">+500P</span>' +
+          '<span class="gs-ic">🔗</span><span class="gs-lb">링크 복사</span><span class="gs-p">+1,000P</span>' +
         '</button>' +
         (kakaoKey() ? '' : '<p class="gs-note">카카오톡 앱 등록을 준비하고 있어요. 지금은 위 방법으로 보내면 카카오톡에서도 링크가 열려요.</p>') +
         '<p class="gs-url">' + esc(url.replace(/^https?:\/\//, '')) + '</p>' +
@@ -446,10 +446,10 @@
     b.className = 'gs-pill' + (compact ? ' gs-compact' : '');
     b.setAttribute('data-game-share', '');
     b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 10포인트 받기');
-    b.title = '공유하면 +500P(5번까지) · 링크로 처음 온 사람도 +500P';
+    b.title = '공유하면 +1,000P(5번까지) · 링크로 처음 온 사람도 +1,000P';
     var narrow = (window.innerWidth || 390) <= 404;
     var word = compact ? '공유' : (narrow ? '카톡' : '카톡 공유');
-    b.innerHTML = '<span aria-hidden="true">💬</span><span class="gs-word">' + word + '</span> <i class="gs-plus">+500P</i>';
+    b.innerHTML = '<span aria-hidden="true">💬</span><span class="gs-word">' + word + '</span> <i class="gs-plus">+1,000P</i>';
     b.addEventListener('click', function (e) {
       e.preventDefault();
       if (kakaoKey()) {
@@ -501,7 +501,7 @@
           try { gate.click(); } catch (e) {}
           setTimeout(claimInvite, 200);   /* 판이 열렸으니 초대 포인트 */
         } else if (invitedPath) {
-          toast('초대 링크로 들어왔어요 · 게임을 시작하면 +500P', 3200);
+          toast('초대 링크로 들어왔어요 · 게임을 시작하면 +1,000P', 3200);
         }
         try {
           document.dispatchEvent(new CustomEvent('paris-share-autostart', { detail: { game: path } }));
