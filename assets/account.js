@@ -175,7 +175,9 @@
       import(base + 'firebase-firestore.js')
     ]).then(function (m) {
       var appM = m[0], authM = m[1], fsM = m[2];
-      var app = appM.initializeApp(CFG.firebase);
+      /* 계약서 화면(contract-store.js)이 먼저 같은 앱을 만들었을 수 있다 — 있으면 그대로 쓴다. */
+      var app;
+      try { app = appM.getApp(); } catch (e) { app = appM.initializeApp(CFG.firebase); }
       var auth = authM.getAuth(app);
       try { auth.languageCode = 'ko'; } catch (e) {}
       var db = fsM.getFirestore(app);

@@ -3,69 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FBF4EA">
+<meta name="theme-color" content="#FBF4EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17131B" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>내 계약서 · PARIS STUDIO</title>
+<title>마이 · PARIS STUDIO</title>
 <link rel="icon" href="../../icons/favicon-32.png">
 <link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/shell.css">
 <style>
-body{margin:0;background:var(--ps-cream);font-family:var(--ps-body);color:var(--ps-ink);font-size:15px;line-height:1.65;word-break:keep-all;-webkit-text-size-adjust:100%}
+:root{
+  --bg:#FBF4EA; --paper:#FFFDF8; --ink:#33242C; --ink2:#4A3A44; --dim:#6E5C68;
+  --line:#EFE4DB; --line2:#E7DAD2; --deep:#8F4162; --rose:#B4577A;
+  --field:#FFFDF8; --soft:#F6F1EC; --shade:0 2px 10px rgba(51,36,44,.05);
+  --disp:"Jua",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#17131B; --paper:#221C27; --ink:#F4EDE6; --ink2:#D9CFC9; --dim:#B7AAB1;
+    --line:#3A2E38; --line2:#413442; --deep:#E7A8BE; --rose:#D98BA6;
+    --field:#2A232F; --soft:#2A232F; --shade:none;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);font-family:var(--ps-body,-apple-system,BlinkMacSystemFont,sans-serif);
+  color:var(--ink);font-size:15px;line-height:1.65;word-break:keep-all;
+  background-image:radial-gradient(700px 380px at 90% -8%, rgba(255,236,214,.55), transparent 62%)}
+@media (prefers-color-scheme: dark){ body{background-image:none} }
 a{color:inherit;text-decoration:none}
-.top{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--ps-deep)}
+.top{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--deep)}
 .top>a{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
-.top nav{margin-left:auto;display:flex;gap:2px;color:var(--ps-dim);font-weight:700}
-.top nav a{padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
+.top nav{margin-left:auto;display:flex;gap:2px;color:var(--dim);font-weight:700}
+.top nav a{padding:0 9px;min-height:44px;display:inline-flex;align-items:center}
 main{max-width:720px;margin:0 auto;padding:0 16px 56px}
-h1{font-size:24px;margin:8px 0 4px;letter-spacing:-.5px}
-.sub{font-size:12.5px;color:#6E5C68;margin:0}
-.card{background:var(--ps-paper);border:1px solid #EFE4DB;border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
-.btn{height:48px;border-radius:14px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--ps-ink2);cursor:pointer;padding:0 16px}
-.btn.pri{background:var(--ps-deep);border-color:transparent;color:#fff}
+h1{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1.25;margin:6px 0 2px;letter-spacing:-.5px;color:var(--deep)}
+.sub{font-size:12.5px;color:var(--dim);margin:0;line-height:1.65}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:var(--shade)}
+h2.sec{font-size:13px;font-weight:800;color:var(--dim);margin:22px 2px 0;letter-spacing:.01em}
+h2.sec:first-of-type{margin-top:14px}
+
+/* ── 로그인 게이트 ── */
+.gate{padding:20px 16px 16px;text-align:center}
+.gate h2{font-family:var(--disp);font-weight:400;font-size:23px;line-height:1.3;margin:0 0 4px;color:var(--ink);letter-spacing:-.4px}
+.gate .lead{font-size:13px;color:var(--dim);margin:0 auto;max-width:300px;line-height:1.7}
+.gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;
+  margin:16px 0 0;border:0;border-radius:15px;background:linear-gradient(105deg,#D2738F,#A94E72 58%,#8F4162);
+  color:#fff;font:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.3px;cursor:pointer;
+  box-shadow:0 10px 20px -12px rgba(143,65,98,.95)}
+.gbtn:disabled{opacity:.75;cursor:default}
+.gbtn .gmark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 26px;
+  border-radius:50%;background:#fff;font-weight:900;font-size:15px;color:#4285F4;line-height:1}
+.gbtn .spin{display:none;width:15px;height:15px;flex:0 0 15px;border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;border-radius:50%;animation:pgs .7s linear infinite}
+.gbtn.busy .spin{display:inline-block}
+.gbtn.busy .gmark{display:none}
+@keyframes pgs{to{transform:rotate(360deg)}}
+.msg{font-size:12.5px;font-weight:700;color:#C0456A;min-height:0;margin:10px 0 0;line-height:1.6}
+.msg.ok{color:#3F6B55}
+@media (prefers-color-scheme: dark){ .msg{color:#F0B7C9} .msg.ok{color:#9ED0B4} }
+.alt{margin-top:14px;border-top:1px solid var(--line);padding-top:2px}
+.alt>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--dim)}
+.alt>summary::-webkit-details-marker{display:none}
+.alt[open]>summary{color:var(--deep)}
+.alt .in{padding-top:4px}
+input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
+  color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
+.btn{height:48px;border-radius:14px;border:1px solid var(--line2);background:var(--field);font:inherit;
+  font-size:14px;font-weight:800;color:var(--ink2);cursor:pointer;padding:0 16px}
+.btn.pri{background:var(--deep);border-color:transparent;color:#fff}
+@media (prefers-color-scheme: dark){ .btn.pri{background:#C97C99;color:#1B1419} }
 .btn[disabled]{opacity:.55}
 .wide{width:100%}
-input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;padding:0 14px;font:inherit;font-size:16px;box-sizing:border-box}
-.msg{font-size:12.5px;font-weight:700;color:var(--ps-warn);min-height:20px;margin:8px 0 0}
-.msg.ok{color:var(--ps-ok)}
-.chead{display:flex;align-items:baseline;gap:8px}
-.chead b{font-size:16px}
-.chead .amt{margin-left:auto;font-size:17px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums}
-.meta{font-size:12px;color:#6E5C68;margin:4px 0 12px}
-.doc{border-top:1px solid #EFE4DB;padding-top:12px;margin-top:12px}
-.dl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.dl b{font-size:13.5px}
-.dl span{font-size:11.5px;color:#6E5C68}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{font-size:11px;font-weight:800;color:#4C6B5C;background:#EDF6F0;border:1px solid #CFE3D6;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.chip.gray{color:#6E5C68;background:#F6F1EC;border-color:#E7DAD2}
-.acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.acts .btn{height:48px;font-size:13.5px;white-space:nowrap}
-.acts .btn.pri{height:52px;font-size:15px;letter-spacing:-.2px}
-.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.acts2 .btn{height:44px;font-size:12.5px;padding:0 4px}
-.last{font-size:11.5px;color:#6E5C68;margin:6px 0 0}
-.empty{text-align:center;padding:24px 8px;color:#6E5C68;font-size:13px}
-.apcard{border-top:1px solid #EFE4DB;padding:12px 0}
-.apcard:first-child{border-top:0;padding-top:0}
-.aphead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.aphead b{font-size:14.5px}
-.apbadge{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:800;
-  background:#FBEDF3;color:#8F4162;border:1px solid #EFD3DF}
-.apbadge.ok{background:#EDF6F0;color:#2F6B52;border-color:#CFE3D6}
-.apbadge.gray{background:#F6F1EC;color:#6E5C68;border-color:#E7DAD2}
-.apbadge.warn{background:#FFF3E8;color:#8A5323;border-color:#F0D9BF}
-.apbadge.dim{background:#F2EFF2;color:#6E5C68;border-color:#E1D8E2}
-.apbadge.lilac{background:#F1EEFB;color:#5A4784;border-color:#DCD3F2}
-.apmeta{font-size:12px;color:#6E5C68;margin:6px 0 0}
-.apmeta b{color:#4C3444}
-.apiv{margin-top:6px;font-size:12.5px;font-weight:800;color:#8F4162}
-.apopen{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:12.5px;font-weight:800;
-  color:var(--ps-deep);text-decoration:underline}
-.mailnote{font-size:11.5px;color:#7A6470;margin-top:8px;line-height:1.6}
-.foot{font-size:11.5px;color:#6E5C68;text-align:center;margin-top:24px}
-.foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
-.hide{display:none !important}
+.tiny{font-size:11px;color:var(--dim);margin:10px 0 0;line-height:1.6}
+.tiny a{color:var(--deep);font-weight:700;text-decoration:underline}
+.consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:11px 12px;text-align:left;
+  border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:11.5px;line-height:1.6;color:var(--ink2)}
+.consent input{width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;accent-color:#8F4162}
+.consent b{color:var(--ink)}
+.consent a{color:var(--deep);font-weight:800;text-decoration:underline}
+.consent.bad{border-color:#D98BA6;box-shadow:0 0 0 3px rgba(180,87,122,.12)}
+
+/* ── 내 정보 ── */
+.me{display:flex;align-items:center;gap:11px;padding:14px 14px}
+.ava{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,#FBE3EC,#F6D9C8);color:#8F4162;font-weight:800;font-size:17px;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.me-txt{min-width:0;flex:1 1 auto}
+.me-txt b{display:block;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-txt span{display:block;font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.out{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);
+  color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+/* ── 내 지원 상태 ── */
+.ap-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ap-badge{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:8px;
+  font-size:11.5px;font-weight:800;background:#FBEDF3;color:#8F4162;border:1px solid #EFD3DF}
+.ap-badge.ok{background:#EDF6F0;color:#2F6B52;border-color:#CFE3D6}
+.ap-badge.gray{background:#F6F1EC;color:#6E5C68;border-color:#E7DAD2}
+.ap-badge.warn{background:#FFF3E8;color:#8A5323;border-color:#F0D9BF}
+.ap-badge.dim{background:#F2EFF2;color:#6E5C68;border-color:#E1D8E2}
+.ap-badge.lilac{background:#F1EEFB;color:#5A4784;border-color:#DCD3F2}
+@media (prefers-color-scheme: dark){
+  .ap-badge{background:#3A2530;color:#F0B7C9;border-color:#5A3444}
+  .ap-badge.ok{background:#243026;color:#9ED0B4;border-color:#33503F}
+  .ap-badge.gray,.ap-badge.dim{background:#2A232F;color:#C7BABF;border-color:#413442}
+  .ap-badge.warn{background:#33291F;color:#E8C08B;border-color:#4E3D2C}
+  .ap-badge.lilac{background:#2B2438;color:#C3B4EA;border-color:#413553}
+}
+.ap-when{font-size:12px;color:var(--dim)}
+.ap-iv{font-size:12.5px;font-weight:800;color:var(--deep);margin:6px 0 0}
+.ap-open{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-size:12.5px;font-weight:800;
+  color:var(--deep);text-decoration:underline}
+.ap-note{font-size:11.5px;color:var(--dim);margin:6px 0 0;line-height:1.6}
+.apcard+.apcard{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+
+/* ── 포인트 ── */
+.pts-row{display:flex;align-items:baseline;gap:6px}
+.pts-row .lb{font-size:12.5px;font-weight:800;color:var(--dim)}
+.pts-row b{margin-left:auto;font-family:var(--disp);font-weight:400;font-size:27px;line-height:1.1;
+  color:var(--deep);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.pts-row .unit{font-size:12px;font-weight:800;color:var(--dim)}
+.mini{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:12.5px;font-weight:800;
+  color:var(--deep);text-decoration:underline}
+
+/* ── 명함 ── */
+.badge-card{display:flex;align-items:center;gap:11px;padding:14px}
+.badge-card .em{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  background:var(--soft);font-size:18px}
+.badge-card b{display:block;font-size:14px}
+.badge-card span{display:block;font-size:11.5px;color:var(--dim)}
+.badge-card .go{margin-left:auto;color:var(--deep);font-weight:800;font-size:12.5px}
+
+/* ── 기타 ── */
+details.claim{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shade)}
+details.claim>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:800;color:var(--ink2)}
+details.claim>summary::-webkit-details-marker{display:none}
+details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
+  color:var(--ink);padding:0 14px;font:inherit;font-size:16px;margin-top:8px}
+.foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:26px;line-height:2}
+.foot a{color:var(--deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 5px}
 #printArea{display:none}
 @page{size:A4 portrait;margin:15mm}
 @media print{
@@ -81,79 +160,288 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
 </style>
 </head>
 <body>
-<div class="top"><a href="../">‹ 계약서 만들기</a>
-  <nav><a href="../../cafe/">카페 홈</a><a href="../../contact/">문의</a></nav></div>
+<div class="top"><a href="../../cafe/">‹ 파리 카페</a>
+  <nav><a href="../../careers/">지원</a><a href="../../contact/">문의</a></nav></div>
 <main>
-  <h1>내 계약서</h1>
-  <p class="sub">계약하신 문서를 여기서 다시 열고, 저장·출력·공유할 수 있어요.</p>
+  <h1>마이</h1>
+  <p class="sub" id="lead">계약서·지원 상태·포인트를 한 곳에서 봐요.</p>
 
-  <div id="signedOut" class="card hide">
-    <p style="margin:0 0 8px;font-weight:800">이메일로 로그인</p>
-    <p class="sub" style="margin-bottom:12px">계약서에 적으신 이메일로 로그인하면, 그 이메일로 만든 계약서만 보여요.</p>
-    <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
-    <button class="btn pri wide" id="send" style="margin-top:12px">로그인 링크 받기</button>
+  <!-- ── 로그인 게이트 (로그인 전) ── -->
+  <section id="gate" class="card gate" hidden>
+    <h2>구글 계정으로 이어서 봐요</h2>
+    <p class="lead">계약서·지원 상태·포인트가 계정에 담겨, 폰을 바꿔도 그대로 남아요.</p>
+    <button class="gbtn" type="button" id="google">
+      <span class="gmark" aria-hidden="true">G</span>
+      <span class="spin" aria-hidden="true"></span>
+      <span id="gbLabel">구글 계정으로 계속하기</span>
+    </button>
+    <label class="consent" id="consentBox">
+      <input type="checkbox" id="consentChk">
+      <span><b>회원 계정 만들기에 동의합니다.</b> 구글 계정으로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 이름·이메일을 이용합니다.<br>
+        이름·이메일만 쓰고 탈퇴하면 지체 없이 파기해요 · 동의는 언제든 철회할 수 있어요 · <a href="../../privacy/">개인정보처리방침</a></span>
+    </label>
     <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
-    <p class="sub" style="margin-top:12px">메일로 온 링크를 누르면 로그인됩니다. 5분 안에 쓰셔야 해요.</p>
-  </div>
+    <p class="msg ok" id="authHint" role="status" hidden></p>
+    <p class="tiny">로그인하면 구글 계정의 이름·이메일만 받아요. <a href="../../privacy/">개인정보처리방침</a></p>
+  </section>
 
-  <div id="signedIn" class="hide">
-    <div class="card" style="display:flex;align-items:center;gap:10px">
-      <div style="min-width:0">
-        <p class="sub" style="margin:0">로그인한 이메일</p>
-        <p style="margin:2px 0 0;font-weight:800;overflow-wrap:anywhere" id="who"></p>
-      </div>
-      <button class="btn" id="logout" style="margin-left:auto">로그아웃</button>
+  <!-- ── 마이페이지 (로그인 후) ── -->
+  <section id="hub" hidden>
+    <!-- ① 내 정보 -->
+    <div class="card me" id="meCard">
+      <span class="ava" id="ava" aria-hidden="true"></span>
+      <div class="me-txt"><b id="meName">내 계정</b><span id="meEmail"></span></div>
+      <button class="out" id="logout" type="button">로그아웃</button>
     </div>
+
+    <!-- ② 내 지원 상태 — 지원서 색인(applicants/{이메일}/items)이 있을 때만 보인다 -->
+    <h2 class="sec" id="apHead" hidden>내 지원 상태</h2>
+    <div class="card" id="appCard" hidden>
+      <div id="appList"></div>
+      <p class="ap-note">문자 안내는 준비 중이라, 메일과 이 화면으로 알려 드려요.</p>
+    </div>
+
+    <!-- ③ 내 계약서·견적서 -->
+    <h2 class="sec" id="docHead">내 계약서 · 견적서</h2>
     <div id="list"></div>
     <p class="msg" id="listMsg"></p>
-
-    <div id="appBox" class="card" hidden>
-      <h2 style="font-size:19px;margin:0 0 4px">내 지원서</h2>
-      <p class="sub">이메일로 로그인하면, 그 이메일로 접수한 영업 파트너 지원의 상태·면접 일정을 볼 수 있어요.</p>
-      <div id="appList" style="margin-top:12px"></div>
-      <p class="mailnote">문자 안내는 연결 전이라 메일과 이 화면으로 알려 드립니다.</p>
-    </div>
-
-    <details class="card" id="claimBox" style="margin-top:16px">
-      <summary style="font-size:13.5px;font-weight:800;cursor:pointer;min-height:32px">다른 이메일로 계약하셨나요?</summary>
-      <p class="sub" style="margin-top:8px">계약서에 적힌 이름과 핸드폰 번호를 넣으면 그 계약을 이 이메일에 연결합니다.</p>
-      <input id="cName" placeholder="계약서에 적은 이름" autocomplete="name" style="margin-top:8px">
-      <input id="cPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel" style="margin-top:8px">
+    <details class="claim" id="claimBox">
+      <summary id="claimSum">다른 이메일로 계약하셨나요?</summary>
+      <p class="sub" style="margin:8px 0 0">계약서에 적힌 이름과 핸드폰 번호를 넣으면 그 계약을 이 계정으로 옮겨요.</p>
+      <input id="cName" placeholder="계약서에 적은 이름" autocomplete="name">
+      <input id="cPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
       <button class="btn pri wide" id="claimGo" style="margin-top:12px">내 계약 찾기</button>
       <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
-      <p class="sub" style="margin-top:8px">번호는 확인용으로만 쓰고 화면에 그대로 보여 주지 않아요.</p>
+      <p class="tiny">번호는 확인용으로만 쓰고 화면에 그대로 보여 주지 않아요.</p>
     </details>
-  </div>
 
-  <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../view/">계약서 보기</a></p>
+    <!-- ④ 포인트 잔액 -->
+    <h2 class="sec">포인트</h2>
+    <div class="card">
+      <div class="pts-row"><span class="lb">지금 모은 포인트</span><b id="ptBal">0</b><span class="unit">P</span></div>
+      <p class="sub" style="margin:4px 0 0">카페·놀이에서 모아요. 1P = 1원.</p>
+      <a class="mini" href="../../cafe/">카페에서 놀고 모으기 ›</a>
+    </div>
+
+    <!-- ⑤ 내 명함 -->
+    <h2 class="sec">내 명함</h2>
+    <a class="card badge-card" href="../../badge/">
+      <span class="em" aria-hidden="true">🪪</span>
+      <span><b>온라인 사원증 · 명함</b><span>폰을 그대로 보여 주면 돼요</span></span>
+      <span class="go">열기 ›</span>
+    </a>
+  </section>
+
+  <p class="foot"><a href="../">계약서 만들기</a>·<a href="../view/">계약서 보기</a>·<a href="../../contact/">문의</a></p>
 </main>
 <div id="printArea"></div>
-<script src="../../assets/apply-store.js?v=1.1"></script>
-<script src="../../assets/contract-store.js?v=7.87.1"></script>
+
+<script src="../../assets/points.js?v=2.2"></script>
+<script src="../../assets/contract-store.js?v=7.90"></script>
 <script>
 (function () {
   'use strict';
   var PC = window.ParisContracts;
   var $ = function (id) { return document.getElementById(id); };
   function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
-  function show(id) { ['signedOut', 'signedIn'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); }
+  function view(logged) { $('gate').hidden = !!logged; $('hub').hidden = !logged; }
 
+  /* ---------- ① 내 정보 ---------- */
+  function paintMe(u) {
+    var nm = (u && (u.name || (u.email || '').split('@')[0])) || '내 계정';
+    $('meName').textContent = nm;
+    $('meEmail').textContent = (u && u.email) || '';
+    var ava = $('ava');
+    if (u && u.photo) {
+      ava.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = u.photo; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      ava.appendChild(img);
+    } else {
+      ava.textContent = nm.slice(0, 1);
+    }
+  }
+
+  /* ---------- ③ 내 계약서·견적서 ---------- */
+  async function paintDocs() {
+    var items;
+    try {
+      items = await PC.mine();
+    } catch (e) {
+      $('list').innerHTML = '';
+      msg($('listMsg'), (e && e.message) || '계약서를 불러오지 못했어요.');
+      return Promise.resolve();
+    }
+    msg($('listMsg'), '');
+    $('claimBox').open = !items.length;
+    $('claimSum').textContent = items.length ? '다른 이메일로 계약하셨나요?' : '이름과 핸드폰 번호로 내 계약 찾기';
+    var docs = {};
+    items.forEach(function (it) {
+      docs[it.token] = it.data ? Object.assign({}, it.data, { __token: it.token })
+        : { __token: it.token, kind: it.kind, docNo: it.docNo };
+    });
+    $('list').innerHTML = PC.myCardsHTML(items);
+    PC.bindList($('list'), { docs: docs });
+  }
+
+  /* ---------- ② 내 지원 상태 ----------
+     지원서 작업(careers)이 남기는 색인 applicants/{이메일}/items 를 그 이메일로 로그인했을 때만 읽는다.
+     · 지원서가 없거나 규칙이 아직 안 열렸으면 화면을 조용히 숨긴다(오류 문구 없이).
+     · 상태 이름은 지원 확인 페이지(/careers/status/)와 같은 뜻으로 맞춘다: 검토 중 · 면접 · 합격 · 보류 · 불합격.
+     TODO(careers): 지원 상태 조회를 공용 함수로 넘겨받게 되면 이 블록을 그 함수로 바꾼다. */
+  var AP_ST = {
+    new: { t: '검토 중', c: '' }, review: { t: '검토 중', c: 'gray' },
+    interview: { t: '면접', c: 'lilac' }, pass: { t: '합격', c: 'ok' },
+    hold: { t: '보류', c: 'warn' }, fail: { t: '불합격', c: 'dim' }
+  };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c];
+    });
+  }
+  function dayOf(v) {
+    var n = Number(v);
+    if (!n) return '';
+    var d = new Date(n);
+    return d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  }
+  function whenOf(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    var h = d.getHours(), ap = h < 12 ? '오전' : '오후', hh = h % 12 || 12;
+    var mm = d.getMinutes() ? ' ' + d.getMinutes() + '분' : '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + w + ') ' + ap + ' ' + hh + '시' + mm;
+  }
+  async function paintApps(u) {
+    var card = $('appCard'), head = $('apHead');
+    card.hidden = true; head.hidden = true;
+    if (!u || !u.email || !PC.fsURL) return;
+    try {
+      var res = await fetch(PC.fsURL('applicants/' + encodeURIComponent(u.email) + '/items'), {
+        headers: { Authorization: 'Bearer ' + u.idToken }
+      });
+      if (!res.ok) return;                       /* 없음(404)·권한 없음 — 조용히 숨김 */
+      var j = await res.json();
+      var rows = (j.documents || []).map(PC.docData).filter(Boolean);
+      if (!rows.length) return;
+      var full = await Promise.all(rows.map(function (it) {
+        return fetch(PC.fsURL('applications/' + encodeURIComponent(it.token)))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { return d ? PC.docData(d) : null; })
+          .catch(function () { return null; });
+      }));
+      var html = rows.map(function (it, i) {
+        var d = full[i] || {};
+        var st = AP_ST[it.status || d.status || 'new'] || AP_ST.new;
+        var at = dayOf(it.atMs || d.atMs);
+        var area = String(it.area || d.area || '');
+        return '<div class="apcard">' +
+          '<div class="ap-top"><span class="ap-badge ' + st.c + '">' + st.t + '</span>' +
+          (at ? '<span class="ap-when">' + esc(at) + ' 접수' + (area ? ' · ' + esc(area) : '') + '</span>' : '') + '</div>' +
+          ((it.interviewAt || d.interviewAt) ? '<p class="ap-iv">면접 ' + esc(whenOf(it.interviewAt || d.interviewAt)) + '</p>' : '') +
+          '<a class="ap-open" href="../../careers/status/?t=' + encodeURIComponent(it.token) + '">내 지원 확인 화면 열기 ›</a>' +
+        '</div>';
+      }).join('');
+      $('appList').innerHTML = html;
+      head.hidden = false; card.hidden = false;
+    } catch (e) { /* 규칙·연결 문제 — 화면은 숨긴 채로 둔다 */ }
+  }
+
+  /* ---------- ④ 포인트 ---------- */
+  function paintPts() {
+    var w = window.ParisWallet;
+    var n = 0;
+    try { n = w ? w.balance() : 0; } catch (e) { n = 0; }
+    $('ptBal').textContent = Number(n || 0).toLocaleString('ko-KR');
+  }
+  paintPts();
+  try { if (window.ParisWallet) window.ParisWallet.onChange(paintPts); } catch (e) {}
+  try { if (window.ParisAccount) window.ParisAccount.onChange(paintPts); } catch (e) {}
+
+  /* ---------- 로그인 상태 ---------- */
+  var lastEmail = '';
+  function render(u) {
+    paintMe(u);
+    view(!!u);
+    if (!u) { lastEmail = ''; $('list').innerHTML = ''; msg($('listMsg'), ''); $('appCard').hidden = true; $('apHead').hidden = true; paintPts(); return; }
+    if (u.email === lastEmail) return;
+    lastEmail = u.email;
+    PC.auth.refresh().then(function (fresh) {
+      if (!fresh) { PC.auth.logout().then(function () { render(null); }); return; }
+      paintDocs();
+      paintApps(fresh);
+      paintPts();
+    });
+  }
+
+  /* ---------- 부팅 ---------- */
   async function boot() {
     await PC.init();
-    var r = await PC.auth.completeLink().catch(function (e) { return { error: e.message }; });
-    if (r && r.error) { show('signedOut'); msg($('authMsg'), r.error); return; }
-    if (PC.auth.user()) { show('signedIn'); render(); } else show('signedOut');
+    PC.auth.preload();                    /* 구글 SDK 미리 받아 둔다 — 단추를 누르면 바로 창 */
+    PC.auth.onChange(render);
+    /* 이미 로그인했거나, 전에 동의한 적이 있는 기기면 동의 칸을 다시 보여 주지 않는다 */
+    if (PC.auth.consent.given()) $('consentBox').hidden = true;
+    render(PC.auth.user() || null);
+    if (!PC.auth.user() && PC.auth.redirectErr) {
+      var map = {
+        'auth/unauthorized-domain': '이 주소에서는 구글 로그인이 아직 열려 있지 않아요.',
+        'auth/operation-not-supported-in-this-environment': '이 앱 안에서는 구글 창이 열리지 않아요.',
+        'auth/web-storage-unsupported': '브라우저가 로그인 저장을 막고 있어요(사생활 보호 모드일 수 있어요).'
+      };
+      var m = map[PC.auth.redirectErr];
+      if (m) { msg($('authMsg'), m); $('authHint').hidden = false; $('authHint').textContent = 'Safari·Chrome에서 열면 바로 로그인돼요.'; }
+    }
   }
-  $('send').addEventListener('click', function () {
-    var email = $('email').value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg($('authMsg'), '이메일 주소를 확인해 주세요.'); return; }
-    var b = $('send'); b.disabled = true;
-    PC.auth.sendLink(email).then(function () {
-      msg($('authMsg'), '로그인 링크를 보냈어요 · 메일함을 확인해 주세요.', true);
-    }).catch(function (e) { msg($('authMsg'), (e && e.message) || '메일을 보내지 못했어요.'); })
-      .then(function () { b.disabled = false; });
+
+  /* ---------- 단추 ---------- */
+  var busy = false;
+  $('google').addEventListener('click', async function () {
+    if (busy) return;
+    if (!PC.auth.consent.given() && !$('consentChk').checked) {
+      /* 동의 없이는 계정을 만들지 않는다 — 누르면 그 칸으로 안내 */
+      $('consentBox').classList.add('bad');
+      $('consentChk').focus();
+      msg($('authMsg'), '위 동의에 체크하면 시작할 수 있어요.');
+      return;
+    }
+    busy = true;
+    busy = true;
+    var b = $('google');
+    b.disabled = true; b.classList.add('busy');
+    $('gbLabel').textContent = '구글 창을 여는 중이에요…';
+    msg($('authMsg'), '');
+    $('authHint').hidden = true;
+    try {
+      var r = await PC.auth.signInGoogle();
+      if (r && r.redirect) { msg($('authMsg'), '구글 화면으로 넘어가요…', true); return; }
+      if (r && (r.ok || PC.auth.user())) {
+        if (!PC.auth.consent.given()) await PC.auth.consent.save();   /* 동의 시각·문구를 남긴다 */
+        return;
+      }
+    } catch (e) {
+      var code = (e && (e.code || '')) || '';
+      var m = '구글 로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      if (code === 'auth/network-request-failed') m = '연결이 잠깐 끊겼어요. 다시 눌러 주세요.';
+      if (code === 'auth/unauthorized-domain') m = '이 주소에서는 구글 로그인이 아직 열려 있지 않아요.';
+      if (code === 'auth/operation-not-allowed') m = '구글 로그인이 아직 켜지지 않았어요.';
+      msg($('authMsg'), m);
+      if (PC.auth.isInApp()) {
+        $('authHint').hidden = false;
+        $('authHint').textContent = 'Safari·Chrome에서 열면 바로 로그인돼요.';
+      }
+    } finally {
+      busy = false;
+      b.disabled = false; b.classList.remove('busy');
+      $('gbLabel').textContent = '구글 계정으로 계속하기';
+    }
   });
-  $('logout').addEventListener('click', function () { PC.auth.logout(); show('signedOut'); });
+
+  $('logout').addEventListener('click', function () {
+    PC.auth.logout().then(function () { render(null); });
+  });
+
   $('claimGo').addEventListener('click', function () {
     var name = $('cName').value.trim(), phone = $('cPhone').value.trim();
     if (!name || PC.digits(phone).length < 8) { msg($('claimMsg'), '이름과 핸드폰 번호를 넣어 주세요.'); return; }
@@ -164,74 +452,9 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
       if (!r.count) { msg($('claimMsg'), '일치하는 계약을 찾지 못했어요. 이름과 번호를 확인해 주세요.'); return; }
       msg($('claimMsg'), '계약 ' + r.count + '건을 찾아 연결했어요.', true);
       $('cName').value = ''; $('cPhone').value = '';
-      render();
+      paintDocs();
     });
   });
-
-  async function render() {
-    var u = PC.auth.user();
-    $('who').textContent = PC.maskEmail(u.email);
-    show('signedIn');
-    try {
-      var items = await PC.mine();
-      if (!items.length) {
-        $('claimBox').open = true;
-        $('claimBox').querySelector('summary').textContent = '이름과 핸드폰 번호로 내 계약 찾기';
-      } else {
-        $('claimBox').open = false;
-        $('claimBox').querySelector('summary').textContent = '다른 이메일로 계약하셨나요?';
-      }
-      /* 목록·보존기간·PDF·출력·공유는 assets/contract-store.js 의 공용 함수를 쓴다. */
-      var docs = {};
-      items.forEach(function (it) {
-        docs[it.token] = it.data ? Object.assign({}, it.data, { __token: it.token })
-          : { __token: it.token, kind: it.kind, docNo: it.docNo };
-      });
-      $('list').innerHTML = PC.myCardsHTML(items);
-      PC.bindList($('list'), { docs: docs });
-      renderApps(u.email);
-    } catch (e) {
-      msg($('listMsg'), (e && e.message) || '목록을 불러오지 못했어요.');
-      renderApps(u.email);
-    }
-  }
-
-  /* 내 지원서 — applicants/{email}/items 색인으로 본인 것만 읽는다.
-     가린 이름·지역·상태만 보여 주고, 자세히는 확인 주소 화면에서 본다. */
-  var AP = window.ParisApply;
-  function appTone(st) {
-    if (st === 'pass') return 'ok';
-    if (st === 'hold') return 'warn';
-    if (st === 'fail') return 'dim';
-    if (st === 'interview') return 'lilac';
-    if (st === 'review') return 'gray';
-    return '';
-  }
-  function renderApps(email) {
-    if (!AP) return;
-    var box = $('appBox');
-    box.hidden = false;
-    $('appList').innerHTML = '<p class="sub">불러오는 중…</p>';
-    AP.mine(email).then(function (rows) {
-      if (!rows.length) {
-        $('appList').innerHTML = '<p class="sub">이 이메일로 접수된 지원서가 없어요. 지원할 때 다른 이메일을 적으셨다면 <a href="../../careers/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">지원서 화면</a>에서 확인 주소로 볼 수 있어요.</p>';
-        return;
-      }
-      $('appList').innerHTML = rows.map(function (a) {
-        var st = a.status || 'new';
-        var when = a.atMs ? new Date(Number(a.atMs)).toLocaleDateString('ko-KR') : '';
-        return '<div class="apcard">' +
-          '<div class="aphead"><span class="apbadge ' + appTone(st) + '">' + AP.esc(AP.statusLabel(st)) + '</span>' +
-          '<b>' + AP.esc(AP.maskName(a.name)) + ' 님</b></div>' +
-          '<p class="apmeta">' + AP.esc(when) + ' 접수 · ' + AP.esc(a.area || '') + '</p>' +
-          (a.interviewAt ? '<p class="apiv">면접 ' + AP.esc(AP.fmtWhen(a.interviewAt)) + '</p>' : '') +
-          '<a class="apopen" href="../../careers/status/?t=' + encodeURIComponent(a._id) + '">내 지원 확인 화면 열기 ›</a>' +
-        '</div>';
-      }).join('');
-    }).catch(function (e) {
-      $('appList').innerHTML = '<p class="sub">' + (e && e.message ? AP.esc(e.message) : '지원서를 불러오지 못했어요.') + '</p>';
-    });
-  }
 
   boot();
 })();

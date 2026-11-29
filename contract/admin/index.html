@@ -92,9 +92,8 @@ table.tb tr.rep:hover td{background:#FFF7F2}
 
   <div id="login" class="card hide">
     <h1>관리자 로그인</h1>
-    <p class="sub" style="margin-bottom:12px">운영자 이메일로 로그인 링크를 받아 주세요.</p>
-    <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
-    <button class="btn pri wide" id="send" style="margin-top:12px">로그인 링크 받기</button>
+    <p class="sub" style="margin-bottom:12px">운영자 구글 계정(whp3569@gmail.com)으로 로그인해 주세요.</p>
+    <button class="btn pri wide" id="google" type="button">구글 계정으로 계속하기</button>
     <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
   </div>
 
@@ -161,7 +160,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
   </div>
   <p class="foot"><a href="../">계약서 화면</a> · <a href="../../contact/">문의</a></p>
 </main>
-<script src="../../assets/contract-store.js?v=7.87.1"></script>
+<script src="../../assets/contract-store.js?v=7.90"></script>
 <script>
 (function () {
   'use strict';
@@ -223,13 +222,22 @@ table.tb tr.rep:hover td{background:#FFF7F2}
       '<div class="kv"><b>입금 계좌</b><span>' + PC.esc((bank.bank || '') + ' ' + acct + (bank.holder ? ' · 예금주 ' + bank.holder : '')) + '</span></div>';
   }
 
-  $('send').addEventListener('click', function () {
-    var email = $('email').value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg($('authMsg'), '이메일 주소를 확인해 주세요.'); return; }
-    var b = $('send'); b.disabled = true;
-    PC.auth.sendLink(email).then(function () { msg($('authMsg'), '로그인 링크를 보냈어요 · 메일함을 확인해 주세요.', true); })
-      .catch(function (e) { msg($('authMsg'), (e && e.message) || '메일을 보내지 못했어요.'); })
-      .then(function () { b.disabled = false; });
+  $('google').addEventListener('click', function () {
+    var b = $('google');
+    b.disabled = true; msg($('authMsg'), '구글 창을 여는 중이에요…');
+    PC.auth.signInGoogle().then(function (r) {
+      if (r && r.redirect) { msg($('authMsg'), '구글 화면으로 넘어가요…', true); return; }
+      var u = PC.auth.user();
+      if (!u) { b.disabled = false; msg($('authMsg'), ''); return; }
+      if (String(u.email).toLowerCase() !== OPERATOR) { b.disabled = false; show('denied'); return; }
+      $('who').textContent = u.email;
+      b.disabled = false; msg($('authMsg'), '');
+      show('panel'); renderCfg(); renderLog();
+      diagInit(); repInit();
+    }).catch(function (e) {
+      b.disabled = false;
+      msg($('authMsg'), '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.' + ((e && e.code) ? ' (' + e.code + ')' : ''));
+    });
   });
   $('logout').addEventListener('click', function () { PC.auth.logout(); show('login'); });
 
@@ -622,10 +630,12 @@ table.tb tr.rep:hover td{background:#FFF7F2}
   (async function () {
     show('loading');
     await PC.init();
-    var r = await PC.auth.completeLink().catch(function (e) { return { error: e.message }; });
-    if (r && r.error) { show('login'); msg($('authMsg'), r.error); return; }
+    PC.auth.preload();
     var u = PC.auth.user();
     if (!u) { show('login'); return; }
+    var fresh = await PC.auth.refresh().catch(function () { return null; });
+    if (!fresh) { await PC.auth.logout(); show('login'); return; }
+    u = PC.auth.user();
     if (String(u.email).toLowerCase() !== OPERATOR) { show('denied'); return; }
     $('who').textContent = u.email;
     show('panel'); renderCfg(); renderLog();

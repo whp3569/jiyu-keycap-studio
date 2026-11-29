@@ -3,7 +3,8 @@
    · 계약서를 만들면 계약/견 적 두 문서를 Firestore 에 저장하고, 각각 추측할 수 없는
      32자 토큰 링크를 만든다. 링크를 아는 사람은 그 문서 하나를 열 수 있다(목록은 없다).
    · 열람은 고객이 서명할 때 정한 6자리 비밀번호로 잠근다. 서버에는 pinHash(SHA-256)만 둔다.
-   · 이메일 매직링크로 로그인한 본인(ownerEmail)은 /contract/my/ 에서 자기 계약만 본다.
+   · 구글 로그인(기본) 또는 이메일 매직링크(보조)로 로그인한 본인(ownerEmail)은
+     /contract/my/ 에서 자기 계약만 본다. 구글 세션은 포인트 계정(assets/account.js)과 같다.
    · 저장·출력·공유 횟수는 contracts/{token} 의 카운터와 events 하위 컬렉션에 남긴다.
      (클라이언트 기록이라 조작될 수 있다 — 화면에는 '기록은 참고용'으로 적는다.)
    설정: data/account.config.json 의 firebase(같은 프로젝트), data/contract.config.json 의 send.
@@ -72,6 +73,7 @@
         STORE.fb = (acc.on !== false && acc.firebase && acc.firebase.projectId && acc.firebase.apiKey) ? acc.firebase : null;
         STORE.send = (cc.send || {});
         STORE.cfg = cc;
+        STORE.acc = acc;
         STORE.user = readAuth();
         return STORE;
       });
@@ -126,7 +128,18 @@
     return o;
   }
 
-  /* ---------- 인증 (이메일 매직링크, Firebase Identity Toolkit REST) ---------- */
+  /* ---------- 인증 ----------
+     구글 로그인이 유일한 로그인 수단이다 — 포인트 계정(assets/account.js)과 같은 프로젝트·같은 브라우저 저장소를
+     쓰므로 한쪽에서 로그인하면 다른 쪽도 로그인된 상태가 된다.
+     세션 모양: { kind:'google', uid, email, name, photo, idToken, exp }.
+     (예전 이메일 매직링크 세션은 읽기만 남겨 둔다 — 그 세션으로 로그인한 사람이 갑자기
+       로그아웃되지 않게. 새로 만들지는 않는다.) */
+  var FB = { promise: null, mod: null, app: null, auth: null, user: null };
+  var AUTH_SUBS = [];
+
+  function fireAuth() {
+    for (var i = 0; i < AUTH_SUBS.length; i++) { try { AUTH_SUBS[i](STORE.user); } catch (e) {} }
+  }
   function readAuth() {
     try {
       var o = JSON.parse(localStorage.getItem(K) || 'null');
@@ -141,49 +154,147 @@
   function itURL(method) {
     return 'https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + encodeURIComponent(key());
   }
-  function continueURL() { return location.origin + ROOT + 'contract/my/'; }
-  function authErr(msg) {
-    var m = String(msg || '');
-    if (/QUOTA_EXCEEDED/.test(m)) return '오늘 보낼 수 있는 확인 메일 수를 다 썼어요. 내일 다시 시도해 주세요.';
-    if (/TOO_MANY_ATTEMPTS/.test(m)) return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
-    if (/UNAUTHORIZED_DOMAIN|UNAUTHORIZED_CONTINUE/.test(m)) return '지금 주소에서는 확인 메일을 보낼 수 없어요.';
-    if (/INVALID_EMAIL/.test(m)) return '이메일 주소를 확인해 주세요.';
-    if (/OPERATION_NOT_ALLOWED/.test(m)) return '이메일 로그인이 아직 꺼져 있어요.';
-    return '메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+
+  /* ── Firebase SDK (모듈 빌드, gstatic) — 구글 로그인용 ── */
+  function loadFB() {
+    if (!STORE.fb) return Promise.reject(new Error('로그인 연결이 아직 없어요.'));
+    if (FB.promise) return FB.promise;
+    var ver = (STORE.acc && STORE.acc.sdk) || '10.12.2';
+    var base = 'https://www.gstatic.com/firebasejs/' + ver + '/';
+    FB.promise = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')])
+      .then(function (m) {
+        var appM = m[0], authM = m[1];
+        var app;
+        try { app = appM.getApp(); } catch (e) { app = appM.initializeApp(STORE.fb); }
+        var auth = authM.getAuth(app);
+        try { auth.languageCode = 'ko'; } catch (e) {}
+        FB.mod = authM; FB.app = app; FB.auth = auth;
+        authM.onAuthStateChanged(auth, onFbUser, function () {});
+        /* 리디렉션으로 돌아온 결과 — 이게 없으면 돌아와도 로그인 상태가 안 붙는 경우가 있다 */
+        authM.getRedirectResult(auth).then(function (r) {
+          if (r && r.user) onFbUser(r.user);
+        }).catch(function (e) {
+          STORE.redirectErr = (e && e.code) || 'redirect';
+          fireAuth();
+        });
+        return FB;
+      })
+      .catch(function (e) { FB.promise = null; throw e; });
+    return FB.promise;
   }
-  async function sendLink(email) {
+  function preload() { return loadFB().then(function () { return null; }).catch(function () { return null; }); }
+
+  function expOf(t) {
+    try {
+      var p = String(t || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      var j = JSON.parse(atob(p));
+      return (Number(j.exp) || 0) * 1000;
+    } catch (e) { return Date.now() + 1800000; }
+  }
+  function onFbUser(u) {
+    if (!u) {
+      FB.user = null;
+      if (STORE.user && STORE.user.kind === 'google') { STORE.user = null; fireAuth(); }
+      return;
+    }
+    FB.user = u;
+    STORE.user = {
+      kind: 'google', uid: u.uid, email: String(u.email || '').toLowerCase(),
+      name: u.displayName || '', photo: u.photoURL || '', idToken: '', exp: 0
+    };
+    fireAuth();
+    primeToken();
+  }
+  function primeToken() {
+    if (!FB.user) return;
+    FB.user.getIdToken().then(function (t) {
+      if (!STORE.user || STORE.user.kind !== 'google') return;
+      STORE.user.idToken = t; STORE.user.exp = expOf(t);
+      fireAuth();
+    }).catch(function () {});
+  }
+  /* 카톡·인스타 같은 인앱 브라우저 — 팝업이 안 뜨므로 처음부터 리디렉션 */
+  function isInApp() {
+    var ua = String(navigator.userAgent || '');
+    return /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua);
+  }
+  function waitUser(ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (STORE.user) return resolve(true);
+        if (Date.now() - t0 > ms) return resolve(false);
+        setTimeout(tick, 250);
+      })();
+    });
+  }
+
+  /* 구글 로그인 — 누르면 바로 계정 선택 창. 팝업이 막히면 조용히 리디렉션. */
+  async function signInGoogle() {
     await init();
     if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
-    var res = await fetch(itURL('sendOobCode'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requestType: 'EMAIL_SIGNIN', email: email, continueUrl: continueURL(), canHandleCodeInApp: true })
-    });
-    var j = await res.json().catch(function () { return null; });
-    if (!res.ok) throw new Error(authErr((j && j.error && j.error.message) || ('HTTP ' + res.status)));
-    try { localStorage.setItem('paris-contract-email', email); } catch (e) {}
-    return true;
+    var fb = await loadFB();
+    var authM = fb.mod, auth = fb.auth;
+    var provider = new authM.GoogleAuthProvider();
+    try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+    if (isInApp()) { await authM.signInWithRedirect(auth, provider); return { redirect: true }; }
+    try {
+      await authM.signInWithPopup(auth, provider);
+      return { ok: true };
+    } catch (err) {
+      var code = (err && err.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        if (await waitUser(2500)) return { ok: true };
+        return { cancelled: true };
+      }
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
+          code === 'auth/web-storage-unsupported' || code === 'auth/cookie-disabled') {
+        await authM.signInWithRedirect(auth, provider);
+        return { redirect: true };
+      }
+      if (await waitUser(3500)) return { ok: true };
+      throw err;
+    }
   }
-  async function completeLink() {
-    await init();
-    var q = new URLSearchParams(location.search);
-    var code = q.get('oobCode');
-    if (!code || q.get('mode') !== 'signIn') return null;
-    var email = '';
-    try { email = localStorage.getItem('paris-contract-email') || ''; } catch (e) {}
-    if (!email) { return { error: '이 링크를 연 브라우저에서 다시 로그인을 시작해 주세요.' }; }
-    var res = await fetch(itURL('signInWithEmailLink'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, oobCode: code })
-    });
-    var j = await res.json().catch(function () { return null; });
-    if (!res.ok) return { error: '링크가 만료됐어요. 다시 받아 주세요.' };
-    writeAuth({ email: String(j.email || email).toLowerCase(), idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 });
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    return { ok: true, email: STORE.user.email };
+
+  /* ── 회원 계정 만들기 동의 ──
+     구글 로그인 한 번이면 계정이 만들어지므로, 처음 만드는 사람에게만 동의를 받는다.
+     이력: 이 기기(localStorage)에 시각과 함께 남기고, 로그인 뒤에는 계정 문서(accounts/{uid})의
+     memberConsent 필드에도 남긴다(규칙이 막으면 기기 기록만 남고 화면은 그대로). */
+  var K_CONSENT = 'paris-member-consent-v1';
+  function consentText() {
+    return '구글 계정으로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 이름·이메일을 이용하는 데 동의합니다.';
   }
+  function consentGiven() {
+    try { return !!localStorage.getItem(K_CONSENT); } catch (e) { return false; }
+  }
+  function saveConsent() {
+    var rec = { at: new Date().toISOString(), v: 1, text: consentText() };
+    try { localStorage.setItem(K_CONSENT, JSON.stringify(rec)); } catch (e) {}
+    var u = STORE.user;
+    if (!u || u.kind !== 'google' || !u.uid) return Promise.resolve(false);
+    var body = { fields: { memberConsent: enc(rec) } };
+    return fetch(fsURL('accounts/' + encodeURIComponent(u.uid) + '?updateMask.fieldPaths=memberConsent'), {
+      method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
   async function refresh() {
     var u = STORE.user;
-    if (!u || !u.refreshToken) return null;
+    if (!u) return null;
+    if (u.kind === 'google') {
+      /* SDK 가 토큰을 스스로 갱신한다. 준비 전이면 들고 있던 토큰으로 한 번 시도. */
+      if (FB.user) {
+        try {
+          var t = await FB.user.getIdToken(!!(u.exp && u.exp < Date.now() + 60000));
+          if (!STORE.user || STORE.user.kind !== 'google') return null;
+          STORE.user.idToken = t; STORE.user.exp = expOf(t);
+        } catch (e) { return null; }
+      }
+      return STORE.user && STORE.user.idToken ? STORE.user : null;
+    }
+    if (!u.refreshToken) return null;
     if (u.exp > Date.now() + 30000) return u;
     var res = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(key()), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -201,8 +312,14 @@
     if (res.status === 401 || res.status === 403) throw new Error('로그인이 필요해요.');
     return res;
   }
-  async function logout() { writeAuth(null); }
+  async function logout() {
+    try { if (FB.auth && FB.mod) await FB.mod.signOut(FB.auth); } catch (e) {}
+    FB.user = null;
+    writeAuth(null);
+    fireAuth();
+  }
   function user() { return STORE.user; }
+  function onChange(fn) { if (typeof fn === 'function') AUTH_SUBS.push(fn); }
 
   /* ---------- 저장 ---------- */
   function pinHashOf(token, pin) {
@@ -849,7 +966,7 @@
 
   /* ---------- 목록 HTML (관리자 표 · 마이페이지 카드 공용) ---------- */
   function styleOnce() {
-    if (document.getElementById('pc-list-style')) return;
+    if (document.getElementById('pc-list-style')) { styleDark(); return; }
     var st = document.createElement('style');
     st.id = 'pc-list-style';
     st.textContent = [
@@ -881,6 +998,33 @@
       '.pc-chip.gray{color:#6E5C68;background:#F6F1EC;border-color:#E7DAD2}',
       '.pc-last{font-size:11px;color:#6E5C68;margin:6px 0 0}'
     ].join('\n');
+    document.head.appendChild(st);
+    styleDark();
+  }
+
+  /* 다크 모드 — 카드·글자·단추가 배경에 묻히지 않게. 마이페이지·관리자 공통. */
+  function styleDark() {
+    if (document.getElementById('pc-dark-style')) return;
+    var st = document.createElement('style');
+    st.id = 'pc-dark-style';
+    st.textContent = '@media (prefers-color-scheme: dark){' + [
+      '.pc-mycard{background:#221C27;border-color:#3A2E38;box-shadow:none}',
+      '.pc-chead b,.pc-dl b,.pc-empty{color:#F4EDE6}',
+      '.pc-chead .pc-amt{color:#E7A8BE}',
+      '.pc-meta,.pc-dl span,.pc-last,.pc-sub{color:#B7AAB1}',
+      '.pc-doc{border-top-color:#3A2E38}',
+      '.pc-chip{background:#243026;color:#9ED0B4;border-color:#33503F}',
+      '.pc-chip.gray{background:#2A232F;color:#C7BABF;border-color:#413442}',
+      '.pc-lock{background:#3A2530;color:#F0B7C9;border-color:#5A3444}',
+      '.pc-free{background:#243026;color:#9ED0B4;border-color:#33503F}',
+      '.pc-b{background:#2A232F;border-color:#413442;color:#E4D8DE}',
+      '.pc-mycard .pc-b.pdf{background:#C97C99;border-color:transparent;color:#FFF8F6}',
+      '.pc-open{color:#E7A8BE}',
+      '.pc-msg{color:#F0B7C9}',
+      '.pc-sender b{color:#F4EDE6}',
+      '.pc-tb td,.pc-tb th{border-bottom-color:#3A2E38}',
+      '.pc-tb th:last-child,.pc-tb td:last-child{background:#221C27}'
+    ].join('\n') + '}';
     document.head.appendChild(st);
   }
 
@@ -1078,7 +1222,9 @@
   window.ParisContracts = {
     init: init, get store() { return STORE; },
     ROOT: ROOT,
-    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, maskEmail: maskEmail },
+    auth: { logout: logout, user: user, refresh: refresh, maskEmail: maskEmail,
+      signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
+      consent: { text: consentText, given: consentGiven, save: saveConsent } },
     save: save, get: get, mine: mine, claim: claim, claimHash: claimHash, bump: bump, checkPin: checkPin, setPin: setPin, lockState: lockState,
     isOwner: isOwner, isOperator: isOperator,
     pinHashOf: pinHashOf, pinProblem: pinProblem, randomToken: randomToken,
@@ -1089,6 +1235,8 @@
     retention: retention, retentionHTML: retentionHTML, retentionCfg: retentionCfg, leftText: leftText,
     senderOf: senderOf, maskOrg: maskOrg, kindText: kindText, stateText: stateText, rowOf: rowOf,
     adminRowsHTML: adminRowsHTML, myCardsHTML: myCardsHTML, actButtons: actButtons,
-    bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn
+    bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn,
+    /* 마이페이지가 읽기 전용 보조 자료(지원 상태 등)를 직접 읽을 때 쓰는 도구 */
+    fsURL: fsURL, docData: docData, authHeader: authHeader
   };
 })();
