@@ -97,13 +97,32 @@ h1{font-size:30px;color:var(--ink)}
 .kp{position:relative;aspect-ratio:1;min-height:68px;border-radius:16px;border:1px solid rgba(120,90,80,.18);overflow:hidden;
  background:linear-gradient(180deg,#FFFDFB,var(--c1,#F6DDE6));color:var(--c2,#8F4162);
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation;
- box-shadow:0 4px 0 var(--drop,#E7C2D0),0 8px 14px -8px rgba(90,60,50,.35);transition:transform .06s ease,box-shadow .06s ease,background .2s}
+ /* 실제 키캡처럼 — 윗면은 살짝 밝고, 옆면은 조금 어둡고, 아래로 두께가 있고,
+    바닥에는 키가 앉은 자리의 부드러운 그림자가 진다. (광택막은 쓰지 않는다) */
+ background:linear-gradient(178deg,#FFFEFC 0%,var(--c1,#F6DDE6) 100%);   /* color-mix 미지원 대비 */
+ background:
+   linear-gradient(90deg,rgba(90,60,72,.045) 0%,rgba(255,255,255,0) 14%,rgba(255,255,255,0) 86%,rgba(90,60,72,.05) 100%),
+   linear-gradient(178deg,#FFFEFC 0%,var(--c1,#F6DDE6) 58%,color-mix(in srgb,var(--c1,#F6DDE6) 86%,#6A4453) 100%);
+ border:0;
+ box-shadow:
+   inset 0 1px 0 rgba(255,255,255,.85),
+   inset 0 -7px 9px -7px rgba(110,70,85,.22),
+   inset 0 0 0 1px rgba(255,255,255,.5),
+   0 6px 0 var(--drop,#E7C2D0),
+   0 7px 1px -1px rgba(120,80,95,.16),
+   0 13px 16px -10px rgba(70,45,55,.42);
+ transition:transform .07s ease,box-shadow .07s ease,background .2s}
 .kp .kp-art{position:absolute;inset:0;line-height:0;border-radius:15px;overflow:hidden}
 .kp .kp-art svg{display:block;width:100%;height:100%;max-width:none}
-.kp .kp-nm{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:2;white-space:nowrap;
+.kp .kp-nm{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:3;white-space:nowrap;
  font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#5A4550;opacity:1;
  padding:1px 8px;border-radius:999px;background:rgba(255,253,251,.92);box-shadow:0 1px 3px rgba(90,60,50,.18)}
-.kp.down{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.10),0 2px 5px -3px rgba(0,0,0,.25)}
+.kp.down{transform:translateY(6px) scale(.985);
+ box-shadow:
+  inset 0 3px 7px rgba(100,62,78,.24),
+  inset 0 -1px 0 rgba(255,255,255,.5),
+  0 1px 0 var(--drop,#E7C2D0),
+  0 3px 6px -3px rgba(70,45,55,.34)}
 .kp.flash{background:#FFFFFF}
 .kp.flash .kp-art{filter:brightness(1.07)}
 .kp.buzz{animation:kpBuzz .18s 3}
