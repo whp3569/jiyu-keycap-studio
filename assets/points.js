@@ -8,6 +8,7 @@
   'use strict';
   var KEY = 'paris-points';
   var SEED = 'paris-points-seed-v1';
+  var SEED2 = 'paris-points-seed-v2';
   var CAP = 100;              /* 하루 적립 상한 */
   var MAXLOG = 200;
 
@@ -35,6 +36,18 @@
       } catch (e) {}
     }
     if (o.day !== today()) { o.day = today(); o.earned = 0; }
+    /* 한 번 더 맞춰 주기(v2) — 피아노·키캡에서 모은 점수가 지갑보다 많으면 그만큼 채워 준다.
+       지갑이 먼저 생겼던 기기의 지난 점수를 되살리는 용도로 한 번만 돈다. */
+    try {
+      if (localStorage.getItem(SEED2) !== '1') {
+        var m2 = JSON.parse(localStorage.getItem('paris_mission_v1') || 'null');
+        if (m2 && typeof m2.total === 'number' && m2.total > o.balance) {
+          var gap = Math.round(m2.total) - o.balance;
+          o.balance = Math.round(m2.total);
+          o.log.push({ at: new Date().toISOString(), page: 'piano', why: '지난 점수 이어받기', pts: gap });
+        }
+      }
+    } catch (e) {}
     if (typeof o.balance !== 'number' || !isFinite(o.balance) || o.balance < 0) o.balance = 0;
     if (typeof o.earned !== 'number' || !isFinite(o.earned) || o.earned < 0) o.earned = 0;
     if (!Array.isArray(o.log)) o.log = [];
@@ -51,6 +64,7 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     try { localStorage.setItem(SEED, '1'); } catch (e) {}
+    try { localStorage.setItem(SEED2, '1'); } catch (e) {}
   }
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 

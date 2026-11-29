@@ -1581,7 +1581,10 @@ window.V6_SONGS = [
     var give = Math.max(0, Math.min(n, DAILY_CAP - DB.dayGain));
     if (!give) return 0;
     DB.coins += give; DB.dayGain += give; DB.life += give;
-    saveDB(); paintCoins(); return give;
+    saveDB(); paintCoins();
+    /* 모은 별코인을 사이트 공통 지갑(assets/points.js)에도 같이 넣는다 — 메인·파리 카페 숫자가 이어지도록. */
+    try { if (window.ParisPoints) window.ParisPoints.earn(give, 'piano', why || '피아노 연주'); } catch (e) {}
+    return give;
   }
   var coinPopTimer = null;
   function paintCoins() {
