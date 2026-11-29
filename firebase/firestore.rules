@@ -1,18 +1,60 @@
 rules_version = '2';
-/* PARIS STUDIO — 계약서 보관 규칙 (v1, 2026-11-29)
+/* PARIS STUDIO — Firestore 규칙 (v2, 2026-11-29)
+   ─────────────────────────────────────────────────────────────
+   이 파일은 프로젝트 paris-studio-points 의 **전체** 규칙입니다.
+   콘솔에 이미 올라가 있던 포인트 계정 규칙(accounts·deviceMerges·statsPages·statsGames)을
+   그대로 두고, 계약서 보관(contracts·owners) 규칙을 아래에 덧붙였습니다.
+   계약 부분만 배포하면 포인트 기능이 막히니 반드시 이 파일 전체를 올립니다.
+
    · contracts/{token}: 토큰을 아는 사람은 그 문서 하나를 읽을 수 있다(문자·카톡 링크).
-     목록(list)은 막는다. 쓰기는 만들기 한 번 + 카운터·잠금 필드만 갱신.
+     목록(list)은 막는다 — Firestore 규칙으로는 쿼리 조건(ownerEmail == 내 이메일)을
+     강제할 수 없어서, 내 계약 목록은 owners/{email}/items 색인으로 제공한다.
+     만들기는 한 번, 갱신은 카운터·잠금·서명 계열 필드만.
    · owners/{email}/items/{token}: 그 이메일로 로그인한 본인만 읽는다(마이페이지 목록).
-   · events: 누가·언제 저장/출력/공유했는지 한 줄씩. 만들기만, 읽기는 그 계약 주인만.
-   배포: firebase deploy --only firestore:rules  (프로젝트 paris-studio-points) */
+   · contracts/{token}/events: 누가·언제 저장/출력/공유/열람했는지 한 줄씩. 만들기만,
+     읽기는 그 계약 주인만. 'claim'(이름·번호로 찾기) 기록은 서버(앱스크립트)가 남긴다.
+   배포: firebase deploy --only firestore:rules  또는 Rules API(rulesets → releases PATCH) */
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner(data) {
-      return request.auth != null
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() == data.ownerEmail;
+    /* ── 포인트 계정 (기존) ───────────────────────────────── */
+    function counterOk(d) {
+      return d.keys().hasOnly(['v', 'views', 'plays', 'likes', 'shares', 'days', 'updatedAt'])
+        && d.v == 1
+        && (!('views' in d) || (d.views is int && d.views >= 0 && d.views < 100000000))
+        && (!('plays' in d) || (d.plays is int && d.plays >= 0 && d.plays < 100000000))
+        && (!('likes' in d) || (d.likes is int && d.likes >= 0 && d.likes < 100000000))
+        && (!('shares' in d) || (d.shares is int && d.shares >= 0 && d.shares < 100000000))
+        && (!('days' in d) || d.days is map)
+        && (!('updatedAt' in d) || (d.updatedAt is int || d.updatedAt is timestamp));
     }
+
+    match /accounts/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /deviceMerges/{deviceId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.firstUid == request.auth.uid
+        && request.resource.data.total is number;
+      allow update: if request.auth != null
+        && resource.data.firstUid == request.auth.uid
+        && request.resource.data.total is number
+        && request.resource.data.total >= resource.data.total;
+      allow delete: if false;
+    }
+    match /statsPages/{key} {
+      allow read: if true;
+      allow create, update: if counterOk(request.resource.data);
+      allow delete: if false;
+    }
+    match /statsGames/{key} {
+      allow read: if true;
+      allow create, update: if counterOk(request.resource.data);
+      allow delete: if false;
+    }
+
+    /* ── 계약서 보관 (v1, 2026-11-29) ──────────────────────── */
     function counterOnly() {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
         'savedCount', 'printedCount', 'sharedCount', 'openedCount',
