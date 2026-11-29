@@ -762,9 +762,11 @@
     } catch (e) {}
     var chip = document.querySelector('[data-ps-chip]');
     if (chip) {
-      chip.innerHTML = coinSvg('ps-a-chipic') + '<b>' + fmt(w.balance) + '</b>';
+      var chipBal = pos(w.balance);
+      /* 비회원이고 모은 것이 없으면 '0' 대신 적립 안내를 짧게 */
+      chip.innerHTML = coinSvg('ps-a-chipic') + '<b>' + ((!on && chipBal === 0) ? '적립' : fmt(chipBal)) + '</b>';
       chip.classList.toggle('on', on);
-      chip.setAttribute('aria-label', (on ? '내 포인트 ' : '포인트 ') + w.balance + '점 · ' + (on ? '계정' : '계정에 담기'));
+      chip.setAttribute('aria-label', (on ? '내 포인트 ' : '포인트 ') + chipBal + '점 · ' + (on ? '계정' : '계정에 담기'));
     }
     var note = document.querySelector('[data-ps-evnote]');
     if (note) note.hidden = on;
