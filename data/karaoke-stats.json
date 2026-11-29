@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-29T21:57:36+09:00",
+  "updated_at": "2026-11-30T06:56:45+09:00",
   "note": "노래방 곡별 집계 스냅샷 — tools/karaoke_stats.py가 abacus 카운터를 읽어 만든다. 조회수는 data/counter.config.json의 ns에 키 karaoke-<곡번호>, 좋아요는 paris-jps-like 네임스페이스에 같은 키로 쌓인다. 화면(/karaoke/)은 이 파일 하나만 읽어 인기순을 정렬하고, 곡을 틀거나 좋아요를 누르면 카운터를 바로 올린 뒤 응답값을 그 자리에서 보여 준다. 값은 실제 집계값만 쓴다 — 모르면 0.",
   "view_ns": "paris-md-7f3c9a2e1b",
   "like_ns": "paris-jps-like",
   "totals": {
-    "views": 103,
+    "views": 108,
     "likes": 9,
     "songs": 34
   },
   "songs": {
     "001": {
-      "v": 26,
+      "v": 31,
       "l": 1
     },
     "002": {
