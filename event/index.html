@@ -108,9 +108,10 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <div class="ev-bar" aria-hidden="true"><i id="evBar"></i></div>
     </div>
 
-    <button type="button" class="ev-btn" id="evClaim">말랑이 신청하기</button>
+    <button type="button" class="ev-btn" id="evClaim">말랑이 신청 체험하기</button>
     <p class="ev-say" id="evSay" role="status" aria-live="polite"></p>
-    <p class="ev-note" id="evNote">신청만으로는 결제도, 말랑이 지급도 없어요. 접수된 신청은 목록으로만 남기고, 사장님 확인 뒤 매장에서 따로 진행해요.</p>
+    <p class="ev-note" id="evNote">이 화면은 이벤트 체험용이에요. 신청해도 이름·연락처가 매장으로 가지 않고 이 기기에만 기록돼요. 실제 수령은 매장 카운터에서 포인트 화면을 보여 주세요.</p>
+    <p class="ev-note">매장 문의는 <a href="../contact/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">문의</a>로 보내 주세요.</p>
   </section>
 
   <section class="ev-sec" aria-labelledby="evHow">
@@ -119,7 +120,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     <ol class="ev-steps" style="margin-top:10px">
       <li><b>1</b><span>놀이를 해서 포인트를 모아요.</span></li>
       <li><b>2</b><span><b style="width:auto;height:auto;background:none;color:var(--ps-deep);display:inline">100포인트</b>가 되면 신청 버튼을 눌러요.</span></li>
-      <li><b>3</b><span>사장님이 확인한 뒤 매장에서 말랑이를 골라요.</span></li>
+      <li><b>3</b><span>매장 카운터에서 포인트를 보여 주고 말랑이를 골라요.</span></li>
     </ol>
     <div class="ev-go">
       <a href="../yut/">🪵 윷놀이<span>한 판 이기면 +10</span></a>
@@ -137,6 +138,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <li>포인트는 이 기기(브라우저)에만 저장돼요. 다른 기기와 합쳐지지 않아요.</li>
       <li>하루에 모을 수 있는 포인트는 1,000까지예요.</li>
       <li>포인트를 현금이나 상품권으로 바꿔 드리지는 않아요. 공모전 상금과도 별개예요.</li>
+      <li>이 화면의 신청은 매장에 전달되지 않아요. 실제 수령은 카운터에서 확인해요.</li>
     </ul>
     <p class="ev-note" id="evEndNote" hidden style="margin-top:10px"></p>
   </section>
@@ -225,7 +227,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var need = CFG.points_needed || 100;
     var bal = window.ParisPoints ? window.ParisPoints.balance() : 0;
     if (claimed) {
-      say('이미 신청했어요. 사장님 확인 뒤 매장에서 말랑이를 골라요.');
+      say('이 기기에는 이미 체험 신청으로 기록돼 있어요. 실제 수령은 매장 카운터에서 포인트를 보여 주세요.');
       return;
     }
     if (bal < need) {
@@ -238,7 +240,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       claimN = v;
       try { localStorage.setItem(claimKey(), '1'); localStorage.setItem(claimKey() + '-at', new Date().toISOString()); } catch (e) {}
       claimed = true;
-      say((c.done || '신청이 접수됐어요') + (typeof v === 'number' ? ' · 지금까지 ' + fmt(v) + '명 신청' : ''));
+      say((c.done || '체험 신청으로 이 기기에 기록했어요') + (typeof v === 'number' ? ' · 지금까지 ' + fmt(v) + '명 체험 신청' : ''));
       paint();
     });
   }
@@ -260,14 +262,14 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
         claimed = isClaimed();
         setEnded(new Date(CFG.end_at).getTime() <= Date.now());
         paint();
-        if (claimed) say('신청이 접수돼 있어요. 사장님 확인 뒤 매장에서 말랑이를 골라요.');
+        if (claimed) say('이 기기에는 이미 체험 신청으로 기록돼 있어요. 실제 수령은 매장 카운터에서 포인트를 보여 주세요.');
         var c = CFG.claim || {};
         getCounter(c.counter_ns || 'paris-event', c.counter_key || 'event-claim').then(function (v) {
           claimN = v;
           if (typeof v === 'number' && v > 0 && !claimed) {
             var line = document.createElement('p');
             line.className = 'ev-note';
-            line.textContent = '지금까지 ' + fmt(v) + '명이 신청했어요.';
+            line.textContent = '지금까지 ' + fmt(v) + '명이 체험 신청을 눌렀어요.';
             btn.parentNode.insertBefore(line, btn.nextSibling);
           }
         });

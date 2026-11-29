@@ -23,7 +23,7 @@
       shopTitle: '메뉴 · 판매',
       shopSub: '오늘 13시 전 주문 · 매장 픽업 15분',
       partnersTitle: '추천 파트너',
-      partnersSub: '등재비 없이, 직접 검수한 12곳',
+      partnersSub: '예시 파트너 12곳 · 검수 등록 전 샘플',
       products: null
     },
     store: {
@@ -40,7 +40,7 @@
       shopTitle: '대표 상품',
       shopSub: '오늘 주문 · 매장 픽업',
       partnersTitle: '함께하는 곳',
-      partnersSub: '직접 검수한 동네 가게만 소개합니다',
+      partnersSub: '검수해 등재한 동네 가게만 소개합니다',
       products: [
         { id: 'p1', name: '대표 상품 1', price: 12000, img: 'images/beans.jpg', badge: 'NEW' },
         { id: 'p2', name: '대표 상품 2', price: 18000, img: 'images/cookies.jpg', badge: '' },

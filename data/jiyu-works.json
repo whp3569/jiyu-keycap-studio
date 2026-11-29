@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated_at": "2026-12-01",
-  "note": "지유의 작품 목록. entries에 넣으면 놀이 마당 칩·/cafe/ 더 보기 카드·/jiyu/ 카드·/contest/ 갤러리에 자동으로 뜹니다(assets/play-yard.js). icon은 칩에 쓰는 이모지. 얼굴 사진·학교·나이·연락처는 넣지 않습니다. example:true 는 심사 대상이 아닌 견본입니다.",
+  "note": "지유의 작품 목록. entries에 넣으면 놀이 마당 칩·/cafe/ 더 보기 카드·/jiyu/ 카드·/contest/ 갤러리에 자동으로 뜹니다(assets/play-yard.js). icon은 칩에 쓰는 이모지. 얼굴 사진·학교·나이·연락처는 넣지 않습니다. example:true 는 심사 대상이 아닌 견본이며, 공모전 수상 기록과 섞지 않습니다.",
   "example": {
     "title": "작품 제목",
     "desc": "한 줄 소개",
@@ -18,7 +18,7 @@
       "thumb": "",
       "category": "자유",
       "example": true,
-      "badge": "지유 제작 · 공모전 대상",
+      "badge": "지유 제작 · 예시 작품",
       "icon": "🏰"
     },
     {
@@ -29,7 +29,7 @@
       "thumb": "",
       "category": "자유",
       "example": true,
-      "badge": "지유 제작 · 공모전 금상",
+      "badge": "지유 제작 · 예시 작품",
       "icon": "🍀"
     }
   ]

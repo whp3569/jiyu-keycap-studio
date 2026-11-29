@@ -82,7 +82,7 @@ h1{font-family:inherit;font-weight:800;font-size:var(--ps-fs-h1);margin:0;letter
         return '<a class="work" href="' + esc(use) + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
           '<div class="th">' + (w.thumb ? '<img src="' + esc(w.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(w.icon || '🎮')) + '</div>' +
           '<div class="bd"><b>' + esc(w.title || '제목 없음') + '</b>' +
-          (function(){ var g = String(w.badge || '').match(/(대상|금상|은상|동상)/); return g ? '<span class="badge">🏆 공모전 ' + g[1] + '</span>' : ''; })() +
+          (function(){ if (w.example) return '<span class="badge">예시 작품</span>'; var g = String(w.badge || '').match(/(대상|금상|은상|동상)/); return g ? '<span class="badge">🏆 공모전 ' + g[1] + '</span>' : ''; })() +
           '<span>' + esc(w.desc || '') + '</span>' +
           '<span class="wstat" data-work-stat data-url="' + esc(use) + '" hidden></span>' +
           '<i>' + esc(w.date || '') + (ok || inner ? ' · 열어 보기 ›' : '') + '</i></div></a>';

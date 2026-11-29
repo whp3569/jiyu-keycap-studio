@@ -340,7 +340,8 @@ h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);lin
   /* 지난 수상작 띠 — 등급이 실제로 기록된 작품만. 없는 수상작은 만들지 않는다.
      등급은 data/judgment-rules.json(awarded) · data/jiyu-works.json(badge) ·
      data/contest-entries.json(grade/badge) 세 곳에서만 읽고,
-     작품 페이지 주소는 지유 작품·출품작 데이터의 link 를 그대로 쓴다. */
+     작품 페이지 주소는 지유 작품·출품작 데이터의 link 를 그대로 쓴다.
+     example:true 인 예시 작품과 그 내부 시상 기록은 수상작으로 내보내지 않는다. */
   var GRADES = ['대상', '금상', '은상', '동상'];
   function gradeOf(text) {
     var m = String(text || '').match(/(대상|금상|은상|동상)/);
@@ -364,16 +365,16 @@ h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);lin
 
     /* 1) 작품 사전 — 제목으로 등급과 페이지 주소를 이어 붙인다 */
     var pool = [];
-    function addPool(title, link, icon, thumb, badge, date, desc) {
+    function addPool(title, link, icon, thumb, badge, date, desc, example) {
       if (!title) return;
       pool.push({ title: title, link: safeHref(link), icon: icon || '🎮', thumb: thumb || '',
-        badge: badge || '', date: date || '', desc: desc || '' });
+        badge: badge || '', date: date || '', desc: desc || '', example: !!example });
     }
     (jiyu && Array.isArray(jiyu.entries) ? jiyu.entries : []).forEach(function (w) {
-      addPool(w.title, w.link, w.icon, w.thumb, w.badge, w.date, w.desc);
+      addPool(w.title, w.link, w.icon, w.thumb, w.badge, w.date, w.desc, w.example);
     });
     (ent && Array.isArray(ent.entries) ? ent.entries : []).forEach(function (e) {
-      addPool(e.title, e.link, e.icon || e.em, e.thumb, e.badge || e.grade, e.date, e.desc);
+      addPool(e.title, e.link, e.icon || e.em, e.thumb, e.badge || e.grade, e.date, e.desc, false);
     });
 
     var list = [], seen = {};
@@ -394,12 +395,14 @@ h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);lin
       if (!g) return;
       var hit = pool.filter(function (p) { return norm(p.title) === norm(a.work); })[0] ||
                 pool.filter(function (p) { return norm(p.title).indexOf(norm(a.work)) >= 0 && norm(a.work); })[0];
+      if ((hit && hit.example) || a.example) return;   /* 예시 작품의 내부 기록은 수상작이 아니다 */
       push(hit ? { title: hit.title, link: hit.link, icon: hit.icon, thumb: hit.thumb, date: hit.date, grade: g }
                : { title: a.work, link: '', icon: '🏅', thumb: '', date: a.date, grade: g });
     });
 
     /* 1-b) 데이터에 등급이 적힌 작품(시상 기록에 아직 안 올라온 것) */
     pool.forEach(function (p) {
+      if (p.example) return;   /* 예시 작품 배지는 수상 기록이 아니다 */
       var g = gradeOf(p.badge);
       if (!g) return;
       push({ title: p.title, link: p.link, icon: p.icon, thumb: p.thumb, date: p.date, grade: g });

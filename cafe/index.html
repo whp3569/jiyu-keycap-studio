@@ -3649,7 +3649,7 @@ body.cf-locked{overflow:hidden}
         <div class="cf-sechead">
           <div class="cf-sectx">
             <h2 id="cfPtTitle">추천 파트너</h2>
-            <p id="cfPtSub">등재비 없이, 직접 검수한 12곳</p>
+            <p id="cfPtSub">예시 파트너 12곳 · 검수 등록 전 샘플</p>
           </div>
           <button class="cf-more" type="button" id="cfPtMore">전체 보기 <span aria-hidden="true">→</span></button>
         </div>
@@ -4190,7 +4190,7 @@ body.cf-locked{overflow:hidden}
             <div class="pt-tt">추천 파트너 <em id="ptCount">0</em>
               <button class="back" type="button" id="ptBack">← 돌아가기</button>
             </div>
-            <p class="pt-desc"><b>등재비를 받지 않습니다.</b> 직접 만나본 곳만, 제공 서비스와 시작가까지 확인해 올립니다.</p>
+            <p class="pt-desc"><b>지금은 예시 화면입니다.</b> 아래 12곳은 실제 업체가 아니라 검수 등록 전 샘플이에요. 실제 파트너는 직접 만나 확인한 뒤 등재합니다.</p>
             <div class="pt-chips" id="ptChips" role="group" aria-label="카테고리"></div>
           </div>
           <p class="pt-sort">정렬 <b>평점·후기 많은 순</b></p>
@@ -7690,7 +7690,9 @@ window.PARIS_SHOP = {
     Caro.load(list);
 
     var sub = document.getElementById('cfPtSub');
-    if (sub) sub.textContent = '등재비 없이 소개하는 곳 ' + list.length + '곳' + (PARTNERS_DEMO ? ' · 예시 데이터(값 확인 전)' : '');
+    if (sub) sub.textContent = PARTNERS_DEMO
+      ? '예시 파트너 ' + list.length + '곳 · 검수 등록 전 샘플'
+      : '직접 검수해 등재한 곳 ' + list.length + '곳';
     var box = document.getElementById('ptHomeGrid');
     var cnt = document.getElementById('ptHomeCount');
     if (cnt) cnt.textContent = String(list.length);
