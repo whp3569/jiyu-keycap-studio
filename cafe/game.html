@@ -1586,7 +1586,7 @@ window.V6_SONGS = [
     if (!(n > 0)) return 0;
     coinToday();
     var give = Math.max(0, Math.min(n, DAILY_CAP - DB.dayGain));
-    if (!give) return 0;
+    if (!give) { capToast(); return 0; }   /* 피아노의 하루 300코인 상한 */
     var w = wallet(), got = give;
     if (w) {
       try {
