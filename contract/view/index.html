@@ -116,7 +116,7 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
   <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../my/">내 계약서</a></p>
 </main>
 <div id="printArea"></div>
-<script src="../../assets/contract-store.js?v=7.97"></script>
+<script src="../../assets/contract-store.js?v=7.98"></script>
 <script>
 (function () {
   'use strict';
@@ -248,9 +248,9 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     msg($('docMsg'), PC.printBlocked() ? (KIND === 'quote' ? '견적서' : '계약서') + ' PDF를 만드는 중…' : '인쇄 창을 여는 중…');
     PC.printFlow(TOKEN, DATA, KIND, PIN_ENTERED).then(function (res) {
       b.disabled = false;
-      if (!res.ok) { msg($('docMsg'), (res.error || '인쇄하지 못했어요') + ' · 저장을 눌러 PDF로 받아 주세요.'); return; }
+      if (!res.ok) { msg($('docMsg'), (res.error || '인쇄하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
       if (res.mode === 'file') {
-        msg($('docMsg'), 'PDF를 내려받았어요. 파일 앱에서 열어 인쇄해 주세요. ', true);
+        msg($('docMsg'), 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', true);
         if (res.url) {
           var a = document.createElement('a');
           a.href = res.url; a.target = '_blank'; a.rel = 'noopener';
@@ -261,7 +261,7 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
         refreshChips();
         return;
       }
-      msg($('docMsg'), res.opened ? '인쇄 창을 열었어요.' : "인쇄 창이 안 열리면 '저장'을 눌러 PDF로 받아 주세요.", !!res.opened);
+      msg($('docMsg'), '인쇄 창을 열었어요.', true);
       refreshChips();
     });
   });

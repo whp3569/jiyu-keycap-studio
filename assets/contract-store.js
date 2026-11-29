@@ -1160,6 +1160,8 @@
   /* 인쇄가 열리지 않는 환경 — 폰(iPhone·Android)과 카톡·인스타 같은 인앱 브라우저에서는
      window.print() 가 아무 창도 열지 않는다. 눌러도 아무 일이 없는 것처럼 보이던 원인이다. */
   function printBlocked() {
+    /* 확인용 강제값(?print=file) — 폰과 같은 경로를 컴퓨터에서 시험할 때만 쓴다 */
+    if (/[?&]print=file(&|$)/.test(String(location.search || ''))) return true;
     if (typeof window.print !== 'function') return true;
     if (isInApp()) return true;
     return /iPhone|iPad|iPod|Android|Mobile/i.test(String(navigator.userAgent || ''));
@@ -1169,12 +1171,8 @@
   async function printFlow(token, d, kind, pin) {
     var k = kind === 'quote' ? 'quote' : 'contract';
     if (printBlocked()) {
-      var r = await pdf(d, k, pin);
-      if (!r.ok) return { ok: false, mode: 'file', error: r.error || 'PDF를 만들지 못했어요' };
       if (token) bump(token, 'print');
-      var url = download(r.blob, r.name);
-      if (isInApp() && url) { try { window.open(url, '_blank'); } catch (e) {} }
-      return { ok: true, mode: 'file', name: r.name, url: url };
+      return pdfToFile(d, k, pin);
     }
     var area = document.getElementById('printArea');
     if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
@@ -1184,16 +1182,24 @@
     var saw = false;
     function onBefore() { saw = true; window.removeEventListener('beforeprint', onBefore); }
     window.addEventListener('beforeprint', onBefore);
-    try { window.print(); } catch (e) {
+    var opened = false;
+    try { window.print(); opened = saw; } catch (e) { opened = false; }
+    /* 인쇄 창이 열리지 않았으면 두 번 누르라고 하지 않고, 한 번에 PDF로 받게 한다 */
+    if (!opened) {
       document.body.classList.remove('printing'); area.innerHTML = '';
-      return { ok: false, mode: 'print', error: '이 브라우저에서는 인쇄 창이 열리지 않아요' };
+      return pdfToFile(d, k, pin);
     }
-    return new Promise(function (resolve) {
-      setTimeout(function () {
-        document.body.classList.remove('printing'); area.innerHTML = '';
-        resolve({ ok: true, mode: 'print', opened: saw });
-      }, 1200);
-    });
+    document.body.classList.remove('printing'); area.innerHTML = '';
+    return { ok: true, mode: 'print', opened: true };
+  }
+  /* PDF를 만들어 바로 내려받는다 — 인쇄가 안 되는 환경의 결과물은 늘 이 파일이다 */
+  async function pdfToFile(d, kind, pin) {
+    var k = kind === 'quote' ? 'quote' : 'contract';
+    var r = await pdf(d, k, pin);
+    if (!r.ok) return { ok: false, mode: 'file', error: r.error || 'PDF를 만들지 못했어요' };
+    var url = download(r.blob, r.name);
+    if (isInApp() && url) { try { window.open(url, '_blank'); } catch (e) {} }
+    return { ok: true, mode: 'file', name: r.name, url: url };
   }
   function msgLink(row, text, url, label) {
     var m = row && row.querySelector('[data-msg]');
@@ -1214,13 +1220,13 @@
     msgIn(row, printBlocked() ? label + ' PDF를 만드는 중…' : '인쇄 창을 여는 중…');
     var res = await printFlow(token, d, kind);
     btn.disabled = false;
-    if (!res.ok) { msgIn(row, (res.error || '인쇄하지 못했어요') + ' · PDF 내려받기를 눌러 주세요.'); return; }
+    if (!res.ok) { msgIn(row, (res.error || '인쇄하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
     if (res.mode === 'file') {
-      if (res.url) msgLink(row, 'PDF를 내려받았어요. 파일 앱에서 열어 인쇄해 주세요 · ', res.url, 'PDF 열기');
-      else msgIn(row, 'PDF를 내려받았어요. 파일 앱에서 열어 인쇄해 주세요.', true);
+      if (res.url) msgLink(row, 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', res.url, 'PDF 열기');
+      else msgIn(row, 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요', true);
       return;
     }
-    msgIn(row, res.opened ? '인쇄 창을 열었어요.' : '인쇄 창이 안 열리면 PDF 내려받기를 눌러 주세요.', !!res.opened);
+    msgIn(row, '인쇄 창을 열었어요.', true);
   }
   async function doShare(btn, row, token, d) {
     var kind = d.kind === 'quote' ? 'quote' : 'contract';
@@ -1314,7 +1320,7 @@
     senderOf: senderOf, maskOrg: maskOrg, kindText: kindText, stateText: stateText, rowOf: rowOf,
     adminRowsHTML: adminRowsHTML, myCardsHTML: myCardsHTML, actButtons: actButtons,
     bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn,
-    printBlocked: printBlocked, printFlow: printFlow, msgLink: msgLink,
+    printBlocked: printBlocked, printFlow: printFlow, pdfToFile: pdfToFile, msgLink: msgLink,
     /* 마이페이지가 읽기 전용 보조 자료(지원 상태 등)를 직접 읽을 때 쓰는 도구 */
     fsURL: fsURL, docData: docData, authHeader: authHeader
   };

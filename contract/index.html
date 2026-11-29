@@ -622,7 +622,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/mask.js"></script>
-<script src="../assets/contract-store.js?v=7.97"></script>
+<script src="../assets/contract-store.js?v=7.98"></script>
 <script>
 (function () {
   'use strict';
@@ -1387,8 +1387,6 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     /* 폰·인앱 브라우저(카톡·인스타)는 인쇄 창을 열지 못한다 — 인쇄 대신 PDF를 먼저 받게 한다.
        (영업자용 요약은 PDF가 없어 그대로 인쇄를 시도한다) */
     if (window.ParisContracts && window.ParisContracts.printBlocked() && kind !== 'partner') {
-      pdfNote('이 화면에서는 인쇄 창이 열리지 않아 PDF로 저장해요 · 파일 앱에서 열어 인쇄해 주세요.');
-      toast('PDF로 저장해요 · 파일 앱에서 인쇄해 주세요');
       savePdf(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
       return;
     }
@@ -1416,7 +1414,12 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     }
     window.addEventListener('beforeprint', function onBefore() { saw = true; window.removeEventListener('beforeprint', onBefore); });
     window.addEventListener('afterprint', function onAfter() { window.removeEventListener('afterprint', onAfter); done(); });
-    var tBlocked = setTimeout(function () { if (!saw) { done(); pdfNote("인쇄 창이 안 열리면 'PDF 저장'을 눌러 주세요."); toast("인쇄 창이 안 열리면 'PDF 저장'을 눌러 주세요."); } }, 600);
+    /* 인쇄 창이 안 열렸으면 두 번 누르라고 하지 않고 한 번에 PDF로 받는다 */
+    var tBlocked = setTimeout(function () {
+      if (saw || kind === 'partner') return;
+      done();
+      savePdf(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
+    }, 600);
     var tHard = setTimeout(done, 60000);
     try {
       window.print();
@@ -1749,7 +1752,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
   $('savePdf').addEventListener('click', function () { savePdf(DOC_KIND); });
   $('shareBtn').addEventListener('click', shareContract);
-  $('printBtn').addEventListener('click', function () { pdfNote('인쇄 창을 열었어요 · 안 열리면 PDF 저장을 눌러 주세요.'); doPrint(DOC_KIND === 'both' ? 'both' : DOC_KIND === 'quote' ? 'quote' : 'full'); });
+  $('printBtn').addEventListener('click', function () { doPrint(DOC_KIND === 'both' ? 'both' : DOC_KIND === 'quote' ? 'quote' : 'full'); });
   $('doneMore').addEventListener('click', function () { openSheet(true); });
   $('doPdf').addEventListener('click', function () { openSheet(false); savePdf('contract'); });
   $('doQuotePdf').addEventListener('click', function () { openSheet(false); savePdf('quote'); });
