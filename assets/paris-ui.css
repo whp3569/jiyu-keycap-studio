@@ -1,12 +1,20 @@
 /* ============================================================
-   PARIS STUDIO — 공통 UI 기준 (v7.3)
+   PARIS STUDIO — 공통 UI 기준 (v8.1 · 2026-11-30 앱 수준 정리)
    ------------------------------------------------------------
    새 페이지는 여기 있는 값만 씁니다. 페이지마다 여백·모서리·
    글자 크기를 새로 정하지 않습니다. (README 'UI 기준' 참고)
    앱형 화면(게임·데모)은 자기 화면 규칙을 그대로 씁니다.
+
+   v8.1에서 바뀐 것 — 값만 통일했고 색·폰트는 그대로입니다.
+   · 제목 3단: h1 28/32/34 · 섹션 20/22/26 · 카드 17/20 (폰/태블릿/데스크톱)
+   · 여백은 8의 배수만: 8/16/24/32/40/64, 섹션 간격 24/40/64
+   · 모서리 3단: 8(칩) / 14(카드·입력) / 22(큰 면)
+   · 모션 하나: 160ms cubic-bezier(.4,0,.2,1)
+   · 하단 탭바 60px · 본문 아래 여백 88px(탭에 마지막 카드가 붙지 않게)
+   · prefers-reduced-motion 전 페이지 일괄 대응
    ============================================================ */
 :root{
-  /* 색 */
+  /* 색 — 브랜드 페이퍼(/brand/ 06 컬러)의 뜻 그대로 */
   --ps-cream:#FBF4EA;
   --ps-paper:#FFFDF8;
   --ps-ink:#33242C;
@@ -17,59 +25,115 @@
   --ps-deep:#8F4162;
   --ps-rose:#B4577A;
 
-  /* 글자 */
+  /* 글자 — 제목 3단 + 본문 2단 */
   --ps-font-display:"Jua",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
   --ps-font-body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
-  --ps-fs-h1:26px;
-  --ps-fs-h2:19px;
-  --ps-fs-h3:15px;
-  --ps-fs-body:14px;
-  --ps-fs-small:11.5px;
-  --ps-fs-tiny:10.5px;
+  --ps-fs-h1:28px;
+  --ps-fs-h2:20px;
+  --ps-fs-h3:17px;
+  --ps-fs-body:16px;
+  --ps-fs-sub:15px;
+  --ps-fs-small:12.5px;
+  --ps-fs-tiny:11px;
+  --ps-lh-h:1.22;
+  --ps-lh-b:1.65;
+  --ps-ls-h:-.7px;
 
-  /* 여백 — 섹션 간격은 이 값 하나만 씁니다 */
+  /* 여백 — 8의 배수 */
+  --ps-s1:8px; --ps-s2:16px; --ps-s3:24px; --ps-s4:32px; --ps-s5:40px; --ps-s6:64px;
   --ps-gap-section:24px;
-  --ps-gap-block:12px;
+  --ps-gap-block:16px;
   --ps-gap-item:8px;
   --ps-pad-wrap:16px;
 
-  /* 모서리·버튼·그림자 */
-  --ps-radius-card:16px;
+  /* 모서리·단추·그림자 */
+  --ps-radius-sm:8px;
+  --ps-radius-card:14px;
+  --ps-radius-lg:22px;
   --ps-radius-btn:12px;
   --ps-radius-pill:999px;
-  --ps-btn-h:44px;          /* 기본 버튼 높이 (터치 44px) */
-  --ps-btn-h-lg:52px;       /* 주 동작 버튼 */
-  --ps-btn-fs:13px;
-  --ps-shadow-card:0 3px 12px rgba(143,65,98,.08);
+  --ps-btn-h:44px;          /* 기본 버튼 높이 (터치 44px 하한 — 다른 페이지가 쓰고 있어 유지) */
+  --ps-btn-primary-h:52px;  /* 주 동작 버튼 */
+  --ps-btn-h-lg:52px;       /* 큰 버튼 */
+  --ps-btn-fs:14px;
+  --ps-shadow-card:0 1px 2px rgba(80,40,55,.05),0 16px 30px -30px rgba(80,40,55,.62);
   --ps-shadow-bar:0 -2px 14px rgba(51,36,44,.10);
-  --ps-tabbar-h:58px;
+
+  /* 모션 — 이 곡선 하나만 */
+  --ps-t:160ms;
+  --ps-ease:cubic-bezier(.4,0,.2,1);
+
+  /* 하단 탭 */
+  --ps-tabbar-h:60px;
+  --ps-clear-bottom:88px;   /* 탭 위로 본문이 비켜 줄 높이 */
 }
 @media (min-width:680px){
-  :root{--ps-fs-h1:32px;--ps-fs-h2:22px;--ps-gap-section:32px;--ps-pad-wrap:20px}
+  :root{--ps-fs-h1:32px;--ps-fs-h2:22px;--ps-fs-h3:20px;--ps-gap-section:40px;--ps-pad-wrap:20px}
 }
+@media (min-width:1000px){
+  :root{--ps-fs-h1:34px;--ps-fs-h2:26px;--ps-gap-section:64px}
+}
+
+/* ---------- 애니메이션을 줄여 달라는 설정 — 전 페이지 한 번에 ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+/* ---------- 누르는 느낌 · 손가락 ---------- */
+a,button,.ps-btn,[role="button"]{-webkit-tap-highlight-color:rgba(180,87,122,.12);touch-action:manipulation}
+.ps-btn,.ps-card,.ps-tabs a{transition:background var(--ps-t) var(--ps-ease),color var(--ps-t) var(--ps-ease),
+  transform var(--ps-t) var(--ps-ease),box-shadow var(--ps-t) var(--ps-ease),border-color var(--ps-t) var(--ps-ease)}
+.ps-btn:active,.ps-card:active{transform:scale(.985)}
+.ps-tabs a:active{transform:scale(.94)}
 
 /* ---------- 제목 굵기 기준 (v7.18) ----------
    제목다운 제목(h1·h2·섹션 제목·카드 제목)은 본문 글꼴 800 한 가지로 쓴다.
    Jua 는 400 굵기 하나뿐이라, 제목에 쓰면 브라우저가 굵기를 지어내
    한 제목 안에서 글자마다 굵기가 튄다 — 제목에는 쓰지 않는다.
-   작은 라벨·배지·캡션은 제목보다 한 단계 가벼운 700.
-   새 화면도 이 두 줄만 지키면 제목 굵기가 페이지마다 달라지지 않는다. */
+   작은 라벨·배지·캡션은 제목보다 한 단계 가벼운 700. */
 
 /* ---------- 공통 요소 ---------- */
 .ps-wrap{max-width:760px;margin:0 auto;padding:0 var(--ps-pad-wrap) 34px}
 .ps-section{margin-top:var(--ps-gap-section)}
-.ps-h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);line-height:1.2;letter-spacing:-.7px;margin:0}
-.ps-h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);line-height:1.25;letter-spacing:-.4px;margin:0}
-.ps-lead{font-size:var(--ps-fs-body);color:var(--ps-ink2);line-height:1.7;margin:6px 0 0}
+.ps-h1{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h1);line-height:var(--ps-lh-h);
+  letter-spacing:var(--ps-ls-h);margin:0}
+.ps-h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);line-height:1.25;
+  letter-spacing:-.4px;margin:0}
+.ps-h3{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h3);line-height:1.35;
+  letter-spacing:-.3px;margin:0}
+.ps-lead{font-size:var(--ps-fs-body);color:var(--ps-ink2);line-height:var(--ps-lh-b);margin:8px 0 0}
 .ps-small{font-size:var(--ps-fs-small);color:var(--ps-dim)}
 .ps-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ps-btn-h);
   padding:0 16px;border-radius:var(--ps-radius-btn);border:1px solid var(--ps-line2);background:var(--ps-paper);
   color:var(--ps-deep);font-family:var(--ps-font-body);font-size:var(--ps-btn-fs);font-weight:800;
   text-decoration:none;cursor:pointer}
 .ps-btn--primary{background:var(--ps-deep);border-color:var(--ps-deep);color:#fff}
-.ps-btn--lg{min-height:var(--ps-btn-h-lg);font-size:14px;padding:0 20px}
+.ps-btn--lg{min-height:var(--ps-btn-h-lg);font-size:15px;padding:0 22px}
+.ps-btn--wide{width:100%;min-height:var(--ps-btn-primary-h);font-size:15px}
+.ps-btn:focus-visible,.ps-card:focus-visible,.ps-tabs a:focus-visible{outline:2px solid var(--ps-rose);outline-offset:2px}
 .ps-card{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:var(--ps-radius-card);
   padding:var(--ps-gap-block);box-shadow:var(--ps-shadow-card)}
+
+/* 불러오는 중 — 앱이 '멈춘 화면'으로 보이지 않게 (0.9초 주기) */
+.ps-skel{border-radius:var(--ps-radius-card);border:1px solid var(--ps-line);
+  background:linear-gradient(100deg,rgba(255,253,248,.6) 20%,rgba(255,255,255,.95) 40%,rgba(255,253,248,.6) 60%);
+  background-size:220% 100%;animation:psSkel 1.2s var(--ps-ease) infinite}
+@keyframes psSkel{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+/* 비었을 때 · 실패했을 때 — 말없이 사라지지 않는다 */
+.ps-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--ps-s3) var(--ps-s2);
+  border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);background:rgba(255,253,248,.6);
+  text-align:center;font-size:var(--ps-fs-small);color:var(--ps-dim);line-height:1.6}
+.ps-empty b{font-size:var(--ps-fs-sub);color:var(--ps-ink2);font-weight:800}
+.ps-empty a{color:var(--ps-deep);font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 
 /* ---------- 하단 탭 (전 페이지 공통) ---------- */
 .ps-tabs{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:stretch;
@@ -77,17 +141,17 @@
   padding-bottom:env(safe-area-inset-bottom);background:#FFFDF8;background:rgba(255,253,248,.98);
   border-top:1px solid var(--ps-line);box-shadow:var(--ps-shadow-bar);
   font-family:var(--ps-font-body);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.ps-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  color:var(--ps-dim);text-decoration:none;font-size:10px;font-weight:800;letter-spacing:-.2px;
+.ps-tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--ps-dim);text-decoration:none;font-size:11px;font-weight:800;letter-spacing:-.2px;
   -webkit-tap-highlight-color:transparent}
-.ps-tabs a i{font-style:normal;font-size:16px;line-height:1}
+.ps-tabs a i{font-style:normal;font-size:18px;line-height:1}
 .ps-tabs a[aria-current]{color:var(--ps-deep);background:rgba(180,87,122,.07)}
 .ps-tabs a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.ps-has-tabs{padding-bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bottom))}
+body.ps-has-tabs{padding-bottom:calc(var(--ps-clear-bottom) + env(safe-area-inset-bottom))}
 @media (min-width:900px){.ps-tabs{display:none}body.ps-has-tabs{padding-bottom:0}}
 
 /* 하단 탭이 있는 화면에서 페이지 자체 고정 바를 쓰는 곳은 이 클래스로 자리를 비켜 둡니다 */
-.ps-tabs-clear{padding-bottom:calc(var(--ps-tabbar-h) + 16px)}
+.ps-tabs-clear{padding-bottom:calc(var(--ps-clear-bottom) + 8px)}
 
 /* 페이지가 제 하단 고정 바(.sticky-cta, /careers/ '지원서 작성하기')를 쓰면 탭(z70)이 바를 덮어
    눌리지 않는다 — 바를 탭 위로 올린다. (B-2026-11-29-32) */
@@ -95,27 +159,36 @@ body.ps-has-tabs{padding-bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bo
 @media (min-width:900px){.sticky-cta{bottom:0}}
 
 /* ---------- 둘러보기 (data/nav.json 순서 그대로) ---------- */
-.xp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
-.xp-head h2{font-family:var(--ps-font-body);font-weight:800;font-size:21px;margin:0;color:var(--ps-ink);letter-spacing:-.4px}
-.xp-head p{font-size:11.5px;color:var(--ps-dim);margin:0}
+.xp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:var(--ps-s2)}
+.xp-head h2{font-family:var(--ps-font-body);font-weight:800;font-size:var(--ps-fs-h2);margin:0;
+  color:var(--ps-ink);letter-spacing:-.5px}
+.xp-head p{font-size:var(--ps-fs-small);color:var(--ps-dim);margin:0}
 .xp-head b{color:var(--ps-deep)}
-.xp-grp{margin-top:14px}
-.xp-gh{display:flex;align-items:baseline;gap:7px;margin-bottom:6px;flex-wrap:wrap}
-.xp-gh b{font-size:12.5px;color:var(--ps-deep);letter-spacing:.02em}
+.xp-grp{margin-top:var(--ps-s2)}
+.xp-gh{display:flex;align-items:baseline;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.xp-gh b{font-size:13px;color:var(--ps-deep);letter-spacing:.02em}
 .xp-gh .xp-n{font-size:10px;font-weight:800;color:var(--ps-deep);background:rgba(180,87,122,.10);
   border:1px solid var(--ps-line);border-radius:var(--ps-radius-pill);padding:1px 6px;line-height:1.4}
-.xp-gh em{font-style:normal;font-size:10.5px;color:var(--ps-dim)}
-.xp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-rows:1fr}
+.xp-gh em{font-style:normal;font-size:11px;color:var(--ps-dim)}
+.xp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-auto-rows:1fr}
 @media (max-width:359px){.xp-grid{grid-template-columns:1fr}}
 @media (min-width:760px){.xp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.xp-card{display:flex;flex-direction:column;justify-content:center;min-height:76px;height:100%;padding:10px 11px;
-  border-radius:12px;background:var(--ps-paper);border:1px solid var(--ps-line);text-decoration:none;color:inherit;
+.xp-card{display:flex;flex-direction:column;justify-content:center;min-height:64px;height:100%;padding:10px 12px;
+  border-radius:var(--ps-radius-card);background:var(--ps-paper);border:1px solid var(--ps-line);text-decoration:none;color:inherit;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(180,87,122,.12);
-  transition:background .16s ease,transform .16s ease}
-.xp-card:active{background:#FBF3F6;transform:scale(.98)}
-.xp-card b{font-size:12px;font-weight:800;color:var(--ps-ink);line-height:2.0;min-height:24px}
-.xp-card span{font-size:10.5px;color:var(--ps-dim);line-height:1.42;margin-top:1px;height:2.84em;
+  transition:background var(--ps-t) var(--ps-ease),transform var(--ps-t) var(--ps-ease),border-color var(--ps-t) var(--ps-ease)}
+.xp-card:active{background:#FBF3F6;transform:scale(.985)}
+.xp-card b{font-size:13px;font-weight:800;color:var(--ps-ink);line-height:1.4}
+.xp-card span{font-size:11px;color:var(--ps-dim);line-height:1.45;margin-top:2px;height:2.9em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.xp-fold{font-size:10.5px;color:var(--ps-dim);margin:4px 0 0}
-.xp-more{display:block;width:100%;margin-top:12px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--ps-line2);
-  background:#fff;color:var(--ps-deep);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.xp-fold{font-size:11px;color:var(--ps-dim);margin:4px 0 0}
+.xp-more{display:block;width:100%;margin-top:var(--ps-s2);min-height:48px;padding:0 14px;border-radius:var(--ps-radius-btn);
+  border:1px solid var(--ps-line2);background:#fff;color:var(--ps-deep);font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+  transition:background var(--ps-t) var(--ps-ease),transform var(--ps-t) var(--ps-ease)}
+.xp-more:active{transform:scale(.99);background:#FBF3F6}
+
+/* 둘러보기 로딩 — 카드 모양 스켈레톤(불러오는 중임이 보인다) */
+.xp-skel{display:grid;gap:8px;margin-top:var(--ps-s2)}
+.xp-skel .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:760px){.xp-skel .row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.xp-skel .row span{display:block;height:64px;border-radius:var(--ps-radius-card)}

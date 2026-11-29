@@ -242,13 +242,22 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
 
+  /* 불러오지 못했을 때 — 화면이 텅 비어 '고장난 사이트'로 보이지 않게
+     한 줄 안내와 전체 메뉴 링크를 남긴다. (2026-11-30) */
+  function fallback(host, msg) {
+    if (!host) return;
+    host.innerHTML = '<div class="ps-empty"><b>' + msg + '</b>' +
+      '<span>잠시 뒤 다시 열거나, 아래 전체 메뉴에서 바로 찾아가실 수 있어요.</span>' +
+      '<a href="' + BASE + 'links/">전체 메뉴 열기</a></div>';
+  }
+
   function run() {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runShellBar);
     else runShellBar();
     fetch(BASE + 'data/nav.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (!j) return;
+        if (!j) throw new Error('nav.json 없음');
         DATA = j;
         var f = document.querySelector('[data-nav-footer]');
         if (f) footer(f);
@@ -257,7 +266,10 @@
         var l = document.querySelector('[data-links-full]');
         if (l) { linksPage(l); drawQr(); }
       })
-      .catch(function () {});
+      .catch(function () {
+        fallback(document.querySelector('[data-explore]'), '둘러보기를 불러오지 못했어요');
+        fallback(document.querySelector('[data-links-full]'), '메뉴 목록을 불러오지 못했어요');
+      });
   }
   function boot() { ensureUiCss(); runHome(); runTabs(); run(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
