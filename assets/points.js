@@ -41,6 +41,13 @@
     return o;
   }
   var S = load();
+
+  /* ── 계정 한 겹 (assets/account.js) ──
+     로그인해 있으면 잔액은 계정(서버) 쪽을 쓰고, 아니면 지금처럼 이 기기 지갑을 쓴다.
+     다른 페이지가 부르는 이름(earn·spend·balance·refresh)은 그대로다. */
+  function acc() { var a = window.ParisAccount; return (a && a.active && a.active()) ? a : null; }
+  function cur() { var a = acc(); return a ? a.wallet() : S; }
+
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     try { localStorage.setItem(SEED, '1'); } catch (e) {}
@@ -48,12 +55,13 @@
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   function paint(add) {
+    var w = cur();
     var els = document.querySelectorAll('[data-points]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.getAttribute('data-points-raw') === '1') el.textContent = fmt(S.balance);
-      else el.innerHTML = '<span aria-hidden="true">🪙</span> 포인트 <b>' + fmt(S.balance) + '</b>';
-      el.setAttribute('aria-label', '지금 포인트 ' + S.balance + '점');
+      if (el.getAttribute('data-points-raw') === '1') el.textContent = fmt(w.balance);
+      else el.innerHTML = '<span aria-hidden="true">🪙</span> 포인트 <b>' + fmt(w.balance) + '</b>';
+      el.setAttribute('aria-label', '지금 포인트 ' + w.balance + '점');
       el.setAttribute('title', '놀이 포인트 — 어느 놀이에서든 같은 잔액이에요');
       el.hidden = false;
     }
@@ -79,6 +87,12 @@
   }
 
   function earn(pts, page, why) {
+    var a = acc();
+    if (a) {
+      var gotA = a.earn(pts, page, why);
+      if (gotA > 0) { paint(gotA); if (a.afterEarn) a.afterEarn(gotA); } else paint();
+      return gotA;
+    }
     S = load();
     pts = num(pts);
     if (!pts) return 0;
@@ -88,9 +102,12 @@
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: give });
     if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
     save(); paint(give);
+    if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(give);
     return give;
   }
   function spend(pts, page, why) {
+    var a2 = acc();
+    if (a2) { var rA = a2.spend(pts, page, why); paint(); return rA; }
     S = load();
     pts = num(pts);
     if (!pts || S.balance < pts) return { ok: false, left: S.balance };
@@ -109,11 +126,24 @@
 
   window.ParisPoints = {
     earn: earn, spend: spend,
-    balance: function () { return load().balance; },
-    today: function () { return load().earned; },
+    balance: function () { return cur().balance; },
+    today: function () { return cur().earned; },
     cap: CAP,
     log: function () { return load().log.slice(); },
     refresh: function () { S = load(); paint(); },
     key: KEY
   };
+
+  /* 계정 한 겹(assets/account.js)을 여기서 함께 불러온다.
+     놀이 페이지마다 <script> 줄을 더하지 않아도 되고, account.js 가 없거나 막혀도 지갑은 그대로 돈다. */
+  (function loadAccount() {
+    if (window.ParisAccount) return;
+    var s = document.currentScript || document.querySelector('script[src$="points.js"]');
+    if (!s || !s.src || document.querySelector('script[data-ps-account]')) return;
+    var t = document.createElement('script');
+    t.src = s.src.replace(/points\.js.*$/, 'account.js');
+    t.async = true;
+    t.setAttribute('data-ps-account', '');
+    (document.head || document.documentElement).appendChild(t);
+  })();
 })();
