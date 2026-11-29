@@ -97,10 +97,13 @@
     style.textContent = CSS;
     document.head.appendChild(style);
 
+    /* '또는' 선은 페이지에 이미 있으면 그걸 쓰고(이메일 가입 작업이 넣은 .orsep),
+       없으면 우리가 하나 그린다. 어느 쪽이든 단추는 그 선 **아래**에 놓는다. */
+    var orsep = gate.querySelector('.orsep');
     var box = document.createElement('div');
     box.className = 'psl';
     box.id = 'pslBox';
-    var html = '<p class="or">또는</p>';
+    var html = orsep ? '' : '<p class="or">또는</p>';
     if (S.cfg.naver && S.cfg.naver.client_id) {
       html += '<button class="b nv" type="button" id="pslNaver">' + NV_SVG + '<span>네이버로 로그인</span></button>';
     }
@@ -109,9 +112,9 @@
     }
     box.innerHTML = html;
 
-    /* 구글 단추 바로 아래에 넣는다 — 동의 칸·안내 문구보다 위 */
     var g = el('google');
-    if (g && g.parentNode) g.parentNode.insertBefore(box, g.nextSibling);
+    if (orsep && orsep.parentNode) orsep.parentNode.insertBefore(box, orsep.nextSibling);
+    else if (g && g.parentNode) g.parentNode.insertBefore(box, g.nextSibling);
     else gate.appendChild(box);
 
     if (el('pslNaver')) el('pslNaver').addEventListener('click', function () { go('naver', naverURL()); });
