@@ -107,6 +107,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   box-shadow:0 2px 10px -6px #000,inset 0 0 0 1px rgba(243,221,228,.22)}
 .chip:focus-visible{outline:2px solid var(--k-glow);outline-offset:-2px}
 .tap[hidden],.err[hidden],.chip[hidden]{display:none}
+.load{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(18,11,15,.55);color:#F3DDE4;font-size:12px;font-weight:700;letter-spacing:-.2px}
+.load i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(243,221,228,.35);border-top-color:#FFD9C0;
+  animation:kspin .9s linear infinite}
+@keyframes kspin{to{transform:rotate(360deg)}}
+.load[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.load i{animation:none}}
 .play-hint{margin:8px 2px 0;font-size:11.5px;line-height:1.6;color:var(--ps-dim);letter-spacing:-.1px}
 .play-hint b{color:var(--ps-deep);font-weight:800}
 
@@ -218,6 +225,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
           </span>
         </button>
         <div class="player" id="playerBox"></div>
+        <div class="load" id="loadBox" role="status" hidden><i aria-hidden="true"></i>반주를 불러오는 중…</div>
         <button class="tap" id="tapPlay" type="button" aria-label="반주 재생" hidden><b>▶ 재생</b></button>
         <div class="err" id="errBox" role="status" hidden>
           <p id="errMsg">이 영상은 퍼가기가 막혀 있어요.</p>
@@ -286,6 +294,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var errMsg = document.getElementById('errMsg');
   var errLink = document.getElementById('errLink');
   var ytChip = document.getElementById('ytChip');
+  var loadBox = document.getElementById('loadBox');
+  var tapLabel = tapPlay.querySelector('b');
 
   var SONGS = [];
   var current = null;   /* 지금 반주기에 걸린 곡 번호 */
@@ -309,7 +319,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     clearTimeout(watchdog); clearTimeout(tapTimer);
     if (player) { try { player.destroy(); } catch (e) {} player = null; }
     SCREEN_BOX.innerHTML = '';
-    tapPlay.hidden = true; errBox.hidden = true; ytChip.hidden = true;
+    tapPlay.hidden = true; errBox.hidden = true; ytChip.hidden = true; loadBox.hidden = true;
   }
 
   var PLAY_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -356,6 +366,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   function showErr(song, code) {
     clearTimeout(watchdog); clearTimeout(tapTimer);
     tapPlay.hidden = true;
+    loadBox.hidden = true;
     errMsg.textContent = '이 영상은 퍼가기가 막혀 있어요.';
     errLink.href = watchUrl(song.youtube);
     ytChip.href = watchUrl(song.youtube);
@@ -363,11 +374,28 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     ytChip.hidden = true;   /* 오류 화면에는 큰 버튼이 있어 칩은 숨김 */
   }
 
+  function showTap(muted) {
+    loadBox.hidden = true;
+    tapLabel.textContent = muted ? '🔊 소리 켜고 재생' : '▶ 재생';
+    tapPlay.setAttribute('aria-label', muted ? '소리를 켜고 반주 재생' : '반주 재생');
+    tapPlay.hidden = false;
+  }
+
+  /* 재생 상태 확인. 아이폰은 소리 있는 자동재생을 막으므로 플레이어를 소리 없이
+     먼저 틀어 화면을 띄우고(검정 화면 방지), 소리가 안 켜졌으면
+     '🔊 소리 켜고 재생'을 누르게 한다. */
   function checkPlaying(song) {
     if (current !== song.no || !player || !player.getPlayerState) return;
-    var st = player.getPlayerState();
-    if (st === 1 || st === 3) { tapPlay.hidden = true; }
-    else if (st !== 2) { tapPlay.hidden = false; }   /* 2 = 손님이 직접 일시정지 */
+    var st;
+    try { st = player.getPlayerState(); } catch (e) { return; }
+    if (st === 2) { loadBox.hidden = true; return; }        /* 손님이 직접 일시정지 */
+    if (st === 1) {
+      var muted = false;
+      try { muted = !!(player.isMuted && player.isMuted()); } catch (e) {}
+      if (muted) { showTap(true); } else { tapPlay.hidden = true; loadBox.hidden = true; }
+      return;
+    }
+    showTap(false);
   }
 
   function startApi(song) {
@@ -376,18 +404,19 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var ready = false;
     player = new YT.Player(host, {
       videoId: song.youtube,
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, hl: 'ko', origin: location.origin },
+      playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1, hl: 'ko', origin: location.origin },
       events: {
         onReady: function (e) {
           ready = true;
           clearTimeout(watchdog);
           if (current !== song.no) return;
           try { e.target.playVideo(); } catch (err) {}
-          tapTimer = setTimeout(function () { checkPlaying(song); }, 1600);
+          try { if (e.target.unMute) e.target.unMute(); } catch (err) {}
+          tapTimer = setTimeout(function () { checkPlaying(song); }, 2400);
         },
         onStateChange: function (e) {
           if (current !== song.no) return;
-          if (e.data === 1) tapPlay.hidden = true;
+          if (e.data === 1) checkPlaying(song);
         },
         onError: function (e) {
           if (current !== song.no) return;
@@ -424,6 +453,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     setOn(song.no);
     ytChip.href = watchUrl(song.youtube);
     ytChip.hidden = false;
+    loadBox.hidden = false;
 
     if (ytApi === 'ready' && window.YT && window.YT.Player) {
       startApi(song);
@@ -489,8 +519,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
   tapPlay.addEventListener('click', function () {
     tapPlay.hidden = true;
-    if (player && player.playVideo) { try { player.playVideo(); } catch (e) {} }
-    if (playingSong) tapTimer = setTimeout(function () { checkPlaying(playingSong); }, 1600);
+    if (player) {
+      try { if (player.unMute) player.unMute(); } catch (e) {}
+      try { player.playVideo(); } catch (e) {}
+    }
+    loadBox.hidden = false;
+    if (playingSong) tapTimer = setTimeout(function () { checkPlaying(playingSong); }, 1500);
   });
 
   poster.addEventListener('click', function () {
