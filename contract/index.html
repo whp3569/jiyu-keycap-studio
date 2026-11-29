@@ -103,16 +103,20 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
   <!-- ① -->
   <section class="card" id="s1">
     <h2>① 고객 정보</h2>
-    <label class="fld"><span>상호 (필수)</span><input id="cCompany" maxlength="40" placeholder="예: 파리 목동점"></label>
     <div class="row2">
-      <label class="fld"><span>대표자 (필수)</span><input id="cRep" maxlength="20" placeholder="성함"></label>
-      <label class="fld"><span>사업자등록번호</span><input id="cBiz" maxlength="20" placeholder="000-00-00000"></label>
+      <label class="fld"><span>성함 (필수)</span><input id="cRep" maxlength="20" placeholder="성함"></label>
+      <label class="fld"><span>연락처 (필수)</span><input id="cPhone" maxlength="20" inputmode="tel" placeholder="010-0000-0000"></label>
     </div>
-    <label class="fld"><span>주소</span><input id="cAddress" maxlength="80" placeholder="예: 서울 양천구 목동중앙북로 33-20"></label>
-    <div class="row2">
-      <label class="fld"><span>담당자 연락처 (필수)</span><input id="cPhone" maxlength="20" inputmode="tel" placeholder="010-0000-0000"></label>
-      <label class="fld"><span>이메일 (필수)</span><input id="cEmail" maxlength="60" inputmode="email" placeholder="name@example.com"></label>
-    </div>
+    <p class="note" style="margin:2px 0 8px">이 두 가지만 받습니다. 나머지는 비워 두셔도 계약이 됩니다.</p>
+    <details style="margin:2px 0 10px;border:1px solid var(--line2);border-radius:12px;padding:8px 10px">
+      <summary style="font-size:12px;font-weight:800;color:#6B5A76;cursor:pointer">상호 · 주소 · 이메일 넣기 (선택)</summary>
+      <label class="fld" style="margin-top:8px"><span>상호</span><input id="cCompany" maxlength="40" placeholder="예: 파리 목동점"></label>
+      <div class="row2">
+        <label class="fld"><span>사업자등록번호</span><input id="cBiz" maxlength="20" placeholder="000-00-00000"></label>
+        <label class="fld"><span>이메일</span><input id="cEmail" maxlength="60" inputmode="email" placeholder="name@example.com"></label>
+      </div>
+      <label class="fld"><span>주소</span><input id="cAddress" maxlength="80" placeholder="배송·설치가 있을 때만"></label>
+    </details>
     <div class="nav2"><button class="btn pri" type="button" id="n1">다음 — 계약 내용</button></div>
     <p class="msg" id="m1" role="status" aria-live="polite"></p>
   </section>
@@ -140,13 +144,25 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     <h2>③ 확인·서명</h2>
     <div class="doc" id="doc"></div>
     <p class="note" id="partnerNote" hidden></p>
+    <div id="psigBox" style="margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:9px 10px">
+      <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">담당 영업자 서명 <span id="psigState" style="font-weight:600;color:#8a7a86">— 한 번 등록하면 다음 계약부터 자동으로 들어갑니다</span></div>
+      <canvas class="sign" id="psig" width="640" height="220" aria-label="영업자 서명 입력란" style="height:110px"></canvas>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <button class="btn" type="button" id="psigSave" style="height:38px;flex:1">이 서명을 등록</button>
+        <button class="btn" type="button" id="psigClear" style="height:38px;flex:1">지우기</button>
+      </div>
+      <img id="psigImg" alt="등록된 영업자 서명" style="display:none;height:74px;margin-top:6px">
+    </div>
     <div style="margin-top:12px">
-      <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">서명 (손가락·마우스로 그려 주세요)</div>
+      <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">고객 서명 (손가락·마우스로 그려 주세요)</div>
       <canvas class="sign" id="sig" width="640" height="300" aria-label="서명 입력란"></canvas>
       <button class="btn" type="button" id="sigClear" style="margin-top:6px;height:38px">서명 지우기</button>
     </div>
     <label class="fld" style="margin-top:10px"><span>서명자 이름</span><input id="cSigner" maxlength="20" placeholder="성함"></label>
-    <label class="consent"><input id="cAgree" type="checkbox"><div><b>전자서명에 동의합니다.</b><br>서명한 내용으로 계약서가 만들어지며, 위 계약 조항을 확인했습니다.</div></label>
+    <label class="consent"><input id="cAgree1" type="checkbox"><div><b>계약 조건을 확인했습니다. (필수)</b><br>위 계약서의 품목·금액·기간·결제 조건을 읽고 확인했습니다.</div></label>
+    <label class="consent"><input id="cAgree2" type="checkbox"><div><b>개인정보 수집·이용에 동의합니다. (필수)</b><br>받는 항목: 성함, 연락처, (적은 경우) 상호·주소·이메일. 쓰는 목적: 계약 체결·이행·고객 안내. 보유 기간: 계약 종료 후 5년(전자상거래법상 계약 기록 보존). 동의를 거부하시면 계약서 작성이 어렵습니다.</div></label>
+    <label class="consent"><input id="cAgree3" type="checkbox"><div><b>전자서명에 동의합니다. (필수)</b><br>손글씨 서명과 서명 시각·기기가 함께 기록되며, 종이 서명과 같은 효력을 갖도록 처리합니다.</div></label>
+    <label class="consent"><input id="cAgree4" type="checkbox"><div><b>마케팅 정보 수신 (선택)</b><br>동의하지 않아도 계약에는 영향이 없습니다.</div></label>
     <div class="acts">
       <button class="btn pri" type="button" id="doPrint">인쇄하기</button>
       <button class="btn" type="button" id="doPdf">PDF로 저장</button>
@@ -256,7 +272,7 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     var item = $('cItem').value === '__free' || $('cItem').value === '' ? $('cItemFree').value.trim() : $('cItem').value;
     var p = currentPartner();
     return {
-      company: $('cCompany').value.trim(), rep: $('cRep').value.trim(), biz: $('cBiz').value.trim(),
+      company: $('cCompany').value.trim() || $('cRep').value.trim(), rep: $('cRep').value.trim(), biz: $('cBiz').value.trim(),
       address: $('cAddress').value.trim(), phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(),
       item: item, amount: won($('cAmount').value), pay: $('cPay').value.trim(),
       start: $('cStart').value, end: $('cEnd').value,
@@ -287,8 +303,10 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       '<p style="margin-top:14px">2026년 ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일</p>' +
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">' +
       '<tr><td style="border:1px solid #ddd;padding:6px 8px;width:50%">고객: ' + esc(v.company) + ' / ' + esc(v.rep) + ' (서명)</td>' +
-      '<td style="border:1px solid #ddd;padding:6px 8px">회사: 파리(PARIS) / 박현욱 (서명)</td></tr></table>' +
-      '<p style="font-size:10px;color:#7A6470;margin-top:10px">담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' · 세금계산서는 별도 안내</p>';
+      '<td style="border:1px solid #ddd;padding:6px 8px">회사: 파리(PARIS) / 박현욱 (서명)</td></tr>' +
+      (pLoad() ? '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px"><div style="font-size:10px;color:#7A6470">담당 영업자 ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' 서명 (전자서명 등록분)</div><img src="' + pLoad() + '" alt="영업자 서명" style="height:56px"></td></tr>' : '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px;font-size:10px;color:#7A6470">담당 영업자 ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + '</td></tr>') + '</table>' +
+      '<p style="font-size:9.5px;color:#7A6470;margin-top:10px">전자서명 확인 기록 — 서명자 ' + esc(v.signer || v.rep) + ' · ' + new Date().toLocaleString('ko-KR') + ' · 기기 ' + esc((navigator.userAgent || '').slice(0, 60)) + '</p>' +
+      '<p style="font-size:10px;color:#7A6470;margin-top:6px">담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' · 세금계산서는 별도 안내</p>';
   }
   function partnerSummaryHTML(v) {
     var s = window.ParisMask.summary({ company: v.company, rep: v.rep, contact: v.contact, phone: v.phone, address: v.address, item: v.item, amount: v.amount + '원', period: (v.start || '—') + ' ~ ' + (v.end || '—'), status: '접수' });
@@ -318,10 +336,9 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
   }
   $('n1').onclick = function () {
     var v = values();
-    if (v.company.length < 1) { $('m1').textContent = '상호를 적어 주세요.'; $('cCompany').focus(); return; }
-    if (v.rep.length < 1) { $('m1').textContent = '대표자 이름을 적어 주세요.'; $('cRep').focus(); return; }
+    if (v.rep.length < 1) { $('m1').textContent = '성함을 적어 주세요.'; $('cRep').focus(); return; }
     if (digits(v.phone).length < 8) { $('m1').textContent = '연락처를 확인해 주세요.'; $('cPhone').focus(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) { $('m1').textContent = '이메일을 확인해 주세요.'; $('cEmail').focus(); return; }
+    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) { $('m1').textContent = '이메일을 확인해 주세요.'; $('cEmail').focus(); return; }
     $('m1').textContent = ''; show(2);
   };
   $('b2').onclick = function () { show(1); };
@@ -332,6 +349,33 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     if (!v.amount || v.amount === '0') { $('m2').textContent = '금액을 적어 주세요.'; $('cAmount').focus(); return; }
     $('m2').textContent = ''; show(3);
   };
+
+  /* ---------- 영업자 서명 (한 번 등록) ---------- */
+  var PKEY = 'paris-partner-sign';
+  function pLoad() { try { return localStorage.getItem(PKEY) || ''; } catch (e) { return ''; } }
+  function pShow() {
+    var d = pLoad(), img = $('psigImg');
+    if (d) { img.src = d; img.style.display = 'block'; $('psig').style.display = 'none'; $('psigSave').textContent = '다시 등록'; $('psigState').textContent = '— 등록됨. 계약서에 자동으로 들어갑니다'; }
+    else { img.style.display = 'none'; $('psig').style.display = 'block'; $('psigState').textContent = '— 한 번 등록하면 다음 계약부터 자동으로 들어갑니다'; }
+  }
+  var pcv = $('psig'), pg = pcv.getContext('2d'), pdraw = false, psigned = false;
+  function pfit() { var r = pcv.getBoundingClientRect(); pcv.width = Math.round(r.width * 2); pcv.height = Math.round(r.height * 2); pg.scale(2, 2); pg.lineWidth = 2.2; pg.lineCap = 'round'; pg.strokeStyle = '#1d1d1d'; }
+  setTimeout(pfit, 60);
+  function ppos(e) { var r = pcv.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+  pcv.addEventListener('pointerdown', function (e) { e.preventDefault(); pdraw = true; psigned = true; var q = ppos(e); pg.beginPath(); pg.moveTo(q.x, q.y); });
+  pcv.addEventListener('pointermove', function (e) { if (!pdraw) return; e.preventDefault(); var q = ppos(e); pg.lineTo(q.x, q.y); pg.stroke(); });
+  pcv.addEventListener('pointerup', function () { pdraw = false; });
+  pcv.addEventListener('pointerleave', function () { pdraw = false; });
+  pcv.addEventListener('touchstart', function (e) { e.preventDefault(); pdraw = true; psigned = true; var q = ppos(e); pg.beginPath(); pg.moveTo(q.x, q.y); }, { passive: false });
+  pcv.addEventListener('touchmove', function (e) { if (!pdraw) return; e.preventDefault(); var q = ppos(e); pg.lineTo(q.x, q.y); pg.stroke(); }, { passive: false });
+  pcv.addEventListener('touchend', function () { pdraw = false; });
+  $('psigSave').onclick = function () {
+    if (!psigned) { $('m3').textContent = '등록할 서명을 먼저 그려 주세요.'; return; }
+    try { localStorage.setItem(PKEY, pcv.toDataURL('image/png')); } catch (e) {}
+    psigned = false; $( 'm3').textContent = '영업자 서명을 등록했습니다. 다음 계약부터 자동으로 들어갑니다.'; pShow();
+  };
+  $('psigClear').onclick = function () { pg.clearRect(0, 0, pcv.width, pcv.height); psigned = false; try { localStorage.removeItem(PKEY); } catch (e) {} pShow(); };
+  pShow();
 
   /* ---------- 서명 ---------- */
   var cv = $('sig'), g = cv.getContext('2d'), drawing = false, signed = false;
@@ -353,7 +397,9 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     var v = values();
     if (!v.signer) { $('m3').textContent = '서명자 이름을 적어 주세요.'; $('cSigner').focus(); return null; }
     if (!signed) { $('m3').textContent = '서명란에 손글씨 서명을 해 주세요.'; return null; }
-    if (!$('cAgree').checked) { $('m3').textContent = '전자서명에 동의해 주세요.'; return null; }
+    if (!$('cAgree1').checked) { $('m3').textContent = '계약 조건 확인에 동의해 주세요.'; return null; }
+    if (!$('cAgree2').checked) { $('m3').textContent = '개인정보 수집·이용에 동의해 주세요.'; return null; }
+    if (!$('cAgree3').checked) { $('m3').textContent = '전자서명에 동의해 주세요.'; return null; }
     $('m3').textContent = ''; return v;
   }
   var DOCNO = 'PS-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
