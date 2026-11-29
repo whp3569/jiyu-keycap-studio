@@ -206,6 +206,14 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 .lk-f input:focus{outline:2px solid var(--deep);outline-offset:1px;border-color:transparent}
 #pfSave{margin-top:10px;height:44px;font-size:13px;width:100%}
 
+/* ── 이메일 확인 한 줄 (v8.06) ── */
+.verify{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--line)}
+.verify-t{font-size:11.5px;font-weight:800;color:var(--dim);line-height:1.5;flex:1 1 100%}
+.verify .lnk{min-height:40px;font-size:12.5px;font-weight:800;color:var(--deep);background:none;border:0;
+  padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+.verify .lnk:disabled{color:var(--dim);text-decoration:none;cursor:default}
+
 /* ── 회원 탈퇴 (v8.03) ── */
 .bye{text-align:center;margin:34px 0 0}
 .bye a{font-size:11.5px;color:var(--dim);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
@@ -346,6 +354,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       </div>
       <button class="btn" id="pfSave" type="button">저장하고 계약서 찾기</button>
       <p class="msg" id="pfMsg" role="status" aria-live="polite"></p>
+      <!-- 이메일 확인 — 이메일(비밀번호)로 가입한 계정에만 보인다. 확인 전에는 계약서 자동 연결이 서버에서 막힌다. -->
+      <div class="verify" id="verifyRow" hidden>
+        <span class="verify-t" id="verifyState">이메일 확인이 아직이에요 — 확인하면 계약서가 자동으로 연결돼요</span>
+        <button class="lnk" id="verifyBtn" type="button">확인 메일 다시 받기</button>
+      </div>
     </div>
 
     <!-- ①-2 진입점 — 역할별로만 보인다: 관리자 계정은 '관리자', 직원 코드 계정은 '내 영업' -->
@@ -711,6 +724,65 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       return true;
     } catch (e) { return false; }
   }
+  /* ---------- 이메일 확인 (v8.06) ----------
+     이메일(비밀번호)로 가입한 계정은 확인 메일을 눌러야 '계약서 자동 연결'이 열린다(서버가 확인 전에는 막는다).
+     여기서 맡는 것은 '다시 받기' 한 줄과 상태 표시뿐 — 확인 자체는 Firebase 가 보내는 메일 링크가 한다.
+     구글 계정은 늘 확인된 상태라 이 줄이 아예 보이지 않는다. 확인이 끝나면 줄도 사라진다. */
+  var VERIFY_WAIT = 60000, VERIFY_BUSY = false;
+  function verifyKey(u) { return 'paris-verify-at-' + String((u && u.uid) || 'anon'); }
+  function verifyLast(u) { try { return Number(localStorage.getItem(verifyKey(u)) || 0) || 0; } catch (e) { return 0; } }
+  function verifyMark(u) { try { localStorage.setItem(verifyKey(u), String(Date.now())); } catch (e) {} }
+  function paintVerify(u) {
+    var row = $('verifyRow');
+    if (!row) return;
+    clearTimeout(paintVerify._t);
+    if (!u || !u.uid || PC.auth.verified()) { row.hidden = true; return; }
+    row.hidden = false;
+    var st = $('verifyState'), b = $('verifyBtn');
+    if (st) st.textContent = '이메일 확인이 아직이에요 — 확인하면 계약서가 자동으로 연결돼요';
+    if (!b) return;
+    var left = Math.ceil((VERIFY_WAIT - (Date.now() - verifyLast(u))) / 1000);
+    b.disabled = left > 0 || VERIFY_BUSY;
+    b.textContent = VERIFY_BUSY ? '보내는 중이에요…'
+      : (left > 0 ? (left + '초 뒤 다시 받을 수 있어요') : '확인 메일 다시 받기');
+    if (left > 0) paintVerify._t = setTimeout(function () { paintVerify(PC.auth.user()); }, 1000);
+  }
+  async function verifyResend() {
+    var u = PC.auth.user();
+    if (!u || VERIFY_BUSY) return;
+    if (VERIFY_WAIT - (Date.now() - verifyLast(u)) > 0) { paintVerify(u); return; }
+    VERIFY_BUSY = true; paintVerify(u);
+    try {
+      var r = await PC.auth.sendVerify();
+      if (r && r.verified) {
+        await PC.auth.refreshVerify();
+        paintVerify(PC.auth.user());
+        msg($('pfMsg'), '이미 확인된 계정이에요. 계약서가 그대로 연결됩니다.', true);
+        return;
+      }
+      if (r && r.ok) {
+        verifyMark(u);
+        msg($('pfMsg'), '확인 메일을 보냈어요. 받은편지함에서 링크를 눌러 주세요.', true);
+      } else if (r && r.code === 'no-user') {
+        msg($('pfMsg'), '로그인이 풀렸어요. 다시 로그인해 주세요.');
+      } else {
+        msg($('pfMsg'), '확인 메일을 보내지 못했어요. 잠시 후 다시 눌러 주세요.');
+      }
+    } catch (e) {
+      var c = (e && e.code) || '';
+      if (/too-many-requests|quota|exceeded/i.test(c)) {
+        verifyMark(u);   /* Firebase 자체 한도 — 60초보다 길게 잠근다 */
+        msg($('pfMsg'), '메일을 너무 자주 보냈어요. 잠시 후 다시 눌러 주세요.');
+      } else {
+        msg($('pfMsg'), '확인 메일을 보내지 못했어요. 잠시 후 다시 눌러 주세요.');
+      }
+    } finally {
+      VERIFY_BUSY = false;
+      paintVerify(PC.auth.user());
+    }
+  }
+  if ($('verifyBtn')) $('verifyBtn').addEventListener('click', verifyResend);
+
   async function autoLink(u) {
     var p = PROFILE;
     if (!p || !p.name || !p.phone) return;
@@ -853,6 +925,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   function render(u) {
     paintMe(u);
     view(!!u);
+    paintVerify(u);            /* 확인되면 줄이 사라진다 — fireAuth 로 다시 들어올 때도 여기서 칠한다 */
     if (u) $('byeDone').hidden = true;
     /* 동의한 적이 있는 기기에서는 동의 칸을 다시 보여 주지 않는다(로그아웃 뒤에도) */
     $('consentBox').hidden = PC.auth.consent.given();
@@ -886,6 +959,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       finishPendingBye(fresh).then(function (done) {
         if (done) return;
         loadProfile(fresh).then(function () { autoLink(fresh); });
+      paintVerify(fresh);
       });
     });
   }
@@ -895,6 +969,17 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     await PC.init();
     PC.auth.preload();                    /* 구글 SDK 미리 받아 둔다 — 단추를 누르면 바로 창 */
     PC.auth.onChange(render);
+    /* 메일의 확인 링크를 누르고 이 화면으로 돌아오면 상태를 새로 읽는다 — 확인됐으면 줄이 사라지고,
+       그때 이름·번호가 있으면 계약서 자동 연결을 한 번 더 시도한다(확인 전에는 서버가 막는다). */
+    window.addEventListener('focus', function () {
+      var u = PC.auth.user();
+      if (!u) return;
+      var was = PC.auth.verified();
+      PC.auth.refreshVerify().then(function (v) {
+        paintVerify(PC.auth.user());
+        if (v && !was && PROFILE && PROFILE.name && PROFILE.phone) autoLink(PC.auth.user());
+      });
+    });
     /* 이미 로그인했거나, 전에 동의한 적이 있는 기기면 동의 칸을 다시 보여 주지 않는다 */
     if (PC.auth.consent.given()) $('consentBox').hidden = true;
     render(PC.auth.user() || null);
