@@ -121,12 +121,12 @@ html{scroll-padding-bottom:40px}
  margin:18px 0 6px;padding:16px 0 0;border-top:1px solid var(--ps-line);
  background:none;box-shadow:none;border-radius:0}
 #bar .pri{display:flex;align-items:center;justify-content:center;width:100%;height:48px;min-height:48px;
- border:0;border-radius:14px;background:var(--ps-deep);color:#fff;font:inherit;font-size:15.5px;font-weight:700;
+ border:0;border-radius:14px;background:var(--ps-deep);color:#fff;font:inherit;font-size:15.5px;font-weight:800;
  letter-spacing:0;padding:0 12px;white-space:nowrap}
 /* 더 보기 — 보내기 단추 바로 아래 오른쪽 정렬 */
 #bar #moreBtn{display:flex;flex-direction:row;gap:4px;align-items:center;justify-content:flex-end;width:100%;
  height:44px;min-height:44px;margin-top:8px;border:0;background:none;color:var(--ps-ink2);font:inherit;
- font-size:12.5px;font-weight:600;letter-spacing:-.1px;padding:0 6px 0 0}
+ font-size:12.5px;font-weight:700;letter-spacing:-.1px;padding:0 6px 0 0}
 #bar #moreBtn::after{content:'⌄';font-size:11px;color:var(--ps-dim);margin-left:4px}
 .sheet{bottom:var(--ps-kb,0px);max-height:calc(100% - var(--ps-kb,0px) - 20px);overflow:auto}
 .amtrow{display:grid;grid-template-columns:1fr 74px;gap:8px}
@@ -419,6 +419,18 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       <div class="tot" id="amtBox" hidden></div>
       <p class="help" id="amtHelp">품목을 고르면 여기에 합계가 나와요.</p>
       <p class="help" id="amtNote" role="status" aria-live="polite"></p>
+      <div class="paybox" id="payBox">
+        <div class="lbl">입금 방법</div>
+        <div class="chips" id="payRow">
+          <button type="button" data-pay="split" class="on">계약금·잔금</button>
+          <button type="button" data-pay="full">일시불</button>
+        </div>
+        <div class="row2" id="paySplit">
+          <label class="fld"><span>계약금 비율 (%)</span><input id="cDepositPct" inputmode="numeric" maxlength="2" value="50" placeholder="50"></label>
+          <label class="fld"><span>잔금 납부 기일</span><input id="cBalanceDue" type="date"></label>
+        </div>
+        <p class="help" id="payPreview" role="status" aria-live="polite"></p>
+      </div>
       <div class="lbl">약정</div>
       <div class="chips" id="planRow">
         <button type="button" data-plan="무약정" class="on">무약정</button>
@@ -430,12 +442,11 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         <option value="1년 약정 (할인 적용)">1년 약정 (할인 적용)</option>
         <option value="3년 약정 (할인 적용)">3년 약정 (할인 적용 · 권장)</option>
       </select>
-      <details class="more" id="dMore2"><summary>기간·결제·할인·직원 코드 <span>(선택)</span></summary>
+      <details class="more" id="dMore2"><summary>기간·할인·직원 코드 <span>(선택)</span></summary>
         <div class="row2">
           <label class="fld"><span>시작일</span><input id="cStart" type="date"></label>
           <label class="fld"><span>종료일</span><input id="cEnd" type="date"></label>
         </div>
-        <label class="fld"><span>결제 조건</span><input id="cPay" maxlength="60" placeholder="예: 계약금 30% / 잔금 70%"></label>
         <div class="row2">
           <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" placeholder="예: 300000"></label>
           <label class="fld"><span>추가 할인액 (원)</span><input id="cDiscount2" maxlength="14" inputmode="numeric" placeholder="예: 200000"></label>
@@ -908,7 +919,8 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       email: $('cEmail').value.trim(),
       item: itemLabel(), items: items, unit: items.length ? items[0].unit : 0,
       qty: items.length ? items[0].qty : 1, gross: gross,
-      pay: $('cPay').value.trim(),
+      pay: payText(),
+      payMode: PAYMODE, depositPct: depositPctValue(), balanceDue: dueValue(),
       plan: $('cPlan').value, discount: num($('cDiscount').value),
       discReason: $('cDiscReason').value, discount2: num($('cDiscount2').value),
       start: $('cStart').value, end: $('cEnd').value,
@@ -945,6 +957,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       (disc ? '<div class="tr disc"><span>할인</span><b>-' + won(disc) + '원</b></div>' : '') +
       '<div class="tr grand"><span>' + (disc ? '실 납부액' : '합계') + ' (부가세 포함)</span><b>' + won(c.total) + '원</b></div>';
     if (box) { box.hidden = false; box.innerHTML = rows; }
+    payPreviewUpdate();
     var n = $('amtNote');
     if (n) {
       if (over) { n.textContent = '할인액이 금액보다 커요 — 할인액을 확인해 주세요 (합계 0원으로 계산됩니다).'; n.style.color = 'var(--ps-warn)'; }
@@ -958,7 +971,37 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
 
   /* ---------- 문서 ---------- */
-  function bankPrintHTML(amount) {
+  /* ---------- 입금 방법(계약금·잔금) ---------- */
+  var PAYMODE = 'split';
+  function defaultDueDate() { return addDays(new Date(), 30); }
+  /* 총액(실 납부액) — values() 를 부르지 않고 품목·할인만 읽는다(값 읽기 순환 방지) */
+  function totalNow() {
+    var gross = ITEMS.reduce(function (s, it) { return s + itemAmount(it); }, 0);
+    var disc = Math.min(num($('cDiscount').value) + num($('cDiscount2').value), gross);
+    return Math.max(0, gross - disc);
+  }
+  function depositPctValue() {
+    var raw = String($('cDepositPct') ? $('cDepositPct').value : '').replace(/[^0-9]/g, '');
+    if (!raw) return 50;
+    var n = parseInt(raw, 10);
+    return isFinite(n) ? n : 50;
+  }
+  function dueValue() {
+    var el = $('cBalanceDue');
+    return (el && el.value) || defaultDueDate();
+  }
+  function payTermsNow() { return { pay_mode: PAYMODE, deposit_pct: depositPctValue(), balance_due: dueValue() }; }
+  function payOfV(v) {
+    if (!window.ParisContracts) return null;
+    return window.ParisContracts.payInfo(calc(v).total, {
+      pay_mode: v.payMode, deposit_pct: v.depositPct, balance_due: (v.balanceDue || defaultDueDate())
+    });
+  }
+  function payText() {
+    if (!window.ParisContracts) return '';
+    return window.ParisContracts.payLabel(window.ParisContracts.payInfo(totalNow(), payTermsNow()));
+  }
+  function bankLine() {
     var b = (CFG && CFG.bank) || {};
     if (!b.bank || !b.account) return '';
     var acc = String(b.account_display || b.account).trim();
@@ -966,10 +1009,51 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       var dg = acc.replace(/[^0-9]/g, '');
       acc = dg.length === 13 ? dg.slice(0, 4) + '-' + dg.slice(4, 6) + '-' + dg.slice(6) : dg.replace(/(\d{4})(?=\d)/g, '$1-');
     }
+    return b.bank + ' ' + acc + (b.holder ? '(예금주 ' + b.holder + ')' : '');
+  }
+  function paymentSentence(v, pay) {
+    if (pay && pay.mode === 'split') return '계약금 ' + won(pay.deposit) + '원은 계약 체결 시, 잔금 ' + won(pay.balance) + '원은 ' + pay.due + '까지 입금합니다.';
+    return '계약 체결 시 일시금으로 입금합니다.';
+  }
+  function payPreviewUpdate() {
+    var box = $('payPreview'); if (!box) return;
+    var p = window.ParisContracts ? window.ParisContracts.payInfo(totalNow(), payTermsNow()) : null;
+    if (!p) { box.textContent = ''; return; }
+    if (p.mode === 'split') {
+      var bad = !(depositPctValue() >= 1 && depositPctValue() <= 99);
+      box.innerHTML = '계약금 <b>' + p.pct + '%</b> = <b>' + won(p.deposit) + '원</b> (계약 체결 시) · 잔금 <b>' + (100 - p.pct) + '%</b> = <b>' + won(p.balance) + '원</b> (' + esc(p.due) + '까지)<br>합계 <b>' + won(p.total) + '원</b>' +
+        (bad ? '<br><span style="color:#8F4162">계약금 비율은 1~99 사이 숫자로 넣어 주세요 — 50%로 계산했어요.</span>' : '');
+    } else {
+      box.innerHTML = '일시불 = <b>' + won(p.total) + '원</b> (계약 체결 시)';
+    }
+  }
+  function markPay(mode) {
+    PAYMODE = (mode === 'full') ? 'full' : 'split';
+    Array.prototype.forEach.call(document.querySelectorAll('#payRow button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pay') === PAYMODE);
+      b.setAttribute('aria-pressed', b.getAttribute('data-pay') === PAYMODE ? 'true' : 'false');
+    });
+    var box = $('paySplit'); if (box) box.hidden = (PAYMODE === 'full');
+    if (PAYMODE === 'split' && $('cBalanceDue') && !$('cBalanceDue').value) $('cBalanceDue').value = defaultDueDate();
+    payPreviewUpdate();
+  }
+  function bankPrintHTML(v) {
+    var b = (CFG && CFG.bank) || {};
+    var p = payOfV(v);
+    if (!p) return '';
+    if ((!b.bank || !b.account) && p.mode !== 'split') return '';
     var td = 'border:1px solid #ddd;padding:5px 7px';
-    return '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:0 0 10px">' +
-      '<tr><td style="' + td + ';width:34%">입금 계좌</td><td style="' + td + '">' + esc(b.bank) + ' ' + esc(acc) + (b.holder ? ' · 예금주 ' + esc(b.holder) : '') +
-      '<br><b>입금액(부가세 포함) ' + won(amount) + '원</b>' + (b.note ? '<br><span style="font-size:9pt;color:#444">' + esc(b.note) + '</span>' : '') + '</td></tr></table>';
+    var rows = '';
+    if (b.bank && b.account) rows += '<tr><td style="' + td + ';width:34%">입금 계좌</td><td style="' + td + '">' + esc(bankLine()) + '</td></tr>';
+    if (p.mode === 'split') {
+      rows += '<tr><td style="' + td + '">계약금 ' + p.pct + '% — 지금 입금하실 금액</td><td style="' + td + '"><b>' + won(p.deposit) + '원</b> <span style="font-size:9.5pt;color:#444">(부가세 포함 · 계약 체결 시)</span></td></tr>' +
+        '<tr><td style="' + td + '">잔금 ' + (100 - p.pct) + '% — 납부 기일 ' + esc(p.due) + '</td><td style="' + td + '"><b>' + won(p.balance) + '원</b> <span style="font-size:9.5pt;color:#444">(부가세 포함 · ' + esc(p.due) + '까지)</span></td></tr>' +
+        '<tr><td style="' + td + '">합계 (부가세 포함)</td><td style="' + td + '"><b>' + won(p.total) + '원</b></td></tr>';
+    } else {
+      rows += '<tr><td style="' + td + '">입금액 (부가세 포함)</td><td style="' + td + '"><b>' + won(p.total) + '원</b>' + (p.mode === 'full' ? ' <span style="font-size:9.5pt;color:#444">(일시불)</span>' : '') + '</td></tr>';
+    }
+    if (b.note) rows += '<tr><td style="' + td + '">안내</td><td style="' + td + ';font-size:9pt;color:#444">' + esc(b.note) + '</td></tr>';
+    return '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:0 0 10px">' + rows + '</table>';
   }
   function printItemsTable(v) {
     var td = 'border:1px solid #ddd;padding:5px 7px';
@@ -995,9 +1079,11 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
   function contractHTML(v) {
     var c = calc(v);
+    var payNow = payOfV(v);
     var body = (CFG.clauses || []).map(function (cl) {
       var t = String(cl.body).replace(/\{company\}/g, esc(v.company)).replace(/\{item\}/g, esc(v.item))
         .replace(/\{amount\}/g, esc(won(c.total))).replace(/\{pay\}/g, esc(v.pay || '별도 협의'))
+        .replace(/\{payment\}/g, esc(paymentSentence(v, payNow))).replace(/\{account\}/g, esc(bankLine() || '별도로 안내합니다'))
         .replace(/\{start\}/g, esc(v.start || '계약일')).replace(/\{end\}/g, esc(v.end || '별도 협의'))
         .replace(/\{plan\}/g, esc(v.plan || '무약정')).replace(/\{discount\}/g, esc(won(v.discount || 0)));
       return '<h3>' + esc(cl.title) + '</h3><p>' + t + '</p>';
@@ -1023,7 +1109,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       (v.discReason && v.discount2 ? '<tr><td style="' + td + '">추가 할인</td><td style="' + td + '">' + esc(v.discReason) + ' · ' + won(v.discount2) + '원</td></tr>' : '') +
       (multi ? '' : '<tr><td style="' + td + '">실 납부액</td><td style="' + td + '">금 ' + won(c.total) + '원 (부가세 포함)</td></tr>') +
       '<tr><td style="' + td + '">결제 조건</td><td style="' + td + '">' + esc(v.pay || '별도 협의') + '</td></tr>' +
-      '</table>' + itemsTable + totalRows + bankPrintHTML(v.gross) + body +
+      '</table>' + itemsTable + totalRows + bankPrintHTML(v) + body +
       '<p style="margin-top:14px">' + (new Date().getFullYear()) + '년 ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일</p>' +
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">' +
       '<tr><td style="' + td + ';padding:6px 8px;width:50%">고객: ' + esc(v.company) + ' / ' + esc(v.rep) + ' (서명)</td>' +
@@ -1079,7 +1165,8 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       '</table>' +
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0">' + head + rows +
       '</table>' +
-      bankPrintHTML(v.gross) +
+      bankPrintHTML(v) +
+      (function () { var p = payOfV(v); return (p && p.mode === 'split') ? '<p style="font-size:10.5px">계약 시 계약금 <b>' + won(p.deposit) + '원</b>(' + p.pct + '%) 선입금 · 잔금 <b>' + won(p.balance) + '원</b>은 ' + esc(p.due) + '까지</p>' : ''; })() +
       '<p style="font-size:10.5px">결제 조건: ' + esc(v.pay || '별도 협의') + ' · 담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' (' + esc(v.partnerPhone) + ')' : '') + '</p>' +
       '<p style="font-size:10.5px;color:#7A6470">' + esc((CFG.quote && CFG.quote.note) || '') + '</p>' +
       (ink() ? '<p style="margin-top:8px">' + sigBlock(v) + '</p>' : '<p style="font-size:10pt;margin-top:8px">서명자 ' + esc(v.signer) + ' (전자서명)</p>');
@@ -1253,6 +1340,16 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       if (!v.items[ii].unit) return failRow(ii, '단가를 1원 이상 적어 주세요.');
     }
     if (!v.signer) return fail('eSigner', errText('signer', '서명자 이름을 적어 주세요.'));
+    if (v.payMode !== 'full') {
+      var pn = depositPctValue();
+      if (!(pn >= 1 && pn <= 99)) {
+        if ($('dMore2')) $('dMore2').open = true;
+        $('payPreview').innerHTML = '계약금 비율은 <b>1~99 사이 숫자</b>로 넣어 주세요.';
+        try { $('cDepositPct').focus(); $('cDepositPct').scrollIntoView({ block: 'center' }); } catch (x) {}
+        return null;
+      }
+      if (!$('cBalanceDue').value) $('cBalanceDue').value = defaultDueDate();
+    }
     if (!ink()) return fail('eSign', errText('sign', '서명란에 손글씨로 서명해 주세요.'));
     var pin1 = pinValue('pinSet'), pin2 = pinValue('pinSet2');
     if (pin1 || pin2) {
@@ -1335,6 +1432,10 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       items: (v.items || []).map(function (it) { return { name: it.name, unit: it.unit, qty: it.qty }; }),
       discount: v.discount || 0,
       discount2: v.discount2 || 0,
+      pay_mode: v.payMode || '',
+      deposit_pct: v.depositPct || 50,
+      balance_due: v.balanceDue || '',
+      bank: (function () { var b = CFG.bank || {}; return { bank: b.bank || '', holder: b.holder || '', account_display: b.account_display || b.account || '', note: b.note || '' }; })(),
       disc_reason: v.discReason || '',
       plan: v.plan || '',
       start: v.start || '',
@@ -1603,7 +1704,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       });
       var db = $('doneBank');
       if (db && window.ParisContracts) {
-        var bh = window.ParisContracts.bankHTML(v.gross);
+        var bh = window.ParisContracts.bankHTML(calc(v).total, 'screen', { pay_mode: v.payMode, deposit_pct: v.depositPct, balance_due: v.balanceDue });
         db.innerHTML = bh ? '<details class="more" style="border-top-color:#DCE9E1"><summary>입금 계좌 보기</summary>' + bh + '</details>' : '';
       }
       $('dSteps').innerHTML = stepList(3, res.ok ? null : '메일 초안 열기');
@@ -1690,7 +1791,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         var d = {
           rep: v.rep, phone: $('cPhone').value, company: $('cCompany').value, biz: v.biz, email: v.email, address: v.address,
           items: ITEMS.map(function (it) { return { name: it.name, unit: String(it.unit == null ? '' : it.unit), qty: itemQty(it) }; }),
-          plan: $('cPlan').value, pay: v.pay, discount: $('cDiscount').value, discount2: $('cDiscount2').value,
+          plan: $('cPlan').value, pay: v.pay, payMode: PAYMODE, depositPct: depositPctValue(), balanceDue: dueValue(), discount: $('cDiscount').value, discount2: $('cDiscount2').value,
           discReason: $('cDiscReason').value, partner: $('cPartner').value, staff: $('cStaffCode').value,
           start: v.start, end: v.end, signer: v.signer, endTouched: endTouched,
           agree1: $('cAgree1').checked, agree2: $('cAgree2').checked, agree3: $('cAgree3').checked, agree4: $('cAgree4').checked,
@@ -1715,7 +1816,9 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     if (d.start) $('cStart').value = d.start;
     if (d.end) $('cEnd').value = d.end;
     endTouched = !!d.endTouched;
-    if (d.pay) $('cPay').value = d.pay;
+    if (d.payMode) markPay(d.payMode);
+    if (d.depositPct) $('cDepositPct').value = d.depositPct;
+    if (d.balanceDue) $('cBalanceDue').value = d.balanceDue;
     if (d.discount) $('cDiscount').value = d.discount;
     if (d.discount2) $('cDiscount2').value = d.discount2;
     if (d.discReason) $('cDiscReason').value = d.discReason;
@@ -1763,6 +1866,16 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       saveDraft();
     });
   });
+  /* 입금 방법 — 비율을 바꾸면 그 자리에서 계약금·잔금 미리보기가 따라온다 */
+  Array.prototype.forEach.call(document.querySelectorAll('#payRow button'), function (b) {
+    b.addEventListener('click', function () { markPay(b.getAttribute('data-pay')); amountHelp(); saveDraft(); });
+  });
+  ['cDepositPct', 'cBalanceDue'].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('input', function () { payPreviewUpdate(); amountHelp(); });
+    el.addEventListener('change', function () { if (id === 'cBalanceDue' && !el.value) el.value = defaultDueDate(); payPreviewUpdate(); amountHelp(); saveDraft(); });
+  });
+  $('cBalanceDue').addEventListener('blur', function () { if (!this.value) { this.value = defaultDueDate(); payPreviewUpdate(); amountHelp(); } });
   ['cRep', 'cPhone', 'cCompany', 'cBiz', 'cEmail', 'cAddress', 'cPay', 'cDiscount', 'cDiscount2', 'cSigner', 'cStaffCode', 'cStart', 'cEnd'].forEach(function (id) {
     var el = $(id); if (!el) return;
     el.addEventListener('input', function () { if (id === 'cDiscount' || id === 'cDiscount2') amountHelp(); if (id === 'cEmail') { clearErr('eEmail'); syncPrimary(); } if ($('dPreview') && $('dPreview').open) renderPreview(); saveDraft(); });
@@ -1970,7 +2083,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       customer: { company: v.company, rep: v.rep, biz_no: v.biz, address: v.address, contact: v.phone, email: v.email, signer: v.signer },
       items: (v.items || []).map(function (it) { return { name: it.name, qty: it.qty, unit: it.unit, amount: it.gross }; }),
       amounts: (function () { var c = calc(v); return { gross: v.gross, discount: (v.discount || 0) + (v.discount2 || 0), supply: c.supply, vat: c.vat, total: c.total, vat_rate: c.rate, currency: 'KRW' }; })(),
-      terms: { start: v.start, end: v.end, plan: v.plan, pay: v.pay, discount_plan: v.discount || 0, discount_extra: v.discount2 || 0, discount_reason: v.discReason, vat_included: true },
+      terms: { start: v.start, end: v.end, plan: v.plan, pay: v.pay, pay_mode: v.payMode || '', deposit_pct: v.depositPct || '', balance_due: v.balanceDue || '', discount_plan: v.discount || 0, discount_extra: v.discount2 || 0, discount_reason: v.discReason, vat_included: true },
       docs: { contract_no: DOCNO, quote_no: QDOC, issued_on: today(), valid_until: addDays(new Date(), Number((CFG.quote || {}).valid_days) || 14), partner: { name: v.partner, phone: v.partnerPhone || '', email: v.partnerEmail || '' } },
       signature: (opt && opt.unsigned) ? '' : (ink() ? cv.toDataURL('image/png') : ''),
       consents: { contract: !!$('cAgree1').checked, privacy: !!$('cAgree2').checked, esign: !!$('cAgree3').checked, marketing: !!$('cAgree4').checked },
@@ -1978,7 +2091,29 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       which: DOC_KIND,
       status: (opt && opt.unsigned) ? 'pending' : 'signed',
       subject: ((CFG.send && CFG.send.subject_prefix) || '[계약·견적]') + ' ' + (v.company || '') + ' · ' + v.item,
-      version: (SITE.version_label || SITE.version || '')
+      version: (SITE.version_label || SITE.version || ''),
+      /* 계약 당시 화면 — 그때의 문서·계좌·조항·금액을 그대로 보관(읽기 전용) */
+      snapshot: (function () {
+        var p = payOfV(v) || {};
+        var b = CFG.bank || {};
+        var body = '', quote = '';
+        try { body = contractHTML(v) + (ink() ? sigBlock(v) : ''); } catch (e) { body = ''; }
+        try { quote = quoteHTML(v); } catch (e2) { quote = ''; }
+        return {
+          at: new Date().toISOString().slice(0, 19) + 'Z',
+          version: (SITE.version_label || '') + '',
+          bank: { bank: b.bank || '', holder: b.holder || '', account: b.account_display || b.account || '', note: b.note || '' },
+          pay_mode: p.mode || '', deposit_pct: p.pct || 0, deposit: p.deposit || 0, balance: p.balance || 0, balance_due: p.due || '',
+          clauses: (CFG.clauses || []).map(function (cl) { return { title: cl.title, body: cl.body }; }),
+          inputs: {
+            company: v.company || '', rep: v.rep || '', phone: v.phone || '', email: v.email || '', biz: v.biz || '', address: v.address || '',
+            items: (v.items || []).map(function (it) { return { name: it.name, qty: it.qty, unit: it.unit }; }),
+            discount: v.discount || 0, discount2: v.discount2 || 0, start: v.start || '', end: v.end || '', plan: v.plan || '', signer: v.signer || ''
+          },
+          contract_html: body,
+          quote_html: quote
+        };
+      })()
     };
   }
   function archive(v, opt) {
@@ -2030,9 +2165,11 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   window.addEventListener('orientationchange', function () { setTimeout(vvSync, 220); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', vvSync); window.visualViewport.addEventListener('scroll', vvSync); }
 
-  /* ---------- 시작 ---------- */
+  /* 시작 */
   $('cStart').value = today();
   $('cEnd').value = addYM(new Date(), 12);
+  $('cBalanceDue').value = defaultDueDate();
+  markPay('split');
   buildPinRow('pinSet'); buildPinRow('pinSet2');
   vvSync(); renderItems();
   amountHelp();

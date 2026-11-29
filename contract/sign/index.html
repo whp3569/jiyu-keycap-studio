@@ -95,11 +95,12 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
     <div class="card">
       <p class="step">3단계 · 서명</p>
       <h2>손가락으로 서명해 주세요</h2>
+      <div style="margin:10px 0 6px;padding:12px 14px;border:1px solid #E4CBD5;border-radius:12px;background:#FDF7FA" id="payAgree"></div>
       <div class="signwrap"><canvas class="sign" id="sig"></canvas>
         <button type="button" class="clr" id="sigClear">지우기</button></div>
       <p class="msg" id="signMsg" role="status" aria-live="polite"></p>
       <label class="check" style="margin-top:8px"><input type="checkbox" id="agree">
-        <span><b>계약 내용을 확인했고, 개인정보 수집·이용과 전자서명에 동의합니다.</b><br>
+        <span><b>계약 내용과 계약금·잔금·입금 계좌를 확인했고, 개인정보 수집·이용과 전자서명에 동의합니다.</b><br>
         <span class="hint" style="margin:0">받는 항목: 성함, 연락처, (적은 경우) 상호·주소·이메일. 목적: 계약 체결·이행·고객 안내.</span></span></label>
       <p class="msg" id="agreeMsg" role="status" aria-live="polite"></p>
     </div>
@@ -223,12 +224,29 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
     var rows = (d.items || []).map(function (it) {
       return '<tr><th>' + PC.esc(it.name) + '</th><td style="text-align:right">' + (it.qty || 1) + ' × ' + PC.won(it.unit) + ' = ' + PC.won(it.amount) + '원</td></tr>';
     }).join('');
-    var bank = PC.bankHTML(a.total) || '';
+    var bank = PC.bankHTML(a.total, 'screen', t) || '';
     return '<table class="sum-tb">' +
       '<tr><th>고객</th><td>' + PC.esc(c.company || '') + '</td></tr>' +
       rows +
       '<tr><th>기간</th><td>' + PC.esc(t.start || '—') + ' ~ ' + PC.esc(t.end || '—') + '</td></tr>' +
       '<tr class="total"><th>합계 (부가세 포함)</th><td>' + PC.won(a.total) + '원</td></tr></table>' + bank;
+  }
+  /* 동의 체크 바로 위 — 지금 낼 돈과 낼 곳을 큰 글씨로 */
+  function payAgreeHTML(d) {
+    var a = d.amounts || {}, t = d.terms || {};
+    var p = PC.payInfo(a.total, t);
+    var b = PC.bankInfo();
+    var bank = b ? (PC.esc(b.bank) + ' ' + PC.esc(b.account) + (b.holder ? ' · 예금주 ' + PC.esc(b.holder) : '')) : '';
+    var head = '<div style="font-size:12px;font-weight:800;color:#7A6470">동의하시기 전에 확인해 주세요</div>';
+    if (p.mode === 'split') {
+      return head + '<div style="font-size:15px;line-height:1.65;color:#33242C;margin-top:4px">' +
+        '지금 입금 <b style="font-size:19px;color:#8F4162">' + PC.won(p.deposit) + '원</b> <span style="font-size:12.5px;color:#5B4A55">(계약금 ' + p.pct + '% · 계약 체결 시)</span><br>' +
+        '잔금 <b>' + PC.won(p.balance) + '원</b> <span style="font-size:12.5px;color:#5B4A55">(' + (100 - p.pct) + '% · ' + PC.esc(p.due || '별도 협의') + '까지)</span>' +
+        (bank ? '<br>입금 계좌 ' + bank : '') + '</div>';
+    }
+    return head + '<div style="font-size:15px;line-height:1.65;color:#33242C;margin-top:4px">' +
+      '지금 입금 <b style="font-size:19px;color:#8F4162">' + PC.won(p.total) + '원</b> <span style="font-size:12.5px;color:#5B4A55">(일시불 · 계약 체결 시)</span>' +
+      (bank ? '<br>입금 계좌 ' + bank : '') + '</div>';
   }
 
   $('flow').addEventListener('submit', function (e) {
@@ -271,6 +289,7 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
     $('cName').textContent = (d.customer && d.customer.company ? d.customer.company + ' 님의 ' : '') + '계약서';
     $('cMeta').textContent = '문서번호 ' + (d.docNo || '') + ' · ' + ((d.docs && d.docs.issued_on) || '');
     $('cSum').innerHTML = summaryHTML(d);
+    $('payAgree').innerHTML = payAgreeHTML(d);
     show('flow');
     fit();
   })();

@@ -460,6 +460,7 @@
       items: (d.items || []).map(function (it) { return { name: it.name, unit: it.unit, qty: it.qty }; }),
       discount: t.discount_plan || 0, discount2: t.discount_extra || 0, disc_reason: t.discount_reason || '',
       plan: t.plan || '', start: t.start || '', end: t.end || '', pay: t.pay || '',
+      pay_mode: t.pay_mode || '', deposit_pct: (t.deposit_pct === 0 || t.deposit_pct) ? t.deposit_pct : '', balance_due: t.balance_due || '',
       partner: docs.partner || { name: '', phone: '', email: '' },
       signer: c.signer || c.rep || '',
       signature: d.signature || '',
@@ -559,21 +560,64 @@
     if (d.length === 13) return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
     return d.replace(/(\d{4})(?=\d)/g, '$1-');
   }
-  function bankHTML(amount, style) {
-    var b = bankInfo(); if (!b) return '';
+  function bankHTML(amount, style, terms) {
+    var b = bankInfo();
+    var p = payInfo(amount, terms);
     var s = style || 'screen';
+    var acctLine = b ? (esc(b.bank) + ' ' + esc(b.account) + (b.holder ? ' <span style="color:#5B4A55">· 예금주 ' + esc(b.holder) + '</span>' : '')) : '';
     if (s === 'print') {
-      return '<table class="doc-tb" style="margin-top:8px"><tr><th style="width:30%">입금 계좌</th><td>' +
-        esc(b.bank) + ' ' + esc(b.account) + (b.holder ? ' · 예금주 ' + esc(b.holder) : '') +
-        '<br><b>입금액(부가세 포함) ' + won(amount) + '원</b>' +
-        (b.note ? '<br><span style="font-size:9pt;color:#444">' + esc(b.note) + '</span>' : '') + '</td></tr></table>';
+      if (!b && p.mode !== 'split') return '';
+      var rows = '';
+      if (b) rows += '<tr><th style="width:30%">입금 계좌</th><td>' + esc(b.bank) + ' ' + esc(b.account) + (b.holder ? ' · 예금주 ' + esc(b.holder) : '') + '</td></tr>';
+      if (p.mode === 'split') {
+        rows += '<tr><th>계약금 ' + p.pct + '% — 지금 입금하실 금액</th><td><b>' + won(p.deposit) + '원</b> <span style="font-size:9pt;color:#5B4A55">(부가세 포함 · 계약 체결 시)</span></td></tr>' +
+          '<tr><th>잔금 ' + (100 - p.pct) + '% — 납부 기일 ' + esc(p.due || '별도 협의') + '</th><td><b>' + won(p.balance) + '원</b> <span style="font-size:9pt;color:#5B4A55">(부가세 포함 · ' + esc(p.due || '별도 협의') + '까지)</span></td></tr>' +
+          '<tr><th>합계 (부가세 포함)</th><td><b>' + won(p.total) + '원</b></td></tr>';
+      } else {
+        rows += '<tr><th>입금액 (부가세 포함)</th><td><b>' + won(p.total) + '원</b></td></tr>';
+      }
+      if (b && b.note) rows += '<tr><th>안내</th><td style="font-size:9pt;color:#444">' + esc(b.note) + '</td></tr>';
+      return '<table class="doc-tb" style="margin-top:8px">' + rows + '</table>';
     }
-    return '<div class="bank"><div class="bk-h">입금 계좌</div>' +
-      '<div class="bk-row"><span class="bk-name">' + esc(b.bank) + (b.holder ? ' · ' + esc(b.holder) : '') + '</span>' +
-      '<button type="button" class="bk-copy" data-acct="' + esc(b.raw) + '">복사</button></div>' +
-      '<div class="bk-no">' + esc(b.account) + '</div>' +
-      '<div class="bk-amt">부가세 포함 금액 <b>' + won(amount) + '원</b></div>' +
-      (b.note ? '<p class="bk-note">' + esc(b.note) + '</p>' : '') + '</div>';
+    if (!b && p.mode !== 'split') return '';
+    var html = '<div class="bank">';
+    if (b) {
+      html += '<div class="bk-h">입금 계좌</div>' +
+        '<div class="bk-row"><span class="bk-name">' + esc(b.bank) + (b.holder ? ' · ' + esc(b.holder) : '') + '</span>' +
+        '<button type="button" class="bk-copy" data-acct="' + esc(b.raw) + '">복사</button></div>' +
+        '<div class="bk-no">' + esc(b.account) + '</div>';
+    }
+    if (p.mode === 'split') {
+      html += '<div class="bk-amt">지금 입금하실 금액 <b>' + won(p.deposit) + '원</b><span class="bk-pct">계약금 ' + p.pct + '% · 부가세 포함 · 계약 체결 시</span></div>' +
+        '<div class="bk-next">잔금 ' + (100 - p.pct) + '% <b>' + won(p.balance) + '원</b> · ' + esc(p.due || '별도 협의') + '까지</div>' +
+        '<div class="bk-tot">합계 ' + won(p.total) + '원</div>';
+    } else {
+      html += '<div class="bk-amt">입금 금액 <b>' + won(p.total) + '원</b><span class="bk-pct">부가세 포함' + (p.mode === 'full' ? ' · 일시불' : '') + '</span></div>';
+    }
+    if (b && b.note) html += '<p class="bk-note">' + esc(b.note) + '</p>';
+    return html + '</div>';
+  }
+
+  /* ---------- 입금 방법(계약금·잔금) — 화면·인쇄·PDF·열람이 같은 규칙을 쓴다 ---------- */
+  /* total: 실 납부액(부가세 포함). terms: {pay_mode:'split'|'full', deposit_pct, balance_due}.
+     저장값이 없는 옛 문서는 mode '' → 총액 한 줄. */
+  function payInfo(total, terms) {
+    var t = Math.max(0, Math.round(Number(total) || 0));
+    var th = terms || {};
+    var raw = String(th.pay_mode || '');
+    var mode = (raw === 'full' || raw === 'split') ? raw
+      : ((th.deposit_pct !== undefined && th.deposit_pct !== null && th.deposit_pct !== '') ? 'split' : '');
+    if (!mode) return { mode: '', total: t, pct: 0, deposit: t, balance: 0, due: '' };
+    if (mode === 'full') return { mode: 'full', total: t, pct: 100, deposit: t, balance: 0, due: '' };
+    var p = Math.round(Number(th.deposit_pct));
+    if (!(p >= 1 && p <= 99)) p = 50;
+    var dep = Math.round(t * p / 100);
+    return { mode: 'split', total: t, pct: p, deposit: dep, balance: t - dep, due: String(th.balance_due || '') };
+  }
+  function payLabel(p) {
+    if (p.mode === 'split') return '계약금 ' + p.pct + '% · 잔금 ' + (100 - p.pct) + '%';
+    if (p.mode === 'full') return '일시불';
+    return '';
   }
 
   /* 저장된 문서의 품목 — 지금은 배열이지만, 예전에 문자열 하나로 저장한 문서도 1줄로 읽는다 */
@@ -606,6 +650,14 @@
       '<tr><td style="' + td + '">합계 (부가세 포함)</td><td style="' + td + ';text-align:right"><b>' + won(a.gross || a.total) + '원</b></td></tr>' +
       (disc ? '<tr><td style="' + td + '">할인</td><td style="' + td + ';text-align:right">-' + won(disc) + '원</td></tr>' +
         '<tr><td style="' + td + '">실 납부액</td><td style="' + td + ';text-align:right"><b>' + won(a.total) + '원</b></td></tr>' : '');
+    var pay = payInfo(a.total, t);
+    var payBox = '<div style="margin:10px 0 12px;padding:12px 14px;border:1px solid #E4CBD5;border-radius:14px;background:#FDF7FA">' +
+      '<div style="font-size:12px;font-weight:700;color:#7A6470">' + (pay.mode === 'split' ? '지금 입금하실 금액 (계약금 ' + pay.pct + '%)' : '입금 금액 (부가세 포함)') + '</div>' +
+      '<div style="font-size:26px;font-weight:800;color:#8F4162;line-height:1.25">' + won(pay.deposit) + '원</div>' +
+      (pay.mode === 'split' ? '<div style="font-size:12.5px;color:#5B4A55;margin-top:2px">잔금 ' + (100 - pay.pct) + '% <b>' + won(pay.balance) + '원</b> · ' + esc(pay.due || '별도 협의') + '까지</div>' : '') +
+      '</div>';
+    var terms = '<tr><th>기간</th><td>' + esc(t.start || '—') + ' ~ ' + esc(t.end || '—') + '</td></tr>' +
+      '<tr><th>약정</th><td>' + esc(t.plan || '무약정') + (t.pay || payLabel(pay) ? ' · ' + esc(payLabel(pay) || t.pay) : '') + '</td></tr>';
     return '<div class="doc-hd">' + (kind === 'quote' ? '견 적 서' : '계 약 서') + '</div>' +
       '<p class="doc-meta">문서번호 ' + esc(data.docNo || '') + ' · 발행일 ' + esc(d.issued_on || '') +
       (kind === 'quote' ? ' · 유효기간 ' + esc(d.valid_until || '') : '') + (d.partner && d.partner.name ? ' · 담당 ' + esc(d.partner.name) : '') + '</p>' +
@@ -613,12 +665,10 @@
       '<tr><th>연락처</th><td>' + esc(c.contact || '') + (c.email ? ' · ' + esc(c.email) : '') + '</td></tr>' +
       (c.biz_no ? '<tr><th>사업자등록번호</th><td>' + esc(c.biz_no) + '</td></tr>' : '') +
       (c.address ? '<tr><th>주소</th><td>' + esc(c.address) + '</td></tr>' : '') +
-      '<tr><th>기간</th><td>' + esc(t.start || '—') + ' ~ ' + esc(t.end || '—') + '</td></tr>' +
-      '<tr><th>약정</th><td>' + esc(t.plan || '무약정') + (t.pay ? ' · ' + esc(t.pay) : '') + '</td></tr>' +
-      '</table>' +
+      terms + '</table>' + payBox +
       '<table class="doc-tb"><tr><th>품목</th><th>수량</th><th>단가</th><th>금액</th></tr>' + items + totals + '</table>' +
       (data.signature && kind === 'contract' ? '<div class="doc-sig"><img src="' + esc(data.signature) + '" alt="서명"><span>서명자 ' + esc(c.signer || c.rep || '') + ' (전자서명)</span></div>' : '') +
-      bankHTML(a.total) +
+      bankHTML(a.total, 'screen', t) +
       '<p class="doc-note">이 문서는 작성 시점의 내용을 그대로 보관한 사본입니다.</p>';
   }
 
@@ -631,6 +681,6 @@
     pinHashOf: pinHashOf, pinProblem: pinProblem, randomToken: randomToken,
     pdf: pdf, encryptPdf: encryptPdf, payloadFromDoc: payloadFromDoc, download: download, docHTML: docHTML,
     viewURL: viewURL, signURL: signURL, sign: sign, won: won, esc: esc, maskEmail: maskEmail, ts: ts, digits: digits, nameNorm: nameNorm, phoneNorm: phoneNorm,
-    bankInfo: bankInfo, bankHTML: bankHTML
+    bankInfo: bankInfo, bankHTML: bankHTML, payInfo: payInfo, payLabel: payLabel
   };
 })();

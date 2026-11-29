@@ -99,6 +99,7 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
   <div id="doc" class="card hide">
     <p class="sub" id="docSub"></p>
     <div id="docBody"></div>
+    <div id="snapBox"></div>
     <div class="chips" id="docChips"></div>
     <p class="last" id="docLast"></p>
     <div class="acts">
@@ -172,6 +173,7 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     show('doc');
     $('docSub').textContent = (KIND === 'quote' ? '견적서' : '계약서') + ' · ' + (DATA.docNo || '');
     $('docBody').innerHTML = PC.docHTML(DATA);
+    renderSnapshot(DATA);
     var c = DATA, a = Number(c.savedCount) || 0, p = Number(c.printedCount) || 0, s = Number(c.sharedCount) || 0;
     $('docChips').innerHTML = '<span class="chip">저장 ' + a + '</span><span class="chip">출력 ' + p + '</span><span class="chip">공유 ' + s + '</span>' +
       '<span class="chip gray">열람 ' + (Number(c.openedCount) || 0) + '</span>';
@@ -179,6 +181,25 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     if (c.lastPrintedAt) last = '최근 출력 ' + PC.ts(c.lastPrintedAt).slice(5) + (c.lastPrintedBy ? ' (' + PC.maskEmail(c.lastPrintedBy === 'guest' ? '' : c.lastPrintedBy) + ')' : '');
     $('docLast').textContent = last;
     PC.bump(TOKEN, 'open');
+  }
+  function renderSnapshot(d) {
+    var box = $('snapBox'); if (!box) return;
+    var sn = d && d.snapshot;
+    if (!sn || !sn.contract_html) {
+      box.innerHTML = '<p class="last" style="margin:8px 0 0">계약 당시 화면이 저장되어 있지 않은 계약입니다(옛 계약) — 지금 내용으로 보여 드려요.</p>';
+      return;
+    }
+    var when = String(sn.at || '').replace('T', ' ').replace('Z', '');
+    box.innerHTML = '<details class="more" style="margin:10px 0 4px"><summary>계약 당시 화면 보기</summary>' +
+      '<p class="last" style="margin:6px 0 8px">' + PC.esc(when) + ' 기준 · 그때 손님이 보신 계약서 그대로입니다(고침 없이 보관).</p>' +
+      '<iframe id="snapFrame" title="계약 당시 화면" sandbox style="width:100%;height:520px;border:1px solid #E6D8DE;border-radius:10px;background:#fff"></iframe></details>';
+    var fr = $('snapFrame'); if (!fr) return;
+    var css = 'body{font-family:"NanumGothic",-apple-system,sans-serif;font-size:12px;line-height:1.5;color:#111;margin:14px;padding:0}' +
+      '.hd{text-align:center;font-size:17px;font-weight:800;letter-spacing:.3em;margin:0 0 6px}' +
+      '.meta{font-size:10px;color:#555;text-align:center;border-bottom:1px solid #333;padding-bottom:5px;margin:0 0 10px}' +
+      'h3{font-size:11px;font-weight:800;margin:7px 0 2px}p{margin:0 0 3px}table{width:100%;border-collapse:collapse;margin:0 0 8px}' +
+      'td,th{font-size:10px;vertical-align:top;text-align:left}.sig-img{max-width:50mm;max-height:16mm}.sig-line{font-size:9px;color:#555}';
+    fr.srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + sn.contract_html + '</body></html>';
   }
   function locked(data) {
     var lk = PC.lockState(data);
