@@ -11,6 +11,12 @@
 | [`/cafe/`](https://whp3569.github.io/jiyu-keycap-studio/cafe/) | 통합 홈페이지 | 키캡 플레이 + 커뮤니티 + 굿즈·메뉴 + 추천 파트너 (웹앱 설치 시작 화면) |
 | [`/academy/`](https://whp3569.github.io/jiyu-keycap-studio/academy/) | 파리 아카데미 | 라이브·다시보기 클래스 샘플 화면 |
 | [`/brand/`](https://whp3569.github.io/jiyu-keycap-studio/brand/) | 브랜드 페이퍼 | 로고·캐릭터·컬러·타이포 기준 + 브랜드 킷 의뢰 |
+| [`/changelog/`](https://whp3569.github.io/jiyu-keycap-studio/changelog/) | 변경 내역 | 버전별로 무엇이 바뀌었는지. `data/changelog.json`만 고치면 화면이 따라온다 |
+| [`/notes/`](https://whp3569.github.io/jiyu-keycap-studio/notes/) | 협업 노트 | 요청과 만든 것을 시각까지 남긴 타임라인. `data/notes.json`이 원본 |
+| [`/status/`](https://whp3569.github.io/jiyu-keycap-studio/status/) | 사이트 상태 | 마지막 업데이트·오늘 바뀐 것·점검 결과 |
+
+페이지가 더 있다(놀이·아카데미·영업 도구 등). 주소 전체는 [`sitemap.xml`](https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml)에 있다.
+버전 표기는 `data/site.config.json` 한 곳에서 온다(각 페이지 푸터 `site-info.js`). `CHANGELOG.md`는 `python3 tools/changelog_md.py`로 `data/changelog.json`에서 생성한다.
 
 ## 웹앱(PWA) — 홈 화면에 추가
 

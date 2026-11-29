@@ -3055,8 +3055,21 @@ body.cf-locked{overflow:hidden}
 [data-view="web"] .cf-now{grid-template-columns:repeat(4,1fr);gap:var(--ps-s5)}
 .cf-now div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cf-now b{font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--ps-rose-deep);line-height:1.1}
-.cf-now span{font-size:13px;font-weight:700;color:var(--ps-ink)}
-.cf-now i{font-style:normal;font-size:12px;color:#8E7C9A}
+.cf-now span{font-size:13px;font-weight:700;color:var(--ps-ink);word-break:keep-all}
+.cf-now i{font-style:normal;font-size:12px;color:#8E7C9A;word-break:keep-all;line-height:1.5}
+
+/* ---- 최근 업데이트 (data/changelog.json) ---- */
+.cf-upd{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[data-view="web"] .cf-upd{grid-template-columns:repeat(2,1fr);gap:var(--ps-s3)}
+.cf-upd li{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:12px var(--ps-s4);
+  border-radius:var(--ps-r);background:rgba(255,255,255,.66);border:1px solid rgba(180,87,122,.14)}
+.cf-upd-v{flex:none;font-size:10.5px;font-weight:800;letter-spacing:-.2px;color:#fff;margin-top:1px;
+  background:linear-gradient(160deg,#C56687,#8F4162);border-radius:6px;padding:2px 7px}
+.cf-upd-tx{display:block;min-width:0}
+.cf-upd-tx b{display:block;font-size:13px;font-weight:700;line-height:1.45;color:var(--ps-ink);letter-spacing:-.2px}
+.cf-upd-tx time{display:block;margin-top:2px;font-size:11px;color:#8E7C9A;font-variant-numeric:tabular-nums}
+.cf-upd-foot{margin:10px 2px 0;font-size:11.5px;color:#8E7C9A;line-height:1.6}
+.cf-upd-foot a{color:var(--ps-rose-deep);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 
 /* 파트너·쇼핑 카드도 같은 모서리·그림자 */
 .pt-card,.cf-pcard .th,.ad-slot{border-radius:var(--ps-r)}
@@ -3381,11 +3394,25 @@ body.cf-locked{overflow:hidden}
       <section class="cf-sec" id="sec-now" aria-label="지금 이 사이트에 있는 것">
         <a id="now" class="cf-anchor" aria-hidden="true"></a>
         <div class="cf-now">
-          <div><b>3</b><span>가지 놀이</span><i>격자 · 피아노 · 따라누르기</i></div>
+          <div><b>6</b><span>가지 놀이</span><i>키캡 · 피아노 · 윷 · 오목 · 사다리 · 노래방</i></div>
           <div><b>32</b><span>곡</span><i>동요·클래식 각 16곡</i></div>
-          <div><b>6</b><span>개 클래스</span><i>라이브 · 다시보기</i></div>
-          <div><b>3</b><span>개 페이지</span><i>홈 · 게시판 · 쇼핑몰</i></div>
+          <div><b>6</b><span>개 클래스</span><i>라이브 2 · 다시보기 4</i></div>
+          <div><b>50</b><span>개 화면</span><i>홈 · 게시판 · 쇼핑 · 아카데미 · 영업 도구</i></div>
         </div>
+      </section>
+
+      <!-- ⑧ 최근 업데이트 -->
+      <section class="cf-sec" id="sec-upd" aria-label="최근 업데이트" data-recent-section hidden>
+        <a id="upd" class="cf-anchor" aria-hidden="true"></a>
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2>최근 업데이트</h2>
+            <p>오늘 바뀐 것까지 — 버전별 기록</p>
+          </div>
+          <a class="cf-more" href="../changelog/">전체 기록 <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="cf-upd" data-recent-updates data-base="../" data-limit="5"></ol>
+        <p class="cf-upd-foot">요청과 만든 것을 시각까지 남긴 <a href="../notes/">협업 노트</a>도 같이 봐 주세요.</p>
       </section>
 
       <section class="cf-sec" id="sec-more" aria-label="파리 스튜디오 더 보기">
@@ -8531,6 +8558,7 @@ window.PARIS_SHOP = {
 <script src="../assets/paris-track.js"></script>
 <script src="../assets/install.js"></script>
 <script src="../assets/site-info.js"></script>
+<script src="../assets/recent-updates.js"></script>
 <script src="../assets/site-footer.js"></script>
 <!-- 취지 상세 시트 (v7.4) -->
 <div class="cf-am-sheet" id="cfAboutSheet" hidden>

@@ -1,6 +1,8 @@
-/* PARIS STUDIO — 직접 센 조회수 (v7.4)
+/* PARIS STUDIO — 직접 센 조회수 (v7.4 · v7.10 정리)
    · 집계: abacus.jasoncameron.dev (무키 카운터). 표시에는 /get 만 쓴다.
    · 증가: 방문 1회(세션당 1회) · 페이지 1회 · 파트너 카드는 '카드를 열었을 때'만.
+   · 카드 조회수는 미리 /get 하지 않는다(아직 세어진 적 없는 카드는 404 → 콘솔 에러·요청 낭비).
+     지난번에 확인된 값은 이 기기에 기억해 두었다가 그대로 보여 주고, 처음 여는 카드는 누른 그 자리에서 값을 받아 보여 준다.
    · API가 2초 안에 답하지 않으면 아무것도 그리지 않는다(0·오류 문구 금지, 자리 차지 금지).
    · 값은 실제 집계값만. 카운트업은 연출이고 최종값은 항상 /get·/hit 응답값. */
 (function () {
@@ -52,6 +54,8 @@
   }
   function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   /* ---------- 숫자 올라가는 연출 (값 자체는 실제 값) ---------- */
   function countUp(el, to) {
@@ -113,28 +117,26 @@
     }
   }
 
-  /* ---------- 파트너 카드 조회수 ---------- */
+  /* ---------- 파트너 카드 조회수 ----------
+     미리 /get 하지 않는다. 지난번에 확인해 둔 값(이 기기)만 그대로 보여 주고,
+     아직 값이 없는 카드는 조용히 숨긴 채 둔다. 처음 열면 countCardOpen 이 받아서 보여 준다. */
+  function showCardCount(slot, v) {
+    if (!slot || typeof v !== 'number') return;
+    slot.hidden = false;
+    slot.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">' +
+      '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></svg>' +
+      '<span data-n>' + fmt(v) + '</span>';
+    slot.setAttribute('aria-label', '이 사이트에서 직접 센 카드 조회수 ' + v + '회');
+    slot.title = '이 사이트에서 직접 센 조회수';
+  }
+
   function fillCardCounts() {
     var slots = [].slice.call(document.querySelectorAll('[data-see]'));
     if (!slots.length) return;
-    var seen = {};
     slots.forEach(function (el) {
-      var name = el.getAttribute('data-see');
-      var key = hashKey(name);
-      if (seen[key]) return;
-      seen[key] = true;
-      api('get', key).then(function (v) {
-        if (!v) return;                     /* 0·없음 → 표시하지 않는다 */
-        slots.forEach(function (s2) {
-          if (hashKey(s2.getAttribute('data-see')) !== key) return;
-          s2.hidden = false;
-          s2.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">' +
-            '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></svg>' +
-            '<span data-n>' + fmt(v) + '</span>';
-          s2.setAttribute('aria-label', '이 사이트에서 직접 센 카드 조회수 ' + v + '회');
-          s2.title = '이 사이트에서 직접 센 조회수';
-        });
-      }).catch(function () {});
+      var key = hashKey(el.getAttribute('data-see'));
+      var cached = parseInt(lget('ps-hit-card-v-' + key) || '', 10);
+      if (cached > 0) showCardCount(el, cached);
     });
   }
 
@@ -144,14 +146,13 @@
     var slot = card.querySelector('[data-see]');
     if (!slot) return;
     var name = slot.getAttribute('data-see');
-    var sk = 'ps-hit-card-' + hashKey(name);
+    var key = hashKey(name);
+    var sk = 'ps-hit-card-' + key;
     if (sget(sk)) return;
     sset(sk, '1');
-    api('hit', hashKey(name)).then(function (v) {
-      slot.hidden = false;
-      var n = slot.querySelector('[data-n]');
-      if (n) n.textContent = fmt(v);
-      else slot.innerHTML = '<span data-n>' + fmt(v) + '</span>';
+    api('hit', key).then(function (v) {
+      showCardCount(slot, v);
+      if (typeof v === 'number' && v > 0) lset('ps-hit-card-v-' + key, String(v));
     }).catch(function () {});
   }
 
