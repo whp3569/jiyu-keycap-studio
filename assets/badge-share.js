@@ -109,7 +109,8 @@
 
   window.ParisBadgeShare = {
     key: KEY,
-    reward: REWARD,
+    amount: REWARD,
+    reward: reward,
     max: MAX,
     sid: function () { return read().sid; },
     link: link,
