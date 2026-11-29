@@ -151,6 +151,9 @@
   function runTabs() {
     if (document.documentElement.hasAttribute('data-notabs')) return;
     if (document.querySelector('.ps-tabs')) return;
+    /* 페이지가 자기 하단 고정 바(.ps-bottom)를 쓰면 사이트 탭은 넣지 않는다.
+       둘 다 bottom:0 고정이라 겹쳐서 페이지 바(상담 신청·전화)가 가려진다. (2026-11-29) */
+    if (document.querySelector('.ps-bottom')) return;
     var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
     /* 앱처럼 화면을 다 쓰는 곳 — 상단 뒤로가기만 쓴다 */
     if (/^\/(piano|cafe|clover|multicam|board|shop|contract\/print|qr)(\/|$)/.test(path)) return;

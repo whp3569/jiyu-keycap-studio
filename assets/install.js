@@ -185,6 +185,8 @@
   function banner() {
     var kind = kindOf();
     if (kind === 'pc') return;                     /* PC에는 설치 배너를 띄우지 않는다 */
+    /* 페이지가 자기 설치 안내(#cfInstall 등)를 이미 쓰면 배너를 겹쳐 띄우지 않는다 */
+    if (document.getElementById('cfInstall')) return;
     var c = t(kind);
     var b = document.createElement('div');
     b.id = '__instBar';
@@ -200,10 +202,11 @@
       '<button type="button" id="__instX" aria-label="닫기" style="flex:none;width:30px;height:30px;border:0;background:none;color:#9A8790;font-size:16px;cursor:pointer">✕</button>';
     document.body.appendChild(b);
     var bottomInset = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('.cf-foot,.cf-menu,.tabbar,.bottomnav,.k6-menu,.k6-kb'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.cf-foot,.cf-menu,.cf-tabs,.tabbar,.bottomnav,.k6-menu,.k6-kb,.ps-tabs,.ps-bottom,.mk-scope .tabs'), function (el) {
       var r = el.getBoundingClientRect();
       if (!r.height) return;
-      if (r.bottom >= window.innerHeight - 2 && r.top > window.innerHeight * 0.55) {
+      /* 화면 아래쪽에 붙은 메뉴·푸터 줄은 한 덩어리로 보고 그 위에 배너를 띄운다 */
+      if (r.top > window.innerHeight * 0.55) {
         bottomInset = Math.max(bottomInset, Math.round(window.innerHeight - r.top));
       }
     });
