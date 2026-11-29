@@ -2956,6 +2956,9 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 .cf-gc-act .lesson:active,.cf-gc-act .big:active{transform:scale(.98)}
 .cf-gamebox{border-radius:var(--ps-r)}
 [data-view="web"] .cf-gamebox{height:min(58dvh,520px)}
+/* 카드 안에서 바로 연주할 때 — 게임이 알려 오면 카드 높이만 키운다(화면 이동 없음, v7.19) */
+.cf-gamebox.is-playing{height:clamp(560px,80dvh,720px) !important}
+@media (max-width:820px){.cf-gamebox.is-playing{height:min(88dvh,700px) !important}}
 @media (max-width:820px){
   .cf-gamecard-bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
   .cf-gc-head{flex-direction:column;align-items:flex-start;gap:2px}
@@ -8626,6 +8629,18 @@ window.PARIS_SHOP = {
   </div>
 </div>
 
+<script>
+/* 파리 피아노 카드 — 게임이 보내는 신호로 카드 높이만 바꾼다(페이지 이동 없이 카드 안에서 연주, v7.19) */
+(function () {
+  var box = document.querySelector('.cf-gamebox');
+  if (!box || !window.addEventListener) return;
+  window.addEventListener('message', function (ev) {
+    var d = ev.data || {};
+    if (!d || d.type !== 'paris-game') return;
+    if (d.action === 'height') box.classList.toggle('is-playing', d.mode === 'play');
+  });
+})();
+</script>
 <script src="../assets/page-guard.js" defer></script>
 </body>
 </html>
