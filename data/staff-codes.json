@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "직원 코드 명단. codes[].code 를 계약서에 넣으면 할인율이 자동 적용되고 월 사용 횟수가 센다. 한도는 monthly_limit, 관리자 코드(manager_code)로 한 번에 extra_grant 회를 더 연다.",
+  "manager_code": "PARIS-MGR-2026",
+  "default_monthly_limit": 5,
+  "extra_grant": 5,
+  "codes": [
+    {
+      "code": "P3375",
+      "name": "박현욱",
+      "role": "대표",
+      "discount_rate": 0.2,
+      "monthly_limit": 10,
+      "active": true
+    }
+  ]
+}

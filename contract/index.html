@@ -152,6 +152,18 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       </select></label>
       <label class="fld"><span>추가 할인액 (원)</span><input id="cDiscount2" maxlength="14" inputmode="numeric" placeholder="예: 200000"></label>
     </div>
+    <div class="row2">
+      <label class="fld"><span>직원 코드</span><input id="cStaffCode" maxlength="20" placeholder="예: P3375"></label>
+      <label class="fld"><span>이번 달 사용</span><input id="cStaffUse" readonly placeholder="코드를 넣으면 확인됩니다"></label>
+    </div>
+    <details style="margin:2px 0 8px">
+      <summary style="cursor:pointer;font-size:11.5px;color:#7A6470">관리자 — 직원 코드 한도 늘리기</summary>
+      <div class="row2" style="margin-top:6px">
+        <label class="fld"><span>관리자 코드</span><input id="cMgrCode" maxlength="30" placeholder="관리자 코드"></label>
+        <label class="fld"><span>&nbsp;</span><button class="btn" type="button" id="bMgrGrant">+5회 열기</button></label>
+      </div>
+      <p class="msg" id="mgrMsg" role="status" aria-live="polite" style="font-size:11px"></p>
+    </details>
     <label class="fld"><span>담당자 확인</span><select id="cPartner"><option value="">본사</option></select></label>
     <details style="margin-top:10px;border-top:1px dashed #E6D9DE;padding-top:8px">
       <summary style="cursor:pointer;font-size:12px;color:#7A6470">중도 해지 위약금 계산 (간단식)</summary>
@@ -239,7 +251,7 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var CFG = { clauses: [], honesty: [], copy_note: '', company_mail: '', form_url: '' };
-  var PARTNERS = [], step = 1, partner = null;
+  var PARTNERS = [], step = 1, partner = null, STAFF = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
   function won(n) { var v = Number(String(n || '').replace(/[^0-9]/g, '')) || 0; return v ? v.toLocaleString('ko-KR') : '0'; }
@@ -259,6 +271,8 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
         opts += '<option value="__free">직접 입력</option>';
         sel.innerHTML = opts;
       }).catch(function () {});
+    fetch('../data/staff-codes.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) STAFF = j; }).catch(function () {});
     fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         PARTNERS = ((j && j.partners) || []).filter(function (p) { return p.active && p.consent; });
@@ -440,6 +454,8 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
   }
   $('doMail').onclick = function () {
     var v = check(); if (!v) return;
+    if ($('cStaffCode').value.trim() && !staffStatus(staffFind($('cStaffCode').value)).ok) { $('m3').textContent = '직원 코드 한도를 다 썼습니다. 관리자 승인이 필요합니다.'; return; }
+    bumpStaff();
     var to = [CFG.company_mail || 'pariscafelive@gmail.com', v.email].filter(Boolean).join(',');
     location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('[계약] ' + v.company + ' · ' + v.item) +
       '&body=' + encodeURIComponent(summaryText(v, false));
@@ -497,6 +513,48 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     if ($('pcNote')) $('pcNote').textContent = (used <= grace ? '유예기간 안이라 받은 할인 전액을 반환합니다.' : '유예기간을 지나 남은 기간 비례로 계산했습니다.') + ' 회사 사정으로 해지하면 0원.';
   }
   ['pcMonths', 'pcDiscount', 'pcUsed'].forEach(function (id) { $(id).addEventListener('input', pcCalc); });
+
+  /* ---------- 직원 코드 ---------- */
+  function ym() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function staffUsed(code) { return Number(localStorage.getItem('paris_staff_' + ym() + '_' + code) || 0); }
+  function staffExtra(code) { return Number(localStorage.getItem('paris_staff_extra_' + ym() + '_' + code) || 0); }
+  function staffFind(code) {
+    code = (code || '').trim().toUpperCase();
+    return (STAFF.codes || []).filter(function (c) { return (c.code || '').toUpperCase() === code; })[0] || null;
+  }
+  function staffStatus(c) {
+    if (!c) return { ok: false, msg: '없는 코드입니다. 중간 관리자에게 문의하세요.' };
+    if (!c.active) return { ok: false, msg: '사용이 중지된 코드입니다.' };
+    var lim = (c.monthly_limit || STAFF.default_monthly_limit || 5) + staffExtra(c.code);
+    var used = staffUsed(c.code);
+    return { ok: used < lim, used: used, limit: lim, msg: '' };
+  }
+  function applyStaffCode() {
+    var c = staffFind($('cStaffCode').value), st = staffStatus(c);
+    if (!c) { $('cStaffUse').value = ''; $('mgrMsg').textContent = st.msg; return; }
+    $('cStaffUse').value = st.used + ' / ' + st.limit + '회';
+    if (!st.ok) { $('mgrMsg').textContent = '이번 달 한도를 다 썼습니다. 관리자에게 추가 승인을 요청하세요.'; return; }
+    $('mgrMsg').textContent = c.name + ' 님 코드 · 할인 ' + Math.round((c.discount_rate || 0) * 100) + '% 적용';
+    var amount = Number(won($('cAmount').value)) || 0;
+    if (amount && c.discount_rate) {
+      $('cDiscReason').value = '직원·가족 할인';
+      $('cDiscount2').value = String(Math.floor(amount * c.discount_rate / 1000) * 1000);
+    }
+  }
+  if ($('cStaffCode')) $('cStaffCode').addEventListener('change', applyStaffCode);
+  if ($('bMgrGrant')) $('bMgrGrant').onclick = function () {
+    if (($('cMgrCode').value || '').trim() !== (STAFF.manager_code || '')) { $('mgrMsg').textContent = '관리자 코드가 아닙니다.'; return; }
+    var c = staffFind($('cStaffCode').value);
+    if (!c) { $('mgrMsg').textContent = '먼저 직원 코드를 넣어 주세요.'; return; }
+    localStorage.setItem('paris_staff_extra_' + ym() + '_' + c.code, String(staffExtra(c.code) + (STAFF.extra_grant || 5)));
+    $('cMgrCode').value = '';
+    applyStaffCode();
+    $('mgrMsg').textContent = c.name + ' 님 코드에 ' + (STAFF.extra_grant || 5) + '회를 더 열었습니다.';
+  };
+  function bumpStaff() {
+    var c = staffFind($('cStaffCode').value); if (!c) return;
+    localStorage.setItem('paris_staff_' + ym() + '_' + c.code, String(staffUsed(c.code) + 1));
+  }
 })();
 </script>
 <script src="../assets/site-footer.js"></script>
