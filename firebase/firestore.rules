@@ -66,7 +66,9 @@ service cloud.firestore {
 
     match /contracts/{token} {
       allow get: if true;
-      allow list: if false;
+      /* 목록은 원래 막혀 있었다. 운영자(관리자 화면)만 목록을 읽는다 — 영업 실적 집계용. */
+      allow list: if request.auth != null
+        && request.auth.token.email.lower() == 'whp3569@gmail.com';
       allow create: if request.resource.data.ownerEmail is string
         && request.resource.data.ownerEmail.lower() == request.resource.data.ownerEmail
         && request.resource.data.pinHash is string
@@ -89,6 +91,46 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.token.email.lower() == email;
       allow create: if request.resource.data.token is string
         && request.resource.data.ownerEmail.lower() == email;
+      allow update, delete: if false;
+    }
+
+    /* ── 홈페이지 무료 진단 — 익명 카운터 (2026-11-29) ────────────────
+       손님이 진단을 끝내면 점수 4개·총점·시각만 한 줄 쌓는다. 주소·IP·브라우저 정보는
+       보내지도 저장하지도 않는다(클라이언트가 그 필드를 아예 만들지 않는다).
+       읽기는 운영자만. 만들기만 허용하고 고치기·지우기는 막는다. */
+    function diagOk(d) {
+      return d.schema == 1
+        && d.kind in ['diag', 'cta']
+        && d.atMs is int && d.atMs > 1700000000000 && d.atMs < 4000000000000
+        && d.day is string && d.day.size() == 10
+        && d.hour is int && d.hour >= 0 && d.hour <= 23
+        && d.scores is map
+        && d.scores.keys().hasOnly(['mobile', 'contact', 'goods', 'speed'])
+        && d.total is int && d.total >= -1 && d.total <= 100
+        && d.measuredAxes is int && d.measuredAxes >= 0 && d.measuredAxes <= 4
+        && (!('to' in d) || (d.to is string && d.to.size() <= 16));
+    }
+    match /diagnoses/{docId} {
+      allow create: if diagOk(request.resource.data);
+      allow read: if request.auth != null
+        && request.auth.token.email.lower() == 'whp3569@gmail.com';
+      allow update, delete: if false;
+    }
+
+    /* ── 영업 실적 색인 — repIndex/{code}/items/{token} (2026-11-29) ────
+       계약을 저장할 때 그 계약의 담당 코드 밑에 요약 한 줄을 남긴다.
+       고객 이름은 가린 것(김○○)만, 금액·일자·상태·문서번호만.
+       코드를 아는 사람은 그 코드의 요약만 읽는다(본인 확인 수단은 없음 — 화면에도 적는다). */
+    match /repIndex/{code}/items/{token} {
+      allow get, list: if true;
+      allow create: if request.resource.data.code == code
+        && request.resource.data.token is string
+        && request.resource.data.amount is number
+        && request.resource.data.keys().hasOnly([
+          'schema', 'code', 'token', 'docNo', 'at', 'amount', 'status',
+          'repName', 'repTitle', 'repTier', 'repRate', 'repDiscount',
+          'customerMasked', 'depositWait'
+        ]);
       allow update, delete: if false;
     }
   }

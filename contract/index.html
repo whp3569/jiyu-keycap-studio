@@ -43,6 +43,7 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--ps-war
 input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1px}
 .err{display:block;font-size:11.5px;color:var(--ps-warn);margin-top:3px;font-weight:700}
 .err:empty{display:none}
+.discLine{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:rgba(180,87,122,.07);border:1px solid rgba(180,87,122,.18);font-size:12.5px;font-weight:800;color:var(--ps-deep)}
 .lbl{font-size:11px;font-weight:800;color:#6B5A76;margin:8px 0 3px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
@@ -447,12 +448,13 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
           <label class="fld"><span>시작일</span><input id="cStart" type="date"></label>
           <label class="fld"><span>종료일</span><input id="cEnd" type="date"></label>
         </div>
-        <div class="row2">
-          <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" placeholder="예: 300000"></label>
-          <label class="fld"><span>추가 할인액 (원)</span><input id="cDiscount2" maxlength="14" inputmode="numeric" placeholder="예: 200000"></label>
+        <div class="row2" hidden aria-hidden="true">
+          <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" readonly tabindex="-1" placeholder="자동 계산"></label>
+          <label class="fld"><span>추가 할인액 (원)</span><input id="cDiscount2" maxlength="14" inputmode="numeric" readonly tabindex="-1" placeholder="자동 계산"></label>
         </div>
+        <p class="discLine" id="discLine">할인 없음 — 영업자 코드를 넣으면 자동으로 계산돼요.</p>
         <div class="row2">
-          <label class="fld"><span>추가 할인 사유</span><select id="cDiscReason">
+          <label class="fld" hidden aria-hidden="true"><span>추가 할인 사유</span><select id="cDiscReason" tabindex="-1">
             <option value="">없음</option>
             <option value="일시불 결제 할인">일시불 결제 할인</option>
             <option value="직원·가족 할인">직원·가족 할인</option>
@@ -652,8 +654,14 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       .catch(function () {}));
     jobs.push(fetch('../data/site.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) SITE = j; }).catch(function () {}));
-    jobs.push(fetch('../data/staff-codes.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) STAFF = j; }).catch(function () {}));
+    var staffJob = fetch('../data/staff-codes.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) STAFF = j; }).catch(function () {});
+    jobs.push(staffJob);
+    /* 영업자 코드·등급·할인율·직함은 data/sales.config.json 한 곳에서 온다 (2026-11-29).
+       이 파일이 있으면 코드 명단·관리자 코드·월 한도까지 이 파일을 따른다. */
+    jobs.push(staffJob.then(function () {
+      return fetch('../data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (j) { if (j && j.reps && j.reps.length) applySalesConfig(j); }).catch(function () {}));
     jobs.push(fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         PARTNERS = ((j && j.partners) || []).filter(function (p) { return p.active && p.consent; });
@@ -943,6 +951,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return { net: net, supply: supply, vat: vat, total: net, rate: r };
   }
   function amountHelp() {
+    try { refreshStaffAuto(); } catch (e) {}
     var v = values(), c = calc(v), box = $('amtBox'), help = $('amtHelp');
     if (!ITEMS.length) {
       if (box) { box.hidden = true; box.innerHTML = ''; }
@@ -1905,34 +1914,95 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   ['cAgree1', 'cAgree2', 'cAgree3'].forEach(function (id) { $(id).addEventListener('change', function () { syncAgreeAll(); saveDraft(); }); });
   $('cAgree4').addEventListener('change', saveDraft);
 
-  /* ---------- 직원 코드 ---------- */
+  /* ---------- 직원 코드 (영업자 코드) ---------- */
   function ym() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   function staffUsed(code) { return Number(localStorage.getItem('paris_staff_' + ym() + '_' + code) || 0); }
   function staffExtra(code) { return Number(localStorage.getItem('paris_staff_extra_' + ym() + '_' + code) || 0); }
+  /* sales.config.json — 코드·직함·등급·할인율의 단일 출처 */
+  function applySalesConfig(j) {
+    var tiers = j.tiers || [];
+    STAFF.manager_code = j.manager_code || STAFF.manager_code;
+    STAFF.default_monthly_limit = j.default_monthly_limit || STAFF.default_monthly_limit;
+    STAFF.extra_grant = j.extra_grant || STAFF.extra_grant;
+    STAFF.tiers = tiers;
+    STAFF.codes = (j.reps || []).map(function (r) {
+      var t = tiers.filter(function (x) { return x.id === r.tier; })[0] || null;
+      return {
+        code: String(r.code || '').trim().toUpperCase(),
+        name: r.name || '',
+        title: r.title || (t && t.titles && t.titles[0]) || (t && t.name) || '',
+        tier: r.tier || '',
+        tier_name: t ? t.name : '',
+        rate: (typeof r.rate === 'number' ? r.rate : null),
+        monthly_limit: r.monthly_limit || 0,
+        active: r.active !== false
+      };
+    });
+  }
   function staffFind(code) {
     code = (code || '').trim().toUpperCase();
     return (STAFF.codes || []).filter(function (c) { return (c.code || '').toUpperCase() === code; })[0] || null;
   }
+  /* 할인율(%) — 코드에 rate 가 있으면 그 값, 없으면 그 사람 등급의 rate. 예전 파일(discount_rate 0.2)도 읽는다. */
+  function staffRate(c) {
+    if (!c) return 0;
+    if (typeof c.rate === 'number') return c.rate;
+    if (typeof c.discount_rate === 'number') return Math.round(c.discount_rate * 100);
+    var t = (STAFF.tiers || []).filter(function (x) { return x.id === c.tier; })[0];
+    return (t && typeof t.rate === 'number') ? t.rate : 0;
+  }
+  function staffLabel(c) { return [c.name, (c.title || '')].filter(Boolean).join(' '); }
   function staffStatus(c) {
-    if (!c) return { ok: false, msg: '없는 코드입니다. 중간 관리자에게 문의하세요.' };
-    if (!c.active) return { ok: false, msg: '사용이 중지된 코드입니다.' };
+    if (!c) return { ok: false, msg: '등록되지 않은 코드예요. 할인은 적용되지 않았어요.' };
+    if (!c.active) return { ok: false, msg: '사용이 중지된 코드예요. 할인은 적용되지 않았어요.' };
     var lim = (c.monthly_limit || STAFF.default_monthly_limit || 5) + staffExtra(c.code);
     var used = staffUsed(c.code);
     return { ok: used < lim, used: used, limit: lim, msg: '' };
   }
-  function applyStaffCode() {
-    var c = staffFind($('cStaffCode').value), st = staffStatus(c);
-    $('staffMsg').style.color = 'var(--ps-dim)';
-    if (!c) { $('cStaffUse').value = ''; $('staffMsg').textContent = st.msg; return; }
-    $('cStaffUse').value = st.used + ' / ' + st.limit + '회';
-    if (!st.ok) { $('staffMsg').style.color = 'var(--ps-warn)'; $('staffMsg').textContent = '이번 달 한도를 다 썼습니다. 관리자에게 추가 승인을 요청하세요.'; return; }
-    $('staffMsg').textContent = c.name + ' 님 코드 · 할인 ' + Math.round((c.discount_rate || 0) * 100) + '% 적용';
+  function clearStaffDiscount() {
+    $('cDiscount2').value = '';
+    if (($('cDiscReason').value || '') === '직원·가족 할인') $('cDiscReason').value = '';
+  }
+  /* 할인은 영업자 코드 하나로만 정해진다. 손으로 넣는 칸은 없다.
+     코드가 바뀌거나 금액이 바뀌면 여기서 다시 계산해 cDiscount2 에 넣는다(1,000원 절사). */
+  function refreshStaffAuto() {
+    var r = staffFind($('cStaffCode').value);
+    var live = !!(r && r.active && staffStatus(r).ok);
+    var rate = live ? staffRate(r) : 0;
     var amount = itemsGross();
-    if (amount && c.discount_rate) {
-      $('cDiscReason').value = '직원·가족 할인';
-      $('cDiscount2').value = won(Math.floor(amount * c.discount_rate / 1000) * 1000);
-      amountHelp();
+    var val = (live && rate && amount) ? Math.floor(amount * rate / 100 / 1000) * 1000 : 0;
+    $('cDiscount').value = '';
+    $('cDiscount2').value = val ? won(val) : '';
+    $('cDiscReason').value = (live && rate) ? '직원·가족 할인' : '';
+    var line = $('discLine');
+    if (line) {
+      var typed = ($('cStaffCode').value || '').trim();
+      if (live && rate) line.textContent = '할인 ' + rate + '% (' + won(val) + '원) · ' + staffLabel(r) + ' 코드 자동 적용';
+      else if (typed) line.textContent = '할인 없음 — 등록되지 않은 코드예요. 계약은 그대로 진행할 수 있어요.';
+      else line.textContent = '할인 없음 — 영업자 코드를 넣으면 자동으로 계산돼요.';
     }
+  }
+  function applyStaffCode() {
+    var raw = ($('cStaffCode').value || '').trim();
+    var c = staffFind(raw), st = staffStatus(c);
+    $('staffMsg').style.color = 'var(--ps-dim)';
+    if (!raw) { $('cStaffUse').value = ''; $('staffMsg').textContent = ''; refreshStaffAuto(); amountHelp(); saveDraft(); return; }
+    if (!c) {
+      $('cStaffUse').value = ''; refreshStaffAuto(); amountHelp();
+      $('staffMsg').style.color = 'var(--ps-warn)'; $('staffMsg').textContent = st.msg; saveDraft(); return;
+    }
+    $('cStaffUse').value = st.used + ' / ' + st.limit + '회';
+    if (!c.active) {
+      refreshStaffAuto(); amountHelp();
+      $('staffMsg').style.color = 'var(--ps-warn)'; $('staffMsg').textContent = st.msg; saveDraft(); return;
+    }
+    if (!st.ok) {
+      $('staffMsg').style.color = 'var(--ps-warn)'; $('staffMsg').textContent = '이번 달 한도를 다 썼습니다. 관리자에게 추가 승인을 요청하세요.';
+      refreshStaffAuto(); amountHelp(); saveDraft(); return;
+    }
+    $('staffMsg').textContent = staffLabel(c) + ' 담당 · ' + staffRate(c) + '% 자동 적용';
+    refreshStaffAuto();
+    amountHelp();
     saveDraft();
   }
   $('cStaffCode').addEventListener('change', applyStaffCode);
@@ -2088,6 +2158,13 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       amounts: (function () { var c = calc(v); return { gross: v.gross, discount: (v.discount || 0) + (v.discount2 || 0), supply: c.supply, vat: c.vat, total: c.total, vat_rate: c.rate, currency: 'KRW' }; })(),
       terms: { start: v.start, end: v.end, plan: v.plan, pay: v.pay, pay_mode: v.payMode || '', deposit_pct: v.depositPct || '', balance_due: v.balanceDue || '', discount_plan: v.discount || 0, discount_extra: v.discount2 || 0, discount_reason: v.discReason, vat_included: true },
       docs: { contract_no: DOCNO, quote_no: QDOC, issued_on: today(), valid_until: addDays(new Date(), Number((CFG.quote || {}).valid_days) || 14), partner: { name: v.partner, phone: v.partnerPhone || '', email: v.partnerEmail || '' } },
+      /* 영업자(담당) — 내부 실적용. 고객 문서·PDF·열람 화면에는 이름을 넣지 않는다. */
+      repCode: (function () { var r = staffFind($('cStaffCode').value); return r ? r.code : null; })(),
+      repName: (function () { var r = staffFind($('cStaffCode').value); return r ? r.name : ''; })(),
+      repTitle: (function () { var r = staffFind($('cStaffCode').value); return r ? (r.title || '') : ''; })(),
+      repTier: (function () { var r = staffFind($('cStaffCode').value); return r ? (r.tier || '') : ''; })(),
+      repRate: (function () { var r = staffFind($('cStaffCode').value); return r ? staffRate(r) : 0; })(),
+      repDiscount: (function () { var r = staffFind($('cStaffCode').value); return (r && r.active) ? Math.floor(itemsGross() * staffRate(r) / 100 / 1000) * 1000 : 0; })(),
       signature: (opt && opt.unsigned) ? '' : (ink() ? cv.toDataURL('image/png') : ''),
       consents: { contract: !!$('cAgree1').checked, privacy: !!$('cAgree2').checked, esign: !!$('cAgree3').checked, marketing: !!$('cAgree4').checked },
       pin: (opt && opt.unsigned) ? '' : pinValue('pinSet'),

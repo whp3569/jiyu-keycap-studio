@@ -6,5 +6,6 @@ Disallow: /contract/view/
 Disallow: /contract/sign/
 Disallow: /contract/my/
 Disallow: /contract/admin/
+Disallow: /sales/
 
 Sitemap: https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홈페이지 무료 진단 · PARIS STUDIO</title>
+<meta name="description" content="가게 홈페이지 주소만 넣으면 휴대폰 화면·문의 동선·굿즈 접점·속도를 봐 드립니다. 무료이고 저장하지 않습니다.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FBF4EA">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/diagnose/">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{
+  --cream:#FBF4EA; --paper:#FFFDF8; --rose:#B4577A; --deep:#8F4162; --ink:#33242C; --ink2:#4A3A44;
+  --dim:#7A6470; --blush:#F3DDE4; --line:rgba(180,87,122,.18); --line2:rgba(180,87,122,.32);
+  --ok:#2F9C77; --warn:#B4364A; --gold:#8A6413;
+  --jua:'Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,'NanumGothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  --r8:8px; --r14:14px; --r22:22px; --t:160ms ease;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;letter-spacing:-.2px;word-break:keep-all;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-size:12.5px;font-weight:800;color:var(--deep)}
+.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none}
+.top .r{color:var(--dim);font-weight:700}
+.hero{padding:8px 0 0}
+.kick{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--rose);margin:0 0 8px}
+h1{font-family:var(--jua);font-size:34px;line-height:1.24;font-weight:400;margin:0 0 8px;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--deep)}
+.lead{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.free{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 12px;border-radius:var(--r14);
+  background:rgba(47,156,119,.10);border:1px solid rgba(47,156,119,.28);color:#1F6E53;font-size:13px;font-weight:800}
+.card{background:var(--paper);border:1px solid #EFE4DB;border-radius:var(--r22);padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+label.fld{display:block;margin:0 0 8px}
+label.fld>span{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margin:0 0 8px}
+input[type=text]{width:100%;min-height:52px;border:1px solid #E7DAD2;border-radius:var(--r14);background:#FFFDF8;
+  padding:0 14px;font:inherit;font-size:16px;color:var(--ink);transition:border-color var(--t),box-shadow var(--t)}
+input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px rgba(180,87,122,.14)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r14);
+  border:1px solid transparent;font:inherit;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;
+  transition:transform var(--t),background var(--t),color var(--t);background:var(--deep);color:#fff;padding:0 16px}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--deep);border-color:var(--line2)}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.small{min-height:44px;font-size:13px;width:auto;padding:0 14px}
+.msg{font-size:12.5px;font-weight:700;color:var(--warn);margin:8px 0 0;min-height:18px}
+.privacy{font-size:12px;color:var(--dim);margin:12px 0 0;display:flex;gap:8px}
+.hide{display:none!important}
+/* 진행 */
+.prog{margin-top:16px}
+.prog ol{list-style:none;margin:0;padding:0}
+.prog li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--dim);padding:8px 0;border-bottom:1px solid #F4EAE3}
+.prog li:last-child{border-bottom:0}
+.prog li .d{width:16px;flex:none;text-align:center;font-weight:800;color:var(--line2)}
+.prog li.on{color:var(--ink);font-weight:800}
+.prog li.on .d{color:var(--rose)}
+.prog li.done .d{color:var(--ok)}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0}
+/* 결과 */
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.total{display:flex;align-items:baseline;gap:6px}
+.total b{font-family:var(--jua);font-size:44px;line-height:1;color:var(--deep);font-weight:400}
+.total span{font-size:13px;color:var(--dim);font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:var(--r8);
+  font-size:12px;font-weight:800;background:var(--blush);color:var(--deep)}
+.chip.ok{background:rgba(47,156,119,.12);color:#1F6E53}
+.chip.warn{background:rgba(180,54,74,.10);color:var(--warn)}
+.chip.na{background:#F1EAE4;color:var(--dim)}
+.axis{border-top:1px solid #F1E6DE;padding:16px 0 8px;margin-top:8px}
+.axis:first-of-type{border-top:0;padding-top:8px}
+.axis .ah{display:flex;align-items:flex-start;gap:10px}
+.axis .an{flex:1;min-width:0}
+.axis .an b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+.axis .an i{display:block;font-style:normal;font-size:11.5px;color:var(--dim);margin-top:2px}
+.axis .sc{font-family:var(--jua);font-size:26px;line-height:1;color:var(--deep);flex:none}
+.axis .sc.na{font-family:var(--body);font-size:14px;color:var(--dim);font-weight:800}
+.axis .ln{font-size:13.5px;color:var(--ink2);margin:8px 0 0}
+.axis ul.facts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.axis ul.facts li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.axis ul.facts li .k{flex:1;min-width:0;color:var(--dim)}
+.axis ul.facts li .v{flex:none;font-weight:800;max-width:60%;text-align:right}
+.axis ul.facts li .v.ok{color:var(--ok)}
+.axis ul.facts li .v.no{color:var(--warn)}
+.axis ul.facts li .v.na{color:var(--dim);font-weight:700}
+.fixline{margin:8px 0 0;padding:10px 12px;border-radius:var(--r14);background:rgba(180,87,122,.07);border:1px solid var(--line);
+  font-size:12.5px;color:var(--deep);font-weight:700;line-height:1.55}
+h2.sec{font-family:var(--jua);font-size:26px;font-weight:400;margin:24px 0 8px;line-height:1.3}
+h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
+.shot{margin:8px 0 0}
+.shot img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top;border-radius:var(--r14);
+  border:1px solid var(--line);background:#fff}
+.fixlist{counter-reset:f;list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.fixlist li{counter-increment:f;display:flex;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.fixlist li:before{content:counter(f);flex:none;width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;
+  font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+.cta{display:grid;gap:8px;margin-top:8px}
+/* 담당 */
+.owner{margin-top:16px;border-radius:var(--r22);border:1px solid var(--line2);background:linear-gradient(165deg,#FFF7F2,#F7E4EC);padding:16px}
+.owner h3{font-family:var(--jua);font-size:22px;font-weight:400;margin:0 0 4px;color:var(--deep)}
+.owner .who{font-size:14px;font-weight:800;color:var(--ink);margin:0 0 8px}
+.owner .who span{font-weight:700;color:var(--ink2);font-size:12.5px}
+.owner .tel{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line2);border-radius:var(--r14);
+  padding:12px 14px;text-decoration:none;margin:8px 0 0}
+.owner .tel .ic{width:40px;height:40px;flex:none;border-radius:var(--r8);display:grid;place-items:center;background:var(--blush);font-size:18px}
+.owner .tel b{display:block;font-family:var(--jua);font-size:21px;color:var(--deep);font-weight:400;letter-spacing:.02em}
+.owner .tel i{display:block;font-style:normal;font-size:11px;color:var(--dim);font-weight:800}
+.owner .tel .go{margin-left:auto;font-size:12px;font-weight:800;color:var(--deep)}
+.owner .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.owner .row a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r14);
+  border:1px solid var(--line2);background:#fff;color:var(--deep);font-size:13px;font-weight:800;text-decoration:none}
+/* 실패 */
+.fail h2{font-family:var(--jua);font-size:26px;font-weight:400;margin:0 0 8px;color:var(--deep)}
+.check{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:10px;font-size:13px;color:var(--ink2);line-height:1.6;background:#fff;border:1px solid #EFE4DB;border-radius:var(--r14);padding:12px}
+.check li .q{font-weight:800;color:var(--ink);display:block}
+.check li:before{content:'☐';flex:none;font-size:15px;color:var(--rose)}
+.foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #F1E6DE}
+.foot a{color:var(--deep);font-weight:800;text-decoration:none;margin:0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:400px){h1{font-size:26px}h2.sec{font-size:22px}.owner .tel b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../cafe/">‹ 파리 홈</a><a class="r" href="../contract/">계약서 작성</a></div>
+
+  <header class="hero">
+    <p class="kick">HOMEPAGE CHECK · 무료</p>
+    <h1>홈페이지 <em>무료 진단</em></h1>
+    <p class="lead" id="lead">가게 홈페이지 주소만 넣으면, 손님이 쓰는 휴대폰 기준으로 네 가지를 봐 드려요.</p>
+    <p class="free"><span aria-hidden="true">✓</span>진단 무료 · 상담도 비용 없음 · 가입 없음</p>
+  </header>
+
+  <!-- 입력 -->
+  <section class="card" id="formCard" aria-label="홈페이지 주소 입력">
+    <label class="fld" for="url"><span id="urlLabel">홈페이지 주소</span></label>
+    <input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: example.co.kr" aria-describedby="privacyNote">
+    <button class="btn" id="go" type="button" style="margin-top:8px"><span aria-hidden="true">🔎</span><b id="goLabel">무료로 진단하기</b></button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="privacy" id="privacyNote"><span aria-hidden="true">🔒</span><span id="privacyText">넣으신 주소는 저장하지 않아요. 진단이 끝나면 화면에서 사라지고, 우리 쪽에 남기지 않습니다.</span></p>
+  </section>
+
+  <!-- 진행 -->
+  <section class="card prog hide" id="progCard" aria-live="polite">
+    <p class="note" id="progNote">보통 20~40초 걸려요.</p>
+    <ol id="progList"></ol>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="hide" aria-live="polite"></section>
+
+  <!-- 실패 -->
+  <section id="fail" class="hide" aria-live="polite"></section>
+
+  <p class="foot"><a href="../cafe/">파리 홈</a><a href="../contact/">상담</a><a href="../contract/">계약서</a><a href="../price/">제작 가격</a></p>
+</div>
+
+<script src="../assets/diagnose.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PD = window.ParisDiagnose;
+  var $ = function (id) { return document.getElementById(id); };
+  var CFG = {}, SITE = {}, RES = null, timer = null;
+  var AXES = [];
+
+  function stateLabel(st, cfg) {
+    return st === 'good' ? '좋아요' : st === 'mid' ? '아쉬워요' : st === 'bad' ? '고쳐야 해요' : '못 쟀어요';
+  }
+  function stateClass(st) { return st === 'good' ? 'ok' : (st === 'bad' ? 'warn' : (st === 'mid' ? '' : 'na')); }
+  function axisCfg(key) {
+    var list = (CFG.axes || []);
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return { key: key, name: key, fix: '' };
+  }
+  function fmtValue(x) {
+    var c = CFG.copy || {};
+    return (x == null ? (c.unknownValue || '-') : x);
+  }
+
+  /* ---------------- 진행 표시 ---------------- */
+  function progressStart() {
+    var c = CFG.copy || {};
+    var steps = c.progress || ['확인 중'];
+    $('progList').innerHTML = steps.map(function (s, i) {
+      return '<li data-i="' + i + '"><span class="d">' + (i === 0 ? '1' : i + 1) + '</span><span>' + PD.esc(s) + '</span></li>';
+    }).join('');
+    $('progNote').textContent = c.progressNote || '';
+    $('progCard').classList.remove('hide');
+    $('formCard').classList.add('hide');
+    $('result').classList.add('hide');
+    $('fail').classList.add('hide');
+    var at = 0;
+    var delays = [0, 2200, 9000, 20000];
+    var self = $('progList').children;
+    function mark(i) {
+      for (var k = 0; k < self.length; k++) {
+        self[k].classList.toggle('on', k === i);
+        self[k].classList.toggle('done', k < i);
+        var d = self[k].querySelector('.d');
+        if (d) d.textContent = k < i ? '✓' : String(k + 1);
+      }
+    }
+    mark(0);
+    timer = setInterval(function () {
+      at = Math.min(at + 1, (CFG.copy && CFG.copy.progress ? CFG.copy.progress.length : 4) - 1);
+      mark(at);
+    }, 7000);
+  }
+  function progressStop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  /* ---------------- 결과 그리기 ---------------- */
+  function renderResult(res) {
+    RES = res;
+    var c = CFG.copy || {};
+    var html = '';
+
+    html += '<div class="card">';
+    html += '<div class="rhead">';
+    html += '<div><p class="kick" style="margin:0 0 4px">' + PD.esc(c.resultHead || '진단 결과') + '</p>' +
+      '<div class="total">' + (res.total == null ? '<b>–</b><span>' + PD.esc(c.unknownFact || '자동으로 못 쟀어요') + '</span>'
+        : '<b>' + res.total + '</b><span>' + PD.esc(c.totalLabel || '총점') + ' / 100' + PD.esc(c.totalUnit || '점') + '</span>') + '</div></div>';
+    html += '<span class="chip ' + (res.measured === res.of ? 'ok' : 'na') + '">' + PD.esc((c.measured || '{n}/{of}').replace('{n}', res.measured).replace('{of}', res.of).replace('{n}', res.measured)) + '</span>';
+    html += '</div>';
+    html += '<p class="note" style="margin:8px 0 0">' + PD.esc(c.lead2 || '') + '</p>';
+    if (res.finalUrl) html += '<p class="note" style="margin:4px 0 0;overflow-wrap:anywhere">' + PD.esc(res.finalUrl) + '</p>';
+
+    (res.axes || []).forEach(function (a) {
+      var cf = axisCfg(a.key);
+      var st = a.state || 'unknown';
+      html += '<div class="axis">';
+      html += '<div class="ah"><span class="an"><b>' + PD.esc(cf.name || a.key) + '</b><i>' + PD.esc(cf.why || '') + '</i></span>' +
+        '<span class="sc ' + (a.score == null ? 'na' : '') + '">' + (a.score == null ? (c.unknownValue || '-') : a.score) + '</span></div>';
+      html += '<p class="ln"><span class="chip ' + stateClass(st) + '" style="min-height:24px;font-size:11px;margin-right:6px">' + stateLabel(st) + '</span>' +
+        PD.esc(st === 'unknown' ? (cf.unknown || '') : (cf[st] || '')) + '</p>';
+      if (a.items && a.items.length) {
+        html += '<ul class="facts">' + a.items.map(function (it) {
+          var v = it.value;
+          var cls = v == null ? 'na' : (it.ok === true ? 'ok' : (it.ok === false ? 'no' : ''));
+          return '<li><span class="k">' + PD.esc(it.label) + '</span><span class="v ' + cls + '">' + PD.esc(v == null ? (CFG.copy && CFG.copy.unknownFact || '-') : v) + '</span></li>';
+        }).join('') + '</ul>';
+      }
+      if (cf.fix) html += '<p class="fixline">→ ' + PD.esc(cf.fix) + '</p>';
+      html += '</div>';
+    });
+
+    /* 휴대폰 화면 미리보기 */
+    if (res.screenshot) {
+      html += '<h3 class="sub">' + PD.esc(c.screenshotTitle || '휴대폰에서 이렇게 보여요') + '</h3>' +
+        '<div class="shot"><img src="' + res.screenshot + '" alt="진단한 사이트의 휴대폰 화면 캡처" loading="lazy" decoding="async"></div>' +
+        '<p class="note">' + PD.esc(c.screenshotNote || '') + '</p>';
+    }
+    html += '</div>';
+
+    /* 우리가 고칠 수 있는 것 — 약한 축부터 3줄 */
+    var weak = (res.axes || []).filter(function (a) { return a.score != null; })
+      .sort(function (a, b) { return a.score - b.score; })
+      .map(function (a) { return axisCfg(a.key).fix; })
+      .filter(Boolean);
+    var fixes = weak.length >= 3 ? weak.slice(0, 3) : (weak.concat((CFG.fixesFallback || []))).slice(0, 3);
+    if (fixes.length) {
+      html += '<div class="card"><h2 class="sec" style="margin-top:0">' + PD.esc(c.fixesTitle || '우리가 고칠 수 있는 것') + '</h2>' +
+        '<ol class="fixlist">' + fixes.map(function (f) { return '<li>' + PD.esc(f) + '</li>'; }).join('') + '</ol>' +
+        '<p class="note">' + PD.esc(c.fixesFoot || '') + '</p></div>';
+    }
+
+    /* 상담·견적 */
+    html += '<div class="card"><h2 class="sec" style="margin-top:0">' + PD.esc(c.contactTitle || '상담') + '</h2>' +
+      '<p class="note" style="margin-bottom:8px">' + PD.esc(c.contactBody || '') + '</p>' +
+      '<div class="cta">' +
+      '<a class="btn" href="../contact/" data-cta="contact">' + PD.esc(c.ctaContact || '상담') + ' <span aria-hidden="true">→</span></a>' +
+      '<a class="btn ghost" href="../contract/" data-cta="contract">' + PD.esc(c.ctaContract || '견적') + '</a>' +
+      '</div><p class="note">' + PD.esc(c.ctaContractNote || '') + '</p></div>';
+
+    /* 담당 영업자 (site.config 에서 읽음, 번호 없으면 숨김) */
+    html += ownerBlock();
+
+    html += '<div class="card" style="display:grid;gap:8px">' +
+      '<a class="btn ghost" href="#" id="againBtn">' + PD.esc(c.buttonAgain || '다른 주소로 진단') + '</a></div>' +
+      '<p class="note" style="text-align:center">' + PD.esc(c.salesNote || '') + '</p>';
+
+    $('result').innerHTML = html;
+    $('result').classList.remove('hide');
+    $('progCard').classList.add('hide');
+
+    var again = $('againBtn');
+    if (again) again.addEventListener('click', function (e) { e.preventDefault(); reset(); });
+
+    Array.prototype.forEach.call($('result').querySelectorAll('[data-cta]'), function (a) {
+      a.addEventListener('click', function () { try { PD.countCta(a.getAttribute('data-cta')); } catch (e) {} });
+    });
+    PD.countResult(res);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function ownerBlock() {
+    var c = CFG.copy || {};
+    var phone = String(SITE.phone || '').replace(/[^0-9+]/g, '');
+    if (!phone) return '';
+    var phoneText = String(SITE.phone || '');
+    var shop = SITE.name || SITE.legal_name || '';
+    var who = SITE.ceo || '';
+    var tel = 'tel:' + phone;
+    var sms = 'sms:' + phone;
+    var h = '<div class="owner">';
+    h += '<h3>' + PD.esc(c.salesBlockTitle || '진단은 여기까지예요') + '</h3>';
+    h += '<p class="note" style="color:var(--ink2);margin:0 0 8px">' + PD.esc(c.salesBlockBody || '') + '</p>';
+    h += '<p class="who">' + PD.esc(shop) + (who ? ' · <span>담당 ' + PD.esc(who) + '</span>' : '') + '</p>';
+    h += '<a class="tel" href="' + PD.esc(tel) + '"><span class="ic" aria-hidden="true">☎</span><span><b>' + PD.esc(phoneText) + '</b><i>전화 걸기</i></span><span class="go" aria-hidden="true">걸기 →</span></a>';
+    h += '<div class="row"><a href="' + PD.esc(sms) + '" data-cta="sms">문자로 보내기</a><a href="../contact/" data-cta="contact">상담 신청</a></div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- 실패 화면 ---------------- */
+  function renderFail(out) {
+    var c = CFG.copy || {};
+    var reason = out && out.reason;
+    var body = reason === 'quota' ? (c.failQuota || c.failBody) : (reason === 'unreachable' ? (c.failUnreachable || c.failBody) : (c.failBody || ''));
+    if (reason === 'bad' || reason === 'empty') body = c.badUrl || '';
+    var h = '<div class="card fail">';
+    h += '<h2>' + PD.esc(c.failTitle || '자동 점검을 못 했어요') + '</h2>';
+    h += '<p class="lead" style="font-size:14px">' + PD.esc(body) + '</p>';
+    if (reason === 'quota') h += '<p class="note">점수는 지어내지 않습니다. 자동으로 못 잰 항목은 <b>-</b>로만 표시해요.</p>';
+    h += '<h3 class="sub">' + PD.esc(c.failChecklistTitle || '직접 확인해 보실 것') + '</h3>';
+    h += '<p class="note" style="margin:0">' + PD.esc(c.failChecklistNote || '') + '</p>';
+    h += '<ul class="check">' + (CFG.fallbackChecklist || []).map(function (x) {
+      return '<li><span><span class="q">' + PD.esc(x.q) + '</span>' + PD.esc(x.how) + '</span></li>';
+    }).join('') + '</ul>';
+    h += '<div class="cta" style="margin-top:16px"><a class="btn" href="../contact/" data-cta="contact">' + PD.esc(c.ctaContact || '상담') + ' <span aria-hidden="true">→</span></a>' +
+      '<button class="btn ghost" type="button" id="retryBtn">' + PD.esc(c.retry || '다시 시도') + '</button></div>';
+    h += ownerBlock();
+    h += '</div>';
+    $('fail').innerHTML = h;
+    $('fail').classList.remove('hide');
+    $('progCard').classList.add('hide');
+    var r = $('retryBtn');
+    if (r) r.addEventListener('click', function () { reset(); });
+    Array.prototype.forEach.call($('fail').querySelectorAll('[data-cta]'), function (a) {
+      a.addEventListener('click', function () { try { PD.countCta(a.getAttribute('data-cta')); } catch (e) {} });
+    });
+  }
+
+  function reset() {
+    $('result').classList.add('hide'); $('fail').classList.add('hide'); $('progCard').classList.add('hide');
+    $('formCard').classList.remove('hide'); $('msg').textContent = '';
+    $('url').focus();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- 실행 ---------------- */
+  function start() {
+    var raw = $('url').value;
+    $('msg').textContent = '';
+    var n = PD.normalizeUrl(raw);
+    if (n.error) { $('msg').textContent = (CFG.copy && CFG.copy.badUrl) || '주소를 확인해 주세요.'; return; }
+    $('go').disabled = true;
+    progressStart();
+    PD.run(raw).then(function (out) {
+      progressStop();
+      $('go').disabled = false;
+      if (out && out.ok) renderResult(out);
+      else renderFail(out || { reason: 'network' });
+    }).catch(function () {
+      progressStop(); $('go').disabled = false; renderFail({ reason: 'network' });
+    });
+  }
+  $('go').addEventListener('click', start);
+  $('url').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); start(); } });
+
+  PD.init().then(function () {
+    CFG = PD.cfg() || {}; SITE = PD.site() || {};
+    var c = CFG.copy || {};
+    if (c.lead) $('lead').textContent = c.lead;
+    if (c.label) $('urlLabel').textContent = c.label;
+    if (c.button) $('goLabel').textContent = c.button;
+    if (c.privacy) $('privacyText').textContent = c.privacy;
+    $('url').placeholder = c.placeholder || '예: example.co.kr';
+  });
+})();
+</script>
+</body>
+</html>

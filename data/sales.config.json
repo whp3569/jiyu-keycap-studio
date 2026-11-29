@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "reading": "등급·직함·할인율·코드를 바꾸는 곳은 이 파일 하나입니다. tiers[]: { id, name(묶음 이름), titles(이 등급에 속한 직함들), rate(할인율 %), order }. reps[]: { code(4~8자 영숫자), name, title(실제 직함, tiers[].titles 안에 있어야 함), tier(등급 id), active, rate(선택: 등급과 다른 할인율), monthly_limit(선택) }. 할인은 reps[].rate 가 있으면 그 값, 없으면 그 사람 tier 의 rate 를 씁니다. 등급 이름·순서·할인율을 바꾸면 계약서 작성·/sales/·관리자 영업 실적이 모두 따라옵니다.",
+  "note": "다른 작업이 이 파일만 고쳐서 등급·직함·할인율·코드를 바꿀 수 있게 값과 설명을 한 곳에 모았습니다. 화면에 등급표·할인율을 공개하지 않습니다(코드를 넣은 사람에게 자기 것만).",
+  "manager_code": "PARIS-MGR-2026",
+  "default_monthly_limit": 5,
+  "extra_grant": 5,
+  "tiers": [
+    {
+      "id": "exec",
+      "name": "대표·이사·본부장",
+      "titles": [
+        "대표",
+        "이사",
+        "본부장"
+      ],
+      "rate": 25,
+      "order": 1
+    },
+    {
+      "id": "leader",
+      "name": "팀장",
+      "titles": [
+        "팀장"
+      ],
+      "rate": 20,
+      "order": 2
+    },
+    {
+      "id": "staff",
+      "name": "영업사원",
+      "titles": [
+        "영업사원"
+      ],
+      "rate": 15,
+      "order": 3
+    }
+  ],
+  "reps": [
+    {
+      "code": "P3375",
+      "name": "박현욱",
+      "title": "대표",
+      "tier": "exec",
+      "active": true
+    }
+  ]
+}

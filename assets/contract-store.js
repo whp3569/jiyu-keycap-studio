@@ -213,8 +213,7 @@
     }
     return res.json();
   }
-  function summaryOf(v, kind, docNo, token, pairToken) {
-    return {
+  function summaryOf(v, kind, docNo, token, pairToken) {    return {
       token: token, kind: kind, docNo: docNo, pairToken: pairToken,
       company: v.company || '', rep: v.rep || '',
       total: (v.amounts && v.amounts.total) || 0,
@@ -223,6 +222,36 @@
     };
   }
   function nameNorm(n) { return String(n || '').replace(/[\s\-_.]/g, ''); }
+
+  /* 영업 실적 색인 — repIndex/{code}/items/{token}
+     계약서 원본에는 고객 이름·번호가 있으니 여기에는 가린 이름만 둔다(김○○).
+     규칙이 아직 배포되지 않았으면 조용히 실패하고, 계약 저장은 그대로 진행된다. */
+  function maskPerson(n) {
+    var s = String(n || '').trim();
+    if (!s) return '';
+    if (s.length <= 1) return s;
+    return s.slice(0, 1) + new Array(s.length).join('○');
+  }
+  function normalizeCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function putRepIndex(v, token) {
+    var code = normalizeCode(v.repCode);
+    if (!code) return Promise.resolve(null);
+    var idx = {
+      schema: 1, code: code, token: token,
+      docNo: (v.docs && v.docs.contract_no) || '',
+      at: new Date().toISOString(),
+      amount: (v.amounts && v.amounts.total) || 0,
+      status: (v.status || 'signed'),
+      repName: v.repName || '',
+      repTitle: v.repTitle || '',
+      repTier: v.repTier || '',
+      repRate: (typeof v.repRate === 'number') ? v.repRate : 0,
+      repDiscount: (typeof v.repDiscount === 'number') ? v.repDiscount : 0,
+      customerMasked: maskPerson(v.customer && (v.customer.company || v.customer.rep)),
+      depositWait: (v.status === 'pending')
+    };
+    return putDoc('repIndex/' + code + '/items/' + token, idx);
+  }
   function phoneNorm(p) {
     var d = String(p || '').replace(/[^0-9]/g, '');
     if (d.length === 11) return d.slice(0, 3) + d.slice(3, 7) + d.slice(7);   /* 01012345678 */
@@ -241,8 +270,7 @@
     var ct = randomToken(), qt = randomToken();
     var ph = await claimHash(v.customer && v.customer.rep, v.customer && (v.customer.contact || v.customer.phone));
     var common = {
-      ownerEmail: ek,
-      nameNorm: nameNorm(v.customer && v.customer.rep),
+      ownerEmail: ek,      nameNorm: nameNorm(v.customer && v.customer.rep),
       phoneNorm: phoneNorm(v.customer && (v.customer.contact || v.customer.phone)),
       phoneHash: ph,
       claimCount: 0,
@@ -253,7 +281,14 @@
       savedCount: 0, printedCount: 0, sharedCount: 0, openedCount: 0,
       lastSavedAt: '', lastSavedBy: '', lastPrintedAt: '', lastPrintedBy: '', firstOpenedAt: '',
       createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 365 * 864e5).toISOString(),
-      version: v.version || ''
+      version: v.version || '',
+      /* 영업자(담당) 기록 — 내부 실적용. 고객 문서·PDF·열람 화면에는 넣지 않는다. */
+      repCode: (typeof v.repCode === 'string' && v.repCode) ? v.repCode : null,
+      repName: v.repName || '',
+      repTitle: v.repTitle || '',
+      repTier: v.repTier || '',
+      repRate: (typeof v.repRate === 'number') ? v.repRate : 0,
+      repDiscount: (typeof v.repDiscount === 'number') ? v.repDiscount : 0
     };
     /* 계약 당시 화면 — 그때의 문서·계좌·조항·금액을 함께 보관한다(읽기 전용) */
     if (v.snapshot && typeof v.snapshot === 'object') common.snapshot = v.snapshot;
@@ -265,6 +300,7 @@
       await putDoc('contracts/' + ct, cData);
       out.contract = { token: ct, url: viewURL(ct), sign: signURL(ct) };
       await putDoc('owners/' + encodeURIComponent(ek || '_none') + '/items/' + ct, summaryOf(v, 'contract', v.docs.contract_no, ct, makeQ ? qt : ''));
+      await putRepIndex(v, ct, cData).catch(function () { return null; });
     }
     if (makeQ) {
       var qData = Object.assign({}, common, { kind: 'quote', docNo: v.docs.quote_no, contractNo: v.docs.contract_no,

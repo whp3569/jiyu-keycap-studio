@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>영업 도구 · PARIS STUDIO</title>
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--deep:#8F4162;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;
+ --blush:#F3DDE4;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.32);--ok:#2F9C77;--warn:#B4364A;
+ --jua:'Jua',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+ --body:-apple-system,BlinkMacSystemFont,'NanumGothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+ --r8:8px;--r14:14px;--r22:22px;--t:160ms ease}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;letter-spacing:-.2px;word-break:keep-all;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-size:12.5px;font-weight:800;color:var(--deep)}
+.top a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.hero{padding:8px 0 0}
+.kick{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--rose);margin:0 0 8px}
+h1{font-family:var(--jua);font-size:34px;font-weight:400;margin:0 0 8px;line-height:1.24;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--deep)}
+h2.sec{font-family:var(--jua);font-size:26px;font-weight:400;line-height:1.3;margin:0 0 8px;color:var(--ink)}
+h2.sec .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;
+  font-family:var(--body);font-size:12px;font-weight:800;margin-right:8px;vertical-align:2px}
+.lead{font-size:15px;color:var(--ink2);margin:0}
+.card{background:var(--paper);border:1px solid #EFE4DB;border-radius:var(--r22);padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+.card.tight{padding:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--r14);border:1px solid transparent;
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;text-decoration:none;background:var(--deep);color:#fff;padding:0 16px;transition:transform var(--t),background var(--t)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--deep);border-color:var(--line2)}
+.btn.sm{min-height:44px;font-size:13px}
+.grid2{display:grid;gap:8px}
+.grid3{display:grid;gap:8px}
+@media(min-width:520px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.copyrow{display:flex;align-items:center;gap:8px;min-height:52px;border:1px solid #E7DAD2;border-radius:var(--r14);background:#fff;padding:0 12px;margin-top:8px}
+.copyrow .nm{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--ink)}
+.copyrow .url{display:block;font-size:11px;color:var(--dim);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copyrow button{flex:none;min-height:36px;padding:0 10px;border-radius:var(--r8);border:1px solid var(--line2);background:#FFF8F3;color:var(--deep);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0}
+.tag{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:var(--r8);background:var(--blush);color:var(--deep);font-size:11px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #F3EAE3;vertical-align:top}
+th{font-size:11.5px;color:var(--dim);font-weight:800}
+td.r,th.r{text-align:right;white-space:nowrap}
+ol.steps{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2);line-height:1.65}
+ol.steps li{margin:6px 0}
+.say{background:#fff;border:1px solid #EFE4DB;border-left:3px solid var(--rose);border-radius:var(--r8);padding:10px 12px;margin:8px 0 0;font-size:13.5px;color:var(--ink)}
+.say b{color:var(--deep)}
+.qrow{border-top:1px solid #F3EAE3;padding:10px 0}
+.qrow:first-child{border-top:0;padding-top:0}
+.qrow .q{font-size:13.5px;font-weight:800;color:var(--ink)}
+.qrow .a{font-size:13px;color:var(--ink2);margin:4px 0 0}
+input[type=text]{width:100%;min-height:52px;border:1px solid #E7DAD2;border-radius:var(--r14);background:#FFFDF8;padding:0 14px;
+  font:inherit;font-size:16px;letter-spacing:.08em;text-transform:uppercase;transition:border-color var(--t),box-shadow var(--t)}
+input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px rgba(180,87,122,.14)}
+.msg{font-size:12.5px;font-weight:700;color:var(--warn);margin:8px 0 0;min-height:18px}
+.msg.ok{color:var(--ok)}
+.hide{display:none!important}
+.me{border-radius:var(--r22);border:1px solid var(--line2);background:linear-gradient(165deg,#FFF7F2,#F7E4EC);padding:16px;margin-top:16px}
+.me .who{font-family:var(--jua);font-size:22px;font-weight:400;color:var(--deep);margin:0}
+.me .meta{font-size:12.5px;font-weight:800;color:var(--ink2);margin:4px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi div{background:#fff;border:1px solid var(--line2);border-radius:var(--r14);padding:10px}
+.kpi b{display:block;font-family:var(--jua);font-size:20px;font-weight:400;color:var(--deep);line-height:1.2}
+.kpi i{display:block;font-style:normal;font-size:11px;color:var(--dim);font-weight:800}
+.kpi s{display:block;text-decoration:none;font-size:11px;color:var(--ink2);font-weight:700;margin-top:2px}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid #F3EAE3;font-size:12.5px;color:var(--ink2)}
+.list li:last-child{border-bottom:0}
+.list li .d{flex:none;color:var(--dim);font-weight:700;min-width:64px}
+.list li .doc{flex:1;min-width:0;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li .amt{flex:none;font-weight:800;color:var(--deep)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:#fff;font-size:13px;font-weight:800;
+  padding:10px 16px;border-radius:var(--r14);opacity:0;pointer-events:none;transition:opacity var(--t),transform var(--t);z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:.96;transform:translate(-50%,0)}
+.foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #F1E6DE}
+.foot a{color:var(--deep);font-weight:800;text-decoration:none;margin:0 6px}
+@media(max-width:400px){h1{font-size:26px}h2.sec{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../cafe/">‹ 파리 홈</a><a href="../contract/">계약서 작성</a></div>
+
+  <header class="hero">
+    <p class="kick">SALES TOOL · 영업자용</p>
+    <h1>영업 <em>도구</em></h1>
+    <p class="lead">손님 앞에서 바로 여는 화면이에요. 진단하고, 링크 보내고, 계약서까지 한 번에.</p>
+  </header>
+
+  <!-- ① 무료 진단 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">1</span>무료 진단 바로 열기</h2>
+    <p class="note" style="margin-top:0">손님 폰에서 같이 열어 보세요. 주소만 넣으면 20~40초 안에 결과가 나와요.</p>
+    <a class="btn" href="../diagnose/" id="goDiag" style="margin-top:8px">홈페이지 무료 진단 열기 <span aria-hidden="true">→</span></a>
+    <p class="note">진단은 무료이고 상담도 비용이 없어요. 결제·가입은 없습니다.</p>
+  </section>
+
+  <!-- ② 링크 복사 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">2</span>링크 복사</h2>
+    <p class="note" style="margin-top:0">카톡·문자로 바로 보낼 수 있게 복사해 두세요.</p>
+    <div id="copyBox"></div>
+  </section>
+
+  <!-- ③ 계약서 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">3</span>계약서 바로 작성</h2>
+    <p class="note" style="margin-top:0">품목·금액을 넣고 서명까지 받아 그 자리에서 보관할 수 있어요. 직원코드 칸에 본인 코드를 넣으면 등록된 할인율이 자동으로 계산됩니다(등록되지 않은 코드는 할인이 붙지 않아요).</p>
+    <a class="btn ghost" href="../contract/" style="margin-top:8px">계약서 작성 화면 열기 <span aria-hidden="true">→</span></a>
+  </section>
+
+  <!-- ④ 가격표 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">4</span>가격표</h2>
+    <p class="note" style="margin-top:0">계약서 작성 화면과 같은 값(data/contract.config.json)을 그대로 읽어요. 비어 있는 값은 상담에서 정합니다.</p>
+    <table aria-label="품목 단가"><thead><tr><th>품목</th><th>기준</th><th class="r">단가</th></tr></thead><tbody id="priceRows"></tbody></table>
+    <p class="note" id="priceNote"></p>
+  </section>
+
+  <!-- ⑤ 현장 대응 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">5</span>현장 대응</h2>
+    <p class="note" style="margin-top:0">이렇게 시작하면 대부분 한 번은 봐 줍니다. 과장하지 말고, 진단 결과 그대로만 말하세요.</p>
+    <p class="say"><b>"지금 홈페이지 있으세요?"</b> — 없으시면 그 자리에서 무엇을 만들지 두 줄로 정리해 드리고, 있으시면 주소만 받아서 바로 진단해 드려요.</p>
+    <p class="say">"1분이면 봐 드려요. <b>주소만 넣으면 휴대폰에서 어떻게 보이는지</b> 바로 나옵니다."</p>
+    <p class="say">"고치실 마음 없어도 괜찮아요. <b>결과만 갖고 가셔도 됩니다.</b>"</p>
+
+    <h3 style="font-size:14px;margin:16px 0 4px">자주 나오는 거절 3개</h3>
+    <div class="qrow"><p class="q">"지금 홈페이지로 충분해요"</p><p class="a">"그럼 진단만 해 보시고 괜찮으면 그대로 쓰세요. 저희는 고칠 게 있을 때만 말씀드려요."</p></div>
+    <div class="qrow"><p class="q">"돈이 없어요 / 비싸죠?"</p><p class="a">"진단과 상담은 무료예요. 금액은 고칠 범위를 보고 견적서로 드리고, 하실지는 그때 정하시면 됩니다."</p></div>
+    <div class="qrow"><p class="q">"지인이 만들어 줬어요"</p><p class="a">"잘 만들어 두셨어요. 그 위에 문의·주문만 붙이는 것도 가능해요. 먼저 어디가 아쉬운지 같이 보면 좋아요."</p></div>
+
+    <h3 style="font-size:14px;margin:16px 0 4px">진단 결과에서 짚을 3가지</h3>
+    <ol class="steps">
+      <li>첫 화면에 <b>전화·문의 버튼</b>이 바로 보이는지 (없으면 손님은 그냥 나갑니다)</li>
+      <li>사이트에서 <b>살 수 있는 것</b>이 있는지 — 상품·가격이 없으면 접점이 상담뿐이에요</li>
+      <li>휴대폰에서 <b>글자·버튼 크기</b>가 손님 손에 맞는지</li>
+    </ol>
+  </section>
+
+  <!-- ⑥ 내 실적 -->
+  <section class="card">
+    <h2 class="sec"><span class="n">6</span>내 실적</h2>
+    <p class="note" style="margin-top:0">본인 코드를 넣으면 <b>내 계약만</b> 보여요. 코드는 담당자에게만 공유해 주세요.</p>
+    <input type="text" id="code" placeholder="영업자 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-label="영업자 코드">
+    <button class="btn ghost" id="codeBtn" style="margin-top:8px">내 실적 보기</button>
+    <p class="msg" id="codeMsg" role="status" aria-live="polite"></p>
+    <div id="meBox" class="hide"></div>
+  </section>
+
+  <p class="note" style="text-align:center;margin-top:16px">이 화면은 영업자용이에요. 손님께는 <b>진단 결과 링크만</b> 보내 주세요.</p>
+  <p class="foot"><a href="../cafe/">파리 홈</a><a href="../diagnose/">무료 진단</a><a href="../contract/">계약서</a><a href="../contact/">상담</a></p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/contract-store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SITE = 'https://whp3569.github.io/jiyu-keycap-studio/';
+  var SALES = null, CC = null, ACCOUNT = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function won(n) { var v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : '0원'; }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2200); }
+  function copy(text, label) {
+    function done() { toast(label + ' 복사했어요'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('복사가 안 됐어요. 길게 눌러 복사해 주세요.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* 링크 복사 3종 */
+  var LINKS = [
+    { name: '무료 진단', url: SITE + 'diagnose/' },
+    { name: '카페 홈', url: SITE + 'cafe/' },
+    { name: '계약서 작성', url: SITE + 'contract/' }
+  ];
+  $('copyBox').innerHTML = LINKS.map(function (l, i) {
+    return '<div class="copyrow"><span class="nm">' + esc(l.name) + '<span class="url">' + esc(l.url.replace(/^https:\/\//, '')) + '</span></span>' +
+      '<button type="button" data-copy="' + i + '">복사</button></div>';
+  }).join('');
+  [].forEach.call($('copyBox').querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () { var i = Number(b.getAttribute('data-copy')); copy(LINKS[i].url, LINKS[i].name); });
+  });
+
+  /* 가격표 */
+  function renderPrices() {
+    var chips = (CC && CC.chips) || [];
+    $('priceRows').innerHTML = chips.map(function (c) {
+      return '<tr><td>' + esc(c.label || c.item) + '</td><td>' + esc(c.hint || '') + '</td><td class="r">' +
+        (typeof c.price === 'number' && c.price > 0 ? won(c.price) : '<span style="color:var(--dim)">미정</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" style="color:var(--dim)">가격표를 불러오지 못했어요.</td></tr>';
+    var vat = (CC && CC.vat) || {};
+    $('priceNote').textContent = (vat.label ? vat.label + '. ' : '') + '확정 금액은 상담에서 견적으로 정합니다. 여기서 새 가격을 만들지 않아요.';
+  }
+
+  /* 내 실적 */
+  function tierOf(id) { return ((SALES && SALES.tiers) || []).filter(function (t) { return t.id === id; })[0] || null; }
+  function repFind(code) {
+    code = String(code || '').trim().toUpperCase();
+    return ((SALES && SALES.reps) || []).filter(function (r) { return String(r.code).toUpperCase() === code; })[0] || null;
+  }
+  function repRate(r) {
+    if (typeof r.rate === 'number') return r.rate;
+    var t = tierOf(r.tier); return t ? (t.rate || 0) : 0;
+  }
+  function fb() {
+    var s = window.ParisContracts && window.ParisContracts.store;
+    return (s && s.fb) ? s.fb : null;
+  }
+  function listItems(code) {
+    var f = fb();
+    if (!f) return Promise.resolve(null);
+    var url = 'https://firestore.googleapis.com/v1/projects/' + f.projectId + '/databases/(default)/documents/repIndex/' +
+      encodeURIComponent(code) + '/items?pageSize=300&key=' + encodeURIComponent(f.apiKey);
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (j) { return (j.documents || []).map(decDoc); });
+    }).catch(function () { return null; });
+  }
+  function dec(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('booleanValue' in v) return !!v.booleanValue;
+    if ('nullValue' in v) return null;
+    return null;
+  }
+  function decDoc(d) {
+    var o = {}, f = d.fields || {};
+    Object.keys(f).forEach(function (k) { o[k] = dec(f[k]); });
+    o._id = String(d.name || '').split('/').pop();
+    return o;
+  }
+  function ym(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+
+  $('codeBtn').addEventListener('click', function () {
+    var code = String($('code').value || '').trim().toUpperCase();
+    $('codeMsg').classList.remove('ok');
+    $('meBox').classList.add('hide');
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) { $('codeMsg').textContent = '코드는 4~8자 영문·숫자예요.'; return; }
+    var rep = repFind(code);
+    if (!rep) { $('codeMsg').textContent = '등록되지 않은 코드예요.'; return; }
+    if (rep.active === false) { $('codeMsg').textContent = '중지된 코드예요. 담당자에게 문의해 주세요.'; return; }
+    $('codeMsg').textContent = '불러오는 중…';
+    listItems(code).then(function (items) {
+      if (items === null) {
+        $('codeMsg').textContent = '실적을 불러오지 못했어요. (관리자: Firestore 규칙 배포가 필요합니다)';
+        return;
+      }
+      $('codeMsg').textContent = '';
+      renderMe(rep, items);
+    });
+  });
+
+  function renderMe(rep, items) {
+    var t = tierOf(rep.tier), rate = repRate(rep);
+    var now = new Date(), thisM = ym(now);
+    var prev = new Date(now.getTime()); prev.setDate(1); prev.setMonth(prev.getMonth() - 1);
+    var prevM = ym(prev);
+    function sum(list) { return list.reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0); }
+    function ofMonth(m) { return items.filter(function (x) { return String(x.at || '').slice(0, 7) === m; }); }
+    var all = items.slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+    var cur = ofMonth(thisM), pre = ofMonth(prevM);
+    var wait = all.filter(function (x) { return x.depositWait === true; }).length;
+
+    var h = '<div class="me">';
+    h += '<p class="who">' + esc(rep.name) + ' ' + esc(rep.title || (t && t.titles && t.titles[0]) || '') + '</p>';
+    h += '<p class="meta">' + esc(t ? t.name : '') + ' · 할인 ' + rate + '%</p>';
+    h += '<div class="kpi">';
+    h += '<div><b>' + cur.length + '건</b><i>이번 달</i><s>' + won(sum(cur)) + '</s></div>';
+    h += '<div><b>' + pre.length + '건</b><i>지난달</i><s>' + won(sum(pre)) + '</s></div>';
+    h += '<div><b>' + all.length + '건</b><i>전체</i><s>' + won(sum(all)) + '</s></div>';
+    h += '</div>';
+    h += '<p class="note" style="color:var(--ink2)">미서명·입금 전(대기) <b>' + wait + '건</b> · 코드를 아는 사람은 이 화면을 볼 수 있어요.</p>';
+    h += '<h3 style="font-size:13px;margin:12px 0 0">최근 5건</h3>';
+    if (!all.length) h += '<p class="note">아직 이 코드로 저장된 계약이 없어요.</p>';
+    else h += '<ul class="list">' + all.slice(0, 5).map(function (x) {
+      return '<li><span class="d">' + esc(String(x.at || '').slice(0, 10)) + '</span><span class="doc">' +
+        esc(x.docNo || '-') + ' · ' + esc(x.customerMasked || '') + '</span><span class="amt">' + won(x.amount) + '</span></li>';
+    }).join('') + '</ul>';
+    h += '</div>';
+    $('meBox').innerHTML = h;
+    $('meBox').classList.remove('hide');
+  }
+
+  /* 데이터 */
+  Promise.all([
+    fetch('../data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('../data/contract.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) {
+    SALES = res[0] || { tiers: [], reps: [] };
+    CC = res[1] || {};
+    renderPrices();
+  });
+  if (window.ParisContracts) window.ParisContracts.init().catch(function () {});
+})();
+</script>
+</body>
+</html>

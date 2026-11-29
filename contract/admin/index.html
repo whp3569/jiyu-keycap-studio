@@ -33,6 +33,26 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
 .hide{display:none !important}
 .foot{font-size:11.5px;color:#6E5C68;text-align:center;margin-top:20px}
 .foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline}
+.segbar{display:flex;gap:6px;margin:10px 0 0}
+.seg{flex:1;min-height:40px;border-radius:10px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:12.5px;font-weight:800;color:var(--ps-ink2);cursor:pointer}
+.seg.on{background:var(--ps-deep);border-color:transparent;color:#fff}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:480px){.dgrid{grid-template-columns:repeat(4,1fr)}}
+.dcell{background:#FFFDF8;border:1px solid #EFE4DB;border-radius:12px;padding:10px}
+.dcell b{display:block;font-size:20px;line-height:1.2;color:var(--ps-deep)}
+.dcell i{display:block;font-style:normal;font-size:11px;color:#6E5C68;font-weight:800}
+.rank{list-style:none;margin:8px 0 0;padding:0}
+.rank li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px solid #F3EAE3}
+.rank li:last-child{border-bottom:0}
+.rank li b{color:var(--ps-deep)}
+.mini{font-size:11.5px;color:#6E5C68;margin:8px 0 0}
+table.tb{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+table.tb th,table.tb td{text-align:left;padding:7px 4px;border-bottom:1px solid #F3EAE3;vertical-align:top}
+table.tb th{font-size:11px;color:#6E5C68}
+table.tb td.r,table.tb th.r{text-align:right;white-space:nowrap}
+table.tb tr.rep{cursor:pointer}
+table.tb tr.rep:hover td{background:#FFF7F2}
+.tierbox{margin-top:10px}
 </style>
 </head>
 <body>
@@ -78,6 +98,24 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
     <div class="card">
       <h2>문서번호 규칙</h2>
       <p class="sub">계약서 <b>PS-YYYYMMDD-XXXX</b> · 견적서 <b>PS-Q-YYYYMMDD-XXXX</b> (X는 대문자·숫자 4자리). 문서번호·파일명·메일 제목에 시험 표시를 넣지 않습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>홈페이지 진단</h2>
+      <p class="sub">손님이 <b>/diagnose/</b> 에서 진단을 마치면 익명 카운터 한 줄만 쌓입니다(주소·IP·연락처 없음).</p>
+      <div class="segbar" id="diagRange">
+        <button type="button" class="seg on" data-days="7">7일</button>
+        <button type="button" class="seg" data-days="30">30일</button>
+        <button type="button" class="seg" data-days="0">전체</button>
+      </div>
+      <div id="diagBox"><p class="sub" style="margin:10px 0 0">불러오는 중…</p></div>
+    </div>
+
+    <div class="card">
+      <h2>영업 실적</h2>
+      <p class="sub">계약서에 남은 담당 코드 기준입니다. 고객 이름은 가려서 보여 줍니다.</p>
+      <div id="repBox"><p class="sub" style="margin:10px 0 0">불러오는 중…</p></div>
+      <p class="sub" style="margin-top:12px">영업자용 화면: <a href="../../sales/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">/sales/</a> (사이트 메뉴에는 걸지 않음)</p>
     </div>
   </div>
   <p class="foot"><a href="../">계약서 화면</a> · <a href="../../contact/">문의</a></p>
@@ -169,6 +207,222 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
       .then(function () { b.disabled = false; });
   });
 
+  /* ================= 홈페이지 진단 · 영업 실적 (운영자 전용) =================
+     읽는 곳: diagnoses(익명 카운터) · contracts(계약서, 운영자만 목록 허용) · data/sales.config.json
+     쓰기: 없음(읽기만). 주소·IP·브라우저 정보는 애초에 저장하지 않는다. */
+  var DIAG = { days: 7, rows: null, loading: false };
+  var REPS = { cfg: null, contracts: null, loading: false, open: '' };
+
+  function fbCfg() { return PC.store.fb || null; }
+  function idToken() { var u = PC.store.user || {}; return u.idToken || ''; }
+  function val(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('booleanValue' in v) return !!v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return v.timestampValue;
+    if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(function (k) { o[k] = val(f[k]); }); return o; }
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
+    return null;
+  }
+  function docOf(d) {
+    var o = {}, f = d.fields || {};
+    Object.keys(f).forEach(function (k) { o[k] = val(f[k]); });
+    o._id = String(d.name || '').split('/').pop();
+    return o;
+  }
+  async function runQuery(collection, opt) {
+    var fb = fbCfg();
+    if (!fb || !idToken()) return { error: 'nologin' };
+    await PC.auth.refresh().catch(function () {});
+    var url = 'https://firestore.googleapis.com/v1/projects/' + fb.projectId + '/databases/(default)/documents:runQuery?key=' + encodeURIComponent(fb.apiKey);
+    var sq = { from: [{ collectionId: collection }], limit: (opt && opt.limit) || 500 };
+    if (opt && opt.where) sq.where = opt.where;
+    if (opt && opt.orderBy) sq.orderBy = opt.orderBy;
+    var res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken() },
+      body: JSON.stringify({ structuredQuery: sq })
+    });
+    if (!res.ok) {
+      var j = await res.json().catch(function () { return null; });
+      return { error: (j && j.error && j.error.status) || ('HTTP ' + res.status) };
+    }
+    var arr = await res.json().catch(function () { return []; });
+    return { docs: (arr || []).filter(function (x) { return x && x.document; }).map(function (x) { return docOf(x.document); }) };
+  }
+  function wonK(n) { var v = Number(n) || 0; return v.toLocaleString('ko-KR'); }
+  function daysAgoMs(n) { return Date.now() - n * 864e5; }
+  function errLine(e) {
+    if (e === 'nologin') return '로그인이 필요해요.';
+    if (e === 'PERMISSION_DENIED') return '규칙에 막혔어요 — firebase/firestore.rules 를 배포해 주세요.';
+    return '불러오지 못했어요 (' + e + ')';
+  }
+
+  function diagInit() {
+    var btns = $('diagRange').querySelectorAll('.seg');
+    [].forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        [].forEach.call(btns, function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        DIAG.days = Number(b.getAttribute('data-days')) || 0;
+        diagLoad();
+      });
+    });
+    diagLoad();
+  }
+  async function diagLoad() {
+    var box = $('diagBox');
+    box.innerHTML = '<p class="sub" style="margin:10px 0 0">불러오는 중…</p>';
+    var opt = { limit: 1000, orderBy: [{ field: { fieldPath: 'atMs' }, direction: 'DESCENDING' }] };
+    if (DIAG.days) opt.where = { fieldFilter: { field: { fieldPath: 'atMs' }, op: 'GREATER_THAN_OR_EQUAL', value: { integerValue: String(daysAgoMs(DIAG.days)) } } };
+    var r = await runQuery('diagnoses', opt);
+    if (r.error) { box.innerHTML = '<p class="sub" style="margin:10px 0 0;color:var(--ps-warn)">' + PC.esc(errLine(r.error)) + '</p>'; return; }
+    renderDiag(r.docs || []);
+  }
+  var AXKEY = ['mobile', 'contact', 'goods', 'speed'];
+  var AXNAME = { mobile: '모바일', contact: '문의·계약', goods: '굿즈·키캡', speed: '속도·기본기' };
+  function renderDiag(rows) {
+    var box = $('diagBox');
+    var diags = rows.filter(function (x) { return (x.kind || 'diag') === 'diag'; });
+    var ctas = rows.filter(function (x) { return x.kind === 'cta'; });
+    if (!rows.length) { box.innerHTML = '<p class="sub" style="margin:10px 0 0">' + PC.esc((window.__diagCfg ? '' : '') || '아직 이 기간에 쌓인 진단이 없어요.') + '</p>'; return; }
+    var sums = {}, cnts = {};
+    AXKEY.forEach(function (k) { sums[k] = 0; cnts[k] = 0; });
+    var buckets = [0, 0, 0, 0], unmeasured = 0;
+    diags.forEach(function (d) {
+      var s = d.scores || {};
+      AXKEY.forEach(function (k) { var v = Number(s[k]); if (v != null && v >= 0) { sums[k] += v; cnts[k]++; } });
+      var t = Number(d.total);
+      if (t == null || t < 0) unmeasured++;
+      else if (t < 40) buckets[0]++;
+      else if (t < 60) buckets[1]++;
+      else if (t < 80) buckets[2]++;
+      else buckets[3]++;
+    });
+    var avgs = AXKEY.map(function (k) { return { k: k, avg: cnts[k] ? Math.round(sums[k] / cnts[k]) : null, n: cnts[k] }; });
+    var weak = avgs.filter(function (a) { return a.avg != null; }).sort(function (a, b) { return a.avg - b.avg; });
+    var ctaTo = {};
+    ctas.forEach(function (c) { var t = c.to || '?'; ctaTo[t] = (ctaTo[t] || 0) + 1; });
+    var totalMeasured = diags.filter(function (d) { return Number(d.total) >= 0; });
+    var avgTotal = totalMeasured.length ? Math.round(totalMeasured.reduce(function (s, d) { return s + Number(d.total); }, 0) / totalMeasured.length) : null;
+
+    var h = '<div class="dgrid">';
+    h += '<div class="dcell"><b>' + diags.length + '</b><i>진단 건수</i></div>';
+    h += '<div class="dcell"><b>' + (avgTotal == null ? '-' : avgTotal) + '</b><i>평균 총점</i></div>';
+    h += '<div class="dcell"><b>' + (ctaTo.contact || 0) + '</b><i>상담 클릭</i></div>';
+    h += '<div class="dcell"><b>' + (ctaTo.contract || 0) + '</b><i>견적 클릭</i></div>';
+    h += '</div>';
+    h += '<h3 style="font-size:13px;margin:14px 0 0">축별 평균</h3><ul class="rank">';
+    avgs.forEach(function (a) {
+      h += '<li><span>' + PC.esc(AXNAME[a.k]) + '</span><b>' + (a.avg == null ? '못 잼' : a.avg + '점') + ' <span style="color:#8E7C88;font-weight:600">(' + a.n + '건)</span></b></li>';
+    });
+    h += '</ul>';
+    h += '<p class="mini">가장 약한 축: ' + (weak.length ? ('<b>' + PC.esc(AXNAME[weak[0].k]) + '</b> (' + weak[0].avg + '점) → ' + PC.esc(AXNAME[weak[1].k] || '') ) : '아직 없음') + '</p>';
+    h += '<h3 style="font-size:13px;margin:14px 0 0">총점 분포</h3><ul class="rank">';
+    ['0~39', '40~59', '60~79', '80~100'].forEach(function (lab, i) { h += '<li><span>' + lab + '</span><b>' + buckets[i] + '건</b></li>'; });
+    if (unmeasured) h += '<li><span>점수 없음(못 잼)</span><b>' + unmeasured + '건</b></li>';
+    h += '</ul>';
+    h += '<p class="mini">상담·견적 화면으로 넘긴 클릭만 셉니다. 상담 제출·계약 완료까지는 개인정보 없이 잇지 않아서 <b>연결 추적 없음</b>입니다.</p>';
+    h += '<h3 style="font-size:13px;margin:14px 0 0">최근 진단</h3>';
+    h += '<table class="tb"><thead><tr><th>시각</th><th class="r">모바일</th><th class="r">문의</th><th class="r">굿즈</th><th class="r">속도</th><th class="r">총점</th></tr></thead><tbody>';
+    h += diags.slice(0, 12).map(function (d) {
+      var s = d.scores || {};
+      var at = d.atMs ? new Date(Number(d.atMs)) : null;
+      var when = at ? (at.getMonth() + 1) + '/' + at.getDate() + ' ' + ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2) : '-';
+      function cell(k) { var v = Number(s[k]); return (v == null || v < 0) ? '-' : v; }
+      return '<tr><td>' + PC.esc(when) + '</td><td class="r">' + cell('mobile') + '</td><td class="r">' + cell('contact') + '</td><td class="r">' + cell('goods') + '</td><td class="r">' + cell('speed') + '</td><td class="r"><b>' + (Number(d.total) < 0 ? '-' : d.total) + '</b></td></tr>';
+    }).join('');
+    h += '</tbody></table>';
+    h += '<p class="mini">주소는 저장하지 않으므로 목록에 표시하지 않습니다.</p>';
+    box.innerHTML = h;
+  }
+
+  async function repInit() {
+    var box = $('repBox');
+    box.innerHTML = '<p class="sub" style="margin:10px 0 0">불러오는 중…</p>';
+    var cfg = null;
+    try { cfg = await fetch(PC.ROOT + 'data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); } catch (e) {}
+    REPS.cfg = cfg || { tiers: [], reps: [] };
+    var r = await runQuery('contracts', { limit: 500, orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }] });
+    if (r.error) { box.innerHTML = '<p class="sub" style="margin:10px 0 0;color:var(--ps-warn)">' + PC.esc(errLine(r.error)) + '</p>'; return; }
+    REPS.contracts = r.docs || [];
+    renderReps();
+  }
+  function renderReps() {
+    var box = $('repBox'), cfg = REPS.cfg || { tiers: [], reps: [] }, list = REPS.contracts || [];
+    var tiers = (cfg.tiers || []).slice().sort(function (a, b) { return (a.order || 9) - (b.order || 9); });
+    var now = new Date(), thisM = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+    function ymOf(d) { return String(d.createdAt || '').slice(0, 7); }
+    function totalOf(d) { var a = d.amounts || {}; return Number(a.total) || 0; }
+    function group(keyFn) {
+      var map = {};
+      list.forEach(function (d) {
+        var k = keyFn(d);
+        if (!map[k]) map[k] = { n: 0, sum: 0, mn: 0, ms: 0 };
+        map[k].n++; map[k].sum += totalOf(d);
+        if (ymOf(d) === thisM) { map[k].mn++; map[k].ms += totalOf(d); }
+      });
+      return map;
+    }
+    var byRep = group(function (d) { return (d.repCode || '__none'); });
+    var byTier = group(function (d) { var t = d.repTier || ''; return t || '__none'; });
+    var cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    var recent30 = list.filter(function (d) { return String(d.createdAt || '').slice(0, 10) >= cutoff; }).length;
+    var none = byRep.__none || { n: 0, sum: 0, mn: 0, ms: 0 };
+
+    var h = '<div class="dgrid"><div class="dcell"><b>' + list.length + '</b><i>계약·견적(최근 500)</i></div>';
+    h += '<div class="dcell"><b>' + recent30 + '</b><i>최근 30일</i></div>';
+    h += '<div class="dcell"><b>' + none.n + '</b><i>코드 없는 계약</i></div>';
+    h += '<div class="dcell"><b>' + wonK(none.sum) + '</b><i>코드 없는 금액(원)</i></div></div>';
+
+    h += '<h3 style="font-size:13px;margin:14px 0 0">등급별 합계</h3><table class="tb"><thead><tr><th>등급</th><th class="r">건수</th><th class="r">금액</th><th class="r">이번 달</th></tr></thead><tbody>';
+    tiers.forEach(function (t) {
+      var g = byTier[t.id] || { n: 0, sum: 0, mn: 0, ms: 0 };
+      h += '<tr><td>' + PC.esc(t.name) + ' <span style="color:#8E7C88">' + (t.rate != null ? t.rate + '%' : '') + '</span></td><td class="r">' + g.n + '</td><td class="r">' + wonK(g.sum) + '</td><td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td></tr>';
+    });
+    if (byTier.__none) h += '<tr><td>등급 없음(옛 계약·코드 없음)</td><td class="r">' + byTier.__none.n + '</td><td class="r">' + wonK(byTier.__none.sum) + '</td><td class="r">' + byTier.__none.mn + '건 · ' + wonK(byTier.__none.ms) + '</td></tr>';
+    h += '</tbody></table>';
+
+    h += '<h3 style="font-size:13px;margin:14px 0 0">영업자별</h3><table class="tb"><thead><tr><th>이름</th><th>등급</th><th class="r">이번 달</th><th class="r">전체</th></tr></thead><tbody>';
+    (cfg.reps || []).forEach(function (rp) {
+      var t = tiers.filter(function (x) { return x.id === rp.tier; })[0];
+      var g = byRep[String(rp.code).toUpperCase()] || { n: 0, sum: 0, mn: 0, ms: 0 };
+      h += '<tr class="rep" data-code="' + PC.esc(String(rp.code).toUpperCase()) + '"><td>' + PC.esc(rp.name) + ' ' + PC.esc(rp.title || '') + '</td><td>' + PC.esc(t ? t.name : '') + '</td>' +
+        '<td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td><td class="r">' + g.n + '건 · ' + wonK(g.sum) + '</td></tr>';
+    });
+    /* sales.config.json 에 없는 코드(지난 코드·삭제된 코드)도 숨기지 않고 따로 보여 준다 */
+    var known = {};
+    (cfg.reps || []).forEach(function (rp) { known[String(rp.code).toUpperCase()] = 1; });
+    Object.keys(byRep).forEach(function (code) {
+      if (code === '__none' || known[code]) return;
+      var g = byRep[code];
+      h += '<tr class="rep" data-code="' + PC.esc(code) + '"><td>' + PC.esc(code) + ' <span style="color:#8E7C88">(목록에 없는 코드)</span></td><td>-</td>' +
+        '<td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td><td class="r">' + g.n + '건 · ' + wonK(g.sum) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<p class="mini">표에서 이름을 누르면 최근 계약 5건(고객 이름 가림)을 보여 줍니다. 금액은 계약서의 합계(실 납부액) 기준입니다.</p>';
+    h += '<div id="repDetail"></div>';
+    box.innerHTML = h;
+    [].forEach.call(box.querySelectorAll('tr.rep'), function (tr) {
+      tr.addEventListener('click', function () { renderRepDetail(tr.getAttribute('data-code')); });
+    });
+  }
+  function renderRepDetail(code) {
+    var list = (REPS.contracts || []).filter(function (d) { return String(d.repCode || '').toUpperCase() === code; });
+    var box = $('repDetail');
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="mini">이 코드로 저장된 계약이 없어요.</p>'; return; }
+    function mask(n) { var s = String(n || '').trim(); return s.length > 1 ? s.slice(0, 1) + '○○' : s; }
+    box.innerHTML = '<h3 style="font-size:13px;margin:12px 0 0">' + PC.esc(code) + ' 최근 계약</h3><table class="tb"><thead><tr><th>일자</th><th>문서번호</th><th>고객</th><th class="r">금액</th><th>상태</th></tr></thead><tbody>' +
+      list.slice(0, 5).map(function (d) {
+        return '<tr><td>' + PC.esc(String(d.createdAt || '').slice(0, 10)) + '</td><td>' + PC.esc(d.docNo || '-') + '</td><td>' +
+          PC.esc(mask((d.customer || {}).company || (d.customer || {}).rep)) + '</td><td class="r">' + wonK((d.amounts || {}).total) + '</td><td>' + PC.esc(d.status === 'signed' ? '서명' : '대기') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   (async function () {
     show('loading');
     await PC.init();
@@ -179,6 +433,7 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
     if (String(u.email).toLowerCase() !== OPERATOR) { show('denied'); return; }
     $('who').textContent = u.email;
     show('panel'); renderCfg(); renderLog();
+    diagInit(); repInit();
   })();
 })();
 </script>
