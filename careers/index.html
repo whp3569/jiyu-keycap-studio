@@ -503,7 +503,8 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     $('fMsg').textContent = '접수 중이에요. 잠시만 기다려 주세요.';
 
     window.ParisApply.save('careers', {
-      name: name, phone: phone, email: email, area: area, intro: intro, wantAccount: wantAccount
+      /* 활동 가능 지역은 선택 칸 — 비워 두면 '미정'으로 접수한다(접수 규칙이 빈 값을 받지 않는다) */
+      name: name, phone: phone, email: email, area: area || '미정', intro: intro, wantAccount: wantAccount
     }).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = '지원서 제출하기'; }
       $('fMsg').textContent = '';
