@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "updated_at": "2026-11-29",
-  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSf4Rlb2HUXxME7BCYMdoWuSA2ZwWP5NWq6hyGcYVak_CiPn3w/viewform",
+  "form_url": "",
   "review_days": 1,
-  "note": "지원 접수용 구글 폼 주소를 여기에 넣으면 /careers/ 제출이 폼으로도 이어집니다. 비어 있으면 기기 저장 + 전화 안내로 동작합니다.",
+  "note": "빈 값이면 페이지 안 폼으로 접수한다(기기 저장 + 문자·전화 안내). Firestore 저장으로 옮기는 중.",
   "retention_months": 3
 }
