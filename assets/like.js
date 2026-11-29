@@ -14,9 +14,14 @@
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
   function store(k) {
-    try { return localStorage.getItem('ps-like-' + k) === '1'; } catch (e) { return false; }
+    try { return localStorage.getItem('like-' + k) === '1' || localStorage.getItem('ps-like-' + k) === '1'; } catch (e) { return false; }
   }
-  function mark(k, on) { try { if (on) localStorage.setItem('ps-like-' + k, '1'); else localStorage.removeItem('ps-like-' + k); } catch (e) {} }
+  function mark(k, on) {
+    try {
+      if (on) { localStorage.setItem('like-' + k, '1'); localStorage.removeItem('ps-like-' + k); }
+      else { localStorage.removeItem('like-' + k); localStorage.removeItem('ps-like-' + k); }
+    } catch (e) {}
+  }
   function api(verb, k) {
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
@@ -28,7 +33,7 @@
   function build(el) {
     var k = String(el.getAttribute('data-like') || '').replace(/[^a-z0-9-]/gi, '');
     if (!k || el.querySelector('.ps-like')) return;
-    var label = el.getAttribute('data-like-label') || '이 작품이 좋아요';
+    var label = el.getAttribute('data-like-label') || '좋아요';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ps-like';
@@ -61,5 +66,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  window.ParisLike = { mount: build };
+  window.ParisLike = { mount: build, count: function (k) { return api('get', keyOf(k)); }, keyOf: keyOf };
+  function keyOf(k) { return String(k || '').replace(/[^a-z0-9-]/gi, ''); }
 })();

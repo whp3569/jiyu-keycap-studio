@@ -1,10 +1,11 @@
 {
-  "schema": 1,
+  "schema": 2,
   "updated_at": "2026-11-29",
   "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSdB-4vxAtM3GN5uS4Uroi07KBKjXENVwkdb6YvL56VhXegZAg/viewform",
   "form_id": "1m0xEOHSGnIjM3xQLJ85jJOntYB1hOX9iklYD9pSa8X4",
   "title": "파리 게임·사진 공모전",
   "title_en": "PARIS GAME AWARD",
+  "grades": ["대상", "금상", "은상", "동상"],
   "categories": [
     {
       "id": "restaurant",
@@ -35,35 +36,46 @@
     {
       "award": "대상",
       "count": 1,
-      "item": "스타벅스 상품권 2만 원"
+      "item": "스타벅스 상품권 8,000원",
+      "amount_krw": 8000
     },
     {
-      "award": "우수",
-      "count": 2,
-      "item": "스타벅스 상품권 1만 원"
+      "award": "금상",
+      "count": 1,
+      "item": "스타벅스 상품권 5,000원",
+      "amount_krw": 5000
+    },
+    {
+      "award": "은상",
+      "count": 1,
+      "item": "스타벅스 상품권 3,000원",
+      "amount_krw": 3000
+    },
+    {
+      "award": "동상",
+      "count": 1,
+      "item": "스타벅스 상품권 1,000원",
+      "amount_krw": 1000
     }
   ],
-  "prize_total": "4만 원",
-  "prize_note": "상품권은 사정에 따라 변경될 수 있습니다.",
+  "prize_total": "1만 7,000원",
+  "prize_total_krw": 17000,
+  "prize_note": "시상안은 매장 사정에 따라 바뀔 수 있어요.",
+  "prize_notice_line": "시상안은 매장 사정에 따라 바뀔 수 있어요.",
   "claim": "상품권은 파리 목동점 매장에서 직접 수령합니다 (영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호)",
   "claim_unreceived": "수령 기한과 미수령 처리 방침은 추후 공지합니다.",
   "schedule_note": "출품 마감과 발표 일정은 추후 공지합니다.",
-  "note": "시상안은 사장 승인 값입니다(대상 1명 2만 원·우수 2명 1만 원, 총 4만 원). 부문이 늘어난 뒤의 상금 나눔은 reports/contest-photo-prize.md 두 안으로 보고만 했고, 사장 확정 전에는 금액을 바꾸지 않습니다. 상품권 실제 구매·지급은 별도 승인 후 진행합니다.",
+  "note": "등급은 두 글자 넉 단계(대상·금상·은상·동상)로 단순화했습니다. 게임 부문 금액은 사장 승인 값입니다(대상 8,000원·금상 5,000원·은상 3,000원·동상 1,000원, 총 1만 7,000원). 금액·등급은 이 파일만 고치면 공모전 페이지 시상표가 따라옵니다. 상품권 실제 구매·지급은 돈이 나가는 일이라 별도 승인 뒤 진행합니다.",
   "prizes_by_category": {
     "게임": {
       "prizes": [
-        {
-          "award": "대상",
-          "count": 1,
-          "item": "스타벅스 상품권 2만 원"
-        },
-        {
-          "award": "우수",
-          "count": 2,
-          "item": "스타벅스 상품권 1만 원"
-        }
+        { "award": "대상", "count": 1, "item": "스타벅스 상품권 8,000원", "amount_krw": 8000 },
+        { "award": "금상", "count": 1, "item": "스타벅스 상품권 5,000원", "amount_krw": 5000 },
+        { "award": "은상", "count": 1, "item": "스타벅스 상품권 3,000원", "amount_krw": 3000 },
+        { "award": "동상", "count": 1, "item": "스타벅스 상품권 1,000원", "amount_krw": 1000 }
       ],
-      "total": "4만 원",
+      "total": "1만 7,000원",
+      "total_krw": 17000,
       "status": "확정"
     },
     "사진": {

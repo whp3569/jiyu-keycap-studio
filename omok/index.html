@@ -26,6 +26,17 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .ps-shell{padding-left:12px;padding-right:12px}
 @media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
 .h-ico{width:22px;height:22px;margin-left:4px;vertical-align:-4px;color:var(--ps-deep)}
+/* 제목 — 글자마다 굵기가 섞이지 않게 한 가지 굵은 글씨로 통일 (2026-11-29) */
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+
+/* ── 머리말 줄: 조회수 · 포인트 · 좋아요 ─────────────────── */
+.play-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0}
+.play-meta .pm-hits{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:11.5px;font-weight:800;color:var(--ps-dim)}
+.play-meta .pm-hits b{color:var(--ps-ink2);font-size:12.5px}
+.play-meta .pm-pts{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:#FFF6E4;border:1px solid #EBD3A8;color:#7A5A10;font-size:12px;font-weight:800;white-space:nowrap}
+.play-meta .pm-like{display:inline-flex;margin-left:auto}
+.play-meta .ps-like{margin:0 !important}
 
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ps-line);
   background:#fff;color:var(--ps-ink2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
@@ -61,9 +72,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .acts2 .status.win b{font-family:var(--ps-disp);font-weight:400;font-size:16px}
 
 /* ── 조작 ─────────────────────────────────── */
-.acts2{display:flex;align-items:center;gap:8px;margin:10px 0 0}
-.acts2 .status{flex:1 1 auto;min-width:0;font-size:12px;color:var(--ps-ink2);line-height:1.45}
+.acts2{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0}
+.acts2 .stx{flex:1 1 auto;min-width:0}
+.acts2 .status{margin:0;font-size:12px;color:var(--ps-ink2);line-height:1.45}
 .acts2 .status b{color:var(--ps-deep)}
+.acts2 .pv-hint{margin:3px 0 0;font-size:10.5px;color:var(--ps-dim);line-height:1.45}
+.acts2 .btns .btn.off{opacity:.45}
 .acts2 .btns{display:flex;gap:6px;flex:none}
 .acts2 .btns .btn,.acts2 .btns .btn-main{padding:0 12px;font-size:12.5px;min-height:46px}
 
@@ -95,13 +109,19 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     </div>
   </header>
 
-  <nav class="ps-chips" aria-label="놀이 마당">
+  <nav class="ps-chips" aria-label="놀이 마당" data-play-nav>
     <a href="../yut/">🪵 윷놀이</a>
     <a href="../omok/" class="on" aria-current="page">⚫ 오목</a>
     <a href="../ladder/">🎢 사다리</a>
     <a href="../karaoke/">🎤 노래방</a>
     <a href="../clover/">🍀 클로버</a>
   </nav>
+
+  <div class="play-meta">
+    <span class="pm-hits" data-hits hidden></span>
+    <span class="pm-pts" data-points></span>
+    <span class="pm-like" data-like="omok" data-like-label="좋아요"></span>
+  </div>
 
   <div class="play">
   <div class="bar2">
@@ -124,9 +144,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   </div>
 
   <div class="acts2">
-    <p class="status" id="status" role="status" aria-live="polite"><b>흑</b> 차례예요. 판을 눌러 돌을 놓으세요.</p>
+    <div class="stx">
+      <p class="status" id="status" role="status" aria-live="polite"><b>흑</b> 차례예요. 판을 눌러 돌을 놓으세요.</p>
+      <p class="pv-hint" id="pvHint">흑부터, 판을 눌러 놓아요</p>
+    </div>
     <div class="btns">
-      <button type="button" class="btn" id="undoBtn" disabled>무르기</button>
+      <button type="button" class="btn" id="undoBtn" disabled>무르기 ×0</button>
       <button type="button" class="btn-main" id="againBtn">한 판 더</button>
     </div>
   </div>
@@ -139,6 +162,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <li>가로·세로·대각선 어느 쪽이든 <b>다섯 개를 먼저 이으면</b> 이겨요.</li>
       <li>금수(삼삼·사사·장목) 없이 <b>초보자용</b>으로 자유롭게 둡니다.</li>
       <li>잘못 두었으면 <b>무르기</b>로 마지막 한 수를 되돌립니다.</li>
+      <li><b>무르기 토큰</b>은 한 판을 이기면 그쪽(흑·백)이 1개씩 받아요. 모아 둔 토큰은 이 기기에 저장됩니다.</li>
     </ul>
     <p class="ps-note">한 기기를 돌려 가며 두는 연습용 판입니다. 점수·순위·금전은 없습니다.</p>
   </section>
@@ -154,6 +178,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
+<script src="../assets/points.js"></script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script>
 (function () {
   'use strict';
@@ -166,6 +193,28 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var againBtn = document.getElementById('againBtn');
   var sideB = document.getElementById('sideB'), sideW = document.getElementById('sideW');
   var cntB = document.getElementById('cntB'), cntW = document.getElementById('cntW');
+  var hintEl = document.getElementById('pvHint');
+
+  /* ── 무르기 토큰 — 이긴 쪽이 1개씩 받는다. 이 기기에 저장. ── */
+  var TOKKEY = { 1: 'omok-tokens-B', 2: 'omok-tokens-W' };
+  var tokens = { 1: 0, 2: 0 };
+  function tokLoad(c) {
+    try { var v = parseInt(localStorage.getItem(TOKKEY[c]), 10); return isFinite(v) && v > 0 ? v : 0; }
+    catch (e) { return 0; }
+  }
+  function tokSave(c) { try { localStorage.setItem(TOKKEY[c], String(tokens[c])); } catch (e) {} }
+  tokens[1] = tokLoad(1); tokens[2] = tokLoad(2);
+
+  function setHint(t) { if (hintEl) hintEl.textContent = t; }
+  function undoWho() { return moves.length ? moves[moves.length - 1].c : turn; }
+  function canUndo() { return !over && moves.length >= 2 && (tokens[undoWho()] | 0) > 0; }
+  function paintUndo() {
+    var c = undoWho();
+    undoBtn.textContent = '무르기 ×' + (tokens[c] | 0);
+    undoBtn.disabled = moves.length < 2;
+    undoBtn.classList.toggle('off', !canUndo());
+    undoBtn.setAttribute('aria-label', '무르기 — 남은 토큰 ' + (tokens[c] | 0) + '개');
+  }
 
   var S = [];        /* S[y][x] = 0 없음 · 1 흑 · 2 백 */
   var moves = [];    /* {x,y,c} */
@@ -187,6 +236,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     moves = []; turn = 1; over = false; winLine = []; winner = 0; hover = null;
     board.classList.remove('over');
     undoBtn.disabled = true;
+    setHint('흑부터, 판을 눌러 놓아요');
     update();
   }
 
@@ -329,16 +379,20 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       board.classList.add('over');
       statusEl.classList.add('win');
       statusEl.innerHTML = '🏆 <b>' + (turn === 1 ? '흑' : '백') + ' 승리!</b> ' + moves.length + '수 만에 다섯 개를 이었어요. <b>한 판 더</b>로 다시 두세요.';
+      tokens[turn] = (tokens[turn] | 0) + 1; tokSave(turn);
+      setHint('토큰 1개를 받았어요');
+      try { if (window.ParisPoints) window.ParisPoints.earn(10, 'omok', '오목 한 판 이김'); } catch (e) {}
     } else if (moves.length === N * N) {
       over = true; winner = 0;
       board.classList.add('over');
       statusEl.classList.add('win');
       statusEl.innerHTML = '<b>무승부</b> — 판이 가득 찼어요.';
+      setHint('판을 다 채워서 비겼어요');
+      try { if (window.ParisPoints) window.ParisPoints.earn(5, 'omok', '오목 한 판 마침'); } catch (e) {}
     } else {
       turn = 3 - turn;
       statusEl.innerHTML = '<b>' + (turn === 1 ? '흑' : '백') + '</b> 차례예요. 판을 눌러 돌을 놓으세요.';
     }
-    undoBtn.disabled = moves.length === 0;
     update();
   }
 
@@ -363,17 +417,21 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   }
 
   function undo() {
-    if (!moves.length) return;
+    if (!canUndo()) {
+      if (moves.length >= 2 && ((tokens[undoWho()] | 0) === 0)) setHint('이긴 판에서 토큰을 받아요');
+      return;
+    }
     var m = moves.pop();
     S[m.y][m.x] = 0;
+    tokens[m.c] = (tokens[m.c] | 0) - 1; tokSave(m.c);
     if (over) {
       over = false; winner = 0; winLine = [];
-        board.classList.remove('over');
+      board.classList.remove('over');
     }
     turn = m.c;
     statusEl.classList.remove('win');
     statusEl.innerHTML = '<b>' + (turn === 1 ? '흑' : '백') + '</b> 차례예요. 마지막 한 수를 무렀어요.';
-    undoBtn.disabled = moves.length === 0;
+    setHint('무르기 1개를 썼어요');
     update();
   }
 
@@ -384,6 +442,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     cntW.textContent = nw + '수';
     sideB.classList.toggle('on', !over && turn === 1);
     sideW.classList.toggle('on', !over && turn === 2);
+    paintUndo();
     draw();
   }
 
@@ -392,6 +451,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     reset();
     statusEl.classList.remove('win');
     statusEl.innerHTML = '<b>흑</b> 차례예요. 판을 눌러 돌을 놓으세요.';
+    setHint('흑부터, 판을 눌러 놓아요');
   });
   window.addEventListener('resize', function () { layout(); });
   if (window.ResizeObserver) new ResizeObserver(function () { layout(); }).observe(board);

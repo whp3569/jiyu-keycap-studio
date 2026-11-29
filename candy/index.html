@@ -26,6 +26,17 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   radial-gradient(520px 360px at -6% 6%,rgba(255,246,223,.6),transparent 60%);}
 .ps-shell{padding-left:12px;padding-right:12px}
 @media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+/* 제목 — 글자마다 굵기가 섞이지 않게 한 가지 굵은 글씨로 통일 (2026-11-29) */
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+
+/* ── 머리말 줄: 조회수 · 포인트 · 좋아요 ─────────────────── */
+.play-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0}
+.play-meta .pm-hits{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:11.5px;font-weight:800;color:var(--ps-dim)}
+.play-meta .pm-hits b{color:var(--ps-ink2);font-size:12.5px}
+.play-meta .pm-pts{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:#FFF6E4;border:1px solid #EBD3A8;color:#7A5A10;font-size:12px;font-weight:800;white-space:nowrap}
+.play-meta .pm-like{display:inline-flex;margin-left:auto}
+.play-meta .ps-like{margin:0 !important}
 
 .game{margin:8px auto 0;max-width:460px;background:#fff;border:3px solid #FFC7DD;border-radius:28px;
   padding:16px;box-shadow:0 14px 34px rgba(178,86,125,.16)}
@@ -73,7 +84,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   <header class="ps-head">
     <div class="logo" aria-hidden="true"><span>과</span></div>
     <div class="titles">
-      <h1 style="margin:0;font-size:20px">마법 과자성 방탈출</h1>
+      <h1 style="margin:0">마법 과자성 방탈출</h1>
       <div class="sub">지유가 만든 방탈출 · 한 판 5분</div>
     </div>
     <div class="acts">
@@ -82,16 +93,20 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
     </div>
   </header>
 
-  <nav class="ps-chips" aria-label="놀이 마당">
+  <nav class="ps-chips" aria-label="놀이 마당" data-play-nav>
     <a href="../yut/">🪵 윷놀이</a>
     <a href="../omok/">⚫ 오목</a>
     <a href="../ladder/">🎢 사다리</a>
-    <a href="../keycap/">🍓 말랑 키캡</a>
-    <a href="../piano/">🎹 피아노</a>
     <a href="../karaoke/">🎤 노래방</a>
     <a href="../clover/">🍀 클로버</a>
     <a href="./" class="on" aria-current="page">🏰 과자성</a>
   </nav>
+
+  <div class="play-meta">
+    <span class="pm-hits" data-hits hidden></span>
+    <span class="pm-pts" data-points></span>
+    <span class="pm-like" data-like="candy" data-like-label="좋아요"></span>
+  </div>
 
   <section class="game" aria-label="마법 과자성 방탈출 게임">
     <div class="g-head">
@@ -109,7 +124,6 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
       </div>
       <div id="say" class="say" aria-live="polite"></div>
     </div>
-  <button type="button" id="likeBtn" data-like="candy" class="g-btn like-btn">💗 좋아요</button>
   <button type="button" id="hintBtn" class="g-btn hint-btn">💡 힌트 보기</button>
   </section>
 
@@ -275,6 +289,7 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   function win() {
     SCREEN = 'win';
     hintBtn.style.display = 'none';
+    try { if (window.ParisPoints) window.ParisPoints.earn(5, 'candy', '방탈출 성공'); } catch (e) {}
     render('🎉🏰✨',
       '<b>탈출 성공!!</b><br>마법 과자성 밖으로 무사히 나왔어요!<br>이 게임은 지유가 만들었어요. 오늘도 지유와 친구분께 행운만 가득하길 바라요 🍀77777',
       [{ label: '🔄 처음부터 다시 하기', primary: true, fn: reset }], '탈출 완료!');
@@ -289,14 +304,15 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
 
   /* 나가기 확인 — 놀이 마당으로 넘어가면 아이가 하던 걸 잃은 느낌이 들지 않게 */
   var leave = $('leave'), leaveHref = '../yut/';
-  Array.prototype.forEach.call(document.querySelectorAll('.leave-go, .ps-chips a:not(.on)'), function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      leaveHref = a.getAttribute('href') || '../yut/';
-      $('goBtn').textContent = a.textContent.trim() + ' 가기';
-      leave.classList.add('on');
-      $('stayBtn').focus();
-    });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.leave-go, .ps-chips a') : null;
+    if (!a) return;
+    if (a.classList.contains('on')) return;        /* 지금 페이지는 그대로 */
+    e.preventDefault();
+    leaveHref = a.getAttribute('href') || '../yut/';
+    $('goBtn').textContent = a.textContent.trim() + ' 가기';
+    leave.classList.add('on');
+    $('stayBtn').focus();
   });
   $('stayBtn').addEventListener('click', function () { leave.classList.remove('on'); });
   $('goBtn').addEventListener('click', function () { window.location.href = leaveHref; });
@@ -326,7 +342,8 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
   input.addEventListener('input', function () { input.value = input.value.replace(/[^0-9]/g, '').slice(0, 3); });
 
   if (load()) {
-    $('resumeNote').hidden = false;
+    var rn = $('resumeNote');
+    if (rn) rn.hidden = false;
     ({ room1: room1, desk: desk, shelf: shelf, door1: door1, win: win }[SCREEN] || room1)();
   } else {
     room1();
@@ -334,6 +351,8 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
 })();
 </script>
 <script src="../assets/like.js"></script>
+<script src="../assets/points.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script src="../assets/page-guard.js" defer></script>

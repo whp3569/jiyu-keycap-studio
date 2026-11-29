@@ -72,6 +72,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .gcard b{display:block;font-size:13px}
 .gcard span{display:block;font-size:11px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
 .gcard i{display:block;font-style:normal;font-size:10px;color:var(--ps-deep);font-weight:800;margin-top:6px}
+.gcard .gstat{color:#7A6470;font-weight:800;font-size:10.5px;margin-top:4px}
 .empty{background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);padding:18px 14px;text-align:center}
 .empty b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:16px}
 .empty span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:3px}
@@ -87,11 +88,46 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .gcard.guide{border-style:dashed;color:#6C5A76}
 .gcard.guide .gth{font-size:22px;font-weight:800;color:#B48AA0}
 .gcard.guide .gb span{line-height:1.6}
+.prize-notice{margin:10px 0 0;padding:8px 11px;border-radius:10px;background:#FFF8E1;
+ border:1px solid #EBD3A8;color:#7A5A10;font-size:11.5px;font-weight:800;line-height:1.6}
 
 .catgroup{display:block}
 .cglabel{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:12.5px;color:var(--ps-deep);margin:8px 0 6px}
 .catgroup + .catgroup{margin-top:10px}
 .cat .ico.i4{background:linear-gradient(150deg,#FFF0F6,#E9F3FF)}
+
+/* ── '공모전이 뭐예요?' — 위에서 내려오는 설명 패널 (키캡·피아노 설정 패널과 같은 방식) ── */
+.cw-pull{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:56px;margin:8px 0 0;
+ padding:7px 14px 9px;border:1px solid var(--ps-line2);border-radius:16px;
+ background:linear-gradient(160deg,#FFF6FA,#FFF3E3);color:var(--ps-deep);
+ font:inherit;font-size:13.5px;font-weight:800;line-height:1.35;cursor:pointer;touch-action:none;
+ -webkit-user-select:none;user-select:none}
+.cw-pull .cw-grab{display:block;width:38px;height:5px;border-radius:3px;background:rgba(143,65,98,.3)}
+.cw-pull i{font-style:normal;font-size:11px;opacity:.8}
+.cw-pull:focus-visible{outline:3px solid rgba(180,87,122,.45);outline-offset:2px}
+.cw-dim{position:fixed;inset:0;z-index:129;background:rgba(59,42,50,.34);opacity:0;pointer-events:none;
+ transition:opacity .18s ease}
+.cw-dim.on{opacity:1;pointer-events:auto}
+.cw-panel{position:fixed;top:0;left:50%;width:100%;max-width:520px;z-index:130;
+ transform:translate(-50%,-100%) scale(.99);opacity:0;
+ background:var(--ps-paper);border-radius:0 0 20px 20px;padding:calc(6px + env(safe-area-inset-top)) 16px 16px;
+ box-shadow:0 14px 34px rgba(59,42,50,.22);
+ transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,box-shadow .28s cubic-bezier(.22,1,.36,1);
+ will-change:transform;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.cw-panel.on{transform:translate(-50%,0) scale(1);opacity:1}
+.cw-panel.dragging{transition:none}
+.cw-panel h2{font-family:var(--ps-font-body);font-weight:800;font-size:19px;margin:0 0 2px;letter-spacing:-.4px;color:var(--ps-ink)}
+.cw-panel p{margin:8px 0 0;font-size:13.5px;line-height:1.75;color:var(--ps-ink2)}
+.cw-panel p b{color:var(--ps-deep)}
+.cw-panel .cw-prize{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF6E4;
+ border:1px solid #EBD3A8;color:#7A5A10;font-weight:800;font-size:12.5px;line-height:1.6}
+.cw-handle{width:100%;height:22px;display:flex;align-items:center;justify-content:center;margin:0 0 4px;
+ touch-action:none;cursor:grab}
+.cw-handle span{display:block;width:38px;height:5px;border-radius:3px;background:var(--ps-line2)}
+.cw-handle:focus-visible{outline:2px solid var(--ps-deep);outline-offset:2px;border-radius:8px}
+.cw-close{width:100%;min-height:44px;margin-top:12px;border-radius:12px;border:1px solid var(--ps-line2);
+ background:#fff;color:var(--ps-deep);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cw-panel,.cw-dim{transition:none}}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
@@ -101,6 +137,11 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     <a href="../">‹ PARIS STUDIO</a>
     <nav aria-label="주요 화면"><a href="../">홈</a><a href="../keycap/">말랑 키캡 <i style="font-style:normal;font-size:9px;opacity:.75">눌러 보기</i></a><a href="../piano/">파리 피아노 <i style="font-style:normal;font-size:9px;opacity:.75">연주 게임</i></a><a href="./" aria-current="page">공모전</a><a href="../contact/">문의</a></nav>
   </div>
+
+  <button type="button" class="cw-pull" id="cwPull" aria-expanded="false" aria-controls="cwPanel">
+    <span class="cw-grab" aria-hidden="true"></span>
+    🎈 공모전이 뭐예요? <i aria-hidden="true">아래로 내려 보기 ⌄</i>
+  </button>
 
   <p class="kick">PARIS GAME AWARD</p>
   <h1>파리 게임·사진 공모전</h1>
@@ -135,14 +176,21 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 
   <section class="prizes" aria-labelledby="prizeTitle">
     <h2 id="prizeTitle">시상</h2>
-    <div class="prow"><b>게임 대상</b><span>1명 — 스타벅스 상품권 2만 원</span></div>
-    <div class="prow"><b>게임 우수</b><span>2명 — 스타벅스 상품권 1만 원</span></div>
-    <p class="ptotal">게임 부문 총 4만 원 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>
-    <div class="prow"><b>사진 대상</b><span>1명 — 말랑이 4개 (2만 원 상당)</span></div>
-    <div class="prow"><b>사진 금상</b><span>1명 — 말랑이 2개 (1만 원 상당)</span></div>
-    <div class="prow"><b>사진 은상</b><span>2명 — 말랑이 1개 (5천 원 상당)</span></div>
-    <p class="ptotal">사진 부문은 <b>말랑이 실물 8개 · 4만 원 상당</b>입니다. <b>말랑이 1개는 5,000원 정도</b>로 보고 정한 수량이고, 실제 상품은 매장에서 고를 수 있습니다. 사정에 따라 변경될 수 있으며, 가격이 조금 다르면 비슷한 가격대에서 개수를 맞춥니다. 현금으로 드리지 않습니다.</p>
-    <p class="ptotal">상품권은 사정에 따라 변경될 수 있습니다.</p>
+    <div id="prizeGame">
+      <div class="prow"><b>게임 대상</b><span>1명 — 스타벅스 상품권 8,000원</span></div>
+      <div class="prow"><b>게임 금상</b><span>1명 — 스타벅스 상품권 5,000원</span></div>
+      <div class="prow"><b>게임 은상</b><span>1명 — 스타벅스 상품권 3,000원</span></div>
+      <div class="prow"><b>게임 동상</b><span>1명 — 스타벅스 상품권 1,000원</span></div>
+      <p class="ptotal">게임 부문 총 <b>1만 7,000원</b> 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>
+    </div>
+    <div id="prizePhoto">
+      <div class="prow"><b>사진 대상</b><span>1명 — 말랑이 4개 (2만 원 상당)</span></div>
+      <div class="prow"><b>사진 금상</b><span>1명 — 말랑이 2개 (1만 원 상당)</span></div>
+      <div class="prow"><b>사진 은상</b><span>2명 — 말랑이 1개 (5천 원 상당)</span></div>
+      <div class="prow"><b>사진 동상</b><span>해당 없음</span></div>
+      <p class="ptotal">사진 부문은 <b>말랑이 실물 8개 · 4만 원 상당</b>입니다. <b>말랑이 1개는 5,000원 정도</b>로 보고 정한 수량이고, 실제 상품은 매장에서 고를 수 있습니다. 사정에 따라 변경될 수 있으며, 가격이 조금 다르면 비슷한 가격대에서 개수를 맞춥니다. 현금으로 드리지 않습니다.</p>
+    </div>
+    <p class="prize-notice" id="prizeNotice">시상안은 매장 사정에 따라 바뀔 수 있어요.</p>
     <div class="claim">
       <b>받는 곳</b> — 상품권과 말랑이 상품은 <b>파리 목동점 매장에서 직접 수령</b>합니다. 영업 08:00~21:00, 서울 양천구 목동중앙북로 33-20 1층 2호.
       <div class="ps-small" style="margin-top:4px">출품 마감과 발표 일정은 추후 공지합니다. 수령 기한과 미수령 처리 방침도 추후 공지합니다.</div>
@@ -188,7 +236,19 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   </footer>
 </div>
 
+<div class="cw-dim" id="cwDim" hidden></div>
+<section class="cw-panel" id="cwPanel" role="dialog" aria-modal="true" aria-labelledby="cwTitle" aria-hidden="true">
+  <div class="cw-handle" id="cwHandle" role="button" tabindex="0" aria-label="설명 접기 — 위로 쓸어 올리기"><span></span></div>
+  <h2 id="cwTitle">공모전이 뭐예요?</h2>
+  <p>공모전은 내가 만든 작품을 내서 겨루는 대회예요. 여기서는 지유처럼 게임을 만든 친구들이 자기 게임을 내요. 좋은 작품을 고르는 사람이 상을 정하고, 상은 만든 사람에게 칭찬과 선물이 돼요.</p>
+  <p>상을 받으면 <b>“내가 만든 걸 알아봐 줬다”</b>는 기분이 들어요. 못 받아도 낸 것만으로 멋진 일이에요.</p>
+  <p class="cw-prize">🏆 대상 — 상품권 8,000원<br>🥇 금상 — 상품권 5,000원<br>🥈 은상 — 상품권 3,000원<br>🥉 동상 — 상품권 1,000원<br><span style="font-weight:600">게임 부문 기준이에요. 상은 매장에서 직접 받아요.</span></p>
+  <button type="button" class="cw-close" id="cwClose">닫기</button>
+</section>
+
 <script src="../assets/site-nav.js"></script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script>
 (function () {
   'use strict';
@@ -198,6 +258,33 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
   })();
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]; }); }
 
+  /* 시상표 — data/contest.config.json 한 곳에서 그린다(금액·등급을 자주 바꿔도 페이지는 그대로) */
+  function prizeRows(list, prefix) {
+    return list.map(function (p) {
+      var n = Number(p.count) || 1;
+      return '<div class="prow"><b>' + esc(prefix + ' ' + (p.award || '')) + '</b><span>' +
+        esc(n + '명 — ' + (p.item || '')) + '</span></div>';
+    }).join('');
+  }
+  function renderPrizes(cfg) {
+    if (!cfg) return;
+    var by = cfg.prizes_by_category || {};
+    var gameList = (by['게임'] && by['게임'].prizes) || cfg.prizes || [];
+    var photoList = (by['사진'] && by['사진'].prizes) || [];
+    var g = document.getElementById('prizeGame');
+    var ph = document.getElementById('prizePhoto');
+    if (g && gameList.length) {
+      g.innerHTML = prizeRows(gameList, '게임') +
+        '<p class="ptotal">게임 부문 총 <b>' + esc(cfg.prize_total || '') + '</b> 규모 · 심사는 대표가 직접 합니다. 발표는 출품 마감 후 개별 연락과 갤러리 공지로 알립니다.</p>';
+    }
+    if (ph && photoList.length) {
+      var ptotal = (by['사진'] && by['사진'].total) ? '<p class="ptotal">사진 부문은 <b>' + esc(by['사진'].total) + '</b>입니다. 상품은 매장에서 고를 수 있고, 사정에 따라 변경될 수 있습니다. 현금으로 드리지 않습니다.</p>' : '';
+      ph.innerHTML = prizeRows(photoList, '사진') + ptotal;
+    }
+    var nt = document.getElementById('prizeNotice');
+    if (nt && cfg.prize_notice_line) nt.textContent = cfg.prize_notice_line;
+  }
+
   /* 설정·출품작·지유 작품 읽기 — 파일이 없거나 비면 있는 그대로(빈 상태) 보여 준다 */
   Promise.all([
     fetch('../data/contest.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -205,6 +292,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
     fetch('../data/jiyu-works.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     var cfg = res[0], ent = res[1], jiyu = res[2];
+    renderPrizes(cfg);
     if (cfg && cfg.form_url) {
       var b = document.getElementById('formBtn');
       if (b) b.href = cfg.form_url;
@@ -241,13 +329,131 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
         '<div class="gb"><b>' + esc(r.title || '제목 없음') + '</b>' +
         (r.badge || r.example ? '<span class="gbadge">' + esc(r.badge || '보기 견본') + '</span>' : '') +
         '<span>' + esc(r.desc || '') + '</span>' +
+        '<span class="gstat" data-work-stat data-url="' + esc(href) + '" hidden></span>' +
         '<i>' + esc([r.cat, r.date].filter(Boolean).join(' · ')) + (href ? ' · 열어 보기 ›' : '') + '</i>' +
         (r.example ? '<em class="gsample">심사 대상이 아닌 보기 견본입니다</em>' : '') + '</div></a>';
     }).join('') + guide;
+    try { if (window.ParisWorks) window.ParisWorks.fillStats(); } catch (e) {}
   }).catch(function () {});
 })();
 </script>
 <script src="../assets/site-footer.js"></script>
+<script>
+/* '공모전이 뭐예요?' — 위에서 내려오는 설명 패널 (키캡·피아노 설정 패널과 같은 방식)
+   위에서 제목띠를 아래로 잡아내리면 패널이 따라 내려오고, 손을 떼면 열린다.
+   열린 뒤 손잡이를 위로 올리면 접힌다. 그냥 톡 누르면 열고 닫기. */
+(function () {
+  'use strict';
+  var pull = document.getElementById('cwPull');
+  var pn = document.getElementById('cwPanel');
+  var dm = document.getElementById('cwDim');
+  var handle = document.getElementById('cwHandle');
+  var closeBtn = document.getElementById('cwClose');
+  if (!pull || !pn) return;
+  var open = false, lastFocus = null, bodyOverflow = '';
+
+  function paint() {
+    pull.setAttribute('aria-expanded', open ? 'true' : 'false');
+    pn.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  function openPanel() {
+    if (open) return;
+    open = true; lastFocus = document.activeElement;
+    bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    if (dm) { dm.hidden = false; void dm.offsetWidth; dm.classList.add('on'); }
+    pn.classList.remove('dragging'); pn.style.transform = '';
+    void pn.offsetWidth; pn.classList.add('on');
+    paint();
+    if (closeBtn) try { closeBtn.focus(); } catch (e) {}
+  }
+  function closePanel() {
+    if (!open) return;
+    open = false;
+    pn.classList.remove('on', 'dragging'); pn.style.transform = ''; pn.style.opacity = '';
+    if (dm) { dm.classList.remove('on'); setTimeout(function () { if (!open) dm.hidden = true; }, 260); }
+    document.body.style.overflow = bodyOverflow;
+    paint();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  /* 위에서 아래로 잡아내리기 — 띠에서 시작 */
+  var sy = 0, dy = 0, dragging = false, moved = false, lastY = 0, lastT = 0, vy = 0, skipClick = false;
+  pull.addEventListener('pointerdown', function (e) {
+    dragging = true; moved = false; sy = e.clientY; dy = 0; lastY = e.clientY; lastT = Date.now(); vy = 0;
+    try { pull.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  pull.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dy = Math.max(0, e.clientY - sy);
+    if (dy < 4 && !moved) return;
+    if (!moved) {
+      moved = true;
+      pn.classList.add('dragging', 'on');
+      pn.style.opacity = '0';
+      if (dm) { dm.hidden = false; dm.classList.add('on'); }
+    }
+    var now = Date.now(), dt = now - lastT;
+    if (dt > 0) { vy = (e.clientY - lastY) / dt; lastY = e.clientY; lastT = now; }
+    var hgt = pn.offsetHeight || 320;
+    pn.style.transform = 'translate(-50%,' + (-hgt + Math.min(dy, hgt)) + 'px) scale(1)';
+    pn.style.opacity = String(Math.min(1, dy / 90));
+  });
+  function endPull() {
+    if (!dragging) return;
+    dragging = false;
+    if (!moved) return;              /* 그냥 톡 눌렀을 때는 click 이 열고 닫는다 */
+    pn.classList.remove('dragging'); pn.style.transform = ''; pn.style.opacity = '';
+    if (dy > 56 || vy > 0.45) openPanel();
+    else closePanel();
+    skipClick = true;                 /* 손을 뗄 때 따라오는 click 은 무시한다 */
+    setTimeout(function () { skipClick = false; }, 400);
+  }
+  pull.addEventListener('pointerup', endPull);
+  pull.addEventListener('pointercancel', endPull);
+  pull.addEventListener('click', function () {
+    if (skipClick) { skipClick = false; return; }
+    open ? closePanel() : openPanel();
+  });
+  pull.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open ? closePanel() : openPanel(); }
+  });
+
+  /* 열린 뒤 손잡이를 위로 올려 닫기 */
+  if (handle) {
+    var hy = 0, hdy = 0, hdrag = false, hLastY = 0, hLastT = 0, hvy = 0;
+    handle.addEventListener('pointerdown', function (e) {
+      if (!open) return;
+      hdrag = true; hy = e.clientY; hdy = 0; hLastY = e.clientY; hLastT = Date.now(); hvy = 0;
+      pn.classList.add('dragging');
+      pn.style.transform = 'translate(-50%,0) scale(1)'; pn.style.opacity = '1';
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    handle.addEventListener('pointermove', function (e) {
+      if (!hdrag) return;
+      hdy = Math.min(0, e.clientY - hy);
+      var now = Date.now(), dt = now - hLastT;
+      if (dt > 0) { hvy = (e.clientY - hLastY) / dt; hLastY = e.clientY; hLastT = now; }
+      pn.style.transform = 'translate(-50%,' + hdy + 'px) scale(1)';
+      pn.style.opacity = String(Math.max(0, 1 + hdy / 360));
+    });
+    function endHandle() {
+      if (!hdrag) return;
+      hdrag = false; pn.classList.remove('dragging'); pn.style.opacity = '';
+      if (hdy < -70 || hvy < -0.55) closePanel();
+      else { pn.style.transform = ''; }
+    }
+    handle.addEventListener('pointerup', endHandle);
+    handle.addEventListener('pointercancel', endHandle);
+    handle.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closePanel(); }
+    });
+  }
+  if (dm) dm.addEventListener('click', closePanel);
+  if (closeBtn) closeBtn.addEventListener('click', closePanel);
+  document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') closePanel(); });
+  paint();
+})();
+</script>
 <script src="../assets/page-guard.js" defer></script>
 </body>
 </html>

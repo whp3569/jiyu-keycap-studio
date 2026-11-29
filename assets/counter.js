@@ -10,7 +10,7 @@
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/assets\/counter\.js.*$/, '') : '../';
   var CFG = { ns: '', on: true, timeout: 2000 };
-  var val = { site: null, today: null };
+  var val = { site: null, today: null, page: null };
   var didHit = { site: false, page: false };
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var started = false;
@@ -41,11 +41,12 @@
     var d = new Date();
     return 'd-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   }
-  function pathKey() {
-    var p = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
+  function pathKeyOf(pathname) {
+    var p = String(pathname || '').replace(/^\/jiyu-keycap-studio/, '') || '/';
     p = p.replace(/\/index\.html$/, '/');
     return 'p' + (p === '/' ? '-home' : p.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, ''));
   }
+  function pathKey() { return pathKeyOf(location.pathname); }
   function hashKey(s) {
     var h = 0, i;
     s = String(s || '');
@@ -71,6 +72,19 @@
     }
     el.textContent = '0';
     requestAnimationFrame(frame);
+  }
+
+  /* ---------- 페이지 조회수 — 머리말에 눈에 띄게 ----------
+     값은 이 페이지 키로 직접 센 값. 아직 한 번도 없으면 아무것도 그리지 않는다. */
+  function showPageHits(v) {
+    if (typeof v !== 'number') return;
+    var slots = [].slice.call(document.querySelectorAll('[data-hits]'));
+    slots.forEach(function (el) {
+      el.hidden = false;
+      el.innerHTML = '<span aria-hidden="true">👀</span> 조회 <b>' + fmt(v) + '</b>회';
+      el.setAttribute('aria-label', '이 페이지 조회 ' + v + '회 — 이 사이트에서 직접 센 숫자');
+      el.title = '이 사이트에서 직접 센 조회수';
+    });
   }
 
   /* ---------- 푸터 칩 ---------- */
@@ -179,7 +193,17 @@
         var jobs = [];
         if (first) { sset('ps-hit-site', '1'); didHit.site = true; jobs.push(api('hit', 'site').then(function (v) { val.site = v; })); }
         else jobs.push(api('get', 'site').then(function (v) { val.site = v; }));
-        if (pageFirst) { sset('ps-hit-page-' + pKey, '1'); api('hit', pKey).catch(function () {}); }
+        var pageJob;
+        if (pageFirst) { sset('ps-hit-page-' + pKey, '1'); pageJob = api('hit', pKey); }
+        else pageJob = api('get', pKey);
+        pageJob.then(function (v) {
+          val.page = v;
+          lset('ps-hit-page-v-' + pKey, String(v));
+          showPageHits(v);
+        }).catch(function () {
+          var cached = parseInt(lget('ps-hit-page-v-' + pKey) || '', 10);
+          if (cached > 0) showPageHits(cached);        /* 지난번 값은 그대로 보여 준다 */
+        });
 
         Promise.all(jobs).then(function () {
           return Promise.all([
@@ -199,7 +223,14 @@
       .catch(function () {});
   }
 
-  window.ParisHits = { value: function () { return val; }, format: fmt };
+  window.ParisHits = {
+    value: function () { return val; },
+    format: fmt,
+    keyFor: function (url) {
+      try { return pathKeyOf(new URL(url, location.href).pathname); } catch (e) { return ''; }
+    },
+    get: function (key) { return api('get', key); }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

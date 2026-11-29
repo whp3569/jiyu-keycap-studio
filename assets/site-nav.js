@@ -145,6 +145,7 @@
     { href: '', name: '홈', ic: '⌂', match: /^\/(index\.html)?$/ },
     { href: 'keycap/', name: '말랑 키캡', ic: '◍', match: /^\/keycap(\/|$)/ },
     { href: 'piano/', name: '파리 피아노', ic: '♪', match: /^\/piano(\/|$)/ },
+    { href: 'event/', name: '이벤트', ic: '🎁', match: /^\/event(\/|$)/ },
     { href: 'contest/', name: '공모전', ic: '★', match: /^\/contest(\/|$)/ },
     { href: 'contact/', name: '문의', ic: '✉', match: /^\/contact(\/|$)/ }
   ];

@@ -126,6 +126,13 @@ h1{font-size:30px;color:var(--ink)}
 .kps[aria-pressed="true"]{background:rgba(210,120,154,.10);border-color:rgba(168,85,122,.34)}
 .kps .kps-cv{font-size:10px;opacity:.7}
 .kps-set{margin-left:auto;border-color:rgba(168,85,122,.34);color:var(--deep)}
+.play-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.play-meta .pm-hits{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:11.5px;font-weight:800;color:var(--dim)}
+.play-meta .pm-hits b{color:var(--ink2);font-size:12.5px}
+.play-meta .pm-pts{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;
+ background:#FFF6E4;border:1px solid #EBD3A8;color:#7A5A10;font-size:12px;font-weight:800;white-space:nowrap}
+.play-meta .pm-like{display:inline-flex;margin-left:auto}
+.play-meta .ps-like{margin:0 !important}
 .kps-dot{color:var(--dim);font-size:12px}
 .kp-dim{position:fixed;inset:0;z-index:129;background:rgba(59,42,50,.34);opacity:0;pointer-events:none;
  transition:opacity .18s ease}
@@ -204,6 +211,12 @@ h1{font-size:30px;color:var(--ink)}
 
   <div class="grid" id="cards"></div>
   <p class="note">지금은 소개만 합니다. 주문·결제는 열지 않았습니다. 가격과 재고는 매장에서 문의해 주세요. 키캡 그림은 <b style="color:var(--deep)">이미지 예시</b>이며 실제 제품과 다를 수 있습니다.</p>
+
+  <div class="play-meta">
+    <span class="pm-hits" data-hits hidden></span>
+    <span class="pm-pts" data-points></span>
+    <span class="pm-like" data-like="keycap" data-like-label="좋아요"></span>
+  </div>
 
   <div class="pm-wrap" aria-label="오늘의 미션"><div data-missions></div></div>
 
@@ -901,6 +914,8 @@ h1{font-size:30px;color:var(--ink)}
     voice:function(ctx,id,i,t0,peak){ var th=T[id]; return (VOICE[id]||vFruit)(ctx,chain(ctx),th.items[i],th,t0,peak==null?(th.vol||.14):peak); }};
 })();
 </script>
+<script src="../assets/points.js"></script>
+<script src="../assets/like.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script src="../assets/page-guard.js" defer></script>
 </body>

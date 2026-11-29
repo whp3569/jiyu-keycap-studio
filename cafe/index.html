@@ -3224,7 +3224,7 @@ body.cf-locked{overflow:hidden}
   <!-- ================= 섹션 바로가기 (웹: 상단 / 모바일: 하단 탭바) ================= -->
   <nav class="cf-tabs" aria-label="섹션 바로가기">
     <button class="cf-tab on" type="button" data-scroll="game" aria-current="true"><span class="em" aria-hidden="true">🎹</span>파리 키캡</button>
-    <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>파리 마켓</button>
+    <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>굿즈 샵</button>
     <button class="cf-tab" type="button" data-scroll="board"><span class="em" aria-hidden="true">💬</span>파리 보드</button>
     <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>파리 시네마</button>
     <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>파리 라이브</button>
@@ -3287,14 +3287,14 @@ body.cf-locked{overflow:hidden}
         <a id="shop" class="cf-anchor" aria-hidden="true"></a>
         <div class="cf-sechead">
           <div class="cf-sectx">
-            <h2 id="cfShopTitle">파리 마켓</h2>
+            <h2 id="cfShopTitle">파리 굿즈 샵</h2>
             <p id="cfShopSub">오늘 13시 전 주문 · 매장 픽업 15분</p>
           </div>
-          <a class="cf-more" href="../shop/">전체 상품 보기 <span aria-hidden="true">→</span></a>
+          <a class="cf-more" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
         </div>
         <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
         <div class="cf-prods" id="cfShopCards"></div>
-        <a class="cf-moreline" href="../shop/">전체 상품 보기 <span aria-hidden="true">→</span></a>
+        <a class="cf-moreline" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
       </section>
 
 
@@ -3424,13 +3424,14 @@ body.cf-locked{overflow:hidden}
         <div class="cf-sechead">
           <div class="cf-sectx"><h2>더 보기</h2><p>매장의 얼굴을 만드는 다른 화면들</p></div>
         </div>
-        <div class="more-grid">
+        <div class="more-grid" data-jiyu-works="more">
           <a class="more-card" href="../karaoke/"><b>파리 노래방</b><p>유튜브 반주로 한 곡 — 검색하고 바로 부르기</p><span>열기 →</span></a>
           <a class="more-card" href="../piano/"><b>파리 피아노</b><p>32곡·매장 모드 — 바로 연주</p><span>열기 →</span></a>
           <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 화면</p><span>열기 →</span></a>
           <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
           <a class="more-card" href="../contact/"><b>상담·체험 신청</b><p>매장 이름과 원하는 것만 — 영업일 1~2일 연락</p><span>신청 →</span></a>
           <a class="more-card" href="../demo/"><b>매장 체험 링크</b><p>이름·색·소리를 넣으면 우리 매장 게임 링크</p><span>만들기 →</span></a>
+          <!-- 지유 작품 카드는 data/jiyu-works.json 에서 자동으로 붙는다 (assets/play-yard.js) -->
         </div>
       </section>
 
@@ -8565,6 +8566,8 @@ window.PARIS_SHOP = {
 <script src="../assets/install.js"></script>
 <script src="../assets/site-info.js"></script>
 <script src="../assets/recent-updates.js"></script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script src="../assets/site-footer.js"></script>
 <!-- 취지 상세 시트 (v7.4) -->
 <div class="cf-am-sheet" id="cfAboutSheet" hidden>

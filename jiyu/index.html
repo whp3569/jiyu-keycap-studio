@@ -30,6 +30,7 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
 .work b{display:block;font-size:13.5px}
 .work span{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:2px;line-height:1.5}
 .work i{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--ps-deep);margin-top:7px}
+.work .wstat{display:block;font-size:10.5px;font-weight:800;color:#7A6470;margin-top:4px}
 .empty{margin-top:16px;background:var(--ps-paper);border:1px dashed var(--ps-line2);border-radius:var(--ps-radius-card);
  padding:22px 16px;text-align:center}
 .empty b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:17px}
@@ -71,17 +72,23 @@ h1{font-family:var(--ps-font-display);font-weight:400;font-size:var(--ps-fs-h1);
       list.innerHTML = rows.map(function (w) {
         var href = w.link || '';
         var ok = /^https?:\/\//i.test(href);
-        return '<a class="work" href="' + esc(ok ? href : '#') + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
+        var inner = /^\.\.?\//.test(href) || /^\//.test(href);
+        var use = (ok || inner) ? href : '#';
+        return '<a class="work" href="' + esc(use) + '"' + (ok ? ' target="_blank" rel="noopener"' : '') + '>' +
           '<div class="th">' + (w.thumb ? '<img src="' + esc(w.thumb) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : '🎮') + '</div>' +
           '<div class="bd"><b>' + esc(w.title || '제목 없음') + '</b><span>' + esc(w.desc || '') + '</span>' +
-          '<i>' + esc(w.date || '') + (ok ? ' · 열어 보기 ›' : '') + '</i></div></a>';
+          '<span class="wstat" data-work-stat data-url="' + esc(use) + '" hidden></span>' +
+          '<i>' + esc(w.date || '') + (ok || inner ? ' · 열어 보기 ›' : '') + '</i></div></a>';
       }).join('');
+      try { if (window.ParisWorks) window.ParisWorks.fillStats(); } catch (e) {}
     })
     .catch(function () {
       document.getElementById('list').innerHTML = '<div class="empty"><b>목록을 불러오지 못했습니다</b><span>잠시 뒤에 다시 열어 주세요.</span></div>';
     });
 })();
 </script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script src="../assets/page-guard.js" defer></script>
 </body>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>포인트로 말랑이 한 개 — 놀이 이벤트 | PARIS STUDIO</title>
+<meta name="description" content="놀이에서 모은 포인트로 원하는 말랑이 한 개를 신청하는 이벤트. 2026년 12월 5일 토요일 저녁 8시까지, 말랑이 4,000원 이내.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/event/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="포인트로 말랑이 한 개 — 놀이 이벤트">
+<meta property="og:description" content="놀이 포인트 100을 모으면 말랑이 한 개를 신청할 수 있어요. 12/5(토) 20:00까지.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/event/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/shell.css">
+<style>
+/* 포인트 이벤트 — 여백 8px 배수, 모서리 14/18/22, 터치 44px 이상, 가로 넘침 없음. */
+body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-image:
+  radial-gradient(680px 420px at 92% -10%,rgba(255,224,236,.6),transparent 62%),
+  radial-gradient(520px 360px at -6% 6%,rgba(255,246,223,.65),transparent 60%)}
+.ps-shell{padding-left:12px;padding-right:12px}
+@media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+
+.ev-status{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:#FFF0F6;border:1px solid rgba(180,87,122,.3);color:var(--ps-deep);font-size:11.5px;font-weight:800}
+.ev-status.end{background:#F1ECEF;border-color:var(--ps-line);color:var(--ps-dim)}
+
+.ev-card{margin:10px 0 0;padding:14px;border-radius:18px;border:1px solid #EBD3A8;
+  background:linear-gradient(160deg,#FFFAF0,#FFF3F7);box-shadow:0 1px 2px rgba(80,40,55,.05)}
+.ev-lead{margin:0;font-size:13.5px;line-height:1.7;color:var(--ps-ink2)}
+.ev-lead b{color:var(--ps-deep)}
+.ev-reward{margin:8px 0 0;font-size:12px;font-weight:800;color:#8A6413}
+.ev-balance{margin:12px 0 0;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--ps-line)}
+.ev-balance .row1{display:flex;align-items:baseline;gap:6px}
+.ev-balance .lb{font-size:12px;font-weight:800;color:var(--ps-dim)}
+.ev-balance b{font-size:26px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums;line-height:1.1}
+.ev-balance .p{font-size:12px;font-weight:800;color:var(--ps-deep)}
+.ev-balance .need{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ps-ink2);text-align:right}
+.ev-bar{height:9px;margin:9px 0 0;border-radius:999px;background:#F3E6EC;overflow:hidden}
+.ev-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#E6A3BE,#B4577A);transition:width .5s ease}
+.ev-btn{width:100%;min-height:52px;margin:12px 0 0;border:0;border-radius:14px;color:#fff;font:inherit;font-size:15px;font-weight:800;
+  background:linear-gradient(160deg,#C56687,#8F4162);box-shadow:0 8px 18px -10px rgba(143,65,98,.9);cursor:pointer}
+.ev-btn[disabled]{background:#D9C6CF;box-shadow:none;cursor:default}
+.ev-btn.done{background:linear-gradient(160deg,#6FB08E,#2F9C77)}
+.ev-note{margin:8px 0 0;font-size:11.5px;line-height:1.65;color:var(--ps-dim)}
+.ev-say{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--ps-deep);min-height:18px;line-height:1.5}
+.ev-say.bad{color:#B4364A}
+
+.ev-sec{margin:16px 0 0;padding:14px;border-radius:18px;background:var(--ps-paper);border:1px solid var(--ps-line)}
+.ev-sec h2{margin:0 0 8px;font-family:var(--ps-body);font-size:15px;font-weight:800;letter-spacing:-.3px}
+.ev-sec p{margin:0;font-size:12.5px;line-height:1.75;color:var(--ps-ink2)}
+.ev-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ev-steps li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.65;color:var(--ps-ink2)}
+.ev-steps b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ps-deep);color:#fff;font-size:11px;
+  display:grid;place-items:center;margin-top:1px}
+.ev-go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.ev-go a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:8px 12px;border-radius:14px;
+  background:#fff;border:1px solid var(--ps-line);color:var(--ps-ink);font-size:13px;font-weight:800;text-decoration:none}
+.ev-go a span{font-size:10.5px;font-weight:700;color:var(--ps-dim)}
+.ev-rules{margin:8px 0 0;padding-left:16px;font-size:11.5px;line-height:1.8;color:var(--ps-dim)}
+.ps-foot{margin-top:22px;padding:14px 0 8px;border-top:1px solid var(--ps-line);font-size:11px;color:var(--ps-dim);
+  display:flex;gap:12px;flex-wrap:wrap;line-height:1.8}
+.ps-foot a{color:var(--ps-deep);font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="ps-bar">파리(PARIS) 목동점 · 놀이 이벤트 <span>포인트로 말랑이 한 개</span><a href="../yut/">놀이하러 가기 ›</a></div>
+
+<div class="ps-shell">
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>🎁</span></div>
+    <div class="titles">
+      <h1>포인트로 말랑이 한 개</h1>
+      <div class="sub">놀이 포인트 이벤트 · <span id="evEndLabel">2026-12-05(토) 저녁 8시까지</span></div>
+    </div>
+    <div class="acts"><a href="../yut/" aria-label="놀이 마당">놀이</a></div>
+  </header>
+
+  <nav class="ps-chips" aria-label="놀이 마당" data-play-nav>
+    <a href="../yut/">🪵 윷놀이</a>
+    <a href="../omok/">⚫ 오목</a>
+    <a href="../ladder/">🎢 사다리</a>
+    <a href="../karaoke/">🎤 노래방</a>
+    <a href="../clover/">🍀 클로버</a>
+  </nav>
+
+  <p><span class="ev-status" id="evStatus">진행 중</span></p>
+
+  <section class="ev-card" aria-labelledby="evCardTitle">
+    <h2 id="evCardTitle" style="margin:0 0 6px;font-size:15px;font-weight:800">🎁 말랑이 한 개</h2>
+    <p class="ev-lead">놀이에서 모은 포인트로 <b>원하는 말랑이 한 개</b>를 받을 수 있어요.</p>
+    <p class="ev-reward" id="evReward">말랑이 1개 · 4,000원 이내</p>
+
+    <div class="ev-balance">
+      <div class="row1">
+        <span class="lb">내 포인트</span>
+        <b data-points data-points-raw="1">0</b><span class="p">P</span>
+        <span class="need" id="evNeed">100P를 모으면 신청</span>
+      </div>
+      <div class="ev-bar" aria-hidden="true"><i id="evBar"></i></div>
+    </div>
+
+    <button type="button" class="ev-btn" id="evClaim">말랑이 신청하기</button>
+    <p class="ev-say" id="evSay" role="status" aria-live="polite"></p>
+    <p class="ev-note" id="evNote">신청만으로는 결제도, 말랑이 지급도 없어요. 접수된 신청은 목록으로만 남기고, 사장님 확인 뒤 매장에서 따로 진행해요.</p>
+  </section>
+
+  <section class="ev-sec" aria-labelledby="evHow">
+    <h2 id="evHow">어떻게 하는 거예요?</h2>
+    <p>놀이를 하면 포인트가 쌓여요. 한 판을 마치면 5포인트, 이기면 10포인트예요. 하루에 100포인트까지 모을 수 있어요.</p>
+    <ol class="ev-steps" style="margin-top:10px">
+      <li><b>1</b><span>놀이를 해서 포인트를 모아요.</span></li>
+      <li><b>2</b><span><b style="width:auto;height:auto;background:none;color:var(--ps-deep);display:inline">100포인트</b>가 되면 신청 버튼을 눌러요.</span></li>
+      <li><b>3</b><span>사장님이 확인한 뒤 매장에서 말랑이를 골라요.</span></li>
+    </ol>
+    <div class="ev-go">
+      <a href="../yut/">🪵 윷놀이<span>한 판 이기면 +10</span></a>
+      <a href="../omok/">⚫ 오목<span>한 판 이기면 +10</span></a>
+      <a href="../ladder/">🎢 사다리<span>한 판 마치면 +5</span></a>
+      <a href="../candy/">🏰 과자성<span>탈출하면 +5</span></a>
+      <a href="../clover/">🍀 클로버<span>자라면 +5</span></a>
+      <a href="../karaoke/">🎤 노래방<span>한 곡 불러요</span></a>
+    </div>
+  </section>
+
+  <section class="ev-sec" aria-labelledby="evRule">
+    <h2 id="evRule">알아 두세요</h2>
+    <ul class="ev-rules" id="evRules">
+      <li>포인트는 이 기기(브라우저)에만 저장돼요. 다른 기기와 합쳐지지 않아요.</li>
+      <li>하루에 모을 수 있는 포인트는 100까지예요.</li>
+      <li>포인트를 현금이나 상품권으로 바꿔 드리지는 않아요. 공모전 상금과도 별개예요.</li>
+    </ul>
+    <p class="ev-note" id="evEndNote" hidden style="margin-top:10px"></p>
+  </section>
+
+  <footer class="ps-foot">
+    <a href="../contest/">공모전</a>
+    <a href="../shop/">굿즈 샵</a>
+    <a href="../privacy/">개인정보처리방침</a>
+    <div data-nav-footer style="flex-basis:100%"></div>
+    <a href="../links/">전체 메뉴</a>
+  </footer>
+</div>
+
+<script src="../assets/points.js"></script>
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+<script src="../assets/play-yard.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = null, ended = false, claimed = false, claimN = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var sayEl = $('evSay'), btn = $('evClaim');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function say(msg, bad) { if (!sayEl) return; sayEl.textContent = msg || ''; sayEl.className = 'ev-say' + (bad ? ' bad' : ''); }
+
+  function claimKey() { return 'ps-event-claim-' + ((CFG && CFG.id) || 'default'); }
+  function isClaimed() { try { return localStorage.getItem(claimKey()) === '1'; } catch (e) { return false; } }
+
+  function paint() {
+    var need = (CFG && CFG.points_needed) || 100;
+    var bal = window.ParisPoints ? window.ParisPoints.balance() : 0;
+    var rawEls = document.querySelectorAll('[data-points]');
+    Array.prototype.forEach.call(rawEls, function (el) {
+      if (el.getAttribute('data-points-raw') === '1') el.textContent = fmt(bal);
+    });
+    var bar = $('evBar'), needEl = $('evNeed');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, Math.round(bal / need * 100))) + '%';
+    if (needEl) needEl.textContent = bal >= need ? '신청할 수 있어요!' : (need - bal) + 'P 더 모으면 신청';
+    if (!btn) return;
+    if (ended) { btn.disabled = true; btn.textContent = '이벤트가 끝났어요'; btn.classList.remove('done'); }
+    else if (claimed) { btn.disabled = false; btn.textContent = '신청했어요 (기록 보기)'; btn.classList.add('done'); }
+    else { btn.disabled = false; btn.textContent = (CFG && CFG.claim && CFG.claim.button) || '말랑이 신청하기'; btn.classList.remove('done'); }
+  }
+
+  function setEnded(flag) {
+    ended = flag;
+    var st = $('evStatus');
+    if (st) {
+      st.textContent = flag ? '종료 · 마감됐어요' : '진행 중 · ' + dday();
+      st.className = 'ev-status' + (flag ? ' end' : '');
+    }
+    var note = $('evEndNote');
+    if (note && flag && CFG) { note.hidden = false; note.textContent = CFG.end_note || ''; }
+  }
+
+  function dday() {
+    if (!CFG || !CFG.end_at) return '마감 확인 중';
+    var ms = new Date(CFG.end_at).getTime() - Date.now();
+    if (ms <= 0) return '마감';
+    var d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000);
+    return d >= 1 ? ('D-' + d + (h ? ' · ' + h + '시간' : '')) : ('D-day · ' + h + '시간 남음');
+  }
+
+  function hitCounter(ns, key) {
+    var u = 'https://abacus.jasoncameron.dev/hit/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key);
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2500);
+    return fetch(u, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { return (j && typeof j.value === 'number') ? j.value : null; })
+      .catch(function () { clearTimeout(t); return null; });
+  }
+  function getCounter(ns, key) {
+    var u = 'https://abacus.jasoncameron.dev/get/' + encodeURIComponent(ns) + '/' + encodeURIComponent(key);
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return (j && typeof j.value === 'number') ? j.value : null; })
+      .catch(function () { return null; });
+  }
+
+  function claim() {
+    if (!CFG || ended) return;
+    var need = CFG.points_needed || 100;
+    var bal = window.ParisPoints ? window.ParisPoints.balance() : 0;
+    if (claimed) {
+      say('이미 신청했어요. 사장님 확인 뒤 매장에서 말랑이를 골라요.');
+      return;
+    }
+    if (bal < need) {
+      say('포인트가 ' + (need - bal) + 'P 더 필요해요. 놀이 한 판 하고 와요!', true);
+      return;
+    }
+    var c = CFG.claim || {};
+    btn.disabled = true;
+    hitCounter(c.counter_ns || 'paris-event', c.counter_key || 'event-claim').then(function (v) {
+      claimN = v;
+      try { localStorage.setItem(claimKey(), '1'); localStorage.setItem(claimKey() + '-at', new Date().toISOString()); } catch (e) {}
+      claimed = true;
+      say((c.done || '신청이 접수됐어요') + (typeof v === 'number' ? ' · 지금까지 ' + fmt(v) + '명 신청' : ''));
+      paint();
+    });
+  }
+
+  function boot() {
+    fetch('../data/event.config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        CFG = j || null;
+        if (!CFG) { say('이벤트 안내를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', true); return; }
+        if (CFG.on === false) { setEnded(true); return; }
+        var endEl = $('evEndLabel');
+        if (endEl && CFG.end_label) endEl.textContent = CFG.end_label;
+        var rw = $('evReward'); if (rw && CFG.reward) rw.textContent = CFG.reward.line || '';
+        var nt = $('evNote'); if (nt && CFG.claim && CFG.claim.note) nt.textContent = CFG.claim.note;
+        if (CFG.rules && CFG.rules.length) {
+          $('evRules').innerHTML = CFG.rules.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+        }
+        claimed = isClaimed();
+        setEnded(new Date(CFG.end_at).getTime() <= Date.now());
+        paint();
+        if (claimed) say('신청이 접수돼 있어요. 사장님 확인 뒤 매장에서 말랑이를 골라요.');
+        var c = CFG.claim || {};
+        getCounter(c.counter_ns || 'paris-event', c.counter_key || 'event-claim').then(function (v) {
+          claimN = v;
+          if (typeof v === 'number' && v > 0 && !claimed) {
+            var line = document.createElement('p');
+            line.className = 'ev-note';
+            line.textContent = '지금까지 ' + fmt(v) + '명이 신청했어요.';
+            btn.parentNode.insertBefore(line, btn.nextSibling);
+          }
+        });
+        setInterval(function () {
+          if (!ended) {
+            setEnded(new Date(CFG.end_at).getTime() <= Date.now());
+            paint();
+          }
+        }, 30000);
+      });
+  }
+
+  if (btn) btn.addEventListener('click', claim);
+  window.addEventListener('storage', function (e) { if (e.key === 'paris-points') paint(); });
+  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState !== 'loading') boot();
+})();
+</script>
+<script src="../assets/page-guard.js" defer></script>
+</body>
+</html>

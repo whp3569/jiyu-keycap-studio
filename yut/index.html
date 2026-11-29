@@ -27,6 +27,19 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .ps-shell{padding-left:12px;padding-right:12px}
 @media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
 .h-ico{width:22px;height:22px;margin-left:4px;vertical-align:-4px;color:var(--ps-deep)}
+/* 제목 — 글자마다 굵기가 섞이지 않게 한 가지 굵은 글씨로 통일 (2026-11-29) */
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+
+/* ── 머리말 줄: 조회수 · 포인트 · 좋아요 ─────────────────── */
+.play-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0}
+.play-meta .pm-hits{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:11.5px;font-weight:800;color:var(--ps-dim)}
+.play-meta .pm-hits b{color:var(--ps-ink2);font-size:12.5px}
+.play-meta .pm-pts{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:#FFF6E4;border:1px solid #EBD3A8;color:#7A5A10;font-size:12px;font-weight:800;white-space:nowrap}
+.play-meta .pm-like{display:inline-flex;margin-left:auto}
+.play-meta .ps-like{margin:0 !important}
+.pf{width:20px;height:20px;border-radius:7px;object-fit:contain;flex:none;background:#fff;
+  box-shadow:0 0 0 1px rgba(90,60,70,.14);vertical-align:-4px}
 
 /* ── 공통 버튼 ─────────────────────────────── */
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ps-line);
@@ -172,13 +185,19 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     </div>
   </header>
 
-  <nav class="ps-chips" aria-label="놀이 마당">
+  <nav class="ps-chips" aria-label="놀이 마당" data-play-nav>
     <a href="../yut/" class="on" aria-current="page">🪵 윷놀이</a>
     <a href="../omok/">⚫ 오목</a>
     <a href="../ladder/">🎢 사다리</a>
     <a href="../karaoke/">🎤 노래방</a>
     <a href="../clover/">🍀 클로버</a>
   </nav>
+
+  <div class="play-meta">
+    <span class="pm-hits" data-hits hidden></span>
+    <span class="pm-pts" data-points></span>
+    <span class="pm-like" data-like="yut" data-like-label="좋아요"></span>
+  </div>
 
   <!-- 시작 -->
   <section class="setup" id="setup" aria-labelledby="setupH">
@@ -216,7 +235,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
     <div class="thrower">
       <div class="t-line">
-        <span class="turn" id="turnLine"><span class="dot" id="turnDot"></span><span id="turnName">1번</span> 차례</span>
+        <span class="turn" id="turnLine"><img class="pf" id="turnIcon" src="img/p1-rabbit.png" alt="" width="18" height="18"><span id="turnName">토끼</span> 차례</span>
         <span class="res" id="res">윷을 던져 주세요</span>
       </div>
       <div class="controls">
@@ -257,6 +276,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
+<script src="../assets/points.js"></script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script>
 (function () {
   'use strict';
@@ -282,7 +304,10 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var ARMOF = { A1:'A', A2:'A', B1:'B', B2:'B', Y1:'Y', Y2:'Y' };
 
   var COLORS = ['#8F4162', '#2E6F86', '#A9761B', '#5B6FA8'];
-  var NAMES = ['1번', '2번', '3번', '4번'];
+  var NAMES = ['토끼', '거북이', '고양이', '강아지'];
+  var FACE = ['🐰', '🐢', '🐱', '🐶'];
+  var ICON = ['img/p1-rabbit.png', 'img/p2-turtle.png', 'img/p3-cat.png', 'img/p4-dog.png'];
+  var DEFAULT = NAMES.slice();
   var RESULTS = {
     1: { name: '도', han: '돼지', step: 1, extra: false },
     2: { name: '개', han: '개', step: 2, extra: false },
@@ -374,9 +399,11 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     box.innerHTML = '';
     for (var i = 0; i < n; i++) {
       var lab = document.createElement('label');
-      var dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.style.background = COLORS[i];
+      var dot = document.createElement('img');
+      dot.className = 'pf';
+      dot.src = ICON[i];
+      dot.alt = '';
+      dot.width = 20; dot.height = 20;
       var inp = document.createElement('input');
       inp.type = 'text';
       inp.maxLength = 8;
@@ -404,7 +431,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var inputs = $('names').querySelectorAll('input');
     for (var i = 0; i < inputs.length; i++) {
       var v = (inputs[i].value || '').trim();
-      NAMES[i] = v ? v.slice(0, 8) : (i + 1) + '번';
+      NAMES[i] = v ? v.slice(0, 8) : (DEFAULT[i] || (i + 1) + '번');
     }
     makePlayers(playerCount);
     setupEl.hidden = true;
@@ -650,13 +677,16 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     resEl.textContent = winner.name + ' 우승!';
     msgEl.textContent = '다시 하기 또는 인원 바꾸기로 이어서 놀 수 있어요.';
     overEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    try { if (window.ParisPoints) window.ParisPoints.earn(10, 'yut', '윷놀이 한 판 이김'); } catch (e) {}
   }
 
   /* ── 그리기 ───────────────────────────────── */
   function render() {
     /* 차례 */
     var cur = players[turn];
-    turnDot.style.background = cur.color;
+    turnDot.style.background = 'transparent';
+    turnDot.src = ICON[turn] || ICON[0];
+    turnDot.alt = '';
     turnName.textContent = cur.name;
 
     /* 판 위 말 */
@@ -693,7 +723,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     players.forEach(function (p, pi) {
       var done = p.pieces.filter(function (q) { return q.pos === 'done'; }).length;
       hud += '<div class="p' + (pi === turn && phase !== 'over' ? ' on' : '') + '">' +
-        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<img class="pf" src="' + ICON[pi] + '" alt="" width="18" height="18">' +
         '<b>' + esc(p.name) + '</b>' +
         '<span class="fin">완주 ' + done + '/4</span></div>';
     });
@@ -706,7 +736,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       var done = p.pieces.filter(function (q) { return q.pos === 'done'; }).length;
       var canNew = pi === turn && legal.wait;
       tr += '<div class="tray' + (pi === turn && phase !== 'over' ? ' on' : '') + '">' +
-        '<span class="dot" style="background:' + p.color + '"></span>' +
+        '<img class="pf" src="' + ICON[pi] + '" alt="" width="18" height="18">' +
         '<span class="nm">' + esc(p.name) + '</span>' +
         '<span class="wait">';
       for (var k = 0; k < waiting; k++) tr += '<span class="mini" style="background:' + p.color + '"></span>';

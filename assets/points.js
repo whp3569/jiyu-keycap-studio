@@ -1,0 +1,119 @@
+/* PARIS STUDIO — 놀이 포인트 지갑 (v1, 2026-11-29)
+   · 저장 키는 하나: localStorage 'paris-points' — 어느 놀이 페이지에서 놀아도 같은 잔액이 이어진다.
+   · 적립: 한 판 마침 +5, 이기면 +10. 하루에 모을 수 있는 양은 100포인트까지.
+   · 쓴 기록: 오늘 모은 양은 자정에 다시 0이 되고, 잔액(balance)은 그대로 남는다.
+   · 상품권·현금 같은 실물 보상과는 연결하지 않는다(공모전 상금과 별개).
+   · 표시: <span data-points></span> 한 곳만 넣으면 '🪙 포인트 N' 으로 채운다. */
+(function () {
+  'use strict';
+  var KEY = 'paris-points';
+  var SEED = 'paris-points-seed-v1';
+  var CAP = 100;              /* 하루 적립 상한 */
+  var MAXLOG = 200;
+
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
+
+  function blank() { return { v: 1, balance: 0, day: today(), earned: 0, log: [] }; }
+  function load() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') {
+      o = blank();
+      /* 키캡·피아노에서 이미 모은 점수(paris_mission_v1)를 한 번만 이 지갑으로 옮겨 온다. */
+      try {
+        if (localStorage.getItem(SEED) !== '1') {
+          var m = JSON.parse(localStorage.getItem('paris_mission_v1') || 'null');
+          if (m && typeof m.total === 'number' && m.total > 0) {
+            o.balance = Math.round(m.total);
+            o.log.push({ at: new Date().toISOString(), page: 'keycap', why: '키캡·피아노에서 모은 점수', pts: o.balance });
+          }
+        }
+      } catch (e) {}
+    }
+    if (o.day !== today()) { o.day = today(); o.earned = 0; }
+    if (typeof o.balance !== 'number' || !isFinite(o.balance) || o.balance < 0) o.balance = 0;
+    if (typeof o.earned !== 'number' || !isFinite(o.earned) || o.earned < 0) o.earned = 0;
+    if (!Array.isArray(o.log)) o.log = [];
+    return o;
+  }
+  var S = load();
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    try { localStorage.setItem(SEED, '1'); } catch (e) {}
+  }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function paint(add) {
+    var els = document.querySelectorAll('[data-points]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.getAttribute('data-points-raw') === '1') el.textContent = fmt(S.balance);
+      else el.innerHTML = '<span aria-hidden="true">🪙</span> 포인트 <b>' + fmt(S.balance) + '</b>';
+      el.setAttribute('aria-label', '지금 포인트 ' + S.balance + '점');
+      el.setAttribute('title', '놀이 포인트 — 어느 놀이에서든 같은 잔액이에요');
+      el.hidden = false;
+    }
+    if (add > 0) toast('+' + add + ' 포인트');
+  }
+  function toast(msg) {
+    var box = document.getElementById('ppToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ppToast';
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(9px);' +
+        'z-index:900;padding:10px 16px;border-radius:999px;background:#8F4162;color:#fff;font:800 12.5px/1 inherit;' +
+        'font-family:inherit;box-shadow:0 10px 24px -12px rgba(60,20,40,.7);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    box.textContent = '🪙 ' + msg;
+    box.style.opacity = '1'; box.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(box.__t);
+    box.__t = setTimeout(function () {
+      box.style.opacity = '0'; box.style.transform = 'translateX(-50%) translateY(9px)';
+    }, 1500);
+  }
+
+  function earn(pts, page, why) {
+    S = load();
+    pts = num(pts);
+    if (!pts) return 0;
+    var give = Math.min(pts, Math.max(0, CAP - S.earned));
+    if (give <= 0) { paint(); return 0; }
+    S.balance += give; S.earned += give;
+    S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: give });
+    if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
+    save(); paint(give);
+    return give;
+  }
+  function spend(pts, page, why) {
+    S = load();
+    pts = num(pts);
+    if (!pts || S.balance < pts) return { ok: false, left: S.balance };
+    S.balance -= pts;
+    S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '쓰기', pts: -pts });
+    if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
+    save(); paint();
+    return { ok: true, left: S.balance };
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY) { S = load(); paint(); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { S = load(); paint(); });
+  else { S = load(); paint(); }
+
+  window.ParisPoints = {
+    earn: earn, spend: spend,
+    balance: function () { return load().balance; },
+    today: function () { return load().earned; },
+    cap: CAP,
+    log: function () { return load().log.slice(); },
+    refresh: function () { S = load(); paint(); },
+    key: KEY
+  };
+})();

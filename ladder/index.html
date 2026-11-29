@@ -26,6 +26,17 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .ps-shell{padding-left:12px;padding-right:12px}
 @media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
 .h-ico{width:22px;height:22px;margin-left:4px;vertical-align:-4px;color:var(--ps-deep)}
+/* 제목 — 글자마다 굵기가 섞이지 않게 한 가지 굵은 글씨로 통일 (2026-11-29) */
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+
+/* ── 머리말 줄: 조회수 · 포인트 · 좋아요 ─────────────────── */
+.play-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0}
+.play-meta .pm-hits{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:11.5px;font-weight:800;color:var(--ps-dim)}
+.play-meta .pm-hits b{color:var(--ps-ink2);font-size:12.5px}
+.play-meta .pm-pts{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;
+  background:#FFF6E4;border:1px solid #EBD3A8;color:#7A5A10;font-size:12px;font-weight:800;white-space:nowrap}
+.play-meta .pm-like{display:inline-flex;margin-left:auto}
+.play-meta .ps-like{margin:0 !important}
 
 .btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ps-line);
   background:#fff;color:var(--ps-ink2);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
@@ -42,10 +53,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .rowz{display:grid;gap:6px}
 .row{display:flex;align-items:center;gap:6px;min-width:0}
 .row .dot{width:11px;height:11px;border-radius:50%;flex:none}
-.row .ic{width:18px;text-align:center;flex:none;font-size:12px}
+.row .ic{width:28px;height:44px;flex:none;border:0;background:none;padding:0;text-align:center;font-size:15px;line-height:1;cursor:pointer}
+.row .ic:focus-visible{outline:3px solid rgba(180,87,122,.45);outline-offset:1px;border-radius:9px}
 .row input{flex:1 1 auto;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--ps-line);border-radius:11px;
   background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--ps-ink);outline:none}
 .row input:focus{border-color:rgba(180,87,122,.55);box-shadow:0 0 0 2px rgba(180,87,122,.12)}
+.row input::placeholder{color:#B9A6B0;font-weight:700}
+#prizeChips .chip{min-height:44px;border-radius:22px;padding:0 14px;background:#FFF3F7}
 .row .del{width:40px;height:40px;flex:none;border:1px solid var(--ps-line);border-radius:11px;background:#fff;
   color:var(--ps-dim);font:inherit;font-size:15px;line-height:1;cursor:pointer}
 .row .del[disabled]{opacity:.35;cursor:default}
@@ -123,13 +137,19 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     </div>
   </header>
 
-  <nav class="ps-chips" aria-label="놀이 마당">
+  <nav class="ps-chips" aria-label="놀이 마당" data-play-nav>
     <a href="../yut/">🪵 윷놀이</a>
     <a href="../omok/">⚫ 오목</a>
     <a href="../ladder/" class="on" aria-current="page">🎢 사다리</a>
     <a href="../karaoke/">🎤 노래방</a>
     <a href="../clover/">🍀 클로버</a>
   </nav>
+
+  <div class="play-meta">
+    <span class="pm-hits" data-hits hidden></span>
+    <span class="pm-pts" data-points></span>
+    <span class="pm-like" data-like="ladder" data-like-label="좋아요"></span>
+  </div>
 
   <!-- 명단 -->
   <section class="card" id="setup" aria-labelledby="setupH">
@@ -141,7 +161,18 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     </div>
     <h2 style="margin-top:14px">내기 항목 <span>자유롭게 고쳐 쓰세요</span></h2>
     <div class="rowz" id="prizeRows"></div>
-    <p class="hint">사람 수와 항목 수는 같아요. 사람을 더하면 항목도 하나 늘고, 지우면 하나 줄어요.</p>
+    <div class="mini-btns">
+      <button type="button" class="btn" id="addPrizeBtn">+ 내기 항목 추가</button>
+    </div>
+    <div id="prizePop" hidden style="position:fixed;inset:0;z-index:60" role="dialog" aria-label="내기 항목 고르기">
+      <div data-pop-close style="position:absolute;inset:0;background:rgba(40,20,30,.35)"></div>
+      <div style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(92vw,420px);background:#FFFDF9;border:1.5px solid #EBDCC8;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(60,30,40,.18)">
+        <b style="display:block;font-size:13.5px;color:#5A3A48;margin-bottom:8px">자주 쓰는 내기 — 누르면 그대로 들어가요</b>
+        <div id="prizeChips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+        <button type="button" class="btn" data-pop-close style="margin-top:10px;width:100%;min-height:44px">닫기</button>
+      </div>
+    </div>
+    <p class="hint">이름과 내기는 비워 두면 회색 예시가 그대로 쓰여요. 사람을 더하면 항목도 하나 늘고, 지우면 하나 줄어요.</p>
     <div class="go">
       <button type="button" class="btn-main" id="startBtn">사다리 타기</button>
     </div>
@@ -184,12 +215,17 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
+<script src="../assets/points.js"></script>
+<script src="../assets/like.js"></script>
+<script src="../assets/play-yard.js"></script>
 <script>
 (function () {
   'use strict';
   var COLORS = ['#8F4162', '#2E6F86', '#A9761B', '#5B6FA8', '#4C8A5E', '#B4623F', '#6B4C8A', '#2F7F7A'];
   var PNAME = ['영희', '철수', '민수', '지수', '수진', '동수', '하늘', '보라'];
-  var PPRIZE = ['밥 사기', '커피 사기', '당번', '면제', '설거지', '음료 사기', '청소', '간식 사기'];
+  var PPRIZE = ['밥 사기', '커피 사기', '당번', '면제', '설거지', '음료 사기', '간식 사기', '청소'];
+  /* 자주 쓰는 내기 — 팝업 칩에 그대로 뜨는 이름들 */
+  var PCHIP = ['밥 사기', '커피 사기', '당번', '면제', '설거지', '음료 사기', '간식 사기', '청소', '아이스크림 사기', '노래 한 곡', '안마 10분', '빵 사기'];
 
   var MAXN = 8, MINN = 2;
   var people = [];
@@ -207,6 +243,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var resCard = $('resCard'), resList = $('resList'), resWait = $('resWait');
   var afterBtns = $('afterBtns');
   var startBtn = $('startBtn'), addBtn = $('addBtn'), presetBtn = $('presetBtn');
+  var addPrizeBtn = $('addPrizeBtn'), prizePop = $('prizePop'), prizeChips = $('prizeChips');
+  var popTarget = 0, popOpen = false;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
@@ -215,8 +253,14 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   }
 
   function initPeople() {
-    people = PNAME.slice(0, 4).map(function (n) { return n; });
-    prizes = PPRIZE.slice(0, 4).map(function (p) { return p; });
+    /* 기본은 2명·내기 1개. 이름·내기는 비워 두고 회색 예시(placeholder)로 보여 준다. */
+    people = ['', ''];
+    prizes = [''];
+  }
+  function nameOf(i) { return String(people[i] == null ? '' : people[i]).trim() || PNAME[i] || (i + 1) + '번'; }
+  function prizeOf(i) {
+    if (i < 0 || i >= prizes.length) return '';
+    return String(prizes[i] == null ? '' : prizes[i]).trim() || PPRIZE[i] || '';
   }
 
   /* ── 명단 그리기 ───────────────────────────── */
@@ -225,20 +269,21 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     people.forEach(function (n, i) {
       h += '<div class="row">' +
         '<span class="dot" style="background:' + COLORS[i] + '"></span>' +
-        '<input type="text" maxlength="10" value="' + esc(n) + '" data-i="' + i + '" aria-label="' + (i + 1) + '번째 사람 이름">' +
+        '<input type="text" maxlength="10" placeholder="' + esc(PNAME[i] || ('이름 ' + (i + 1))) + '" value="' + esc(n) + '" data-i="' + i + '" aria-label="' + (i + 1) + '번째 사람 이름(비우면 ' + esc(PNAME[i] || '') + ')">' +
         '<button type="button" class="del" data-del="' + i + '" aria-label="' + (i + 1) + '번째 사람 지우기"' + (people.length <= MINN ? ' disabled' : '') + '>×</button>' +
         '</div>';
     });
     nameRows.innerHTML = h;
     var p = '';
     prizes.forEach(function (t, i) {
-      p += '<div class="row">' +
-        '<span class="ic" aria-hidden="true">🎁</span>' +
-        '<input type="text" maxlength="14" value="' + esc(t) + '" data-p="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목">' +
+      p += '<div class="row" data-prow="' + i + '">' +
+        '<button type="button" class="ic" data-pop="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목 — 자주 쓰는 내기 고르기">🎁</button>' +
+        '<input type="text" maxlength="14" placeholder="' + esc(PPRIZE[i] || '내기 항목') + '" value="' + esc(t) + '" data-p="' + i + '" aria-label="' + (i + 1) + '번째 내기 항목(비우면 ' + esc(PPRIZE[i] || '') + ')">' +
         '</div>';
     });
     prizeRows.innerHTML = p;
     addBtn.disabled = people.length >= MAXN;
+    addPrizeBtn.disabled = prizes.length >= MAXN;
   }
 
   nameRows.addEventListener('input', function (e) {
@@ -260,14 +305,69 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   addBtn.addEventListener('click', function () {
     if (people.length >= MAXN) return;
     var i = people.length;
-    people.push(PNAME[i] || (i + 1) + '번');
-    prizes.push(PPRIZE[i] || '면제');
+    people.push('');
+    prizes.push('');
     renderRows();
+    var last = nameRows.querySelector('input[data-i="' + i + '"]');
+    if (last) last.focus();
   });
   presetBtn.addEventListener('click', function () {
-    initPeople();
+    people = PNAME.slice(0, 4).map(function (n) { return n; });
+    prizes = PPRIZE.slice(0, 4).map(function (p) { return p; });
     renderRows();
     statusEl.textContent = '예시 명단을 채웠어요. 이름과 항목은 그대로 고쳐 쓸 수 있어요.';
+  });
+
+  /* ── 내기 항목: 추가 · 자주 쓰는 내기 팝업 ───────────────── */
+  addPrizeBtn.addEventListener('click', function () {
+    if (prizes.length >= MAXN) return;
+    prizes.push('');
+    renderRows();
+    var last = prizeRows.querySelector('input[data-p="' + (prizes.length - 1) + '"]');
+    if (last) last.focus();
+  });
+
+  function drawChips() {
+    prizeChips.innerHTML = PCHIP.map(function (t, i) {
+      return '<button type="button" class="btn chip" data-chip="' + i + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+  function openPrize(i) {
+    if (i < 0 || i >= prizes.length) return;
+    popTarget = i; popOpen = true;
+    drawChips();
+    prizePop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var first = prizeChips.querySelector('button');
+    if (first) try { first.focus(); } catch (e) {}
+  }
+  function closePrize() {
+    if (!popOpen) return;
+    popOpen = false;
+    prizePop.hidden = true;
+    document.body.style.overflow = '';
+  }
+  prizeRows.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pop]');
+    if (b) { openPrize(Number(b.dataset.pop)); return; }
+    var row = e.target.closest('[data-prow]');
+    if (row && !e.target.closest('input')) openPrize(Number(row.dataset.prow));
+  });
+  prizeChips.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-chip]');
+    if (!b) return;
+    var t = PCHIP[Number(b.dataset.chip)];
+    prizes[popTarget] = t;
+    var inp = prizeRows.querySelector('input[data-p="' + popTarget + '"]');
+    if (inp) inp.value = t;
+    closePrize();
+    if (inp) try { inp.focus(); } catch (err) {}
+  });
+  prizePop.addEventListener('click', function (e) {
+    if (e.target.closest('[data-pop-close]')) closePrize();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (popOpen && e.key === 'Escape') closePrize();
   });
 
   /* ── 사다리 만들기 ─────────────────────────── */
@@ -319,13 +419,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var n = people.length;
     var h = '';
     for (var i = 0; i < n; i++) {
-      h += '<div class="c"><i style="background:' + COLORS[i] + '"></i><b>' + esc(people[i] || (' ' + (i + 1))) + '</b></div>';
+      h += '<div class="c"><i style="background:' + COLORS[i] + '"></i><b>' + esc(nameOf(i)) + '</b></div>';
     }
     capTop.innerHTML = h;
     capTop.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
     var b = '';
     for (var k = 0; k < n; k++) {
-      b += '<div class="c"><b>🎁 ' + esc(prizes[k] || '—') + '</b></div>';
+      b += '<div class="c"><b>🎁 ' + esc(prizeOf(k) || '—') + '</b></div>';
     }
     capBot.innerHTML = b;
     capBot.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
@@ -425,12 +525,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       var list = '';
       for (var i3 = 0; i3 < n; i3++) {
         list += '<li><span class="dot" style="background:' + COLORS[i3] + '"></span>' +
-          '<b>' + esc(people[i3]) + '</b><span class="arrow">→</span>' +
-          '<span class="prize">' + esc(prizes[mapping[i3]] || '—') + '</span></li>';
+          '<b>' + esc(nameOf(i3)) + '</b><span class="arrow">→</span>' +
+          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '—') + '</span></li>';
       }
       resList.innerHTML = list;
       afterBtns.style.display = 'flex';
       resCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      try { if (window.ParisPoints) window.ParisPoints.earn(5, 'ladder', '사다리 한 판'); } catch (e) {}
     }
   }
 
@@ -458,7 +559,11 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
   /* 규칙 점검용 (화면에는 영향 없음) */
   window.PARIS_LADDER = {
-    state: function () { return { n: people.length, rows: rows, bridges: bridges, mapping: mapping, people: people.slice(), prizes: prizes.slice() }; },
+    state: function () {
+      return { n: people.length, rows: rows, bridges: bridges, mapping: mapping,
+        people: people.map(function (_, i) { return nameOf(i); }),
+        prizes: prizes.map(function (_, i) { return prizeOf(i); }) };
+    },
     start: start
   };
 })();
