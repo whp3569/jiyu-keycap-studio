@@ -135,6 +135,18 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .share-row .sh-done{font-size:11px;color:var(--rose);font-weight:700}
 #form.collapsed{display:none}
 #form{scroll-margin-top:12px}
+.sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(51,36,44,.42);backdrop-filter:blur(2px);display:none}
+.sheet-bg.on{display:block}
+#form.sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;margin:0;max-height:88vh;overflow:auto;
+  border-radius:18px 18px 0 0;box-shadow:0 -18px 40px -24px rgba(80,40,55,.55);
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#form.sheet .sheet-close{position:absolute;top:8px;right:10px;appearance:none;border:0;background:transparent;
+  color:var(--dim);font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer}
+#form.sheet .sheet-close:active{background:rgba(180,87,122,.10)}
+@media (min-width:700px){
+  #form.sheet{left:50%;right:auto;transform:translateX(-50%);width:min(560px,94vw);bottom:auto;top:7vh;
+    border-radius:18px;max-height:86vh}
+}
 .foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(30,20,28,.45)}
 .modal.on{display:flex}
@@ -155,7 +167,9 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <span class="qa-note">검토 하루</span>
   </div>
 
+  <div class="sheet-bg" id="sheetBg" hidden></div>
   <form id="form" novalidate class="collapsed" style="scroll-margin-top:14px">
+    <button type="button" class="sheet-close" id="fClose" aria-label="지원서 닫기">닫기 ✕</button>
     <h2 class="f">지원하기</h2>
 
     <div id="fFields">
@@ -320,6 +334,8 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     $('rName').textContent = name + ' 님, 지원해 주셔서 감사합니다.';
     $('form').hidden = true;
     $('receipt').classList.add('on');
+    if (window.closeSheet) window.closeSheet();
+    setTimeout(function () { try { $('receipt').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {} }, 60);
     var text = '[PARIS STUDIO 지원]\n이름: ' + name + '\n연락처: ' + phone +
       (email ? '\n이메일: ' + email : '') + '\n활동 가능 지역: ' + area + '\n한 줄 소개: ' + intro + '\n시각: ' + rec.at;
     $('rCopy').onclick = function () {
@@ -336,7 +352,33 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 })();
 
 (function () {
-  /* '간편 지원'을 누르면 지원서로 바로 가서 이름 칸에 커서를 둔다 — 한 번 더 누르지 않게 */
+  /* '간편 지원'을 누르면 지원서가 화면 위로 올라온다 — 페이지를 내려가지 않는다 */
+  var sheetEl = document.getElementById('form');
+  var sheetBg = document.getElementById('sheetBg');
+  function openSheet() {
+    if (!sheetEl) return;
+    sheetEl.classList.remove('collapsed');
+    sheetEl.classList.add('sheet');
+    if (sheetBg) { sheetBg.hidden = false; sheetBg.classList.add('on'); }
+    document.body.style.overflow = 'hidden';
+    var name = document.getElementById('fName');
+    if (name) setTimeout(function () { try { name.focus({ preventScroll: true }); } catch (err) {} }, 260);
+  }
+  function closeSheet() {
+    if (!sheetEl) return;
+    sheetEl.classList.add('collapsed');
+    sheetEl.classList.remove('sheet');
+    if (sheetBg) { sheetBg.classList.remove('on'); sheetBg.hidden = true; }
+    document.body.style.overflow = '';
+  }
+  if (sheetBg) sheetBg.addEventListener('click', closeSheet);
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'fClose') { e.preventDefault(); closeSheet(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+  window.openSheet = openSheet;
+  window.closeSheet = closeSheet;
+
   ['qApply', 'qApply2'].forEach(function (id) {
     var a = document.getElementById(id);
     if (!a) return;
@@ -344,10 +386,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       e.preventDefault();
       var f = document.getElementById('form');
       if (!f) return;
-      f.classList.remove('collapsed');
-      var top = document.querySelector('.quick-apply') || f;
-      top.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      f.classList.add('on');
+      openSheet();
       ['fName', 'fPhone', 'fEmail'].forEach(function (k) { var x = document.getElementById(k); if (x) x.setAttribute('autocomplete', x.getAttribute('autocomplete') || 'on'); });
       var name = document.getElementById('fName');
       if (name) setTimeout(function () { try { name.focus({ preventScroll: true }); } catch (err) {} }, 380);
