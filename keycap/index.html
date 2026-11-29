@@ -82,11 +82,14 @@ h1{font-size:30px;color:var(--ink)}
 .kp-cell>.kp{width:100%}
 /* iOS 18+ 전용: 진짜 손가락 탭에만 탭틱이 나는 네이티브 스위치를 키 위에 투명하게 덮는다.
    다른 브라우저에서는 보이지 않는 체크박스일 뿐이고, 탭은 아래 키 처리로 그대로 이어진다. */
-.kp .kp-bub{position:absolute;top:5px;right:5px;z-index:3;pointer-events:none;max-width:92px;padding:1px 6px;border-radius:7px;
+/* 말풍선은 키캡 둥근 테두리 안쪽에만 둔다. 오른쪽 위 모서리 곡선(반지름 16px)을
+   피해 top 6px·right 7px에 앉히고, 폰트·줄높이를 한 단계 줄여 두 줄이 되어도 키를 넘지 않는다. */
+.kp .kp-bub{position:absolute;top:7px;right:8px;z-index:3;pointer-events:none;max-width:calc(100% - 26px);padding:0 5px;border-radius:8px;
  background:rgba(255,253,251,.95);border:1px solid rgba(120,90,80,.22);color:#8A7280;
- font-family:inherit;font-weight:700;font-size:9px;line-height:15px;letter-spacing:-.2px;white-space:nowrap;
+ font-family:inherit;font-weight:700;font-size:8px;line-height:11px;letter-spacing:-.2px;text-align:center;
+ white-space:normal;word-break:keep-all;overflow-wrap:normal;
  box-shadow:0 1px 2px rgba(90,60,50,.10)}
-.kp .kp-bub::after{content:"";position:absolute;left:9px;bottom:-4px;width:6px;height:6px;
+.kp .kp-bub::after{content:"";position:absolute;left:8px;bottom:-3px;width:5px;height:5px;
  background:rgba(255,253,251,.95);border-right:1px solid rgba(120,90,80,.22);border-bottom:1px solid rgba(120,90,80,.22);
  transform:rotate(45deg)}
 .kp-notice{position:relative;margin-left:auto;padding:2px 8px;border-radius:999px;background:rgba(210,120,154,.12);
@@ -113,10 +116,13 @@ h1{font-size:30px;color:var(--ink)}
    0 7px 1px -1px rgba(120,80,95,.16),
    0 13px 16px -10px rgba(70,45,55,.42);
  transition:transform .07s ease,box-shadow .07s ease,background .2s}
-.kp .kp-art{position:absolute;inset:4px 4px 7px;line-height:0;border-radius:12px;overflow:hidden;
+.kp .kp-art{position:absolute;inset:5px;line-height:0;border-radius:10px;overflow:hidden;
  /* 그림이 키 몸통보다 한 겹 들어가 '윗면'만 차지한다 — 둘레로 키 몸통 색 테두리가 남아 실제 키캡처럼 보인다 */
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(90,60,72,.14)}
 .kp .kp-art svg{display:block;width:100%;height:100%;max-width:none}
+/* 말풍선이 있는 칸 — 그림을 말풍선 아래로 내려 둘이 5px 떨어지게 하고, 남는 세로 공간을 그림이 모두 쓴다 */
+.kp.has-bub .kp-art{top:25px;bottom:4px;left:5px;right:5px;border-radius:9px}
+body.no-bub .kp.has-bub .kp-art{top:5px;bottom:5px}
 .kp .kp-nm{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:3;white-space:nowrap;
  font-size:9.5px;font-weight:800;letter-spacing:-.2px;color:#5A4550;opacity:1;
  padding:1px 8px;border-radius:999px;background:rgba(255,253,251,.92);box-shadow:0 1px 3px rgba(90,60,50,.18)}
@@ -449,7 +455,7 @@ body.kp-big .kp-body{font-size:16px}
       <div class="set-lbl"><span class="em" aria-hidden="true">💬</span><span class="set-tt"><b>말풍선</b><span>사무실 시리즈의 ‘지금?’ 같은 대사</span></span></div>
       <div class="set-ctl"><button type="button" class="sw psw" role="switch" aria-checked="true" data-sw="bub" aria-label="말풍선"></button></div>
     </div>
-    <div class="set-row">
+    <div class="set-row" hidden>
       <div class="set-lbl"><span class="em" aria-hidden="true">🏷</span><span class="set-tt"><b>키 이름표</b><span>키캡 아래 이름</span></span></div>
       <div class="set-ctl"><button type="button" class="sw psw" role="switch" aria-checked="true" data-sw="names" aria-label="키 이름표"></button></div>
     </div>
@@ -458,7 +464,7 @@ body.kp-big .kp-body{font-size:16px}
       <div class="set-ctl"><button type="button" class="sw psw" role="switch" aria-checked="true" data-sw="nums" aria-label="순서 번호"></button></div>
     </div>
     <div class="set-row">
-      <div class="set-lbl"><span class="em" aria-hidden="true">🔠</span><span class="set-tt"><b>큰 글씨</b><span>키캡 이름·설정 글자를 한 단계 크게</span></span></div>
+      <div class="set-lbl"><span class="em" aria-hidden="true">🔠</span><span class="set-tt"><b>큰 글씨</b><span>설정 글자를 한 단계 크게</span></span></div>
       <div class="set-ctl"><button type="button" class="sw psw" role="switch" aria-checked="false" data-sw="big" aria-label="큰 글씨"></button></div>
     </div>
     <div class="set-row">
@@ -708,8 +714,8 @@ body.kp-big .kp-body{font-size:16px}
       {n:'마카롱',c1:'#FFD9E6',c2:'#E88AAE',f:620,d:.1,t:'sine',v:[14]},
       {n:'브라우니',c1:'#C9A48A',c2:'#6A4430',f:320,d:.24,t:'sine',v:[34]}
     ]},
-    office:{label:'사무실 · 퇴사할게요', copy:'퇴사할게요', series:'퇴사할게요', make:officeSvg, vol:.72, items:[
-      {n:'ESC',say:'퇴사할게요',c1:'#FBF3E6',c2:'#8F4162',f:1200,d:.03,t:'square',v:[8]},
+    office:{label:'사무실', copy:'퇴사할게요', series:'퇴사할게요', make:officeSvg, vol:.72, items:[
+      {n:'ESC',c1:'#FBF3E6',c2:'#8F4162',f:1200,d:.03,t:'square',v:[8]},
       {n:'ENTER',say:'지금?',c1:'#FBF3E6',c2:'#4A6A86',f:900,d:.05,t:'triangle',v:[10]},
       {n:'SPACE',say:'싫어',c1:'#FBF3E6',c2:'#2F6B4F',f:640,d:.08,t:'triangle',v:[14]},
       {n:'SHIFT',say:'안녕',c1:'#FBF3E6',c2:'#8A6440',f:780,d:.04,t:'square',v:[9]},
@@ -741,7 +747,7 @@ body.kp-big .kp-body{font-size:16px}
     hapWhen: 'down',                           /* 진동 시점: down=누를 때만, up=뗄 때 */
     depth: 1, anim: 2,                         /* 반응 깊이 · 눌림 애니메이션(2보통 1약하게 0끔) */
     ring: false, shake: false, dedupe: true,   /* 누름 표시 · 화면 흔들림 · 연속 누름 방지 */
-    bub: true, names: true, nums: true, big: false, tone: 1 };  /* 표시 · 접근성 */
+    bub: true, names: false, nums: false, big: false, tone: 1 };  /* 표시 · 접근성 */
   var SET = {};
   (function () {
     var k;
@@ -787,8 +793,8 @@ body.kp-big .kp-body{font-size:16px}
   function render(){
     if(tabs){
       tabs.innerHTML=ORDER.map(function(k){
-        var sel=(k===theme), ser=T[k].series;
-        return '<button type="button" role="tab" data-th="'+k+'" aria-selected="'+sel+'">'+T[k].label+(sel&&!ser?'<i> · '+T[k].copy+'</i>':'')+'</button>';
+        var sel=(k===theme);
+        return '<button type="button" role="tab" data-th="'+k+'" aria-selected="'+sel+'">'+T[k].label+(sel?'<i> · '+T[k].copy+'</i>':'')+'</button>';
       }).join('');
       Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
         b.addEventListener('click', function(){ theme=b.getAttribute('data-th'); render(); });
@@ -806,11 +812,10 @@ body.kp-big .kp-body{font-size:16px}
       var sw = useLabel
         ? '<input type="checkbox" class="keysw kp-sw" switch tabindex="-1" aria-hidden="true" data-i="'+i+'">' : '';
       return '<span class="kp-cell">'+
-        '<'+tag+attrs+' class="kp" data-i="'+i+'" aria-label="'+f.n+' 키캡 눌러 보기" style="--c1:'+f.c1+';--c2:'+f.c2+';--drop:'+f.c2+'">'+
-        '<span class="kp-art" aria-hidden="true"><svg viewBox="0 0 64 64">'+th.make(f)+'</svg></span>'+
+        '<'+tag+attrs+' class="kp'+(f.say?' has-bub':'')+'" data-i="'+i+'" aria-label="'+f.n+' 키캡 눌러 보기" style="--c1:'+f.c1+';--c2:'+f.c2+';--drop:'+f.c2+'">'+
+        '<span class="kp-art" aria-hidden="true"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">'+th.make(f)+'</svg></span>'+
         (th.series?'<span class="kp-no" aria-hidden="true">'+(i+1)+'</span>':'')+
-        (f.say?'<span class="kp-bub" aria-hidden="true">'+f.say+'</span>':'')+
-        (th.series?'':'<span class="kp-nm">'+f.n+'</span>')+sw+'</'+tag+'>'+
+        (f.say?'<span class="kp-bub" aria-hidden="true">'+f.say+'</span>':'')+sw+'</'+tag+'>'+
       '</span>';
     }).join('');
     /* 사진 로드에 실패하면 사진만 빠지고 상판 아래 깔린 색 도형이 남는다. */
