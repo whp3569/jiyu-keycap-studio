@@ -1564,7 +1564,12 @@ b,strong{font-weight:800}
     if (S.progress) { S.progress.rhythm = f; saveProgress(); }
     paintStyle();
     if (S.mode !== 'follow') return;
-    if (f === 'one') rhStop();
+    if (f === 'one') {
+      rhStop();
+      startFollow(0);
+      setStatus('한 음씩 — 진한 테두리의 건반이 다음 음입니다. 틀리면 그 자리에서 다시 기다려요.');
+      return;
+    }
     startFollow(0);
   }
 
