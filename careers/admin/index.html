@@ -197,7 +197,8 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
     var rows = filtered();
     $('count').textContent = DATA.rows.length
       ? (DATA.rows.length + '건 중 ' + rows.length + '건 표시 · 최근 순')
-      : '아직 접수된 지원서가 없어요.';
+      : '아직 접수된 지원서가 없어요. 지원서가 들어오면 여기에 바로 뜹니다.';
+    if (!DATA.rows.length) { $('list').innerHTML = ''; return; }
     $('list').innerHTML = rows.length ? rows.map(cardHTML).join('') : '<p class="empty">조건에 맞는 지원서가 없어요.</p>';
     bind();
   }
