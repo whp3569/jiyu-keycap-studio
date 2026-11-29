@@ -48,11 +48,17 @@ body,.cf-page,.cf-view{
   border-top:1px solid rgba(140,110,160,.18);background:rgba(255,253,250,.96);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:0 -10px 26px -22px rgba(60,20,90,.45)}
-[data-view="mobile"] .cf-tabs .cf-tab{flex:1 1 auto;min-width:0;gap:1px;padding:0 1px;
-  font-size:9.5px;letter-spacing:-.35px;justify-content:center;align-items:center}
-[data-view="mobile"] .cf-tabs .cf-tab .em{font-size:16px}
+/* 10칸 라벨 폭 합(390 기준 270px)이 남는 폭보다 훨씬 작다 — 글자를 키우고 남는 폭은 칸 사이로 나눈다.
+   360 이하·320 이하에서도 한 줄·잘림 없음을 실측하고 정한 값(2026-11-29). */
+[data-view="mobile"] .cf-tabs .cf-tab{flex:1 1 auto;min-width:0;gap:2px;padding:0 1px;
+  font-size:10.5px;letter-spacing:-.3px;justify-content:center;align-items:center}
+[data-view="mobile"] .cf-tabs .cf-tab .em{font-size:17px}
 @media (max-width:360px){
-  [data-view="mobile"] .cf-tabs .cf-tab{font-size:9px;letter-spacing:-.45px}
+  [data-view="mobile"] .cf-tabs .cf-tab{font-size:10px;letter-spacing:-.35px}
+  [data-view="mobile"] .cf-tabs .cf-tab .em{font-size:16px}
+}
+@media (max-width:330px){
+  [data-view="mobile"] .cf-tabs .cf-tab{font-size:9.5px;letter-spacing:-.4px}
   [data-view="mobile"] .cf-tabs .cf-tab .em{font-size:15px}
 }
 
