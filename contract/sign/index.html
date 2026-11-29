@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>계약서 서명 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/shell.css">
+<style>
+body{margin:0;background:var(--ps-cream);font-family:var(--ps-body);color:var(--ps-ink);font-size:15px;line-height:1.65;word-break:keep-all;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--ps-deep)}
+main{max-width:640px;margin:0 auto;padding:0 16px 120px}
+.card{background:var(--ps-paper);border:1px solid #EFE4DB;border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+h1{font-size:21px;margin:4px 0 8px;letter-spacing:-.5px;line-height:1.35}
+h2{font-size:15px;margin:16px 0 8px}
+.sub{font-size:12.5px;color:#6E5C68;margin:0 0 8px}
+.sum-tb{width:100%;border-collapse:collapse;font-size:13px}
+.sum-tb th,.sum-tb td{padding:8px 0;border-bottom:1px solid #EFE4DB;text-align:left;vertical-align:top}
+.sum-tb th{width:30%;font-size:12px;color:#5E4B56;font-weight:800}
+.sum-tb td{font-weight:700}
+.sum-tb tr.total td{font-size:18px;color:var(--ps-deep);text-align:right;font-weight:800}
+.sum-tb tr.total th{font-size:12px;color:#2F5D4A}
+.btn{width:100%;height:52px;border-radius:14px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:15px;font-weight:800;color:var(--ps-ink2);cursor:pointer}
+.btn.pri{background:var(--ps-deep);border-color:transparent;color:#fff}
+.btn[disabled]{opacity:.5}
+.pin{display:flex;gap:8px;margin:8px 0}
+.pin input{flex:1;min-width:0;height:56px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;text-align:center;font:inherit;font-size:22px;font-weight:800;padding:0}
+.pin input:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #E7DAD2;border-radius:14px;background:#FFF9F4}
+.check input{width:24px;height:24px;margin-top:2px;accent-color:#8F4162;flex:none}
+.signwrap{position:relative;margin-top:8px}
+.sign{width:100%;height:190px;background:#fff;border:1px dashed #E0B8C8;border-radius:12px;display:block;touch-action:none}
+.signwrap .clr{position:absolute;right:8px;top:8px;height:40px;padding:0 12px;border-radius:10px;border:1px solid #E7DAD2;background:rgba(255,253,248,.94);font:inherit;font-size:12px;font-weight:800;color:#5E4B56}
+.footbtn{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.96);border-top:1px solid #EFE4DB;z-index:40}
+.footbtn .btn{max-width:640px;margin:0 auto;display:block}
+.msg{font-size:12.5px;font-weight:700;color:var(--ps-warn);min-height:20px;margin:6px 0 0}
+.msg.ok{color:var(--ps-ok)}
+.hint{font-size:12px;color:#6E5C68;margin:6px 0 0}
+.hide{display:none !important}
+.step{font-size:11.5px;font-weight:800;color:var(--ps-deep);letter-spacing:.02em}
+.donehero{text-align:center;padding:8px 0}
+.donehero .big{font-size:22px;font-weight:800;color:#2F5D4A;margin:8px 0 4px}
+.bank{margin-top:12px;padding-top:12px;border-top:1px dashed #E7DAD2}
+.bank .bk-h{font-size:11.5px;font-weight:800;color:#5E4B56;margin-bottom:6px}
+.bank .bk-row{display:flex;align-items:center;gap:8px}
+.bank .bk-name{font-size:12.5px;font-weight:800}
+.bank .bk-copy{margin-left:auto;height:36px;padding:0 12px;border-radius:10px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:11.5px;font-weight:800;color:var(--ps-deep)}
+.bank .bk-no{font-size:19px;font-weight:800;letter-spacing:.02em;color:var(--ps-deep);margin-top:2px}
+.bank .bk-amt{font-size:12px;color:#5E4B56;margin-top:4px}
+.bank .bk-amt b{font-size:15px;color:var(--ps-ink)}
+.bank .bk-note{font-size:11.5px;color:#6E5C68;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../cafe/">☕ 파리 홈</a></div>
+<main>
+  <div id="loading" class="card"><p class="sub" style="margin:0">계약서를 불러오는 중…</p></div>
+
+  <div id="notFound" class="card hide">
+    <h1>계약서를 찾을 수 없습니다</h1>
+    <p class="hint">주소가 틀렸거나 보관 기간이 지났어요. 문자·카톡으로 받은 링크를 다시 열어 주세요.</p>
+    <a class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="../../contact/">문의하기</a>
+  </div>
+
+  <div id="already" class="card hide">
+    <h1>이미 서명이 끝난 계약서예요</h1>
+    <p class="hint">같은 링크로 다시 서명할 수 없습니다. 계약서는 비밀번호 6자리로 열 수 있어요.</p>
+    <a class="btn" id="goView" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="#">계약서 보기</a>
+  </div>
+
+  <form id="flow" class="hide" autocomplete="off">
+    <div class="card">
+      <p class="step">1단계 · 계약 내용 확인</p>
+      <h1 id="cName">계약서</h1>
+      <p class="sub" id="cMeta"></p>
+      <div id="cSum"></div>
+    </div>
+
+    <div class="card">
+      <p class="step">2단계 · 계약서 열람 비밀번호 정하기</p>
+      <h2>비밀번호 6자리</h2>
+      <div class="pin" id="pin1"></div>
+      <p class="hint">예: 기억하기 쉬운 번호(핸드폰 번호 뒤 6자리 등)</p>
+      <div class="pin" id="pin2" style="margin-top:12px"></div>
+      <p class="hint">확인을 위해 한 번 더 적어 주세요.</p>
+      <p class="msg" id="pinMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card">
+      <p class="step">3단계 · 서명</p>
+      <h2>손가락으로 서명해 주세요</h2>
+      <div class="signwrap"><canvas class="sign" id="sig"></canvas>
+        <button type="button" class="clr" id="sigClear">지우기</button></div>
+      <p class="msg" id="signMsg" role="status" aria-live="polite"></p>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="agree">
+        <span><b>계약 내용을 확인했고, 개인정보 수집·이용과 전자서명에 동의합니다.</b><br>
+        <span class="hint" style="margin:0">받는 항목: 성함, 연락처, (적은 경우) 상호·주소·이메일. 목적: 계약 체결·이행·고객 안내.</span></span></label>
+      <p class="msg" id="agreeMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="footbtn"><button type="submit" class="btn pri" id="submit">서명하고 제출</button></div>
+  </form>
+
+  <div id="result" class="card hide">
+    <div class="donehero">
+      <div style="font-size:40px">✅</div>
+      <div class="big">서명이 완료됐어요</div>
+      <p class="sub" id="resNote">계약서를 본사로 보냈어요. 정하신 비밀번호 6자리로 언제든 다시 열 수 있습니다.</p>
+    </div>
+    <a class="btn pri" id="resView" style="display:flex;align-items:center;justify-content:center" href="#">계약서 보기</a>
+    <p class="hint" style="text-align:center">이 화면을 닫아도 문자로 받은 링크로 다시 열 수 있어요.</p>
+  </div>
+
+  <p class="hint" style="text-align:center;margin-top:20px">PARIS STUDIO · <a href="../../contact/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">문의·고객센터</a></p>
+</main>
+<script src="../../assets/contract-store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PC = window.ParisContracts;
+  var $ = function (id) { return document.getElementById(id); };
+  var TOKEN = new URLSearchParams(location.search).get('c') || '';
+  var DATA = null;
+  var PIN_LEN = 6;
+
+  function show(id) { ['loading', 'notFound', 'already', 'flow', 'result'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); }
+  function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+
+  function buildPin(rowId) {
+    var row = $(rowId);
+    for (var i = 0; i < PIN_LEN; i++) {
+      var el = document.createElement('input');
+      el.type = 'text'; el.inputMode = 'numeric'; el.setAttribute('pattern', '[0-9]*'); el.setAttribute('maxlength', '1');
+      el.setAttribute('aria-label', '비밀번호 ' + (i + 1) + '번째');
+      row.appendChild(el);
+    }
+    var ins = [].slice.call(row.querySelectorAll('input'));
+    ins.forEach(function (el, i) {
+      el.addEventListener('input', function () {
+        el.value = (el.value || '').replace(/[^0-9]/g, '').slice(0, 1);
+        if (el.value && i < ins.length - 1) ins[i + 1].focus();
+        msg($('pinMsg'), '');
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !el.value && i > 0) { ins[i - 1].focus(); e.preventDefault(); }
+      });
+      el.addEventListener('paste', function (e) {
+        var t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/[^0-9]/g, '');
+        if (!t) return; e.preventDefault();
+        for (var k = 0; k < ins.length && k < t.length; k++) ins[k].value = t[k];
+        (ins[Math.min(ins.length - 1, t.length - 1)] || ins[ins.length - 1]).focus();
+      });
+    });
+  }
+  function pinVal(rowId) { return [].map.call($(rowId).querySelectorAll('input'), function (x) { return x.value || ''; }).join(''); }
+  buildPin('pin1'); buildPin('pin2');
+
+  /* 서명 패드 */
+  var cv = $('sig'), ctx = cv.getContext('2d');
+  var strokes = [], cur = null, drawing = false, cssW = 0, cssH = 0;
+  function fit() {
+    var r = cv.getBoundingClientRect(); if (!r.width) return;
+    var w = Math.round(r.width), h = Math.round(r.height);
+    if (w === cssW && h === cssH) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w * dpr; cv.height = h * dpr; cssW = w; cssH = h;
+    ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#1d1d1d';
+    redraw();
+  }
+  function redraw() {
+    if (!cssW) return;
+    var dpr = cv.width / cssW;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
+    strokes.concat(cur ? [cur] : []).forEach(function (st) {
+      if (!st.length) return;
+      ctx.beginPath();
+      st.forEach(function (p, i) { var x = p.x * cssW, y = p.y * cssH; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      if (st.length === 1) ctx.lineTo(st[0].x * cssW + 0.1, st[0].y * cssH + 0.1);
+      ctx.stroke();
+    });
+  }
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    var p = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return { x: (p.clientX - r.left) / r.width, y: (p.clientY - r.top) / r.height };
+  }
+  function start(e) { if (e.cancelable) e.preventDefault(); fit(); drawing = true; cur = [pos(e)]; redraw(); document.body.style.overflow = 'hidden'; }
+  function move(e) { if (!drawing) return; if (e.cancelable) e.preventDefault(); cur.push(pos(e)); redraw(); }
+  function end() { if (!drawing) return; drawing = false; if (cur && cur.length) strokes.push(cur); cur = null; redraw(); document.body.style.overflow = ''; msg($('signMsg'), ''); }
+  if (window.PointerEvent) {
+    cv.addEventListener('pointerdown', start);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  } else {
+    cv.addEventListener('touchstart', start, { passive: false });
+    cv.addEventListener('touchmove', move, { passive: false });
+    cv.addEventListener('touchend', end);
+    cv.addEventListener('mousedown', start);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+  }
+  $('sigClear').addEventListener('click', function () { strokes = []; cur = null; fit(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.bk-copy'); if (!b) return;
+    var acct = b.getAttribute('data-acct');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(acct);
+    b.textContent = '복사됨';
+    setTimeout(function () { b.textContent = '복사'; }, 1200);
+  });
+
+  function inked() { return strokes.length > 0; }
+
+  function summaryHTML(d) {
+    var a = d.amounts || {}, c = d.customer || {}, t = d.terms || {};
+    var rows = (d.items || []).map(function (it) {
+      return '<tr><th>' + PC.esc(it.name) + '</th><td style="text-align:right">' + (it.qty || 1) + ' × ' + PC.won(it.unit) + ' = ' + PC.won(it.amount) + '원</td></tr>';
+    }).join('');
+    var bank = PC.bankHTML(a.total) || '';
+    return '<table class="sum-tb">' +
+      '<tr><th>고객</th><td>' + PC.esc(c.company || '') + '</td></tr>' +
+      rows +
+      '<tr><th>기간</th><td>' + PC.esc(t.start || '—') + ' ~ ' + PC.esc(t.end || '—') + '</td></tr>' +
+      '<tr class="total"><th>합계 (부가세 포함)</th><td>' + PC.won(a.total) + '원</td></tr></table>' + bank;
+  }
+
+  $('flow').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = pinVal('pin1'), pin2 = pinVal('pin2');
+    var bad = PC.pinProblem(pin);
+    if (bad) { msg($('pinMsg'), bad); return; }
+    if (pin !== pin2) { msg($('pinMsg'), '두 번 적은 비밀번호가 달라요.'); return; }
+    if (!inked()) { msg($('signMsg'), '서명란에 손글씨로 서명해 주세요.'); return; }
+    if (!$('agree').checked) { msg($('agreeMsg'), '계약 내용 확인과 동의에 체크해 주세요.'); return; }
+    var btn = $('submit'); btn.disabled = true; btn.textContent = '보내는 중…';
+    PC.pinHashOf(TOKEN, pin).then(function (hash) {
+      return PC.sign(TOKEN, {
+        pinHash: hash, pinFormat: '6digit',
+        signature: cv.toDataURL('image/png'),
+        signedBy: (PC.auth.user() && PC.auth.user().email) || 'guest',
+        email: (DATA && DATA.ownerEmail) || ''
+      });
+    }).then(function () {
+      show('result');
+      var url = PC.viewURL(TOKEN);
+      $('resView').href = url;
+      window.scrollTo(0, 0);
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = '서명하고 제출';
+      msg($('signMsg'), (err && err.message) || '지금은 제출할 수 없어요. 잠시 뒤 다시 해 주세요.');
+    });
+  });
+
+  (async function () {
+    await PC.init();
+    if (!TOKEN) { show('notFound'); return; }
+    var d = await PC.get(TOKEN).catch(function () { return null; });
+    if (!d) { show('notFound'); return; }
+    DATA = d;
+    if (d.kind === 'quote') { $('cName').textContent = '견적서는 서명이 필요 없어요'; }
+    if (d.status === 'signed' || d.signature) {
+      show('already'); $('goView').href = PC.viewURL(TOKEN); return;
+    }
+    $('cName').textContent = (d.customer && d.customer.company ? d.customer.company + ' 님의 ' : '') + '계약서';
+    $('cMeta').textContent = '문서번호 ' + (d.docNo || '') + ' · ' + ((d.docs && d.docs.issued_on) || '');
+    $('cSum').innerHTML = summaryHTML(d);
+    show('flow');
+    fit();
+  })();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

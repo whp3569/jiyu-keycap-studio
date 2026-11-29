@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>내 계약서 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/shell.css">
+<style>
+body{margin:0;background:var(--ps-cream);font-family:var(--ps-body);color:var(--ps-ink);font-size:15px;line-height:1.65;word-break:keep-all;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--ps-deep)}
+.top nav{margin-left:auto;display:flex;gap:2px;color:var(--ps-dim);font-weight:700}
+.top nav a{padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:0 16px 56px}
+h1{font-size:24px;margin:8px 0 4px;letter-spacing:-.5px}
+.sub{font-size:12.5px;color:#6E5C68;margin:0}
+.card{background:var(--ps-paper);border:1px solid #EFE4DB;border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+.btn{height:48px;border-radius:14px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--ps-ink2);cursor:pointer;padding:0 16px}
+.btn.pri{background:var(--ps-deep);border-color:transparent;color:#fff}
+.btn[disabled]{opacity:.55}
+.wide{width:100%}
+input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;padding:0 14px;font:inherit;font-size:16px;box-sizing:border-box}
+.msg{font-size:12.5px;font-weight:700;color:var(--ps-warn);min-height:20px;margin:8px 0 0}
+.msg.ok{color:var(--ps-ok)}
+.chead{display:flex;align-items:baseline;gap:8px}
+.chead b{font-size:16px}
+.chead .amt{margin-left:auto;font-size:17px;font-weight:800;color:var(--ps-deep);font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:#6E5C68;margin:4px 0 12px}
+.doc{border-top:1px solid #EFE4DB;padding-top:12px;margin-top:12px}
+.dl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dl b{font-size:13.5px}
+.dl span{font-size:11.5px;color:#6E5C68}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:11px;font-weight:800;color:#4C6B5C;background:#EDF6F0;border:1px solid #CFE3D6;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.chip.gray{color:#6E5C68;background:#F6F1EC;border-color:#E7DAD2}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.acts .btn{height:44px;font-size:12.5px;padding:0 4px;white-space:nowrap}
+.last{font-size:11.5px;color:#6E5C68;margin:6px 0 0}
+.empty{text-align:center;padding:24px 8px;color:#6E5C68;font-size:13px}
+.foot{font-size:11.5px;color:#6E5C68;text-align:center;margin-top:24px}
+.foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline}
+.hide{display:none !important}
+#printArea{display:none}
+@page{size:A4 portrait;margin:15mm}
+@media print{
+  body{background:#fff}
+  body>*{display:none !important}
+  body.printing #printArea{display:block !important;font-size:10.5pt;line-height:1.7;color:#000}
+  #printArea .doc-hd{font-size:15pt;letter-spacing:.24em;margin:0 0 8pt}
+  #printArea .doc-meta{font-size:8.5pt;color:#333;border-bottom:1pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
+  #printArea .doc-tb th,#printArea .doc-tb td{border:.6pt solid #333;padding:3.5pt 5pt;font-size:9pt}
+  #printArea .doc-sig img{max-width:46mm}
+  #printArea .doc-note{font-size:8pt;color:#333}
+}
+</style>
+</head>
+<body>
+<div class="top"><a href="../">‹ 계약서 만들기</a>
+  <nav><a href="../../cafe/">카페 홈</a><a href="../../contact/">문의</a></nav></div>
+<main>
+  <h1>내 계약서</h1>
+  <p class="sub">계약하신 문서를 여기서 다시 열고, 저장·출력·공유할 수 있어요.</p>
+
+  <div id="signedOut" class="card hide">
+    <p style="margin:0 0 8px;font-weight:800">이메일로 로그인</p>
+    <p class="sub" style="margin-bottom:12px">계약서에 적으신 이메일로 로그인하면, 그 이메일로 만든 계약서만 보여요.</p>
+    <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
+    <button class="btn pri wide" id="send" style="margin-top:12px">로그인 링크 받기</button>
+    <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
+    <p class="sub" style="margin-top:12px">메일로 온 링크를 누르면 로그인됩니다. 5분 안에 쓰셔야 해요.</p>
+  </div>
+
+  <div id="signedIn" class="hide">
+    <div class="card" style="display:flex;align-items:center;gap:10px">
+      <div style="min-width:0">
+        <p class="sub" style="margin:0">로그인한 이메일</p>
+        <p style="margin:2px 0 0;font-weight:800;overflow-wrap:anywhere" id="who"></p>
+      </div>
+      <button class="btn" id="logout" style="margin-left:auto">로그아웃</button>
+    </div>
+    <div id="list"></div>
+    <p class="msg" id="listMsg"></p>
+
+    <details class="card" id="claimBox" style="margin-top:16px">
+      <summary style="font-size:13.5px;font-weight:800;cursor:pointer;min-height:32px">다른 이메일로 계약하셨나요?</summary>
+      <p class="sub" style="margin-top:8px">계약서에 적힌 이름과 핸드폰 번호를 넣으면 그 계약을 이 이메일에 연결합니다.</p>
+      <input id="cName" placeholder="계약서에 적은 이름" autocomplete="name" style="margin-top:8px">
+      <input id="cPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel" style="margin-top:8px">
+      <button class="btn pri wide" id="claimGo" style="margin-top:12px">내 계약 찾기</button>
+      <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
+      <p class="sub" style="margin-top:8px">번호는 확인용으로만 쓰고 화면에 그대로 보여 주지 않아요.</p>
+    </details>
+  </div>
+
+  <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../view/">계약서 보기</a></p>
+</main>
+<div id="printArea"></div>
+<script src="../../assets/contract-store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PC = window.ParisContracts;
+  var $ = function (id) { return document.getElementById(id); };
+  function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+  function show(id) { ['signedOut', 'signedIn'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); }
+
+  async function boot() {
+    await PC.init();
+    var r = await PC.auth.completeLink().catch(function (e) { return { error: e.message }; });
+    if (r && r.error) { show('signedOut'); msg($('authMsg'), r.error); return; }
+    if (PC.auth.user()) { show('signedIn'); render(); } else show('signedOut');
+  }
+  $('send').addEventListener('click', function () {
+    var email = $('email').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg($('authMsg'), '이메일 주소를 확인해 주세요.'); return; }
+    var b = $('send'); b.disabled = true;
+    PC.auth.sendLink(email).then(function () {
+      msg($('authMsg'), '로그인 링크를 보냈어요 · 메일함을 확인해 주세요.', true);
+    }).catch(function (e) { msg($('authMsg'), (e && e.message) || '메일을 보내지 못했어요.'); })
+      .then(function () { b.disabled = false; });
+  });
+  $('logout').addEventListener('click', function () { PC.auth.logout(); show('signedOut'); });
+  $('claimGo').addEventListener('click', function () {
+    var name = $('cName').value.trim(), phone = $('cPhone').value.trim();
+    if (!name || PC.digits(phone).length < 8) { msg($('claimMsg'), '이름과 핸드폰 번호를 넣어 주세요.'); return; }
+    var b = $('claimGo'); b.disabled = true; msg($('claimMsg'), '찾는 중…');
+    PC.claim(name, phone).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg($('claimMsg'), r.error || '찾지 못했어요.'); return; }
+      if (!r.count) { msg($('claimMsg'), '일치하는 계약을 찾지 못했어요. 이름과 번호를 확인해 주세요.'); return; }
+      msg($('claimMsg'), '계약 ' + r.count + '건을 찾아 연결했어요.', true);
+      $('cName').value = ''; $('cPhone').value = '';
+      render();
+    });
+  });
+
+  function counterChips(d) {
+    var a = Number(d.savedCount) || 0, p = Number(d.printedCount) || 0, s = Number(d.sharedCount) || 0;
+    return '<div class="chips"><span class="chip">저장 ' + a + '</span><span class="chip">출력 ' + p + '</span>' +
+      '<span class="chip">공유 ' + s + '</span><span class="chip gray">열람 ' + (Number(d.openedCount) || 0) + '</span></div>';
+  }
+  function lastLine(d) {
+    if (!d.lastPrintedAt) return '';
+    var when = PC.ts(d.lastPrintedAt).slice(5);
+    var by = d.lastPrintedBy ? PC.maskEmail(d.lastPrintedBy === 'guest' ? '' : d.lastPrintedBy) : '';
+    return '<p class="last">최근 출력 ' + when + (by ? ' (' + by + ')' : '') + '</p>';
+  }
+  function docRow(d, label) {
+    if (!d) return '<div class="doc"><div class="dl"><b>' + label + '</b><span>없음</span></div></div>';
+    var no = d.kind === 'quote' ? (d.docNo || '') : (d.docNo || '');
+    return '<div class="doc" data-token="' + PC.esc(d.__token || '') + '" data-kind="' + (d.kind || 'contract') + '">' +
+      '<div class="dl"><b>' + label + '</b><span>' + PC.esc(no) + '</span></div>' +
+      '<a href="' + PC.viewURL(d.__token) + '" style="font-size:12px;color:var(--ps-deep);font-weight:800;text-decoration:underline">열기</a>' +
+      counterChips(d) + lastLine(d) +
+      '<div class="acts"><button class="btn" data-act="save" type="button">저장</button>' +
+      '<button class="btn" data-act="print" type="button">출력</button>' +
+      '<button class="btn" data-act="share" type="button">카톡·문자</button></div>' +
+      '<p class="msg" data-msg></p></div>';
+  }
+
+  async function render() {
+    var u = PC.auth.user();
+    $('who').textContent = PC.maskEmail(u.email);
+    show('signedIn');
+    try {
+      var items = await PC.mine();
+      if (!items.length) {
+        $('list').innerHTML = '<div class="card"><p class="empty">아직 계약서가 없어요 · 아래에서 이름과 핸드폰 번호로 찾아보세요.</p></div>';
+        $('claimBox').open = true;
+        $('claimBox').querySelector('summary').textContent = '이름과 핸드폰 번호로 내 계약 찾기';
+        return;
+      }
+      $('claimBox').open = false;
+      $('claimBox').querySelector('summary').textContent = '다른 이메일로 계약하셨나요?';
+      /* 같은 계약(pairToken)끼리 묶는다 */
+      var pairs = {}, order = [];
+      items.forEach(function (it) {
+        var key = [it.token, it.pairToken || ''].sort().join('|');
+        if (!pairs[key]) { pairs[key] = { contract: null, quote: null }; order.push(key); }
+        var d = it.data ? Object.assign({}, it.data, { __token: it.token }) : { __token: it.token, kind: it.kind, docNo: it.docNo };
+        pairs[key][it.kind === 'quote' ? 'quote' : 'contract'] = d;
+      });
+      $('list').innerHTML = order.map(function (k) {
+        var p = pairs[k], any = p.contract || p.quote;
+        var c = (any && any.customer) || {};
+        var a = (any && any.amounts) || {};
+        var status = (p.contract && p.contract.status === 'signed') ? '서명 완료' : '서명 대기';
+        return '<div class="card">' +
+          '<div class="chead"><b>' + PC.esc(c.company || '고객') + '</b><span class="amt">' + PC.won(a.total) + '원</span></div>' +
+          '<p class="meta">계약일 ' + PC.esc(((any && any.docs && any.docs.issued_on) || (any && any.createdAt || '').slice(0, 10) || '')) + ' · ' + status + '</p>' +
+          (p.contract ? docRow(p.contract, '계약서') : docRow(null, '계약서')) +
+          (p.quote ? docRow(p.quote, '견적서') : '<div class="doc"><div class="dl"><b>견적서</b><span>견적서 없음</span></div></div>') +
+          '</div>';
+      }).join('');
+      bindActs();
+    } catch (e) {
+      msg($('listMsg'), (e && e.message) || '목록을 불러오지 못했어요.');
+    }
+  }
+
+  function bindActs() {
+    $('list').querySelectorAll('.doc [data-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var row = b.closest('.doc');
+        var token = row.getAttribute('data-token');
+        var act = b.getAttribute('data-act');
+        doAct(row, token, act, b);
+      });
+    });
+  }
+  async function doAct(row, token, act, btn) {
+    var m = row.querySelector('[data-msg]');
+    var d = await PC.get(token);
+    if (!d) { msg(m, '문서를 불러오지 못했어요.'); return; }
+    var kind = d.kind === 'quote' ? 'quote' : 'contract';
+    var label = kind === 'quote' ? '견적서' : '계약서';
+    var link = PC.viewURL(token);
+    if (act === 'print') {
+      PC.bump(token, 'print');
+      $('printArea').innerHTML = PC.docHTML(d);
+      document.body.classList.add('printing');
+      var saw = false;
+      window.addEventListener('beforeprint', function once() { saw = true; window.removeEventListener('beforeprint', once); });
+      window.print();
+      setTimeout(function () {
+        document.body.classList.remove('printing'); $('printArea').innerHTML = '';
+        if (!saw) msg(m, "인쇄 창이 안 열리면 '저장'을 눌러 주세요.");
+      }, 1200);
+      await refreshRow(row, token);
+      return;
+    }
+    btn.disabled = true;
+    msg(m, act === 'save' ? 'PDF 만드는 중…' : '공유 준비 중…');
+    var r = await PC.pdf({ customer: d.customer, items: d.items, amounts: d.amounts, terms: d.terms, docs: d.docs, signature: d.signature }, kind);
+    btn.disabled = false;
+    if (act === 'save') {
+      PC.bump(token, 'save');
+      if (!r.ok) { msg(m, r.error || 'PDF를 만들지 못했어요.'); return; }
+      PC.download(r.blob, r.name);
+      msg(m, label + ' PDF를 저장했어요 · ' + (r.encrypted ? '열 때 비밀번호 6자리를 넣어 주세요.' : '이 파일에는 비밀번호가 걸리지 않았어요.'), true);
+    } else {
+      PC.bump(token, 'share');
+      var text = label + ' 보기: ' + link + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.';
+      if (r.ok && navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'application/pdf' })] })) {
+        msg(m, '공유창을 열었어요.');
+        navigator.share({ files: [new File([r.blob], r.name, { type: 'application/pdf' })], title: label, text: text }).catch(function () {});
+      } else if (navigator.share) {
+        msg(m, '공유창을 열었어요.');
+        navigator.share({ title: label, text: text }).catch(function () {});
+      } else {
+        location.href = 'sms:?&body=' + encodeURIComponent(text);
+        msg(m, '문자 앱으로 넘겼어요.');
+      }
+    }
+    await refreshRow(row, token);
+  }
+  async function refreshRow(row, token) {
+    var fresh = await PC.get(token); if (!fresh) return;
+    var chips = row.querySelector('.chips');
+    var tmp = document.createElement('div');
+    tmp.innerHTML = counterChips(fresh);
+    if (chips) chips.replaceWith(tmp.firstChild);
+    var last = row.querySelector('.last');
+    var html = lastLine(fresh);
+    if (html) { if (last) last.outerHTML = html; else row.querySelector('.chips').insertAdjacentHTML('afterend', html); }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

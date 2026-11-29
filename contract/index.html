@@ -326,6 +326,20 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
  background:#fff;font-size:13.5px;color:var(--ps-ink2)}
 .done-btns .pri{background:var(--ps-deep);background-image:none;border-color:transparent;color:#fff}
 .done-btns .linkbtn{height:auto;min-height:44px;background:none;border:0;color:var(--ps-deep);font-size:11.5px;text-decoration:underline}
+.pin{display:flex;gap:6px;margin-top:8px}
+.pin input{width:40px;height:48px;text-align:center;font-size:19px;font-weight:800;padding:0;border-radius:10px}
+.pinfld .help{margin-top:6px}
+/* 입금 계좌 */
+.bank{margin-top:12px;padding-top:12px;border-top:1px dashed #E7DAD2}
+.bank .bk-h{font-size:11.5px;font-weight:800;color:#5E4B56;margin-bottom:6px}
+.bank .bk-row{display:flex;align-items:center;gap:8px}
+.bank .bk-name{font-size:12.5px;font-weight:800;color:var(--ps-ink)}
+.bank .bk-copy{margin-left:auto;height:36px;padding:0 12px;border-radius:10px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:11.5px;font-weight:800;color:var(--ps-deep)}
+.bank .bk-no{font-size:19px;font-weight:800;letter-spacing:.02em;color:var(--ps-deep);margin-top:2px;font-variant-numeric:tabular-nums}
+.bank .bk-amt{font-size:12px;color:#5E4B56;margin-top:4px}
+.bank .bk-amt b{font-size:15px;color:var(--ps-ink)}
+.bank .bk-note{font-size:11.5px;color:#6E5C68;margin:6px 0 0}
+.done .bank{border-top-color:#DCE9E1}
 /* 아이폰: 입력칸은 16px 유지 (자동 확대 방지) */
 @media (max-width:520px){input,select,textarea{font-size:16px}.itm .q,.itm .ui{font-size:15px}}
 </style>
@@ -334,7 +348,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <body>
 <div class="ps-shell ps-has-bottom">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a>
-    <nav><a href="../price/">가격</a><a href="../badge/">명함</a><a href="../partners/">담당자</a><a href="../contact/">문의</a></nav></div>
+    <nav><a href="../price/">가격</a><a href="my/">내 계약서</a><a href="../partners/">담당자</a><a href="../contact/">문의</a></nav></div>
 
   <header class="ps-head">
     <div class="logo" aria-hidden="true"><span>계</span></div>
@@ -354,22 +368,28 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       <label class="fld"><span>연락처 <b class="need">필수</b></span>
         <input id="cPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" enterkeyhint="next">
         <em class="err" id="ePhone" role="alert"></em></label>
+      <label class="fld"><span>고객 이메일 <span class="dim" style="font-weight:700">(선택)</span></span>
+        <input id="cEmail" maxlength="60" inputmode="email" autocomplete="email" enterkeyhint="next" placeholder="name@example.com">
+        <em class="err" id="eEmail" role="alert"></em></label>
+      <p class="help" style="margin-top:-4px">여기 적은 이메일로 계약서·견적서가 가고, 고객은 이 이메일로 마이페이지에서 다시 볼 수 있어요.</p>
       <details class="more" id="dMore1"><summary>상호·주소·이메일 더 넣기 <span>(선택)</span></summary>
         <div class="row2">
           <label class="fld"><span>상호 (사업체 이름)</span><input id="cCompany" maxlength="40" placeholder="예: 파리 목동점" autocomplete="organization"></label>
           <label class="fld"><span>사업자등록번호</span><input id="cBiz" maxlength="20" inputmode="numeric" placeholder="000-00-00000"></label>
         </div>
-        <div class="row2">
-          <label class="fld"><span>이메일 (견적서 받을 곳)</span><input id="cEmail" maxlength="60" inputmode="email" autocomplete="email" placeholder="name@example.com"><em class="err" id="eEmail" role="alert"></em></label>
-          <label class="fld"><span>주소</span><input id="cAddress" maxlength="80" placeholder="배송·설치가 있을 때만" autocomplete="street-address"></label>
-        </div>
-        <p class="help">여기 적은 이메일로 견적서가 갑니다. 비워 두면 본사로만 가요.</p>
+        <label class="fld"><span>주소</span><input id="cAddress" maxlength="80" placeholder="배송·설치가 있을 때만" autocomplete="street-address"></label>
       </details>
     </section>
 
     <!-- ② 계약 -->
     <section class="card" id="s2">
       <h2><span class="no">2</span> 계약 <span class="req">골라만 주세요</span></h2>
+      <div class="lbl">만들 문서</div>
+      <div class="chips" id="docRow">
+        <button type="button" data-doc="both" class="on" aria-pressed="true">계약서 + 견적서</button>
+        <button type="button" data-doc="contract" aria-pressed="false">계약서만</button>
+        <button type="button" data-doc="quote" aria-pressed="false">견적서만</button>
+      </div>
       <div class="lbl">품목 <span class="lblhint">여러 개 담을 수 있어요 · 다시 누르면 빠져요</span></div>
       <div class="chipwrap" id="chipWrap"><div class="chips" id="chipRow"></div></div>
       <em class="err" id="eItem" role="alert"></em>
@@ -454,6 +474,14 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         <button class="clr" type="button" id="sigClear">지우기</button>
       </div>
       <em class="err" id="eSign" role="alert" style="margin-top:4px"></em>
+      <div class="pinfld">
+        <div class="lbl" style="margin-top:16px">계약서 열람 비밀번호 <span class="lblhint">6자리 숫자</span></div>
+        <div class="pin" id="pinSet" aria-label="계약서 열람 비밀번호 6자리"></div>
+        <p class="help">이 비밀번호는 나중에 계약서를 다시 열 때 씁니다. 예: 기억하기 쉬운 번호(핸드폰 번호 뒤 6자리 등)</p>
+        <div class="pin" id="pinSet2" aria-label="계약서 열람 비밀번호 확인"></div>
+        <p class="help" style="margin-top:4px">확인을 위해 한 번 더 적어 주세요. 정하지 않고 보내면, 고객이 처음 열 때 정합니다.</p>
+        <p class="err" id="ePin" role="alert"></p>
+      </div>
       <label class="fld" style="margin-top:8px"><span>서명자 이름</span>
         <input id="cSigner" maxlength="20" autocomplete="name" placeholder="상호·성함과 같으면 비워 두세요"><em class="err" id="eSigner" role="alert"></em></label>
       <p class="help">손가락으로 그어 주세요. 키보드가 올라오거나 화면이 돌아가도 서명은 그대로 남아요.</p>
@@ -492,6 +520,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       </div>
       <p class="done-note" id="shareNote">공유 시트에서 카카오톡을 고르고 보낼 사람을 한 번 선택하면 돼요.</p>
       <p class="done-note" id="pdfMsg" role="status" aria-live="polite"></p>
+      <p class="done-note" id="dLinks"></p>
       <div class="two">
         <button type="button" id="printBtn">인쇄</button>
         <button type="button" id="copySum">요약 복사</button>
@@ -501,6 +530,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         <button type="button" id="toForm">처음으로</button>
       </div>
       <button type="button" class="linkbtn" id="doneMore">개별 저장 · 한 장만 인쇄는 더 보기</button>
+      <div id="doneBank"></div>
       <p class="done-note" id="kakaoNote">번호로 완전 자동 발송(알림톡)은 사업자 채널·유료 대행이 필요해요.</p>
     </div>
     <details class="more" id="dRate" style="border-top-color:#CFE3D6">
@@ -553,6 +583,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     <button type="button" id="doQuotePdf">견적서 PDF만 저장</button>
     <button type="button" id="doPrint">계약서만 인쇄</button>
     <button type="button" id="doQuotePrint">견적서만 인쇄</button>
+    <button type="button" id="doSignLink">고객에게 서명 링크 보내기</button>
     <button type="button" id="doPartnerMail">영업자용 요약 보내기</button>
     <button type="button" id="doPartnerPrint">영업자용 요약 인쇄</button>
     <a id="doForm" href="../contact/" target="_blank" rel="noopener">접수 폼 열기 (Google Forms)</a>
@@ -900,6 +931,19 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
 
   /* ---------- 문서 ---------- */
+  function bankPrintHTML(amount) {
+    var b = (CFG && CFG.bank) || {};
+    if (!b.bank || !b.account) return '';
+    var acc = String(b.account_display || b.account).trim();
+    if (acc.indexOf('-') < 0) {
+      var dg = acc.replace(/[^0-9]/g, '');
+      acc = dg.length === 13 ? dg.slice(0, 4) + '-' + dg.slice(4, 6) + '-' + dg.slice(6) : dg.replace(/(\d{4})(?=\d)/g, '$1-');
+    }
+    var td = 'border:1px solid #ddd;padding:5px 7px';
+    return '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:0 0 10px">' +
+      '<tr><td style="' + td + ';width:34%">입금 계좌</td><td style="' + td + '">' + esc(b.bank) + ' ' + esc(acc) + (b.holder ? ' · 예금주 ' + esc(b.holder) : '') +
+      '<br><b>입금액(부가세 포함) ' + won(amount) + '원</b>' + (b.note ? '<br><span style="font-size:9pt;color:#444">' + esc(b.note) + '</span>' : '') + '</td></tr></table>';
+  }
   function printItemsTable(v) {
     var td = 'border:1px solid #ddd;padding:5px 7px';
     var th = 'border:1px solid #ddd;padding:5px 7px;background:#F7EFF2;font-weight:800';
@@ -952,7 +996,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       (v.discReason && v.discount2 ? '<tr><td style="' + td + '">추가 할인</td><td style="' + td + '">' + esc(v.discReason) + ' · ' + won(v.discount2) + '원</td></tr>' : '') +
       (multi ? '' : '<tr><td style="' + td + '">실 납부액</td><td style="' + td + '">금 ' + won(c.total) + '원 (부가세 포함)</td></tr>') +
       '<tr><td style="' + td + '">결제 조건</td><td style="' + td + '">' + esc(v.pay || '별도 협의') + '</td></tr>' +
-      '</table>' + itemsTable + totalRows + body +
+      '</table>' + itemsTable + totalRows + bankPrintHTML(v.gross) + body +
       '<p style="margin-top:14px">' + (new Date().getFullYear()) + '년 ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일</p>' +
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">' +
       '<tr><td style="' + td + ';padding:6px 8px;width:50%">고객: ' + esc(v.company) + ' / ' + esc(v.rep) + ' (서명)</td>' +
@@ -1008,6 +1052,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       '</table>' +
       '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0">' + head + rows +
       '</table>' +
+      bankPrintHTML(v.gross) +
       '<p style="font-size:10.5px">결제 조건: ' + esc(v.pay || '별도 협의') + ' · 담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' (' + esc(v.partnerPhone) + ')' : '') + '</p>' +
       '<p style="font-size:10.5px;color:#7A6470">' + esc((CFG.quote && CFG.quote.note) || '') + '</p>' +
       (ink() ? '<p style="margin-top:8px">' + sigBlock(v) + '</p>' : '<p style="font-size:10pt;margin-top:8px">서명자 ' + esc(v.signer) + ' (전자서명)</p>');
@@ -1051,6 +1096,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       '공급가액 ' + won(c.supply) + '원 + 부가세 ' + won(c.vat) + '원 = 합계 ' + won(c.total) + '원',
       '',
       '서명자: ' + v.signer,
+      (window.__archive ? '계약서 보기: ' + window.__archive.contract.url + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.' : ''),
       '계약서 PDF는 작성 화면에서 저장·인쇄한 사본을 첨부해 주세요.'];
     return out.filter(function (x) { return x !== null && x !== undefined && x !== ''; }).join('\n');
   }
@@ -1173,13 +1219,20 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     var v = values();
     if (v.rep.length < 1) return fail('eRep', errText('rep', '상호나 성함을 적어 주세요.'));
     if (digits(v.phoneRaw).length < 8) return fail('ePhone', errText('phone', '연락처를 확인해 주세요.'));
-    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) return fail('eEmail', errText('email', '이메일 주소를 확인해 주세요.'));
+    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) return fail('eEmail', '이메일 형식을 확인해 주세요.');
+    if (!v.email && digits(v.phoneRaw).length < 8) return fail('ePhone', '연락처를 적어 주세요. 이메일이 없으면 마이페이지에서 이름·번호로 찾습니다.');
     if (!v.items.length) return fail('eItem', '품목을 하나 이상 담아 주세요.');
     for (var ii = 0; ii < v.items.length; ii++) {
       if (!v.items[ii].unit) return failRow(ii, '단가를 1원 이상 적어 주세요.');
     }
     if (!v.signer) return fail('eSigner', errText('signer', '서명자 이름을 적어 주세요.'));
     if (!ink()) return fail('eSign', errText('sign', '서명란에 손글씨로 서명해 주세요.'));
+    var pin1 = pinValue('pinSet'), pin2 = pinValue('pinSet2');
+    if (pin1 || pin2) {
+      var pbm = window.ParisContracts ? window.ParisContracts.pinProblem(pin1) : '';
+      if (pbm) { $('ePin').textContent = pbm; return null; }
+      if (pin1 !== pin2) { $('ePin').textContent = '두 번 적은 비밀번호가 달라요.'; return null; }
+    }
     if (!$('cAgree1').checked || !$('cAgree2').checked || !$('cAgree3').checked) return fail('eAgree', errText('agree', '세 가지 동의를 한 번에 체크해 주세요.'));
     var code = $('cStaffCode').value.trim();
     if (code) {
@@ -1234,39 +1287,61 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 
   /* ---------- 전송 ---------- */
   /* 발송 창구(서버)로 보내는 값 — 규격이 바뀌면 이 함수만 고친다. */
-  function buildSendPayload(v) {
-    var c = calc(v), disc = (v.discount || 0) + (v.discount2 || 0);
-    var validDays = Number((CFG.quote || {}).valid_days) || 14;
+  function buildSendPayload(v, action) {
+    var c = calc(v);
     return {
       key: (CFG.send && CFG.send.key) || '',
-      version: (SITE.version_label || SITE.version || ''),
       to: v.email || '',
-      cc: CFG.company_mail || SITE.email || '',
-      reply_to: CFG.company_mail || SITE.email || '',
+      cc: CFG.company_mail || (SITE.email || ''),
+      reply_to: CFG.company_mail || (SITE.email || ''),
       subject: ((CFG.send && CFG.send.subject_prefix) || '[계약·견적]') + ' ' + (v.company || '') + ' · ' + v.item,
-      customer: {
-        company: v.company, rep: v.rep, biz_no: v.biz, address: v.address,
-        contact: v.phone, email: v.email, signer: v.signer
-      },
-      items: (v.items || []).map(function (it) { return { name: it.name, qty: it.qty, unit: it.unit, amount: it.gross }; }),
-      amounts: {
-        gross: v.gross, discount: disc, supply: c.supply, vat: c.vat, total: c.total,
-        vat_rate: c.rate, currency: 'KRW'
-      },
-      terms: {
-        start: v.start, end: v.end, plan: v.plan, pay: v.pay,
-        discount_plan: v.discount || 0, discount_extra: v.discount2 || 0, discount_reason: v.discReason,
-        vat_included: true
-      },
-      docs: {
-        contract_no: DOCNO, quote_no: QDOC, issued_on: today(), valid_until: addDays(new Date(), validDays), valid_days: validDays,
-        partner: { name: v.partner, phone: v.partnerPhone || '', email: v.partnerEmail || '' }
-      },
-      signature: { data_url: ink() ? cv.toDataURL('image/png') : '', signer: v.signer, signed_at: new Date().toISOString() },
-      consents: { contract: !!$('cAgree1').checked, privacy: !!$('cAgree2').checked, esign: !!$('cAgree3').checked, marketing: !!$('cAgree4').checked },
-      text: summaryText(v),
-      quote_html: quoteHTML(v)
+      doc_no: DOCNO,
+      quote_no: QDOC,
+      action: action || '',
+      customer: { company: v.company, rep: v.rep, biz: v.biz || '', address: v.address || '', phone: v.phone, email: v.email },
+      items: (v.items || []).map(function (it) { return { name: it.name, unit: it.unit, qty: it.qty }; }),
+      discount: v.discount || 0,
+      discount2: v.discount2 || 0,
+      disc_reason: v.discReason || '',
+      plan: v.plan || '',
+      start: v.start || '',
+      end: v.end || '',
+      pay: v.pay || '',
+      partner: { name: v.partner, phone: v.partnerPhone || '', email: v.partnerEmail || '' },
+      signer: v.signer,
+      signature: ink() ? cv.toDataURL('image/png') : '',
+      issued_at: today(),
+      quote_valid_days: Number((CFG.quote || {}).valid_days) || 14
     };
+  }
+  /* 호출 빈도 제한 — 한 세션 5회, 1분 2회 */
+  function rateOk() {
+    var now = Date.now(), k = 'paris-contract-send-times', tk = 'paris-contract-send-count';
+    var arr = [];
+    try { arr = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) {}
+    var total = 0;
+    try { total = Number(sessionStorage.getItem(tk) || 0); } catch (e) {}
+    arr = arr.filter(function (t) { return now - t < 60000; });
+    try { sessionStorage.setItem(k, JSON.stringify(arr)); } catch (e) {}
+    return arr.length < 2 && total < 5;
+  }
+  function rateCount() {
+    try { sessionStorage.setItem('paris-contract-send-count', String(Number(sessionStorage.getItem('paris-contract-send-count') || 0) + 1)); } catch (e) {}
+  }
+  function rateHit() {
+    var k = 'paris-contract-send-times', arr = [];
+    try { arr = JSON.parse(sessionStorage.getItem(k) || '[]'); } catch (e) {}
+    arr.push(Date.now());
+    try { sessionStorage.setItem(k, JSON.stringify(arr)); } catch (e) {}
+  }
+  function statusText(st, msg) {
+    if (st === 403) return '발송 열쇠가 맞지 않아요';
+    if (st === 400) return '입력값을 확인해 주세요' + (msg ? ' (' + msg + ')' : '');
+    if (st === 413) return '문서가 너무 커요';
+    if (st === 429) return '같은 계약서를 방금 보냈어요. 10분 뒤에 다시 시도해 주세요';
+    if (st === 500) return '발송 서버 오류';
+    if (st === 'network') return '인터넷 연결을 확인해 주세요';
+    return msg || '보내지 못했어요';
   }
   function mailto(to, cc, subject, body) {
     var href = 'mailto:' + (to || '') +
@@ -1282,20 +1357,24 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return new Promise(function (resolve) {
       var ep = CFG.send && CFG.send.endpoint;
       if (!ep) { resolve({ ok: false, skipped: true }); return; }
+      if (!rateOk()) { resolve({ ok: false, status: 429, error: '잠시 뒤에 다시 시도해 주세요.' }); return; }
+      rateHit(); rateCount();
       var ctl = ('AbortController' in window) ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-      fetch(ep, {
-        method: 'POST', mode: 'cors',
-        /* text/plain 이면 사전 요청(preflight)이 없어 앱스크립트 웹앱도 바로 받는다. */
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined
-      })
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+      /* 헤더를 붙이지 않는다 — 붙이면 사전 요청(OPTIONS)에서 막힌다. */
+      fetch(ep, { method: 'POST', body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { r: r, j: j }; }); })
         .then(function (o) {
-          if (o.j && o.j.ok) resolve({ ok: true, res: o.j });
-          else resolve({ ok: false, error: (o.j && (o.j.error || o.j.message)) || ('HTTP ' + o.r.status) });
+          var j = o.j || {};
+          var st = (j.status !== undefined && j.status !== null) ? j.status : (o.r.ok ? 'sent' : o.r.status);
+          var okStatus = (st === 'sent' || st === 'ok' || st === 200 || st === 'success');
+          if (j.ok === true || okStatus) resolve({ ok: true, status: st, res: j });
+          else resolve({ ok: false, status: st, error: statusText(st, j.error || j.message) });
         })
-        .catch(function (e) { resolve({ ok: false, error: e && e.name === 'AbortError' ? '시간 초과' : '연결 실패' }); })
+        .catch(function (e) {
+          var st = (e && e.name === 'AbortError') ? 0 : 'network';
+          resolve({ ok: false, status: st, error: st === 0 ? '응답이 늦어 그만두었어요' : '인터넷 연결을 확인해 주세요' });
+        })
         .then(function () { clearTimeout(timer); });
     });
   }
@@ -1325,12 +1404,12 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   function pdfNote(msg) { var n = $('pdfMsg'); if (n) n.textContent = msg || ''; }
   function pdfFilesFromResponse(j, v) {
     var out = [];
-    (j && j.files || []).forEach(function (f) {
+    (j && (j.files || j.attachments) || []).forEach(function (f) {
       if (!f) return;
       var data = f.base64 || f.data_url || f.data || '';
       if (!data) return;
-      var kind = /견적/.test(String(f.name || '')) ? 'quote' : 'contract';
-      out.push({ name: f.name || pdfName(kind, v), blob: b64ToBlob(data, f.mime) });
+      var kind = (f.kind === 'quote' || /견적/.test(String(f.name || ''))) ? 'quote' : 'contract';
+      out.push({ name: pdfName(kind, v), blob: b64ToBlob(data, f.mime), kind: kind });
     });
     if (!out.length) {
       if (j && j.contract_pdf) out.push({ name: pdfName('contract', v), blob: b64ToBlob(j.contract_pdf) });
@@ -1339,8 +1418,8 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return out;
   }
   function requestPdfs(v, which) {
-    var p = buildSendPayload(v);
-    p.action = 'pdf'; p.which = which || 'both';
+    var p = buildSendPayload(v, 'pdf');
+    p.which = which || 'both';
     return sendEndpoint(p).then(function (res) {
       if (!res.ok) return { ok: false, error: res.error || (res.skipped ? '발송 창구 없음' : ''), files: [] };
       return { ok: true, files: pdfFilesFromResponse(res.res || {}, v) };
@@ -1354,17 +1433,26 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       return;
     }
     pdfNote('PDF 만드는 중…'); setProg('PDF 만드는 중…');
-    requestPdfs(v, which || 'both').then(function (r) {
+    requestPdfs(v, which || 'both').then(async function (r) {
       setProg('');
-      if (!r.ok) { pdfNote('PDF를 만들지 못했어요 · ' + (r.error || '') + ' — \'더 보기\'의 인쇄로 저장할 수 있어요.'); return; }
+      if (!r.ok) { pdfNote('PDF를 저장하지 못했어요 · ' + (r.error || '') + ' — \'더 보기\'의 인쇄로 저장할 수 있어요.'); return; }
       var files = r.files;
       if ((which || 'both') !== 'both') {
-        var only = files.filter(function (f) { return which === 'quote' ? /견적/.test(f.name) : (/계약/.test(f.name) && !/견적/.test(f.name)); });
+        var only = files.filter(function (f) { return which === 'quote' ? f.kind === 'quote' : f.kind !== 'quote'; });
         if (only.length) files = only;
       }
       if (!files.length) { pdfNote('PDF 응답이 비어 있어요 — \'더 보기\'의 인쇄로 저장해 주세요.'); return; }
-      files.forEach(function (f, i) { setTimeout(function () { downloadBlob(f.blob, f.name); }, i * 500); });
-      pdfNote(files.length > 1 ? '계약서·견적서 PDF를 저장했어요 · 안 열리면 새 탭에 뜬 파일을 저장해 주세요.' : files[0].name + ' 파일을 저장했어요.');
+      var pin = pinValue('pinSet'), enc = false, plain = false;
+      for (var i = 0; i < files.length; i++) {
+        if (window.ParisContracts) {
+          var e = await window.ParisContracts.encryptPdf(files[i].blob, pin);
+          files[i].blob = e.blob;
+          if (e.encrypted) enc = true; else plain = true;
+        } else plain = true;
+      }
+      files.forEach(function (f, k) { setTimeout(function () { downloadBlob(f.blob, f.name); }, k * 500); });
+      var head = files.length > 1 ? '계약서·견적서 PDF를 저장했어요 · ' : files[0].name + ' 파일을 저장했어요 · ';
+      pdfNote(head + (enc ? 'PDF에 비밀번호가 걸려 있어요. 열 때 계약서 비밀번호 6자리를 넣어 주세요.' : '이 파일에는 비밀번호가 걸리지 않았어요.'));
     });
   }
   function smsFallback(v, text) {
@@ -1426,7 +1514,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     $('printQuote').innerHTML = '<div class="pf-body">' + quoteHTML(v) + '</div>';
     setPf('full', v);
     $('dSteps').innerHTML = stepList(2);
-    var c = calc(v);    $('dDocs').textContent = '계약서 ' + DOCNO + ' · 견적서 ' + QDOC;
+    var c = calc(v);
     $('dSum').innerHTML =
       '<tr><th>고객</th><td>' + esc(v.company) + ' / ' + esc(v.phone) + '</td></tr>' +
       '<tr><th>품목</th><td>' + (itemsLines(v).length ? itemsLines(v).map(esc).join('<br>') : esc(v.item)) + '</td></tr>' +
@@ -1440,18 +1528,32 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     window.scrollTo({ top: 0, behavior: 'smooth' });
     bumpStaff();
     var payload = buildSendPayload(v);
+    archive(v);
     var to = payload.to, cc = payload.cc, subject = payload.subject, body = payload.text;
-    $('dTrans').innerHTML = '계약서 ' + DOCNO + ' · 견적서 ' + QDOC + ' — 보내는 중…';
+    $('dDocs').textContent = (DOC_KIND === 'quote' ? '견적서 ' + QDOC : DOC_KIND === 'contract' ? '계약서 ' + DOCNO : '계약서 ' + DOCNO + ' · 견적서 ' + QDOC);
+    if (!to) {
+      $('dTrans').innerHTML = '이메일을 적지 않아 메일은 보내지 않았어요 · 카카오톡·문자로 링크를 보내거나, 고객이 마이페이지에서 이름·번호로 찾을 수 있어요.';
+      $('dSteps').innerHTML = stepList(2, '카톡·문자로 전달');
+      setProg('');
+      busy = false; btn.disabled = false;
+      saveDraft();
+      return;
+    }
+    $('dTrans').innerHTML = docLabel(DOC_KIND) + ' — 보내는 중…';
     setProg('보내는 중…');
     sendEndpoint(payload).then(function (res) {
       var now = new Date();
       var hhmm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
       var tline;
       if (res.ok) {
-        tline = '견적서·계약서 PDF를 ' + (to ? '고객 메일(' + esc(to) + ')' : '본사 메일') + '로 보냈어요 · ' + hhmm;
+        tline = '계약서와 견적서를 ' + (to ? esc(to) : '본사') + '로 보냈어요 · ' + hhmm;
+        var amt = res.res && res.res.amounts;
+        if (amt && Number(amt.total) && Number(amt.total) !== Number(calc(v).total)) {
+          tline += '<br>※ 서버 계산 금액은 ' + won(amt.total) + '원이에요 — 화면 금액과 달라 확인이 필요해요.';
+        }
       } else if (!res.skipped) {
-        tline = '못 보냈어요 · ' + esc(res.error || '') + ' — 메일 초안을 열었어요 · ' + hhmm;
-        mailto(to || cc, to ? cc : '', subject, body);
+        tline = '보내지 못했어요 · ' + esc(res.error || '') + ' · ' + hhmm;
+        if (res.status !== 429) mailto(to || cc, to ? cc : '', subject, body);
       } else {
         tline = '메일 앱 초안을 열었어요 — ' + (to ? '견적서 → ' + esc(to) + ' · 계약서 → ' + esc(cc || '본사') : '본사') + ' · ' + hhmm + (to ? '' : ' · 고객 메일이 없어 본사로만 보냈어요 · <button type="button" class="inline-add" id="addEmail">고객 메일 넣기</button>');
         mailto(to || cc, to ? cc : '', subject, body);
@@ -1464,6 +1566,11 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         setTimeout(function () { try { $('cEmail').focus({ preventScroll: true }); } catch (e) {} }, 350);
         toast('고객 메일을 넣고 주 단추를 다시 눌러 주세요.');
       });
+      var db = $('doneBank');
+      if (db && window.ParisContracts) {
+        var bh = window.ParisContracts.bankHTML(v.gross);
+        db.innerHTML = bh ? '<details class="more" style="border-top-color:#DCE9E1"><summary>입금 계좌 보기</summary>' + bh + '</details>' : '';
+      }
       $('dSteps').innerHTML = stepList(3, res.ok ? null : '메일 초안 열기');
       $('dTrans').innerHTML = tline;
       setProg('');
@@ -1487,9 +1594,9 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta); cb(ok);
   }
-  $('savePdf').addEventListener('click', function () { savePdf('both'); });
+  $('savePdf').addEventListener('click', function () { savePdf(DOC_KIND); });
   $('shareBtn').addEventListener('click', shareContract);
-  $('printBtn').addEventListener('click', function () { pdfNote('인쇄 창을 열었어요 · 안 열리면 PDF 저장을 눌러 주세요.'); doPrint('both'); });
+  $('printBtn').addEventListener('click', function () { pdfNote('인쇄 창을 열었어요 · 안 열리면 PDF 저장을 눌러 주세요.'); doPrint(DOC_KIND === 'both' ? 'both' : DOC_KIND === 'quote' ? 'quote' : 'full'); });
   $('doneMore').addEventListener('click', function () { openSheet(true); });
   $('doPdf').addEventListener('click', function () { openSheet(false); savePdf('contract'); });
   $('doQuotePdf').addEventListener('click', function () { openSheet(false); savePdf('quote'); });
@@ -1503,7 +1610,10 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   function resetAll(focus) {
     ['cRep', 'cPhone', 'cCompany', 'cBiz', 'cEmail', 'cAddress', 'cPay', 'cDiscount', 'cDiscount2', 'cStaffCode', 'cStaffUse', 'cMgrCode', 'cSigner', 'pcMonths', 'pcDiscount', 'pcUsed', 'pcOut', 'aName', 'aUnit'].forEach(function (id) { if ($(id)) $(id).value = ''; });
     if ($('aQty')) $('aQty').value = '1';
-    ITEMS = []; renderItems(); openAdd(false); note('');
+    ITEMS = []; renderItems(); openAdd(false); note(''); clearPins(); window.__archive = null;
+    DOC_KIND = 'both';
+    if ($('docRow')) [].forEach.call($('docRow').querySelectorAll('button'), function (x) { var on = x.getAttribute('data-doc') === 'both'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if ($('dLinks')) $('dLinks').innerHTML = '';
     $('cPlan').value = '무약정';
     $('cDiscReason').value = ''; $('cPartner').value = '';
     ['cAgreeAll', 'cAgree1', 'cAgree2', 'cAgree3', 'cAgree4'].forEach(function (id) { $(id).checked = false; });
@@ -1743,6 +1853,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   $('doPrint').addEventListener('click', function () { openSheet(false); doPrint('full'); });
   $('doQuotePrint').addEventListener('click', function () { openSheet(false); doPrint('quote'); });
   $('doPartnerPrint').addEventListener('click', function () { openSheet(false); doPrint('partner'); });
+  $('doSignLink').addEventListener('click', function () { openSheet(false); archiveForSigning(); });
   $('doPartnerMail').addEventListener('click', function () {
     openSheet(false);
     var v = validate(); if (!v) return;
@@ -1765,6 +1876,105 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     $('viewPrint').onclick = function () { doPrint(kind); };
     $('viewForm').onclick = function () { $('viewDoc').hidden = true; $('formArea').hidden = false; $('bar').hidden = false; window.scrollTo({ top: 0 }); };
     return true;
+  }
+
+  /* ---------- 만들 문서 종류 ---------- */
+  var DOC_KIND = 'both';
+  (function bindDocKind() {
+    var row = $('docRow'); if (!row) return;
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-doc]'); if (!b) return;
+      DOC_KIND = b.getAttribute('data-doc');
+      [].forEach.call(row.querySelectorAll('button'), function (x) {
+        var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      saveDraft();
+    });
+  })();
+  function docLabel(kind) { return kind === 'quote' ? '견적서' : kind === 'contract' ? '계약서' : '계약서·견적서'; }
+
+  /* ---------- 열람 비밀번호(6자리) ---------- */
+  function buildPinRow(rowId) {
+    var row = $(rowId); if (!row || row.querySelector('input')) return;
+    for (var i = 0; i < 6; i++) {
+      var el = document.createElement('input');
+      el.type = 'text'; el.inputMode = 'numeric'; el.setAttribute('pattern', '[0-9]*');
+      el.setAttribute('maxlength', '1'); el.setAttribute('aria-label', '비밀번호 ' + (i + 1) + '번째');
+      row.appendChild(el);
+    }
+    var ins = [].slice.call(row.querySelectorAll('input'));
+    ins.forEach(function (el, i) {
+      el.addEventListener('input', function () {
+        el.value = (el.value || '').replace(/[^0-9]/g, '').slice(0, 1);
+        if (el.value && i < ins.length - 1) ins[i + 1].focus();
+        clearErr('ePin');
+      });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !el.value && i > 0) { ins[i - 1].focus(); e.preventDefault(); }
+      });
+      el.addEventListener('paste', function (e) {
+        var t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/[^0-9]/g, '');
+        if (!t) return; e.preventDefault();
+        for (var k = 0; k < ins.length && k < t.length; k++) ins[k].value = t[k];
+        (ins[Math.min(ins.length - 1, t.length - 1)] || ins[ins.length - 1]).focus();
+      });
+    });
+  }
+  function pinValue(rowId) {
+    return [].map.call($(rowId).querySelectorAll('input'), function (x) { return x.value || ''; }).join('');
+  }
+  function clearPins() { ['pinSet', 'pinSet2'].forEach(function (r) { if ($(r)) [].forEach.call($(r).querySelectorAll('input'), function (i) { i.value = ''; }); }); }
+
+  /* ---------- 보관(계약서 링크) ---------- */
+  function archiveValues(v, opt) {
+    return {
+      ownerEmail: (v.email || '').toLowerCase(),
+      customer: { company: v.company, rep: v.rep, biz_no: v.biz, address: v.address, contact: v.phone, email: v.email, signer: v.signer },
+      items: (v.items || []).map(function (it) { return { name: it.name, qty: it.qty, unit: it.unit, amount: it.gross }; }),
+      amounts: (function () { var c = calc(v); return { gross: v.gross, discount: (v.discount || 0) + (v.discount2 || 0), supply: c.supply, vat: c.vat, total: c.total, vat_rate: c.rate, currency: 'KRW' }; })(),
+      terms: { start: v.start, end: v.end, plan: v.plan, pay: v.pay, discount_plan: v.discount || 0, discount_extra: v.discount2 || 0, discount_reason: v.discReason, vat_included: true },
+      docs: { contract_no: DOCNO, quote_no: QDOC, issued_on: today(), valid_until: addDays(new Date(), Number((CFG.quote || {}).valid_days) || 14), partner: { name: v.partner, phone: v.partnerPhone || '', email: v.partnerEmail || '' } },
+      signature: (opt && opt.unsigned) ? '' : (ink() ? cv.toDataURL('image/png') : ''),
+      consents: { contract: !!$('cAgree1').checked, privacy: !!$('cAgree2').checked, esign: !!$('cAgree3').checked, marketing: !!$('cAgree4').checked },
+      pin: (opt && opt.unsigned) ? '' : pinValue('pinSet'),
+      which: DOC_KIND,
+      status: (opt && opt.unsigned) ? 'pending' : 'signed',
+      subject: ((CFG.send && CFG.send.subject_prefix) || '[계약·견적]') + ' ' + (v.company || '') + ' · ' + v.item,
+      version: (SITE.version_label || SITE.version || '')
+    };
+  }
+  function archive(v, opt) {
+    if (!window.ParisContracts || !v.email) return Promise.resolve(null);
+    return window.ParisContracts.save(archiveValues(v, opt)).then(function (r) {
+      window.__archive = r;
+      var url = (r.contract || r.quote || {}).url || '';
+      var line = (r.contract ? '계약서' : '견적서') + ' 보기: ' + url + '<br>비밀번호는 계약서 작성 시 정하신 6자리입니다.<br>마이페이지: ' + location.origin + '/jiyu-keycap-studio/contract/my/ (이름·핸드폰 번호로 찾기)';
+      var box = $('dLinks'); if (box) box.innerHTML = line;
+      return r;
+    }).catch(function (e) {
+      var box = $('dLinks');
+      if (box) box.textContent = '계약서 링크 보관은 연결되면 바로 돼요.';
+      return null;
+    });
+  }
+  function archiveForSigning() {
+    var v = validate();
+    if (!v) return;
+    if (!v.email) { fail('eEmail', '고객 이메일을 적어야 서명 링크를 보낼 수 있어요.'); return; }
+    toast('서명 링크를 만드는 중…');
+    window.ParisContracts.save(archiveValues(v, { unsigned: true })).then(function (r) {
+      window.__archive = r;
+      var box = $('dLinks');
+      var url = r.contract.sign;
+      if (box) box.innerHTML = '고객 서명 링크: ' + esc(url) + '<br>비밀번호는 고객이 링크에서 직접 정합니다.';
+      copyText(url);
+      toast('서명 링크를 복사했어요 · 문자·카톡으로 보내 주세요.');
+    }).catch(function (e) { toast((e && e.message) || '서명 링크를 만들지 못했어요.'); });
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('계좌번호를 복사했어요', 1200); }, function () {});
+    }
   }
 
   /* ---------- 하단 바 높이·키보드 ---------- */
@@ -1790,6 +2000,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   /* ---------- 시작 ---------- */
   $('cStart').value = today();
   $('cEnd').value = addYM(new Date(), 12);
+  buildPinRow('pinSet'); buildPinRow('pinSet2');
   fitBar(); vvSync(); renderItems();
   amountHelp();
   fitCanvas(true);

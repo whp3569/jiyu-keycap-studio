@@ -92,11 +92,12 @@
     "note": "이 견적은 계약 체결 전 참고 자료입니다. 유효기간 안에 확정해 주세요."
   },
   "send": {
-    "endpoint": "",
+    "endpoint": "https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec",
     "mode": "auto",
     "subject_prefix": "[계약·견적]",
-    "note": "endpoint가 비어 있으면 메일 앱 초안(mailto)으로 엽니다. 값이 있으면 그 주소로 POST(JSON)하고 {\"ok\":true} 응답을 받으면 완료로 봅니다. 실패·30초 시간 초과면 사유를 보여 주고 초안으로 대체합니다. key 값은 본문 필드(key)로 함께 보내며, 비어 있으면 보내지 않습니다.",
-    "key": ""
+    "note": "endpoint 는 구글 앱스크립트 웹앱. 헤더 없이 POST(JSON) 하고 본문 status 로 성공을 판단한다. 실패·25초 초과면 사유를 보여 주고 메일 초안으로 대체한다.",
+    "key": "1b9ee2aa46a84515bbbf0c52db1e5645",
+    "companyMail": "pariscafelive@gmail.com"
   },
   "chips": [
     {
@@ -147,5 +148,21 @@
     "sent_ok": "견적서·계약서를 보냈어요.",
     "reset_hint": "이어서 쓰는 중이에요.",
     "draft_new": "새로 시작"
+  },
+  "bank": {
+    "bank": "카카오뱅크",
+    "holder": "박현욱",
+    "account": "3333326329804",
+    "account_display": "3333-32-6329804",
+    "note": "입금 후 성함과 문서번호를 문자로 보내 주세요"
+  },
+  "claim": {
+    "requirePin": false,
+    "note": "이름+번호로 내 계약 찾기. requirePin 을 켜면 6자리 비밀번호까지 맞아야 연결한다(기본 꺼짐)."
+  },
+  "pdf": {
+    "encrypt": true,
+    "algorithm": "AES-128",
+    "note": "PDF를 문서 비밀번호(6자리)로 잠근다. 인쇄·복사는 막고 주석·양식 채우기는 허용."
   }
 }

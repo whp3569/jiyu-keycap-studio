@@ -1,0 +1,53 @@
+rules_version = '2';
+/* PARIS STUDIO — 계약서 보관 규칙 (v1, 2026-11-29)
+   · contracts/{token}: 토큰을 아는 사람은 그 문서 하나를 읽을 수 있다(문자·카톡 링크).
+     목록(list)은 막는다. 쓰기는 만들기 한 번 + 카운터·잠금 필드만 갱신.
+   · owners/{email}/items/{token}: 그 이메일로 로그인한 본인만 읽는다(마이페이지 목록).
+   · events: 누가·언제 저장/출력/공유했는지 한 줄씩. 만들기만, 읽기는 그 계약 주인만.
+   배포: firebase deploy --only firestore:rules  (프로젝트 paris-studio-points) */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(data) {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == data.ownerEmail;
+    }
+    function counterOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'savedCount', 'printedCount', 'sharedCount', 'openedCount',
+        'lastSavedAt', 'lastSavedBy', 'lastPrintedAt', 'lastPrintedBy', 'firstOpenedAt',
+        'pinFailCount', 'pinLockUntil', 'pinHash', 'status', 'signature',
+        'signedAt', 'signedBy'
+      ]);
+    }
+
+    match /contracts/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.resource.data.ownerEmail is string
+        && request.resource.data.ownerEmail.lower() == request.resource.data.ownerEmail
+        && request.resource.data.pinHash is string
+        && request.resource.data.status in ['pending', 'signed'];
+      allow update: if counterOnly()
+        && (!('pinHash' in request.resource.data.diff(resource.data).affectedKeys())
+            || resource.data.pinHash == '');
+      allow delete: if false;
+
+      match /events/{eventId} {
+        allow create: if request.resource.data.type in ['save', 'print', 'share', 'open']
+          && request.resource.data.by is string;
+        allow read: if request.auth != null
+          && request.auth.token.email.lower() == get(/databases/$(database)/documents/contracts/$(token)).data.ownerEmail;
+        allow update, delete: if false;
+      }
+    }
+
+    match /owners/{email}/items/{token} {
+      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow create: if request.resource.data.token is string
+        && request.resource.data.ownerEmail.lower() == email;
+      allow update, delete: if false;
+    }
+  }
+}

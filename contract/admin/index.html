@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>관리자 · 계약서 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/shell.css">
+<style>
+body{margin:0;background:var(--ps-cream);font-family:var(--ps-body);color:var(--ps-ink);font-size:15px;line-height:1.65;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--ps-deep)}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.card{background:var(--ps-paper);border:1px solid #EFE4DB;border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05)}
+h1{font-size:22px;margin:4px 0 6px}
+h2{font-size:15px;margin:0 0 8px}
+.sub{font-size:12.5px;color:#6E5C68;margin:0 0 4px}
+.btn{height:48px;border-radius:14px;border:1px solid #E7DAD2;background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--ps-ink2);padding:0 16px;cursor:pointer}
+.btn.pri{background:var(--ps-deep);border-color:transparent;color:#fff}
+.btn[disabled]{opacity:.55}
+.wide{width:100%}
+input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;padding:0 14px;font:inherit;font-size:16px}
+.msg{font-size:12.5px;font-weight:700;color:var(--ps-warn);min-height:20px;margin:8px 0 0}
+.msg.ok{color:var(--ps-ok)}
+.kv{display:flex;gap:10px;font-size:12.5px;padding:8px 0;border-bottom:1px solid #F3EAE3}
+.kv b{min-width:120px;color:#5E4B56}
+.kv span{min-width:0;overflow-wrap:anywhere}
+.log{font-size:12px;color:#5E4B56;margin:8px 0 0;padding-left:16px}
+.log li{margin:4px 0}
+.hide{display:none !important}
+.foot{font-size:11.5px;color:#6E5C68;text-align:center;margin-top:20px}
+.foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="top"><a href="../">‹ 계약서</a></div>
+<main>
+  <div id="loading" class="card hide"><p class="sub" style="margin:0">확인 중…</p></div>
+
+  <div id="denied" class="card hide">
+    <h1>접근할 수 없습니다</h1>
+    <p class="sub">이 화면은 운영자만 열 수 있어요.</p>
+    <a class="btn wide" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="../">계약서 화면으로</a>
+    <a class="btn wide" style="display:flex;align-items:center;justify-content:center;margin-top:8px" href="../my/">내 계약서로</a>
+  </div>
+
+  <div id="login" class="card hide">
+    <h1>관리자 로그인</h1>
+    <p class="sub" style="margin-bottom:12px">운영자 이메일로 로그인 링크를 받아 주세요.</p>
+    <input type="email" id="email" placeholder="name@example.com" autocomplete="email">
+    <button class="btn pri wide" id="send" style="margin-top:12px">로그인 링크 받기</button>
+    <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h1>관리자</h1>
+      <p class="sub" id="who"></p>
+      <button class="btn" id="logout" style="margin-top:8px">로그아웃</button>
+    </div>
+
+    <div class="card">
+      <h2>시험 발송</h2>
+      <p class="sub">수신은 <b>whp3569@gmail.com</b> 으로 고정되고, 참조는 pariscafelive@gmail.com 입니다. 제목 앞에 <b>[시험]</b> 이 붙습니다.</p>
+      <button class="btn pri wide" id="testSend" style="margin-top:12px">시험 발송 (1통)</button>
+      <p class="msg" id="sendMsg" role="status" aria-live="polite"></p>
+      <div id="logBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>설정 확인 (값은 가림)</h2>
+      <div id="cfgBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>문서번호 규칙</h2>
+      <p class="sub">계약서 <b>PS-YYYYMMDD-XXXX</b> · 견적서 <b>PS-Q-YYYYMMDD-XXXX</b> (X는 대문자·숫자 4자리). 문서번호·파일명·메일 제목에 시험 표시를 넣지 않습니다.</p>
+    </div>
+  </div>
+  <p class="foot"><a href="../">계약서 화면</a> · <a href="../../contact/">문의</a></p>
+</main>
+<script src="../../assets/contract-store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PC = window.ParisContracts;
+  var $ = function (id) { return document.getElementById(id); };
+  var OPERATOR = 'whp3569@gmail.com';
+  function show(id) { ['loading', 'denied', 'login', 'panel'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); }
+  function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+  function mask(s, keep) {
+    s = String(s || '');
+    if (!s) return '(비어 있음)';
+    return s.slice(0, keep || 4) + '…' + s.slice(-2) + ' (' + s.length + '자)';
+  }
+  function docNo(q) {
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    var s = '';
+    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var a = new Uint8Array(4); crypto.getRandomValues(a);
+    for (var i = 0; i < 4; i++) s += alphabet[a[i] % alphabet.length];
+    return (q ? 'PS-Q-' : 'PS-') + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + s;
+  }
+  function testPayload() {
+    var cfg = PC.store.cfg || {};
+    var bank = cfg.bank || {};
+    var now = new Date(), iso = now.toISOString().slice(0, 10);
+    return {
+      key: (PC.store.send && PC.store.send.key) || '',
+      to: OPERATOR, cc: 'pariscafelive@gmail.com', reply_to: 'pariscafelive@gmail.com',
+      subject: '[시험] 계약서·견적서 발송 확인',
+      doc_no: docNo(false), quote_no: docNo(true), action: '',
+      customer: { company: '파리 스튜디오 시험', rep: '운영자', biz: '', address: '', phone: '010-0000-0000', email: OPERATOR },
+      items: [{ name: '시험 품목', unit: 1000, qty: 1 }],
+      discount: 0, discount2: 0, disc_reason: '', plan: '무약정',
+      start: iso, end: iso, pay: '',
+      partner: { name: '본사', phone: '', email: '' },
+      signer: '운영자', signature: '', issued_at: iso, quote_valid_days: 14
+    };
+  }
+  function addLog(entry) {
+    var key = 'paris-admin-sends', list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    list.unshift(entry);
+    list = list.slice(0, 5);
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+    renderLog();
+  }
+  function renderLog() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('paris-admin-sends') || '[]'); } catch (e) {}
+    $('logBox').innerHTML = list.length ? '<p class="sub" style="margin-top:12px"><b>최근 발송</b></p><ul class="log">' +
+      list.map(function (x) { return '<li>' + PC.esc(x.at) + ' · ' + PC.esc(x.status) + ' · ' + PC.esc(x.doc) + '</li>'; }).join('') + '</ul>' : '';
+  }
+  function renderCfg() {
+    var send = PC.store.send || {}, cfg = PC.store.cfg || {}, bank = cfg.bank || {};
+    var acct = bank.account ? ('****' + String(bank.account).slice(-4)) : '(비어 있음)';
+    $('cfgBox').innerHTML =
+      '<div class="kv"><b>발송 창구</b><span>' + PC.esc((send.endpoint || '(없음)').replace(/^https:\/\//, '').slice(0, 46)) + '…</span></div>' +
+      '<div class="kv"><b>발송 열쇠</b><span>' + PC.esc(mask(send.key, 4)) + '</span></div>' +
+      '<div class="kv"><b>입금 계좌</b><span>' + PC.esc((bank.bank || '') + ' ' + acct + (bank.holder ? ' · 예금주 ' + bank.holder : '')) + '</span></div>';
+  }
+
+  $('send').addEventListener('click', function () {
+    var email = $('email').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg($('authMsg'), '이메일 주소를 확인해 주세요.'); return; }
+    var b = $('send'); b.disabled = true;
+    PC.auth.sendLink(email).then(function () { msg($('authMsg'), '로그인 링크를 보냈어요 · 메일함을 확인해 주세요.', true); })
+      .catch(function (e) { msg($('authMsg'), (e && e.message) || '메일을 보내지 못했어요.'); })
+      .then(function () { b.disabled = false; });
+  });
+  $('logout').addEventListener('click', function () { PC.auth.logout(); show('login'); });
+
+  $('testSend').addEventListener('click', function () {
+    var b = $('testSend'); b.disabled = true; msg($('sendMsg'), '보내는 중…');
+    var p = testPayload();
+    fetch(PC.store.send.endpoint, { method: 'POST', body: JSON.stringify(p) })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { j: j, status: r.status }; }); })
+      .then(function (o) {
+        var j = o.j || {};
+        var ok = (j.ok === true || j.status === 200 || j.status === 'sent');
+        msg($('sendMsg'), ok ? '시험 발송을 보냈어요 · ' + p.to : '보내지 못했어요 · ' + (j.error || ('상태 ' + j.status)), ok);
+        addLog({ at: new Date().toLocaleString('ko-KR'), status: ok ? '보냄' : ('실패 ' + (j.status || '')), doc: p.doc_no });
+      })
+      .catch(function () { msg($('sendMsg'), '인터넷 연결을 확인해 주세요.'); addLog({ at: new Date().toLocaleString('ko-KR'), status: '실패(연결)', doc: p.doc_no }); })
+      .then(function () { b.disabled = false; });
+  });
+
+  (async function () {
+    show('loading');
+    await PC.init();
+    var r = await PC.auth.completeLink().catch(function (e) { return { error: e.message }; });
+    if (r && r.error) { show('login'); msg($('authMsg'), r.error); return; }
+    var u = PC.auth.user();
+    if (!u) { show('login'); return; }
+    if (String(u.email).toLowerCase() !== OPERATOR) { show('denied'); return; }
+    $('who').textContent = u.email;
+    show('panel'); renderCfg(); renderLog();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -2,5 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /insight/
 Disallow: /data/
+Disallow: /contract/view/
+Disallow: /contract/sign/
+Disallow: /contract/my/
+Disallow: /contract/admin/
 
 Sitemap: https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml
