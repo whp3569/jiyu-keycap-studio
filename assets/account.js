@@ -26,8 +26,17 @@
   var CFG = null, FB = null, fbp = null, LAST_ERR = null;
   var S = { user: null, cache: null, ready: false, limited: false, waiting: false, subs: [] };
 
+  function trace(t) {
+    try {
+      S.trace = S.trace || [];
+      S.trace.push(((Date.now() % 100000) / 1000).toFixed(1) + ' ' + t);
+      if (S.trace.length > 40) S.trace = S.trace.slice(-40);
+    } catch (e) {}
+  }
+
   /* 마지막 오류를 남겨 둔다 — 화면에는 조용하고, 원인은 바로 볼 수 있게 */
   function setErr(where, e) {
+    trace('ERR ' + where + ': ' + ((e && (e.code || e.message)) || e));
     LAST_ERR = { where: where, code: (e && (e.code || e.name)) || '', msg: (e && e.message) || String(e), at: Date.now() };
     try { if (window.console) console.warn('[ParisAccount] ' + where, e); } catch (e2) {}
   }
@@ -198,8 +207,11 @@
   /* 로그인한 뒤 한 번: 계정 문서 만들기 + 이 기기의 비회원 잔액 옮기기 + 실시간 구독 */
   var entered = {};
   function enter() {
-    if (!active() || !FB || !FB.db) return Promise.resolve();
+    trace('enter call');
+    if (!active()) { trace('enter: no user'); return Promise.resolve(); }
+    if (!FB || !FB.db) { trace('enter: fb not ready'); return Promise.resolve(); }
     var uidNow = S.user.uid;
+    trace('enter run ' + uidNow + ' guest=' + guestWallet().balance);
     if (entered[uidNow]) return entered[uidNow];
     var amount = guestWallet().balance;
     entered[uidNow] = runMerge(uidNow, deviceId(), amount).then(function (res) {
@@ -217,6 +229,7 @@
       }
       paintAll(); notify(); watch(uidNow); flushOps();
     }).catch(function (err) { setErr('merge', err); delete entered[uidNow]; });
+    trace('enter assigned');
     return entered[uidNow];
   }
 
@@ -722,7 +735,8 @@
     paintAll();
     if (backendOn()) {
       /* Firebase 준비가 끝난 뒤에 이어야 한다 — 그 전에 부르면 계정 문서·이전이 그냥 건너뛰어진다. */
-      loadFB().then(function () { if (active()) enter(); }).catch(function () {});
+      loadFB().then(function () { trace('fb ready, active=' + active()); if (active()) enter(); }).catch(function (e) { setErr('load-then', e); });
+      setTimeout(function () { if (active()) enter(); }, 2500);
     }
     window.addEventListener('storage', function (e) {
       if (!e.key) return;
@@ -750,6 +764,7 @@
     user: function () { return active() ? S.user : null; },
     deviceId: deviceId,
     lastError: function () { return LAST_ERR; },
-    _debug: function () { return { ready: S.ready, hasFB: !!FB, user: S.user, cache: S.cache, entered: Object.keys(entered), guest: guestWallet().balance, guestEarned: guestWallet().earned, ops: getJSON(K_OPS, []).length }; }
+    _debug: function () { return { ready: S.ready, hasFB: !!FB, hasDB: !!(FB && FB.db), user: S.user, cache: S.cache, entered: Object.keys(entered), guest: guestWallet().balance, guestEarned: guestWallet().earned, ops: getJSON(K_OPS, []).length, err: LAST_ERR, trace: S.trace || [] }; },
+    _tryMerge: function () { return enter(); }
   };
 })();
