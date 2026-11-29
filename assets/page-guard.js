@@ -104,9 +104,20 @@
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;
     var lift = tabsVisible ? 74 : (barVisible ? 76 : 14);
-    /* 단추 자리(하단 탭 유무)까지 key에 넣는다 — 단추를 먼저 만들고 하단 탭이 나중에 붙으면
+    /* '홈 화면에 추가' 안내(카페·앱형 화면)가 떠 있으면 그 높이만큼 더 올린다 — 안내가 알약을 덮던 문제. */
+    var banner = document.querySelector('#cfInstall.on, #__instBar');
+    var bannerVisible = false;
+    if (banner) {
+      var br = banner.getBoundingClientRect();
+      var bcs = css(banner);
+      if (br.height > 10 && br.bottom > window.innerHeight - 260 && bcs.display !== 'none' && parseFloat(bcs.opacity || '1') > 0.05) {
+        lift += Math.round(br.height) + 6;
+        bannerVisible = true;
+      }
+    }
+    /* 단추 자리(하단 탭·안내 배너 유무)까지 key에 넣는다 — 단추를 먼저 만들고 하단 탭이 나중에 붙으면
        lift가 14로 남아 탭 바 밑에 깔리던 문제(2026-11-29 실측). 상태가 바뀌면 다시 만든다. */
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_');
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_');
     /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
        지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
     if (old && old.getAttribute('data-key') === key) return;
