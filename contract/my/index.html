@@ -657,6 +657,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     LINKING = true;
     try {
       var out = await PC.claim(name, phone);
+      /* 메일 확인 직후에는 들고 있는 토큰의 email_verified 가 아직 false 일 수 있다.
+         한 번 새 토큰을 받아 다시 시도한다. */
+      if (out && !out.ok && /이메일 확인/.test(out.error || '')) {
+        try { await PC.auth.refresh(true); out = await PC.claim(name, phone); } catch (e) {}
+      }
       if (out && out.ok) {
         setLinkMemo(u, fp(PC.normName(name) + '|' + PC.normPhone(phone)), out.count || 0);
         await paintDocs();

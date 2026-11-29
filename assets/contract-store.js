@@ -404,14 +404,16 @@
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
 
-  async function refresh() {
+  async function refresh(force) {
     var u = STORE.user;
     if (!u) return null;
     if (u.kind === 'google') {
-      /* SDK 가 토큰을 스스로 갱신한다. 준비 전이면 들고 있던 토큰으로 한 번 시도. */
+      /* SDK 가 토큰을 스스로 갱신한다. 준비 전이면 들고 있던 토큰으로 한 번 시도.
+         force=true 면 서버에서 새 토큰을 받는다 — 메일 확인 직후처럼 토큰의 email_verified 가
+         아직 false 로 남아 있을 때 한 번 더 시도하는 용도. */
       if (FB.user) {
         try {
-          var t = await FB.user.getIdToken(!!(u.exp && u.exp < Date.now() + 60000));
+          var t = await FB.user.getIdToken(!!force || !!(u.exp && u.exp < Date.now() + 60000));
           if (!STORE.user || STORE.user.kind !== 'google') return null;
           STORE.user.idToken = t; STORE.user.exp = expOf(t);
         } catch (e) { return null; }
