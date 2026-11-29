@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "note": "홈페이지 무료 진단의 축·문구·제안 단일 출처. /diagnose/ 와 /sales/ 가 이 파일만 읽는다. 점수 계산 규칙은 assets/diagnose.js 안에 있고, 여기서는 '무엇을 보여 줄지'와 '어떤 말로 말할지'만 정한다. 숫자·문구를 고치면 새로 배포하지 않아도 다음 진단부터 따라온다(캐시 없이 읽음).",
   "psi": {
     "endpoint": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
