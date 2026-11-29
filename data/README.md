@@ -14,6 +14,8 @@
 | `notes.json` | `/notes/` 협업 타임라인 한 줄 | 작업 끝날 때 한 줄 추가 |
 | `channels.json` | 채널 상태·제약·OG/공유 문구. **비밀값 금지** | 채널 추가 시 |
 | `magazine.json` | 레시피아티스트 새 글 링크 | 글 발행 후 한 줄 추가 |
+| `karaoke.json` | 노래방 34곡 목록(곡 번호·제목·가수·태그·유튜브 id·`added` 추가 시각) | 곡을 넣고 뺄 때 |
+| `karaoke-stats.json` | 노래방 곡별 조회수(`v`)·좋아요(`l`) 집계 스냅샷. `/karaoke/`의 인기순 정렬이 이 파일을 읽는다 | `python3 tools/karaoke_stats.py` — 3시간마다 자동 |
 | `archive/YYYY-MM-DD/` | 그날 JSON 스냅샷(자동) | 매일 |
 
 ## 매일 하는 일 (3줄)

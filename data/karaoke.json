@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "updated_at": "2026-11-29",
- "note": "노래방 체험 곡 목록 — /karaoke/ 가 이 파일만 읽어 카드를 그린다. youtube 값은 실제 존재하고 '임베드가 실제로 재생되는' 영상만 넣는다. 확인 순서: ① oembed 200 + title/author 대조 ② 라이브와 같은 IFrame API 플레이어에 cueVideoById로 걸어 상태 확인(CUED=재생 가능 / error 150=영상 소유자가 임베드 차단). oembed 200만으로는 부족하다 — TJ노래방 영상은 oembed 200이지만 임베드가 150으로 막히고, 금영·싱잇 영상도 곡마다 갈린다(2026-11-29 확인). 2026-11-29 확장: 후보 88편을 같은 방법으로 확인해 26곡을 더 넣어 34곡. oembed 200 + CUED 확인분만 수록.",
+ "note": "노래방 체험 곡 목록 — /karaoke/ 가 이 파일만 읽어 카드를 그린다. youtube 값은 실제 존재하고 '임베드가 실제로 재생되는' 영상만 넣는다. 확인 순서: ① oembed 200 + title/author 대조 ② 라이브와 같은 IFrame API 플레이어에 cueVideoById로 걸어 상태 확인(CUED=재생 가능 / error 150=영상 소유자가 임베드 차단). oembed 200만으로는 부족하다 — TJ노래방 영상은 oembed 200이지만 임베드가 150으로 막히고, 금영·싱잇 영상도 곡마다 갈린다(2026-11-29 확인). 2026-11-29 확장: 후보 88편을 같은 방법으로 확인해 26곡을 더 넣어 34곡. oembed 200 + CUED 확인분만 수록. 각 곡의 added는 그 곡이 이 목록에 처음 들어온 때(커밋 시각, KST)다. 최신순·오래된순 정렬이 이 값을 쓴다.",
  "songs": [
   {
    "no": "001",
@@ -12,7 +12,8 @@
    "oembed_title": "[뮤키 동요 노래방]  상어가족/반주 MR",
    "oembed_author": "뮤직키즈",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "002",
@@ -23,7 +24,8 @@
    "oembed_title": "[동요 노래방] 곰 세 마리 - 함께 노래해요(곰세마리) No.KY5566",
    "oembed_author": "동요",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "003",
@@ -34,7 +36,8 @@
    "oembed_title": "[동요 노래방] 작은 별 - 함께 노래해요 No.KY1638",
    "oembed_author": "동요",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "004",
@@ -45,7 +48,8 @@
    "oembed_title": "[JW노래방] Let It Go / Idina Menzel / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "005",
@@ -56,7 +60,8 @@
    "oembed_title": "[KPOP MR 노래방] 벚꽃엔딩 - 버스커 버스커 (With Melody Ver.)ㆍCherry Blossom Ending - Busker Busker",
    "oembed_author": "MR 노래방 l MR karaoke",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "006",
@@ -67,7 +72,8 @@
    "oembed_title": "좋은날 - 아이유 (고퀄리티 MRㅣ멜로디 미포함 | 가사 Kor+Rom) 싱잇 노래방, Singit Karaoke",
    "oembed_author": "싱잇 Singit",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "007",
@@ -78,7 +84,8 @@
    "oembed_title": "사랑을 했다 - Ikon  (고퀄리티 MRㅣ멜로디 미포함 | 가사 Kor+Rom) 싱잇 노래방, Singit Karaoke",
    "oembed_author": "싱잇 Singit",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "008",
@@ -89,7 +96,8 @@
    "oembed_title": "사랑은 늘 도망가 (드라마\"신사와 아가씨\") - 임영웅 (KY.23291) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T05:58+09:00"
   },
   {
    "no": "009",
@@ -100,7 +108,8 @@
    "oembed_title": "[JW노래방] 붉은노을 / 이문세 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "010",
@@ -111,7 +120,8 @@
    "oembed_title": "[JW노래방] 광화문 연가 / 이문세 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "011",
@@ -122,7 +132,8 @@
    "oembed_title": "보고싶다 - 김범수(I Miss You - Kim Bum Soo) (KY.62858) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "012",
@@ -133,7 +144,8 @@
    "oembed_title": "[고음질 MR] 꿈에 - 박정현 (KY.7955) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "013",
@@ -144,7 +156,8 @@
    "oembed_title": "[고음질 MR] 사랑했나 봐 - 윤도현 (KY.45202) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "014",
@@ -155,7 +168,8 @@
    "oembed_title": "남자를 몰라 - 버즈(Don't know man - Buzz) (KY.85068) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "015",
@@ -166,7 +180,8 @@
    "oembed_title": "[은성 반주기] 아메리카노 - 10CM (십센치)",
    "oembed_author": "은성 반주기 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "016",
@@ -177,7 +192,8 @@
    "oembed_title": "스물다섯, 스물하나 - 자우림 (KY.48246) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "017",
@@ -188,7 +204,8 @@
    "oembed_title": "인연(동녘바람) - 이선희 (KY.45195) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "018",
@@ -199,7 +216,8 @@
    "oembed_title": "사건의 지평선 - 윤하(Event horizon - YOUNHA) (KY.28707) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "019",
@@ -210,7 +228,8 @@
    "oembed_title": "악동뮤지션 _ 오랜 날 오랜 밤 (AKMU - Last Goodbye) / LaLa Karaoke 노래방 Kpop",
    "oembed_author": "라라노래방LaLa Karaoke",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "020",
@@ -221,7 +240,8 @@
    "oembed_title": "[은성 반주기] 우주를줄게 - 볼빨간사춘기",
    "oembed_author": "은성 반주기 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "021",
@@ -232,7 +252,8 @@
    "oembed_title": "[JW노래방] 감사 / 김동률 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "022",
@@ -243,7 +264,8 @@
    "oembed_title": "성시경 - 너의 모든 순간 (별에서 온 그대) (-1키) 노래방 Karaoke LaLa Kpop",
    "oembed_author": "라라노래방LaLa Karaoke",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "023",
@@ -254,7 +276,8 @@
    "oembed_title": "윤종신 - 좋니 (Yoon Jong Shin - Like It) (-1키) 노래방 mr LaLaKaraoke Kpop",
    "oembed_author": "라라노래방LaLa Karaoke",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "024",
@@ -265,7 +288,8 @@
    "oembed_title": "🚙  소주 한잔/임창정✨ MR* 노래방, 악보.가사 👍Karaoke songs with lyrics",
    "oembed_author": "윤카라(Yoonkara)",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "025",
@@ -276,7 +300,8 @@
    "oembed_title": "잘못된 만남 - 김건모 (KY.3658) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "026",
@@ -287,7 +312,8 @@
    "oembed_title": "서른 즈음에 - 김광석 (KY.4448) / KY Karaoke",
    "oembed_author": "금영 노래방 공식 유튜브 채널",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "027",
@@ -298,7 +324,8 @@
    "oembed_title": "[JW노래방] 거리에서 / 성시경 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "028",
@@ -309,7 +336,8 @@
    "oembed_title": "[JW노래방] 학교종 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "029",
@@ -320,7 +348,8 @@
    "oembed_title": "[JW노래방] 비행기 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "030",
@@ -331,7 +360,8 @@
    "oembed_title": "[JW노래방] 올챙이와 개구리 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "031",
@@ -342,7 +372,8 @@
    "oembed_title": "[JW노래방] 산토끼 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "032",
@@ -353,7 +384,8 @@
    "oembed_title": "[JW노래방] 나비야 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "033",
@@ -364,7 +396,8 @@
    "oembed_title": "[JW노래방] 둥글게 둥글게 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   },
   {
    "no": "034",
@@ -375,7 +408,8 @@
    "oembed_title": "[JW노래방] 아빠 힘내세요 / JW 동요 / JW Karaoke",
    "oembed_author": "JWPlay 노래방",
    "embed": "READY",
-   "checked": "2026-11-29"
+   "checked": "2026-11-29",
+   "added": "2026-11-29T09:59+09:00"
   }
  ]
 }
