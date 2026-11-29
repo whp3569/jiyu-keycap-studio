@@ -164,9 +164,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     <div class="mini-btns">
       <button type="button" class="btn" id="addPrizeBtn">+ 내기 항목 추가</button>
     </div>
-    <div id="prizePop" hidden style="position:fixed;inset:0;z-index:60" role="dialog" aria-label="내기 항목 고르기">
+    <div id="prizePop" hidden style="position:fixed;inset:0;z-index:100" role="dialog" aria-label="내기 항목 고르기">
       <div data-pop-close style="position:absolute;inset:0;background:rgba(40,20,30,.35)"></div>
-      <div style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(92vw,420px);background:#FFFDF9;border:1.5px solid #EBDCC8;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(60,30,40,.18)">
+      <div style="position:absolute;left:50%;bottom:calc(14px + var(--ps-tabbar-h, 62px) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box;background:#FFFDF9;border:1.5px solid #EBDCC8;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(60,30,40,.18)">
         <b style="display:block;font-size:13.5px;color:#5A3A48;margin-bottom:8px">자주 쓰는 내기 — 누르면 그대로 들어가요</b>
         <div id="prizeChips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
         <button type="button" class="btn" data-pop-close style="margin-top:10px;width:100%;min-height:44px">닫기</button>
