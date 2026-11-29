@@ -1,489 +1,77 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>온라인 계약서 작성 · PARIS STUDIO</title>
-<meta name="description" content="고객 정보와 계약 내용을 넣으면 표준 계약서가 만들어집니다. 서명하고 PDF로 저장하세요.">
-<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/contract/">
-<meta name="robots" content="noindex,follow">
-<meta property="og:title" content="계약서 작성 · PARIS STUDIO">
-<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
-<link rel="icon" href="../icons/favicon-32.png">
-<link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="../assets/dark.css">
-<style>
-:root{--cream:#FBF4EA;--paper:#FFFDF8;--ink:#33242C;--ink2:#4A3A44;--dim:#7A6470;--deep:#8F4162;--line:rgba(180,87,122,.2);
- --line2:rgba(180,87,122,.3);--disp:"Jua",-apple-system,sans-serif;--body:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-*{box-sizing:border-box}[hidden]{display:none !important}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;word-break:keep-all;
- background-image:radial-gradient(760px 460px at 88% -8%,rgba(255,236,214,.75),transparent 62%)}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:860px;margin:0 auto;padding:14px 16px 44px}
-.top{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:12px;flex-wrap:wrap}
-.top a{color:var(--deep);font-weight:800}
-.top nav{margin-left:auto;display:flex;gap:12px;color:var(--dim);flex-wrap:wrap}
-.top nav a{color:var(--dim);font-weight:700}
-h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
-.lead{font-size:13px;color:var(--ink2);margin:0}
-.steps{display:flex;gap:6px;margin:14px 0 0}
-.steps div{flex:1;height:5px;border-radius:3px;background:rgba(180,87,122,.18)}
-.steps div.on{background:linear-gradient(90deg,#C56687,#8F4162)}
-.stepname{display:flex;gap:8px;margin-top:7px;font-size:10.5px;color:var(--dim);font-weight:800}
-.stepname span{flex:1}
-.stepname span.on{color:var(--deep)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px;
- box-shadow:0 18px 34px -34px rgba(80,40,55,.8)}
-.card h2{font-family:inherit;font-weight:800;font-size:18px;margin:0 0 8px}
-.fld{display:block;margin-bottom:9px}
-.fld span{display:block;font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px}
-.fld input,.fld select,.fld textarea{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;background:#FFFDF8;
- padding:0 11px;font:inherit;font-size:14px;color:var(--ink)}
-.fld textarea{height:auto;min-height:70px;padding:10px 11px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:420px){.row2{grid-template-columns:1fr}}
-.nav2{display:flex;gap:8px;margin-top:12px}
-.btn{flex:1;height:48px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink2);
- font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn.pri{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent}
-.msg{font-size:11.5px;color:#B4364A;margin-top:6px;min-height:16px}
-.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:12.5px;line-height:1.9;max-height:340px;overflow:auto}
-.doc h3{font-size:14px;margin:12px 0 4px;font-family:var(--body)}
-.doc h3:first-child{margin-top:0}
-.doc .hd{text-align:center;font-size:17px;font-weight:800;letter-spacing:.1em;margin-bottom:10px}
-.doc .meta{font-size:11.5px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
-.sign{width:100%;height:150px;background:#fff;border:1px dashed var(--line2);border-radius:12px;touch-action:none;display:block}
-.consent{display:flex;gap:9px;align-items:flex-start;margin:10px 0 0;padding:10px 11px;border:1px solid var(--line2);border-radius:11px;background:#FFF9F4}
-.consent input{width:19px;height:19px;margin-top:2px;flex:none}
-.consent div{font-size:11.5px;color:var(--ink2);line-height:1.6}
-.acts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
-.note{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.65}
-.note b{color:var(--ink2)}
-#printArea,#printPartner{display:none}
-@page{size:A4 portrait;margin:15mm 15mm 18mm}
-@media print{
-  html,body{background:#fff !important;color:#000}
-  body{font-size:10.5pt;line-height:1.65}
-  body .wrap{display:none !important}
-  .no-print{display:none !important}
-  #printArea,#printPartner{display:none}
-  body[data-print="full"] #printArea{display:block}
-  body[data-print="partner"] #printPartner{display:block}
-  #printArea,#printPartner{font-size:10.5pt;line-height:1.7;color:#000;padding:0}
-  #printArea .hd,#printPartner h2{text-align:center;font-size:15pt;letter-spacing:.24em;margin:0 0 6pt;font-weight:800}
-  #printArea .meta{font-size:8.5pt;color:#333;border-bottom:1pt solid #000;padding-bottom:4pt;margin-bottom:8pt}
-  #printArea h3,#printPartner h3{font-size:10pt;margin:7pt 0 2pt;font-weight:800;page-break-after:avoid}
-  #printArea p,#printPartner p{margin:0 0 4pt}
-  #printArea table,#printPartner table{width:100%;border-collapse:collapse;margin:5pt 0 8pt;page-break-inside:avoid}
-  #printArea td,#printPartner td{border:.6pt solid #333;padding:3.5pt 5pt;font-size:9pt;vertical-align:top}
-  #printArea img,#printPartner img{max-width:38mm;height:auto}
-  .pf-head{position:fixed;top:0;left:0;right:0;font-size:7.5pt;color:#333;display:flex;justify-content:space-between;
-    border-bottom:.5pt solid #999;padding-bottom:2pt}
-  .pf-foot{position:fixed;bottom:0;left:0;right:0;font-size:7.5pt;color:#333;display:flex;justify-content:space-between;
-    border-top:.5pt solid #999;padding-top:2pt}
-  .pf-body{padding-top:12mm;padding-bottom:8mm}
-  .sig-img{display:block;max-width:46mm;border:0}
-  .sig-line{font-size:8pt;color:#333;margin-top:2pt}
-}
-</style>
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-</head>
-<body>
-<p style="max-width:840px;margin:10px auto 0;padding:0 16px;font-size:12px;color:#7A6470">부담 없이 먼저 내용만 확인하셔도 됩니다. 정식 진행은 상담 후에 정해요.</p>
-<div class="wrap">
-  <div class="top"><a href="../cafe/">‹ 파리 홈</a>
-    <nav><a href="../products/">품목</a><a href="../partners/">담당자 확인</a><a href="../badge/">명함</a><a href="../contact/">문의</a></nav></div>
-
-  <h1>온라인 계약서 작성</h1>
-  <p class="lead">세 단계면 끝납니다. 입력한 값으로 표준 계약서가 만들어지고, 서명한 뒤 PDF로 저장하거나 인쇄할 수 있습니다.</p>
-
-  <div class="steps" id="bar"><div class="on"></div><div></div><div></div></div>
-  <div class="stepname"><span class="on">① 고객 정보</span><span>② 계약 내용</span><span>③ 확인·서명</span></div>
-
-  <!-- ① -->
-  <section class="card" id="s1">
-    <h2>① 고객 정보</h2>
-    <div class="row2">
-      <label class="fld"><span>성함 (필수)</span><input id="cRep" maxlength="20" placeholder="성함"></label>
-      <label class="fld"><span>연락처 (필수)</span><input id="cPhone" maxlength="20" inputmode="tel" placeholder="010-0000-0000"></label>
-    </div>
-    <p class="note" style="margin:2px 0 8px">이 두 가지만 받습니다. 나머지는 비워 두셔도 계약이 됩니다.</p>
-    <details style="margin:2px 0 10px;border:1px solid var(--line2);border-radius:12px;padding:8px 10px">
-      <summary style="font-size:12px;font-weight:800;color:#6B5A76;cursor:pointer">상호 · 주소 · 이메일 넣기 (선택)</summary>
-      <label class="fld" style="margin-top:8px"><span>상호</span><input id="cCompany" maxlength="40" placeholder="예: 파리 목동점"></label>
-      <div class="row2">
-        <label class="fld"><span>사업자등록번호</span><input id="cBiz" maxlength="20" placeholder="000-00-00000"></label>
-        <label class="fld"><span>이메일</span><input id="cEmail" maxlength="60" inputmode="email" placeholder="name@example.com"></label>
-      </div>
-      <label class="fld"><span>주소</span><input id="cAddress" maxlength="80" placeholder="배송·설치가 있을 때만"></label>
-    </details>
-    <div class="nav2"><button class="btn pri" type="button" id="n1">다음 — 계약 내용</button></div>
-    <p class="msg" id="m1" role="status" aria-live="polite"></p>
-  </section>
-
-  <!-- ② -->
-  <section class="card" id="s2" hidden>
-    <h2>② 계약 내용</h2>
-    <label class="fld"><span>품목</span><select id="cItem"></select></label>
-    <label class="fld"><span>품목 직접 입력 (위에서 ‘직접 입력’ 선택 시)</span><input id="cItemFree" maxlength="60" placeholder="예: 매장 모드 + 브랜드 킷"></label>
-    <div class="row2">
-      <label class="fld"><span>금액 (원)</span><input id="cAmount" maxlength="14" inputmode="numeric" placeholder="예: 1200000"></label>
-      <label class="fld"><span>결제 조건</span><input id="cPay" maxlength="60" placeholder="예: 계약금 30% / 잔금 70%"></label>
-    </div>
-    <div class="row2">
-      <label class="fld"><span>시작일</span><input id="cStart" type="date"></label>
-      <label class="fld"><span>종료일</span><input id="cEnd" type="date"></label>
-    </div>
-    <div class="row2">
-      <label class="fld"><span>약정</span><select id="cPlan">
-        <option value="무약정">무약정</option>
-        <option value="1년 약정 (할인 적용)">1년 약정 (할인 적용)</option>
-        <option value="3년 약정 (할인 적용)">3년 약정 (할인 적용)</option>
-      </select></label>
-      <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" placeholder="예: 300000"></label>
-    </div>
-    <label class="fld"><span>담당자 확인</span><select id="cPartner"><option value="">본사</option></select></label>
-    <details style="margin-top:10px;border-top:1px dashed #E6D9DE;padding-top:8px">
-      <summary style="cursor:pointer;font-size:12px;color:#7A6470">중도 해지 위약금 계산 (간단식)</summary>
-      <div class="row2" style="margin-top:8px">
-        <label class="fld"><span>약정 기간 (개월)</span><input id="pcMonths" inputmode="numeric" placeholder="12 또는 36"></label>
-        <label class="fld"><span>받은 할인액 (원)</span><input id="pcDiscount" inputmode="numeric" placeholder="예: 900000"></label>
-      </div>
-      <div class="row2">
-        <label class="fld"><span>사용한 개월</span><input id="pcUsed" inputmode="numeric" placeholder="예: 12"></label>
-        <label class="fld"><span>위약금</span><input id="pcOut" readonly placeholder="자동 계산"></label>
-      </div>
-      <p style="font-size:11px;color:#7A6470;margin:4px 0 0">위약금 = 받은 할인액 × 남은 개월 ÷ 약정 개월. 회사 사정으로 해지하면 0원.</p>
-    </details>
-    <div class="nav2"><button class="btn" type="button" id="b2">이전</button><button class="btn pri" type="button" id="n2">다음 — 확인·서명</button></div>
-    <p class="msg" id="m2" role="status" aria-live="polite"></p>
-  </section>
-
-  <!-- ③ -->
-  <section class="card" id="s3" hidden>
-    <h2>③ 확인·서명</h2>
-    <div class="doc" id="doc"></div>
-    <p class="note" id="partnerNote" hidden></p>
-    <div style="margin-top:12px">
-      <div style="font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px">고객 서명 (손가락·마우스로 그려 주세요)</div>
-      <canvas class="sign" id="sig" width="640" height="300" aria-label="서명 입력란"></canvas>
-      <button class="btn" type="button" id="sigClear" style="margin-top:6px;height:38px">서명 지우기</button>
-    </div>
-    <label class="fld" style="margin-top:10px"><span>서명자 이름</span><input id="cSigner" maxlength="20" placeholder="성함"></label>
-    <label class="consent"><input id="cAgree1" type="checkbox"><div><b>계약 조건을 확인했습니다. (필수)</b><br>위 계약서의 품목·금액·기간·결제 조건을 읽고 확인했습니다.</div></label>
-    <label class="consent"><input id="cAgree2" type="checkbox"><div><b>개인정보 수집·이용에 동의합니다. (필수)</b><br>받는 항목: 성함, 연락처, (적은 경우) 상호·주소·이메일. 쓰는 목적: 계약 체결·이행·고객 안내. 보유 기간: 계약 종료 후 5년(전자상거래법상 계약 기록 보존). 동의를 거부하시면 계약서 작성이 어렵습니다.</div></label>
-    <label class="consent"><input id="cAgree3" type="checkbox"><div><b>전자서명에 동의합니다. (필수)</b><br>손글씨 서명과 서명 시각·기기가 함께 기록되며, 종이 서명과 같은 효력을 갖도록 처리합니다.</div></label>
-    <label class="consent"><input id="cAgree4" type="checkbox"><div><b>마케팅 정보 수신 (선택)</b><br>동의하지 않아도 계약에는 영향이 없습니다.</div></label>
-    <div class="acts">
-      <button class="btn pri" type="button" id="doPrint">인쇄하기</button>
-      <button class="btn" type="button" id="doPdf">PDF로 저장</button>
-      <button class="btn" type="button" id="doMail">메일 사본 보내기 (본사·고객)</button>
-      <button class="btn" type="button" id="doPartnerMail">담당 영업자에게 요약 보내기</button>
-      <button class="btn" type="button" id="doPartnerPrint">영업자용 요약 저장</button>
-      <a class="btn" id="doForm" href="../contact/" target="_blank" rel="noopener">접수 폼 열기 (Google Forms)</a>
-      <button class="btn" type="button" id="back3">이전</button>
-    </div>
-    <p class="msg" id="m3" role="status" aria-live="polite"></p>
-
-    <div class="card" id="done" hidden style="margin-top:12px;background:#F4FAF6;border-color:#C9E2D3">
-      <h2 style="color:#2F5D4A">계약서가 준비됐습니다</h2>
-      <p class="lead" style="margin-top:4px">인쇄·PDF 저장·메일 사본은 위 버튼에서 언제든 다시 할 수 있습니다.</p>
-      <div id="rate" style="margin-top:12px;border-top:1px solid #CFE3D6;padding-top:12px">
-        <b style="font-size:13.5px;color:var(--ink)">담당 영업자에게 별점을 남겨 주시겠어요? (선택)</b>
-        <p style="font-size:11.5px;color:var(--dim);margin:5px 0 8px;line-height:1.6">남겨 주신 평가는 담당 영업자의 포상과 시상에 반영됩니다. 계약 조건에는 아무 영향이 없고, 남기지 않으셔도 계약은 그대로 완료됩니다.</p>
-        <div id="rateStars" style="display:flex;gap:6px">
-          <button class="btn" type="button" data-v="1" style="flex:1;height:40px">★</button>
-          <button class="btn" type="button" data-v="2" style="flex:1;height:40px">★</button>
-          <button class="btn" type="button" data-v="3" style="flex:1;height:40px">★</button>
-          <button class="btn" type="button" data-v="4" style="flex:1;height:40px">★</button>
-          <button class="btn" type="button" data-v="5" style="flex:1;height:40px">★</button>
-        </div>
-        <input id="rateText" maxlength="120" placeholder="한 줄 의견 (선택)" style="width:100%;height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 11px;font:inherit;font-size:13px;margin-top:8px">
-        <div class="nav2">
-          <button class="btn" type="button" id="rateSkip" style="flex:1.4">건너뛰기</button>
-          <button class="btn pri" type="button" id="rateSend" style="flex:1">보내기</button>
-        </div>
-        <p class="msg" id="rateMsg"></p>
-        <p style="font-size:10.5px;color:var(--dim)">고객 이름·연락처는 이 평가에 저장하지 않습니다. 평가 기준·포상 비율은 회사 정책에 따라 변경될 수 있습니다.</p>
-      </div>
-    </div>
-
-    <div class="note" id="honesty"></div>
-  </section>
-
-  <footer style="margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap">
-    <span>© 2026 PARIS STUDIO</span><a href="../privacy/" style="color:var(--deep);font-weight:700">개인정보처리방침</a>
-    <a href="../terms/" style="color:var(--deep);font-weight:700">이용약관</a><a href="../links/" style="color:var(--deep);font-weight:700">전체 메뉴</a>
-  </footer>
-</div>
-
-<div id="printArea"></div>
-<div id="printPartner"></div>
-<div class="pf-head" id="pfHead" aria-hidden="true"></div>
-<div class="pf-foot" id="pfFoot" aria-hidden="true"></div>
-<div class="toast" id="toast"></div>
-
-<script src="../assets/mask.js"></script>
-<script>
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var CFG = { clauses: [], honesty: [], copy_note: '', company_mail: '', form_url: '' };
-  var PARTNERS = [], step = 1, partner = null;
-
-  function esc(s) { return String(s == null ? '' : s).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
-  function won(n) { var v = Number(String(n || '').replace(/[^0-9]/g, '')) || 0; return v ? v.toLocaleString('ko-KR') : '0'; }
-  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
-  function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
-
-  /* ---------- 데이터 ---------- */
-  function loadAll() {
-    fetch('../data/contract.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) CFG = j; fillStatic(); }).catch(function () { fillStatic(); });
-    fetch('../data/catalog.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        var sel = $('cItem'), opts = '<option value="">골라 주세요</option>';
-        /* 서비스 계약이 기본 — 서비스 품목을 먼저 보여 주고, 상품은 그 아래에 둔다 */
-        (CFG.services || []).forEach(function (t) { if (t.indexOf('직접 입력') < 0) opts += '<option>' + esc(t) + '</option>'; });
-        ((j && j.items) || []).forEach(function (it) { opts += '<option>' + esc(it.name) + '</option>'; });
-        opts += '<option value="__free">직접 입력</option>';
-        sel.innerHTML = opts;
-      }).catch(function () {});
-    fetch('../data/partners.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        PARTNERS = ((j && j.partners) || []).filter(function (p) { return p.active && p.consent; });
-        var sel = $('cPartner'), opts = '<option value="">본사</option>';
-        PARTNERS.forEach(function (p) {
-          opts += '<option value="' + esc(p.slug) + '" data-name="' + esc(p.name) + '" data-phone="' + esc(p.phone || '') + '" data-email="' + esc(p.email || '') + '">' + esc(p.name) + ' · ' + esc(p.title || '') + '</option>';
-        });
-        sel.innerHTML = opts;
-        var q = new URLSearchParams(location.search).get('partner');
-        if (q) {
-          var found = PARTNERS.filter(function (p) { return p.slug === q || digits(p.phone) === digits(q); })[0];
-          if (found) {
-            sel.value = found.slug;
-            partner = { name: found.name, phone: found.phone || '', email: found.email || '' };
-            toast(found.name + ' 님이 담당으로 채워졌습니다');
-          }
-        }
-      }).catch(function () {});
-  }
-  function fillStatic() {
-    if ($('honesty')) $('honesty').innerHTML = (CFG.honesty || []).map(function (h) { return '· ' + esc(h); }).join('<br>');
-    if (CFG.form_url) $('doForm').href = CFG.form_url;
-  }
-
-  function currentPartner() {
-    var sel = $('cPartner');
-    var o = sel.options[sel.selectedIndex];
-    if (!o || !o.value) return null;
-    return { name: o.dataset.name, phone: o.dataset.phone, email: o.dataset.email };
-  }
-
-  /* ---------- 값 ---------- */
-  function values() {
-    var item = $('cItem').value === '__free' || $('cItem').value === '' ? $('cItemFree').value.trim() : $('cItem').value;
-    var p = currentPartner();
-    return {
-      company: $('cCompany').value.trim() || $('cRep').value.trim(), rep: $('cRep').value.trim(), biz: $('cBiz').value.trim(),
-      address: $('cAddress').value.trim(), phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(),
-      item: item, amount: won($('cAmount').value), pay: $('cPay').value.trim(),
-      plan: $('cPlan').value, discount: won($('cDiscount').value),
-      start: $('cStart').value, end: $('cEnd').value,
-      partner: p ? p.name : '본사', partnerPhone: p ? p.phone : '', partnerEmail: p ? p.email : '',
-      partnerSlug: $('cPartner').value, signer: $('cSigner').value.trim()
-    };
-  }
-  function contractHTML(v) {
-    var body = (CFG.clauses || []).map(function (c) {
-      var t = c.body.replace(/\{company\}/g, esc(v.company)).replace(/\{item\}/g, esc(v.item))
-        .replace(/\{amount\}/g, esc(v.amount)).replace(/\{pay\}/g, esc(v.pay || '별도 협의'))
-        .replace(/\{start\}/g, esc(v.start || '계약일')).replace(/\{end\}/g, esc(v.end || '별도 협의'))
-        .replace(/\{plan\}/g, esc(v.plan || '무약정')).replace(/\{discount\}/g, esc(v.discount || '0'));
-      return '<h3>' + esc(c.title) + '</h3><p>' + t + '</p>';
-    }).join('');
-    return '<div class="hd">계 약 서</div>' +
-      '<div class="meta">계약일 ' + new Date().toISOString().slice(0, 10) + ' · 담당 ' + esc(v.partner) + (v.partnerPhone ? ' (' + esc(v.partnerPhone) + ')' : '') + '</div>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px">' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px;width:30%">고객 상호</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.company) + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">대표자</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.rep) + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">사업자등록번호</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.biz || '—') + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">주소</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.address || '—') + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">담당자 연락처</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.phone) + ' · ' + esc(v.email) + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">품목</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.item) + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">금액</td><td style="border:1px solid #ddd;padding:5px 7px">금 ' + esc(v.amount) + '원 (부가세 별도)</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">기간</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.start || '—') + ' ~ ' + esc(v.end || '—') + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">약정</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.plan || '무약정') + (v.discount && v.discount !== '0' ? ' · 할인 ' + esc(v.discount) + '원' : '') + '</td></tr>' +
-      '<tr><td style="border:1px solid #ddd;padding:5px 7px">결제 조건</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.pay || '별도 협의') + '</td></tr>' +
-      '</table>' + body +
-      '<p style="margin-top:14px">2026년 ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일</p>' +
-      '<table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px">' +
-      '<tr><td style="border:1px solid #ddd;padding:6px 8px;width:50%">고객: ' + esc(v.company) + ' / ' + esc(v.rep) + ' (서명)</td>' +
-      '<td style="border:1px solid #ddd;padding:6px 8px">회사: 파리(PARIS) / 박현욱 (서명)</td></tr>' +
-      '<tr><td colspan="2" style="border:1px solid #ddd;padding:6px 8px;font-size:10px;color:#7A6470">담당 영업자: ' + esc(v.partner) + ' · 연락은 담당자 명함(QR)으로 확인</td></tr></table>' +
-      '<p style="font-size:9.5px;color:#7A6470;margin-top:10px">전자서명 확인 기록 — 서명자 ' + esc(v.signer || v.rep) + ' · ' + new Date().toLocaleString('ko-KR') + ' · 기기 ' + esc((navigator.userAgent || '').slice(0, 60)) + '</p>' +
-      '<p style="font-size:10px;color:#7A6470;margin-top:6px">담당 영업자: ' + esc(v.partner) + (v.partnerPhone ? ' · ' + esc(v.partnerPhone) : '') + ' · 세금계산서는 별도 안내</p>';
-  }
-  function partnerSummaryHTML(v) {
-    var s = window.ParisMask.summary({ company: v.company, rep: v.rep, contact: v.contact, phone: v.phone, address: v.address, item: v.item, amount: v.amount + '원', period: (v.start || '—') + ' ~ ' + (v.end || '—'), status: '접수' });
-    return '<h2>계약 요약 (담당 영업자용)</h2>' +
-      '<p style="font-size:10pt;color:#444">' + esc(CFG.copy_note || '') + '</p>' +
-      '<table><tr><td>고객 상호</td><td>' + esc(s.company) + '</td></tr>' +
-      '<tr><td>대표자</td><td>' + esc(s.rep) + '</td></tr>' +
-      '<tr><td>담당자</td><td>' + esc(window.ParisMask.name(v.signer || v.rep)) + '</td></tr>' +
-      '<tr><td>연락처</td><td>' + esc(s.phone) + '</td></tr>' +
-      '<tr><td>주소</td><td>' + esc(s.address) + '</td></tr>' +
-      '<tr><td>사업자등록번호</td><td>미표시</td></tr>' +
-      '<tr><td>품목</td><td>' + esc(v.item) + '</td></tr>' +
-      '<tr><td>금액</td><td>' + esc(s.amount) + '</td></tr>' +
-      '<tr><td>기간</td><td>' + esc(s.period) + '</td></tr>' +
-      '<tr><td>진행 상태</td><td>접수</td></tr></table>' +
-      '<p style="font-size:9pt;color:#666">계약서 원문과 서명 이미지는 영업자 사본에 포함되지 않습니다.</p>';
-  }
-
-  /* ---------- 단계 ---------- */
-  function show(n) {
-    step = n;
-    $('s1').hidden = n !== 1; $('s2').hidden = n !== 2; $('s3').hidden = n !== 3;
-    Array.prototype.forEach.call($('bar').children, function (d, i) { d.classList.toggle('on', i < n); });
-    Array.prototype.forEach.call(document.querySelectorAll('.stepname span'), function (s, i) { s.classList.toggle('on', i < n); });
-    if (n === 3) { var v = values(); $('doc').innerHTML = contractHTML(v); $('partnerNote').hidden = !(CFG.copy_note); $('partnerNote').textContent = CFG.copy_note || ''; }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  $('n1').onclick = function () {
-    var v = values();
-    if (v.rep.length < 1) { $('m1').textContent = '성함을 적어 주세요.'; $('cRep').focus(); return; }
-    if (digits(v.phone).length < 8) { $('m1').textContent = '연락처를 확인해 주세요.'; $('cPhone').focus(); return; }
-    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email)) { $('m1').textContent = '이메일을 확인해 주세요.'; $('cEmail').focus(); return; }
-    $('m1').textContent = ''; show(2);
-  };
-  $('b2').onclick = function () { show(1); };
-  $('back3').onclick = function () { show(2); };
-  $('n2').onclick = function () {
-    var v = values();
-    if (!v.item) { $('m2').textContent = '품목을 골라 주세요.'; return; }
-    if (!v.amount || v.amount === '0') { $('m2').textContent = '금액을 적어 주세요.'; $('cAmount').focus(); return; }
-    $('m2').textContent = ''; show(3);
-  };
-
-  /* ---------- 서명 ---------- */
-  var cv = $('sig'), g = cv.getContext('2d'), drawing = false, signed = false;
-  function fitCanvas() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * 2); cv.height = Math.round(r.height * 2); g.scale(2, 2); g.lineWidth = 2.2; g.lineCap = 'round'; g.strokeStyle = '#1d1d1d'; }
-  setTimeout(fitCanvas, 60);
-  window.addEventListener('resize', function () { var had = signed; fitCanvas(); if (had) { /* 서명 유지 안 함 */ signed = false; } });
-  function pos(e) { var r = cv.getBoundingClientRect(); var t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
-  function start(e) { e.preventDefault(); drawing = true; signed = true; var p = pos(e); g.beginPath(); g.moveTo(p.x, p.y); }
-  function move(e) { if (!drawing) return; e.preventDefault(); var p = pos(e); g.lineTo(p.x, p.y); g.stroke(); }
-  function end() { drawing = false; }
-  cv.addEventListener('pointerdown', start); cv.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', end);
-  cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false });
-  cv.addEventListener('touchend', end);
-  $('sigClear').onclick = function () { g.clearRect(0, 0, cv.width, cv.height); signed = false; };
-
-  /* ---------- 출력·전송 ---------- */
-  function check() {
-    var v = values();
-    if (!v.signer) { $('m3').textContent = '서명자 이름을 적어 주세요.'; $('cSigner').focus(); return null; }
-    if (!signed) { $('m3').textContent = '서명란에 손글씨 서명을 해 주세요.'; return null; }
-    if (!$('cAgree1').checked) { $('m3').textContent = '계약 조건 확인에 동의해 주세요.'; return null; }
-    if (!$('cAgree2').checked) { $('m3').textContent = '개인정보 수집·이용에 동의해 주세요.'; return null; }
-    if (!$('cAgree3').checked) { $('m3').textContent = '전자서명에 동의해 주세요.'; return null; }
-    $('m3').textContent = ''; return v;
-  }
-  var DOCNO = 'PS-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  function setPf(kind, v) {
-    var today = new Date().toISOString().slice(0, 10);
-    if ($('pfHead')) $('pfHead').innerHTML = '<span>PARIS STUDIO · ' + (kind === 'partner' ? '계약 요약(영업자용)' : '계약서') + '</span><span>문서번호 ' + DOCNO + '</span>';
-    if ($('pfFoot')) $('pfFoot').innerHTML = '<span>출력일 ' + today + '</span><span>' + esc((v.company || '') + ' · ' + (v.item || '')) + '</span>';
-  }
-  function markDone() { if ($('done')) { $('done').hidden = false; $('done').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
-  function doPrint(kind) {
-    var v = check(); if (!v) return;
-    markDone();
-    var sig = signed ? '<div><img class="sig-img" src="' + cv.toDataURL('image/png') + '" alt="서명"><div class="sig-line">서명자 ' + esc(v.signer) + ' (전자서명)</div></div>' : '';
-    if (kind === 'partner') {
-      $('printPartner').innerHTML = '<div class="pf-body">' + partnerSummaryHTML(v) + '</div>';
-    } else {
-      $('printArea').innerHTML = '<div class="pf-body">' + contractHTML(v) + sig + '</div>';
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSckjMzrOlHjIkz4zy_TaeW2mlK89wjhpcAtAs5f5DwoSKwi2A/viewform",
+  "form_id": "1M_u2rS9qGZJrD31IOBPxMQTvuDu3M6Hl-KjzY31I46c",
+  "company_mail": "pariscafelive@gmail.com",
+  "copy_company": "full",
+  "copy_customer": "full",
+  "copy_partner": "masked",
+  "copy_note": "담당 영업자에게는 진행 확인에 필요한 정보만 전달됩니다.",
+  "honesty": [
+    "전자문서법상 전자서명도 효력이 인정되지만, 특약이 필요한 경우에는 별도 서면으로 작성합니다.",
+    "이 화면은 계약 작성을 돕는 도구이며 법률 자문이 아닙니다. 중요한 조항은 변호사 검토를 권합니다.",
+    "세금계산서 발행은 계약과 별도로 안내드립니다."
+  ],
+  "clauses": [
+    {
+      "id": "purpose",
+      "title": "제1조 (계약 목적)",
+      "body": "본 계약은 {company}(이하 \"고객\")과 파리(PARIS)(이하 \"회사\")가 {item}의 제공에 관하여 필요한 사항을 정하는 것을 목적으로 합니다."
+    },
+    {
+      "id": "scope",
+      "title": "제2조 (업무 범위)",
+      "body": "회사는 {item}을(를) 제공하고, 고객은 이에 필요한 자료와 협조를 제공합니다. 구체적인 산출물과 일정은 양측이 확인한 내용에 따릅니다."
+    },
+    {
+      "id": "price",
+      "title": "제3조 (대금 및 지급)",
+      "body": "총 대금은 금 {amount}원(부가세 별도)으로 합니다. 지급 조건은 {pay}이며, 입금 계좌는 계약 후 별도로 안내합니다."
+    },
+    {
+      "id": "term",
+      "title": "제4조 (계약 기간)",
+      "body": "계약 기간은 {start}부터 {end}까지로 합니다. 기간 연장은 양측이 서면(전자 문서 포함)으로 합의합니다."
+    },
+    {
+      "id": "terminate",
+      "title": "제5조 (해지)",
+      "body": "일방이 계약을 위반하고 상당한 기간 내에 시정하지 않는 경우, 상대방은 서면 통지로 계약을 해지할 수 있습니다. 회사 사정 또는 고객 사정으로 중도 해지하는 경우 모두, 대금은 실제 사용한 기간을 일할 계산하여 정산하고 남은 기간 몫을 환불합니다. (예: 1년 120만 원 계약을 4개월 사용 후 해지하면 8개월분 80만 원 환불)"
+    },
+    {
+      "id": "secret",
+      "title": "제6조 (비밀유지)",
+      "body": "양측은 계약 과정에서 알게 된 상대방의 비밀 정보를 제3자에게 누설하지 않으며, 계약 종료 후에도 이를 유지합니다."
+    },
+    {
+      "id": "privacy",
+      "title": "제7조 (개인정보 처리)",
+      "body": "회사는 계약 이행에 필요한 범위에서만 개인정보를 처리하며, 목적 달성 후 지체 없이 파기합니다. 처리 위탁이 필요한 경우 사전에 고지합니다."
+    },
+    {
+      "id": "dispute",
+      "title": "제8조 (분쟁 해결)",
+      "body": "본 계약과 관련한 분쟁은 상호 협의로 해결하고, 협의가 어려운 경우 대한민국 법률과 관할 법원의 판단에 따릅니다."
+    },
+    {
+      "id": "refund",
+      "title": "제9조 (환불 보증)",
+      "body": "회사가 계약기간 중 유지관리 의무를 이행하지 못한 경우, 고객은 계약을 해지하고 남은 기간 대금을 일할 계산으로 환불받을 수 있습니다. 회사는 요구를 받은 날부터 14일 안에 환불합니다."
+    },
+    {
+      "id": "commit",
+      "title": "제10조 (약정 할인과 위약금)",
+      "body": "1년 또는 3년 약정으로 계약하면 약정 할인을 적용합니다({plan}, 할인액 {discount}원). 고객이 약정 기간을 채우지 않고 해지하는 경우, 이미 받은 약정 할인액을 남은 기간에 비례하여 반환합니다. (예: 3년 약정으로 90만 원을 할인받고 1년 사용 후 해지하면 남은 2년분 60만 원 반환) 회사 사정으로 해지하는 경우에는 위약금을 청구하지 않습니다. 회사가 반환해야 하는 금액은 고객이 받은 약정 할인액을 넘지 않습니다. 위약금 대신 환불액을 낸 돈에서 사용한 기간의 정가(할인 전 금액)를 뺀 금액으로 계산해도 같은 결과가 됩니다. 할인은 기간을 채우며 생기는 것이므로 이렇게 정산하면 회사 손실은 발생하지 않습니다."
     }
-    setPf(kind, v);
-    document.body.setAttribute('data-print', kind);
-    setTimeout(function () { window.print(); setTimeout(function () { document.body.removeAttribute('data-print'); }, 600); }, 150);
-  }
-  $('doPrint').onclick = function () { doPrint('full'); };
-  $('doPdf').onclick = function () { toast('인쇄 창에서 대상 ‘PDF로 저장’을 고르세요'); doPrint('full'); };
-  $('doPartnerPrint').onclick = function () { doPrint('partner'); };
-  function summaryText(v, masked) {
-    var s = window.ParisMask.summary({ company: v.company, rep: v.rep, contact: v.rep, phone: v.phone, address: v.address, item: v.item, amount: won(v.amount) + '원', period: v.start + ' ~ ' + v.end });
-    return masked
-      ? ['[PARIS STUDIO 계약 요약 · 담당 영업자용]', '고객 상호: ' + s.company, '담당자: ' + s.phone, '연락처: ' + s.phone,
-         '주소: ' + s.address, '품목: ' + v.item, '금액: ' + won(v.amount) + '원', '기간: ' + v.start + ' ~ ' + v.end, '상태: 접수',
-         '※ 계약서 원문·서명은 포함되지 않습니다.'].join('\n')
-      : ['[PARIS STUDIO 계약서 요약]', '고객: ' + v.company + ' / ' + v.rep, '연락처: ' + v.phone + ' · ' + v.email,
-         '주소: ' + v.address, '품목: ' + v.item, '금액: ' + won(v.amount) + '원 (부가세 별도)',
-         '기간: ' + v.start + ' ~ ' + v.end, '결제: ' + (v.pay || '별도 협의'), '담당 영업자: ' + v.partner + (v.partnerPhone ? ' · ' + v.partnerPhone : ''),
-         '', '서명자: ' + v.signer, '계약서 PDF는 작성 화면에서 저장·인쇄한 사본을 첨부해 주세요.'].join('\n');
-  }
-  $('doMail').onclick = function () {
-    var v = check(); if (!v) return;
-    var to = [CFG.company_mail || 'pariscafelive@gmail.com', v.email].filter(Boolean).join(',');
-    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('[계약] ' + v.company + ' · ' + v.item) +
-      '&body=' + encodeURIComponent(summaryText(v, false));
-    markDone();
-    toast('본사·고객 메일 초안을 열었어요 — 계약서 PDF를 첨부해 주세요');
-  };
-  $('doPartnerMail').onclick = function () {
-    var v = check(); if (!v) return;
-    var p = currentPartner();
-    if (!p || !p.email) { $('m3').textContent = '담당 영업자 메일이 없습니다. 본사로만 보내 주세요.'; return; }
-    location.href = 'mailto:' + p.email + '?subject=' + encodeURIComponent('[계약 요약] ' + v.item) +
-      '&body=' + encodeURIComponent(summaryText(v, true));
-    toast('담당 영업자에게 요약 초안을 열었어요 (가림 처리)');
-  };
-
-  /* ---------- 계약 완료 후 영업자 평가(선택) ---------- */
-  var rv = 0;
-  Array.prototype.forEach.call(document.querySelectorAll('#rateStars [data-v]'), function (b) {
-    b.addEventListener('click', function () {
-      rv = Number(b.dataset.v);
-      Array.prototype.forEach.call(document.querySelectorAll('#rateStars [data-v]'), function (x, i) {
-        x.classList.toggle('pri', i < rv);
-      });
-    });
-  });
-  $('rateSkip').onclick = function () { $('rate').hidden = true; $('rateMsg').textContent = ''; };
-  $('rateSend').onclick = function () {
-    if (!rv) { $('rateMsg').textContent = '별점을 골라 주세요. (건너뛰셔도 됩니다)'; return; }
-    var v = values();
-    var key = 'paris-contract-rate-' + DOCNO;
-    try {
-      if (localStorage.getItem(key)) { $('rateMsg').textContent = '이 계약은 이미 평가가 남겨졌습니다.'; return; }
-      localStorage.setItem(key, '1');
-    } catch (e) {}
-    var body = ['[계약 영업자 평가]', '계약번호: ' + DOCNO, '담당: ' + v.partner + ' (' + (v.partnerSlug || '') + ')',
-      '별점: ' + rv + '/5', (document.getElementById('rateText').value.trim() ? '의견: ' + document.getElementById('rateText').value.trim() : '의견: (없음)'),
-      '시각: ' + new Date().toISOString(), '※ 고객 이름·연락처는 수집하지 않습니다.'].join('\n');
-    location.href = 'mailto:' + (CFG.company_mail || 'pariscafelive@gmail.com') + '?subject=' + encodeURIComponent('[영업자 평가] ' + DOCNO + ' · ' + rv + '점') + '&body=' + encodeURIComponent(body);
-    $('rateMsg').textContent = '평가를 보냈습니다. 감사합니다.';
-    $('rateStars').hidden = true;
-  };
-
-  loadAll();
-  $('cItem').addEventListener('change', function () { $('cItemFree').disabled = $('cItem').value !== '__free'; });
-
-  /* 중도 해지 위약금 — 한 줄 식: 받은 할인액 × 남은 개월 ÷ 약정 개월 */
-  function pcCalc() {
-    var m = Number(won($('pcMonths').value)), d = Number(won($('pcDiscount').value)), u = Number(won($('pcUsed').value));
-    if (!m || !d) { $('pcOut').value = ''; return; }
-    var left = Math.max(0, m - (u || 0));
-    var fee = Math.floor(d * left / m / 1000) * 1000;
-    $('pcOut').value = fee ? won(String(fee)) + '원' : '0원';
-  }
-  ['pcMonths', 'pcDiscount', 'pcUsed'].forEach(function (id) { $(id).addEventListener('input', pcCalc); });
-})();
-</script>
-<script src="../assets/site-footer.js"></script>
-<script src="../assets/page-guard.js" defer></script>
-</body>
-</html>
+  ],
+  "note": "계약 문구·사본 규칙·접수 폼의 단일 출처. 문구를 바꾸면 /contract/ 화면이 그대로 따라온다.",
+  "services": [
+    "사이트 제작 (기본)",
+    "사이트 제작 + 1년 유지관리",
+    "1년 유지관리 (기존 사이트)",
+    "브랜드 키트",
+    "콘텐츠 제작 (월 단위)",
+    "기타 서비스 (직접 입력)"
+  ]
+}
