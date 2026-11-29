@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBF4EA">
-<title>사다리게임 · 밥 사기 정하기 | PARIS STUDIO</title>
-<meta name="description" content="한 기기에서 이름 2~8명을 넣고 사다리를 타 보세요. 밥 사기·커피 사기·당번·면제 같은 항목을 자유롭게 적고, 결과는 한눈에. 결과는 순수 재미용이며 금전·결제 기능이 없습니다.">
+<title>사다리게임 · 밥 쏘기 정하기 | PARIS STUDIO</title>
+<meta name="description" content="한 기기에서 이름 2~8명을 넣고 사다리를 타 보세요. 밥 쏘기·커피 쏘기·당번·면제 같은 항목을 자유롭게 적고, 결과는 한눈에. 결과는 순수 재미용이며 금전·결제 기능이 없습니다.">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/ladder/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="파리(PARIS) 목동점">
-<meta property="og:title" content="사다리게임 · 밥 사기 정하기">
+<meta property="og:title" content="사다리게임 · 밥 쏘기 정하기">
 <meta property="og:description" content="이름 2~8명, 항목은 자유롭게. 사다리를 타고 결과를 한눈에 봅니다. 금전·결제 기능 없음.">
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/ladder/">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
@@ -129,7 +129,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     <div class="logo" aria-hidden="true"><span>사</span></div>
     <div class="titles">
       <h1>사다리게임<svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v18M17 3v18M7 8h10M7 16h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></h1>
-      <div class="sub">PARIS LADDER · 밥 사기, 커피 사기, 당번 정하기</div>
+      <div class="sub">PARIS LADDER · 밥 쏘기, 커피 쏘기, 당번 정하기</div>
     </div>
     <div class="acts">
       <a href="../yut/" aria-label="윷놀이">윷놀이</a>
@@ -224,9 +224,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   'use strict';
   var COLORS = ['#8F4162', '#2E6F86', '#A9761B', '#5B6FA8', '#4C8A5E', '#B4623F', '#6B4C8A', '#2F7F7A'];
   var PNAME = ['서윤', '도윤', '하은', '서준', '수아', '시우', '채원', '하준'];   /* 요즘 초등학생 세대 이름 (2026-11-29) */
-  var PPRIZE = ['밥 사기', '커피 사기', '당번', '면제', '설거지', '음료 사기', '간식 사기', '청소'];
+  var PPRIZE = ['커피 쏘기', '밥 쏘기', '당번', '면제', '설거지', '음료 쏘기', '간식 쏘기', '청소'];
   /* 자주 쓰는 내기 — 팝업 칩에 그대로 뜨는 이름들 */
-  var PCHIP = ['커피 사기', '밥 사기', '간식 사기', '음료 사기', '아이스크림 사기', '빵 사기', '당번', '설거지', '청소', '노래 한 곡', '안마 10분', '면제'];   /* 요즘 많이 거는 내기 순 (2026-11-29) */
+  var PCHIP = ['커피 쏘기', '밥 쏘기', '간식 쏘기', '음료 쏘기', '아이스크림 쏘기', '빵 쏘기', '당번', '설거지', '청소', '노래 한 곡', '안마 10분', '면제'];   /* 요즘 많이 거는 내기 순 (2026-11-29) */
 
   var MAXN = 8, MINN = 2;
   var people = [];
