@@ -1,0 +1,48 @@
+/* ==========================================================================
+   PARIS STUDIO — 켜기/끄기 스위치 (사이트 공통, v1 · 2026-11-29)
+   --------------------------------------------------------------------------
+   규칙: 켜기/끄기 스위치는 언제나 '위아래(세로)'다. 좌우(가로) 스위치를 새로 만들지 마라.
+   모양: 세로 알약 16×28px, 손잡이 12px. 켜짐은 로즈, 꺼짐은 옅은 회백색 (사이트 공통 색).
+   쓰는 법:
+     <button class="psw" type="button" role="switch" aria-checked="true" aria-label="소리"></button>
+     켜짐 = aria-checked="true" (또는 class="on"), 꺼짐 = aria-checked="false"
+   손잡이를 따로 잡아 끄는 곳(설정 패널 손잡이 등)은 .psw 안에
+     <span class="psw-knob"></span> 을 넣고 그 요소를 움직인다.
+   ========================================================================== */
+.psw{
+  --psw-w:16px; --psw-h:28px; --psw-k:12px;
+  position:relative; display:inline-block; flex:none;
+  width:var(--psw-w); height:var(--psw-h); padding:0;
+  border:1px solid rgba(140,90,120,.30); border-radius:calc(var(--psw-w)/2);
+  background:rgba(236,225,232,.94);
+  box-shadow:inset 0 1px 0 #fff, 0 2px 8px -6px rgba(120,70,130,.7);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .16s ease, border-color .16s ease;
+  vertical-align:middle;
+}
+/* 터치 영역은 보이는 모양보다 넓게(가로 44px·세로 44px) — 모양은 그대로 */
+.psw::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+/* 손잡이 — 꺼짐은 아래, 켜짐은 위 */
+.psw::after,.psw-knob{
+  content:""; position:absolute; left:50%; top:calc(var(--psw-h) - var(--psw-k) - 3px);
+  width:var(--psw-k); height:var(--psw-k); margin-left:calc(var(--psw-k) / -2);
+  border-radius:50%; background:linear-gradient(150deg,#B4577A,#8F4162);
+  box-shadow:0 1px 3px rgba(60,20,40,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:top .16s cubic-bezier(.2,.8,.25,1), background .16s ease;
+  pointer-events:none;
+}
+.psw-knob{content:none}
+/* 손잡이를 직접 넣은 경우(끌어서 움직이는 곳)에는 ::after 손잡이를 숨긴다 */
+.psw.has-knob::after{display:none}
+.psw[aria-checked="true"],.psw.on{background:linear-gradient(180deg,#CE7289,#B4546F);border-color:transparent}
+/* 켜짐 — 트랙은 로즈, 손잡이는 흰색(어두운 배경에서도 또렷하게) */
+.psw[aria-checked="true"]::after,.psw.on::after,
+.psw[aria-checked="true"] .psw-knob,.psw.on .psw-knob{top:3px;background:#fff;
+  box-shadow:0 1px 3px rgba(60,20,40,.32), inset 0 1px 0 rgba(255,255,255,.6)}
+.psw.off::after,.psw.off .psw-knob{top:3px}
+.psw:focus-visible{outline:2px solid #B4577A;outline-offset:3px}
+.psw[aria-disabled="true"],.psw:disabled{opacity:.42;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.psw::after,.psw-knob{transition:none}}
+@media (prefers-color-scheme:dark){
+  .psw{background:rgba(38,34,44,.78);border-color:rgba(255,235,225,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+}

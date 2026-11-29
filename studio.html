@@ -352,10 +352,12 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 /* switch */
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;height:28px;cursor:pointer}
 .switch span{font-size:11.5px;color:var(--txt-2)}
-.track{width:32px;height:18px;border-radius:9px;background:#2A2F38;position:relative;flex:none;transition:background .16s var(--ease)}
-.track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#8B919D;transition:transform .16s var(--ease),background .16s var(--ease)}
+/* 켜기/끄기 스위치 — 사이트 공통 '세로' 규격(assets/toggle.css .psw) (v7.76)
+   가로 스위치를 다시 만들지 마라 (docs/toggle-rule.md). */
+.track{width:16px;height:28px;border-radius:8px;background:#2A2F38;position:relative;flex:none;transition:background .16s var(--ease)}
+.track::after{content:"";position:absolute;left:1px;top:13px;width:12px;height:12px;border-radius:50%;background:#8B919D;transition:top .16s var(--ease),background .16s var(--ease)}
 .switch[aria-checked="true"] .track{background:rgba(243,169,196,.35)}
-.switch[aria-checked="true"] .track::after{transform:translateX(14px);background:var(--accent)}
+.switch[aria-checked="true"] .track::after{top:2px;background:var(--accent)}
 .switch:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
 
 /* ---------- statusbar ---------- */

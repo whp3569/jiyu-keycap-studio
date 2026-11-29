@@ -470,14 +470,21 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
   font-variant-numeric:tabular-nums}
 .mk-scope .ameta .dot{margin:0 3px;opacity:.5}
 .mk-scope .aside{display:flex;align-items:center;gap:5px;flex:none}
-.mk-scope .sw{position:relative;width:42px;height:25px;border-radius:13px;background:rgba(130,110,145,.28);
-  border:1px solid rgba(255,255,255,.9);transition:background .18s ease;flex:none;
-  box-shadow:inset 0 1px 2px rgba(90,60,110,.12)}
-.mk-scope .sw:before{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;
-  box-shadow:0 2px 5px -1px rgba(90,60,110,.45);transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
-.mk-scope .sw.on{background:linear-gradient(140deg,#E6668F,#8E6BDA)}
-.mk-scope .sw.on:before{transform:translateX(17px)}
-.mk-scope .sw.warn.on{background:linear-gradient(140deg,#E4577F,#C63D67)}
+/* 켜기/끄기 스위치 — 사이트 공통 '세로' 규격(assets/toggle.css .psw)과 같은 모양 (v7.76)
+   가로 스위치를 다시 만들지 마라 (docs/toggle-rule.md). 켜짐·꺼짐은 .on 클래스. */
+.mk-scope .sw{position:relative;width:16px;height:28px;border-radius:8px;background:rgba(240,232,236,.92);
+  border:1px solid rgba(140,90,120,.24);transition:background .16s ease;flex:none;
+  box-shadow:inset 0 1px 0 #fff,0 2px 8px -6px rgba(120,70,130,.7)}
+.mk-scope .sw:before{content:"";position:absolute;left:1px;top:13px;width:12px;height:12px;border-radius:50%;
+  background:linear-gradient(150deg,#B4577A,#8F4162);box-shadow:0 1px 3px rgba(60,20,40,.35);
+  transition:top .16s cubic-bezier(.2,.8,.25,1),background .16s ease}
+.mk-scope .sw.on{background:linear-gradient(180deg,#CE7289,#B4546F);border-color:transparent}
+.mk-scope .sw.on:before{top:2px;background:#fff}
+.mk-scope .sw.warn.on{background:linear-gradient(180deg,#E4577F,#C63D67)}
+/* 크기 변형은 없앤다 — 모든 스위치는 같은 크기(16×28) */
+.mk-scope .benefitrow .sw,.mk-scope .failtoggle .sw{width:16px;height:28px}
+.mk-scope .benefitrow .sw:before,.mk-scope .failtoggle .sw:before{width:12px;height:12px;top:13px;left:1px}
+.mk-scope .benefitrow .sw.on:before,.mk-scope .failtoggle .sw.on:before{top:2px;transform:none}
 .mk-scope .ebtn{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;color:#5B2F74;
   background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95)}
 .mk-scope .order{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--card);
@@ -681,9 +688,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .mk-scope .benefitrow .bt{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
 .mk-scope .benefitrow .bt b{font-size:10.5px;font-weight:800;letter-spacing:-.2px}
 .mk-scope .benefitrow .bt small{font-size:9px;color:var(--sub);letter-spacing:-.1px}
-.mk-scope .benefitrow .sw{width:38px;height:22px}
-.mk-scope .benefitrow .sw:before{width:16px;height:16px}
-.mk-scope .benefitrow .sw.on:before{transform:translateX(16px)}
 .mk-scope .benefitrow .auto{font-size:8.5px;font-weight:800;color:#1F7A5A;background:#D8F3E7;border-radius:6px;padding:2px 5px}
 .mk-scope .sumlist{display:flex;flex-direction:column;gap:4px}
 .mk-scope .sumrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--sub)}
@@ -700,9 +704,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#FFF8F2}
 .mk-scope .failtoggle{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
   background:rgba(255,236,210,.55);border:1px dashed rgba(190,130,60,.45);font-size:9.5px;color:#7A5410;
   line-height:1.35;letter-spacing:-.1px;font-weight:600}
-.mk-scope .failtoggle .sw{width:36px;height:21px}
-.mk-scope .failtoggle .sw:before{width:15px;height:15px}
-.mk-scope .failtoggle .sw.warn.on:before{transform:translateX(15px)}
 .mk-scope .cofoot{flex:none;padding:9px 14px calc(9px + env(safe-area-inset-bottom));
   background:rgba(255,253,251,.92);border-top:1px solid rgba(255,255,255,.98);backdrop-filter:blur(16px);
   display:flex;flex-direction:column;gap:6px}
@@ -2138,7 +2139,6 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 /* ---------- 모바일: 하단 탭 순서 ---------- */
 [data-view="mobile"] .cf-bar{order:1}
 [data-view="mobile"] .cf-main{order:2}
-[data-view="mobile"] .cf-foot{order:3}
 [data-view="mobile"] .cf-tabs{order:4}
 
 /* ---------- 모바일: 하단 탭바 ---------- */
@@ -2155,7 +2155,7 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   box-shadow:none;border:0}
 [data-view="mobile"] .cf-tab.on .em{filter:saturate(1.2)}
 /* 얇은 사업자 줄은 탭바 바로 위에 */
-[data-view="mobile"] .cf-foot{min-height:20px;padding:2px 12px 3px;background:rgba(255,255,255,.5)}
+[data-view="mobile"] .cf-foot{min-height:0;padding:16px 14px 22px}
 [data-view="mobile"] .cf-ic{height:34px;min-width:34px;padding:0 7px}
 /* 모바일에서는 상단 바를 가볍게: 장바구니는 쇼핑몰 안 상단 세그먼트에서 */
 [data-view="mobile"] #cfCart{display:none}
@@ -2824,8 +2824,13 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="web"] .cf-why a{max-width:330px}
 
 /* ---------------------------------------------------------------- 푸터 (지점·주소 정렬) */
-.cf-foot{display:block;padding:12px 14px calc(74px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.66);border-top:1px solid var(--c-line2,#EFE6F3)}
+/* 푸터는 화면에 고정하지 않는다 — 페이지 맨 끝에서 스크롤과 함께 내려간다 (v7.76)
+   하단 탭만 화면에 남고, 푸터는 탭 위 본문 흐름의 마지막 블록이다. */
+.cf-foot{display:block;padding:16px 14px 24px;margin-top:26px;
+  background:transparent;border-top:1px solid var(--c-line2,#EFE6F3)}
+/* 카페 푸터는 자기 정보 줄을 이미 갖고 있다 — 사이트 공통 법적 고지·전체 메뉴 블록은 여기서만 접는다
+   (하단 탭이 그 역할을 하고, 접지 않으면 푸터가 1,800px 넘게 늘어난다) */
+.cf-foot #__legal,.cf-foot [data-nav-done]{display:none}
 .cf-foot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 14px;align-items:start}
 .cf-foot-grid .fi+.fi{margin-top:0}
 .cf-foot-grid .fi{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -3217,7 +3222,7 @@ body.cf-locked{overflow:hidden}
 /* 푸터 작은 글씨 — 탭과 겹치지 않게, 손가락으로 누를 수 있게 (v7.5) */
 .cf-foot-meta{gap:2px 10px}
 .cf-foot-meta button,.cf-foot-meta a{min-height:44px;display:inline-flex;align-items:center;font-size:10px}
-[data-view="mobile"] .cf-foot{padding:4px 12px calc(6px + env(safe-area-inset-bottom));min-height:0}
+[data-view="mobile"] .cf-foot{padding:14px 14px 20px;min-height:0}
 [data-view="mobile"] .cf-foot-meta{margin-top:2px;padding-top:4px;row-gap:0}
 [data-view="mobile"] .cf-tabs{margin-top:2px}
 
@@ -3670,7 +3675,33 @@ body.cf-locked{overflow:hidden}
         <span>키캡으로 노는 카페에서 시작해, 웹·블로그·쇼핑몰을 만들고 콘텐츠와 촬영을 함께하는 스튜디오입니다.</span>
         <a class="cf-brandlink" href="../brand/">브랜드 소개 보기<span aria-hidden="true">→</span></a>
       </div>
+        <!-- ================= 푸터 — 문서 맨 끝(스크롤과 함께 내려간다) ================= -->
+  <footer class="cf-foot">
+    <p class="cf-foot-info">
+      <span class="fi store"><b class="k">지점</b>파리(PARIS) 목동점</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi hours"><b class="k">운영</b>매일 08:00 – 21:00</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi addr"><b class="k">주소</b>서울 양천구 목동중앙북로 33-20, 1층 2호</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi tel"><b class="k">문의</b>010-8182-3375</span>
+    </p>
+    <div class="cf-foot-meta">
+      <span>대표 박현욱</span><span class="sep" aria-hidden="true"></span>
+      <span>사업자등록번호 339-67-00629</span><span class="sep" aria-hidden="true"></span>
+      <button type="button" id="cfFootMore">사업자 정보</button>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="../brand/">브랜드</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="../brand/#brand-kit">브랜드 킷 의뢰</a>
+      <span class="grow"></span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="ver" title="이 사이트 최신 판"><span data-ver-label>v7.6</span></span>
     </div>
+  </footer>
+
+</div>
+
 
     <!-- ================= 겹쳐 열리는 화면(관리자·전체 보기) ================= -->
     <div class="cf-views" id="cfViews">
@@ -4137,30 +4168,6 @@ body.cf-locked{overflow:hidden}
     </div>
   </main>
 
-  <!-- ================= 푸터 ================= -->
-  <footer class="cf-foot">
-    <p class="cf-foot-info">
-      <span class="fi store"><b class="k">지점</b>파리(PARIS) 목동점</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span class="fi hours"><b class="k">운영</b>매일 08:00 – 21:00</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span class="fi addr"><b class="k">주소</b>서울 양천구 목동중앙북로 33-20, 1층 2호</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span class="fi tel"><b class="k">문의</b>010-8182-3375</span>
-    </p>
-    <div class="cf-foot-meta">
-      <span>대표 박현욱</span><span class="sep" aria-hidden="true"></span>
-      <span>사업자등록번호 339-67-00629</span><span class="sep" aria-hidden="true"></span>
-      <button type="button" id="cfFootMore">사업자 정보</button>
-      <span class="sep" aria-hidden="true"></span>
-      <a href="../brand/">브랜드</a>
-      <span class="sep" aria-hidden="true"></span>
-      <a href="../brand/#brand-kit">브랜드 킷 의뢰</a>
-      <span class="grow"></span>
-      <span class="sep" aria-hidden="true"></span>
-      <span class="ver" title="이 사이트 최신 판"><span data-ver-label>v7.6</span></span>
-    </div>
-  </footer>
 
   <!-- ================= 관련자 PIN ================= -->
   <div class="cf-shade" id="cfPinSheet" aria-hidden="true">
