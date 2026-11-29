@@ -14,15 +14,12 @@
        초대 적립은 그 게임에서 한 번만.
 
    카카오톡
-     · 카카오 JavaScript 키를 넣으면 카카오 SDK 로 바로 보낸다.
-       1) developers.kakao.com 에서 앱을 만들고 JavaScript 키를 받는다
-       2) 플랫폼 > Web 에 https://whp3569.github.io 를 등록한다
-       3) 아래 KAKAO_KEY 에 키를 넣거나, 페이지 <head> 에
-          <meta name="kakao-js-key" content="발급받은 키"> 를 둔다
-       4) <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
-          를 game-share.js 앞에 넣는다
-     · 키가 없으면 휴대폰 공유 창(navigator.share — 카카오톡이 목록에 뜬다),
-       그것도 없으면 링크 복사로 보낸다. 카카오 단추는 '준비 중'으로 표시한다.
+     · developers.kakao.com 앱 '파리 스튜디오' (앱 ID 1670934, 등록 2026-11-29)
+       JavaScript SDK 도메인 https://whp3569.github.io 등록됨.
+       JavaScript 키는 아래 KAKAO_KEY (필요하면 <head> 의
+       <meta name="kakao-js-key" content="..."> 로 덮어쓴다).
+     · SDK(kakao.min.js)는 공유 단추를 누를 때만 불러온다 — 첫 화면을 무겁게 하지 않으려고.
+     · SDK 를 못 불러오면 휴대폰 공유 창(navigator.share), 그것도 없으면 링크 복사로 넘어간다.
    ========================================================================== */
 (function () {
   'use strict';
@@ -31,7 +28,9 @@
   var KEY = 'paris-share-v2';
   var REWARD = 10;          /* 공유 1번 · 초대 1번에 주는 포인트 */
   var PER_GAME_DAY = 3;     /* 한 게임에서 하루에 공유로 받는 횟수 */
-  var KAKAO_KEY = '';       /* 카카오 JavaScript 키 — 발급 뒤 여기 또는 meta 로 */
+  var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';   /* 카카오 JavaScript 키 — 파리 스튜디오 (앱 ID 1670934)
+                               SDK 도메인: https://whp3569.github.io 등록됨(2026-11-29)
+                               키를 바꾸려면 <meta name="kakao-js-key" content="..."> 로 덮어쓸 수 있다. */
 
   var GAMES = {
     omok:    { name: '오목', em: '⚫', desc: '한 기기에서 둘이 번갈아 두는 15×15 오목' },
@@ -155,14 +154,54 @@
     var m = document.querySelector('meta[name="kakao-js-key"]');
     return m ? String(m.getAttribute('content') || '').trim() : '';
   }
+  var SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  var sdkState = 0;   /* 0 없음 · 1 불러오는 중 · 2 준비됨 · 3 실패 */
+
   function kakaoReady() {
     var K = window.Kakao;
     return !!(kakaoKey() && K && K.Share && K.isInitialized && K.isInitialized());
   }
-  function kakaoShare(g, path) {
-    var url = shareUrl(path);
+  /* 누를 때만 SDK 를 불러온다 — 첫 화면을 무겁게 하지 않으려고 */
+  function loadKakao(cb) {
+    if (kakaoReady()) { sdkState = 2; return cb(true); }
+    if (!kakaoKey()) { sdkState = 3; return cb(false); }
+    if (sdkState === 2) return cb(true);
+    if (sdkState === 3) return cb(false);
+    var waiting = [];
+    if (sdkState === 1) { waiting.push(cb); return; }
+    sdkState = 1;
+    waiting.push(cb);
+    var done = function (ok) {
+      sdkState = ok ? 2 : 3;
+      var list = waiting; waiting = [];
+      for (var i = 0; i < list.length; i++) { try { list[i](ok); } catch (e) {} }
+    };
     try {
-      window.Kakao.Share.sendDefault({
+      if (window.Kakao && window.Kakao.init) {
+        if (!window.Kakao.isInitialized()) window.Kakao.init(kakaoKey());
+        return done(kakaoReady());
+      }
+      var s = document.createElement('script');
+      s.src = SDK_URL;
+      s.async = true;
+      s.onload = function () {
+        try { if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(kakaoKey()); } catch (e) {}
+        done(kakaoReady());
+      };
+      s.onerror = function () { done(false); };
+      document.head.appendChild(s);
+      setTimeout(function () { if (sdkState === 1) done(false); }, 6000);
+    } catch (e) { done(false); }
+  }
+  function kakaoShare(g, path, fallback) {
+    var url = shareUrl(path);
+    loadKakao(function (ok) {
+      if (!ok) {
+        if (fallback) fallback();
+        else toast('카카오톡 연결이 안 돼요 · 링크 복사를 써 주세요');
+        return;
+      }
+      var payload = {
         objectType: 'feed',
         content: {
           title: shareTitle(g),
@@ -171,13 +210,21 @@
           link: { mobileWebUrl: url, webUrl: url }
         },
         buttons: [{ title: g.name + ' 하러 가기', link: { mobileWebUrl: url, webUrl: url } }]
-      });
-      rewardShare(path, g);
-      return true;
-    } catch (e) {
-      sheet(g, path);
-      return false;
-    }
+      };
+      var p = null;
+      try { p = window.Kakao.Share.sendDefault(payload); }
+      catch (e) {
+        if (fallback) fallback();
+        else toast('카카오톡 창이 열리지 않았어요 · 링크 복사를 써 주세요');
+        return;
+      }
+      if (p && typeof p.then === 'function') {
+        p.then(function () { rewardShare(path, g); })
+         .catch(function () { toast('카카오톡으로 보내지 못했어요 · 링크 복사를 써 주세요'); });
+      } else {
+        rewardShare(path, g);
+      }
+    });
   }
 
   /* ---------------- 휴대폰 공유 창 ---------------- */
@@ -240,9 +287,9 @@
         '<div class="gs-handle" aria-hidden="true"></div>' +
         '<b class="gs-tt">' + esc(g.em) + ' ' + esc(g.name) + ' <span>친구에게 보내기</span></b>' +
         '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+10P</b><br>링크를 누르면 그 게임이 바로 열려요.</p>' +
-        '<button class="gs-row gs-kakao" type="button" data-gs="kakao"' + (kakaoReady() ? '' : ' aria-disabled="true"') + '>' +
+        '<button class="gs-row gs-kakao" type="button" data-gs="kakao"' + (kakaoKey() ? '' : ' aria-disabled="true"') + '>' +
           '<span class="gs-ic">💬</span><span class="gs-lb">카카오톡으로 보내기</span>' +
-          (kakaoReady() ? '<span class="gs-p">+10P</span>' : '<span class="gs-now">준비 중</span>') +
+          (kakaoKey() ? '<span class="gs-p">+10P</span>' : '<span class="gs-now">준비 중</span>') +
         '</button>' +
         (canNative ?
         '<button class="gs-row" type="button" data-gs="native">' +
@@ -251,7 +298,7 @@
         '<button class="gs-row" type="button" data-gs="copy">' +
           '<span class="gs-ic">🔗</span><span class="gs-lb">링크 복사</span><span class="gs-p">+10P</span>' +
         '</button>' +
-        (kakaoReady() ? '' : '<p class="gs-note">카카오톡 앱 등록을 준비하고 있어요. 지금은 위 방법으로 보내면 카카오톡에서도 링크가 열려요.</p>') +
+        (kakaoKey() ? '' : '<p class="gs-note">카카오톡 앱 등록을 준비하고 있어요. 지금은 위 방법으로 보내면 카카오톡에서도 링크가 열려요.</p>') +
         '<p class="gs-url">' + esc(url.replace(/^https?:\/\//, '')) + '</p>' +
         '<button class="gs-close" type="button" data-gs="close">닫기</button>' +
       '</div>';
@@ -264,8 +311,13 @@
       var a = b.getAttribute('data-gs');
       if (a === 'close') { closeSheet(); return; }
       if (a === 'kakao') {
-        if (kakaoReady()) { closeSheet(); kakaoShare(g, path); }
-        else if (canNative) { closeSheet(); nativeShare(g, path); }
+        closeSheet();
+        if (kakaoKey()) {
+          kakaoShare(g, path, function () {
+            if (canNative) nativeShare(g, path);
+            else toast('카카오톡 연결이 안 돼요 · 링크 복사를 써 주세요');
+          });
+        } else if (canNative) nativeShare(g, path);
         else toast('카카오톡 보내기는 준비 중이에요 · 링크 복사를 써 주세요');
         return;
       }
@@ -361,7 +413,12 @@
       '<i class="gs-plus">+10P</i>';
     b.addEventListener('click', function (e) {
       e.preventDefault();
-      if (kakaoReady()) return kakaoShare(g, path);
+      if (kakaoKey()) {
+        return kakaoShare(g, path, function () {
+          if (navigator.share) nativeShare(g, path);
+          else sheet(g, path);
+        });
+      }
       if (navigator.share) return nativeShare(g, path);
       sheet(g, path);
     });
