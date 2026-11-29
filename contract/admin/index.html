@@ -446,7 +446,9 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     (cfg.reps || []).forEach(function (rp) {
       var t = tiers.filter(function (x) { return x.id === rp.tier; })[0];
       var g = byRep[String(rp.code).toUpperCase()] || { n: 0, sum: 0, mn: 0, ms: 0 };
-      h += '<tr class="rep" data-code="' + PC.esc(String(rp.code).toUpperCase()) + '"><td>' + PC.esc(rp.name) + ' ' + PC.esc(rp.title || '') + '</td><td>' + PC.esc(t ? t.name : '') + '</td>' +
+      var contact = [rp.phone, rp.email].filter(Boolean).join(' · ');
+      h += '<tr class="rep" data-code="' + PC.esc(String(rp.code).toUpperCase()) + '"><td>' + PC.esc(rp.name) + ' ' + PC.esc(rp.title || '') +
+        (contact ? '<span style="display:block;color:#8E7C88;font-size:10.5px;font-weight:600">' + PC.esc(contact) + '</span>' : '') + '</td><td>' + PC.esc(t ? t.name : '') + '</td>' +
         '<td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td><td class="r">' + g.n + '건 · ' + wonK(g.sum) + '</td></tr>';
     });
     /* sales.config.json 에 없는 코드(지난 코드·삭제된 코드)도 숨기지 않고 따로 보여 준다 */

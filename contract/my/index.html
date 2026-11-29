@@ -138,11 +138,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 .badge-card .go{margin-left:auto;color:var(--deep);font-weight:800;font-size:12.5px}
 
 /* ── 기타 ── */
-details.claim{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shade)}
-details.claim>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:800;color:var(--ink2)}
-details.claim>summary::-webkit-details-marker{display:none}
-details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-radius:12px;background:var(--field);
-  color:var(--ink);padding:0 14px;font:inherit;font-size:16px;margin-top:8px}
+.emptyline{font-size:12px;color:var(--dim);text-align:center;margin:20px 0 0;line-height:1.75}
 .foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:26px;line-height:2}
 .foot a{color:var(--deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 5px}
 #printArea{display:none}
@@ -204,19 +200,11 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
       <p class="ap-note">문자 안내는 준비 중이라, 메일과 이 화면으로 알려 드려요.</p>
     </div>
 
-    <!-- ③ 내 계약서·견적서 -->
-    <h2 class="sec" id="docHead">내 계약서 · 견적서</h2>
-    <div id="list"></div>
-    <p class="msg" id="listMsg"></p>
-    <details class="claim" id="claimBox">
-      <summary id="claimSum">다른 이메일로 계약하셨나요?</summary>
-      <p class="sub" style="margin:8px 0 0">계약서에 적힌 이름과 핸드폰 번호를 넣으면 그 계약을 이 계정으로 옮겨요.</p>
-      <input id="cName" placeholder="계약서에 적은 이름" autocomplete="name">
-      <input id="cPhone" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
-      <button class="btn pri wide" id="claimGo" style="margin-top:12px">내 계약 찾기</button>
-      <p class="msg" id="claimMsg" role="status" aria-live="polite"></p>
-      <p class="tiny">번호는 확인용으로만 쓰고 화면에 그대로 보여 주지 않아요.</p>
-    </details>
+    <!-- ③ 내 계약서·견적서 — 그 계정에 문서가 있을 때만 보인다(빈 상태 문구는 두지 않는다) -->
+    <h2 class="sec" id="docHead" hidden>내 계약서 · 견적서</h2>
+    <div id="list" hidden></div>
+    <p class="msg" id="listMsg" hidden></p>
+    <p class="emptyline" id="nothing" hidden>계약이나 지원 내역이 생기면 여기에서 확인할 수 있어요.</p>
 
     <!-- ④ 포인트 잔액 -->
     <h2 class="sec">포인트</h2>
@@ -226,11 +214,11 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
       <a class="mini" href="../../cafe/">카페에서 놀고 모으기 ›</a>
     </div>
 
-    <!-- ⑤ 내 명함 -->
-    <h2 class="sec">내 명함</h2>
-    <a class="card badge-card" href="../../badge/">
+    <!-- ⑤ 내 명함 — 영업자(직원) 코드가 이 계정에 매칭될 때만 보인다 -->
+    <h2 class="sec" id="badgeHead" hidden>내 명함</h2>
+    <a class="card badge-card" id="badgeCard" href="../../badge/" hidden>
       <span class="em" aria-hidden="true">🪪</span>
-      <span><b>온라인 사원증 · 명함</b><span>폰을 그대로 보여 주면 돼요</span></span>
+      <span><b id="badgeName">온라인 사원증 · 명함</b><span id="badgeMeta">폰을 그대로 보여 주면 돼요</span><span id="badgeTier" hidden></span></span>
       <span class="go">열기 ›</span>
     </a>
   </section>
@@ -266,18 +254,22 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
   }
 
   /* ---------- ③ 내 계약서·견적서 ---------- */
+  var HAVE = { docs: 0, apps: 0 };
+  function updateEmpty() {
+    var el = $('nothing');
+    if (el) el.hidden = !!(HAVE.docs || HAVE.apps);
+  }
   async function paintDocs() {
-    var items;
-    try {
-      items = await PC.mine();
-    } catch (e) {
-      $('list').innerHTML = '';
-      msg($('listMsg'), (e && e.message) || '계약서를 불러오지 못했어요.');
-      return Promise.resolve();
-    }
-    msg($('listMsg'), '');
-    $('claimBox').open = !items.length;
-    $('claimSum').textContent = items.length ? '다른 이메일로 계약하셨나요?' : '이름과 핸드폰 번호로 내 계약 찾기';
+    var items = [];
+    try { items = await PC.mine(); }
+    catch (e) { items = []; }          /* 없음·연결 문제 — 화면은 조용히 비운다 */
+    items = items || [];
+    HAVE.docs = items.length;
+    var has = items.length > 0;
+    $('docHead').hidden = !has;
+    $('list').hidden = !has;
+    $('listMsg').hidden = true;
+    if (!has) { $('list').innerHTML = ''; updateEmpty(); return; }
     var docs = {};
     items.forEach(function (it) {
       docs[it.token] = it.data ? Object.assign({}, it.data, { __token: it.token })
@@ -285,6 +277,7 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
     });
     $('list').innerHTML = PC.myCardsHTML(items);
     PC.bindList($('list'), { docs: docs });
+    updateEmpty();
   }
 
   /* ---------- ② 내 지원 상태 ----------
@@ -320,6 +313,7 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
   async function paintApps(u) {
     var card = $('appCard'), head = $('apHead');
     card.hidden = true; head.hidden = true;
+    HAVE.apps = 0; updateEmpty();
     if (!u || !u.email || !PC.fsURL) return;
     try {
       var res = await fetch(PC.fsURL('applicants/' + encodeURIComponent(u.email) + '/items'), {
@@ -349,7 +343,34 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
       }).join('');
       $('appList').innerHTML = html;
       head.hidden = false; card.hidden = false;
+      HAVE.apps = rows.length; updateEmpty();
     } catch (e) { /* 규칙·연결 문제 — 화면은 숨긴 채로 둔다 */ }
+  }
+
+  /* ---------- ⑤ 내 명함 — 영업자 명단(data/sales.config.json)에 이 계정 이메일이 있을 때만 ---------- */
+  var SALES = null;
+  async function paintBadge(u) {
+    var head = $('badgeHead'), card = $('badgeCard');
+    if (head) head.hidden = true;
+    if (card) card.hidden = true;
+    if (!u || !u.email) return;
+    if (!SALES) {
+      try {
+        var r = await fetch('../../data/sales.config.json', { cache: 'no-store' });
+        SALES = r.ok ? await r.json() : {};
+      } catch (e) { SALES = {}; }
+    }
+    var email = String(u.email).toLowerCase();
+    var rep = (SALES.reps || []).filter(function (x) {
+      return x && x.active !== false && String(x.email || '').toLowerCase() === email;
+    })[0];
+    if (!rep) return;
+    var tier = (SALES.tiers || []).filter(function (t) { return t && t.id === rep.tier; })[0];
+    if ($('badgeMeta')) $('badgeMeta').textContent = [rep.name, rep.title, rep.code].filter(Boolean).join(' · ');
+    if ($('badgeName')) $('badgeName').textContent = '온라인 사원증 · 명함';
+    if ($('badgeTier') && tier) { $('badgeTier').textContent = '등급 ' + (tier.name || ''); $('badgeTier').hidden = false; }
+    if (head) head.hidden = false;
+    if (card) card.hidden = false;
   }
 
   /* ---------- ④ 포인트 ---------- */
@@ -370,13 +391,19 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
     view(!!u);
     /* 동의한 적이 있는 기기에서는 동의 칸을 다시 보여 주지 않는다(로그아웃 뒤에도) */
     $('consentBox').hidden = PC.auth.consent.given();
-    if (!u) { lastEmail = ''; $('list').innerHTML = ''; msg($('listMsg'), ''); $('appCard').hidden = true; $('apHead').hidden = true; paintPts(); return; }
+    if (!u) { lastEmail = ''; $('list').innerHTML = ''; $('listMsg').hidden = true;
+      $('list').hidden = true; $('docHead').hidden = true; $('nothing').hidden = true;
+      HAVE.docs = 0; HAVE.apps = 0;
+      if ($('badgeHead')) $('badgeHead').hidden = true;
+      if ($('badgeCard')) $('badgeCard').hidden = true;
+      $('appCard').hidden = true; $('apHead').hidden = true; paintPts(); return; }
     if (u.email === lastEmail) return;
     lastEmail = u.email;
     PC.auth.refresh().then(function (fresh) {
       if (!fresh) { PC.auth.logout().then(function () { render(null); }); return; }
       paintDocs();
       paintApps(fresh);
+      paintBadge(fresh);
       paintPts();
     });
   }
@@ -445,20 +472,6 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
 
   $('logout').addEventListener('click', function () {
     PC.auth.logout().then(function () { render(null); });
-  });
-
-  $('claimGo').addEventListener('click', function () {
-    var name = $('cName').value.trim(), phone = $('cPhone').value.trim();
-    if (!name || PC.digits(phone).length < 8) { msg($('claimMsg'), '이름과 핸드폰 번호를 넣어 주세요.'); return; }
-    var b = $('claimGo'); b.disabled = true; msg($('claimMsg'), '찾는 중…');
-    PC.claim(name, phone).then(function (r) {
-      b.disabled = false;
-      if (!r.ok) { msg($('claimMsg'), r.error || '찾지 못했어요.'); return; }
-      if (!r.count) { msg($('claimMsg'), '일치하는 계약을 찾지 못했어요. 이름과 번호를 확인해 주세요.'); return; }
-      msg($('claimMsg'), '계약 ' + r.count + '건을 찾아 연결했어요.', true);
-      $('cName').value = ''; $('cPhone').value = '';
-      paintDocs();
-    });
   });
 
   boot();
