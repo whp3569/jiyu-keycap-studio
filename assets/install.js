@@ -274,10 +274,16 @@
 
   function boot() {
     if (standalone()) { store(LS_DONE, '1'); return; }
+    /* 캡처 단계에서 받는다 — '홈 화면에 추가' 단추가 <summary> 안에 있으면
+       카드의 onclick(=stopPropagation)이 먼저 먹어 이 안내가 아예 열리지 않았다
+       (2026-11-30, /cafe/ 이용 안내 띠 단추가 무반응이던 원인). */
     document.addEventListener('click', function (e) {
       var t2 = e.target && e.target.closest ? e.target.closest('[data-install]') : null;
-      if (t2) { e.preventDefault(); trigger(); }
-    });
+      if (!t2) return;
+      e.preventDefault();
+      e.stopPropagation();
+      trigger();
+    }, true);
     var done = function () {
       if (!suppressed()) setTimeout(banner, 900);
     };

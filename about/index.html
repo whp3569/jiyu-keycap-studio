@@ -46,14 +46,14 @@ p{margin:0}
 .top .vws{margin-left:auto}
 .hero{padding:40px 0 8px;max-width:760px}
 .kick{font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--rose-d)}
-h1{font-size:44px;margin:12px 0 12px;letter-spacing:-1.4px}
+h1{font-size:28px;margin:12px 0 12px;letter-spacing:-1.1px}
 h1 em{font-style:normal;color:var(--rose-d)}
 .sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
 .lead{font-size:16px;color:var(--ink2);max-width:56ch}
 .block{margin-top:44px;opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
 .block.in{opacity:1;transform:none}
 .block .num{font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--rose)}
-.block h2{font-size:27px;margin:8px 0 10px}
+.block h2{font-size:20px;margin:8px 0 10px}
 .block p{font-size:14px;color:var(--ink2);line-height:1.85;margin-bottom:9px}
 .block p b{color:var(--rose-d)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
@@ -70,7 +70,7 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .legend{display:flex;gap:14px;font-size:10.5px;color:var(--dim);padding:0 4px 6px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .cta{margin-top:44px;background:linear-gradient(160deg,#FFF9F2,#F6E6DA);border:1px solid var(--line2);border-radius:20px;padding:22px}
-.cta h2{font-size:24px}
+.cta h2{font-size:20px}
 .cta p{font-size:13px;color:var(--ink2);margin-top:8px}
 .cta .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border-radius:12px;
@@ -79,7 +79,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
 .foot{margin:30px auto 0;padding:18px 20px 44px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;
   font-size:10.5px;color:var(--dim);max-width:900px}
 .foot a{color:var(--rose-d);font-weight:700}
-@media (max-width:560px){h1{font-size:32px}.block h2{font-size:22px}}
+@media (min-width:680px){h1{font-size:32px}.block h2,.cta h2{font-size:22px}}
+@media (min-width:1000px){h1{font-size:34px}.block h2,.cta h2{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.block{opacity:1;transform:none;transition:none}}
 /* 취지 카드: 첫 화면을 다 차지하지 않게 */
 .block img{max-height:52vh;width:auto;object-fit:contain;margin:0 auto}

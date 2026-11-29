@@ -10,7 +10,9 @@
 
   var CSS = '\n' +
     '.pt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +
-    '.pt-head h2{font-family:inherit;font-weight:800;font-size:21px;margin:0;letter-spacing:-.4px}' +
+    '.pt-head h2{font-family:inherit;font-weight:800;font-size:20px;margin:0;letter-spacing:-.4px}' +
+    '@media (min-width:680px){.pt-head h2{font-size:22px}}' +
+    '@media (min-width:1000px){.pt-head h2{font-size:26px}}' +
     '.pt-badge{display:inline-flex;align-items:center;gap:4px;background:#EAF2FF;color:#2B5EA8;border:1px solid #CFE0FA;border-radius:999px;' +
     'font-size:11.5px;font-weight:800;padding:4px 10px;cursor:pointer;font-family:inherit}' +
     '.pt-badge.rose{background:#FFF0F6;color:#8F4162;border-color:#F3D3E0}' +
@@ -41,11 +43,15 @@
   function render(host, d) {
     var tabs = d.tabs || [];
     var b = d.badge || null;   /* 실제 이벤트가 있을 때만 {label, period, saving, tone} */
-    var html = '<div class="pt-head">' +
-      '<h2>' + esc(d.headline || '제작 가격') + '</h2>' +
-      (b && b.label ? '<button type="button" class="pt-badge ' + esc(b.tone || '') + '" aria-expanded="false">' + esc(b.label) + '</button>' : '') +
-      (b && b.label ? '<span class="pt-badge-note" hidden>' + esc([b.period, b.saving].filter(Boolean).join(' · ')) + '</span>' : '') +
-      '</div>' +
+    /* 화면 제목(h1)과 같은 말이면 표 안에서 또 쓰지 않는다 — 같은 제목이 두 번 보이던 것(2026-11-30) */
+    var head = (d.headline || '').trim();
+    var pageH = document.querySelector('h1');
+    var same = head && pageH && (pageH.textContent || '').replace(/\s+/g, ' ').trim() === head;
+    var headHtml = head && !same ? '<h2>' + esc(head) + '</h2>' : '';
+    var badgeHtml = (b && b.label) ? '<button type="button" class="pt-badge ' + esc(b.tone || '') + '" aria-expanded="false">' + esc(b.label) + '</button>' : '';
+    var noteHtml = (b && b.label) ? '<span class="pt-badge-note" hidden>' + esc([b.period, b.saving].filter(Boolean).join(' · ')) + '</span>' : '';
+    var headBlock = (headHtml || badgeHtml) ? '<div class="pt-head">' + headHtml + badgeHtml + noteHtml + '</div>' : '';
+    var html = headBlock +
       (d.lead ? '<p class="pt-lead">' + esc(d.lead) + '</p>' : '') +
       '<div class="pt-notice"><span aria-hidden="true">i</span><span><b>' + esc(d.start_note || '가격은 재료·인쇄 단가에 따라 바뀔 수 있습니다') + '</b></span></div>' +
       '<div class="pt-seg" role="tablist">' + tabs.map(function (t, i) {

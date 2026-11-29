@@ -18,7 +18,13 @@
 body{margin:0;background:var(--ps-cream);background-image:radial-gradient(700px 420px at 88% -8%,rgba(255,236,214,.7),transparent 62%)}
 .pt-wrap{margin-top:16px}
 .pt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pt-head h2{font-family:inherit;font-weight:800;font-size:21px;margin:0;letter-spacing:-.4px}
+.pt-head h2{font-family:inherit;font-weight:800;font-size:20px;margin:0;letter-spacing:-.4px}
+@media (min-width:680px){.pt-head h2{font-size:22px}}
+@media (min-width:1000px){.pt-head h2{font-size:26px}}
+/* 화면 제목(.ps-head h1)을 파리 기준 제목 3단(28/32/34)에 맞춘다 */
+.ps-head h1{font-size:28px}
+@media (min-width:680px){.ps-head h1{font-size:32px}}
+@media (min-width:1000px){.ps-head h1{font-size:34px}}
 .pt-badge{background:#FFF3E3;color:#8A6413;border:1px solid #EBD3A8;border-radius:999px;font-size:10.5px;font-weight:800;padding:3px 9px}
 .pt-lead{font-size:12px;color:var(--ps-ink2);margin:6px 0 12px;line-height:1.6}
 .pt-seg{display:flex;gap:6px;padding:4px;background:rgba(120,90,130,.07);border-radius:14px;margin-bottom:12px}

@@ -591,6 +591,15 @@ body[data-view="gallery"] .sheet-panel{display:block}
   .tb-group{flex:none}
   .menubar .brand-name{max-width:132px;overflow:hidden;text-overflow:ellipsis}
 }
+/* 좁은 폰(390·360)에서 도구 줄 마지막 '소리·진동'이 화면 밖으로 잘리던 것 —
+   아이콘 폭과 사이 간격을 조금 줄여 한 화면에 다 담는다(누를 수 있는 크기는 그대로 27px) */
+@media (max-width:430px){
+  .toolbar{gap:2px;padding:0 4px}
+  .tb-sep{margin:0 2px}
+  .ico{width:27px}
+  .zoomval{min-width:40px}
+  .tb-spacer{min-width:0}
+}
 
 /* ---------- 보완 ---------- */
 [hidden]{display:none !important}

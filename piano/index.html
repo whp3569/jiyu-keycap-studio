@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/piano/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='10' width='84' height='80' rx='22' fill='%23C0627C'/%3E%3Crect x='19' y='24' width='62' height='50' rx='6' fill='%23FFF8F2'/%3E%3Crect x='30' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='50' y='24' width='9' height='30' fill='%232B2530'/%3E%3Crect x='70' y='24' width='9' height='30' fill='%232B2530'/%3E%3C/svg%3E">
-<script>if(location.search.indexOf("embed=1")>=0)document.documentElement.setAttribute("data-embed","1");</script>
+<script>if(location.search.indexOf("embed=1")>=0)document.documentElement.setAttribute("data-embed","1");if(window.top===window.self)document.documentElement.setAttribute("data-solo","1");</script>
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../rewards.css">
 <link rel="stylesheet" href="../assets/toggle.css?v=7.76">
@@ -182,8 +182,9 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 .k6-xlinks{flex:none;margin:10px 0 2px;text-align:center;font-size:11.5px}
 .k6-xlinks a{color:var(--acc-2);font-weight:800;text-decoration:none}
 .k6-xlinks .sp{opacity:.45;margin:0 6px}
-/* 좁은 화면에서는 미아 방지 알약(고정 하단)이 이 줄을 덮지 않게 아래 여백을 비워 둔다 */
-@media (max-width:640px){.k6-xlinks{margin-bottom:56px}}
+/* 좁은 화면에서는 미아 방지 알약(고정 하단)이 이 줄을 덮지 않게 아래 여백을 비워 둔다
+   — 단독 화면은 아래 data-solo 여백이 대신하므로 줄 간격만 조금 둔다 */
+@media (max-width:640px){.k6-xlinks{margin-bottom:8px}}
 .k6-paths{display:flex;gap:5px;flex:none}
 .k6-path{flex:1;height:34px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);
   font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:var(--dim2)}
@@ -538,6 +539,8 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 .k6-sheet-foot button{flex:1;height:44px;border-radius:11px;font-size:13.5px;font-weight:800;
   background:var(--surface);border:1px solid var(--line-2);color:var(--ink2)}
 .k6-sheet-foot button.main{background:linear-gradient(180deg,#CE7289,#B4546F);border-color:transparent;color:#fff}
+.k6-sheet-foot a{flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;
+  font-size:13.5px;font-weight:800;text-decoration:none;background:var(--surface);border:1px solid var(--line-2);color:var(--ink2)}
 
 /* 테마 카드 */
 .k6-themes{display:flex;flex-direction:column;gap:7px;margin-top:2px}
@@ -678,6 +681,12 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 [data-embed="1"][data-free="1"] .k6-kb{flex:0 1 auto;height:min(56vh,260px);min-height:170px}
 /* 결과 화면도 카드 높이에 맞게 — 넘치면 안에서 스크롤 */
 [data-embed="1"] .k6-result{padding:12px 12px calc(10px + env(safe-area-inset-bottom));gap:6px;max-width:none}
+
+/* ---------- 단독으로 연 화면(틀 밖) ----------
+   사이트 공통 '나가는 길' 알약(page-guard)이 왼쪽 아래에 뜬다. 그 자리를 비워
+   알약이 '「작은별」 따라 치기 · 시작' 단추나 곡 목록을 덮고 잘못 눌리지 않게 한다. */
+html[data-solo="1"] .k6-app{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+html[data-solo="1"][data-embed="1"] .k6-app{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 [data-embed="1"] .k6-rstars{font-size:26px;letter-spacing:3px}
 [data-embed="1"] .k6-rtitle{font-size:16px}
 [data-embed="1"] .k6-radv{font-size:11px;padding:7px 9px}
@@ -1868,7 +1877,10 @@ window.V6_SONGS = [
       '<div class="k6-coinrow"><span class="k">모으는 곳</span><span class="v">곡을 끝내면 +10 · 첫 완주 +20<br>풀 콤보 +15 · 별 1/2/3개 +3/+8/+15<br>오늘의 곡 +5 · 이번 주 챌린지 +50<br>치는 동안 음마다 +1~2 · 10·25·50 콤보 +3/+5/+8</span></div>' +
       '<div class="k6-coinrow"><span class="k">그 밖에</span><span class="v">카페·오목·윷놀이 같은 놀이에서도 모여요<br>카톡 공유 +1,000P (사이트 전체 5,000P까지)</span></div>' +
       '<p class="k6-sheet-sub" style="margin-top:8px">' + (accOn ? '구글 계정에 담겨 있어 기기를 바꿔도 이어져요.' : '가입하면 계정에 담겨 기기를 바꿔도 이어져요.') + '</p>' +
-      '<div class="k6-sheet-foot"><button type="button" class="main" id="coinSheetClose">닫기</button></div>';
+      '<div class="k6-sheet-foot">' +
+        '<button type="button" class="main" id="coinSheetClose">닫기</button>' +
+        (accOn ? '' : '<a href="../cafe/" aria-label="카페 홈에서 계정으로 로그인하기">카페에서 로그인</a>') +
+      '</div>';
     openSheet('코인', html);
     sheetEl.classList.add('coinOn');
     var c = $('coinSheetClose'); if (c) c.onclick = closeSheet;

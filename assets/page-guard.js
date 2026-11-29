@@ -145,6 +145,29 @@
     return bestH ? Math.round(bestH + 14) : 0;
   }
 
+  /* 열려 있는 시트·모달이 알약 자리(왼쪽 아래)를 덮는가 —
+     덮여 있으면 알약을 잠시 거둔다. 시트 안의 '열기·보내기' 단추 위에
+     '카페 홈' 알약이 떠서 잘못 누르면 홈으로 튕기던 문제(2026-11-30, /piano/). */
+  var SHEET_SEL = '[role="dialog"],[aria-modal="true"],#__instSheet,' +
+    '.k6-sheet.on,.cf-shade.on,.overlay.on,.ps-a-sheet.on,.cf-cine,.sheet.on,.modal.on,.drawer.on,.pop.on';
+  function sheetCoversChip(lift) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = 10, right = Math.min(vw - 10, 268), bottom = vh - lift, top = bottom - 54;
+    var veils = document.body.querySelectorAll(SHEET_SEL);
+    for (var i = 0; i < veils.length; i++) {
+      var el = veils[i];
+      if (el.id === GUARD_ID) continue;
+      var s = css(el);
+      if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity || '1') < 0.05) continue;
+      var r = el.getBoundingClientRect();
+      if (r.height < 40 || r.width < 40) continue;
+      /* 알약이 놓일 네모와 조금이라도 겹치면 덮인 것으로 본다 */
+      if (r.right <= left || r.left >= right || r.bottom <= top || r.top >= bottom) continue;
+      return true;
+    }
+    return false;
+  }
+
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
     var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs, .mtab');
@@ -166,13 +189,15 @@
       }
     }
     var name = pageName();
-    /* 단추 자리(하단 탭·안내 배너 유무)까지 key에 넣는다 — 상태가 바뀌면 다시 만든다. */
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + (ownLift ? 'R' + ownLift : '_') + '|' + name;
+    /* 시트가 알약 자리를 덮으면 이번에는 만들지 않는다(시트가 닫히면 되돌아온다). */
+    var veiled = sheetCoversChip(lift);
+    /* 단추 자리(하단 탭·안내 배너·시트 유무)까지 key에 넣는다 — 상태가 바뀌면 다시 만든다. */
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + (ownLift ? 'R' + ownLift : '_') + (veiled ? 'M' : '_') + '|' + name;
     /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
        지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
     if (old && old.getAttribute('data-key') === key) return;
     if (old) old.remove();
-    if (!missingHome && !missingBack) return;
+    if (veiled || (!missingHome && !missingBack)) return;
 
     var wrap = document.createElement('div');
     wrap.id = GUARD_ID;
@@ -353,16 +378,29 @@
     window.addEventListener('load', function () { run(); setTimeout(run, 500); });
     if (window.MutationObserver) {
       var pending = null;
+      /* 시트는 class(예: .on)·hidden·aria-hidden 으로 열고 닫는다 — 그 변화도 지켜봐야
+         '알약을 거뒀다가 시트가 닫히면 되돌리는' 동작이 된다. 모든 class 변화마다
+         훑으면 무거우므로 이름에 sheet·modal·shade·overlay 같은 말이 든 것만 본다. */
+      var VEIL_RE = /sheet|modal|dialog|shade|overlay|scrim|pop|veil|drawer|panel|\bon\b/i;
       var mo = new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
-          if (muts[i].addedNodes && muts[i].addedNodes.length) {
-            if (pending) clearTimeout(pending);
-            pending = setTimeout(function () { run(); externalize(document); }, 120);
-            return;
-          }
+          var m = muts[i];
+          if (m.type === 'childList') {
+            if (!(m.addedNodes && m.addedNodes.length)) continue;
+          } else if (m.type === 'attributes') {
+            var t = m.target;
+            if (!t || t.nodeType !== 1) continue;
+            if (t.id === GUARD_ID || (t.closest && t.closest('#' + GUARD_ID))) continue;
+            var idc = (t.id || '') + ' ' + ((t.className || '') + '') + ' ' +
+              (t.getAttribute('role') || '') + ' ' + (t.tagName || '');
+            if (!VEIL_RE.test(idc)) continue;
+          } else continue;
+          if (pending) clearTimeout(pending);
+          pending = setTimeout(function () { run(); externalize(document); }, 120);
+          return;
         }
       });
-      mo.observe(document.body, { childList: true, subtree: true });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-hidden', 'open', 'style'] });
     }
     window.addEventListener('resize', run);
   }
