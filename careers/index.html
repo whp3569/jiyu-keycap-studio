@@ -126,6 +126,18 @@ h1 em{font-style:normal;color:var(--deep)}
   background:rgba(255,253,248,.75);color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:-.2px}
 .comic-thumb img{display:block;width:26px;height:33px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line)}
 .comic-thumb:active{background:#FFF4F6}
+/* 위쪽 미리보기 띠 — 6컷 중 앞줄만 작게, 누르면 전체 만화 */
+.comic-peek{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:6px;border:1px solid var(--line);
+  border-radius:14px;background:var(--paper);overflow:hidden}
+.comic-peek .ph{flex:1 1 auto;min-width:0;height:132px;overflow:hidden;border-radius:9px;background:#FBF4EA}
+.comic-peek .ph img{display:block;width:100%;height:132px;object-fit:cover;object-position:top}
+.comic-peek .go{flex:none;font-size:10.5px;font-weight:800;color:var(--deep);letter-spacing:-.2px;padding-right:8px;white-space:nowrap;line-height:1.35;text-align:right}
+@media (max-width:380px){.comic-peek .ph,.comic-peek .ph img{height:118px}}
+@media (prefers-color-scheme: dark){
+  .comic-peek{background:#221C27;border-color:rgba(255,235,225,.30)}
+  .comic-peek .ph{background:#2B2331}
+  .comic-peek .go{color:#E7A8BE}
+}
 form{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;
   box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 34px -34px rgba(80,40,55,.8)}
 h2.f{font-size:20px;margin-bottom:2px}
@@ -356,6 +368,11 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     </ul>
   </header>
 
+  <a class="comic-peek" href="../assets/guide/careers-comic-v2.png" target="_blank" rel="noopener" aria-label="보상 구조 6컷 만화 크게 보기">
+    <span class="ph"><img src="../assets/guide/careers-comic-v2.png" alt="보상 구조 6컷 만화 미리보기 — 소개, 제안, 계약, 성사, 입금, 정산" width="1080" height="1124" loading="lazy"></span>
+    <span class="go">만화로 보기<br>6컷 ↗</span>
+  </a>
+
   <section class="mini" aria-label="영업 품목 요약">
     <h2>무엇을 파나</h2>
     <div class="mini-grid" id="miniGrid"></div>
@@ -391,8 +408,8 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <p class="deal-sub">업무위탁(프리랜서) 계약 — 근로계약이 아니며 최저임금·4대보험·퇴직금은 적용되지 않습니다.</p>
     <p class="deal-sub">정산은 계약 체결·입금 확인 기준 · 명함 제작비 첫 50%(6,000원)·재제작 20%(2,400원) 지원</p>
     <div class="comic-thumb-wrap">
-      <a class="comic-thumb" href="../assets/guide/careers-incentive-comic.png" target="_blank" rel="noopener">
-        <img src="../assets/guide/careers-incentive-comic.png" alt="보상 구조 6컷 만화 — 크게 보기" width="1080" height="1350" loading="lazy">
+      <a class="comic-thumb" href="../assets/guide/careers-comic-v2.png" target="_blank" rel="noopener">
+        <img src="../assets/guide/careers-comic-v2.png" alt="보상 구조 6컷 만화 — 크게 보기" width="1080" height="1124" loading="lazy">
         <span>만화로 보기 · 6컷</span>
       </a>
     </div>
