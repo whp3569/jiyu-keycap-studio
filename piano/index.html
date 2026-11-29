@@ -1429,12 +1429,13 @@ window.V6_SONGS = [
   function ensureAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    var swapped = false;   /* 이번 호출에서 컨텍스트를 갈아탔는지 */
     if (ac) {
       var before = ac;
       /* iOS는 통화·앱 전환 뒤 컨텍스트를 'interrupted'로 두고 스스로 돌려주지 않는다.
          'suspended'만 보지 말고 running이 아니면 무조건 깨우고, 못 살리면 새로 만든다. */
       var next = window.ParisAudio ? ParisAudio.ensureRunning(before, function () { return new AC(); }) : before;
-      if (next && next !== before) { dropAudio(before); ac = next; }
+      if (next && next !== before) { dropAudio(before); ac = next; swapped = true; }
       if (ac && ac.state === 'suspended') {
         /* 아직 잠김 — resume을 걸어 두고, 그래도 안 풀리면 한 번만 알린다 */
         var ctx0 = ac;
@@ -1473,12 +1474,33 @@ window.V6_SONGS = [
     } catch (e) { revConv = null; revGain = null; }
 
     anchorC = ac.currentTime; anchorP = performance.now();
+    /* 컨텍스트를 갈아탄 순간에도 곡이 건너뛰거나 멈추지 않게 — 지금 곡 위치로 오디오 기준점을 다시 잡는다 */
+    if (swapped && PLAY.mode === 'play' && PLAY.notes && PLAY.notes.length) {
+      try {
+        var stNow = songTime(performance.now());      /* 벽시계 기준(이미 wallOnly면 그 값) */
+        PLAY.t0 = ac.currentTime - stNow;
+        audioSchedIdx = 0;
+        while (audioSchedIdx < PLAY.notes.length && PLAY.notes[audioSchedIdx].t < stNow - 0.05) audioSchedIdx++;
+        PLAY.arpIdx = 0;
+        while (PLAY.arpIdx < (PLAY.arp || []).length && PLAY.arp[PLAY.arpIdx].t < stNow - 0.05) PLAY.arpIdx++;
+      } catch (e) {}
+    }
     try {
       var selfAc = ac;
       ac.addEventListener('statechange', function () {
-        if (selfAc.state === 'running') acWasRunning = true;
-        else if (selfAc.state === 'closed') return;
-        else if (acWasRunning && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
+        if (selfAc !== ac) return;                 /* 이미 갈아탄 옛 컨텍스트 — 지금 곡과 무관하다 */
+        if (selfAc.state === 'running') { acWasRunning = true; return; }
+        if (selfAc.state === 'closed') return;
+        /* 화면을 떠났을 때만 멈춘다. 통화·알림처럼 소리만 끊긴 경우에는 곡 시계를
+           벽시계로 넘겨 게임을 그대로 이어 간다 — 예전에는 여기서 판이 멈췄다. */
+        if (document.hidden) {
+          if (acWasRunning && PLAY.mode === 'play' && !PLAY.paused) pauseGame(true);
+          return;
+        }
+        if (PLAY.mode === 'play' && !PLAY.paused) {
+          soundNotice();                           /* 건반 위가 아니라 위쪽 바에 '소리를 다시 켜는 중…' 한 줄 */
+          try { goWallClock((performance.now() - PLAY.perf0) / 1000 - PLAY.lead); } catch (e) {}
+        }
       });
     } catch (e) {}
     return ac;
@@ -2784,6 +2806,7 @@ window.V6_SONGS = [
     PLAY.noteCoins = 0;
     PLAY.done = false; PLAY.paused = false;
     PLAY.mode = 'play';
+    holdJoinPrompt(true);          /* 연주 중에는 가입 권유 시트가 화면을 덮지 않게 */
     FREE = false; READY = false;
     if (EMBED) {
       document.documentElement.removeAttribute('data-free');
@@ -2841,6 +2864,15 @@ window.V6_SONGS = [
   }
 
   var noteEls = [], audioSchedIdx = 0, lastCount = 0, lastSt = -1e9, stuckSince = 0;
+  var loopTickAt = 0;
+
+  /* 가입 권유 시트('모은 포인트, 그대로 이어가요')는 첫 코인·50P 때 계정 모듈이 저절로 띄운다.
+     그 시트는 화면을 덮어 건반이 눌리지 않으므로, 연주하는 동안에는 미뤄 둔다.
+     (계정 모듈이 공식으로 봐 주는 스위치 — 명함처럼 손님에게 보여 주는 화면도 같은 방식을 쓴다)
+     판이 끝나거나 곡 고르기로 돌아오면 바로 풀린다. */
+  function holdJoinPrompt(on) {
+    try { window.PARIS_NO_JOIN_PROMPT = !!on; } catch (e) {}
+  }
   function clearNoteDom() { notesEl.innerHTML = ''; noteEls = []; }
   /* 곡 시계 — 오디오가 잠겨도 절대 멈추지 않는다.
      평소엔 오디오 앵커로 가고, 그 시계가 벽시계보다 0.35초 넘게 뒤처지면(멈춤·통화·잠금) 벽시계로 갈아탄다. */
@@ -2863,6 +2895,7 @@ window.V6_SONGS = [
   function loop() {
     if (PLAY.mode !== 'play') return;
     PLAY.raf = requestAnimationFrame(loop);
+    loopTickAt = performance.now();
     if (PLAY.paused) return;
     var perf = performance.now();
     var st = songTime(perf);
@@ -2917,6 +2950,17 @@ window.V6_SONGS = [
     updateProgress(st);
     if (!PLAY.done && st > lastNoteTime() + 0.35) finish();
   }
+
+  /* 멈춤 감시 — 어떤 이유로든(예외·오디오 끊김·프레임 누락) 한 프레임도 못 그린 채
+     1.5초가 지나면 연주 루프를 다시 건다. 판은 그대로 이어지고 점수도 건드리지 않는다. */
+  setInterval(function () {
+    if (PLAY.mode !== 'play' || PLAY.paused || document.hidden) return;
+    if (!loopTickAt || performance.now() - loopTickAt < 1500) return;
+    loopTickAt = performance.now();
+    try { if (PLAY.raf) cancelAnimationFrame(PLAY.raf); } catch (e) {}
+    PLAY.raf = 0;
+    loop();
+  }, 1000);
 
   var nextLaneEl = null;
   function markNextLane(st) {
@@ -3249,6 +3293,7 @@ window.V6_SONGS = [
   function quitGame() {
     PLAY.mode = 'home';
     PLAY.paused = false;
+    holdJoinPrompt(false);
     if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
     clearNoteDom();
     playEl.hidden = true; homeEl.hidden = false; resultEl.hidden = true;
@@ -3290,6 +3335,7 @@ window.V6_SONGS = [
     document.documentElement.removeAttribute('data-free');
     PLAY.mode = 'home';
     PLAY.paused = false;
+    holdJoinPrompt(false);
     if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
     clearNoteDom();
     resultEl.hidden = true;
@@ -3307,6 +3353,7 @@ window.V6_SONGS = [
     document.documentElement.removeAttribute('data-ready');
     PLAY.mode = 'home';
     PLAY.paused = false;
+    holdJoinPrompt(false);
     if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
     clearNoteDom();
     resultEl.hidden = true;
@@ -3353,6 +3400,7 @@ window.V6_SONGS = [
     if (PLAY.done) return;
     PLAY.done = true;
     PLAY.mode = 'result';
+    holdJoinPrompt(false);
     if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
     var song = PLAY.song;
     var acc = Math.round(weightedAcc() * 100);
