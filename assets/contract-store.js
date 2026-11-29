@@ -260,7 +260,7 @@
         status: v.status || 'signed', signedAt: v.signedAt || '', signedBy: v.signedBy || '' });
       await putDoc('contracts/' + ct, cData);
       out.contract = { token: ct, url: viewURL(ct), sign: signURL(ct) };
-      await putDoc('owners/' + (ek || '_none') + '/items/' + ct, summaryOf(v, 'contract', v.docs.contract_no, ct, makeQ ? qt : ''));
+      await putDoc('owners/' + encodeURIComponent(ek || '_none') + '/items/' + ct, summaryOf(v, 'contract', v.docs.contract_no, ct, makeQ ? qt : ''));
     }
     if (makeQ) {
       var qData = Object.assign({}, common, { kind: 'quote', docNo: v.docs.quote_no, contractNo: v.docs.contract_no,
@@ -268,7 +268,7 @@
         status: v.status || 'signed', signedAt: v.signedAt || '', signedBy: v.signedBy || '' });
       await putDoc('contracts/' + qt, qData);
       out.quote = { token: qt, url: viewURL(qt), sign: signURL(qt) };
-      await putDoc('owners/' + (ek || '_none') + '/items/' + qt, summaryOf(v, 'quote', v.docs.quote_no, qt, makeC ? ct : ''));
+      await putDoc('owners/' + encodeURIComponent(ek || '_none') + '/items/' + qt, summaryOf(v, 'quote', v.docs.quote_no, qt, makeC ? ct : ''));
     }
     return out;
   }
@@ -307,7 +307,7 @@
     await init();
     var u = await refresh();
     if (!u) return [];
-    var res = await fetch(fsURL('owners/' + u.email + '/items'), { headers: authHeader() });
+    var res = await fetch(fsURL('owners/' + encodeURIComponent(u.email) + '/items'), { headers: authHeader() });
     if (res.status === 404) return [];
     if (!res.ok) throw new Error('목록을 불러오지 못했어요 (HTTP ' + res.status + ')');
     var j = await res.json();
@@ -343,7 +343,7 @@
         for (var i = 0; i < items.length; i++) {
           try {
             var d = await get(items[i].token);
-            if (d) await putDoc('owners/' + u.email + '/items/' + items[i].token,
+            if (d) await putDoc('owners/' + encodeURIComponent(u.email) + '/items/' + items[i].token,
               summaryOf({ company: d.customer && d.customer.company, rep: d.customer && d.customer.rep,
                 amounts: d.amounts, ownerEmail: u.email, issuedOn: d.docs && d.docs.issued_on },
                 d.kind, d.docNo, items[i].token, d.pairToken || ''));
