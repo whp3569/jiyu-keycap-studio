@@ -34,6 +34,19 @@ p{margin:0}
 h1{font-size:32px;margin:9px 0 8px}
 h1 em{font-style:normal;color:var(--rose-d)}
 .lead{font-size:14px;color:var(--ink2)}
+.range{background:linear-gradient(160deg,#FFF7FA,#FBECF2);border:1px solid rgba(180,87,122,.32);border-radius:20px;
+  padding:15px 18px 16px;margin-top:16px;box-shadow:0 18px 34px -34px rgba(80,40,55,.85)}
+.range .r-kick{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:var(--rose-d)}
+.range .r-range{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:5px 0 3px;font-family:var(--disp);
+  font-weight:400;font-size:34px;line-height:1.12;letter-spacing:-.5px;color:var(--ink2)}
+.range .r-range .to{color:var(--rose-d)}
+.range .r-range i{font-style:normal;font-size:21px;color:var(--dim)}
+.range .r-meta{font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.01em}
+.range .r-lead{font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.65}
+.range .r-points{margin:8px 0 0;padding-left:17px;font-size:12px;color:var(--ink2);line-height:1.72}
+.range .r-points li{margin:2px 0}
+.range .r-points b{color:var(--ink)}
+@media (max-width:520px){.range .r-range{font-size:27px}.range .r-range i{font-size:18px}}
 .trust{background:linear-gradient(168deg,#FFF9FB,#FBF0F4);border:1px solid rgba(180,87,122,.24);border-radius:18px;
   padding:15px 16px;margin-top:14px}
 .trust h2{font-size:18px}
@@ -95,6 +108,20 @@ h1 em{font-style:normal;color:var(--rose-d)}
     <p class="lead">현재 <b data-ver-label>v7.13</b> · 새 버전은 맨 위에 붙습니다.</p>
   </header>
 
+  <section class="range" id="updRange" aria-labelledby="updKick">
+    <p class="r-kick" id="updKick" data-r-kick>이번 업데이트</p>
+    <p class="r-range" aria-label="버전 범위"><span data-r-from>v6.1</span><i aria-hidden="true">→</i><span class="to" data-r-to>v7.13</span></p>
+    <p class="r-meta" data-r-meta>2026-11-28 밤 ~ 2026-11-29 오전 · 17개 버전 · 세부는 아래에 버전별로</p>
+    <p class="r-lead" data-r-lead>어젯밤부터 오늘 오전까지 열일곱 번 판을 올렸습니다. 달라진 것만 30초에 보고, 자세한 것은 아래 버전별 기록에서 확인하세요.</p>
+    <ul class="r-points" data-r-points>
+      <li><b>새 화면</b> — 파리 노래방(곡 34곡·검색하면 유튜브에서 바로 재생), 놀이 마당(윷놀이·오목·사다리), 과자성 방탈출(/candy/)</li>
+      <li><b>지유 작품</b> — 좋아요 버튼(싫어요 없음), 심사 기준, 시상 4단계(대상 8,000원 ~ 동상 1,000원), 과자성 대상·클로버 금상</li>
+      <li><b>쓰는 길 정리</b> — 통합 홈(/cafe/)을 안내 1번으로, 화면 62곳에 홈·뒤로 단추, 모바일에서 겹치던 것 수정</li>
+      <li><b>소리와 설정</b> — 통화 뒤 키캡이 무음이 되던 문제 해결, 소리·진동·볼륨 설정 패널</li>
+      <li><b>사장님 도구</b> — 관리자 QR 개별 발송 인증, 계약서·명함·가격표, 영문 4쪽·상태·변경 내역 페이지</li>
+    </ul>
+  </section>
+
   <section class="trust" aria-labelledby="trustH" id="trust">
     <h2 id="trustH" data-trust-title>대표가 직접, 매시간 점검합니다.</h2>
     <p data-trust-lead></p>
@@ -130,6 +157,35 @@ h1 em{font-style:normal;color:var(--rose-d)}
   }
   function val(v) { return (v == null || v === '') ? (CFG.empty || '—') : v; }
 
+  /* 이번 업데이트 범위 — 시작 버전·기간·요약은 data/changelog.config.json(update),
+     끝 버전은 기록(data/changelog.json)의 맨 위을 다. 둘 중 하나만 읽혀도 있는 값만 바꿔 둔다. */
+  var UPD = null, REL = null;
+  function paintUpdate() {
+    var host = document.getElementById('updRange');
+    if (!host) return;
+    var u = UPD || null, list = REL || null;
+    var fromEl = host.querySelector('[data-r-from]'), toEl = host.querySelector('[data-r-to]');
+    var to = (list && list[0] && list[0].version) || toEl.textContent;
+    var from = (u && u.from) || fromEl.textContent;
+    if (u) {
+      if (u.kicker) host.querySelector('[data-r-kick]').textContent = u.kicker;
+      if (u.lead) host.querySelector('[data-r-lead]').textContent = u.lead;
+      if (u.points && u.points.length) {
+        host.querySelector('[data-r-points]').innerHTML = u.points.map(function (p) { return '<li>' + p + '</li>'; }).join('');
+      }
+    }
+    fromEl.textContent = from;
+    toEl.textContent = to;
+    var n = 0;
+    if (list) { for (var i = 0; i < list.length; i++) { if (list[i].version === from) { n = i + 1; break; } } }
+    var meta = [];
+    if (u && u.period) meta.push(u.period);
+    if (n) meta.push(n + '개 버전');
+    meta.push('세부는 아래에 버전별로');
+    host.querySelector('[data-r-meta]').textContent = meta.join(' · ');
+    host.setAttribute('aria-label', '이번 업데이트 — ' + from + '부터 ' + to + '까지');
+  }
+
   fetch('../data/changelog.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j) return;
@@ -138,6 +194,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
       document.querySelector('[data-trust-lead]').textContent = CFG.trust_lead || '';
       if (document.querySelector('[data-kick]')) document.querySelector('[data-kick]').textContent = CFG.kicker || 'CHANGELOG';
       if (document.querySelector('[data-note]')) document.querySelector('[data-note]').textContent = CFG.cadence || '';
+      UPD = j.update || null;
+      paintUpdate();
     }).catch(function () {});
 
   /* 요약 숫자 — data/changelog-stats.json (기록 파일에서 계산한 값) */
@@ -180,6 +238,8 @@ h1 em{font-style:normal;color:var(--rose-d)}
   /* 버전별 변경 */
   fetch('../data/changelog.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     var list = (j && j.releases) || [];
+    REL = list;
+    paintUpdate();
     var box = document.getElementById('list');
     if (!list.length) { box.innerHTML = '<div class="empty">아직 기록 없음</div>'; return; }
     box.innerHTML = list.map(function (r, i) {
