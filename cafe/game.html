@@ -131,6 +131,16 @@ b{font-weight:800}
   background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:800;
   letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .k6-chip.coin{color:var(--toast-ink);background:var(--toast-bg);border-color:var(--toast-line)}
+/* 별코인 칩은 누를 수 있다 — 보이는 크기는 그대로 두고 손가락 영역만 44px로 넓힌다 */
+button.k6-chip.coin{position:relative;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.k6-chip.coin::after{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:2px}
+.k6-sheet.coinOn{z-index:1000}
+.k6-coinrow{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);
+  font-size:13px;line-height:1.65}
+.k6-coinrow:first-of-type{border-top:0}
+.k6-coinrow .k{flex:none;width:78px;font-weight:800;color:var(--ink)}
+.k6-coinrow .v{flex:1;min-width:0;color:var(--ink2)}
 .k6-chip.p{color:var(--acc-2);background:var(--acc-soft);border-color:var(--acc-line)}
 .k6-chip.lv{color:var(--dim);font-size:11px;background:transparent;border-color:transparent;padding:0 2px}
 .k6-chip.pop{animation:chipPop .28s ease-out}
@@ -622,8 +632,9 @@ b{font-weight:800}
       <div class="k6-tt"><b id="brandName">파리 피아노</b><span id="brandSub">박자에 맞춰 톡톡 · v7.19</span></div>
     </div>
     <div class="k6-chips">
-      <span class="k6-chip coin" id="coinChip" title="게임에서만 쓰는 별코인">🪙 <b id="coinN">0</b></span>
-      <span class="k6-chip p" data-rw-points>P <b>0</b></span>
+      <button class="k6-chip coin" id="coinChip" type="button" title="별코인 — 눌러서 쓰는 곳 보기"
+              aria-haspopup="dialog" aria-label="별코인 0개 — 눌러서 안내 보기">🪙 <b id="coinN">0</b></button>
+      <a class="k6-chip p" data-rw-points href="../cafe/" title="포인트(P) — 누르면 파리 카페로" aria-label="포인트 확인 — 파리 카페로 이동">P <b>0</b></a>
       <span class="k6-chip lv" data-rw-level>Lv1</span>
           </div>
   </header>
@@ -1559,10 +1570,27 @@ window.V6_SONGS = [
   var coinPopTimer = null;
   function paintCoins() {
     coinN.textContent = DB.coins;
+    if (coinChip) coinChip.setAttribute('aria-label', '별코인 ' + DB.coins + '개 — 눌러서 안내 보기');
     if (coinPopTimer) return;
     coinChip.classList.remove('pop'); void coinChip.offsetWidth; coinChip.classList.add('pop');
     coinPopTimer = setTimeout(function () { coinPopTimer = null; }, 220);
   }
+  /* 별코인 칩 — 눌러서 '별코인이 뭔지' 시트를 연다 (2026-11-29) */
+  function openCoinSheet() {
+    var n = DB ? (DB.coins | 0) : 0;
+    var html =
+      '<p class="k6-sheet-sub">피아노에서 모으는 별코인이에요. 이 게임 안에서만 써요.</p>' +
+      '<div class="k6-coinrow"><span class="k">지금 별코인</span><span class="v"><b>' + n + '개</b> · 하루 300개까지 모을 수 있어요</span></div>' +
+      '<div class="k6-coinrow"><span class="k">쓰는 곳</span><span class="v">다음 단계(새 곡 묶음) <b>250코인</b><br>테마 열기 <b>250~350코인</b></span></div>' +
+      '<div class="k6-coinrow"><span class="k">모으는 곳</span><span class="v">곡을 끝내면 +10 · 첫 완주 +20<br>풀 콤보 +15 · 별 3개 +15<br>오늘의 곡 +5 · 이번 주 챌린지 +50</span></div>' +
+      '<p class="k6-sheet-sub" style="margin-top:8px">별코인은 게임 안에서만 쓰고, 현금이나 포인트(P)로 바꿔 받을 수 없어요.</p>' +
+      '<div class="k6-sheet-foot"><button type="button" class="main" id="coinSheetClose">닫기</button></div>';
+    openSheet('별코인', html);
+    sheetEl.classList.add('coinOn');
+    var c = $('coinSheetClose'); if (c) c.onclick = closeSheet;
+  }
+  if (coinChip) coinChip.addEventListener('click', openCoinSheet);
+
   function floatText(txt, x, y, cls) {
     var d = document.createElement('span');
     d.className = 'k6-float' + (cls ? ' ' + cls : '');
@@ -1643,10 +1671,14 @@ window.V6_SONGS = [
   }
   function closeSheet() {
     sheetEl.classList.remove('on');
+    sheetEl.classList.remove('coinOn');
     sheetEl.setAttribute('aria-hidden', 'true');
   }
   $('sheetClose').addEventListener('click', closeSheet);
   sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheetEl.classList.contains('on')) { e.preventDefault(); closeSheet(); }
+  });
 
   /* ---------------- 소리·진동 한 줄 바 · 위에서 내려오는 설정 패널 ----------------
      피아노 질감: 짧고 또각하게(0.2s, 오버슈트 없음). */

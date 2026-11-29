@@ -45,6 +45,31 @@ button{font-family:inherit}
 [hidden]{display:none !important}
 b,strong{font-weight:800}
 
+/* ---------- 포인트(P) 칩 · 안내 시트 (2026-11-29) ---------- */
+.pss-pchip{display:inline-flex;align-items:center;gap:4px;padding:0 11px;border-radius:999px;border:1px solid var(--ps-line2,#E6CFD8);
+  background:#fff;color:var(--ps-deep,#8F4162);font-size:12px;font-weight:800;cursor:pointer;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pss-pchip b{font-weight:800}
+.pss-pchip:active{transform:translateY(1px)}
+.pss-sheet{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(20,16,24,.34)}
+.pss-sheet.on{display:flex}
+.pss-sheet-card{width:100%;max-width:min(560px,100%);max-height:86%;overflow-y:auto;overscroll-behavior:contain;
+  background:#FFFDF8;border:1px solid var(--ps-line2,#E6CFD8);border-radius:20px 20px 0 0;
+  padding:14px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px -22px rgba(80,40,55,.7)}
+.pss-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pss-sheet-head b{font-size:15.5px;letter-spacing:-.4px}
+.pss-sheet-head button{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--ps-line,#EFDDE4);
+  background:#fff;color:var(--ps-ink2,#4A3A44);font-size:15px;cursor:pointer}
+.pss-sheet-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid rgba(180,87,122,.14);
+  font-size:12.5px;line-height:1.6;color:var(--ps-ink2,#4A3A44)}
+.pss-sheet-row:first-of-type{border-top:0}
+.pss-sheet-row .k{flex:none;width:96px;font-weight:800;color:var(--ps-deep,#8F4162)}
+.pss-sheet-note{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:var(--ps-dim,#7A6470)}
+.pss-sheet-foot{margin-top:11px}
+.pss-sheet-foot button{width:100%;height:44px;border-radius:12px;border:1px solid var(--ps-line2,#E6CFD8);
+  background:#fff;color:var(--ps-deep,#8F4162);font-size:13.5px;font-weight:800;cursor:pointer}
+
 /* ---------- 히어로 ---------- */
 .pss-hero{padding:2px 0 6px}
 .pss-kick{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;
@@ -446,6 +471,8 @@ body.pss-follow .pss-instr[aria-pressed="true"]{background:linear-gradient(160de
       <div class="sub">PARIS PIANO SCHOOL</div>
     </div>
     <div class="acts">
+      <button type="button" class="pss-pchip" id="pssPts" title="포인트(P) — 눌러서 안내 보기"
+              aria-haspopup="dialog" aria-label="포인트 0점 — 눌러서 안내 보기">P <b id="pssBal">0</b></button>
       <button type="button" class="pss-back" id="pssBack" aria-label="뒤로 가기">‹ 뒤로</button>
       <a href="../">홈</a>
     </div>
@@ -639,6 +666,17 @@ body.pss-follow .pss-instr[aria-pressed="true"]{background:linear-gradient(160de
     <a href="../privacy/">개인정보처리방침</a>
     <div data-nav-footer style="flex-basis:100%"></div>
   </footer>
+</div>
+
+<!-- 포인트 안내 시트 -->
+<div class="pss-sheet" id="pssSheet" aria-hidden="true">
+  <div class="pss-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pssSheetTitle">
+    <div class="pss-sheet-head">
+      <b id="pssSheetTitle">포인트</b>
+      <button type="button" id="pssSheetX" aria-label="닫기">✕</button>
+    </div>
+    <div id="pssSheetBody"></div>
+  </div>
 </div>
 
 <noscript><p style="padding:16px;font-size:13px">화면 건반과 따라 치기는 자바스크립트가 필요합니다. 브라우저 설정에서 스크립트를 켜 주세요.</p></noscript>
@@ -897,7 +935,41 @@ body.pss-follow .pss-instr[aria-pressed="true"]{background:linear-gradient(160de
     return { ok: true, free: false, bal: Number(res.left) || 0 };
   }
 
+  /* 포인트(P) 칩 — 지금 잔액을 보여 주고, 누르면 안내 시트 (2026-11-29) */
+  function paintPts() {
+    var el = $('pssBal'), chip = $('pssPts');
+    var b = pBal();
+    if (el) el.textContent = fmtNum(b);
+    if (chip) chip.setAttribute('aria-label', '포인트 ' + fmtNum(b) + '점 — 눌러서 안내 보기');
+  }
+  function openPtsSheet() {
+    var c = autoCfg(), t = autoCopy(), n = freeLeft(), b = pBal();
+    var freeTxt = n > 0 ? ('무료 ' + n + '회 남음') : '무료 횟수를 다 썼어요';
+    var html =
+      '<div class="pss-sheet-row"><span class="k">지금 포인트</span><span><b>' + fmtNum(b) + 'P</b> · 자동 연주 1회 ' + c.cost + 'P</span></div>' +
+      '<div class="pss-sheet-row"><span class="k">자동 연주</span><span>처음 3회는 무료, 그 뒤로는 1회 ' + c.cost + 'P — ' + freeTxt + '</span></div>' +
+      '<div class="pss-sheet-row"><span class="k">포인트 모으기</span><span>파리 카페의 놀이에서 한 판 마치면 +5, 이기면 +10 (하루 1,000P까지)</span></div>' +
+      '<p class="pss-sheet-note">' + (n > 0 ? '아직 무료 ' + n + '회가 남아 있어서 지금은 포인트가 빠지지 않아요.' : (b >= c.cost ? '지금은 자동 연주를 ' + Math.floor(b / c.cost) + '번 더 할 수 있어요.' : '포인트가 ' + fmtNum(Math.max(c.cost - b, 0)) + 'P 모자라요. 놀이 한 판 하고 오면 채워져요.')) + '</p>' +
+      '<div class="pss-sheet-foot"><a class="pss-btn pri" href="../cafe/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">포인트 모으러 가기 →</a></div>' +
+      '<div class="pss-sheet-foot"><button type="button" id="pssSheetClose">닫기</button></div>';
+    $('pssSheetBody').innerHTML = html;
+    $('pssSheet').classList.add('on');
+    $('pssSheet').setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    var cl = $('pssSheetClose'); if (cl) cl.onclick = closePtsSheet;
+    var x = $('pssSheetX'); if (x) try { x.focus(); } catch (e) {}
+  }
+  function closePtsSheet() {
+    var sh = $('pssSheet');
+    if (!sh) return;
+    sh.classList.remove('on');
+    sh.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    try { $('pssPts').focus(); } catch (e) {}
+  }
+
   function paintPrice() {
+    paintPts();
     var el = $('dmPrice');
     if (!el) return;
     var c = autoCfg(), t = autoCopy(), n = freeLeft(), b = pBal();
@@ -930,6 +1002,22 @@ body.pss-follow .pss-instr[aria-pressed="true"]{background:linear-gradient(160de
       ' — 놀이에서 포인트를 모아 오세요.', 'bad');
   }
   function hideNeed() { var el = $('dmNeed'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+
+  /* 포인트 칩 연결 — 시트는 배경·✕·ESC로 닫힌다 */
+  (function bindPts() {
+    var chip = $('pssPts'), sh = $('pssSheet');
+    if (chip) chip.addEventListener('click', openPtsSheet);
+    if (sh) {
+      sh.addEventListener('click', function (e) { if (e.target === sh) closePtsSheet(); });
+      var x = $('pssSheetX'); if (x) x.addEventListener('click', closePtsSheet);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sh && sh.classList.contains('on')) { e.preventDefault(); closePtsSheet(); }
+    });
+    document.addEventListener('storage', paintPts);
+    paintPts();
+    setTimeout(paintPts, 600);
+  })();
 
   /* 시연 탭을 열었을 때 — 아직 울리지 않고, 값만 먼저 보여 준다 */
   function showDemoIdle() {

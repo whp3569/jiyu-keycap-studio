@@ -598,7 +598,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     if (pos === 'X1') return { pos: 'C', arm: arm || 'A' };
     if (pos === 'X2') return { pos: 'X1', arm: arm || 'A' };
     var n = Number(pos);
-    if (n === 1) return { pos: 'done', arm: null };   /* 첫 칸에서 뒤로 = 판 밖 */
+    if (n === 1) return { pos: '0', arm: null };     /* 첫 칸에서 뒤로 = 참먹이로 (완주 아님) */
     return { pos: String((n - 1 + 20) % 20), arm: null };
   }
 
@@ -1190,6 +1190,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     }).join(' · ');
     $('overSub').textContent = '말 4개를 먼저 다 내보냈어요. ' + fin;
     if (window.PS) { PS.play('win'); PS.vibe('win'); PS.shake(document.getElementById('board'), 2); }
+    busy = false;                       /* 결과 화면에서 '다시 하기'가 먹히도록 (2026-11-29) */
     overEl.hidden = false;
     throwBtn.disabled = true;
     throwBtn.textContent = '판이 끝났어요';
