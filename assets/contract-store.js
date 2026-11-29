@@ -1038,7 +1038,9 @@
       var noQ = r.kind === 'quote' || !!opt.pairToken;
       h += '<button type="button" class="pc-b" data-act="pdf" data-kind="contract"' + (noC ? '' : ' disabled title="이 문서에는 계약서가 없습니다"') + '>계약서 PDF</button>';
       h += '<button type="button" class="pc-b" data-act="pdf" data-kind="quote"' + (noQ ? '' : ' disabled title="이 문서에는 견적서가 없습니다"') + '>견적서 PDF</button>';
-      h += '<button type="button" class="pc-b del" data-act="del"' + (r.ret.locked ? ' disabled title="보존기간이 남아 삭제할 수 없습니다"' : '') + '>삭제</button>';
+      /* 삭제는 마스터에게만 그린다. 보존기간이 남아 있어도 지울 수 있고(원본 사본·이력은 남김),
+         화면 확인창에서 한 번 더 묻는다. */
+      if (opt.master !== false) h += '<button type="button" class="pc-b del" data-act="del" title="지우면 목록·마이페이지에서 사라지고, 원본 사본과 삭제 이력은 남습니다">삭제</button>';
     } else {
       h += '<button type="button" class="pc-b pdf" data-act="pdf" data-kind="' + r.kind + '">' + (r.kind === 'quote' ? '견적서 PDF' : '계약서 PDF') + ' 내려받기</button>';
       h += '<button type="button" class="pc-b" data-act="print">출력</button>';
@@ -1072,7 +1074,7 @@
         '<td class="r">' + won(r.total) + '원</td>' +
         '<td>' + esc(r.state) + '</td>' +
         '<td>' + retentionHTML(r.doc) + '</td>' +
-        '<td>' + actButtons(r, { mode: 'admin', pairToken: r.doc && r.doc.pairToken ? r.doc.pairToken : '' }) + '</td></tr>';
+        '<td>' + actButtons(r, { mode: 'admin', master: opt.master, pairToken: r.doc && r.doc.pairToken ? r.doc.pairToken : '' }) + '</td></tr>';
     });
     return h + '</tbody></table></div>';
   }
@@ -1128,7 +1130,7 @@
         var token = row ? row.getAttribute('data-token') : '';
         var act = b.getAttribute('data-act');
         if (act === 'open') { if (token) window.open(viewURL(token), '_blank', 'noopener'); return; }
-        if (act === 'del') { if (opt.onDelete) opt.onDelete(token); return; }
+        if (act === 'del') { if (opt.master === false) return; if (opt.onDelete) opt.onDelete(token); return; }
         var d = (opt.docs && opt.docs[token]) || null;
         if (!d) { msgIn(row, '문서를 불러오지 못했어요.'); return; }
         if (act === 'pdf') return doPdf(b, row, token, d, b.getAttribute('data-kind') || d.kind, opt);
@@ -1186,30 +1188,52 @@
     }
   }
 
-  /* ---------- 삭제 (운영자 전용 · 보존기간 지난 문서만) ---------- */
-  async function remove(token) {
+  /* ---------- 삭제 (마스터 전용) ----------
+     화면에서는 '삭제'지만 문서를 통째로 없애지 않는다. 지우기 전에 원본 사본과 삭제 이력
+     (누가·언제·무엇을)을 contracts/{token}/events 에 한 줄로 남긴다 — 운영자만 읽을 수 있고,
+     나중에 확인하거나 되살릴 수 있다. 그래서 법정 보존기간이 남은 문서도 마스터는 지울 수 있고,
+     보관 의무는 그 사본으로 지킨다. 이력 남기기에 실패하면 문서를 지우지 않는다. */
+  async function archiveDelete(token, d, u, opt) {
+    var c = (d && d.customer) || {}, a = (d && d.amounts) || {}, docs = (d && d.docs) || {};
+    var at = new Date().toISOString();
+    var snap = {
+      docNo: d.docNo || '', kind: d.kind === 'quote' ? 'quote' : 'contract',
+      createdAt: d.createdAt || '', signedAt: d.signedAt || '', issuedOn: docs.issued_on || '',
+      status: d.status || '', ownerEmail: d.ownerEmail || '',
+      company: c.company || '', rep: c.rep || '', contact: c.contact || '', email: c.email || '',
+      total: Number(a.total) || 0, subject: d.subject || '', version: d.version || '',
+      repCode: d.repCode || '', pairToken: d.pairToken || '',
+      deletedAt: at, deletedBy: u.email || '',
+      reason: (opt && opt.reason) || 'master-delete',
+      full: d
+    };
+    var res = await fetch(fsURL('contracts/' + encodeURIComponent(token) + '/events'), {
+      method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
+      body: JSON.stringify({ fields: {
+        type: enc('delete'), by: enc(u.email || ''), at: enc(at),
+        ua: enc(String(navigator.userAgent || '').slice(0, 120)),
+        docNo: enc(snap.docNo), kind: enc(snap.kind),
+        deletedAt: enc(at), deletedBy: enc(u.email || ''),
+        snapshot: enc(snap)
+      } })
+    });
+    return res.ok;
+  }
+  async function remove(token, opt) {
     await init();
     var u = await refresh();
     if (!u) return { ok: false, error: '로그인이 필요해요.' };
-    if (!isOperator()) return { ok: false, error: '운영자만 삭제할 수 있어요.' };
+    if (!isOperator()) return { ok: false, error: '마스터만 삭제할 수 있어요.' };
     var d = await get(token);
     if (!d) return { ok: false, error: '문서를 찾지 못했어요(이미 지운 것일 수 있어요).' };
-    var r = retention(d);
-    if (r.locked) {
-      return { ok: false, locked: true, error: '보존기간이 남아 삭제할 수 없어요' + (r.untilYmd ? ' · ' + r.untilYmd + '까지' : '') };
-    }
-    /* 삭제 기록을 남긴 뒤 문서를 지운다. 기록은 하위 컬렉션에 남고 삭제 뒤에는 부모가 없다. */
-    try {
-      await fetch(fsURL('contracts/' + encodeURIComponent(token) + '/events'), {
-        method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
-        body: JSON.stringify({ fields: { type: enc('delete'), by: enc(u.email || ''), at: enc(new Date().toISOString()), ua: enc(String(navigator.userAgent || '').slice(0, 120)) } })
-      });
-    } catch (e) {}
+    var archived = false;
+    try { archived = await archiveDelete(token, d, u, opt); } catch (e) { archived = false; }
+    if (!archived) return { ok: false, error: '삭제 이력을 남기지 못해 지우지 않았어요. 잠시 뒤 다시 눌러 주세요.' };
     var res = await fetch(fsURL('contracts/' + encodeURIComponent(token)), { method: 'DELETE', headers: authHeader() });
     if (!res.ok) {
       var j = await res.json().catch(function () { return null; });
       var why = (j && j.error && (j.error.status || j.error.message)) || ('HTTP ' + res.status);
-      return { ok: false, error: '삭제하지 못했어요 (' + why + ')' };
+      return { ok: false, error: '문서를 지우지 못했어요 (' + why + ') · 이력은 남아 있습니다' };
     }
     var ek = String(d.ownerEmail || '').toLowerCase();
     if (ek) {
