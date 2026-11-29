@@ -28,10 +28,6 @@
         {
           "label": "전체 메뉴",
           "href": "../links/"
-        },
-        {
-          "label": "사이트 개념",
-          "href": "../docs/site-concept.md"
         }
       ]
     },
