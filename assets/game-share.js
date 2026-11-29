@@ -71,7 +71,7 @@
   function gameInfo(path) {
     var k = String(path || gamePath()).replace(/\/$/, '');
     var g = GAMES[k];
-    if (g) return g;
+    if (g) { g.key = k; return g; }
     var h1 = document.querySelector('h1');
     var t = (h1 && h1.textContent || document.title || '').split('·')[0].trim();
     return { name: t || '파리 놀이', em: '🎲', desc: 'PARIS STUDIO 놀이 마당' };
@@ -98,8 +98,17 @@
     var s = readState();
     return location.origin + BASE + (path || gamePath()) + '?via=share&s=' + encodeURIComponent(s.sid);
   }
-  function shareTitle(g) { return '파리 ' + g.name; }
+  /* 제목 — 게임 이름에 이미 '파리'가 들어 있으면 또 붙이지 않는다('파리 파리 피아노' 방지) */
+  function shareTitle(g) {
+    var n = String(g.name || '').trim();
+    return /^파리(\s|$)/.test(n) ? n : '파리 ' + n;
+  }
   function shareText(g) { return g.em + ' ' + g.name + ' — ' + g.desc; }
+  /* 그림 — 게임마다 자기 카드(assets/og/<게임>.png), 없으면 사이트 공통 og.png */
+  function shareImage(g) {
+    var k = g && g.key ? String(g.key).replace(/[^a-z0-9]/g, '') : '';
+    return location.origin + BASE + 'assets/og/' + (k ? k + '.png' : 'og.png');
+  }
 
   /* ---------------- 알림 ---------------- */
   function toast(msg, hold) {
@@ -193,6 +202,32 @@
       setTimeout(function () { if (sdkState === 1) done(false); }, 6000);
     } catch (e) { done(false); }
   }
+  /* 카카오 기본 템플릿 payload — feed(카드형) 가 기본, 막히면 list 로 한 번 더 */
+  function kakaoPayload(g, url) {
+    var link = { mobileWebUrl: url, webUrl: url };
+    return {
+      objectType: 'feed',
+      content: {
+        title: shareTitle(g),
+        description: shareText(g),
+        imageUrl: shareImage(g),
+        imageWidth: 1200,
+        imageHeight: 630,
+        link: link
+      },
+      buttons: [{ title: '바로 놀기', link: link }]
+    };
+  }
+  function listPayload(g, url) {
+    var link = { mobileWebUrl: url, webUrl: url };
+    return {
+      objectType: 'list',
+      headerTitle: shareTitle(g),
+      headerLink: link,
+      contents: [{ title: shareTitle(g), description: shareText(g), imageUrl: shareImage(g), link: link }],
+      buttons: [{ title: '바로 놀기', link: link }]
+    };
+  }
   function kakaoShare(g, path, fallback) {
     var url = shareUrl(path);
     loadKakao(function (ok) {
@@ -201,23 +236,19 @@
         else toast('카카오톡 연결이 안 돼요 · 링크 복사를 써 주세요');
         return;
       }
-      var payload = {
-        objectType: 'feed',
-        content: {
-          title: shareTitle(g),
-          description: shareText(g),
-          imageUrl: location.origin + BASE + 'og.png',
-          link: { mobileWebUrl: url, webUrl: url }
-        },
-        buttons: [{ title: g.name + ' 하러 가기', link: { mobileWebUrl: url, webUrl: url } }]
-      };
+      var payload = kakaoPayload(g, url);
       var p = null;
       try { p = window.Kakao.Share.sendDefault(payload); }
-      catch (e) {
-        if (fallback) fallback();
-        else toast('카카오톡 창이 열리지 않았어요 · 링크 복사를 써 주세요');
-        return;
+      catch (e1) {
+        try { p = window.Kakao.Share.sendDefault(listPayload(g, url)); }
+        catch (e2) {
+          if (fallback) fallback();
+          else toast('카카오톡 창이 열리지 않았어요 · 링크 복사를 써 주세요');
+          return;
+        }
       }
+      /* 카카오 기본 템플릿(feed): content + buttons(1~2개). 버튼 title 은 8자 이내여야 카드에 나온다. */
+
       /* 카카오톡으로 넘긴 시점에 적립한다.
          휴대폰에서는 카카오톡이 열리며 이 화면이 잠들어 약속(promise)이 끝나지 않기 때문. */
       rewardShare(path, g);
@@ -478,7 +509,8 @@
     game: function () { return gamePath(); },
     open: function () { sheet(gameInfo(gamePath()), gamePath()); },
     claimInvite: claimInvite,
-    kakaoReady: kakaoReady
+    kakaoReady: kakaoReady,
+    payload: function () { var g = gameInfo(gamePath()); return { title: shareTitle(g), image: shareImage(g), feed: kakaoPayload(g, shareUrl()), list: listPayload(g, shareUrl()) }; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
