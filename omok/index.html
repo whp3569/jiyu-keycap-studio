@@ -211,7 +211,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   function paintUndo() {
     var c = undoWho();
     undoBtn.textContent = '무르기 ×' + (tokens[c] | 0);
-    undoBtn.disabled = moves.length < 2;
+    /* 판이 끝난 뒤에는 무르기를 잠근다 — 이기고 나서 무르면 토큰을 다시 버는 일이 생긴다 */
+    undoBtn.disabled = (moves.length < 2) || over;
     undoBtn.classList.toggle('off', !canUndo());
     undoBtn.setAttribute('aria-label', '무르기 — 남은 토큰 ' + (tokens[c] | 0) + '개');
   }
