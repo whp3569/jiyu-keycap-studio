@@ -31,6 +31,8 @@
     "scoreNote": "100점 만점 · Google PageSpeed(휴대폰) 기준",
     "axesTitle": "네 가지로 나눠 봤어요",
     "weakTitle": "먼저 손볼 곳",
+    "weakTitleHigh": "가장 낮은 곳",
+    "unknownLine": "자동으로 못 잰 항목은 점수로 만들지 않았어요.",
     "freeCta": "무료 상담",
     "measured": "잰 항목 {n}/{of}",
     "notMeasured": "자동으로 못 잰 축",

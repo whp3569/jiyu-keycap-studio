@@ -284,7 +284,9 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
         PD.esc((c.measured || '{n}/{of}').replace('{n}', res.measured).replace('{of}', res.of)) + '</span>' +
         '<span class="scoretime">' + PD.esc(c.scoreNote || '') + '</span></p>';
       if (wk.length) {
-        h += '<ul class="weak"><li class="wh">' + PD.esc(c.weakTitle || '먼저 손볼 곳') + '</li>' +
+        /* 약한 곳이라 해 놓고 90점이 나오면 말이 안 된다 — 모두 80점 이상이면 이름을 바궈 부른다. */
+        var wt = (wk[0].score >= 80) ? (c.weakTitleHigh || '가장 낮은 곳') : (c.weakTitle || '먼저 손볼 곳');
+        h += '<ul class="weak"><li class="wh">' + PD.esc(wt) + '</li>' +
           wk.map(function (x) { return '<li><span>' + PD.esc(x.name) + '</span><b>' + x.score + '</b></li>'; }).join('') + '</ul>';
       }
     }
