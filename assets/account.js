@@ -23,8 +23,14 @@
   var K_GUEST = 'paris-points';
 
   var CAP = 100, MERGE_MAX = 5000, MAX_OPS = 60;
-  var CFG = null, FB = null, fbp = null;
+  var CFG = null, FB = null, fbp = null, LAST_ERR = null;
   var S = { user: null, cache: null, ready: false, limited: false, waiting: false, subs: [] };
+
+  /* 마지막 오류를 남겨 둔다 — 화면에는 조용하고, 원인은 바로 볼 수 있게 */
+  function setErr(where, e) {
+    LAST_ERR = { where: where, code: (e && (e.code || e.name)) || '', msg: (e && e.message) || String(e), at: Date.now() };
+    try { if (window.console) console.warn('[ParisAccount] ' + where, e); } catch (e2) {}
+  }
 
   var DEF_COPY = {
     chip_label: '포인트 계정',
@@ -165,7 +171,7 @@
       authM.onAuthStateChanged(auth, onUser);
       S.ready = true;
       return FB;
-    }).catch(function (err) { fbp = null; throw err; });
+    }).catch(function (err) { fbp = null; setErr('load', err); throw err; });
     return fbp;
   }
 
@@ -210,7 +216,7 @@
         setBalance(res.balance, res.earned, res.day);
       }
       paintAll(); notify(); watch(uidNow); flushOps();
-    }).catch(function () { delete entered[uidNow]; });
+    }).catch(function (err) { setErr('merge', err); delete entered[uidNow]; });
     return entered[uidNow];
   }
 
@@ -278,7 +284,7 @@
         if (d.photo) S.user.photo = d.photo;
       }
       paintAll(); notify();
-    }, function () {});
+    }, function (err) { setErr('watch', err); });
   }
 
   /* ───────── 적립·쓰기 (계정) ───────── */
@@ -334,7 +340,8 @@
       return applyOp(op).then(function () {
         dropOp(op.id);
         return step();
-      }, function () {
+      }, function (err) {
+        setErr('op', err);
         flushing = false;
         scheduleRetry();
         return null;
@@ -387,18 +394,11 @@
       var auth = FB.auth, authM = FB.authM;
       var provider = new authM.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      return authM.signInWithPopup(auth, provider).catch(function (err) {
-        var code = (err && err.code) || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' ||
-            code === 'auth/operation-not-supported-in-this-environment') {
-          return authM.signInWithRedirect(auth, provider);
-        }
-        throw err;
-      });
-    }).then(function () {
-      setCtaBusy(false);
-      close();
-    }).catch(function () {
+      /* 팝업은 아이폰·사파리에서 막히거나 결과를 놓치는 일이 있어, 한 길로만 간다(리디렉션).
+         돌아오면 onAuthStateChanged 가 이어받아 계정 잔액과 이전을 처리한다. */
+      return authM.signInWithRedirect(auth, provider);
+    }).catch(function (err) {
+      setErr('signin', err);
       setCtaBusy(false);
       toast(copy('fail'), 3600);
     });
@@ -498,8 +498,8 @@
       '.ps-a-later{display:block;width:100%;min-height:46px;margin:6px 0 0;border:0;background:none;color:#7A6470;',
       '  font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
       '.ps-a-warn{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:#8B7480;text-align:center}',
-      '.ps-a-foot{margin:12px 0 0;font-size:10.5px;line-height:1.65;color:#94808A}',
-      '.ps-a-foot a{color:#8F4162;font-weight:700;text-decoration:none}',
+      '.ps-a-foot{margin:12px 0 0;font-size:10.5px;line-height:1.65;color:#94808A;word-break:keep-all}',
+      '.ps-a-foot a{color:#8F4162;font-weight:700;text-decoration:none;white-space:nowrap}',
       '.ps-a-who{display:flex;align-items:center;gap:10px;margin:13px 0 0;padding:11px 13px;border-radius:14px;',
       '  background:#FFF8F1;border:1px solid #EBD3A8}',
       '.ps-a-who b{font-size:13px;font-weight:800}',
@@ -748,6 +748,8 @@
     config: function () { return CFG; },
     onChange: function (fn) { if (typeof fn === 'function') S.subs.push(fn); },
     user: function () { return active() ? S.user : null; },
-    deviceId: deviceId
+    deviceId: deviceId,
+    lastError: function () { return LAST_ERR; },
+    _debug: function () { return { ready: S.ready, hasFB: !!FB, user: S.user, cache: S.cache, entered: Object.keys(entered) }; }
   };
 })();
