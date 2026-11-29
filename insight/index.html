@@ -160,7 +160,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
 <footer class="foot">© 2026 파리(PARIS) 목동점 · 이 화면은 검색에 노출되지 않습니다(noindex).</footer>
 
 <script src="../assets/paris-track.js"></script>
-<script src="../assets/paris-stats.js?v=1"></script>
+<script src="../assets/paris-stats.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -258,8 +258,13 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
     return '/' + p + '/';
   }
   function paintServer() {
-    if (!window.ParisStats || !ParisStats.on()) {
-      $('srvAt').textContent = '집계 설정을 읽지 못했어요';
+    if (!window.ParisStats) {
+      $('srvAt').textContent = '집계 스크립트를 불러오지 못했어요';
+      return;
+    }
+    if (!ParisStats.config()) return;                      /* 아직 설정을 받는 중 — '불러오는 중…' 그대로 */
+    if (!ParisStats.on()) {
+      $('srvAt').textContent = '집계가 꺼져 있어요';
       return;
     }
     var rows = ParisStats.rows();

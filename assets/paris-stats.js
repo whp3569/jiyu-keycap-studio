@@ -491,6 +491,7 @@
         }
         STATE = on() ? 'on' : 'off';
         if (STATE !== 'on') return;
+        notify();                      /* 이 파일보다 먼저 구독한 화면(대시보드)에 설정이 준비됐다고 알린다 */
         pageview();                    /* 이 페이지 조회 */
         autoPlay();
         flushSoon(50);
