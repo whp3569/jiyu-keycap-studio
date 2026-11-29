@@ -192,7 +192,7 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     var when = String(sn.at || '').replace('T', ' ').replace('Z', '');
     box.innerHTML = '<details class="more" style="margin:10px 0 4px"><summary>계약 당시 화면 보기</summary>' +
       '<p class="last" style="margin:6px 0 8px">' + PC.esc(when) + ' 기준 · 그때 손님이 보신 계약서 그대로입니다(고침 없이 보관).</p>' +
-      '<iframe id="snapFrame" title="계약 당시 화면" sandbox style="width:100%;height:520px;border:1px solid #E6D8DE;border-radius:10px;background:#fff"></iframe></details>';
+      '<iframe id="snapFrame" title="계약 당시 화면" sandbox style="width:100%;height:760px;border:1px solid #E6D8DE;border-radius:10px;background:#fff"></iframe></details>';
     var fr = $('snapFrame'); if (!fr) return;
     var css = 'body{font-family:"NanumGothic",-apple-system,sans-serif;font-size:12px;line-height:1.5;color:#111;margin:14px;padding:0}' +
       '.hd{text-align:center;font-size:17px;font-weight:800;letter-spacing:.3em;margin:0 0 6px}' +

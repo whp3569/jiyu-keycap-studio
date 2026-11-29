@@ -665,11 +665,12 @@
     return '<div class="doc-hd">' + (kind === 'quote' ? '견 적 서' : '계 약 서') + '</div>' +
       '<p class="doc-meta">문서번호 ' + esc(data.docNo || '') + ' · 발행일 ' + esc(d.issued_on || '') +
       (kind === 'quote' ? ' · 유효기간 ' + esc(d.valid_until || '') : '') + (d.partner && d.partner.name ? ' · 담당 ' + esc(d.partner.name) : '') + '</p>' +
+      payBox +
       '<table class="doc-tb"><tr><th>고객</th><td>' + esc(c.company || '') + ' / ' + esc(c.rep || '') + '</td></tr>' +
       '<tr><th>연락처</th><td>' + esc(c.contact || '') + (c.email ? ' · ' + esc(c.email) : '') + '</td></tr>' +
       (c.biz_no ? '<tr><th>사업자등록번호</th><td>' + esc(c.biz_no) + '</td></tr>' : '') +
       (c.address ? '<tr><th>주소</th><td>' + esc(c.address) + '</td></tr>' : '') +
-      terms + '</table>' + payBox +
+      terms + '</table>' +
       '<table class="doc-tb"><tr><th>품목</th><th>수량</th><th>단가</th><th>금액</th></tr>' + items + totals + '</table>' +
       (data.signature && kind === 'contract' ? '<div class="doc-sig"><img src="' + esc(data.signature) + '" alt="서명"><span>서명자 ' + esc(c.signer || c.rep || '') + ' (전자서명)</span></div>' : '') +
       bankHTML(a.total, 'screen', t) +
