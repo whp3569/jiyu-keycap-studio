@@ -576,6 +576,20 @@
       (b.note ? '<p class="bk-note">' + esc(b.note) + '</p>' : '') + '</div>';
   }
 
+  /* 저장된 문서의 품목 — 지금은 배열이지만, 예전에 문자열 하나로 저장한 문서도 1줄로 읽는다 */
+  function itemsOf(data) {
+    var raw = (data && data.items) || [];
+    if (typeof raw === 'string') {
+      var nm = raw.trim();
+      return nm ? [{ name: nm, qty: 1, unit: 0, amount: Number((data.amounts || {}).gross) || 0 }] : [];
+    }
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (it) {
+      if (typeof it === 'string') return { name: it, qty: 1, unit: 0, amount: 0 };
+      return it || {};
+    }).filter(function (it) { return it.name; });
+  }
+
   /* ---------- 문서 HTML (열람 화면·인쇄 공용) ---------- */
   function docHTML(data) {
     if (!data) return '';
@@ -583,7 +597,7 @@
     var a = data.amounts || {}, t = data.terms || {}, d = data.docs || {}, c = data.customer || {};
     var disc = Number(a.discount) || 0;
     var td = 'border:1px solid #E6D8DE;padding:6px 8px';
-    var items = (data.items || []).map(function (it) {
+    var items = itemsOf(data).map(function (it) {
       return '<tr><td style="' + td + '">' + esc(it.name) + '</td><td style="' + td + ';text-align:right">' + (it.qty || 1) + '</td>' +
         '<td style="' + td + ';text-align:right">' + won(it.unit) + '</td><td style="' + td + ';text-align:right">' + won(it.amount) + '</td></tr>';
     }).join('');

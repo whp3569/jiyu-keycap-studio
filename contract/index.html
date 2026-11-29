@@ -61,21 +61,21 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
 .items{margin-top:2px;border:1px solid var(--ps-line);border-radius:12px;background:#FFFDF8;overflow:hidden}
 .items-empty{margin:0;padding:14px 12px;font-size:11.5px;color:var(--ps-dim);text-align:center;line-height:1.6}
 .itm-head{display:none}
-.itm{display:grid;grid-template-columns:92px minmax(86px,1fr) auto;align-items:end;gap:6px 8px;padding:9px 10px;
+.itm{display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;align-items:end;gap:4px 8px;padding:10px 0;
  border-top:1px solid var(--ps-line)}
 .itm:first-child{border-top:0}
-.itm .nm{grid-column:1/-1;grid-row:1;min-width:0;padding-right:42px;font-size:12.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.itm .nm{grid-column:1/-1;grid-row:1;min-width:0;padding-right:2px;font-size:12.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
 .itm .qty{grid-column:1;grid-row:2;min-width:0}
 .itm .u{grid-column:2;grid-row:2;min-width:0}
 .itm .amt{grid-column:3;grid-row:2;text-align:right;min-width:auto;padding-left:4px}
 .itm .k{display:block;font-size:9.5px;font-weight:800;color:var(--ps-dim);margin-bottom:3px;line-height:1.2}
 .itm .qq{display:flex;align-items:center;border:1px solid var(--ps-line2);border-radius:10px;overflow:hidden;background:#fff}
-.itm .qb{width:28px;height:40px;border:0;background:none;font:inherit;font-size:17px;font-weight:800;color:var(--ps-ink2);line-height:1;padding:0;cursor:pointer}
-.itm .q{width:34px;height:40px;border:0;border-left:1px solid var(--ps-line);border-right:1px solid var(--ps-line);
+.itm .qb{width:30px;height:44px;border:0;background:none;font:inherit;font-size:17px;font-weight:800;color:var(--ps-ink2);line-height:1;padding:0;cursor:pointer}
+.itm .q{width:34px;height:44px;border:0;border-left:1px solid var(--ps-line);border-right:1px solid var(--ps-line);
  text-align:center;padding:0;font:inherit;font-size:12.5px;font-weight:800;background:#fff;border-radius:0}
-.itm .ui{height:40px;padding:0 8px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-.itm .amt b{display:flex;align-items:center;justify-content:flex-end;height:40px;font-size:13px;color:var(--ps-deep);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
-.itm .rm{grid-column:3;grid-row:1;justify-self:end;width:36px;height:36px;border:1px solid var(--ps-line);border-radius:10px;
+.itm .ui{height:44px;padding:0 8px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.itm .amt b{display:flex;align-items:center;justify-content:flex-end;height:44px;font-size:13px;color:var(--ps-deep);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.itm .rm{grid-column:4;grid-row:2;justify-self:end;width:44px;height:44px;border:1px solid var(--ps-line);border-radius:10px;
  background:#fff;color:var(--ps-dim);font:inherit;font-size:13px;font-weight:800;padding:0;cursor:pointer}
 .itm .rerr{grid-column:1/-1;grid-row:3;font-size:11px;color:var(--ps-warn);font-weight:700}
 .itm .rerr[hidden]{display:none}
@@ -283,7 +283,7 @@ input:focus,select:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0
 /* 담은 품목 — 카드 안 카드 대신 구분선 */
 .items{border:0;border-radius:0;background:none;margin-top:8px;border-top:1px solid #EFE4DB}
 .items-empty{padding:16px 0;font-size:12.5px;color:#6E5C68}
-.itm{padding:12px 0;border-top:1px solid #F4ECE6}
+.itm{padding:10px 0;border-top:1px solid #F4ECE6}
 .itm:first-child{border-top:0}
 .itm-head{padding:8px 0 4px;font-size:10px;letter-spacing:.02em;color:#6E5C68}
 .itm .nm{font-size:13px}
@@ -294,7 +294,7 @@ input:focus,select:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0
 .itm .ui{font-size:13px;border-radius:10px}
 .itm .qty{border-radius:10px}
 .itm .amt b{height:44px;font-size:14px}
-.itm .rm{width:40px;height:40px;border-radius:10px}
+.itm .rm{width:44px;height:44px;border-radius:10px}
 .itm .rerr{font-size:11.5px;margin-top:2px}
 /* 합계 — 구분선 하나로 */
 .tot{margin-top:8px;padding:16px 0 0;border:0;border-radius:0;background:none;border-top:1px dashed #E7DAD2}
@@ -681,20 +681,22 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   function buildChips() {
     var row = $('chipRow'), list = [];
     var seen = {};
+    /* 목록 라벨은 짧게 — 괄호·수량은 라벨에서 빼고 hint(툴팁·읽기 이름)로만 남긴다 */
     (CFG.chips || []).forEach(function (c) {
       if (!c || !c.item || seen[c.item]) return; seen[c.item] = 1;
-      list.push({ item: c.item, price: c.price, label: c.label || c.item });
+      list.push({ item: c.item, price: c.price, label: c.label || c.item, hint: c.hint || '' });
     });
-    (CFG.services || []).forEach(function (t) {
-      if (!t || t.indexOf('직접 입력') >= 0 || seen[t.replace(' (기본)', '')]) return;
-      if (seen[t]) return; seen[t] = 1;
-      if (list.some(function (x) { return x.item === t; })) return;
-      list.push({ item: t, price: null, label: t.replace(' (할인 적용 · 권장)', '').replace(' (할인 적용)', '') });
-    });
+    if (!list.length) {
+      (CFG.services || []).forEach(function (t) {
+        if (!t || t.indexOf('직접 입력') >= 0 || seen[t]) return; seen[t] = 1;
+        list.push({ item: t, price: null, label: shortName(t), hint: t });
+      });
+    }
     var html = '';
     list.forEach(function (c) {
-      html += '<button type="button" data-item="' + esc(c.item) + '" data-price="' + (c.price || '') + '" aria-pressed="false">' +
-        esc(c.label) + (c.price ? '<span class="p">' + won(c.price) + '</span>' : '') + '</button>';
+      html += '<button type="button" data-item="' + esc(c.item) + '" data-price="' + (c.price || '') + '"' +
+        (c.hint ? ' title="' + esc(c.hint) + '" aria-label="' + esc(c.label) + ' · ' + esc(c.hint) + '"' : '') +
+        ' aria-pressed="false">' + esc(c.label) + (c.price ? '<span class="p">' + won(c.price) + '</span>' : '') + '</button>';
     });
     row.innerHTML = html;
     row.addEventListener('click', function (e) {
@@ -715,9 +717,17 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   function itemUnit(it) { return num(it.unit); }
   function itemAmount(it) { return itemUnit(it) * itemQty(it); }
   function itemsGross() { return ITEMS.reduce(function (s, it) { return s + itemAmount(it); }, 0); }
+  /* 목록 라벨용 짧은 이름 — 괄호 설명과 '1개/한 상자' 같은 수량 표현을 뺀다 */
+  function shortName(t) {
+    return String(t || '')
+      .replace(/ ?\(([^)]*)\)/g, '')
+      .replace(/ ?\d+\s*(개|상자|매|장|건|권|세트)$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
   function itemLabel() {
     if (!ITEMS.length) return '';
-    return ITEMS.length > 1 ? ITEMS[0].name + ' 외 ' + (ITEMS.length - 1) + '건' : ITEMS[0].name;
+    return ITEMS.map(function (it) { return it.name; }).join(', ');
   }
   function findItem(name) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].name === name) return i; return -1; }
   function note(msg) {
