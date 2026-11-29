@@ -433,9 +433,9 @@
     if (!meta) return;
     var compact = !!(slot && (slot.getAttribute('data-share-host') === 'compact' || slot.hasAttribute('data-compact')));
     var btn = pill(g, path, compact);
-    var like = meta.querySelector('.pm-like') || meta.querySelector('[data-like]');
-    if (like && like.parentNode === meta) meta.insertBefore(btn, like);
-    else meta.appendChild(btn);
+    /* 좋아요(오른쪽 끝) 뒤에 붙인다 — 좁은 화면에서 통계 줄이 한 줄로 유지되고,
+       공유 단추는 다음 줄 왼쪽에 놓여 누르기 쉽다. */
+    meta.appendChild(btn);
   }
 
   /* ---------------- 시작 ---------------- */
