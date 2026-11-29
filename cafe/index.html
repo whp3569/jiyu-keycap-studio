@@ -3345,7 +3345,7 @@ body.cf-locked{overflow:hidden}
           <div class="cf-gamecard-bar">
             <div class="cf-gc-head">
               <span class="lbl">파리 피아노 <em>PARIS PIANO</em></span>
-              <span class="hint">건반을 눌러 보거나 곡을 골라 연주해요 · 크게 놀기는 전체 화면</span>
+              <span class="hint">「작은별」을 따라 쳐 보세요 · 다른 곡은 🎵 단추에서 · 크게 놀기는 전체 화면</span>
             </div>
             <div class="cf-gc-act">
               <a class="lesson" href="../piano-school/">교습소에서 배우기 <span aria-hidden="true">›</span></a>
@@ -8806,9 +8806,10 @@ window.PARIS_SHOP = {
     var d = ev.data || {};
     if (!d || d.type !== 'paris-game') return;
     if (d.action === 'height') {
-      var play = d.mode === 'play';
-      box.classList.toggle('is-playing', play);
-      if (play) { fit(); setTimeout(fit, 60); }
+      /* play: 연주 중 / sheet: 카드 안 설정 시트가 열려 카드 바닥까지 쓰는 중 — 둘 다 화면에 남은 높이만큼 키운다 */
+      var big = d.mode === 'play' || d.mode === 'sheet';
+      box.classList.toggle('is-playing', big);
+      if (big) { fit(); setTimeout(fit, 60); }
       else { box.style.height = ''; }
       return;
     }

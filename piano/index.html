@@ -230,12 +230,11 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 
 .k6-exit{display:none;flex:none;width:34px;height:30px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
   align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--ink2)}
-[data-embed="1"] .k6-exit{display:flex}
+/* 카페 카드(임베드)에는 ✕·🏠 를 두지 않는다 — 카드 첫 화면 자체가 홈이고, 카드 밖으로 나가는 길은 카페 페이지에 있다(2026-11-29) */
 /* 연주 화면의 🏠 단추 — 곡 고르기 섹션(.k6-home)과 이름이 겹치면 섹션이 30px 상자가 되어
    카페 임베드에서 내용이 위아래로 삐져나온다(2026-11-29 B-piano-embed). 클래스를 따로 쓴다 */
 .k6-homebtn{display:none;flex:none;height:30px;padding:0 8px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
   align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--ink2)}
-[data-embed="1"] .k6-homebtn{display:flex}
 [data-embed="1"] .k6-songbar .k6-stars{margin-left:auto}
 .k6-field{position:relative;flex:1;min-height:150px;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,var(--field1),var(--field2));border:1px solid var(--line);
@@ -328,13 +327,13 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 
 /* ---------- 소리·진동 바(한 줄 반반) · 위에서 내려오는 설정 패널 ---------- */
 .k6-bar{position:relative;z-index:60;flex:none;display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 66px;align-items:center;
   height:44px;margin:0 -13px;padding:0 5px 0 13px;background:var(--surface-2);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line)}
 /* 바 전체에 touch-action:none 을 걸면 아이폰에서 소리 슬라이더를 손가락으로 끌어도
    값이 따라오지 않는다. 끌기가 필요한 곳(설정 손잡이)에만 건다 — 2026-11-29 B-tap */
-.k6-bvol{display:flex;align-items:center;gap:6px;min-width:0;height:100%;padding-right:6px;
+.k6-bvol{display:flex;align-items:center;gap:5px;min-width:0;height:100%;padding-right:2px;
   border-right:1px solid var(--line)}
 .k6-bvol .em{font-size:14px;line-height:1;flex:none}
 /* 소리 켜기/끄기 — 바 왼쪽 아이콘을 그대로 단추로 (2026-11-29) */
@@ -356,42 +355,45 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 .k6-brange:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 /* 진동 4단계 — 바 오른쪽 반에서 네 단계를 한눈에 보고 한 번에 고른다 */
 .k6-bseg{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:2px;align-items:stretch;
-  height:32px;min-width:0;margin:0 3px 0 6px;padding:2px;border-radius:9px;background:var(--line);
+  height:32px;min-width:0;margin:0 1px 0 4px;padding:2px;border-radius:6px;background:var(--line);
   touch-action:manipulation}
 /* 왼쪽 소리과 짝이 되게 진동 아이콘을 둔다 — 끔·약·중·강이 무엇인지 바로 보이게 (v7.43) */
 .k6-bhapem{display:flex;align-items:center;justify-content:center;padding:0 3px 0 2px;font-size:12px;line-height:1;
   opacity:.85;pointer-events:none}
-.k6-bseg button{position:relative;min-width:0;padding:0 1px;border:0;border-radius:7px;background:none;
+.k6-bseg button{position:relative;min-width:0;padding:0 1px;border:0;border-radius:4px;background:none;
   color:var(--ink2);font-family:inherit;font-weight:800;font-size:12px;letter-spacing:-.3px;
   line-height:1;white-space:nowrap;overflow:visible;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 /* 끔·약·중·강 — 칸은 28px지만 손가락 닿는 높이는 42px (좌우로는 겹치지 않게 그대로) */
 .k6-bseg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .k6-bseg button[aria-checked="true"]{background:var(--surface);color:var(--acc-2);font-weight:900;
-  box-shadow:0 1px 3px rgba(0,0,0,.14),inset 0 0 0 1px var(--acc-line)}
+  box-shadow:0 1px 2px rgba(0,0,0,.10),inset 0 0 0 1px var(--acc-line)}
 .k6-bseg button[data-hap="0"][aria-checked="true"]{color:var(--dim);
-  box-shadow:0 1px 3px rgba(0,0,0,.10),inset 0 0 0 1px var(--line-2)}
+  box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 1px var(--line-2)}
 .k6-bseg button:active{background:var(--acc-soft)}
 .k6-bseg button:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
-/* 설정 토글 — 사이트 공통 세로 스위치(assets/toggle.css)를 그대로 쓴다 (v7.76)
-   탭 한 번 또는 위아래로 끌어 설정을 내리고 올린다. 좌우(가로) 스위치를 다시 만들지 마라. */
-.k6-bchev{width:30px;height:44px;display:grid;place-items:center;border-radius:10px;
-  background:none;border:0;font-family:inherit;position:relative;cursor:grab;
-  touch-action:none;-webkit-tap-highlight-color:transparent}
-.k6-bchev::after{content:"";position:absolute;inset:0 -2px}
-.k6-bchev .psw{pointer-events:none;background:rgba(255,255,255,.82)}
-.k6-bchev .psw-knob{top:3px}
-.k6-bchev[aria-expanded="true"] .psw{background:linear-gradient(180deg,#CE7289,#B4546F);border-color:transparent}
-.k6-bchev[aria-expanded="true"] .psw-knob{top:13px}
-.k6-bchev.dragging .psw-knob{transition:none}
+/* 설정 단추 — ⚙ 와 ⌄ 가 함께 보이는 보통 단추다(설정 손잡이 스위치를 다시 만들지 마라).
+   줄 폭은 볼륨·진동에서 조금씩 빌려 온다. */
+.k6-bchev{width:100%;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 4px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);
+  color:var(--acc-2);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.3px;
+  position:relative;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* 보이는 높이는 34px, 손가락 닿는 높이는 44px */
+.k6-bchev::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+.k6-bchev .box{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:3px;
+  background:linear-gradient(150deg,#B4577A,#8F4162);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.k6-bchev .em{font-size:12px;line-height:1;color:#fff}
+/* 아래로 내린다는 표시 — 기어 옆에 큰 화살표. 아주 약하게 아래로 한 번씩만 꾸벅인다(움직임 최소화 설정이면 끔) */
+.k6-bchev .cv{font-size:16px;line-height:1;font-weight:900;color:var(--ink2);
+  display:inline-block;transform:translateY(-1px)}
+.k6-bchev[aria-expanded="false"] .cv{animation:k6nudge 2.6s ease-in-out infinite}
+@keyframes k6nudge{0%,72%,100%{transform:translateY(-1px)}80%{transform:translateY(1.5px)}90%{transform:translateY(-1px)}}
+.k6-bchev[aria-expanded="true"]{background:var(--acc-soft);border-color:var(--acc-line)}
+.k6-bchev[aria-expanded="true"] .cv{transform:rotate(180deg);color:var(--acc-2);animation:none}
 .k6-bchev:active{background:var(--acc-soft)}
-@media (prefers-color-scheme:dark){
-  .k6-bchev .psw{background:rgba(38,34,44,.86);border-color:rgba(255,235,225,.26);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-}
+.k6-bchev:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .k6-bar #k6Notice{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);
   z-index:70;box-shadow:0 4px 12px rgba(30,26,34,.14);white-space:nowrap}
-.k6-bchev:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .k6-dim{position:fixed;inset:0;z-index:128;background:rgba(30,26,34,.36);opacity:0;pointer-events:none;transition:opacity .14s ease}
 .k6-dim.on{opacity:1;pointer-events:auto}
 .k6-panel{position:fixed;top:0;left:50%;width:100%;max-width:560px;z-index:129;transform:translate(-50%,-100%) scale(.995);
@@ -408,17 +410,10 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
   padding:0 17px 7px;border-bottom:1px solid var(--line-2);touch-action:none;cursor:grab}
 .k6-phrow{display:flex;align-items:center;gap:8px}
 .k6-phrow h3{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k6-pclose{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 9px;
-  border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink2);
-  font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.3px;cursor:pointer}
-.k6-pclose .cv{display:block;font-size:15px;line-height:1;color:var(--acc-2)}
-/* 닫기 단추도 소리·진동 바와 같은 '세로' 스위치 — 누르면 손잡이가 아래로 내려가며 설정이 닫힌다 (v7.76)
-   사이트 공통 스위치(assets/toggle.css)를 쓰므로 방향·크기·색이 다른 화면과 같다. */
-.k6-pclose .psw{pointer-events:none;background:rgba(255,255,255,.86)}
-.k6-pclose .psw::after{top:3px}
-.k6-pclose.off .psw{background:linear-gradient(180deg,#CE7289,#B4546F);border-color:transparent}
-.k6-pclose.off .psw::after{top:13px}
-.k6-pclose:active{background:var(--acc-soft)}
+.k6-pclose{flex:none;display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;
+  border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--acc-2);
+  font-family:inherit;font-size:14px;font-weight:800;letter-spacing:-.3px;cursor:pointer;touch-action:manipulation}
+.k6-pclose:active{background:var(--acc-soft);border-color:var(--acc-line)}
 .k6-pclose:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #k6PanelBody{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
 .k6-panel .k6-row{grid-template-columns:auto minmax(0,1fr)}
@@ -626,7 +621,9 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 [data-embed="1"] .k6-bseg{height:30px;margin-right:2px}
 [data-embed="1"] .k6-bseg button{font-size:11.5px}
 @media (max-width:340px){.k6-bseg button{font-size:11px;letter-spacing:-.5px}}
-[data-embed="1"] .k6-panel{max-height:calc(100% - 44px)}
+/* 카드 안 설정 패널 — 내용에 맞춰 짧게 접히지 않고 카드 바닥까지 내려온다(높이는 openPanel 에서 잰다) */
+[data-embed="1"] .k6-panel{max-height:none;border-radius:0 0 16px 16px}
+[data-embed="1"] #k6PanelBody{flex:1 1 auto}
 [data-embed="1"] .k6-top{display:none}
 [data-embed="1"] .k6-menu{display:none}
 [data-embed="1"] .k6-toastbar{height:23px;font-size:11px}
@@ -669,13 +666,55 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 [data-embed="1"] .k6-btn1{height:40px}
 [data-embed="1"] .k6-btn2{height:34px}
 
-/* 곡 고르기 — 카페 카드의 자유 연주 화면 아래 한 줄 */
-.k6-freefoot{display:none;flex:none}
-[data-embed="1"][data-free="1"] .k6-freefoot{display:block}
-.k6-fp-song{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;
-  border-radius:11px;border:1px solid var(--acc-line);background:var(--surface);color:var(--acc-2);
-  font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.2px}
-.k6-fp-song:active{background:var(--acc-soft)}
+/* 곡 고르기 — 카페 카드의 연주줄·첫 화면 */
+/* 연주줄의 🎵 단추 — 지금 곡과 방식이 한 줄에 보이고, 누르면 아래로 메뉴가 떨어진다 */
+.k6-modepill{display:none;align-items:center;gap:5px;max-width:100%;height:30px;padding:0 8px;
+  border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.k6-modepill .mp-em{font-size:12px;line-height:1;flex:none;opacity:.9}
+.k6-modepill b{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  font-size:12.5px;font-weight:800;line-height:1.15}
+.k6-modepill .mp-cv{flex:none;font-size:11px;line-height:1;font-weight:900;color:var(--ink2)}
+.k6-modepill[aria-expanded="true"]{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc-2)}
+.k6-modepill:active{background:var(--acc-soft)}
+[data-embed="1"][data-ready="1"] .k6-modepill,
+[data-embed="1"][data-free="1"] .k6-modepill{display:inline-flex}
+[data-embed="1"][data-ready="1"] .k6-modepill b,
+[data-embed="1"][data-free="1"] .k6-modepill b{max-width:100%;font-size:12.5px}
+[data-embed="1"][data-ready="1"] .k6-songtt,
+[data-embed="1"][data-free="1"] .k6-songtt{display:flex;flex-direction:column;gap:2px;min-width:0}
+[data-embed="1"][data-ready="1"] .k6-songtt > b,
+[data-embed="1"][data-free="1"] .k6-songtt > b{display:none}
+/* 곡 따라 치기 첫 화면 — 악보·진행은 시작 전이라 접고, 아래에 시작 단추 하나 */
+[data-embed="1"][data-ready="1"] .k6-field,
+[data-embed="1"][data-ready="1"] .k6-prog,
+[data-embed="1"][data-ready="1"] .k6-pause{display:none}
+.k6-readyfoot{display:none;flex:none}
+[data-embed="1"][data-ready="1"] .k6-readyfoot{display:block}
+.k6-startbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;border:0;
+  border-radius:12px;background:linear-gradient(180deg,#CE7289,#B4546F);color:#fff;font-family:inherit;
+  font-size:13.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
+  box-shadow:0 10px 20px -14px rgba(160,70,95,.85);touch-action:manipulation}
+.k6-startbtn:active{transform:translateY(1px)}
+/* 풀다운 패널 — 카드 높이를 밀지 않게 position:fixed 로 띄운다 */
+.k6-mpop{position:fixed;z-index:66;display:none;padding:10px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line-2);
+  box-shadow:0 14px 30px -12px rgba(30,26,34,.35);overflow-y:auto;overscroll-behavior:contain}
+.k6-mpop.on{display:block;animation:k6drop .16s ease-out}
+@keyframes k6drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.k6-mp-row{display:flex;align-items:center;gap:6px}
+.k6-mseg,.k6-bseg.k6-mseg{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;flex:1 1 auto;min-width:0}
+[data-embed="1"] .k6-bseg.k6-mseg{height:32px;margin:0}
+.k6-mp-song{flex:none;height:32px;padding:0 9px;border-radius:9px;border:1px solid var(--acc-line);
+  background:var(--acc-soft);color:var(--acc-2);font-family:inherit;font-size:11.5px;font-weight:800;
+  letter-spacing:-.3px;white-space:nowrap;touch-action:manipulation}
+.k6-mp-song:active{background:var(--acc-soft)}
+.k6-mp-now{margin:8px 1px 0;font-size:11px;line-height:1.45;color:var(--dim)}
+.k6-mp-now b{color:var(--ink2);font-weight:800}
+.k6-mp-links{margin:6px 1px 0;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--line-2)}
+.k6-mp-links button{border:0;background:none;padding:2px 0;font-family:inherit;font-size:11px;
+  font-weight:800;color:var(--acc-2);text-decoration:underline;text-underline-offset:2px;touch-action:manipulation}
 
 /* ---------- 넓은 화면 ---------- */
 @media (min-width:700px){
@@ -693,6 +732,7 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .k6-bchev .cv{animation:none !important;transform:translateY(-1px)}
 }
 
 img{max-width:100%;height:auto}
@@ -708,7 +748,7 @@ img{max-width:100%;height:auto}
     <div class="k6-grab" id="k6Grab" role="button" tabindex="0" aria-label="설정 접기 — 위로 쓸어 올리기"></div>
     <div class="k6-phrow">
       <h3 id="k6PanelTitle">설정</h3>
-      <button type="button" class="k6-pclose" id="k6PClose" aria-label="설정 닫기"><span class="psw" aria-hidden="true"></span>설정 닫기</button>
+      <button type="button" class="k6-pclose" id="k6PClose">설정 닫기</button>
     </div>
   </div>
   <div id="k6PanelBody"></div>
@@ -742,7 +782,7 @@ img{max-width:100%;height:auto}
       <button type="button" role="radio" data-hap="2" aria-checked="true" aria-label="진동 중">중</button>
       <button type="button" role="radio" data-hap="3" aria-checked="false" aria-label="진동 강">강</button>
     </div>
-    <button type="button" class="k6-bchev" id="k6Set" aria-haspopup="dialog" aria-expanded="false" aria-controls="k6Panel" aria-label="설정 내리기 — 아래로 끌거나 누르기"><span class="psw has-knob" aria-hidden="true"><span class="psw-knob kn"></span></span></button>
+    <button type="button" class="k6-bchev" id="k6Set" aria-haspopup="dialog" aria-expanded="false" aria-controls="k6Panel" aria-label="설정 열기 — 소리·진동·테마"><span class="box" aria-hidden="true"><span class="em">⚙</span></span><span class="cv" aria-hidden="true">⌄</span></button>
   </div>
 
   <nav class="k6-menu" id="menu" aria-label="게임 메뉴">
@@ -777,7 +817,10 @@ img{max-width:100%;height:auto}
   <section class="k6-play" id="play" hidden>
     <div class="k6-songchips" id="songChips" role="tablist" aria-label="연주 중 곡 바꾸기"></div>
     <div class="k6-songbar">
-      <div class="k6-songtt"><b id="pSong">작은별</b><i id="pMeta">5음 · 규칙 반복</i></div>
+      <div class="k6-songtt">
+        <button class="k6-modepill" type="button" id="modeBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="modePop" aria-label="곡과 연주 방식 고르기"><span class="mp-em" aria-hidden="true">🎵</span><b id="modeLabel">「작은별」 · 따라 치기</b><span class="mp-cv" aria-hidden="true">⌄</span></button>
+        <b id="pSong">작은별</b><i id="pMeta">5음 · 규칙 반복</i>
+      </div>
       <div class="k6-stars" id="pStars" aria-label="최고 별">☆☆☆</div>
       <button class="k6-pause" type="button" id="pauseBtn" aria-label="잠깐 멈추기">⏸ 멈춤</button>
       <button class="k6-exit" type="button" id="k6Exit" aria-label="연주 그만두고 카페로 돌아가기">✕</button>
@@ -806,8 +849,20 @@ img{max-width:100%;height:auto}
       <div class="k6-kbrow" id="kbrow"></div>
       <span class="fade" aria-hidden="true"></span><span class="fade r" aria-hidden="true"></span>
     </div>
-    <div class="k6-freefoot">
-      <button class="k6-fp-song" type="button" id="fpSongs">🎵 곡 골라서 따라 치기</button>
+    <div class="k6-readyfoot" id="readyFoot">
+      <button class="k6-startbtn" type="button" id="readyGo">「작은별」 따라 치기 · 시작</button>
+    </div>
+    <!-- 곡·연주 방식 풀다운 — 연주줄의 🎵 단추를 누르면 아래로 떨어진다(카드 높이는 그대로) -->
+    <div class="k6-mpop" id="modePop" role="dialog" aria-label="곡과 연주 방식" aria-hidden="true">
+      <div class="k6-mp-row">
+        <div class="k6-bseg k6-mseg" id="modeSeg" role="radiogroup" aria-label="연주 방식">
+          <button type="button" role="radio" data-mode="follow" aria-checked="true">따라 치기</button>
+          <button type="button" role="radio" data-mode="free" aria-checked="false">자유 연주</button>
+        </div>
+        <button class="k6-mp-song" type="button" id="fpSongs">🎵 다른 곡 고르기</button>
+      </div>
+      <p class="k6-mp-now" id="mpNow">「작은별」 · 쉬움 · 8음 · 21초</p>
+      <div class="k6-mp-links"><button type="button" id="mpDiff">난이도 바꾸기</button><span aria-hidden="true">·</span><button type="button" id="mpTheme">테마</button></div>
     </div>
     <div class="k6-foot">
       <span>정확도 <b id="accText">-</b></span>
@@ -1247,6 +1302,12 @@ window.V6_SONGS = [
         j.songs.forEach(function (x) { SONGS.push(x); BY_ID[x.id] = x; parseSong(x); });
         if (Array.isArray(j.courses) && j.courses.length) COURSES = j.courses;
         renderHome();
+        /* 곡 목록 파일로 갈아 끼운 뒤 — 카드 화면이 옛 곡 객체를 들고 있지 않게 맞춘다 */
+        if (EMBED && (READY || FREE)) {
+          var kp = (PLAY.song && BY_ID[PLAY.song.id]) || readySong();
+          PLAY.song = kp;
+          paintMode(kp);
+        }
         return true;
       })
       .catch(function () { return false; });
@@ -1558,10 +1619,14 @@ window.V6_SONGS = [
       fxEl = $('fx');
   var progEl = $('prog'), progTrack = $('progTrack'), progFill = $('progFill'),
       progTicks = $('progTicks'), progPct = $('progPct'), progTime = $('progTime');
+  var modeBtn = $('modeBtn'), modePop = $('modePop'), modeSeg = $('modeSeg'),
+      modeLabel = $('modeLabel'), readyGo = $('readyGo');
 
   var EMBED = document.documentElement.getAttribute('data-embed') === '1';
-  /* 카페 카드(임베드)의 자유 연주 화면인지 — 곡 없이 건반만 크게 보여 준다 */
+  /* 카페 카드(임베드)의 화면 — 첫 화면은 곡 따라 치기(READY), 자유 연주는 따로 고른다(FREE) */
   var FREE = false;
+  var READY = false;
+  var MODE_SONG = 'twinkle';   /* 카드 첫 화면의 기본 곡 — 「작은별」 */
   var FROM_CAFE = /[?&]from=cafe/.test(location.search);
   var WANT_SONG = (function () { var m = /[?&]song=([\w-]+)/.exec(location.search); return m ? m[1] : ''; })();
 
@@ -1576,7 +1641,7 @@ window.V6_SONGS = [
     var kbc = kbEl ? getComputedStyle(kbEl) : null;
     var kbPad = kbc ? (parseFloat(kbc.paddingLeft) || 0) + (parseFloat(kbc.paddingRight) || 0) : 0;
     var w = (kbEl && kbEl.clientWidth ? kbEl.clientWidth - kbPad : fieldEl.clientWidth) || 360;
-    visCount = (PLAY.practice || FREE) ? PRACTICE_VISIBLE : VISIBLE;
+    visCount = (PLAY.practice || FREE || READY) ? PRACTICE_VISIBLE : VISIBLE;
     keyW = Math.max(30, (w - (visCount - 1) * GAP) / visCount);
     NOTE_W = Math.round(Math.max(26, Math.min(46, keyW * 0.54)));
     NOTE_H = Math.round(Math.max(18, Math.min(24, keyW * 0.27)));
@@ -1882,16 +1947,16 @@ window.V6_SONGS = [
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎹</span>건반 소리</div><div class="ctl"><div class="k6-vol">' +
       '<input id="setVol" type="range" min="0" max="100" value="' + DB.vol + '" aria-label="건반 소리 크기" style="--p:' + DB.vol + '%">' +
       '<span class="val" id="setVolV">' + DB.vol + '%</span></div></div></div>';
+    html += '<div class="k6-row"><div class="lbl"><span class="em">🎵</span>반주</div><div class="ctl"><div class="k6-vol">' +
+      '<input id="setBg" type="range" min="0" max="100" value="' + DB.volBg + '" aria-label="반주 소리 크기" style="--p:' + DB.volBg + '%">' +
+      '<span class="val" id="setBgV">' + DB.volBg + '%</span></div>' +
+      '<button class="k6-pill' + (DB.accomp ? ' on' : '') + '" id="setArc" type="button">' + (DB.accomp ? '켜짐' : '꺼짐') + '</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">📳</span>진동</div><div class="ctl">' +
       '<div class="k6-seg" id="setHap">' + [0, 1, 2, 3].map(function (n) {
         return '<button type="button" data-hap="' + n + '" class="' + (DB.haptic === n ? 'on' : '') + '">' +
           ['끔', '약', '중', '강'][n] + '</button>';
       }).join('') + '</div></div></div>';
     html += themeSectionHTML();
-    html += '<div class="k6-row"><div class="lbl"><span class="em">🎵</span>반주</div><div class="ctl"><div class="k6-vol">' +
-      '<input id="setBg" type="range" min="0" max="100" value="' + DB.volBg + '" aria-label="반주 소리 크기" style="--p:' + DB.volBg + '%">' +
-      '<span class="val" id="setBgV">' + DB.volBg + '%</span></div>' +
-      '<button class="k6-pill' + (DB.accomp ? ' on' : '') + '" id="setArc" type="button">' + (DB.accomp ? '켜짐' : '꺼짐') + '</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎵</span>곡</div><div class="ctl">' +
       '<button class="k6-pill" type="button" data-open="songs">' + (PLAY.song ? PLAY.song.name : '작은별') + ' · ' + SONGS.length + '곡 ›</button></div></div>';
     html += '<div class="k6-row"><div class="lbl"><span class="em">🎯</span>난이도</div><div class="ctl">' +
@@ -2032,6 +2097,14 @@ window.V6_SONGS = [
     var pn = $('k6Panel'), body = $('k6PanelBody');
     if (!pn) return 0;
     var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    if (EMBED) {
+      /* 카페 카드 — 내용이 짧아도 접지 않고 카드 바닥까지 채운다(테마 칸까지 한눈에) */
+      var fh = Math.max(240, vh - 8);
+      pn.style.height = fh + 'px';
+      pn.style.maxHeight = fh + 'px';
+      return fh;
+    }
+    pn.style.height = '';
     var cap = Math.max(220, Math.round(vh * 0.85));      /* 남은 화면의 85%까지만 */
     var leaveTop = Math.max(24, Math.round(vh * 0.12));  /* 위에는 뒤 화면이 보이게 */
     cap = Math.min(cap, vh - leaveTop);
@@ -2059,6 +2132,8 @@ window.V6_SONGS = [
     if (!panelOn) {
       panelOn = true; panelFocus = document.activeElement;
       panelBodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+      /* 카드(iframe)에서는 카드 바닥까지 쓰도록 부모에 알린다 — 부모가 키워 주면 resize 에서 다시 잰다 */
+      if (EMBED) postHeight('sheet');
       if (dm) { dm.hidden = false; void dm.offsetWidth; dm.classList.add('on'); }
       pn.classList.remove('dragging'); pn.style.transform = ''; pn.style.opacity = '';
       void pn.offsetWidth; pn.classList.add('on'); pn.setAttribute('aria-hidden', 'false');
@@ -2074,7 +2149,9 @@ window.V6_SONGS = [
     /* 다음에 열 때는 테마 목록을 다시 펼친 채로 시작한다 */
     themeOpen = true;
     pn.classList.remove('on'); pn.style.transform = ''; pn.style.opacity = '';
+    pn.style.height = ''; pn.style.maxHeight = '';
     pn.setAttribute('aria-hidden', 'true');
+    if (EMBED) postHeight(PLAY.mode === 'play' ? 'play' : 'home');
     if (dm) { dm.classList.remove('on'); setTimeout(function () { if (!panelOn) dm.hidden = true; }, 200); }
     document.body.style.overflow = panelBodyOverflow;
     paintBar();
@@ -2099,7 +2176,7 @@ window.V6_SONGS = [
         if (!hdrag) return;
         var dy = e.clientY - hsy;
         if (!hstarted) {
-          if (dy < 10) return;
+          if (dy < 8) return;
           hstarted = true;
           if (!panelOn) openSettings();
           if (!panelOn) return;
@@ -2234,11 +2311,7 @@ window.V6_SONGS = [
       }
     });
     var pclose = $('k6PClose');
-    if (pclose) pclose.addEventListener('click', function () {
-      /* 같은 스위치를 그 자리에서 넘기는 느낌 — 손잡이가 넘어간 뒤 올라간다 */
-      pclose.classList.add('off');
-      setTimeout(function () { pclose.classList.remove('off'); closePanel(); }, 130);
-    });
+    if (pclose) pclose.addEventListener('click', function () { closePanel(); });
     paintBar();
     setTimeout(paintBar, 0);
     window.addEventListener('load', paintBar);
@@ -2692,8 +2765,12 @@ window.V6_SONGS = [
     PLAY.noteCoins = 0;
     PLAY.done = false; PLAY.paused = false;
     PLAY.mode = 'play';
-    FREE = false;
-    if (EMBED) document.documentElement.removeAttribute('data-free');
+    FREE = false; READY = false;
+    if (EMBED) {
+      document.documentElement.removeAttribute('data-free');
+      document.documentElement.removeAttribute('data-ready');
+    }
+    closeModePop();
     homeEl.hidden = true; playEl.hidden = false; resultEl.hidden = true;
     postHeight('play');
     layout();
@@ -3159,24 +3236,95 @@ window.V6_SONGS = [
     postHeight('home');
     renderHome();
     renderChips();
-    if (EMBED) showFree();
+    if (EMBED) showReady(PLAY.song);
   }
-  /* 카페 카드의 기본 화면 — 곡을 고르지 않아도 건반과 소리를 바로 쓸 수 있게.
-     홈(곡 목록)은 카드 안에서 접고, 곡은 연주줄의 [🎵 곡] 단추로 시트에서 고른다. */
-  function showFree() {
+
+  /* ---------------- 카페 카드의 곡·모드 ----------------
+     카드 첫 화면은 '곡 따라 치기' — 「작은별」을 골라 둔 채 시작만 기다린다.
+     시작 전에도 건반은 그냥 눌러서 소리 난다(곡은 저절로 흐르지 않는다).
+     자유 연주는 연주줄 🎵 메뉴에서 따로 고른다. */
+  function readySong() { return BY_ID[MODE_SONG] || todaySong() || SONGS[0]; }
+  function paintMode(s) {
+    s = s || PLAY.song || readySong();
+    var nm = '「' + s.name + '」';
+    var free = !!FREE;
+    if (modeLabel) modeLabel.textContent = nm + ' · ' + (free ? '자유 연주' : '따라 치기');
+    if (modeBtn) modeBtn.setAttribute('aria-label', nm + ' ' + (free ? '자유 연주' : '따라 치기') + ' — 곡과 연주 방식 고르기');
+    if (readyGo) readyGo.textContent = nm + ' 따라 치기 · 시작';
+    var now = $('mpNow');
+    if (now) now.textContent = nm + ' · ' + s.tier + ' · ' + s.notes.length + '음 · ' + Math.round(s.sec) + '초';
+    if (modeSeg) {
+      Array.prototype.forEach.call(modeSeg.querySelectorAll('[data-mode]'), function (b) {
+        b.setAttribute('aria-checked', String((b.dataset.mode === 'free') === free));
+      });
+    }
+    pSong.textContent = s.name;
+    pMeta.textContent = free ? '건반을 눌러 보세요' : '따라 치기 · 시작을 눌러요';
+    pStars.textContent = starStr(DB.stars[s.id] || 0);
+  }
+  function showReady(song) {
     if (!EMBED) return;
-    FREE = true;
-    document.documentElement.setAttribute('data-free', '1');
+    var s = (song && BY_ID[song.id]) ? song : readySong();
+    if (!songOpen(s)) s = readySong();
+    READY = true; FREE = false;
+    document.documentElement.setAttribute('data-ready', '1');
+    document.documentElement.removeAttribute('data-free');
     PLAY.mode = 'home';
     PLAY.paused = false;
     if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
     clearNoteDom();
     resultEl.hidden = true;
     playEl.hidden = false; homeEl.hidden = true;
-    pSong.textContent = '자유 연주';
-    pMeta.textContent = '건반을 눌러 보세요';
+    PLAY.song = s;
+    paintMode(s);
     layout();
     postHeight('home');
+  }
+  /* 카페 카드의 자유 연주 화면 — 곡 없이 건반만 크게 */
+  function showFree() {
+    if (!EMBED) return;
+    FREE = true; READY = false;
+    document.documentElement.setAttribute('data-free', '1');
+    document.documentElement.removeAttribute('data-ready');
+    PLAY.mode = 'home';
+    PLAY.paused = false;
+    if (PLAY.raf) cancelAnimationFrame(PLAY.raf);
+    clearNoteDom();
+    resultEl.hidden = true;
+    playEl.hidden = false; homeEl.hidden = true;
+    paintMode(PLAY.song || readySong());
+    layout();
+    postHeight('home');
+  }
+
+  /* ---------------- 연주줄 🎵 풀다운 메뉴 ---------------- */
+  function openModePop() {
+    if (!modePop || !modeBtn) return;
+    modePop.classList.add('on');
+    modePop.setAttribute('aria-hidden', 'false');
+    modeBtn.setAttribute('aria-expanded', 'true');
+    var r = modeBtn.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth || 360;
+    var w = Math.min(vw - 16, 340);
+    var left = Math.max(8, Math.min(r.left, vw - w - 8));
+    var top = Math.round(r.bottom) + 6;
+    modePop.style.width = w + 'px';
+    modePop.style.left = left + 'px';
+    modePop.style.top = top + 'px';
+    modePop.style.maxHeight = Math.max(150, Math.min(340, window.innerHeight - top - 10)) + 'px';
+  }
+  function closeModePop() {
+    if (!modePop || !modePop.classList.contains('on')) return;
+    modePop.classList.remove('on');
+    modePop.setAttribute('aria-hidden', 'true');
+    if (modeBtn) modeBtn.setAttribute('aria-expanded', 'false');
+  }
+  function popOpen() { return !!(modePop && modePop.classList.contains('on')); }
+  function setModePlay(kind) {
+    closeModePop();
+    if (!(READY || FREE)) return;
+    if (kind === 'free') { showFree(); return; }
+    showReady(PLAY.song || readySong());
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && PLAY.mode === 'play') pauseGame(true);
@@ -3365,12 +3513,37 @@ window.V6_SONGS = [
     });
   });
   $('pauseBtn').addEventListener('click', function () { pauseGame(false); });
-  /* 카페 카드의 [🎵 곡 골라서 따라 치기] — 카드 안에서 곡 목록 시트를 열고, 고른 곡은 그 자리에서 연주한다 */
+  /* 연주줄 🎵 단추 — 카드 안에서 곡·연주 방식을 고르는 풀다운. 패널 안의 [다른 곡 고르기]가 기존 곡 시트를 연다 */
   (function () {
+    if (modeBtn) modeBtn.addEventListener('click', function () {
+      if (!(READY || FREE)) { toast('연주 중에는 곡이나 방식을 바꿀 수 없어요'); return; }
+      if (popOpen()) closeModePop(); else openModePop();
+    });
+    if (modeSeg) Array.prototype.forEach.call(modeSeg.querySelectorAll('[data-mode]'), function (b) {
+      b.addEventListener('click', function () { setModePlay(b.dataset.mode); });
+    });
+    if (readyGo) readyGo.addEventListener('click', function () {
+      var s = PLAY.song || readySong();
+      if (!songOpen(s)) { openUnlockSheet(s); return; }
+      startSong(s);
+    });
+    var md = $('mpDiff'), mt = $('mpTheme');
+    if (md) md.addEventListener('click', function () { closeModePop(); openDiffSheet(); });
+    if (mt) mt.addEventListener('click', function () { closeModePop(); openThemes(); });
+    /* 바깥 탭 — 패널만 닫는다(단추 탭은 바로 위 click 이 처리) */
+    document.addEventListener('pointerdown', function (e) {
+      if (!popOpen()) return;
+      if (modePop.contains(e.target) || (modeBtn && modeBtn.contains(e.target))) return;
+      closeModePop();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && popOpen()) { e.preventDefault(); closeModePop(); }
+    });
     var sb = $('fpSongs');
     if (sb) sb.addEventListener('click', function () {
       if (PLAY.mode === 'play' && !PLAY.paused) { toast('연주 중에는 곡을 바꿀 수 없어요'); return; }
       ensureAudio();
+      closeModePop();
       openSongSheet();
     });
   })();
@@ -3410,8 +3583,8 @@ window.V6_SONGS = [
     progTrack.addEventListener('pointercancel', function () { seeking = false; });
   }
   if (ctaBig) ctaBig.addEventListener('click', goBig);
-  window.addEventListener('resize', function () { layout(); });
-  window.addEventListener('orientationchange', function () { setTimeout(layout, 220); });
+  window.addEventListener('resize', function () { closeModePop(); layout(); fitPanel(); });
+  window.addEventListener('orientationchange', function () { closeModePop(); setTimeout(layout, 220); });
 
   /* ---------------- 검증용 자동 연주 (주소에 auto=1 일 때만) ---------------- */
   if (/[?&]auto=1/.test(location.search)) {
@@ -3456,7 +3629,7 @@ window.V6_SONGS = [
   if (wantName) PLAY.song = BY_ID[WANT_SONG];
   renderHome();
   loadSongFile();
-  if (EMBED) showFree();   /* 카드 안에서는 곡 목록 대신 건반·소리를 바로 */
+  if (EMBED) showReady();   /* 카드 첫 화면은 「작은별」 곡 따라 치기 — 시작만 누르면 된다 */
   if (wantName) toast('‘' + wantName + '’를 누르면 바로 시작해요');
   paintRW();
   try { if (RW) RW.ensureMonth(); } catch (e) {}
@@ -3465,7 +3638,7 @@ window.V6_SONGS = [
   /* 데스크톱 자판 연주 — A S D F G H J K 흰 건반, W E T Y U 검은 건반 */
   var KEYMAP = { a: 'w0', w: 'b0', s: 'w1', e: 'b1', d: 'w2', f: 'w3', t: 'b2', g: 'w4', y: 'b3', h: 'w5', u: 'b4', j: 'w6', k: 'w7' };
   document.addEventListener('keydown', function (ev) {
-    if ((PLAY.mode !== 'play' && !FREE) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if ((PLAY.mode !== 'play' && !FREE && !READY) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
     var id = KEYMAP[String(ev.key || '').toLowerCase()];
     if (!id) return;
