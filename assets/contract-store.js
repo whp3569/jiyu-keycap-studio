@@ -222,10 +222,15 @@
       fireAuth();
     }).catch(function () {});
   }
-  /* 카톡·인스타 같은 인앱 브라우저 — 팝업이 안 뜨므로 처음부터 리디렉션 */
+  /* 카톡·인스타 같은 인앱 브라우저 — 팝업이 안 뜨므로 처음부터 리디렉션.
+     이름이 붙지 않은 일반 인앱 웹뷰도 있다: iOS 는 Safari 토큰이 없고,
+     안드로이드는 '; wv)' 가 붙는다. (account.js 의 isInApp 과 같은 모양을 유지한다) */
   function isInApp() {
-    var ua = String(navigator.userAgent || '');
-    return /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua);
+    var ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua)) return true;
+    if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return true;
+    if (/;\s*wv\)/i.test(ua)) return true;
+    return false;
   }
   function waitUser(ms) {
     return new Promise(function (resolve) {
@@ -256,13 +261,17 @@
         if (await waitUser(2500)) return { ok: true };
         return { cancelled: true };
       }
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
-          code === 'auth/web-storage-unsupported' || code === 'auth/cookie-disabled') {
+      /* 팝업이 결과를 놓쳐도 로그인 자체는 끝난 경우가 있다 — 아주 잠깐 먼저 본다 */
+      if (await waitUser(1200)) return { ok: true };
+      /* 그 밖의 어떤 팝업 오류든(인앱 웹뷰의 internal-error·popup-blocked 등) 리디렉션으로 넘긴다.
+         리디렉션은 이 창이 그대로 구글 화면에 갔다 돌아오므로 웹뷰에서 더 안전하다.
+         (account.js 의 signIn 과 같은 규칙을 유지한다 — 한쪽만 고쳐지지 않게) */
+      try {
         await authM.signInWithRedirect(auth, provider);
         return { redirect: true };
+      } catch (e2) {
+        throw err;
       }
-      if (await waitUser(3500)) return { ok: true };
-      throw err;
     }
   }
 

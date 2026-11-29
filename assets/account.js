@@ -488,6 +488,18 @@
   }
 
   /* ───────── 로그인 / 로그아웃 ───────── */
+  /* 앱 안 브라우저(인앱 웹뷰) — 카톡·인스타 같은 이름이 붙은 것 말고도,
+     iOS 는 Safari 토큰이 없는 웹뷰가, 안드로이드는 '; wv)' 가 붙은 웹뷰가 있다.
+     이런 창에서는 팝업이 안 열리거나 결과를 오프너로 못 돌려준다 → 처음부터 리디렉션.
+     (contract-store.js 의 isInApp 과 같은 모양을 유지한다 — 한쪽만 고쳐지지 않게) */
+  function isInApp() {
+    var ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua)) return true;
+    if (/iPhone|iPad|iPod/i.test(ua) && !/Safari\//i.test(ua)) return true;
+    if (/;\s*wv\)/i.test(ua)) return true;
+    return false;
+  }
+
   function signIn() {
     if (!backendOn()) return Promise.reject(new Error('off'));
     setCtaBusy(true);
@@ -495,14 +507,21 @@
       var auth = FB.auth, authM = FB.authM;
       var provider = new authM.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      if (isInApp()) { trace('signin: inapp → redirect'); return authM.signInWithRedirect(auth, provider); }
       return authM.signInWithPopup(auth, provider).catch(function (err) {
         var code = (err && err.code) || '';
-        /* 팝업이 막히는 환경(아이폰 사파리 등)은 리디렉션으로 넘긴다 */
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          return authM.signInWithRedirect(auth, provider);
+        /* 사용자가 창을 닫은 것 — 잠깐 기다려 보고 아니면 조용히 취소한다 */
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return waitUser(2500).then(function (ok) { if (!ok) return; });
         }
-        /* 팝업이 결과를 놓쳐도 로그인 자체는 끝난 경우가 있다 — 잠깐 기다려 본다 */
-        return waitUser(4000).then(function (ok) { if (!ok) throw err; });
+        /* 팝업이 결과를 놓쳐도 로그인 자체는 끝난 경우가 있다 — 아주 잠깐 먼저 본다 */
+        return waitUser(1200).then(function (ok) {
+          if (ok) return;
+          /* 그 밖의 어떤 팝업 오류든(인앱 웹뷰의 internal-error·popup-blocked 등) 리디렉션으로 넘긴다.
+             리디렉션은 이 창이 그대로 구글 화면에 갔다 돌아오므로 웹뷰에서 더 안전하다. */
+          trace('signin: popup ' + (code || 'error') + ' → redirect');
+          return authM.signInWithRedirect(auth, provider).catch(function () { throw err; });
+        });
       });
     }).then(function () {
       setCtaBusy(false);
@@ -917,6 +936,7 @@
     open: function () { open('api'); },
     close: close,
     signIn: signIn,
+    isInApp: isInApp,
     signOut: signOut,
     refresh: function () { paintAll(); },
     copy: copy,
