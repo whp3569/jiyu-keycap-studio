@@ -14,6 +14,7 @@
 body{margin:0;background:var(--ps-cream);font-family:var(--ps-body);color:var(--ps-ink);font-size:15px;line-height:1.65;word-break:keep-all;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
 .top{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;font-size:12px;font-weight:800;color:var(--ps-deep)}
+.top>a{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
 .top nav{margin-left:auto;display:flex;gap:2px;color:var(--ps-dim);font-weight:700}
 .top nav a{padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
 main{max-width:720px;margin:0 auto;padding:0 16px 56px}
@@ -45,8 +46,25 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
 .acts2 .btn{height:44px;font-size:12.5px;padding:0 4px}
 .last{font-size:11.5px;color:#6E5C68;margin:6px 0 0}
 .empty{text-align:center;padding:24px 8px;color:#6E5C68;font-size:13px}
+.apcard{border-top:1px solid #EFE4DB;padding:12px 0}
+.apcard:first-child{border-top:0;padding-top:0}
+.aphead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aphead b{font-size:14.5px}
+.apbadge{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;font-weight:800;
+  background:#FBEDF3;color:#8F4162;border:1px solid #EFD3DF}
+.apbadge.ok{background:#EDF6F0;color:#2F6B52;border-color:#CFE3D6}
+.apbadge.gray{background:#F6F1EC;color:#6E5C68;border-color:#E7DAD2}
+.apbadge.warn{background:#FFF3E8;color:#8A5323;border-color:#F0D9BF}
+.apbadge.dim{background:#F2EFF2;color:#6E5C68;border-color:#E1D8E2}
+.apbadge.lilac{background:#F1EEFB;color:#5A4784;border-color:#DCD3F2}
+.apmeta{font-size:12px;color:#6E5C68;margin:6px 0 0}
+.apmeta b{color:#4C3444}
+.apiv{margin-top:6px;font-size:12.5px;font-weight:800;color:#8F4162}
+.apopen{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:12.5px;font-weight:800;
+  color:var(--ps-deep);text-decoration:underline}
+.mailnote{font-size:11.5px;color:#7A6470;margin-top:8px;line-height:1.6}
 .foot{font-size:11.5px;color:#6E5C68;text-align:center;margin-top:24px}
-.foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline}
+.foot a{color:var(--ps-deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .hide{display:none !important}
 #printArea{display:none}
 @page{size:A4 portrait;margin:15mm}
@@ -89,6 +107,13 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
     <div id="list"></div>
     <p class="msg" id="listMsg"></p>
 
+    <div id="appBox" class="card" hidden>
+      <h2 style="font-size:19px;margin:0 0 4px">내 지원서</h2>
+      <p class="sub">이메일로 로그인하면, 그 이메일로 접수한 영업 파트너 지원의 상태·면접 일정을 볼 수 있어요.</p>
+      <div id="appList" style="margin-top:12px"></div>
+      <p class="mailnote">문자 안내는 연결 전이라 메일과 이 화면으로 알려 드립니다.</p>
+    </div>
+
     <details class="card" id="claimBox" style="margin-top:16px">
       <summary style="font-size:13.5px;font-weight:800;cursor:pointer;min-height:32px">다른 이메일로 계약하셨나요?</summary>
       <p class="sub" style="margin-top:8px">계약서에 적힌 이름과 핸드폰 번호를 넣으면 그 계약을 이 이메일에 연결합니다.</p>
@@ -103,6 +128,7 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
   <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../view/">계약서 보기</a></p>
 </main>
 <div id="printArea"></div>
+<script src="../../assets/apply-store.js?v=1.0"></script>
 <script src="../../assets/contract-store.js?v=7.84.4"></script>
 <script>
 (function () {
@@ -163,9 +189,48 @@ input[type=email],#cName,#cPhone{width:100%;height:48px;border:1px solid #E7DAD2
       });
       $('list').innerHTML = PC.myCardsHTML(items);
       PC.bindList($('list'), { docs: docs });
+      renderApps(u.email);
     } catch (e) {
       msg($('listMsg'), (e && e.message) || '목록을 불러오지 못했어요.');
+      renderApps(u.email);
     }
+  }
+
+  /* 내 지원서 — applicants/{email}/items 색인으로 본인 것만 읽는다.
+     가린 이름·지역·상태만 보여 주고, 자세히는 확인 주소 화면에서 본다. */
+  var AP = window.ParisApply;
+  function appTone(st) {
+    if (st === 'pass') return 'ok';
+    if (st === 'hold') return 'warn';
+    if (st === 'fail') return 'dim';
+    if (st === 'interview') return 'lilac';
+    if (st === 'review') return 'gray';
+    return '';
+  }
+  function renderApps(email) {
+    if (!AP) return;
+    var box = $('appBox');
+    box.hidden = false;
+    $('appList').innerHTML = '<p class="sub">불러오는 중…</p>';
+    AP.mine(email).then(function (rows) {
+      if (!rows.length) {
+        $('appList').innerHTML = '<p class="sub">이 이메일로 접수된 지원서가 없어요. 지원할 때 다른 이메일을 적으셨다면 <a href="../../careers/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">지원서 화면</a>에서 확인 주소로 볼 수 있어요.</p>';
+        return;
+      }
+      $('appList').innerHTML = rows.map(function (a) {
+        var st = a.status || 'new';
+        var when = a.atMs ? new Date(Number(a.atMs)).toLocaleDateString('ko-KR') : '';
+        return '<div class="apcard">' +
+          '<div class="aphead"><span class="apbadge ' + appTone(st) + '">' + AP.esc(AP.statusLabel(st)) + '</span>' +
+          '<b>' + AP.esc(AP.maskName(a.name)) + ' 님</b></div>' +
+          '<p class="apmeta">' + AP.esc(when) + ' 접수 · ' + AP.esc(a.area || '') + '</p>' +
+          (a.interviewAt ? '<p class="apiv">면접 ' + AP.esc(AP.fmtWhen(a.interviewAt)) + '</p>' : '') +
+          '<a class="apopen" href="../../careers/status/?t=' + encodeURIComponent(a._id) + '">내 지원 확인 화면 열기 ›</a>' +
+        '</div>';
+      }).join('');
+    }).catch(function (e) {
+      $('appList').innerHTML = '<p class="sub">' + (e && e.message ? AP.esc(e.message) : '지원서를 불러오지 못했어요.') + '</p>';
+    });
   }
 
   boot();

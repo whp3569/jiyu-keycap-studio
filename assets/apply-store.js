@@ -1,0 +1,441 @@
+/* PARIS STUDIO — 지원서 접수·열람 (v1, 2026-11-29)
+   ─────────────────────────────────────────────────────────────
+   · 지원은 회원가입 없이 익명으로 접수한다. 저장 경로 applications/{token}.
+     token 은 추측할 수 없는 24자(96비트) — 주소를 아는 사람은 그 지원서 하나만 읽는다.
+   · 목록(list)은 운영자(whp3569@gmail.com)만. 지원자 본인은
+     applicants/{email}/items/{token} 색인으로 자기 지원서만 본다(로그인 필요).
+   · 이메일 로그인은 계약서 화면(assets/contract-store.js)과 같은 저장키를 쓴다 —
+     한 번 로그인하면 /contract/my/ 에서 계약서와 지원서를 함께 본다.
+   · 저장하는 것: 여기 적힌 다섯 칸 + 동의·가입희망·상태·면접일·메모·메일기록.
+     브라우저·IP·기기 정보는 보내지도 저장하지도 않는다.
+   설정: data/account.config.json 의 firebase, data/careers.config.json 의 문구·연락처.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  if (window.ParisApply) return;
+
+  var SCRIPT = document.currentScript;
+  var ROOT = (SCRIPT && SCRIPT.src) ? new URL(SCRIPT.src, location.href).pathname.replace(/assets\/apply-store\.js.*$/, '') : '../';
+  var KEY = 'paris-contract-auth-v1';      /* contract-store.js 와 같은 로그인 */
+  var STORE = { cfg: null, fb: null, ready: null, user: null };
+
+  /* ---------- 상태 이름 ---------- */
+  var STATUS = [
+    { id: 'new', label: '신규', tone: 'rose' },
+    { id: 'review', label: '검토', tone: 'gray' },
+    { id: 'interview', label: '면접', tone: 'lilac' },
+    { id: 'pass', label: '합격', tone: 'ok' },
+    { id: 'hold', label: '보류', tone: 'warn' },
+    { id: 'fail', label: '불합격', tone: 'dim' }
+  ];
+  var NEXT_STAGE = { new: 0, review: 1, interview: 2, hold: 2, pass: 3, fail: 3 };
+  var MAIL_KIND = { pass: '합격 안내', interview: '면접 안내', hold: '보류 안내' };
+
+  /* ---------- 작은 도구 ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c];
+    });
+  }
+  function hex(b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function randomToken() {
+    var a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return hex(a);                        /* 24자 */
+  }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function ts(v) { return v ? String(v).replace('T', ' ').slice(0, 16) : ''; }
+  function statusLabel(id) {
+    for (var i = 0; i < STATUS.length; i++) if (STATUS[i].id === id) return STATUS[i].label;
+    return '신규';
+  }
+  function statusPlan(id) {
+    var base = 2;
+    var p = NEXT_STAGE[id];
+    return (p == null ? 0 : p);
+  }
+  /* 이름은 첫 글자만, 연락처는 가운데, 메일은 앞 세 글자만 */
+  function maskName(s) {
+    var v = String(s || '').trim();
+    if (!v) return '';
+    if (v.length === 1) return v;
+    if (v.length === 2) return v[0] + '○';
+    return v[0] + new Array(v.length - 1).join('○');
+  }
+  function maskPhone(s) {
+    var d = String(s || '').replace(/[^0-9]/g, '');
+    if (d.length < 7) return '****';
+    return d.slice(0, 3) + '-****-' + d.slice(-4);
+  }
+  function maskEmail(s) {
+    var v = String(s || '');
+    var at = v.indexOf('@');
+    if (at < 1) return v ? v.slice(0, 2) + '***' : '';
+    return v.slice(0, Math.min(3, at)) + '***' + v.slice(at);
+  }
+  function mailToURL(to, subject, body) {
+    return 'mailto:' + encodeURIComponent(to || '') +
+      '?subject=' + encodeURIComponent(subject || '') +
+      '&body=' + encodeURIComponent(body || '');
+  }
+
+  /* ---------- 설정 ---------- */
+  function loadJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function init() {
+    if (STORE.ready) return STORE.ready;
+    STORE.ready = Promise.all([loadJSON(ROOT + 'data/account.config.json'), loadJSON(ROOT + 'data/careers.config.json')])
+      .then(function (r) {
+        var acc = r[0] || {}, cc = r[1] || {};
+        STORE.fb = (acc.on !== false && acc.firebase && acc.firebase.projectId && acc.firebase.apiKey) ? acc.firebase : null;
+        STORE.cfg = cc;
+        STORE.user = readAuth();
+        return STORE;
+      });
+    return STORE.ready;
+  }
+  function project() { return STORE.fb ? STORE.fb.projectId : ''; }
+  function key() { return STORE.fb ? STORE.fb.apiKey : ''; }
+  function fsURL(path) {
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    return 'https://firestore.googleapis.com/v1/projects/' + project() + '/databases/(default)/documents/' + path + sep + 'key=' + encodeURIComponent(key());
+  }
+  function authHeader() {
+    var u = STORE.user;
+    return (u && u.idToken && u.exp > Date.now() + 30000) ? { Authorization: 'Bearer ' + u.idToken } : {};
+  }
+  function cfgPhone() { return (STORE.cfg && STORE.cfg.phone) || '010-8182-3375'; }
+  function cfgMail() { return (STORE.cfg && STORE.cfg.mail) || 'pariscafelive@gmail.com'; }
+  function reviewDays() { var n = Number((STORE.cfg || {}).review_days); return n > 0 ? n : 1; }
+
+  /* ---------- Firestore 값 변환 ---------- */
+  function enc(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'string') return { stringValue: v };
+    if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+    if (typeof v === 'object') {
+      var f = {};
+      Object.keys(v).forEach(function (k) { f[k] = enc(v[k]); });
+      return { mapValue: { fields: f } };
+    }
+    return { stringValue: String(v) };
+  }
+  function dec(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('booleanValue' in v) return !!v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return v.timestampValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
+    if ('mapValue' in v) {
+      var o = {}, f = v.mapValue.fields || {};
+      Object.keys(f).forEach(function (k) { o[k] = dec(f[k]); });
+      return o;
+    }
+    return null;
+  }
+  function docData(doc) {
+    if (!doc || !doc.fields) return null;
+    var o = {}, f = doc.fields;
+    Object.keys(f).forEach(function (k) { o[k] = dec(f[k]); });
+    o._id = String(doc.name || '').split('/').pop();
+    return o;
+  }
+  function putDoc(path, data) {
+    var body = { fields: {} };
+    Object.keys(data).forEach(function (k) { body.fields[k] = enc(data[k]); });
+    return fetch(fsURL(path), {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.json().catch(function () { return null; }).then(function (j) {
+          var st = (j && j.error && j.error.status) || ('HTTP ' + res.status);
+          throw new Error(st);
+        });
+      }
+      return res.json();
+    });
+  }
+  function patchDoc(path, fields, authed) {
+    var mask = Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + encodeURIComponent(k); }).join('&');
+    var body = { fields: {} };
+    Object.keys(fields).forEach(function (k) { body.fields[k] = enc(fields[k]); });
+    var opt = { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    if (authed) {
+      return refresh().then(function () {
+        opt.headers = Object.assign({}, opt.headers, authHeader());
+        return fetch(fsURL(path + '?' + mask), opt);
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+    return fetch(fsURL(path + '?' + mask), opt).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+  function delDoc(path) {
+    return refresh().then(function () {
+      return fetch(fsURL(path), { method: 'DELETE', headers: authHeader() });
+    }).then(function (res) {
+      if (!res.ok && res.status !== 404) throw new Error('HTTP ' + res.status);
+      return true;
+    });
+  }
+
+  /* ---------- 인증 (contract-store.js 와 같은 방식·같은 저장키) ---------- */
+  function readAuth() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!o || !o.email) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function writeAuth(o) {
+    try { o ? localStorage.setItem(KEY, JSON.stringify(o)) : localStorage.removeItem(KEY); } catch (e) {}
+    STORE.user = o;
+  }
+  function itURL(method) { return 'https://identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=' + encodeURIComponent(key()); }
+  function continueURL(next) { return location.origin + ROOT + String(next || 'contract/my/').replace(/^\//, ''); }
+  function sendLink(email, next) {
+    return init().then(function () {
+      if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+      return fetch(itURL('sendOobCode'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestType: 'EMAIL_SIGNIN', email: email, continueUrl: continueURL(next), canHandleCodeInApp: true })
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (j) {
+        if (!res.ok) throw new Error((j && j.error && j.error.message) || ('메일을 보내지 못했어요 (HTTP ' + res.status + ')'));
+        try { localStorage.setItem('paris-contract-email', email); } catch (e) {}
+        return true;
+      });
+    });
+  }
+  function completeLink() {
+    return init().then(function () {
+      var q = new URLSearchParams(location.search);
+      var code = q.get('oobCode');
+      if (!code || q.get('mode') !== 'signIn') return null;
+      var email = '';
+      try { email = localStorage.getItem('paris-contract-email') || ''; } catch (e) {}
+      if (!email) return { error: '이 링크를 연 브라우저에서 다시 로그인을 시작해 주세요.' };
+      return fetch(itURL('signInWithEmailLink'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, oobCode: code })
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (j) {
+          if (!res.ok) return { error: '링크가 만료됐어요. 다시 받아 주세요.' };
+          writeAuth({ email: String(j.email || email).toLowerCase(), idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 });
+          try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+          return { ok: true, email: STORE.user.email };
+        });
+      });
+    });
+  }
+  function refresh() {
+    var u = STORE.user;
+    if (!u || !u.refreshToken) return Promise.resolve(null);
+    if (u.exp > Date.now() + 30000) return Promise.resolve(u);
+    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(key()), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ grant_type: 'refresh_token', refresh_token: u.refreshToken })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (j) {
+        if (!res.ok || !j || !j.id_token) { writeAuth(null); return null; }
+        writeAuth({ email: u.email, idToken: j.id_token, refreshToken: j.refresh_token || u.refreshToken, exp: Date.now() + Number(j.expires_in || 3600) * 1000 });
+        return STORE.user;
+      });
+    }).catch(function () { return null; });
+  }
+  function logout() { writeAuth(null); }
+  function user() { return STORE.user; }
+  function isOperator() {
+    var u = STORE.user;
+    return !!(u && String(u.email || '').toLowerCase() === 'whp3569@gmail.com');
+  }
+
+  /* ---------- 접수 ---------- */
+  function save(form, v) {
+    return init().then(function () {
+      if (!STORE.fb) throw new Error('접수 연결이 아직 없어요.');
+      var token = randomToken();
+      var now = new Date();
+      var data = {
+        schema: 1, form: String(form || 'careers'), token: token,
+        atMs: now.getTime(), day: ymd(now),
+        name: String(v.name || '').trim().slice(0, 40),
+        phone: String(v.phone || '').trim().slice(0, 24),
+        email: String(v.email || '').trim().toLowerCase().slice(0, 80),
+        area: String(v.area || '').trim().slice(0, 40),
+        intro: String(v.intro || '').trim().slice(0, 60),
+        agree: true,
+        wantAccount: !!v.wantAccount,
+        status: 'new', interviewAt: null, memo: '',
+        mailLog: [],
+        createdAt: now.toISOString()
+      };
+      return putDoc('applications/' + token, data).then(function () {
+        var out = { token: token, url: statusURL(token), indexed: false, email: data.email };
+        if (!data.email) return out;
+        /* 본인 확인용 색인 — 실패해도 접수는 그대로 둔다(주소로는 볼 수 있다). */
+        return putDoc('applicants/' + encodeURIComponent(data.email) + '/items/' + token, {
+          schema: 1, form: data.form, token: token, email: data.email,
+          name: data.name, atMs: data.atMs, day: data.day, status: 'new'
+        }).then(function () { out.indexed = true; return out; })
+          .catch(function () { return out; });
+      });
+    });
+  }
+  function statusURL(token) { return location.origin + ROOT + 'careers/status/?t=' + encodeURIComponent(token); }
+
+  /* ---------- 읽기 ---------- */
+  function get(token) {
+    return init().then(function () {
+      if (!STORE.fb || !token) return null;
+      return fetch(fsURL('applications/' + encodeURIComponent(token))).then(function (res) {
+        if (res.status === 404) return null;
+        if (!res.ok) return null;
+        return res.json().then(docData);
+      });
+    }).catch(function () { return null; });
+  }
+  function runQuery(collection, opt) {
+    return refresh().then(function () {
+      if (!STORE.fb || !STORE.user) return { error: 'nologin' };
+      var url = 'https://firestore.googleapis.com/v1/projects/' + project() + '/databases/(default)/documents:runQuery?key=' + encodeURIComponent(key());
+      var sq = { from: [{ collectionId: collection }], limit: (opt && opt.limit) || 500 };
+      if (opt && opt.orderBy) sq.orderBy = opt.orderBy;
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + STORE.user.idToken },
+        body: JSON.stringify({ structuredQuery: sq })
+      }).then(function (res) {
+        if (!res.ok) return res.json().catch(function () { return null; }).then(function (j) {
+          return { error: (j && j.error && j.error.status) || ('HTTP ' + res.status) };
+        });
+        return res.json().catch(function () { return []; }).then(function (arr) {
+          return { docs: (arr || []).filter(function (x) { return x && x.document; }).map(function (x) { return docData(x.document); }) };
+        });
+      });
+    });
+  }
+  function list() {
+    return runQuery('applications', { limit: 1000, orderBy: [{ field: { fieldPath: 'atMs' }, direction: 'DESCENDING' }] });
+  }
+  function mine(email) {
+    return refresh().then(function () {
+      var u = STORE.user;
+      if (!u) return [];
+      var em = String(email || u.email || '').toLowerCase();
+      return fetch(fsURL('applicants/' + encodeURIComponent(em) + '/items'), { headers: authHeader() }).then(function (res) {
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error('목록을 불러오지 못했어요 (HTTP ' + res.status + ')');
+        return res.json().then(function (j) {
+          var rows = (j.documents || []).map(docData).filter(Boolean);
+          return Promise.all(rows.map(function (it) {
+            return get(it.token).then(function (d) { return d ? Object.assign({}, d, { _id: it.token }) : null; });
+          })).then(function (full) { return full.filter(Boolean); });
+        });
+      });
+    });
+  }
+
+  /* ---------- 운영자 동작 ---------- */
+  function setStatus(token, status) {
+    if (!isOperator()) return Promise.reject(new Error('운영자만 바꿀 수 있어요.'));
+    return patchDoc('applications/' + encodeURIComponent(token), { status: status }, true);
+  }
+  function setInterview(token, iso) {
+    if (!isOperator()) return Promise.reject(new Error('운영자만 바꿀 수 있어요.'));
+    return patchDoc('applications/' + encodeURIComponent(token), { interviewAt: iso || null }, true);
+  }
+  function setMemo(token, memo) {
+    if (!isOperator()) return Promise.reject(new Error('운영자만 저장할 수 있어요.'));
+    return patchDoc('applications/' + encodeURIComponent(token), { memo: String(memo || '').slice(0, 1000) }, true);
+  }
+  function logMail(token, app, entry) {
+    if (!isOperator()) return Promise.reject(new Error('운영자만 기록할 수 있어요.'));
+    var prev = Array.isArray(app.mailLog) ? app.mailLog.slice(-4) : [];
+    var list2 = prev.concat([{ kind: entry.kind, atMs: Date.now(), to: String(entry.to || '') }]).slice(-5);
+    return patchDoc('applications/' + encodeURIComponent(token), { mailLog: list2 }, true);
+  }
+  function remove(token) {
+    if (!isOperator()) return Promise.resolve({ ok: false, error: '운영자만 지울 수 있어요.' });
+    return get(token).then(function (d) {
+      if (!d) return { ok: false, error: '이미 지운 지원서예요.' };
+      var em = String(d.email || '').toLowerCase();
+      var p = em
+        ? delDoc('applicants/' + encodeURIComponent(em) + '/items/' + encodeURIComponent(token)).catch(function () {})
+        : Promise.resolve();
+      return p.then(function () { return delDoc('applications/' + encodeURIComponent(token)); })
+        .then(function () { return { ok: true, name: d.name || '' }; })
+        .catch(function (e) { return { ok: false, error: '지우지 못했어요 (' + (e && e.message) + ')' }; });
+    });
+  }
+
+  /* ---------- 메일 문구 (초안·복사용) ---------- */
+  function fmtWhen(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + w + ') ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function mailFor(kind, app) {
+    var name = String((app && app.name) || '지원자');
+    var when = fmtWhen(app && app.interviewAt);
+    var days = reviewDays();
+    var phone = cfgPhone();
+    var company = 'PARIS STUDIO';
+    if (kind === 'pass') {
+      return {
+        subject: '[PARIS STUDIO] 영업 파트너 지원 결과 안내',
+        body: name + ' 님, 안녕하세요.\n' + company + ' 영업 파트너 지원에 함께해 주셔서 감사합니다.\n\n' +
+          '검토 결과, ' + name + ' 님을 영업 파트너로 모시고자 합니다.\n' +
+          '다음 단계(계약 조건·일정 안내)는 이 메일에 회신해 주시면 담당자가 이어서 안내드리겠습니다.\n\n' +
+          '문의: ' + phone + '\n\n' + company
+      };
+    }
+    if (kind === 'interview') {
+      return {
+        subject: '[PARIS STUDIO] 면접 일정 안내',
+        body: name + ' 님, 안녕하세요.\n' + company + ' 영업 파트너 지원에 감사드립니다.\n\n' +
+          '아래 일정으로 면접을 진행하고자 합니다.\n' +
+          '· 일시: ' + (when || '담당자와 협의') + '\n' +
+          '· 방식·장소: 회신해 주시면 알려 드립니다.\n\n' +
+          '가능한 시간이 다르시면 이 메일에 회신해 주세요. 다시 맞추겠습니다.\n' +
+          '문의: ' + phone + '\n\n' + company
+      };
+    }
+    return {
+      subject: '[PARIS STUDIO] 지원서 검토 결과 안내',
+      body: name + ' 님, 안녕하세요.\n' + company + ' 영업 파트너 지원에 감사드립니다.\n\n' +
+        '보내 주신 지원서를 검토했습니다. 지금 바로 다음 단계로 진행하기 어려워, ' +
+        '일정을 두고 다시 연락드리는 편이 좋을 것 같습니다.\n' +
+        '자료는 ' + ((STORE.cfg && STORE.cfg.retention_months) || 3) + '개월 보관한 뒤 파기하며, 그 전에 다시 지원하셔도 됩니다.\n\n' +
+        '문의: ' + phone + '\n\n' + company
+    };
+  }
+
+  window.ParisApply = {
+    init: init, get store() { return STORE; }, ROOT: ROOT,
+    STATUS: STATUS, MAIL_KIND: MAIL_KIND,
+    statusLabel: statusLabel, statusPlan: statusPlan,
+    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator },
+    save: save, get: get, list: list, mine: mine,
+    setStatus: setStatus, setInterview: setInterview, setMemo: setMemo, logMail: logMail, remove: remove,
+    mailFor: mailFor, mailToURL: mailToURL, fmtWhen: fmtWhen,
+    statusURL: statusURL, reviewDays: reviewDays, cfgPhone: cfgPhone, cfgMail: cfgMail,
+    maskName: maskName, maskPhone: maskPhone, maskEmail: maskEmail,
+    esc: esc, ts: ts, ymd: ymd
+  };
+})();

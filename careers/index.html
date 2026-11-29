@@ -48,7 +48,7 @@ p{margin:0}
 @media (max-width:420px){
   .quick-apply{gap:7px}
   .quick-apply .qa-note{font-size:10.5px}
-  .quick-apply a{height:42px;padding:0 15px;font-size:14.5px}
+  .quick-apply a{min-height:44px;padding:0 15px;font-size:14.5px}
 }
 .comic-wrap{margin-top:16px}
 .comic-wrap img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 18px 36px -32px rgba(80,40,55,.9)}
@@ -96,8 +96,8 @@ h2.f{font-size:20px;margin-bottom:2px}
 .fld{display:block;margin-bottom:10px}
 .fld span{display:block;font-size:11.5px;font-weight:800;color:#6B5A76;margin-bottom:5px}
 .fld span i{font-style:normal;font-weight:600;color:var(--dim)}
-.fld input[type=text],.fld input[type=tel],.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:#FFFDF8;
-  padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.fld input[type=text],.fld input[type=tel],.fld input[type=email],.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:#FFFDF8;
+  padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);min-height:44px}
 .fld textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:700;color:#6B5A76}
@@ -121,22 +121,31 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .receipt.on{display:block}
 .receipt h2{font-size:20px;color:var(--deep)}
 .receipt p{font-size:13px;color:var(--ink2);margin-top:8px}
-.receipt ol{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);line-height:1.8}
+.receipt ol{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink2);line-height:1.8}
+.rlink{margin-top:16px;padding:16px;border:1px solid var(--line2);border-radius:14px;background:#FFF9F4}
+.rlink-t{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--deep);letter-spacing:.04em}
+.rlink a{display:block;font-size:12.5px;font-weight:700;color:var(--ink);word-break:break-all;line-height:1.6}
+.rlink .acts{margin-top:8px}
+.rlink .note{margin-top:8px}
+.rlink .acctbtn{min-height:44px;padding:0 16px;border:0;border-radius:11px;background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font:inherit;font-size:13px;font-weight:800}
+.rlink .acctbtn[disabled]{opacity:.55}
+.mailline{margin-top:12px;padding:12px;border-radius:10px;background:#FFF7F2;border:1px solid var(--line2);font-size:12px;color:var(--ink2);line-height:1.65}
+.mailline b{color:var(--deep)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.acts a,.acts button{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-size:12.5px;font-weight:800;
+.acts a,.acts button{min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-size:12.5px;font-weight:800;
   color:var(--ink2);display:inline-flex;align-items:center}
 .note{font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.7}
 .share-inline{display:flex;justify-content:center;margin:8px 0 0}
 .hero-share{display:inline-flex;align-items:center;gap:4px;margin:0;
   appearance:none;border:1px solid rgba(0,0,0,.06);background:#FEE500;color:#3C1E1E;
-  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:6px 14px;border-radius:999px;cursor:pointer}
+  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:44px}
 .hero-share:active{filter:brightness(.95)}
 .share-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
   margin:18px 0 6px;padding:14px 4px 0;border-top:1px solid var(--line);text-align:center}
 .share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px;white-space:nowrap}
 .share-row button{appearance:none;border:1px solid rgba(0,0,0,.07);background:#FEE500;color:#3C1E1E;
   font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;
-  cursor:pointer;white-space:nowrap;max-width:100%}
+  cursor:pointer;white-space:nowrap;max-width:100%;min-height:44px}
 .share-row button:active{filter:brightness(.95)}
 .share-row .sh-done{font-size:11px;color:var(--rose);font-weight:700}
 #form.collapsed{display:none}
@@ -153,7 +162,13 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   #form.sheet{left:50%;right:auto;transform:translateX(-50%);width:min(560px,94vw);bottom:auto;top:7vh;
     border-radius:18px;max-height:86vh}
 }
-.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+.foot{margin-top:26px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+.foot a{min-height:44px;display:inline-flex;align-items:center}
+#__legal a{min-height:44px;display:inline-flex;align-items:center}
+#__legal a,#__legal button{min-height:44px}
+#__legal .__sns-b{display:inline-flex;align-items:center}
+.top a{min-height:44px;display:inline-flex;align-items:center}
+.top nav a{min-height:44px;display:inline-flex;align-items:center}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(30,20,28,.45)}
 .modal.on{display:flex}
 .modal .c{width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--cream);border-radius:18px;padding:12px}
@@ -204,8 +219,16 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
         고정급이 없고, 성사된 건에 대한 보상으로 정산하는 업무위탁 계약임을 이해했습니다. 근무 시간·장소·방법은 제가 정합니다.</div>
     </label>
 
+    <label class="consent">
+      <input id="fAccount" type="checkbox">
+      <div><b>담당자 계정도 함께 만들기 (선택)</b><br>
+        체크하시면 위에 적은 이메일로 <b>본인 확인 메일이 한 번</b> 갑니다. 메일의 링크를 누르면 담당자 계정이 연결되어 마이페이지에서 내 지원 상태를 볼 수 있습니다. 체크하지 않아도 지원은 그대로 접수됩니다.</div>
+    </label>
+
     </div>
-    <p class="formguide" id="fGuide" hidden>누르면 <b>지원서가 새 창</b>에서 열립니다. Google Forms로 접수되고, 검토는 <b>하루</b>·보관은 3개월입니다. <a href="../privacy/">개인정보처리방침</a></p>
+    <button class="submit" id="fSubmit" type="submit">지원서 접수하기</button>
+    <p class="mailline">문자 안내는 연결 전이라 <b>메일과 확인 화면</b>으로 알려 드립니다. 검토는 <b>하루</b> 안에, 지원서는 <b>3개월</b> 뒤 파기합니다.</p>
+    <p class="formguide" id="fGuide" hidden></p>
     <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
   </form>
 
@@ -215,14 +238,25 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <ol>
       <li>영업 쪽에서 확인하고 <b>하루 안에</b> 연락드립니다.</li>
       <li>연락이 오지 않으면 <a href="tel:01081823375" style="font-weight:800">010-8182-3375</a>로 전화 주세요.</li>
-      <li>사진을 보내고 싶으시면 문자로 한 장 보내 주시면 됩니다.</li>
     </ol>
+    <div class="rlink">
+      <p class="rlink-t">내 지원 확인 주소</p>
+      <a id="rLink" href="#" target="_blank" rel="noopener"></a>
+      <div class="acts"><button id="rCopyLink" type="button">주소 복사</button></div>
+      <p class="note">이 주소를 아는 사람만 이 지원서 하나를 볼 수 있어요. 나중에 다시 보시려면 저장해 두세요.</p>
+    </div>
+    <div class="rlink" id="rAcct" hidden>
+      <p class="rlink-t">담당자 계정</p>
+      <p class="note" style="margin:0 0 8px">본인 확인 메일을 한 번 받으면, 그 메일의 링크로 계정이 연결됩니다. 마이페이지에서 지원 상태를 볼 수 있어요.</p>
+      <button class="acctbtn" id="rSendMail" type="button">본인 확인 메일 받기</button>
+      <p class="note" id="rMailMsg" role="status" aria-live="polite"></p>
+    </div>
+    <p class="mailline">문자 안내는 연결 전이라 <b>메일과 이 화면</b>으로 알려 드립니다. 면접 일정과 결과도 같은 곳에서 보실 수 있어요.</p>
     <div class="acts">
       <a href="tel:01081823375">전화 걸기</a>
       <button id="rCopy" type="button">내 지원 내용 복사</button>
       <a href="../contact/">문의 남기기</a>
     </div>
-    <p class="note">지원 내용은 이 기기에만 저장됩니다. 폼 주소가 설정되면 그때는 해당 폼으로도 함께 접수됩니다.</p>
   </div>
 
 
@@ -286,6 +320,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 <footer class="foot"><span>© 2026 PARIS STUDIO</span><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../about/">소개</a></footer>
 
 <script src="../assets/site-info.js"></script>
+<script src="../assets/apply-store.js?v=1.0"></script>
 <script>
 (function () {
   'use strict';
@@ -335,29 +370,56 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     if (!$('fContract').checked) { $('fMsg').textContent = '업무위탁(성과 기반) 계약 조건을 확인해 주세요.'; $('fContract').focus(); return; }
     $('fMsg').textContent = '';
 
-    var rec = { at: new Date().toISOString(), name: name, phone: phone, email: email, area: area,
-      intro: intro, contract: 'commission_only', agree: $('fAgree').checked,
-      want_account: $('fAccount') ? $('fAccount').checked : false };
-    try { localStorage.setItem('paris-career-v1', JSON.stringify(rec)); } catch (e2) {}
-    try { if (window.ParisTrack) ParisTrack.track('career', { page: '/careers/' }); } catch (e3) {}
+    var wantAccount = !!($('fAccount') && $('fAccount').checked);
+    var btn = $('fSubmit');
+    if (!window.ParisApply) { $('fMsg').textContent = '접수 연결을 불러오지 못했어요. 잠시 뒤 새로 고침해 주세요.'; return; }
+    if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
+    $('fMsg').textContent = '접수 중이에요. 잠시만 기다려 주세요.';
 
-    $('rName').textContent = name + ' 님, 지원해 주셔서 감사합니다.';
-    $('form').hidden = true;
-    $('receipt').classList.add('on');
-    if (window.closeSheet) window.closeSheet();
-    setTimeout(function () { try { $('receipt').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {} }, 60);
-    var text = '[PARIS STUDIO 지원]\n이름: ' + name + '\n연락처: ' + phone +
-      (email ? '\n이메일: ' + email : '') + '\n활동 가능 지역: ' + area + '\n한 줄 소개: ' + intro + '\n시각: ' + rec.at;
-    $('rCopy').onclick = function () {
-      var ok = false;
-      try { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e4) {}
-      $('rCopy').textContent = ok ? '복사했어요' : '길게 눌러 복사해 주세요';
-    };
-    if (cfg.form_url) {
-      try { window.open(cfg.form_url, '_blank', 'noopener'); } catch (e5) {}
-    }
-    $('receipt').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.ParisApply.save('careers', {
+      name: name, phone: phone, email: email, area: area, intro: intro, wantAccount: wantAccount
+    }).then(function (r) {
+      if (btn) { btn.disabled = false; btn.textContent = '지원서 접수하기'; }
+      $('fMsg').textContent = '';
+      try { if (window.ParisTrack) ParisTrack.track('career', { page: '/careers/' }); } catch (e3) {}
+
+      $('rName').textContent = name + ' 님, 지원해 주셔서 감사합니다.';
+      $('rLink').href = r.url;
+      $('rLink').textContent = r.url;
+      $('rAcct').hidden = !wantAccount;
+      $('receipt').classList.add('on');
+      if (window.closeSheet) window.closeSheet();
+      setTimeout(function () { try { $('receipt').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }, 80);
+
+      var text = '[PARIS STUDIO 지원]\n이름: ' + name + '\n연락처: ' + phone +
+        (email ? '\n이메일: ' + email : '') + '\n활동 가능 지역: ' + area + '\n한 줄 소개: ' + intro + '\n확인 주소: ' + r.url;
+      $('rCopy').onclick = function () {
+        var ok = false;
+        try { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+          document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e4) {}
+        $('rCopy').textContent = ok ? '복사했어요' : '길게 눌러 복사해 주세요';
+      };
+      $('rCopyLink').onclick = function () {
+        var ok = false;
+        try { var ta2 = document.createElement('textarea'); ta2.value = r.url; ta2.style.cssText = 'position:fixed;opacity:0';
+          document.body.appendChild(ta2); ta2.select(); ok = document.execCommand('copy'); ta2.remove(); } catch (e6) {}
+        $('rCopyLink').textContent = ok ? '주소를 복사했어요' : '길게 눌러 복사해 주세요';
+      };
+      $('rSendMail').onclick = function () {
+        var b2 = $('rSendMail'); b2.disabled = true;
+        $('rMailMsg').textContent = '보내는 중…';
+        window.ParisApply.auth.sendLink(email).then(function () {
+          $('rMailMsg').textContent = '확인 메일을 보냈어요. 메일함에서 링크를 눌러 주세요. (5분 안에 쓰셔야 해요)';
+          b2.textContent = '다시 받기'; b2.disabled = false;
+        }).catch(function () {
+          $('rMailMsg').textContent = '메일을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+          b2.disabled = false;
+        });
+      };
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '지원서 접수하기'; }
+      $('fMsg').textContent = '접수하지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 010-8182-3375로 전화 주세요.';
+    });
   });
 })();
 

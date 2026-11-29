@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FBF4EA">
+<title>내 지원 확인 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/shell.css">
+<style>
+:root{--ap-cream:#FBF4EA;--ap-paper:#FFFDF8;--ap-rose:#B4577A;--ap-deep:#8F4162;--ap-ink:#33242C;
+  --ap-ink2:#4A3A44;--ap-dim:#7A6470;--ap-line:rgba(180,87,122,.18);--ap-line2:rgba(180,87,122,.32);
+  --ap-disp:"Jua",-apple-system,sans-serif;
+  --ap-body:"NanumGothic","Nanum Gothic",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none !important}
+body{margin:0;background:var(--ap-cream);color:var(--ap-ink);font-family:var(--ap-body);font-size:15px;line-height:1.7;
+  letter-spacing:-.2px;word-break:keep-all;-webkit-text-size-adjust:100%;
+  background-image:radial-gradient(720px 420px at 88% -10%, rgba(255,236,214,.7), transparent 62%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+.top{display:flex;align-items:center;gap:8px;min-height:56px;font-size:12px;font-weight:800;color:var(--ap-deep)}
+.top nav{margin-left:auto;display:flex;gap:8px;color:var(--ap-dim);font-weight:700}
+.top nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
+.top>a{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+h1{font-family:var(--ap-disp);font-weight:400;font-size:34px;line-height:1.25;margin:8px 0;letter-spacing:-.5px;color:var(--ap-deep)}
+h2{font-family:var(--ap-disp);font-weight:400;font-size:26px;line-height:1.3;margin:0 0 8px;letter-spacing:-.4px}
+p{margin:0}
+.sub{font-size:14px;color:var(--ap-dim);line-height:1.7}
+.card{background:var(--ap-paper);border:1px solid var(--ap-line);border-radius:22px;padding:24px 16px;margin-top:16px;
+  box-shadow:0 2px 10px rgba(51,36,44,.05)}
+.card.tight{border-radius:14px;padding:16px}
+.badge{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:8px;
+  font-size:12.5px;font-weight:800;background:#FBEDF3;color:var(--ap-deep);border:1px solid #EFD3DF}
+.badge.ok{background:#EDF6F0;color:#2F6B52;border-color:#CFE3D6}
+.badge.gray{background:#F6F1EC;color:#6E5C68;border-color:#E7DAD2}
+.badge.warn{background:#FFF3E8;color:#8A5323;border-color:#F0D9BF}
+.badge.dim{background:#F2EFF2;color:#6E5C68;border-color:#E1D8E2}
+.badge.lilac{background:#F1EEFB;color:#5A4784;border-color:#DCD3F2}
+.who{margin:12px 0 0;font-size:15px;color:var(--ap-ink2)}
+.who b{font-size:17px}
+.kv{margin:16px 0 0;display:grid;gap:8px}
+.kv div{display:flex;gap:12px;font-size:14px;padding-bottom:8px;border-bottom:1px solid #F3EAE3}
+.kv dt{flex:none;width:88px;color:var(--ap-dim);font-size:12.5px;font-weight:700;padding-top:1px}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--ap-ink2)}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steps li{position:relative;min-height:56px;border-radius:14px;border:1px solid var(--ap-line);background:#FFF9F4;
+  padding:8px;font-size:11.5px;font-weight:800;color:var(--ap-dim);line-height:1.45}
+.steps li b{display:block;font-family:var(--ap-disp);font-weight:400;font-size:15px;color:#B3A0AB;margin-bottom:2px}
+.steps li.on{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff;box-shadow:0 10px 20px -16px rgba(120,50,80,.9)}
+.steps li.on b{color:#FFE3EE}
+.steps li.done{background:#FBEDF3;border-color:#EFD3DF;color:var(--ap-deep)}
+.steps li.done b{color:var(--ap-rose)}
+.iv{margin-top:16px;padding:16px;border:1px solid var(--ap-line2);border-radius:14px;background:#FFF7F2}
+.iv .t{font-size:11.5px;font-weight:800;color:var(--ap-deep);letter-spacing:.04em}
+.iv .when{font-family:var(--ap-disp);font-weight:400;font-size:22px;line-height:1.35;color:var(--ap-ink);margin-top:4px}
+.mailline{margin-top:16px;padding:12px;border-radius:8px;background:#FFF7F2;border:1px solid var(--ap-line2);
+  font-size:12.5px;color:var(--ap-ink2);line-height:1.65}
+.mailline b{color:var(--ap-deep)}
+.acts{display:grid;gap:8px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1px solid #E7DAD2;
+  background:#fff;font:inherit;font-size:14px;font-weight:800;color:var(--ap-ink2);padding:0 16px;text-align:center}
+.btn.pri{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.note{font-size:11.5px;color:var(--ap-dim);margin-top:12px;line-height:1.7}
+.foot{margin-top:24px;padding-top:8px;border-top:1px solid var(--ap-line);font-size:11.5px;color:var(--ap-dim);text-align:center}
+.foot a{color:var(--ap-deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.msg{font-size:13px;color:#B4364A;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">‹ 영업 파트너</a>
+    <nav><a href="../../contract/my/">마이</a><a href="../../contact/">문의</a></nav>
+  </div>
+
+  <h1>내 지원 확인</h1>
+  <p class="sub" id="lead">접수하실 때 받은 확인 주소로 열리는 화면입니다.</p>
+
+  <div class="card" id="loading"><p class="sub">불러오는 중…</p></div>
+
+  <div class="card" id="none" hidden>
+    <h2>주소를 확인해 주세요</h2>
+    <p class="sub">확인 주소가 없거나 만료됐어요. 접수 완료 화면에서 받은 주소를 그대로 열어 주세요.</p>
+    <div class="acts">
+      <a class="btn pri" href="../">지원서 화면으로</a>
+      <a class="btn" href="tel:01081823375">010-8182-3375로 전화</a>
+    </div>
+  </div>
+
+  <div class="card" id="view" hidden>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="badge" id="badge">신규</span>
+      <span class="sub" id="at" style="font-size:12px"></span>
+    </div>
+    <p class="who"><b id="who"></b><span id="who2"></span></p>
+
+    <dl class="kv">
+      <div><dt>이름</dt><dd id="kName">-</dd></div>
+      <div><dt>연락처</dt><dd id="kPhone">-</dd></div>
+      <div><dt>이메일</dt><dd id="kEmail">-</dd></div>
+      <div><dt>활동 지역</dt><dd id="kArea">-</dd></div>
+      <div><dt>한 줄 소개</dt><dd id="kIntro">-</dd></div>
+    </dl>
+
+    <h2 style="font-size:20px;margin:24px 0 0">전형 단계</h2>
+    <ol class="steps" id="steps">
+      <li data-i="0"><b>1</b>접수</li>
+      <li data-i="1"><b>2</b>서류 검토</li>
+      <li data-i="2"><b>3</b>면접</li>
+      <li data-i="3"><b>4</b>결과</li>
+    </ol>
+
+    <div class="iv" id="iv" hidden>
+      <p class="t">면접 일정</p>
+      <p class="when" id="ivWhen"></p>
+      <p class="sub" id="ivNote" style="margin-top:4px">장소와 방식은 담당자가 메일로 함께 알려 드립니다.</p>
+    </div>
+
+    <p class="mailline">문자 안내는 연결 전이라 <b>메일과 이 화면</b>으로 알려 드립니다. 합격·면접 안내가 정해지면 담당자가 메일로 보내 드립니다.</p>
+
+    <div class="acts">
+      <a class="btn pri" href="../../contract/my/">마이페이지에서 로그인해 보기</a>
+      <button class="btn" id="copy" type="button">이 확인 주소 복사</button>
+    </div>
+    <div class="acts2">
+      <a class="btn" href="tel:01081823375">전화</a>
+      <a class="btn" href="mailto:pariscafelive@gmail.com">메일</a>
+    </div>
+    <p class="note" id="acctNote"></p>
+  </div>
+
+  <p class="foot">PARIS STUDIO · <a href="../../privacy/">개인정보처리방침</a> · <a href="../">영업 파트너 안내</a></p>
+</div>
+<script src="../../assets/apply-store.js?v=1.0"></script>
+<script>
+(function () {
+  'use strict';
+  var AP = window.ParisApply;
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) { ['loading', 'none', 'view'].forEach(function (k) { $(k).hidden = k !== id; }); }
+  function txt(id, s) { $(id).textContent = s == null || s === '' ? '-' : String(s); }
+  function mask(s) { return s ? String(s) : ''; }
+
+  function stepOf(st) {
+    if (st === 'pass' || st === 'fail' || st === 'hold') return 3;
+    if (st === 'interview') return 2;
+    if (st === 'review') return 1;
+    return 0;
+  }
+  function toneOf(st) {
+    if (st === 'pass') return 'ok';
+    if (st === 'hold') return 'warn';
+    if (st === 'fail') return 'dim';
+    if (st === 'interview') return 'lilac';
+    if (st === 'review') return 'gray';
+    return '';
+  }
+  function render(d) {
+    var st = d.status || 'new';
+    var b = $('badge');
+    b.className = 'badge ' + toneOf(st);
+    b.textContent = AP.statusLabel(st);
+    txt('at', d.atMs ? new Date(Number(d.atMs)).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 접수' : '');
+    $('who').textContent = AP.maskName(d.name) + ' 님';
+    $('who2').textContent = d.wantAccount ? ' · 담당자 계정 신청함' : '';
+    txt('kName', AP.maskName(d.name));
+    txt('kPhone', AP.maskPhone(d.phone));
+    txt('kEmail', d.email ? AP.maskEmail(d.email) : '');
+    txt('kArea', mask(d.area));
+    txt('kIntro', mask(d.intro));
+
+    var step = stepOf(st);
+    [].forEach.call($('steps').children, function (li) {
+      var i = Number(li.getAttribute('data-i'));
+      li.classList.toggle('on', i === step);
+      li.classList.toggle('done', i < step);
+    });
+
+    if (d.interviewAt) {
+      $('iv').hidden = false;
+      $('ivWhen').textContent = AP.fmtWhen(d.interviewAt);
+    } else {
+      $('iv').hidden = true;
+    }
+
+    $('acctNote').textContent = d.wantAccount
+      ? (d.email ? '담당자 계정을 신청하셨어요. 받으신 본인 확인 메일의 링크로 로그인하면 마이페이지에서도 이 지원 상태를 볼 수 있습니다.' : '담당자 계정을 신청했지만 이메일이 없어 연결하지 못했어요. 담당자에게 메일 주소를 알려 주세요.')
+      : '이 화면은 확인 주소를 아는 사람만 열 수 있어요. 주소를 잃어버리면 담당자에게 알려 주세요.';
+
+    var token = '';
+    try { token = new URLSearchParams(location.search).get('t') || ''; } catch (e) {}
+    $('copy').onclick = function () {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = AP.statusURL(token);
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy'); ta.remove();
+      } catch (e2) {}
+      $('copy').textContent = ok ? '주소를 복사했어요' : '길게 눌러 복사해 주세요';
+    };
+    show('view');
+  }
+
+  (function boot() {
+    var token = '';
+    try { token = new URLSearchParams(location.search).get('t') || ''; } catch (e) {}
+    if (!token || token.length < 16) { show('none'); return; }
+    if (!AP) { show('none'); return; }
+    AP.get(token).then(function (d) {
+      if (!d) { show('none'); return; }
+      render(d);
+    }).catch(function () { show('none'); });
+  })();
+})();
+</script>
+</body>
+</html>

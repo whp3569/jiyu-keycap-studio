@@ -1,10 +1,14 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v2, 2026-11-29)
+/* PARIS STUDIO — Firestore 규칙 (v3, 2026-11-29)
    ─────────────────────────────────────────────────────────────
    이 파일은 프로젝트 paris-studio-points 의 **전체** 규칙입니다.
    콘솔에 이미 올라가 있던 포인트 계정 규칙(accounts·deviceMerges·statsPages·statsGames)을
-   그대로 두고, 계약서 보관(contracts·owners) 규칙을 아래에 덧붙였습니다.
-   계약 부분만 배포하면 포인트 기능이 막히니 반드시 이 파일 전체를 올립니다.
+   그대로 두고, 계약서 보관(contracts·owners), 진단(diagnoses), 영업 색인(repIndex),
+   지원서(applications·applicants) 규칙을 아래에 덧붙였습니다.
+   일부만 배포하면 다른 기능이 막히니 반드시 이 파일 전체를 올립니다.
+
+   · applications/{token}: 지원서 한 건. 토큰을 아는 사람은 그 문서 하나를 읽고(get),
+     목록(list)은 운영자만. 접수는 익명 허용하되 스키마를 규칙에서 검사한다.
 
    · contracts/{token}: 토큰을 아는 사람은 그 문서 하나를 읽을 수 있다(문자·카톡 링크).
      목록(list)은 막는다 — Firestore 규칙으로는 쿼리 조건(ownerEmail == 내 이메일)을
@@ -141,6 +145,69 @@ service cloud.firestore {
           'customerMasked', 'depositWait'
         ]);
       allow update, delete: if false;
+    }
+
+    /* ── 영업 파트너 지원서 (v1, 2026-11-29) ─────────────────────────
+       익명 접수 → applications/{token}. token 은 추측할 수 없는 24자.
+       · get: 토큰을 아는 사람은 그 지원서 하나만 읽는다(지원자 확인 화면).
+       · list: 운영자만 — 목록은 지원자 이름·연락처가 모인 개인정보라 공개하지 않는다.
+       · create: 접수 화면이 보내는 스키마만, 상태는 'new' 하나로 고정.
+       · update·delete: 운영자만(면접 일정·상태·메모·메일 기록).
+       브라우저·IP·기기 정보 필드는 규칙에서도 허용하지 않는다. */
+    function appKeys(d) {
+      return d.keys().hasOnly([
+        'schema', 'form', 'token', 'atMs', 'day', 'name', 'phone', 'email',
+        'area', 'intro', 'agree', 'wantAccount', 'status', 'interviewAt',
+        'memo', 'mailLog', 'createdAt'
+      ]);
+    }
+    function appOk(d) {
+      return appKeys(d)
+        && d.schema == 1 && d.form == 'careers'
+        && d.token is string && d.token.size() >= 22 && d.token.size() <= 64
+        && d.atMs is int && d.atMs > 1700000000000 && d.atMs < 4102444800000
+        && d.day is string && d.day.size() == 10
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 24
+        && d.email is string && d.email.size() <= 80
+        && d.area is string && d.area.size() >= 1 && d.area.size() <= 40
+        && d.intro is string && d.intro.size() <= 60
+        && d.agree == true
+        && d.wantAccount is bool
+        && d.status == 'new'
+        && d.interviewAt == null
+        && d.memo is string && d.memo.size() <= 1000
+        && d.mailLog is list && d.mailLog.size() == 0
+        && d.createdAt is string;
+    }
+    match /applications/{token} {
+      allow get: if true;
+      allow list: if isOperator();
+      allow create: if appOk(request.resource.data) && request.resource.data.token == token;
+      allow update: if isOperator()
+        && request.resource.data.token == resource.data.token
+        && appKeys(request.resource.data);
+      allow delete: if isOperator();
+    }
+
+    /* 지원자 본인 색인 — applicants/{email}/items/{token}
+       본인(같은 이메일로 로그인)만 읽고, 만들기는 접수 화면이 색인을 남길 때만.
+       만들 때 applications/{token} 이 실제로 그 이메일로 접수돼 있는지 확인한다. */
+    match /applicants/{email}/items/{token} {
+      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow create: if request.resource.data.keys().hasOnly([
+            'schema', 'form', 'token', 'email', 'name', 'atMs', 'day', 'status'
+          ])
+        && request.resource.data.token == token
+        && request.resource.data.email == email
+        && request.resource.data.form == 'careers'
+        && request.resource.data.status == 'new'
+        && request.resource.data.atMs is int
+        && request.resource.data.day is string && request.resource.data.day.size() == 10
+        && exists(/databases/$(database)/documents/applications/$(token))
+        && get(/databases/$(database)/documents/applications/$(token)).data.email == email;
+      allow update: if false;
+      allow delete: if isOperator();
     }
   }
 }

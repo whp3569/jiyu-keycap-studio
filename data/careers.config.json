@@ -1,8 +1,11 @@
 {
-  "schema": 1,
+  "schema": 2,
   "updated_at": "2026-11-29",
   "form_url": "",
   "review_days": 1,
-  "note": "빈 값이면 페이지 안 폼으로 접수한다(기기 저장 + 문자·전화 안내). Firestore 저장으로 옮기는 중.",
-  "retention_months": 3
+  "phone": "010-8182-3375",
+  "mail": "pariscafelive@gmail.com",
+  "note": "빈 form_url 이면 페이지 안 폼으로 Firestore(applications/{token})에 바로 접수한다. 문자는 아직 연결 전이라 메일과 /careers/status/ 확인 화면으로만 알린다.",
+  "retention_months": 3,
+  "status": ["new", "review", "interview", "pass", "hold", "fail"]
 }
