@@ -632,6 +632,12 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 /* 카드 안 설정 패널 — 내용에 맞춰 짧게 접히지 않고 카드 바닥까지 내려온다(높이는 openPanel 에서 잰다) */
 [data-embed="1"] .k6-panel{max-height:none;border-radius:0 0 16px 16px}
 [data-embed="1"] #k6PanelBody{flex:1 1 auto}
+/* 카드 안 설정은 한 화면에 더 담기게 조금 오밀조밀하게 — 360×640에서도 테마 다섯 칸 이름까지 보이게 */
+[data-embed="1"] .k6-panel .k6-row{padding:6px 0}
+[data-embed="1"] .k6-panel .k6-tsec{margin:4px 0 2px}
+[data-embed="1"] .k6-panel .k6-thead{padding:5px 0 4px}
+[data-embed="1"] .k6-panel .k6-ttile .k6-tprev{height:30px}
+[data-embed="1"] .k6-panel .k6-tgrid{gap:6px}
 [data-embed="1"] .k6-top{display:none}
 [data-embed="1"] .k6-menu{display:none}
 [data-embed="1"] .k6-toastbar{height:23px;font-size:11px}
@@ -2062,7 +2068,7 @@ window.V6_SONGS = [
     var g = $('k6Set');
     if (g) {
       g.setAttribute('aria-expanded', panelOn ? 'true' : 'false');
-      g.setAttribute('aria-label', panelOn ? '설정 접기 — 위로 밀어 올리기' : '설정 내리기 — 아래로 끌거나 누르기');
+      g.setAttribute('aria-label', panelOn ? '설정 접기 — 위로 밀어 올리기' : '설정 열기 — 아래로 당기거나 누르기');
     }
     var mb = $('barMute');
     if (mb) {
