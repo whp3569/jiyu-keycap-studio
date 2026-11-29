@@ -80,7 +80,9 @@
   function project() { return STORE.fb ? STORE.fb.projectId : ''; }
   function key() { return STORE.fb ? STORE.fb.apiKey : ''; }
   function fsURL(path) {
-    return 'https://firestore.googleapis.com/v1/projects/' + project() + '/databases/(default)/documents/' + path + '?key=' + encodeURIComponent(key());
+    /* path 에 이미 쿼리(updateMask 등)가 있으면 & 로 잇는다 — ? 를 두 번 쓰면 key 가 마지막 값에 붙어 400 */
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    return 'https://firestore.googleapis.com/v1/projects/' + project() + '/databases/(default)/documents/' + path + sep + 'key=' + encodeURIComponent(key());
   }
   function authHeader() {
     var u = STORE.user;
