@@ -282,9 +282,12 @@
       phone: { stringValue: String(phone || '').trim() },
       at: { stringValue: new Date().toISOString() }
     };
-    return fetch(fsURL('accounts/' + encodeURIComponent(u.uid) + '?updateMask.fieldPaths=profile'), {
+    /* profile 은 마이페이지 '내 정보'(계약서 자동 연결)가 읽는 칸, name 은 포인트 계정(account.js)이 읽는 칸 —
+       둘을 같이 적어 어느 화면에서도 이름이 보이게 한다(문서가 없으면 새로 생긴다). */
+    var mask = 'updateMask.fieldPaths=profile&updateMask.fieldPaths=name';
+    return fetch(fsURL('accounts/' + encodeURIComponent(u.uid) + '?' + mask), {
       method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeader()),
-      body: JSON.stringify({ fields: { profile: { mapValue: { fields: f } } } })
+      body: JSON.stringify({ fields: Object.assign({ profile: { mapValue: { fields: f } } }, { name: f.name }) })
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
   async function signUpEmail(opt) {
