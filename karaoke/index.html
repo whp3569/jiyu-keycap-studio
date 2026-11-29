@@ -980,11 +980,17 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     return null;
   }
 
+  /* 큰 '▶ 재생' 단추는 쓰지 않는다(v7.38, 손님 요청) — 영상 위를 덮어 방해가 됐다.
+     영상은 소리 없이 먼저 틀고, 소리가 안 켜졌으면 한 줄 안내만 남긴다. */
   function showTap(muted) {
     loadBox.hidden = true;
-    tapLabel.textContent = muted ? '🔊 소리 켜고 재생' : '▶ 재생';
-    tapPlay.setAttribute('aria-label', muted ? '소리를 켜고 반주 재생' : '반주 재생');
-    tapPlay.hidden = false;
+    tapPlay.hidden = true;
+    if (!muted) return;
+    tapUsed = true;
+    try { if (player && player.unMute) player.unMute(); } catch (e) {}
+    try { if (player && player.setVolume) player.setVolume(VOL); } catch (e) {}
+    try { if (player && player.playVideo) player.playVideo(); } catch (e) {}
+    if (LY.state === 'none') lyricsClear('소리가 안 나면 영상 오른쪽 아래 스피커를 눌러 주세요.');
   }
 
   /* 재생 상태 확인. 아이폰은 소리 있는 자동재생을 막으므로 플레이어를 소리 없이
@@ -1374,7 +1380,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     if (!playingSong) { play(lastSong || SONGS[0]); return; }
     togglePlay();
   });
-  tapPlay.addEventListener('click', function () {
+  tapPlay.addEventListener('click', function () {   /* 단추는 숨겨 두었다 — 옛 경로 대비 */
     tapPlay.hidden = true;
     tapUsed = true;
     if (player) {
