@@ -46,7 +46,8 @@ input[type=email]{width:100%;height:48px;border:1px solid #E7DAD2;border-radius:
 .rank li:last-child{border-bottom:0}
 .rank li b{color:var(--ps-deep)}
 .mini{font-size:11.5px;color:#6E5C68;margin:8px 0 0}
-table.tb{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}
+table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:340px}
 table.tb th,table.tb td{text-align:left;padding:7px 4px;border-bottom:1px solid #F3EAE3;vertical-align:top}
 table.tb th{font-size:11px;color:#6E5C68}
 table.tb td.r,table.tb th.r{text-align:right;white-space:nowrap}
@@ -328,7 +329,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     h += '</ul>';
     h += '<p class="mini">상담·견적 화면으로 넘긴 클릭만 셉니다. 상담 제출·계약 완료까지는 개인정보 없이 잇지 않아서 <b>연결 추적 없음</b>입니다.</p>';
     h += '<h3 style="font-size:13px;margin:14px 0 0">최근 진단</h3>';
-    h += '<table class="tb"><thead><tr><th>시각</th><th class="r">모바일</th><th class="r">문의</th><th class="r">굿즈</th><th class="r">속도</th><th class="r">총점</th></tr></thead><tbody>';
+    h += '<div class="tblwrap"><table class="tb"><thead><tr><th>시각</th><th class="r">모바일</th><th class="r">문의</th><th class="r">굿즈</th><th class="r">속도</th><th class="r">총점</th></tr></thead><tbody>';
     h += diags.slice(0, 12).map(function (d) {
       var s = d.scores || {};
       var at = d.atMs ? new Date(Number(d.atMs)) : null;
@@ -336,7 +337,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
       function cell(k) { var v = Number(s[k]); return (v == null || v < 0) ? '-' : v; }
       return '<tr><td>' + PC.esc(when) + '</td><td class="r">' + cell('mobile') + '</td><td class="r">' + cell('contact') + '</td><td class="r">' + cell('goods') + '</td><td class="r">' + cell('speed') + '</td><td class="r"><b>' + (Number(d.total) < 0 ? '-' : d.total) + '</b></td></tr>';
     }).join('');
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
     h += '<p class="mini">주소는 저장하지 않으므로 목록에 표시하지 않습니다.</p>';
     box.innerHTML = h;
   }
@@ -379,15 +380,15 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     h += '<div class="dcell"><b>' + none.n + '</b><i>코드 없는 계약</i></div>';
     h += '<div class="dcell"><b>' + wonK(none.sum) + '</b><i>코드 없는 금액(원)</i></div></div>';
 
-    h += '<h3 style="font-size:13px;margin:14px 0 0">등급별 합계</h3><table class="tb"><thead><tr><th>등급</th><th class="r">건수</th><th class="r">금액</th><th class="r">이번 달</th></tr></thead><tbody>';
+    h += '<h3 style="font-size:13px;margin:14px 0 0">등급별 합계</h3><div class="tblwrap"><table class="tb"><thead><tr><th>등급</th><th class="r">건수</th><th class="r">금액</th><th class="r">이번 달</th></tr></thead><tbody>';
     tiers.forEach(function (t) {
       var g = byTier[t.id] || { n: 0, sum: 0, mn: 0, ms: 0 };
       h += '<tr><td>' + PC.esc(t.name) + ' <span style="color:#8E7C88">' + (t.rate != null ? t.rate + '%' : '') + '</span></td><td class="r">' + g.n + '</td><td class="r">' + wonK(g.sum) + '</td><td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td></tr>';
     });
     if (byTier.__none) h += '<tr><td>등급 없음(옛 계약·코드 없음)</td><td class="r">' + byTier.__none.n + '</td><td class="r">' + wonK(byTier.__none.sum) + '</td><td class="r">' + byTier.__none.mn + '건 · ' + wonK(byTier.__none.ms) + '</td></tr>';
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
 
-    h += '<h3 style="font-size:13px;margin:14px 0 0">영업자별</h3><table class="tb"><thead><tr><th>이름</th><th>등급</th><th class="r">이번 달</th><th class="r">전체</th></tr></thead><tbody>';
+    h += '<h3 style="font-size:13px;margin:14px 0 0">영업자별</h3><div class="tblwrap"><table class="tb"><thead><tr><th>이름</th><th>등급</th><th class="r">이번 달</th><th class="r">전체</th></tr></thead><tbody>';
     (cfg.reps || []).forEach(function (rp) {
       var t = tiers.filter(function (x) { return x.id === rp.tier; })[0];
       var g = byRep[String(rp.code).toUpperCase()] || { n: 0, sum: 0, mn: 0, ms: 0 };
@@ -403,7 +404,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
       h += '<tr class="rep" data-code="' + PC.esc(code) + '"><td>' + PC.esc(code) + ' <span style="color:#8E7C88">(목록에 없는 코드)</span></td><td>-</td>' +
         '<td class="r">' + g.mn + '건 · ' + wonK(g.ms) + '</td><td class="r">' + g.n + '건 · ' + wonK(g.sum) + '</td></tr>';
     });
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
     h += '<p class="mini">표에서 이름을 누르면 최근 계약 5건(고객 이름 가림)을 보여 줍니다. 금액은 계약서의 합계(실 납부액) 기준입니다.</p>';
     h += '<div id="repDetail"></div>';
     box.innerHTML = h;
@@ -417,11 +418,11 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     if (!box) return;
     if (!list.length) { box.innerHTML = '<p class="mini">이 코드로 저장된 계약이 없어요.</p>'; return; }
     function mask(n) { var s = String(n || '').trim(); return s.length > 1 ? s.slice(0, 1) + '○○' : s; }
-    box.innerHTML = '<h3 style="font-size:13px;margin:12px 0 0">' + PC.esc(code) + ' 최근 계약</h3><table class="tb"><thead><tr><th>일자</th><th>문서번호</th><th>고객</th><th class="r">금액</th><th>상태</th></tr></thead><tbody>' +
+    box.innerHTML = '<h3 style="font-size:13px;margin:12px 0 0">' + PC.esc(code) + ' 최근 계약</h3><div class="tblwrap"><table class="tb"><thead><tr><th>일자</th><th>문서번호</th><th>고객</th><th class="r">금액</th><th>상태</th></tr></thead><tbody>' +
       list.slice(0, 5).map(function (d) {
         return '<tr><td>' + PC.esc(String(d.createdAt || '').slice(0, 10)) + '</td><td>' + PC.esc(d.docNo || '-') + '</td><td>' +
           PC.esc(mask((d.customer || {}).company || (d.customer || {}).rep)) + '</td><td class="r">' + wonK((d.amounts || {}).total) + '</td><td>' + PC.esc(d.status === 'signed' ? '서명' : '대기') + '</td></tr>';
-      }).join('') + '</tbody></table>';
+      }).join('') + '</tbody></table></div>';
   }
 
   (async function () {
