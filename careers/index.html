@@ -428,6 +428,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
 <script src="../assets/site-info.js"></script>
 <script src="../assets/apply-store.js?v=1.1"></script>
+<script src="../assets/careers-decision.js"></script>
 <script src="../assets/contract-store.js?v=7.90"></script>
 <script src="../assets/points.js"></script>
 <script>
@@ -510,6 +511,33 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     }).join('');
   }).catch(function(){});
 
+  /* 접수 알림 — 저장이 끝난 뒤 따로 보낸다. 메일이 실패해도 접수는 그대로 둔다.
+     창구는 계약·견적 메일과 같은 Apps Script 웹앱. action:'apply-notify' 동작이 배포되면 바로 살아난다. */
+  function sendApplyNotice(a) {
+    var flag = 'paris-apply-mail-' + a.token;
+    try { if (localStorage.getItem(flag)) return; } catch (e) {}
+    Promise.all([
+      fetch('../data/careers.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch('../data/contract.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (arr) {
+      var cfg = arr[0] || {}, cc = arr[1] || {}, n = cfg.notify || {}, send = cc.send || {};
+      var key = send.key || '', endpoint = n.endpoint || send.endpoint || '';
+      if (!key || !endpoint) return;
+      var dec = window.ParisDecision ? window.ParisDecision.judge(a) : null;
+      var payload = {
+        key: key, action: 'apply-notify',
+        token: a.token, at: new Date().toISOString(),
+        admin: n.admin || 'whp3569@gmail.com',
+        applicant: { name: a.name, phone: a.phone, email: a.email, area: a.area, intro: a.intro },
+        decision: dec ? dec.decision : '', decision_reason: dec ? dec.reason : '',
+        admin_page: location.origin + '/jiyu-keycap-studio/careers/admin/',
+        status_url: a.url || ''
+      };
+      try { localStorage.setItem(flag, '1'); } catch (e) {}
+      fetch(endpoint, { method: 'POST', body: JSON.stringify(payload) }).catch(function () {});
+    }).catch(function () {});
+  }
+
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('fName').value.trim();
@@ -540,6 +568,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       $('fMsg').textContent = '';
       try { if (window.ParisTrack) ParisTrack.track('career', { page: '/careers/' }); } catch (e3) {}
 
+      try { sendApplyNotice({ token: r.token, url: r.url, name: name, phone: phone, email: email, area: area || '미정', intro: intro }); } catch (e7) {}
       $('rName').textContent = name + ' 님, 지원해 주셔서 감사합니다.';
       $('rLink').href = r.url;
       $('rLink').textContent = r.url;
