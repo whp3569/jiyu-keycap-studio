@@ -1127,13 +1127,16 @@ b,strong{font-weight:800}
       : '이 곡 ' + p.count + '번째 완주입니다. 진도는 그대로 저장돼 있어요.';
     $('fwDone').hidden = false;
     var nx = nextLesson();
-    $('fwNext').hidden = !nx;
-    if (nx) $('fwNext').textContent = '다음 단계 · ' + nx.title + ' →';
+    S.doneNext = (nx || S.data.lessons[0] || {}).id;
+    $('fwNext').hidden = false;
+    $('fwNext').textContent = nx
+      ? '다음 단계 · ' + nx.title + ' →'
+      : '처음 단계 · ' + (S.data.lessons[0] || {}).title + ' →';
     $('fwName').textContent = '✓';
     $('fwWho').textContent = '이 곡을 끝까지 쳤습니다';
     $('fwCount').textContent = S.steps.length + '/' + S.steps.length;
     $('fwStat').textContent = '틀린 곳 ' + S.tries + '번';
-    setStatus('완주! 진도에 저장했습니다.' + (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ''), 'good');
+    setStatus('완주! 진도에 저장했습니다.' + (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ' 5단계를 모두 마쳤어요 — 처음 단계부터 다시 해도 좋습니다.'), 'good');
     clearMarks();
     drawScore(S.steps.length);
   }
@@ -1225,8 +1228,10 @@ b,strong{font-weight:800}
     $('fwRestart').addEventListener('click', function () { startFollow(0); setStatus('처음부터 다시 시작합니다.'); });
     $('fwAgain').addEventListener('click', function () { startFollow(0); });
     $('fwNext').addEventListener('click', function () {
-      var nx = nextLesson();
-      if (nx) { selectLesson(nx.id); setMode('read'); }
+      var id = S.doneNext || (nextLesson() || S.data.lessons[0] || {}).id;
+      if (!id) return;
+      selectLesson(id);
+      setMode('read');
     });
     $('btnPrev').addEventListener('click', function () {
       var pv = prevLesson();
