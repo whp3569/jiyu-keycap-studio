@@ -143,6 +143,18 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" placeholder="예: 300000"></label>
     </div>
     <label class="fld"><span>담당자 확인</span><select id="cPartner"><option value="">본사</option></select></label>
+    <details style="margin-top:10px;border-top:1px dashed #E6D9DE;padding-top:8px">
+      <summary style="cursor:pointer;font-size:12px;color:#7A6470">중도 해지 위약금 계산 (간단식)</summary>
+      <div class="row2" style="margin-top:8px">
+        <label class="fld"><span>약정 기간 (개월)</span><input id="pcMonths" inputmode="numeric" placeholder="12 또는 36"></label>
+        <label class="fld"><span>받은 할인액 (원)</span><input id="pcDiscount" inputmode="numeric" placeholder="예: 900000"></label>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>사용한 개월</span><input id="pcUsed" inputmode="numeric" placeholder="예: 12"></label>
+        <label class="fld"><span>위약금</span><input id="pcOut" readonly placeholder="자동 계산"></label>
+      </div>
+      <p style="font-size:11px;color:#7A6470;margin:4px 0 0">위약금 = 받은 할인액 × 남은 개월 ÷ 약정 개월. 회사 사정으로 해지하면 0원.</p>
+    </details>
     <div class="nav2"><button class="btn" type="button" id="b2">이전</button><button class="btn pri" type="button" id="n2">다음 — 확인·서명</button></div>
     <p class="msg" id="m2" role="status" aria-live="polite"></p>
   </section>
@@ -459,6 +471,16 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
 
   loadAll();
   $('cItem').addEventListener('change', function () { $('cItemFree').disabled = $('cItem').value !== '__free'; });
+
+  /* 중도 해지 위약금 — 한 줄 식: 받은 할인액 × 남은 개월 ÷ 약정 개월 */
+  function pcCalc() {
+    var m = Number(won($('pcMonths').value)), d = Number(won($('pcDiscount').value)), u = Number(won($('pcUsed').value));
+    if (!m || !d) { $('pcOut').value = ''; return; }
+    var left = Math.max(0, m - (u || 0));
+    var fee = Math.floor(d * left / m / 1000) * 1000;
+    $('pcOut').value = fee ? won(String(fee)) + '원' : '0원';
+  }
+  ['pcMonths', 'pcDiscount', 'pcUsed'].forEach(function (id) { $(id).addEventListener('input', pcCalc); });
 })();
 </script>
 <script src="../assets/site-footer.js"></script>
