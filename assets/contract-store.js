@@ -200,7 +200,8 @@
     FB.user = u;
     STORE.user = {
       kind: 'google', uid: u.uid, email: String(u.email || '').toLowerCase(),
-      name: u.displayName || '', photo: u.photoURL || '', idToken: '', exp: 0,
+      name: u.displayName || ((STORE.user && STORE.user.uid === u.uid && STORE.user.name) || ''),
+      photo: u.photoURL || '', idToken: '', exp: 0,
       /* 어느 길로 들어왔는지 — 구글 단추는 'google', 이메일·비밀번호는 'email'.
          세션 자체는 구글과 같은 모양(kind:'google')을 그대로 둔다 — 이 세션을 읽는 화면
          (지원서·포인트·계약)이 분기 없이 동작하게. */

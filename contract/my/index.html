@@ -917,6 +917,9 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       }
       $('iPw').value = ''; $('iPw2').value = '';
       $('emailBox').open = false;
+      /* 방금 쓴 이름·번호를 '내 정보'가 바로 읽게 한 번 더 그린다 — 첫 화면이 이메일 앞부분으로 보이지 않게 */
+      lastEmail = '';
+      render(PC.auth.user() || null);
     } catch (err) {
       var code = (err && err.code) || '';
       if (code === 'auth/email-already-in-use') {
