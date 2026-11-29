@@ -89,6 +89,11 @@ body.ps-has-tabs{padding-bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bo
 /* 하단 탭이 있는 화면에서 페이지 자체 고정 바를 쓰는 곳은 이 클래스로 자리를 비켜 둡니다 */
 .ps-tabs-clear{padding-bottom:calc(var(--ps-tabbar-h) + 16px)}
 
+/* 페이지가 제 하단 고정 바(.sticky-cta, /careers/ '지원서 작성하기')를 쓰면 탭(z70)이 바를 덮어
+   눌리지 않는다 — 바를 탭 위로 올린다. (B-2026-11-29-32) */
+.sticky-cta{bottom:calc(var(--ps-tabbar-h, 0px) + env(safe-area-inset-bottom, 0px))}
+@media (min-width:900px){.sticky-cta{bottom:0}}
+
 /* ---------- 둘러보기 (data/nav.json 순서 그대로) ---------- */
 .xp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
 .xp-head h2{font-family:var(--ps-font-body);font-weight:800;font-size:21px;margin:0;color:var(--ps-ink);letter-spacing:-.4px}
