@@ -37,6 +37,7 @@ p{margin:0}
 }
 .quick-apply{display:flex;align-items:center;gap:10px;margin:10px 0 0;flex-wrap:wrap}
 .quick-apply .qa-note{flex:1 1 auto;min-width:0;font-size:11px;color:var(--dim);line-height:1.45}
+.quick-apply .qa-note b{color:var(--deep);font-weight:800}
 .quick-apply a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
   height:40px;padding:0 15px;border-radius:11px;
   background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-weight:800;font-size:13.5px;letter-spacing:-.2px;
@@ -138,7 +139,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   </div>
 
   <div class="quick-apply">
-    <span class="qa-note">세 가지만 적으면 접수 · 하루 안에 연락</span>
+    <span class="qa-note"><b>1분 만에</b> · 다섯 칸이면 접수 · 하루 안에 연락</span>
     <a href="#form" id="qApply">간편 지원하기 <span aria-hidden="true">↗</span></a>
   </div>
 
@@ -192,7 +193,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
   <form id="form" novalidate style="scroll-margin-top:14px">
     <h2 class="f">지원하기</h2>
-    <p class="fsub">세 가지만 적으면 접수됩니다.</p>
+    <p class="fsub">1분이면 충분합니다. 다섯 칸이면 접수됩니다.</p>
 
     <div id="fFields">
     <label class="fld"><span>이름</span><input id="fName" type="text" maxlength="20" autocomplete="name" placeholder="성함"></label>
