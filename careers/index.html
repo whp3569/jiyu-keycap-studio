@@ -347,6 +347,11 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       </label>
       <p class="note" id="rGoogleMsg" role="status" aria-live="polite"></p>
     </div>
+    <div class="rlink" id="rEmailAcct" hidden>
+      <p class="rlink-t">이메일로 회원가입 (선택)</p>
+      <p class="note" style="margin:0 0 8px">방금 적으신 이메일·이름·번호로 계정을 만들면, 다음에 진행 상황을 여기서 볼 수 있어요. <b>비밀번호만 정하면</b> 되고, 구글이 없어도 됩니다. 하지 않아도 접수는 그대로라 집니다.</p>
+      <button class="acctbtn" id="rEmailJoin" type="button">이미 넣은 정보로 회원가입</button>
+    </div>
     <p class="mailline">문자 안내는 연결 전이라 <b>메일과 이 화면</b>으로 알려 드립니다. 면접 일정과 결과도 같은 곳에서 보실 수 있어요.</p>
     <div class="acts">
       <a href="tel:01081823375">전화 걸기</a>
@@ -610,6 +615,13 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
           document.body.appendChild(ta2); ta2.select(); ok = document.execCommand('copy'); ta2.remove(); } catch (e6) {}
         $('rCopyLink').textContent = ok ? '주소를 복사했어요' : '길게 눌러 복사해 주세요';
       };
+      $('rEmailJoin').onclick = function () {
+        /* 접수증의 '이미 넣은 정보로 회원가입' — 이메일·이름·번호를 들러 보내고 비밀번호만 정하게 한다(강제 아님). */
+        if (!email) return;
+        location.href = '../contract/my/?join=1&email=' + encodeURIComponent(email) +
+          '&name=' + encodeURIComponent(name || '') + '&phone=' + encodeURIComponent(phone || '');
+      };
+      if (email) $('rEmailAcct').hidden = false;   /* 이메일을 적었을 때만 — 아니면 이 길 자체가 없다 */
       $('rGoogle').onclick = function () {
         var b2 = $('rGoogle'), m2 = $('rGoogleMsg'), PC = window.ParisContracts;
         if (!PC || !PC.auth) { m2.textContent = '로그인 연결을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요. (접수는 그대로 됐어요)'; return; }
