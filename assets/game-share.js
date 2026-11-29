@@ -1,0 +1,422 @@
+/* ==========================================================================
+   PARIS STUDIO — 게임 공유 · 초대 포인트 (v1, 2026-11-29)
+   쓰는 곳: 놀이 페이지(오목·윷·사다리·노래방·클로버·키캡·피아노·과자성)
+     <script src="../assets/points.js"></script>
+     <script src="../assets/game-share.js"></script>   ← points.js 다음에
+
+   하는 일
+     · 머리말 통계 줄(.play-meta / .cl-meta)에 '카톡 공유 +10P' 단추를 붙인다.
+     · 공유 주소는 지금 보고 있는 게임 그 자체 — /omok/?via=share&s=<내코드>
+       링크를 받은 사람은 안내 화면 없이 그 게임이 바로 열린다(시작 단추가 있는 판은 눌러 준다).
+     · 공유한 사람 +10P, 링크로 처음 들어와 게임을 시작한 사람 +10P.
+       포인트는 assets/points.js 의 지갑(localStorage 'paris-points', 하루 100P 상한) 하나만 쓴다.
+     · 같은 게임 공유로 하루 3번까지만 적립한다(복사 연타로 포인트를 긁는 일을 막는다).
+       초대 적립은 그 게임에서 한 번만.
+
+   카카오톡
+     · 카카오 JavaScript 키를 넣으면 카카오 SDK 로 바로 보낸다.
+       1) developers.kakao.com 에서 앱을 만들고 JavaScript 키를 받는다
+       2) 플랫폼 > Web 에 https://whp3569.github.io 를 등록한다
+       3) 아래 KAKAO_KEY 에 키를 넣거나, 페이지 <head> 에
+          <meta name="kakao-js-key" content="발급받은 키"> 를 둔다
+       4) <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
+          를 game-share.js 앞에 넣는다
+     · 키가 없으면 휴대폰 공유 창(navigator.share — 카카오톡이 목록에 뜬다),
+       그것도 없으면 링크 복사로 보낸다. 카카오 단추는 '준비 중'으로 표시한다.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var BASE = '/jiyu-keycap-studio/';
+  var KEY = 'paris-share-v2';
+  var REWARD = 10;          /* 공유 1번 · 초대 1번에 주는 포인트 */
+  var PER_GAME_DAY = 3;     /* 한 게임에서 하루에 공유로 받는 횟수 */
+  var KAKAO_KEY = '';       /* 카카오 JavaScript 키 — 발급 뒤 여기 또는 meta 로 */
+
+  var GAMES = {
+    omok:    { name: '오목', em: '⚫', desc: '한 기기에서 둘이 번갈아 두는 15×15 오목' },
+    yut:     { name: '윷놀이', em: '🪵', desc: '한 기기에서 2~4명, 윷을 던져 먼저 들어오기' },
+    ladder:  { name: '사다리게임', em: '🎢', desc: '이름만 넣으면 밥 사기가 정해지는 사다리' },
+    karaoke: { name: '파리 노래방', em: '🎤', desc: '유튜브 반주로 한 곡, 설치 없이' },
+    clover:  { name: '파리 클로버', em: '🍀', desc: '키우는 클로버 다마고치' },
+    keycap:  { name: '말랑 키캡', em: '🍓', desc: '누르면 말랑한 키캡 놀이' },
+    piano:   { name: '파리 피아노', em: '🎹', desc: '떨어지는 건반에 맞춰 두드리는 리듬 게임' },
+    candy:   { name: '마법 과자성', em: '🏰', desc: '아이랑 같이 푸는 방탈출' }
+  };
+
+  /* ---------------- 작은 도구 ---------------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function qs(name) {
+    var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* ---------------- 지금 페이지의 게임 ---------------- */
+  function gamePath() {
+    var p = location.pathname;
+    var i = p.indexOf(BASE);
+    var rest = i >= 0 ? p.slice(i + BASE.length) : p.replace(/^\//, '');
+    var seg = rest.split('/')[0].toLowerCase();
+    return seg ? seg + '/' : '';
+  }
+  function gameInfo(path) {
+    var k = String(path || gamePath()).replace(/\/$/, '');
+    var g = GAMES[k];
+    if (g) return g;
+    var h1 = document.querySelector('h1');
+    var t = (h1 && h1.textContent || document.title || '').split('·')[0].trim();
+    return { name: t || '파리 놀이', em: '🎲', desc: 'PARIS STUDIO 놀이 마당' };
+  }
+
+  /* ---------------- 저장 (이 기기) ---------------- */
+  function readState() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+    if (!s || typeof s !== 'object') s = {};
+    if (!s.sid) {
+      s.sid = 'S' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      writeState(s);
+    }
+    if (!s.days || typeof s.days !== 'object') s.days = {};
+    if (!s.inv || typeof s.inv !== 'object') s.inv = {};
+    return s;
+  }
+  function writeState(s) {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  function shareUrl(path) {
+    var s = readState();
+    return location.origin + BASE + (path || gamePath()) + '?via=share&s=' + encodeURIComponent(s.sid);
+  }
+  function shareTitle(g) { return '파리 ' + g.name; }
+  function shareText(g) { return g.em + ' ' + g.name + ' — ' + g.desc; }
+
+  /* ---------------- 알림 ---------------- */
+  function toast(msg, hold) {
+    var t = document.getElementById('gsToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'gsToast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translate(-50%,10px);' +
+        'z-index:100000;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:14px;background:#33242C;color:#fff;' +
+        'font:800 12.5px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;text-align:center;' +
+        'box-shadow:0 12px 26px -14px rgba(50,20,40,.8);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    requestAnimationFrame(function () { t.style.opacity = '1'; t.style.transform = 'translate(-50%,0)'; });
+    clearTimeout(t._h);
+    t._h = setTimeout(function () {
+      t.style.opacity = '0'; t.style.transform = 'translate(-50%,10px)';
+    }, hold || 2600);
+  }
+
+  /* ---------------- 포인트 ---------------- */
+  function wallet() { return window.ParisPoints || null; }
+
+  function rewardShare(path, g) {
+    var w = wallet();
+    if (!w) return 0;
+    var st = readState(), d = today();
+    if (!st.days[d] || typeof st.days[d] !== 'object') st.days[d] = {};
+    var n = st.days[d][path] | 0;
+    if (n >= PER_GAME_DAY) {
+      toast('오늘은 ' + g.name + ' 공유로 ' + PER_GAME_DAY + '번까지 포인트를 받을 수 있어요');
+      return 0;
+    }
+    var got = 0;
+    try { got = w.earn(REWARD, path.replace(/\/$/, ''), '게임 공유') || 0; } catch (e) { got = 0; }
+    if (got > 0) {
+      st.days[d][path] = n + 1;
+      writeState(st);
+      toast('공유 고마워요 · +' + got + 'P', 1900);
+    } else {
+      toast('오늘 모을 수 있는 포인트(100P)를 다 모았어요 · 내일 또 만나요');
+    }
+    return got;
+  }
+
+  /* ---------------- 카카오 ---------------- */
+  function kakaoKey() {
+    if (KAKAO_KEY) return KAKAO_KEY;
+    var m = document.querySelector('meta[name="kakao-js-key"]');
+    return m ? String(m.getAttribute('content') || '').trim() : '';
+  }
+  function kakaoReady() {
+    var K = window.Kakao;
+    return !!(kakaoKey() && K && K.Share && K.isInitialized && K.isInitialized());
+  }
+  function kakaoShare(g, path) {
+    var url = shareUrl(path);
+    try {
+      window.Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: {
+          title: shareTitle(g),
+          description: shareText(g),
+          imageUrl: location.origin + BASE + 'og.png',
+          link: { mobileWebUrl: url, webUrl: url }
+        },
+        buttons: [{ title: g.name + ' 하러 가기', link: { mobileWebUrl: url, webUrl: url } }]
+      });
+      rewardShare(path, g);
+      return true;
+    } catch (e) {
+      sheet(g, path);
+      return false;
+    }
+  }
+
+  /* ---------------- 휴대폰 공유 창 ---------------- */
+  function nativeShare(g, path) {
+    var url = shareUrl(path);
+    navigator.share({ title: shareTitle(g), text: shareText(g), url: url })
+      .then(function () { rewardShare(path, g); })
+      .catch(function (err) {
+        if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+        sheet(g, path);
+      });
+  }
+
+  /* ---------------- 링크 복사 ---------------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyLink(g, path) {
+    var url = shareUrl(path);
+    var done = function (ok) {
+      if (!ok) { toast('복사가 안 됐어요 · 주소창의 주소를 길게 눌러 복사해 주세요'); return; }
+      rewardShare(path, g);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(legacyCopy(url)); });
+    } else {
+      done(legacyCopy(url));
+    }
+  }
+
+  /* ---------------- 시트(펼침 창) ---------------- */
+  function closeSheet() {
+    var el = document.getElementById('gsSheet');
+    if (el) el.remove();
+    document.documentElement.classList.remove('gs-lock');
+  }
+  function sheet(g, path) {
+    closeSheet();
+    var url = shareUrl(path);
+    var canNative = !!navigator.share;
+    var wrap = document.createElement('div');
+    wrap.id = 'gsSheet';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', g.name + ' 공유하기');
+    wrap.innerHTML =
+      '<div class="gs-dim" data-gs="close"></div>' +
+      '<div class="gs-card">' +
+        '<div class="gs-handle" aria-hidden="true"></div>' +
+        '<b class="gs-tt">' + esc(g.em) + ' ' + esc(g.name) + ' <span>친구에게 보내기</span></b>' +
+        '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+10P</b><br>링크를 누르면 그 게임이 바로 열려요.</p>' +
+        '<button class="gs-row gs-kakao" type="button" data-gs="kakao"' + (kakaoReady() ? '' : ' aria-disabled="true"') + '>' +
+          '<span class="gs-ic">💬</span><span class="gs-lb">카카오톡으로 보내기</span>' +
+          (kakaoReady() ? '<span class="gs-p">+10P</span>' : '<span class="gs-now">준비 중</span>') +
+        '</button>' +
+        (canNative ?
+        '<button class="gs-row" type="button" data-gs="native">' +
+          '<span class="gs-ic">📤</span><span class="gs-lb">휴대폰 공유 창에서 보내기</span><span class="gs-p">+10P</span>' +
+        '</button>' : '') +
+        '<button class="gs-row" type="button" data-gs="copy">' +
+          '<span class="gs-ic">🔗</span><span class="gs-lb">링크 복사</span><span class="gs-p">+10P</span>' +
+        '</button>' +
+        (kakaoReady() ? '' : '<p class="gs-note">카카오톡 앱 등록을 준비하고 있어요. 지금은 위 방법으로 보내면 카카오톡에서도 링크가 열려요.</p>') +
+        '<p class="gs-url">' + esc(url.replace(/^https?:\/\//, '')) + '</p>' +
+        '<button class="gs-close" type="button" data-gs="close">닫기</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    document.documentElement.classList.add('gs-lock');
+
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gs]');
+      if (!b) return;
+      var a = b.getAttribute('data-gs');
+      if (a === 'close') { closeSheet(); return; }
+      if (a === 'kakao') {
+        if (kakaoReady()) { closeSheet(); kakaoShare(g, path); }
+        else if (canNative) { closeSheet(); nativeShare(g, path); }
+        else toast('카카오톡 보내기는 준비 중이에요 · 링크 복사를 써 주세요');
+        return;
+      }
+      if (a === 'native') { closeSheet(); nativeShare(g, path); return; }
+      if (a === 'copy') { closeSheet(); copyLink(g, path); }
+    });
+  }
+
+  /* ---------------- 초대받아 들어옴 ---------------- */
+  var invitedPath = '';
+
+  function claimInvite() {
+    if (!invitedPath) return;
+    var path = invitedPath;
+    invitedPath = '';
+    var w = wallet();
+    if (!w) return;
+    var st = readState();
+    if (st.inv[path]) return;
+    var got = 0;
+    try { got = w.earn(REWARD, path.replace(/\/$/, ''), '초대 링크로 게임 시작') || 0; } catch (e) { got = 0; }
+    if (got > 0) {
+      st.inv[path] = new Date().toISOString();
+      writeState(st);
+      toast('초대 포인트 +' + got + 'P · 고마워요!', 2400);
+    }
+  }
+
+  function watchStart() {
+    var on = function () {
+      claimInvite();
+      document.removeEventListener('pointerdown', on, true);
+      document.removeEventListener('keydown', on, true);
+      document.removeEventListener('touchstart', on, true);
+    };
+    document.addEventListener('pointerdown', on, true);
+    document.addEventListener('keydown', on, true);
+    document.addEventListener('touchstart', on, true);
+  }
+
+  /* ---------------- 단추 ---------------- */
+  function css() {
+    if (document.getElementById('gsStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'gsStyle';
+    st.textContent =
+      '.gs-pill{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border:1px solid #E6CE3E;' +
+        'border-radius:999px;background:#FEE500;color:#3C1E1E;font-family:inherit;font-size:12px;font-weight:800;' +
+        'white-space:nowrap;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}' +
+      '.gs-pill:active{transform:translateY(1px)}' +
+      '.gs-pill .gs-plus{font-size:10.5px;font-weight:800;color:#8A6D00;letter-spacing:-.2px}' +
+      '.gs-pill svg{width:14px;height:14px;flex:none}' +
+      '#gsSheet{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;justify-content:center}' +
+      '#gsSheet .gs-dim{position:absolute;inset:0;background:rgba(40,20,32,.42);backdrop-filter:blur(2px)}' +
+      '#gsSheet .gs-card{position:relative;width:100%;max-width:440px;margin:0 10px calc(10px + env(safe-area-inset-bottom));' +
+        'background:#FFFDF8;border:1px solid rgba(180,87,122,.22);border-radius:20px;padding:10px 16px 16px;' +
+        'box-shadow:0 -12px 40px -18px rgba(60,25,45,.5);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;' +
+        'color:#33242C;animation:gsUp .22s ease-out}' +
+      '@keyframes gsUp{from{transform:translateY(18px);opacity:.4}to{transform:translateY(0);opacity:1}}' +
+      '#gsSheet .gs-handle{width:38px;height:4px;border-radius:2px;background:#E6D8DE;margin:2px auto 10px}' +
+      '#gsSheet .gs-tt{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px;display:block}' +
+      '#gsSheet .gs-tt span{font-weight:700;color:#7A6470;font-size:12px;margin-left:2px}' +
+      '#gsSheet .gs-sub{margin:0 0 12px;font-size:11.5px;line-height:1.5;color:#7A6470}' +
+      '#gsSheet .gs-sub b{color:#8F4162}' +
+      '#gsSheet .gs-row{display:flex;align-items:center;gap:9px;width:100%;min-height:50px;margin:0 0 8px;padding:0 14px;' +
+        'border:1px solid rgba(180,87,122,.2);border-radius:14px;background:#fff;color:#33242C;font-family:inherit;' +
+        'font-size:13.5px;font-weight:800;cursor:pointer;text-align:left}' +
+      '#gsSheet .gs-kakao{background:#FEE500;border-color:#E6CE3E;color:#3C1E1E}' +
+      '#gsSheet .gs-kakao[aria-disabled="true"]{opacity:.72}' +
+      '#gsSheet .gs-ic{font-size:15px;line-height:1}' +
+      '#gsSheet .gs-lb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#gsSheet .gs-p{font-size:11px;font-weight:800;color:#8F4162;background:rgba(180,87,122,.1);padding:3px 7px;border-radius:999px}' +
+      '#gsSheet .gs-now{font-size:10.5px;font-weight:800;color:#8A6D00;background:rgba(60,30,30,.1);padding:3px 7px;border-radius:999px}' +
+      '#gsSheet .gs-note{margin:2px 0 8px;font-size:10.5px;line-height:1.5;color:#8A7480}' +
+      '#gsSheet .gs-url{margin:2px 0 12px;font-size:10px;color:#A894A0;word-break:break-all;line-height:1.4}' +
+      '#gsSheet .gs-close{width:100%;min-height:44px;border:0;border-radius:13px;background:#F3E7EC;color:#5A3A48;' +
+        'font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
+      'html.gs-lock{overflow:hidden}';
+    document.head.appendChild(st);
+  }
+
+  function pill(g, path) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gs-pill';
+    b.setAttribute('data-game-share', '');
+    b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 10포인트 받기');
+    b.title = '공유하면 +10P · 링크로 처음 온 사람도 +10P';
+    b.innerHTML = '<span aria-hidden="true">💬</span>카톡 공유 <i class="gs-plus">+10P</i>';
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (kakaoReady()) return kakaoShare(g, path);
+      if (navigator.share) return nativeShare(g, path);
+      sheet(g, path);
+    });
+    return b;
+  }
+
+  function placePill(g, path) {
+    if (document.querySelector('[data-game-share]')) return;
+    var meta = document.querySelector('.play-meta') || document.querySelector('.cl-meta') || document.querySelector('[data-share-host]');
+    if (!meta) return;
+    var btn = pill(g, path);
+    var like = meta.querySelector('.pm-like') || meta.querySelector('[data-like]');
+    if (like && like.parentNode === meta) meta.insertBefore(btn, like);
+    else meta.appendChild(btn);
+  }
+
+  /* ---------------- 시작 ---------------- */
+  function boot() {
+    var path = gamePath();
+    if (!GAMES[String(path).replace(/\/$/, '')]) return;   /* 놀이 페이지에서만 */
+    var g = gameInfo(path);
+    css();
+    placePill(g, path);
+
+    var via = qs('via');
+    if (via === 'share') {
+      var st = readState();
+      var from = qs('s');
+      document.documentElement.classList.add('gs-invited');
+      var first = !(from && from === st.sid) && !st.inv[path];
+      if (first) {
+        invitedPath = path;
+        watchStart();
+      }
+      /* 시작 단추가 있는 판(윷·사다리)은 안내 화면 없이 바로 시작 상태로 */
+      var gate = document.getElementById('startBtn');
+      setTimeout(function () {
+        if (gate && !gate.disabled) {
+          try { gate.click(); } catch (e) {}
+          setTimeout(claimInvite, 200);   /* 판이 열렸으니 초대 포인트 */
+        } else if (invitedPath) {
+          toast('초대 링크로 들어왔어요 · 게임을 시작하면 +10P', 3200);
+        }
+        try {
+          document.dispatchEvent(new CustomEvent('paris-share-autostart', { detail: { game: path } }));
+        } catch (e) {}
+      }, 700);
+    }
+  }
+
+  window.ParisGameShare = {
+    key: KEY,
+    url: shareUrl,
+    game: function () { return gamePath(); },
+    open: function () { sheet(gameInfo(gamePath()), gamePath()); },
+    claimInvite: claimInvite,
+    kakaoReady: kakaoReady
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
