@@ -45,6 +45,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 .play-meta .ps-like{margin:0 !important}
 .list-h{font-family:var(--ps-body);font-weight:800;font-size:15px;letter-spacing:-.3px}
 .list-h span{font-weight:600}
+/* 놀이 칩 줄 — 재생하느라 화면을 내려도 위에 남겨 둔다('목록이 위에 유지') */
+.ps-chips{position:sticky;top:0;z-index:30;padding:6px 0 8px;margin-top:-6px;
+  background:rgba(251,244,234,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .header-mic{width:24px;height:24px;margin-left:6px;vertical-align:-4px;color:var(--ps-deep)}
 
 /* ── 01 반주기 본체 ───────────────────────────────────────── */
