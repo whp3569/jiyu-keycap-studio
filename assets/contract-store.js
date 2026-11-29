@@ -398,7 +398,38 @@
     writeAuth(null);
     fireAuth();
   }
+  /* 본인 확인 — 지금 로그인한 그 계정으로 한 번 더 인증한다(계정 전환 불가).
+     Firebase 가 계정 삭제에 '최근 로그인'을 요구하기 때문에 탈퇴 직전에 부른다. */
+  async function reauth() {
+    await init();
+    var fb = await loadFB();
+    if (!fb.user) throw new Error('로그인이 필요해요.');
+    var provider = new fb.mod.GoogleAuthProvider();
+    try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+    await fb.mod.reauthenticateWithPopup(fb.auth, provider);
+    return true;
+  }
+
+  /* 회원 탈퇴 마지막 단계 — Firebase 로그인 계정을 지운다.
+     방금 로그인한 지 오래면 auth/requires-recent-login 이 온다. 그때는 문서를 되돌리지 않고
+     화면이 '계정은 남아 있으니 다시 로그인하고 한 번 더'라고 안내한다. */
+  async function deleteUser() {
+    try {
+      var fb = await loadFB();
+      if (!fb.user) return { ok: false, code: 'no-user' };
+      await fb.mod.deleteUser(fb.user);
+      FB.user = null; writeAuth(null); fireAuth();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, code: (e && e.code) || 'error', message: (e && e.message) || '' };
+    }
+  }
   function user() { return STORE.user; }
+  /* 실제 로그인 수단(google.com / password …). 사이트는 구글만 열어 두었고,
+     탈퇴 직전 본인 확인은 구글 계정일 때만 한다. */
+  function provider() {
+    try { return (FB.user && FB.user.providerData && FB.user.providerData[0] && FB.user.providerData[0].providerId) || ''; } catch (e) { return ''; }
+  }
   function onChange(fn) { if (typeof fn === 'function') AUTH_SUBS.push(fn); }
 
   /* ---------- 저장 ---------- */
@@ -523,12 +554,13 @@
   async function sign(token, opt) {
     await init();
     opt = opt || {};
+    /* v8.03 — 열람 비밀번호를 없앴다. 서명만 남긴다(옛 문서에 pinHash 가 있어도 건드리지 않는다
+       — 규칙이 '이미 있는 pinHash 는 못 바꾼다'고 막고 있어서 빈 값으로 덮으면 서명이 실패한다). */
     var fields = {
-      pinHash: opt.pinHash || '', pinFormat: opt.pinFormat || '6digit',
       signature: opt.signature || '', signedAt: new Date().toISOString(),
-      signedBy: opt.signedBy || 'guest', status: 'signed',
-      pinFailCount: 0, pinLockUntil: 0
+      signedBy: opt.signedBy || 'guest', status: 'signed'
     };
+    if (opt.pinHash) { fields.pinHash = String(opt.pinHash); fields.pinFormat = opt.pinFormat || '6digit'; }
     if (opt.email) fields.ownerEmail = String(opt.email).toLowerCase();
     var mask = Object.keys(fields).map(function (k) { return 'updateMask.fieldPaths=' + k; }).join('&');
     var body = { fields: {} };
@@ -715,6 +747,28 @@
     });
     return res.ok;
   }
+  /* ---------- 열람 확인 (v8.03) — 비밀번호 대신 '이름 + 핸드폰 번호' ----------
+     문서에 보존된 이름·번호와 정규화(공백·하이픈 무시, 숫자만)해서 비교한다.
+     둘 다 맞아야 통과. 시도 제한은 옛 비밀번호 카운터(pinFailCount·pinLockUntil)를 그대로 쓴다
+     — 규칙이 이 두 필드의 갱신을 이미 허용하고 있어 배포 없이도 동작한다. */
+  function normName(s) { return String(s == null ? '' : s).replace(/[\s\-_.]/g, '').toLowerCase(); }
+  function normPhone(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+  function docNames(d) {
+    var c = (d && d.customer) || {}, out = [];
+    [c.rep, c.signer, d && d.nameNorm].forEach(function (v) { var n = normName(v); if (n) out.push(n); });
+    return out;
+  }
+  function docPhones(d) {
+    var c = (d && d.customer) || {}, out = [];
+    [c.contact, c.phone, d && d.phoneNorm].forEach(function (v) { var p = normPhone(v); if (p) out.push(p); });
+    return out;
+  }
+  function matchIdentity(d, name, phone) {
+    var n = normName(name), p = normPhone(phone);
+    if (!n || p.length < 9) return false;
+    return docNames(d).indexOf(n) >= 0 && docPhones(d).indexOf(p) >= 0;
+  }
+
   function isOwner(data) {
     var u = STORE.user;
     return !!(u && data && String(data.ownerEmail || '').toLowerCase() === String(u.email || '').toLowerCase());
@@ -1687,10 +1741,14 @@
       signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
       signUpEmail: signUpEmail, signInEmail: signInEmail, sendReset: sendReset, signInMethods: signInMethods,
       writeProfile: writeProfile, phoneDigits: phoneDigits,
+      deleteUser: deleteUser, reauth: reauth, provider: provider,
       consent: { text: consentText, given: consentGiven, save: saveConsent } },
     save: save, get: get, mine: mine, claim: claim, claimHash: claimHash, bump: bump, checkPin: checkPin, setPin: setPin, lockState: lockState,
     send: send, sigText: sigText, hmacHex: hmacHex,
     isOwner: isOwner, isOperator: isOperator,
+    /* v8.03 — 열람 확인(이름+번호) */
+    matchIdentity: matchIdentity, normName: normName, normPhone: normPhone, docNames: docNames, docPhones: docPhones,
+    failCheck: failPin,
     pinHashOf: pinHashOf, pinProblem: pinProblem, randomToken: randomToken,
     pdf: pdf, encryptPdf: encryptPdf, payloadFromDoc: payloadFromDoc, download: download, docHTML: docHTML,
     viewURL: viewURL, signURL: signURL, sign: sign, won: won, esc: esc, maskEmail: maskEmail, ts: ts, digits: digits, nameNorm: nameNorm, phoneNorm: phoneNorm,

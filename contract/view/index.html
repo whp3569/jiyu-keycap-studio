@@ -28,10 +28,12 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
 .acts .btn{height:48px;font-size:13.5px}
 .acts .btn.pri{height:52px;font-size:15.5px;letter-spacing:-.2px}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pin{display:flex;gap:10px;justify-content:center;margin:20px 0 8px}
-.pin input{width:44px;height:56px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;text-align:center;
- font:inherit;font-size:24px;font-weight:800;color:var(--ps-ink);padding:0}
-.pin input:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0}
+/* 열람 확인 — 비밀번호 대신 성함·핸드폰 번호 (v8.03) */
+.fld{display:block;margin:12px 0 0}
+.fld span{display:block;font-size:12px;font-weight:800;color:var(--ps-ink2);margin:0 0 5px}
+.fld input{width:100%;height:50px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;color:var(--ps-ink);
+ font:inherit;font-size:16px;padding:0 14px}
+.fld input:focus{outline:3px solid rgba(180,87,122,.22);outline-offset:0;border-color:#D9A9BC}
 .msg{font-size:12.5px;color:var(--ps-warn);font-weight:700;min-height:22px;margin:8px 0 0;text-align:center}
 .msg.ok{color:var(--ps-ok)}
 .hint{font-size:12px;color:var(--ps-dim);margin:8px 0 0;text-align:center}
@@ -78,22 +80,16 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     <a class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:12px" href="../../contact/">문의하기</a>
   </div>
 
-  <div id="locked" class="card hide">
-    <h1>계약서를 열려면<br>비밀번호 6자리를 입력해 주세요</h1>
-    <p class="sub">계약서를 만들 때 정하신 6자리입니다.</p>
-    <div class="pin" id="pinRow"></div>
-    <p class="msg" id="pinMsg" role="status" aria-live="polite"></p>
-    <button class="btn pri" id="pinGo" style="margin-top:8px">열기</button>
-    <p class="hint"><a href="#" id="forgot" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">비밀번호를 잊으셨나요?</a></p>
-  </div>
-
-  <div id="setPin" class="card hide">
-    <h1>이 계약서에 비밀번호를 정해 주세요</h1>
-    <p class="sub">앞으로 이 링크를 열 때 쓰는 6자리 숫자입니다. 지금 한 번만 정하면 됩니다.</p>
-    <p class="hint" style="text-align:left">예: 기억하기 쉬운 번호(핸드폰 번호 뒤 6자리 등)</p>
-    <div class="pin" id="setPinRow"></div>
-    <p class="msg" id="setPinMsg" role="status" aria-live="polite"></p>
-    <button class="btn pri" id="setPinGo">정하기</button>
+  <div id="check" class="card hide">
+    <h1 id="ckTitle">계약서를 보시려면<br>성함과 연락처를 입력해 주세요</h1>
+    <p class="sub" id="ckSub">계약서에 적으신 이름과 핸드폰 번호를 넣으면 열려요.</p>
+    <label class="fld"><span>성함</span>
+      <input id="ckName" type="text" autocomplete="name" enterkeyhint="next" placeholder="계약서에 적으신 이름"></label>
+    <label class="fld"><span>핸드폰 번호</span>
+      <input id="ckPhone" type="tel" inputmode="numeric" autocomplete="tel" enterkeyhint="go" placeholder="010-0000-0000"></label>
+    <p class="msg" id="ckMsg" role="status" aria-live="polite"></p>
+    <button class="btn pri" id="ckGo" style="margin-top:8px">열기</button>
+    <p class="hint">번호가 기억나지 않으면 계약 담당자에게 알려 주세요.</p>
   </div>
 
   <div id="doc" class="card hide">
@@ -116,58 +112,25 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
   <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../my/">내 계약서</a></p>
 </main>
 <div id="printArea"></div>
-<script src="../../assets/contract-store.js?v=8.02"></script>
+<script src="../../assets/contract-store.js?v=8.03"></script>
 <script>
 (function () {
   'use strict';
   var PC = window.ParisContracts;
   var $ = function (id) { return document.getElementById(id); };
   var TOKEN = new URLSearchParams(location.search).get('c') || '';
-  var DATA = null, KIND = 'contract', PIN_ENTERED = '';
+  var DATA = null, KIND = 'contract';
   var OPEN_KEY = 'paris-contract-open-' + TOKEN;
+  var MEMO_MS = 30 * 60 * 1000;      /* 같은 기기에서는 30분 동안 다시 넣지 않는다 */
 
   function show(id) {
-    ['loading', 'notFound', 'locked', 'setPin', 'doc'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); });
+    ['loading', 'notFound', 'check', 'doc'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); });
   }
   function msg(el, text, ok) { el.textContent = text || ''; el.classList.toggle('ok', !!ok); }
 
-  /* 4칸 입력 — 자동 이동·붙여넣기 */
-  function pinRow(rowId, onDone) {
-    var row = $(rowId);
-    if (!row.querySelector('input')) {
-      for (var n = 0; n < 6; n++) {
-        var el = document.createElement('input');
-        el.type = 'text'; el.inputMode = 'numeric'; el.setAttribute('pattern', '[0-9]*');
-        el.setAttribute('maxlength', '1'); el.setAttribute('aria-label', '비밀번호 ' + (n + 1) + '번째');
-        row.appendChild(el);
-      }
-    }
-    var inputs = [].slice.call(row.querySelectorAll('input'));
-    inputs.forEach(function (el, i) {
-      el.addEventListener('input', function () {
-        var v = (el.value || '').replace(/[^0-9]/g, '');
-        if (v.length > 1) { v = v.slice(0, 1); }
-        el.value = v;
-        if (v && i < inputs.length - 1) inputs[i + 1].focus();
-        if (v && i === inputs.length - 1) setTimeout(function () { if (onDone) onDone(); }, 120);
-      });
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Backspace' && !el.value && i > 0) { inputs[i - 1].focus(); e.preventDefault(); }
-        if (e.key === 'Enter') { e.preventDefault(); if (onDone) onDone(); }
-      });
-      el.addEventListener('paste', function (e) {
-        var t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/[^0-9]/g, '');
-        if (!t) return;
-        e.preventDefault();
-        for (var k = 0; k < inputs.length && k < t.length; k++) inputs[k].value = t[k];
-        (inputs[Math.min(inputs.length - 1, t.length - 1)] || inputs[inputs.length - 1]).focus();
-        if (onDone && t.length >= inputs.length) setTimeout(onDone, 120);
-      });
-    });
-    return function () { return inputs.map(function (x) { return x.value; }).join(''); };
-  }
-  var lockPin = pinRow('pinRow', function () { tryOpen(); });
-  var newPin = pinRow('setPinRow', function () { savePin(); });
+  /* 열람 확인 메모 — 같은 기기·같은 탭에서 30분 동안 다시 넣지 않는다 */
+  function memoOk() { try { return Number(localStorage.getItem(OPEN_KEY) || 0) > Date.now(); } catch (e) { return false; } }
+  function memoSet() { try { localStorage.setItem(OPEN_KEY, String(Date.now() + MEMO_MS)); } catch (e) {} }
 
   function openDoc() {
     show('doc');
@@ -201,47 +164,36 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
       'td,th{font-size:10px;vertical-align:top;text-align:left}.sig-img{max-width:50mm;max-height:16mm}.sig-line{font-size:9px;color:#555}';
     fr.srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + sn.contract_html + '</body></html>';
   }
+  /* 시도 제한 — 옛 비밀번호 카운터를 그대로 쓴다(5회 틀리면 10분 잠금) */
   function locked(data) {
     var lk = PC.lockState(data);
     if (lk.locked) {
-      show('locked');
-      document.querySelectorAll('#pinRow input').forEach(function (i) { i.value = ''; i.disabled = true; });
-      $('pinGo').disabled = true;
-      msg($('pinMsg'), '잠시 후 다시 시도해 주세요 (약 ' + lk.mins + '분)');
+      show('check');
+      ['ckName', 'ckPhone', 'ckGo'].forEach(function (id) { if ($(id)) $(id).disabled = true; });
+      msg($('ckMsg'), '잠시 후 다시 시도해 주세요 (약 ' + lk.mins + '분)');
       return true;
     }
     return false;
   }
-  function tryOpen() {
-    var pin = lockPin();
-    if (pin.length < 6) { msg($('pinMsg'), '6자리를 모두 입력해 주세요.'); return; }
-    var lk = PC.lockState(DATA);
-    if (lk.locked) { locked(DATA); return; }
-    $('pinGo').disabled = true;
-    PC.checkPin(TOKEN, DATA, pin).then(function (r) {
-      $('pinGo').disabled = false;
-      if (r.ok) { msg($('pinMsg'), ''); PIN_ENTERED = pin; openDoc(); return; }
-      DATA.pinFailCount = r.fails || 0;
-      DATA.pinLockUntil = r.locked ? Date.now() + 10 * 60000 : 0;
-      if (r.locked) { locked(DATA); return; }
-      msg($('pinMsg'), '비밀번호가 맞지 않아요 (남은 시도 ' + r.remaining + '회)');
-      document.querySelectorAll('#pinRow input').forEach(function (i) { i.value = ''; });
-      document.querySelector('#pinRow input').focus();
-    }).catch(function () { $('pinGo').disabled = false; msg($('pinMsg'), '지금은 확인할 수 없어요. 잠시 뒤 다시 해 주세요.'); });
-  }
-  function savePin() {
-    var pin = newPin();
-    var bad = PC.pinProblem(pin);
-    if (bad) { msg($('setPinMsg'), bad); return; }
-    PC.setPin(TOKEN, pin).then(function (ok) {
-      if (!ok) { msg($('setPinMsg'), '지금은 저장할 수 없어요. 잠시 뒤 다시 해 주세요.'); return; }
-      DATA.pinHash = 'set'; DATA.pinFormat = '6digit';
-      openDoc();
-    });
+  function tryCheck() {
+    var name = $('ckName').value, phone = $('ckPhone').value;
+    if (!PC.normName(name)) { msg($('ckMsg'), '성함을 넣어 주세요.'); $('ckName').focus(); return; }
+    if (PC.normPhone(phone).length < 9) { msg($('ckMsg'), '핸드폰 번호를 넣어 주세요.'); $('ckPhone').focus(); return; }
+    if (locked(DATA)) return;
+    $('ckGo').disabled = true;
+    if (PC.matchIdentity(DATA, name, phone)) { $('ckGo').disabled = false; msg($('ckMsg'), ''); memoSet(); openDoc(); return; }
+    PC.failCheck(TOKEN, DATA).then(function (r) {
+      $('ckGo').disabled = false;
+      DATA.pinFailCount = (r && r.fails) || 0;
+      DATA.pinLockUntil = (r && r.locked) ? Date.now() + 10 * 60000 : 0;
+      if (r && r.locked) { locked(DATA); return; }
+      msg($('ckMsg'), '확인되지 않았습니다 (남은 시도 ' + ((r && r.remaining) || 0) + '회)');
+    }).catch(function () { $('ckGo').disabled = false; msg($('ckMsg'), '지금은 확인할 수 없어요. 잠시 뒤 다시 해 주세요.'); });
   }
 
-  $('pinGo').addEventListener('click', tryOpen);
-  $('setPinGo').addEventListener('click', savePin);
+  $('ckGo').addEventListener('click', tryCheck);
+  $('ckName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ckPhone').focus(); } });
+  $('ckPhone').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tryCheck(); } });
   $('bPrint').addEventListener('click', function () {
     var b = $('bPrint');
     b.disabled = true;
@@ -278,18 +230,18 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
   $('bSave').addEventListener('click', function () {
     PC.bump(TOKEN, 'save');
     msg($('docMsg'), 'PDF 만드는 중…');
-    PC.pdf(payload(), KIND, PIN_ENTERED).then(function (r) {
+    PC.pdf(payload(), KIND).then(function (r) {
       if (!r.ok) { msg($('docMsg'), r.error || 'PDF를 만들지 못했어요.'); return; }
       PC.download(r.blob, r.name);
-      msg($('docMsg'), r.encrypted ? 'PDF를 저장했어요 · 열 때 비밀번호 6자리를 넣어 주세요.' : 'PDF를 저장했어요 · 이 파일에는 비밀번호가 걸리지 않았어요.', true);
+      msg($('docMsg'), 'PDF를 저장했어요.', true);
       refreshChips();
     });
   });
   $('bShare').addEventListener('click', function () {
     PC.bump(TOKEN, 'share');
     var link = PC.viewURL(TOKEN);
-    var text = (KIND === 'quote' ? '견적서' : '계약서') + ' 보기: ' + link + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.';
-    PC.pdf(payload(), KIND, PIN_ENTERED).then(function (r) {
+    var text = (KIND === 'quote' ? '견적서' : '계약서') + ' 보기: ' + link + '\n열 때 계약서에 적으신 성함과 핸드폰 번호를 넣어 주세요.';
+    PC.pdf(payload(), KIND).then(function (r) {
       if (r.ok && navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'application/pdf' })] })) {
         msg($('docMsg'), '공유창을 열었어요.');
         navigator.share({ files: [new File([r.blob], r.name, { type: 'application/pdf' })], title: '계약서', text: text }).catch(function () {});
@@ -309,18 +261,6 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     };
   }
   function refreshChips() { if (DATA) { PC.get(TOKEN).then(function (d) { if (d) { DATA = d; openDoc(); } }); } }
-  $('forgot').addEventListener('click', function (e) {
-    e.preventDefault();
-    var ep = PC.store.send && PC.store.send.endpoint;
-    if (!ep) { msg($('pinMsg'), '비밀번호를 잊으셨다면 계약 담당자에게 문의해 주세요.'); return; }
-    fetch(ep, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ action: 'pinreset', token: TOKEN, to: DATA.ownerEmail, key: (PC.store.send.key || '') }) })
-      .then(function (r) { return r.json().catch(function () { return null; }); })
-      .then(function (j) {
-        if (j && j.ok) msg($('pinMsg'), '계약서를 받으신 이메일로 재설정 안내를 보냈어요.', true);
-        else msg($('pinMsg'), '보내지 못했어요 · 계약 담당자에게 문의해 주세요.');
-      }).catch(function () { msg($('pinMsg'), '보내지 못했어요 · 계약 담당자에게 문의해 주세요.'); });
-  });
 
   (async function () {
     PC.init().then(async function () {
@@ -328,10 +268,14 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
       var d = await PC.get(TOKEN).catch(function () { return null; });
       if (!d) { show('notFound'); return; }
       DATA = d; KIND = d.kind === 'quote' ? 'quote' : 'contract';
+      $('ckTitle').innerHTML = (KIND === 'quote' ? '견적서' : '계약서') + '를 보시려면<br>성함과 연락처를 입력해 주세요';
+      $('ckSub').textContent = (KIND === 'quote' ? '견적서' : '계약서') + '에 적으신 이름과 핸드폰 번호를 넣으면 열려요.';
+      /* 계약 주인으로 로그인했거나 대표(운영자)면 확인 없이 바로 연다 */
       if (PC.isOwner(d) || PC.isOperator()) { openDoc(); return; }
-      if (!d.pinHash) { show('setPin'); setTimeout(function () { document.querySelector('#setPinRow input').focus(); }, 200); return; }
+      if (memoOk()) { openDoc(); return; }
       if (locked(d)) return;
-      show('locked');
+      show('check');
+      setTimeout(function () { try { $('ckName').focus(); } catch (e) {} }, 200);
     });
   })();
 })();

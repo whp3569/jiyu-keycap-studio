@@ -497,14 +497,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         <button class="clr" type="button" id="sigClear">지우기</button>
       </div>
       <em class="err" id="eSign" role="alert" style="margin-top:4px"></em>
-      <div class="pinfld">
-        <div class="lbl" style="margin-top:16px">계약서 열람 비밀번호 <span class="lblhint">6자리 숫자</span></div>
-        <div class="pin" id="pinSet" aria-label="계약서 열람 비밀번호 6자리"></div>
-        <p class="help">이 비밀번호는 나중에 계약서를 다시 열 때 씁니다. 예: 기억하기 쉬운 번호(핸드폰 번호 뒤 6자리 등)</p>
-        <div class="pin" id="pinSet2" aria-label="계약서 열람 비밀번호 확인"></div>
-        <p class="help" style="margin-top:4px">확인을 위해 한 번 더 적어 주세요. 정하지 않고 보내면, 고객이 처음 열 때 정합니다.</p>
-        <p class="err" id="ePin" role="alert"></p>
-      </div>
+      <p class="help" style="margin-top:10px">계약서 링크는 비밀번호 없이 열립니다. 열 때 계약서에 적은 <b>성함과 핸드폰 번호</b>를 확인합니다.</p>
       <label class="fld" style="margin-top:8px"><span>서명자 이름</span>
         <input id="cSigner" maxlength="20" autocomplete="name" placeholder="상호·성함과 같으면 비워 두세요"><em class="err" id="eSigner" role="alert"></em></label>
       <p class="help">손가락으로 그어 주세요. 키보드가 올라오거나 화면이 돌아가도 서명은 그대로 남아요.</p>
@@ -622,7 +615,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/mask.js"></script>
-<script src="../assets/contract-store.js?v=8.02"></script>
+<script src="../assets/contract-store.js?v=8.03"></script>
 <script>
 (function () {
   'use strict';
@@ -1219,7 +1212,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       '공급가액 ' + won(c.supply) + '원 + 부가세 ' + won(c.vat) + '원 = 합계 ' + won(c.total) + '원',
       '',
       '서명자: ' + v.signer,
-      (window.__archive ? '계약서 보기: ' + window.__archive.contract.url + '\n비밀번호는 계약서 작성 시 정하신 6자리입니다.' : ''),
+      (window.__archive ? '계약서 보기: ' + window.__archive.contract.url + '\n열 때 계약서에 적으신 성함과 핸드폰 번호를 넣어 주세요.' : ''),
       '계약서 PDF는 작성 화면에서 저장·인쇄한 사본을 첨부해 주세요.'];
     return out.filter(function (x) { return x !== null && x !== undefined && x !== ''; }).join('\n');
   }
@@ -1360,12 +1353,6 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       if (!$('cBalanceDue').value) $('cBalanceDue').value = defaultDueDate();
     }
     if (!ink()) return fail('eSign', errText('sign', '서명란에 손글씨로 서명해 주세요.'));
-    var pin1 = pinValue('pinSet'), pin2 = pinValue('pinSet2');
-    if (pin1 || pin2) {
-      var pbm = window.ParisContracts ? window.ParisContracts.pinProblem(pin1) : '';
-      if (pbm) { $('ePin').textContent = pbm; return null; }
-      if (pin1 !== pin2) { $('ePin').textContent = '두 번 적은 비밀번호가 달라요.'; return null; }
-    }
     if (!$('cAgree1').checked || !$('cAgree2').checked || !$('cAgree3').checked) return fail('eAgree', errText('agree', '세 가지 동의를 한 번에 체크해 주세요.'));
     var code = $('cStaffCode').value.trim();
     if (code) {
@@ -1698,17 +1685,9 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
         if (only.length) files = only;
       }
       if (!files.length) { pdfNote('PDF 응답이 비어 있어요 — \'더 보기\'의 인쇄로 저장해 주세요.'); return; }
-      var pin = pinValue('pinSet'), enc = false, plain = false;
-      for (var i = 0; i < files.length; i++) {
-        if (window.ParisContracts) {
-          var e = await window.ParisContracts.encryptPdf(files[i].blob, pin);
-          files[i].blob = e.blob;
-          if (e.encrypted) enc = true; else plain = true;
-        } else plain = true;
-      }
       files.forEach(function (f, k) { setTimeout(function () { downloadBlob(f.blob, f.name); }, k * 500); });
       var head = files.length > 1 ? '계약서·견적서 PDF를 저장했어요 · ' : files[0].name + ' 파일을 저장했어요 · ';
-      pdfNote(head + (enc ? 'PDF에 비밀번호가 걸려 있어요. 열 때 계약서 비밀번호 6자리를 넣어 주세요.' : '이 파일에는 비밀번호가 걸리지 않았어요.'));
+      pdfNote(head + 'PDF에는 비밀번호가 걸려 있지 않아요.');
     });
   }
   function smsFallback(v, text) {
@@ -2280,7 +2259,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       repDiscount: (function () { var r = staffFind($('cStaffCode').value); return (r && r.active) ? Math.floor(itemsGross() * staffRate(r) / 100 / 1000) * 1000 : 0; })(),
       signature: (opt && opt.unsigned) ? '' : (ink() ? cv.toDataURL('image/png') : ''),
       consents: { contract: !!$('cAgree1').checked, privacy: !!$('cAgree2').checked, esign: !!$('cAgree3').checked, marketing: !!$('cAgree4').checked },
-      pin: (opt && opt.unsigned) ? '' : pinValue('pinSet'),
+      pin: '',
       which: DOC_KIND,
       status: (opt && opt.unsigned) ? 'pending' : 'signed',
       subject: ((CFG.send && CFG.send.subject_prefix) || '[계약·견적]') + ' ' + (v.company || '') + ' · ' + v.item,
@@ -2314,7 +2293,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return window.ParisContracts.save(archiveValues(v, opt)).then(function (r) {
       window.__archive = r;
       var url = (r.contract || r.quote || {}).url || '';
-      var line = (r.contract ? '계약서' : '견적서') + ' 보기: ' + url + '<br>비밀번호는 계약서 작성 시 정하신 6자리입니다.<br>마이페이지: ' + location.origin + '/jiyu-keycap-studio/contract/my/ (이름·핸드폰 번호로 찾기)';
+      var line = (r.contract ? '계약서' : '견적서') + ' 보기: ' + url + '<br>열 때 계약서에 적으신 성함과 핸드폰 번호를 넣어 주세요.<br>마이페이지: ' + location.origin + '/jiyu-keycap-studio/contract/my/ (이름·핸드폰 번호로 찾기)';
       var box = $('dLinks'); if (box) box.innerHTML = line;
       return r;
     }).catch(function (e) {
@@ -2332,7 +2311,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       window.__archive = r;
       var box = $('dLinks');
       var url = r.contract.sign;
-      if (box) box.innerHTML = '고객 서명 링크: ' + esc(url) + '<br>비밀번호는 고객이 링크에서 직접 정합니다.';
+      if (box) box.innerHTML = '고객 서명 링크: ' + esc(url) + '<br>서명 뒤에도 계약서에 적은 성함·번호로 엽니다.';
       copyText(url);
       toast('서명 링크를 복사했어요 · 문자·카톡으로 보내 주세요.');
     }).catch(function (e) { toast((e && e.message) || '서명 링크를 만들지 못했어요.'); });
@@ -2363,7 +2342,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   $('cEnd').value = addYM(new Date(), 12);
   $('cBalanceDue').value = defaultDueDate();
   markPay('split');
-  buildPinRow('pinSet'); buildPinRow('pinSet2');
+
   vvSync(); renderItems();
   amountHelp();
   fitCanvas(true);

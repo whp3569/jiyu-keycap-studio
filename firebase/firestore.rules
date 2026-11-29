@@ -1,5 +1,9 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v3, 2026-11-29)
+/* PARIS STUDIO — Firestore 규칙 (v4, 2026-11-29)
+   v4 추가 — 회원 탈퇴(마이페이지): 본인이 자기 지원서·지원 색인·계약 목록 색인을 지울 수 있고,
+   탈퇴 기록(withdrawals) 한 줄을 남긴다. 계약서 원본(contracts)은 지우지 않는다(법정 보존 +
+   이름·번호 자동 연결). withdrawals/{uid} 는 탈퇴 화면이 '규칙이 준비됐는지' 확인하는 표지이기도 하다
+   — v3 규칙에서는 이 경로 쓰기가 403 이라 탈퇴가 아무것도 지우지 않고 멈춘다.
    ─────────────────────────────────────────────────────────────
    이 파일은 프로젝트 paris-studio-points 의 **전체** 규칙입니다.
    콘솔에 이미 올라가 있던 포인트 계정 규칙(accounts·deviceMerges·statsPages·statsGames)을
@@ -61,7 +65,18 @@ service cloud.firestore {
     /* ── 계약서 보관 (v2, 2026-11-29) — 운영자 삭제 추가 ──────── */
     function isOperator() {
       return request.auth != null
+        && 'email' in request.auth.token
         && request.auth.token.email.lower() == 'whp3569@gmail.com';
+    }
+    /* 로그인한 본인 이메일(없으면 빈 문자열). v4 — 본인 삭제 판정에 쓴다. */
+    function myEmail() {
+      return (request.auth != null && 'email' in request.auth.token)
+        ? request.auth.token.email.lower() : '';
+    }
+    function ownsContract() {
+      return request.auth != null && 'email' in request.auth.token
+        && resource.data.ownerEmail is string
+        && resource.data.ownerEmail == request.auth.token.email.lower();
     }
     function counterOnly() {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -87,6 +102,14 @@ service cloud.firestore {
          클라이언트(관리자 화면)가 잠그고, 여기서는 운영자 신원만 확인한다. */
       allow delete: if isOperator();
 
+      /* v4 — 회원 탈퇴: 계약을 지우지 않고 '계정 연결(ownerEmail)'만 떼어 낸다.
+         고객 이름·연락처·금액은 그대로 두고(법정 보존), 같은 이름·번호로 다시 가입하면
+         찾기(claim)가 이 문서를 새 계정에 다시 연결한다. 바꿀 수 있는 것은 ownerEmail 하나,
+         새 값은 빈 문자열뿐이다. */
+      allow update: if ownsContract()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerEmail'])
+        && request.resource.data.ownerEmail == '';
+
       match /events/{eventId} {
         allow create: if (request.resource.data.type in ['save', 'print', 'share', 'open']
             && request.resource.data.by is string)
@@ -99,11 +122,12 @@ service cloud.firestore {
     }
 
     match /owners/{email}/items/{token} {
-      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow read: if myEmail() == email;
       allow create: if request.resource.data.token is string
         && request.resource.data.ownerEmail.lower() == email;
-      /* 운영자가 계약을 지울 때 마이페이지 색인도 함께 정리한다. */
-      allow delete: if isOperator();
+      /* 운영자가 계약을 지울 때 마이페이지 색인도 함께 정리한다.
+         v4 — 회원 탈퇴에서 본인이 자기 목록 색인을 지운다(계약 원본은 남는다). */
+      allow delete: if isOperator() || myEmail() == email;
       allow update: if false;
     }
 
@@ -187,7 +211,10 @@ service cloud.firestore {
       allow update: if isOperator()
         && request.resource.data.token == resource.data.token
         && appKeys(request.resource.data);
-      allow delete: if isOperator();
+      /* v4 — 회원 탈퇴: 지원서에 적힌 이메일과 로그인 이메일이 같으면 본인이 지울 수 있다. */
+      allow delete: if isOperator()
+        || (request.auth != null && resource.data.email is string
+            && resource.data.email.lower() == myEmail() && myEmail() != '');
     }
 
     /* 지원자 본인 색인 — applicants/{email}/items/{token}
@@ -207,7 +234,27 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/applications/$(token))
         && get(/databases/$(database)/documents/applications/$(token)).data.email == email;
       allow update: if false;
-      allow delete: if isOperator();
+      /* v4 — 회원 탈퇴: 자기 이메일 색인은 본인이 지운다. */
+      allow delete: if isOperator() || (myEmail() == email && myEmail() != '');
+    }
+
+    /* ── 회원 탈퇴 기록 (v4, 2026-11-29) ──────────────────────────
+       withdrawals/{uid}: 탈퇴 사실 한 줄. 개인정보(이름·번호·이메일)는 넣지 않는다.
+       본인만 쓰고(시작·마무리), 읽기는 운영자만. 지우기는 막는다(기록).
+       탈퇴 화면은 이 경로를 '규칙이 v4인지' 확인하는 데도 쓴다 — v3 이면 읽기부터 403. */
+    function byeOk(d) {
+      return d.keys().hasOnly(['schema', 'startedAt', 'doneAt', 'docCount', 'appCount'])
+        && d.schema == 1
+        && d.startedAt is string && d.startedAt.size() <= 40
+        && (!('doneAt' in d) || (d.doneAt is string && d.doneAt.size() <= 40))
+        && (!('docCount' in d) || (d.docCount is int && d.docCount >= 0 && d.docCount < 100000))
+        && (!('appCount' in d) || (d.appCount is int && d.appCount >= 0 && d.appCount < 100000));
+    }
+    match /withdrawals/{uid} {
+      allow get: if isOperator() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isOperator();
+      allow create, update: if request.auth != null && request.auth.uid == uid && byeOk(request.resource.data);
+      allow delete: if false;
     }
   }
 }

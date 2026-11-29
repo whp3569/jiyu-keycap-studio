@@ -83,17 +83,7 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
     </div>
 
     <div class="card">
-      <p class="step">2단계 · 계약서 열람 비밀번호 정하기</p>
-      <h2>비밀번호 6자리</h2>
-      <div class="pin" id="pin1"></div>
-      <p class="hint">예: 기억하기 쉬운 번호(핸드폰 번호 뒤 6자리 등)</p>
-      <div class="pin" id="pin2" style="margin-top:12px"></div>
-      <p class="hint">확인을 위해 한 번 더 적어 주세요.</p>
-      <p class="msg" id="pinMsg" role="status" aria-live="polite"></p>
-    </div>
-
-    <div class="card">
-      <p class="step">3단계 · 서명</p>
+      <p class="step">2단계 · 서명</p>
       <h2>손가락으로 서명해 주세요</h2>
       <div style="margin:10px 0 6px;padding:12px 14px;border:1px solid #E4CBD5;border-radius:12px;background:#FDF7FA" id="payAgree"></div>
       <div class="signwrap"><canvas class="sign" id="sig"></canvas>
@@ -112,7 +102,7 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
     <div class="donehero">
       <div style="font-size:40px">✅</div>
       <div class="big">서명이 완료됐어요</div>
-      <p class="sub" id="resNote">계약서를 본사로 보냈어요. 정하신 비밀번호 6자리로 언제든 다시 열 수 있습니다.</p>
+      <p class="sub" id="resNote">계약서를 본사로 보냈어요. 문자로 받은 링크로 언제든 다시 열 수 있습니다(열 때 성함과 번호를 확인합니다).</p>
     </div>
     <a class="btn pri" id="resView" style="display:flex;align-items:center;justify-content:center" href="#">계약서 보기</a>
     <p class="hint" style="text-align:center">이 화면을 닫아도 문자로 받은 링크로 다시 열 수 있어요.</p>
@@ -120,7 +110,7 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
 
   <p class="hint" style="text-align:center;margin-top:20px">PARIS STUDIO · <a href="../../contact/" style="color:var(--ps-deep);font-weight:800;text-decoration:underline">문의·고객센터</a></p>
 </main>
-<script src="../../assets/contract-store.js?v=8.02"></script>
+<script src="../../assets/contract-store.js?v=8.03"></script>
 <script>
 (function () {
   'use strict';
@@ -128,39 +118,9 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
   var $ = function (id) { return document.getElementById(id); };
   var TOKEN = new URLSearchParams(location.search).get('c') || '';
   var DATA = null;
-  var PIN_LEN = 6;
 
   function show(id) { ['loading', 'notFound', 'already', 'flow', 'result'].forEach(function (k) { $(k).classList.toggle('hide', k !== id); }); }
   function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
-
-  function buildPin(rowId) {
-    var row = $(rowId);
-    for (var i = 0; i < PIN_LEN; i++) {
-      var el = document.createElement('input');
-      el.type = 'text'; el.inputMode = 'numeric'; el.setAttribute('pattern', '[0-9]*'); el.setAttribute('maxlength', '1');
-      el.setAttribute('aria-label', '비밀번호 ' + (i + 1) + '번째');
-      row.appendChild(el);
-    }
-    var ins = [].slice.call(row.querySelectorAll('input'));
-    ins.forEach(function (el, i) {
-      el.addEventListener('input', function () {
-        el.value = (el.value || '').replace(/[^0-9]/g, '').slice(0, 1);
-        if (el.value && i < ins.length - 1) ins[i + 1].focus();
-        msg($('pinMsg'), '');
-      });
-      el.addEventListener('keydown', function (e) {
-        if (e.key === 'Backspace' && !el.value && i > 0) { ins[i - 1].focus(); e.preventDefault(); }
-      });
-      el.addEventListener('paste', function (e) {
-        var t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/[^0-9]/g, '');
-        if (!t) return; e.preventDefault();
-        for (var k = 0; k < ins.length && k < t.length; k++) ins[k].value = t[k];
-        (ins[Math.min(ins.length - 1, t.length - 1)] || ins[ins.length - 1]).focus();
-      });
-    });
-  }
-  function pinVal(rowId) { return [].map.call($(rowId).querySelectorAll('input'), function (x) { return x.value || ''; }).join(''); }
-  buildPin('pin1'); buildPin('pin2');
 
   /* 서명 패드 */
   var cv = $('sig'), ctx = cv.getContext('2d');
@@ -251,20 +211,13 @@ body.ps-has-tabs .footbtn{bottom:calc(var(--ps-tabbar-h, 58px) + env(safe-area-i
 
   $('flow').addEventListener('submit', function (e) {
     e.preventDefault();
-    var pin = pinVal('pin1'), pin2 = pinVal('pin2');
-    var bad = PC.pinProblem(pin);
-    if (bad) { msg($('pinMsg'), bad); return; }
-    if (pin !== pin2) { msg($('pinMsg'), '두 번 적은 비밀번호가 달라요.'); return; }
     if (!inked()) { msg($('signMsg'), '서명란에 손글씨로 서명해 주세요.'); return; }
     if (!$('agree').checked) { msg($('agreeMsg'), '계약 내용 확인과 동의에 체크해 주세요.'); return; }
     var btn = $('submit'); btn.disabled = true; btn.textContent = '보내는 중…';
-    PC.pinHashOf(TOKEN, pin).then(function (hash) {
-      return PC.sign(TOKEN, {
-        pinHash: hash, pinFormat: '6digit',
-        signature: cv.toDataURL('image/png'),
-        signedBy: (PC.auth.user() && PC.auth.user().email) || 'guest',
-        email: (DATA && DATA.ownerEmail) || ''
-      });
+    PC.sign(TOKEN, {
+      signature: cv.toDataURL('image/png'),
+      signedBy: (PC.auth.user() && PC.auth.user().email) || 'guest',
+      email: (DATA && DATA.ownerEmail) || ''
     }).then(function () {
       show('result');
       var url = PC.viewURL(TOKEN);
