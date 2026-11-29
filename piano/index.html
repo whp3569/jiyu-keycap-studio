@@ -384,6 +384,15 @@ b{font-weight:800}
   border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink2);
   font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.3px;cursor:pointer}
 .k6-pclose .cv{display:block;font-size:15px;line-height:1;color:var(--acc-2)}
+/* 닫기 단추도 소리·진동 바의 스위치와 같은 모양 — 누르면 손잡이가 왼쪽으로 넘어가며 설정이 올라간다 (v7.43) */
+.k6-pclose .ct{position:relative;display:block;flex:none;width:38px;height:22px;border-radius:11px;
+  background:rgba(255,255,255,.86);border:1px solid rgba(140,90,120,.22);
+  box-shadow:inset 0 1px 0 #fff,0 2px 8px -6px rgba(120,70,130,.7);transition:background .16s ease}
+.k6-pclose .ct .kn{position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:8px;
+  background:linear-gradient(150deg,#B4577A,#8F4162);box-shadow:0 2px 6px -3px rgba(140,40,90,.85),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:left .16s cubic-bezier(.2,.8,.25,1)}
+.k6-pclose.off .ct{background:rgba(240,232,236,.9)}
+.k6-pclose.off .ct .kn{left:2px}
 .k6-pclose:active{background:var(--acc-soft)}
 .k6-pclose:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #k6PanelBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -629,7 +638,7 @@ img{max-width:100%;height:auto}
     <div class="k6-grab" id="k6Grab" role="button" tabindex="0" aria-label="설정 접기 — 위로 쓸어 올리기"></div>
     <div class="k6-phrow">
       <h3 id="k6PanelTitle">설정</h3>
-      <button type="button" class="k6-pclose" id="k6PClose" aria-label="설정 닫기"><span class="cv" aria-hidden="true">⌃</span>설정 닫기</button>
+      <button type="button" class="k6-pclose" id="k6PClose" aria-label="설정 닫기"><span class="ct" aria-hidden="true"><span class="kn"></span></span>설정 닫기</button>
     </div>
   </div>
   <div id="k6PanelBody"></div>
@@ -2005,7 +2014,11 @@ window.V6_SONGS = [
       head.addEventListener('pointercancel', endDrag);
     }
     var pclose = $('k6PClose');
-    if (pclose) pclose.addEventListener('click', closePanel);
+    if (pclose) pclose.addEventListener('click', function () {
+      /* 같은 스위치를 그 자리에서 넘기는 느낌 — 손잡이가 넘어간 뒤 올라간다 */
+      pclose.classList.add('off');
+      setTimeout(function () { pclose.classList.remove('off'); closePanel(); }, 130);
+    });
     paintBar();
     setTimeout(paintBar, 0);
     window.addEventListener('load', paintBar);
