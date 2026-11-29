@@ -721,8 +721,8 @@
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
     paintAll();
     if (backendOn()) {
-      loadFB().catch(function () {});
-      if (active()) enter();
+      /* Firebase 준비가 끝난 뒤에 이어야 한다 — 그 전에 부르면 계정 문서·이전이 그냥 건너뛰어진다. */
+      loadFB().then(function () { if (active()) enter(); }).catch(function () {});
     }
     window.addEventListener('storage', function (e) {
       if (!e.key) return;
@@ -750,6 +750,6 @@
     user: function () { return active() ? S.user : null; },
     deviceId: deviceId,
     lastError: function () { return LAST_ERR; },
-    _debug: function () { return { ready: S.ready, hasFB: !!FB, user: S.user, cache: S.cache, entered: Object.keys(entered) }; }
+    _debug: function () { return { ready: S.ready, hasFB: !!FB, user: S.user, cache: S.cache, entered: Object.keys(entered), guest: guestWallet().balance, guestEarned: guestWallet().earned, ops: getJSON(K_OPS, []).length }; }
   };
 })();
