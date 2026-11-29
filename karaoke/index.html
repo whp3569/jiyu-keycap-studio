@@ -694,13 +694,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     hitKey(key);
   }
 
-  function pipedSearch(host, term) {
+  function pipedSearch(host, query) {
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     if (ctl) liveCtls.push(ctl);
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2600);
     /* cache 옵션을 주면 Cache-Control 헤더가 따라붙어 프리플라이트(OPTIONS)가 나가고,
        Piped 인스턴스가 그에 답하지 않아 요청이 그대로 멈춘다. 캐시는 주소의 _ 로 막는다. */
-    var u = 'https://' + host + '/search?q=' + encodeURIComponent(term + ' 노래방') +
+    var u = 'https://' + host + '/search?q=' + encodeURIComponent(query) +
             '&filter=videos&_=' + Date.now().toString(36);
     return fetch(u, { signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
@@ -795,18 +795,24 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   }
 
   function runLiveSearch(raw) {
-    var seq = ++liveSeq, key = norm(raw), i = 0;
+    var seq = ++liveSeq, key = norm(raw);
+    /* 1) '곡 + 노래방'을 먼저(반주 영상이 앞에 오게) → 2) 그래도 없으면 곡 이름만으로 */
+    var base = /(노래방|karaoke|반주|mr)/i.test(raw) ? raw : raw + ' 노래방';
+    var plan = [[PIPED[0], base], [PIPED[1], base]];
+    if (base !== raw) plan.push([PIPED[0], raw], [PIPED[1], raw]);
+    var i = 0;
     liveCtls.forEach(function (c) { try { c.abort(); } catch (e) {} });
     liveCtls = [];
     logSearch(raw);
     (function next() {
       if (seq !== liveSeq) return;
-      if (i >= PIPED.length) { liveState = 'fail'; filter(); return; }
-      pipedSearch(PIPED[i++], raw).then(function (items) {
+      if (i >= plan.length) { liveState = 'fail'; filter(); return; }
+      var step = plan[i++];
+      pipedSearch(step[0], step[1]).then(function (items) {
         if (seq !== liveSeq) return;
-        if (!items.length) { next(); return; }        /* 그 인스턴스가 빈 답을 주면 다음 것으로 */
+        if (!items.length) { next(); return; }        /* 그 서버가 빈 답을 주면 다음 시도로 */
         var rows = pickItems(items, raw);
-        if (!rows.length) { liveState = 'fail'; filter(); return; }   /* 찾았지만 맞는 곡이 없음 */
+        if (!rows.length) { next(); return; }          /* 찾았지만 맞는 곡이 없으면 다음 시도로 */
         liveCache[key] = rows;
         applyLive(raw, rows);
       }, function () { next(); });
