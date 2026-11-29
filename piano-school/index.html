@@ -318,6 +318,38 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
 @keyframes pssbad{0%,100%{background:linear-gradient(180deg,#FFFFFF,#FFFAF4 62%,#F0E4DA)}
   35%{background:linear-gradient(180deg,#FFD9DC,#F7B4BC 70%)}}
 
+/* ---------- 악기 줄 (연주 콘솔 안, 건반 바로 아래) ---------- */
+.pss-instbar{display:flex;gap:4px;margin-top:5px}
+.pss-instr{flex:1 1 0;min-width:0;height:32px;padding:0 4px;border-radius:9px;
+  border:1px solid var(--ps-line);background:#fff;color:var(--ps-ink2);
+  font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.pss-instr .ic{font-size:12px;line-height:1;flex:none}
+.pss-instr .lb{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pss-instr[aria-pressed="true"]{background:#FFF0F6;border-color:rgba(224,91,140,.55);color:var(--ps-deep)}
+body.pss-follow .pss-instr{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#E7C9D5}
+body.pss-follow .pss-instr[aria-pressed="true"]{background:linear-gradient(160deg,#E07A9C,#B4547A);border-color:transparent;color:#fff}
+.pss-instr:active{transform:scale(.97)}
+@media (max-width:359px){
+  .pss-instr{font-size:9.5px;padding:0 2px;gap:2px}
+  .pss-instr .ic{display:none}
+}
+
+/* ---------- 자동 연주 — 값·모자란 포인트·두 갈래 ---------- */
+.pss-buy{margin:7px 0 0;font-size:10.5px;font-weight:800;color:var(--ps-dim);line-height:1.5}
+.pss-buy b{color:var(--ps-deep)}
+.pss-dmend{display:flex;gap:6px;margin-top:8px}
+.pss-dmend .pss-btn{flex:1 1 0;min-height:40px;font-size:11.5px;padding:0 8px}
+.pss-need{margin-top:8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(180,87,122,.35);
+  background:#FFF3F7;font-size:11px;line-height:1.6;color:var(--ps-ink2)}
+.pss-need b{display:block;color:#A34E70}
+.pss-need a{display:inline-block;margin-top:4px;font-weight:800;color:var(--ps-deep);text-decoration:none}
+
+/* 반주 연습 — 박마다 안내 배지가 뛴다(화면이 멈춘 것처럼 보이지 않게) */
+.pss-prompt .pc.pulse{animation:pssbeat .3s ease-out}
+@keyframes pssbeat{0%{background:#E07A9C;border-color:transparent;color:#fff;transform:scale(1.1)}
+  100%{background:rgba(255,255,255,.10);color:#EBC8D6}}
+
 /* ---------- 설정 줄 ---------- */
 .pss-tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
 .pss-tools::-webkit-scrollbar{display:none}
@@ -474,9 +506,15 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
           <span class="f" id="dmWho"></span>
         </div>
         <div class="pss-transport">
-          <button class="pss-btn pri" type="button" id="dmPlay">▶ 처음부터</button>
-          <button class="pss-btn" type="button" id="dmStop">■ 멈춤</button>
+          <button class="pss-btn pri" type="button" id="dmPlay">🎧 자동 연주</button>
+          <button class="pss-btn" type="button" id="dmStop">■ 정지</button>
         </div>
+        <p class="pss-buy" id="dmPrice"></p>
+        <div class="pss-dmend" id="dmEnd" hidden>
+          <button class="pss-btn" type="button" id="dmAgain">🔁 다시 듣기</button>
+          <button class="pss-btn pri" type="button" id="dmFollow">👆 내가 쳐 보기</button>
+        </div>
+        <div class="pss-need" id="dmNeed" hidden></div>
         <p class="pss-hint" id="dmHint">건반이 노랗게 남는 음은 길게 끄는 음입니다. 박자 소리를 켜면 한 박마다 '딱' 소리가 납니다.</p>
       </div>
 
@@ -535,14 +573,17 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
           <div id="kbRows"></div>
         </div>
 
+        <div class="pss-instbar" id="pssInstBar" role="group" aria-label="악기 고르기"></div>
+
         <div class="pss-rail" id="pssRail">
           <div class="pss-seg2" role="group" aria-label="따라 치기 방식">
             <button type="button" id="fsGame" data-fstyle="game" aria-pressed="true"><span class="k">🎵</span>박자</button>
             <button type="button" id="fsOne" data-fstyle="one" aria-pressed="false"><span class="k">👆</span>한 음씩</button>
+            <button type="button" id="fsAccomp" data-fstyle="accomp" aria-pressed="false"><span class="k">🎼</span>반주</button>
           </div>
           <button class="pss-railbtn pri" type="button" id="rhStart"><i class="ar" aria-hidden="true">▶</i><span class="lb">시작</span></button>
           <button class="pss-railbtn" type="button" id="rhStop" disabled aria-label="멈춤"><i class="ar" aria-hidden="true">■</i></button>
-          <button class="pss-railbtn" type="button" id="fwRestart" aria-label="처음부터"><i class="ar" aria-hidden="true">↻</i><span class="lb">처음부터</span></button>
+          <button class="pss-railbtn" type="button" id="fwRestart" aria-label="처음부터"><i class="ar" aria-hidden="true">↻</i><span class="lb">처음</span></button>
         </div>
       </div>
     </div>
@@ -603,6 +644,8 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
 <noscript><p style="padding:16px;font-size:13px">화면 건반과 따라 치기는 자바스크립트가 필요합니다. 브라우저 설정에서 스크립트를 켜 주세요.</p></noscript>
 
 <script src="../assets/audio-unlock.js"></script>
+<script src="../assets/piano-voice.js"></script>
+<script src="../assets/points.js"></script>
 <script src="../assets/site-nav.js"></script>
 <script src="../assets/site-footer.js"></script>
 <script>
@@ -641,6 +684,8 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     beatSound: false,
     demoToken: 0,
     demoTimers: [],
+    demoNodes: [],
+    instr: 'piano',
     audio: null,
     progress: null,
     resumeStep: 0
@@ -694,11 +739,15 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     }
     return S.audio;
   }
-  function tone(n, sec) {
-    if (!S.sound) return;
-    var a = ac(); if (!a) return;
+  function tone(n, sec, when) {
+    if (!S.sound) return null;
+    var a = ac(); if (!a) return null;
     sec = Math.max(0.25, Math.min(sec || 0.9, 1.6));
-    var t0 = a.currentTime, f = freq(n);
+    /* 악기는 assets/piano-voice.js — 없으면 예전 소리(삼각파+2배음)로 그대로 */
+    if (window.PianoVoice && window.PianoVoice.has(S.instr)) {
+      return window.PianoVoice.note(a, freq(n), sec, (typeof when === 'number') ? when : null);
+    }
+    var t0 = (typeof when === 'number' && when > a.currentTime) ? when : a.currentTime, f = freq(n);
     var g = a.createGain();
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
@@ -709,6 +758,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     var g2 = a.createGain(); g2.gain.value = 0.16;
     o1.connect(g); o2.connect(g2); g2.connect(g);
     o1.start(t0); o2.start(t0); o1.stop(t0 + sec + 0.05); o2.stop(t0 + sec + 0.05);
+    return null;
   }
   function click(strong) {
     if (!S.beatSound) return;
@@ -719,6 +769,182 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     g.gain.exponentialRampToValueAtTime(strong ? 0.09 : 0.05, t0 + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
     o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.08);
+  }
+
+  /* ==========================================================================
+     악기 고르기 — 소리는 assets/piano-voice.js 가 그때그때 만든다(오디오 파일 없음)
+     ========================================================================== */
+  var INST_KEY = 'paris-piano-inst';
+
+  function instMeta() {
+    var m = (S.data && S.data.meta && S.data.meta.instruments) || [];
+    var mod = window.PianoVoice;
+    var out = [];
+    m.forEach(function (x) {
+      if (!x || !x.id) return;
+      if (mod && !mod.has(x.id)) return;
+      out.push({ id: x.id, name: x.name || (mod ? mod.name(x.id) : x.id), icon: x.icon || '' });
+    });
+    if (!out.length && mod) out = mod.list();
+    return out;
+  }
+
+  function drawInstruments() {
+    var host = $('pssInstBar');
+    if (!host) return;
+    var list = instMeta();
+    if (!window.PianoVoice || !list.length) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = list.map(function (x) {
+      return '<button type="button" class="pss-instr" data-inst="' + esc(x.id) + '" aria-pressed="' +
+        (S.instr === x.id ? 'true' : 'false') + '" aria-label="' + esc(x.name) + ' 소리로 바꾸기">' +
+        (x.icon ? '<span class="ic" aria-hidden="true">' + x.icon + '</span>' : '') +
+        '<span class="lb">' + esc(x.name) + '</span></button>';
+    }).join('');
+  }
+
+  function previewInst() {
+    if (!S.sound || !window.PianoVoice) return;
+    var a = ac(); if (!a) return;
+    ['C4', 'E4', 'G4'].forEach(function (n, i) {
+      window.PianoVoice.note(a, freq(n), 0.55, a.currentTime + 0.02 + i * 0.14);
+    });
+  }
+
+  function setInstr(id, opt) {
+    opt = opt || {};
+    if (!window.PianoVoice || !window.PianoVoice.has(id)) return;
+    S.instr = id;
+    window.PianoVoice.set(id);
+    try { localStorage.setItem(INST_KEY, id); } catch (e) {}
+    drawInstruments();
+    if (!opt.silent) {
+      previewInst();
+      setStatus('악기 — ' + window.PianoVoice.name(id) + '. 미리 도·미·솔 세 음을 들려줬어요.', 'good');
+    }
+  }
+
+  /* ==========================================================================
+     자동 연주 값 — 사이트 포인트(assets/points.js, 1P=1원)로 10P, 앞 3회는 무료
+     무료 횟수는 계정(있으면 uid, 없으면 기기)별로 이 브라우저에 남긴다.
+     ========================================================================== */
+  var AUTO_KEY = 'paris-piano-autoplay-v1';
+
+  function autoCfg() {
+    var c = (S.data && S.data.meta && S.data.meta.autoplay) || {};
+    return {
+      cost: Number(c.cost) > 0 ? Number(c.cost) : 10,
+      free: (c.free !== undefined && c.free !== null && c.free !== '') ? Number(c.free) : 3
+    };
+  }
+  function autoCopy() { return (S.data && S.data.meta && S.data.meta.autoplay) || {}; }
+  function buyer() {
+    var a = window.ParisAccount;
+    var u = (a && a.user) ? a.user() : null;
+    if (u && u.uid) return 'u:' + u.uid;
+    var dev = (a && a.deviceId) ? a.deviceId() : 'local';
+    return 'g:' + dev;
+  }
+  function autoState() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = { v: 1, by: {} };
+    if (!o.by || typeof o.by !== 'object') o.by = {};
+    var k = buyer(), r = o.by[k];
+    if (!r || typeof r !== 'object') r = { used: 0, paid: 0 };
+    r.used = Number(r.used) || 0;
+    r.paid = Number(r.paid) || 0;
+    return { o: o, r: r, k: k };
+  }
+  function autoSave(st) {
+    st.o.by[st.k] = st.r;
+    try { localStorage.setItem(AUTO_KEY, JSON.stringify(st.o)); } catch (e) {}
+  }
+  function freeLeft() {
+    var c = autoCfg();
+    return Math.max(0, c.free - autoState().r.used);
+  }
+  function pBal() {
+    try { return window.ParisPoints ? (Number(window.ParisPoints.balance()) || 0) : 0; } catch (e) { return 0; }
+  }
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function tpl(s, v) {
+    return String(s == null ? '' : s).replace(/\{(\w+)\}/g, function (m, k) {
+      return (v && v[k] != null) ? String(v[k]) : m;
+    });
+  }
+
+  /* 누르기 전에 값을 보여 주고, 누른 뒤에 빠진다. 모자라면 아예 시작하지 않는다. */
+  function payAuto() {
+    var c = autoCfg(), st = autoState();
+    if (st.r.used < c.free) {
+      st.r.used++;
+      autoSave(st);
+      return { ok: true, free: true, left: Math.max(0, c.free - st.r.used) };
+    }
+    var b = pBal();
+    if (b < c.cost) return { ok: false, need: c.cost - b, bal: b, cost: c.cost };
+    var res = null;
+    try {
+      res = window.ParisPoints ? window.ParisPoints.spend(c.cost, 'piano-school', '자동 연주') : null;
+    } catch (e) { res = null; }
+    if (!res || !res.ok) {
+      var left = (res && typeof res.left === 'number') ? res.left : pBal();
+      return { ok: false, need: Math.max(c.cost - left, 1), bal: left, cost: c.cost };
+    }
+    st.r.paid++;
+    autoSave(st);
+    return { ok: true, free: false, bal: Number(res.left) || 0 };
+  }
+
+  function paintPrice() {
+    var el = $('dmPrice');
+    if (!el) return;
+    var c = autoCfg(), t = autoCopy(), n = freeLeft(), b = pBal();
+    var s;
+    if (n > 0) {
+      s = tpl(t.price || '자동 연주 {cost}P · 무료 {n}회 남음', { cost: c.cost, n: n, bal: fmtNum(b) });
+    } else if (b < c.cost) {
+      s = tpl(t.pricePaid || '자동 연주 {cost}P · 지금 {bal}P', { cost: c.cost, n: n, bal: fmtNum(b) }) +
+        ' (' + fmtNum(c.cost - b) + 'P 모자라요)';
+    } else {
+      s = tpl(t.pricePaid || '자동 연주 {cost}P · 지금 {bal}P', { cost: c.cost, n: n, bal: fmtNum(b) }) +
+        ' — 누를 때마다 빠져요';
+    }
+    el.textContent = s;
+  }
+
+  function showNeed(g) {
+    var el = $('dmNeed');
+    if (!el) return;
+    var c = autoCfg(), t = autoCopy();
+    var need = (g && g.need) ? g.need : c.cost;
+    var b = (g && typeof g.bal === 'number') ? g.bal : pBal();
+    el.innerHTML = '<b>' + esc(tpl(t.need || '포인트가 {need}P 모자라요 (지금 {bal}P)', {
+      need: fmtNum(need), bal: fmtNum(b)
+    })) + '</b>' +
+      '지금은 시작하지 않았어요 — 포인트는 그대로예요. ' +
+      '<a href="' + esc(t.goHref || '../cafe/') + '">' + esc(t.go || '포인트 모으러 가기') + ' →</a>';
+    el.hidden = false;
+    setStatus(tpl(t.need || '포인트가 {need}P 모자라요', { need: fmtNum(need), bal: fmtNum(b) }) +
+      ' — 놀이에서 포인트를 모아 오세요.', 'bad');
+  }
+  function hideNeed() { var el = $('dmNeed'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+
+  /* 시연 탭을 열었을 때 — 아직 울리지 않고, 값만 먼저 보여 준다 */
+  function showDemoIdle() {
+    stopDemo();
+    $('dmEnd').hidden = true;
+    hideNeed();
+    paintPrice();
+    drawScore(-1);
+    setStatus('🎧 자동 연주를 누르면 이 곡을 처음부터 끝까지 들려줘요.');
+  }
+
+  function followMsgShort() {
+    if (S.fstyle === 'accomp') return '반주에 맞춰, 내 차례를 기다립니다.';
+    if (S.fstyle === 'game') return '박자에 맞춰 시작합니다.';
+    return '진한 테두리의 건반을 차례로 눌러 보세요.';
   }
 
   /* ==========================================================================
@@ -925,6 +1151,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     var L = lessonById(id);
     if (!L) return;
     stopDemo();
+    accompStop();
     S.lessonId = id;
     var p = lp(id);
     var song = L.songs[0];
@@ -957,13 +1184,12 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     paintFingers();
     drawScore();
     if (S.mode === 'follow') startFollow(S.resumeStep);
-    else if (S.mode === 'demo') playDemo();
+    else if (S.mode === 'demo') { showDemoIdle(); }
     else renderMode();
     if (!opt.silent) {
       if (S.mode === 'read') setStatus(L.no + '단계 · ' + L.title + ' — 설명을 읽고 시연으로 넘어가 보세요.');
-      else if (S.mode === 'follow') setStatus(L.no + '단계 · ' + L.title +
-        (S.fstyle === 'game' ? ' — 박자에 맞춰 시작합니다.' : ' — 진한 테두리의 건반을 차례로 눌러 보세요.'));
-      else setStatus(L.no + '단계 · ' + L.title + ' 시연을 재생합니다.');
+      else if (S.mode === 'follow') setStatus(L.no + '단계 · ' + L.title + ' — ' + followMsgShort());
+      else setStatus(L.no + '단계 · ' + L.title + ' — 🎧 자동 연주를 누르면 들려줘요.');
     }
     if (!opt.noScroll) {
       var top = $('pssLesson').getBoundingClientRect().top + window.pageYOffset - 8;
@@ -990,6 +1216,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     if (opt.resetStep !== false) S.step = 0;
     S.tries = 0;
     stopDemo();
+    accompStop();
     if (!opt.silent && S.lessonId) {
       var pp = lp(S.lessonId);
       pp.song = song.id;
@@ -1003,7 +1230,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     if (!opt.silent) {
       setStatus('곡: ' + song.title + ' · 1분에 ' + song.bpm + '박');
       if (S.mode === 'follow') startFollow(0);
-      else if (S.mode === 'demo') playDemo();
+      else if (S.mode === 'demo') { showDemoIdle(); }
       else renderMode();
     }
   }
@@ -1053,7 +1280,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     $('dmBeats').hidden = S.mode !== 'demo';
     document.body.classList.toggle('pss-follow', S.mode === 'follow');
     document.body.classList.toggle('pss-one', S.fstyle === 'one');
-    $('fwRhythm').hidden = S.mode !== 'follow' || S.fstyle === 'one';
+    $('fwRhythm').hidden = S.mode !== 'follow' || S.fstyle !== 'game';
     placeTools();
     dockCheck();
     if (S.mode !== 'demo') clearBeats();
@@ -1096,12 +1323,18 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     S.mode = m;
     stopDemo();
     rhStop();
+    accompStop();
     renderMode();
-    if (m === 'demo') { drawScore(-1); playDemo(); setStatus('시연을 재생합니다 — 건반이 순서대로 눌립니다. 박자 1·2·3·4를 보세요.'); }
+    if (m === 'demo') {
+      /* 자동 연주는 단추를 눌러야 시작한다(포인트 확인 먼저) */
+      drawScore(-1);
+      $('dmEnd').hidden = true;
+      hideNeed();
+      paintPrice();
+      setStatus('🎧 자동 연주를 누르면 이 곡을 처음부터 끝까지 들려줘요.');
+    }
     if (m === 'follow') {
-      setStatus(S.fstyle === 'game'
-        ? '박자에 맞춰 흘러갑니다. 다가오는 음을 그 박에 누르세요.'
-        : '진한 테두리의 건반이 다음에 누를 음입니다. 틀리면 그 자리에서 다시 기다려요.');
+      setStatus(followMsg());
       var p = lp(S.lessonId);
       var start = (p.step || 0);
       if (start >= S.steps.length) start = 0;
@@ -1134,16 +1367,34 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     S.demoToken++;
     S.demoTimers.forEach(function (t) { clearTimeout(t); });
     S.demoTimers = [];
+    (S.demoNodes || []).forEach(function (h) { if (h && h.stop) h.stop(); });
+    S.demoNodes = [];
     clearBeats();
     $('dmNow').textContent = '—';
     $('dmWho').textContent = '';
   }
 
-  function playDemo() {
+  /* 자동 연주 — 누르면 먼저 값(무료 횟수/포인트)을 확인하고, 통과하면 처음부터 끝까지 */
+  function requestDemo() {
     if (!S.song) return;
+    var paid = payAuto();
+    if (!paid.ok) { showNeed(paid); paintPrice(); return; }
+    hideNeed();
+    paintPrice();
+    playDemo(paid);
+  }
+
+  function playDemo(paid) {
+    if (!S.song) return;
+    if (S.mode !== 'demo') {
+      S.mode = 'demo';
+      rhStop(); accompStop();
+      renderMode();
+    }
     stopDemo();
+    $('dmEnd').hidden = true;
     var token = ++S.demoToken;
-    var beatMs = 60000 / (S.song.bpm || 66) / S.speed;
+    var beatMs = 60000 / (S.song.bpm || 66);   /* 곡의 원래 박자 그대로 */
     var t = 0;
     var totalBeats = 0;
     S.song.notes.forEach(function (it) { totalBeats += (it.d || 1); });
@@ -1181,7 +1432,10 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
           void el.offsetWidth;
           el.classList.add(d > 1 ? 'b-hold' : 'b-hit');
           setTimeout(function () { el.classList.remove('b-hit', 'b-hold'); }, Math.max(200, Math.min(d * beatMs * 0.9, 1100)));
-          setTimeout(function () { tone(nn, Math.max(0.4, d * beatMs / 1000)); }, i * 8);
+          setTimeout(function () {
+            var h = tone(nn, Math.max(0.4, d * beatMs / 1000));
+            if (h) S.demoNodes.push(h);
+          }, i * 8);
         });
         $('dmNow').textContent = names.map(koNameSp).join(' + ');
         $('dmWho').textContent = names.map(function (nn, i) {
@@ -1196,8 +1450,10 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
       if (token !== S.demoToken) return;
       clearBeats();
       $('dmNow').textContent = '끝';
-      $('dmWho').textContent = '이제 따라 쳐 보세요';
-      setStatus('시연이 끝났습니다. “따라 치기”로 넘어가 보세요.');
+      $('dmWho').textContent = '다시 듣거나, 내가 쳐 보세요';
+      $('dmEnd').hidden = false;
+      paintPrice();
+      setStatus('자동 연주가 끝났습니다 — “다시 듣기” 또는 “내가 쳐 보기”.');
     }, t + 260));
   }
 
@@ -1209,10 +1465,97 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
   function startFollow(from) {
     if (S.fstyle === 'game') {
       $('fwResumeNote').hidden = true;
+      accompStop();
       rhStart();
       return;
     }
     startOne(from);
+    if (S.fstyle === 'accomp') accompStart();
+    else accompStop();
+  }
+
+  /* ==========================================================================
+     반주 + 기다림 — 반주(또는 곡의 다른 생부)만 깔고, 내 음은 앱이 대신 치지 않고 기다린다
+     · 진행은 내 손이 정한다(맞는 음을 누르면 다음, 틀려도 막히지 않음)
+     · 반주는 곡의 박자(bpm)대로 마디마다 계속 돌아 화면이 멈췄다고 느끼지 않게 한다
+     ========================================================================== */
+  var ACB = { on: false, timer: 0, beat: 0, nodes: [] };
+
+  function accompCopy() { return (S.data && S.data.meta && S.data.meta.accomp) || {}; }
+
+  function accompBeatPulse() {
+    var pc = $('fwCount');
+    if (!pc) return;
+    pc.classList.remove('pulse');
+    void pc.offsetWidth;
+    pc.classList.add('pulse');
+  }
+
+  /* 마디 반주 — 둘째 생부(왼손)가 있으면 그 음을, 없으면 마디 첫 음을 한 옥타브 낮춰 베이스로 */
+  function accompBar() {
+    if (!S.song || !ACB.on || !window.PianoVoice) return;
+    var a = ac(); if (!a) return;
+    var beatMs = 60000 / (S.song.bpm || 66);
+    var barFirst = Math.max(0, S.step - (S.step % 4));
+    var played = 0;
+    for (var i = 0; i < 4; i++) {
+      var st = S.steps[barFirst + i];
+      if (!st) break;
+      var when = a.currentTime + 0.03 + (i * beatMs / 1000);
+      st.notes.forEach(function (x) {
+        if (x.hand !== 'L') return;
+        var h = window.PianoVoice.note(a, freq(x.n), Math.max(0.45, (st.d || 1) * beatMs / 1000 * 0.92), when);
+        if (h) ACB.nodes.push(h);
+        played++;
+      });
+    }
+    if (!played) {
+      var first = S.steps[barFirst];
+      var n0 = first && first.notes[0] && first.notes[0].n;
+      if (n0) {
+        var h2 = window.PianoVoice.note(a, freq(n0) / 2, beatMs * 4 / 1000 * 0.94, a.currentTime + 0.03);
+        if (h2) ACB.nodes.push(h2);
+      }
+    }
+    if (ACB.nodes.length > 16) ACB.nodes = ACB.nodes.slice(-16);
+  }
+
+  function accompStart() {
+    accompStop();
+    if (!S.song || !S.steps.length) return;
+    ACB.on = true;
+    ACB.beat = 0;
+    var beatMs = 60000 / (S.song.bpm || 66);
+    ac();
+    accompBar();
+    ACB.timer = setInterval(function () {
+      if (!ACB.on) return;
+      ACB.beat++;
+      accompBeatPulse();
+      if (ACB.beat % 4 === 0) accompBar();
+      click(ACB.beat % 4 === 0);
+    }, beatMs);
+    $('rhStop').disabled = false;
+    setStart('▶ 다시');
+  }
+
+  function accompStop() {
+    ACB.on = false;
+    if (ACB.timer) { clearInterval(ACB.timer); ACB.timer = 0; }
+    ACB.nodes.forEach(function (h) { if (h && h.stop) h.stop(); });
+    ACB.nodes = [];
+    var pc = $('fwCount');
+    if (pc) pc.classList.remove('pulse');
+    if (S.fstyle === 'accomp' && S.mode === 'follow') $('rhStop').disabled = true;
+  }
+
+  function followMsg() {
+    if (S.fstyle === 'accomp') {
+      return accompCopy().hint || '반주만 깔아 두고 내 차례를 기다립니다. 맞는 음을 누르면 다음으로 넘어가요.';
+    }
+    return S.fstyle === 'game'
+      ? '박자에 맞춰 흘러갑니다. 다가오는 음을 그 박에 누르세요.'
+      : '진한 테두리의 건반이 다음에 누를 음입니다. 틀리면 그 자리에서 다시 기다려요.';
   }
 
   /* 한 음씩 — 다음 건반이 깜빡이고, 틀리면 그 자리에 머무는 기존 방식 */
@@ -1327,6 +1670,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
   }
 
   function finishSong() {
+    accompStop();
     var p = lp(S.lessonId);
     var first = !p.done;
     p.done = true;
@@ -1607,7 +1951,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     RH.start = performance.now() + 4 * RH.beatMs;   /* 하나·둘·셋·넷 */
     RH.on = true;
     RH.lastBeat = -999;
-    setStart('▶ 다시 시작');
+    setStart('▶ 다시');
     rhPlace(-4 * RH.beatMs);
     rhMeta(); rhPrompt();
     setStatus('하나·둘·셋·넷 센 뒤 시작해요 — 다가오는 음을 박자에 맞춰 누르세요.');
@@ -1624,7 +1968,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
       qsa('.pss-key').forEach(function (k) { k.classList.remove('b-next'); });
     }
     $('rhStop').disabled = true;
-    setStart(RH.judged ? '▶ 처음부터' : '▶ 시작');
+    setStart(RH.judged ? '▶ 처음' : '▶ 시작');
   }
 
   function rhFinish() {
@@ -1663,7 +2007,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     $('fwNext').textContent = nx
       ? '다음 단계 · ' + nx.title + ' →'
       : '처음 단계 · ' + (S.data.lessons[0] || {}).title + ' →';
-    setStart('▶ 한 번 더');
+    setStart('▶ 또');
     rhPrompt();
     setStatus('완주! 정확도 ' + acc + '% — 진도에 저장했어요.' +
       (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ' 5단계를 모두 마쳤어요.'), 'good');
@@ -1673,24 +2017,34 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
   function paintStyle() {
     $('fsGame').setAttribute('aria-pressed', S.fstyle === 'game' ? 'true' : 'false');
     $('fsOne').setAttribute('aria-pressed', S.fstyle === 'one' ? 'true' : 'false');
+    $('fsAccomp').setAttribute('aria-pressed', S.fstyle === 'accomp' ? 'true' : 'false');
     document.body.classList.toggle('pss-one', S.fstyle === 'one');
-    $('fwHint').innerHTML = S.fstyle === 'game'
+    $('fwHint').innerHTML = (S.fstyle === 'game'
       ? '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다. 박자 소리를 켜면 더 잘 맞아요.'
-      : '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.';
+      : '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.') +
+      (S.fstyle === 'accomp' ? ' ' + esc(accompCopy().bass || '') : '');
   }
 
   function setFstyle(f) {
-    f = f === 'one' ? 'one' : 'game';
+    f = (f === 'one' || f === 'accomp') ? f : 'game';
     S.fstyle = f;
     if (S.progress) { S.progress.rhythm = f; saveProgress(); }
     paintStyle();
     if (S.mode !== 'follow') return;
     if (f === 'one') {
       rhStop();
+      accompStop();
       startFollow(0);
       setStatus('한 음씩 — 진한 테두리의 건반이 다음 음입니다. 틀리면 그 자리에서 다시 기다려요.');
       return;
     }
+    if (f === 'accomp') {
+      rhStop();
+      startFollow(0);
+      setStatus(followMsg(), 'good');
+      return;
+    }
+    accompStop();
     startFollow(0);
   }
 
@@ -1715,7 +2069,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     if (/^(input|textarea|select)$/i.test((e.target.tagName || ''))) return;
     if (e.code === 'Space') {
       e.preventDefault();
-      if (S.mode === 'demo') playDemo(); else setMode('demo');
+      if (S.mode !== 'demo') setMode('demo');   /* 여기서 바로 틀지 않는다 — 🎧 단추가 값을 확인하고 시작 */
       return;
     }
     if (e.key === 'Escape') { stopDemo(); return; }
@@ -1746,6 +2100,11 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
         if (L) L.songs.forEach(function (s) { if (s.id === id) setSong(s); });
         return;
       }
+      var instBtn = t.closest ? t.closest('[data-inst]') : null;
+      if (instBtn) {
+        setInstr(instBtn.getAttribute('data-inst'));
+        return;
+      }
     });
 
     $('pssBack').addEventListener('click', function () {
@@ -1757,14 +2116,32 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     $('tabFollow').addEventListener('click', function () { setMode('follow'); });
     $('rdToDemo').addEventListener('click', function () { setMode('demo'); });
     $('rdToFollow').addEventListener('click', function () { setMode('follow'); });
-    $('dmPlay').addEventListener('click', function () { playDemo(); setStatus('시연을 처음부터 재생합니다.'); });
-    $('dmStop').addEventListener('click', function () { stopDemo(); setStatus('시연을 멈췄습니다.'); });
+    $('dmPlay').addEventListener('click', function () {
+      if (S.mode !== 'demo') setMode('demo');
+      requestDemo();
+    });
+    $('dmStop').addEventListener('click', function () {
+      stopDemo();
+      $('dmEnd').hidden = true;
+      paintPrice();
+      setStatus('멈췄습니다.');
+    });
+    $('dmAgain').addEventListener('click', function () { requestDemo(); });
+    $('dmFollow').addEventListener('click', function () { setMode('follow'); });
     $('fwRestart').addEventListener('click', function () { startFollow(0); setStatus('처음부터 다시 시작합니다.'); });
     $('fwAgain').addEventListener('click', function () { startFollow(0); });
     $('fsGame').addEventListener('click', function () { setFstyle('game'); });
     $('fsOne').addEventListener('click', function () { setFstyle('one'); });
-    $('rhStart').addEventListener('click', function () { rhStart(); });
-    $('rhStop').addEventListener('click', function () { rhStop(); setStatus('멈췄어요. “시작”을 누르면 처음부터 다시 해요.'); });
+    $('fsAccomp').addEventListener('click', function () { setFstyle('accomp'); });
+    $('rhStart').addEventListener('click', function () {
+      if (S.fstyle === 'accomp') { startFollow(0); setStatus(followMsg(), 'good'); return; }
+      rhStart();
+    });
+    $('rhStop').addEventListener('click', function () {
+      if (S.fstyle === 'accomp') { accompStop(); setStatus('반주를 멈췄어요. “▶”를 누르면 처음부터 다시 반주해요.'); return; }
+      rhStop();
+      setStatus('멈췄어요. “시작”을 누르면 처음부터 다시 해요.');
+    });
     $('rhTipX').addEventListener('click', function () {
       $('rhTip').hidden = true;
       if (S.progress) { S.progress.rhTip = 1; saveProgress(); }
@@ -1808,7 +2185,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
       b.addEventListener('click', function () {
         S.speed = parseFloat(b.getAttribute('data-speed')) || 1;
         qsa('.pss-spd button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        if (S.mode === 'demo') playDemo();
+        if (S.mode === 'demo') { paintPrice(); setStatus('속도는 따라 치기에만 써요 — 자동 연주는 곡의 원래 박자로 들려줍니다.'); }
         setStatus('속도 — ' + b.textContent + (S.speed === 1 ? '' : ' (' + Math.round(S.speed * 100) + '%)'));
       });
     });
@@ -1841,7 +2218,7 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { stopDemo(); rhStop(); }
+      if (document.hidden) { stopDemo(); rhStop(); accompStop(); }
     });
   }
 
@@ -1854,7 +2231,19 @@ body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;back
       .then(function (data) {
         S.data = data;
         S.progress = loadProgress();
-        S.fstyle = (S.progress.rhythm === 'one') ? 'one' : 'game';
+        S.fstyle = (S.progress.rhythm === 'one' || S.progress.rhythm === 'accomp') ? S.progress.rhythm : 'game';
+        var savedInst = '';
+        try { savedInst = localStorage.getItem(INST_KEY) || ''; } catch (e) { savedInst = ''; }
+        S.instr = (savedInst && window.PianoVoice && window.PianoVoice.has(savedInst)) ? savedInst : 'piano';
+        if (window.PianoVoice) window.PianoVoice.set(S.instr);
+        drawInstruments();
+        var at = autoCopy();
+        if (at.title) $('dmPlay').textContent = at.title;
+        if (at.stop) $('dmStop').textContent = at.stop;
+        if (at.again) $('dmAgain').textContent = at.again;
+        if (at.follow) $('dmFollow').textContent = at.follow;
+        $('fsAccomp').innerHTML = '<span class="k">🎼</span>' + esc(accompCopy().label || '반주');
+        paintPrice();
         paintStyle();
         drawKeyboard();
         wire();

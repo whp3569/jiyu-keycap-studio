@@ -10,7 +10,33 @@
     "title": "피아노 교습소",
     "sub": "PARIS PIANO SCHOOL",
     "lead": "화면 건반으로 배우고, 진짜 피아노 앞에 앉습니다. 1단계 자세부터 5단계 두 손까지 — 한 단계씩, 이어서.",
-    "storageKey": "paris-piano-school-v1"
+    "storageKey": "paris-piano-school-v1",
+    "instruments": [
+      { "id": "piano", "name": "피아노", "icon": "🎹" },
+      { "id": "organ", "name": "오르간", "icon": "🎺" },
+      { "id": "guitar", "name": "기타", "icon": "🎸" },
+      { "id": "flute", "name": "플루트", "icon": "🎶" }
+    ],
+    "autoplay": {
+      "cost": 10,
+      "free": 3,
+      "title": "🎧 자동 연주",
+      "stop": "■ 정지",
+      "again": "🔁 다시 듣기",
+      "follow": "👆 내가 쳐 보기",
+      "freeLeft": "무료 {n}회 남음",
+      "price": "자동 연주 {cost}P · 무료 {n}회 남음",
+      "pricePaid": "자동 연주 {cost}P · 지금 {bal}P",
+      "need": "포인트가 {need}P 모자라요 (지금 {bal}P)",
+      "go": "포인트 모으러 가기",
+      "goHref": "../cafe/",
+      "note": "자동 연주만 포인트를 써요 — 반주 연습·따라 치기는 무료입니다."
+    },
+    "accomp": {
+      "label": "반주",
+      "hint": "반주만 깔아 두고 내 차례를 기다립니다. 맞는 음을 누르면 다음으로 넘어가요.",
+      "bass": "곡에 둘째 성부가 없으면 마디 첫 음을 한 옥타브 낮춰 베이스로 깔아요."
+    }
   },
   "lessons": [
     {
