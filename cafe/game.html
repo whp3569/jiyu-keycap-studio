@@ -290,6 +290,74 @@ b{font-weight:800}
 .k6-vol .val{width:38px;text-align:right;font-size:12px;font-weight:800;color:var(--acc-2);
   font-variant-numeric:tabular-nums}
 
+/* ---------- 소리·진동 바(한 줄 반반) · 위에서 내려오는 설정 패널 ---------- */
+.k6-bar{position:relative;z-index:60;flex:none;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;align-items:center;
+  height:44px;margin:0 -13px;padding:0 5px 0 13px;background:var(--surface-2);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);touch-action:none}
+.k6-bvol{display:flex;align-items:center;gap:6px;min-width:0;height:100%;padding-right:6px;
+  border-right:1px solid var(--line)}
+.k6-bvol .em{font-size:14px;line-height:1;flex:none}
+.k6-brange{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:90px;width:100%;
+  height:44px;margin:0;background:transparent}
+.k6-brange::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+  background:linear-gradient(90deg,var(--acc) var(--p,55%),var(--line-2) var(--p,55%))}
+.k6-brange::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;
+  border-radius:50%;background:#fff;border:1.5px solid var(--acc-2);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.k6-brange::-moz-range-track{height:5px;border-radius:3px;background:var(--line-2)}
+.k6-brange::-moz-range-progress{height:5px;border-radius:3px;background:var(--acc)}
+.k6-brange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;
+  border:1.5px solid var(--acc-2)}
+.k6-brange:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.k6-bhap{display:flex;align-items:center;justify-content:center;gap:5px;height:44px;min-width:0;
+  padding:0 3px;border-radius:10px;color:var(--ink2);font-family:inherit;font-weight:800;
+  font-size:12px;letter-spacing:-.2px}
+.k6-bhap .em{font-size:14px;line-height:1;flex:none}
+.k6-bhap .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k6-bhap[data-lv="0"]{color:var(--dim)}
+.k6-bhap[data-lv="0"] .em{opacity:.4}
+.k6-bhap:active{background:var(--acc-soft)}
+.k6-bchev{width:30px;height:44px;display:grid;place-items:center;border-radius:10px;
+  color:var(--acc-2);background:none;border:0;font-family:inherit;font-size:11px;position:relative}
+.k6-bchev::after{content:"";position:absolute;inset:0 -2px}
+.k6-bchev .cv{display:block;line-height:1;transition:transform .18s ease}
+.k6-bchev[aria-expanded="true"] .cv{transform:rotate(180deg)}
+.k6-bchev:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.k6-dim{position:fixed;inset:0;z-index:128;background:rgba(30,26,34,.36);opacity:0;pointer-events:none;transition:opacity .14s ease}
+.k6-dim.on{opacity:1;pointer-events:auto}
+.k6-panel{position:fixed;top:0;left:50%;width:100%;max-width:560px;z-index:129;
+  transform:translate(-50%,-100%) scale(.995);opacity:0;background:var(--surface);
+  border-radius:0 0 16px 16px;padding:calc(4px + env(safe-area-inset-top)) 13px 14px;
+  box-shadow:0 10px 26px rgba(30,26,34,.20),inset 0 -1px 0 var(--line-2);
+  transition:transform .2s cubic-bezier(.2,.9,.25,1),opacity .12s ease,box-shadow .2s ease;
+  will-change:transform;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.k6-panel.on{transform:translate(-50%,0) scale(1);opacity:1;
+  box-shadow:0 14px 30px rgba(30,26,34,.24),inset 0 -1px 0 var(--line-2)}
+.k6-panel.dragging{transition:none}
+.k6-panel h3{font-family:var(--font-display);font-size:17px;margin:0 0 4px}
+.k6-pgrab{width:44px;height:18px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;
+  touch-action:none;cursor:grab;border-radius:8px}
+.k6-pgrab::after{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line-2)}
+.k6-pgrab:focus-visible{outline:2px solid var(--acc-line);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.k6-panel,.k6-dim{transition:none}}
+/* 연주 중 곡 바꾸기 — 가로 스크롤 칩 줄 */
+.k6-songchips{flex:none;display:flex;align-items:center;gap:5px;height:34px;overflow-x:auto;
+  overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;margin:0 -13px;padding:0 13px}
+.k6-songchips::-webkit-scrollbar{display:none}
+.k6-schip{flex:none;height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 10px;
+  border-radius:14px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink2);
+  font-family:inherit;font-weight:800;font-size:11.5px;letter-spacing:-.2px;white-space:nowrap;
+  scroll-snap-align:center}
+.k6-schip b{color:var(--dim);font-size:10.5px;font-weight:800}
+.k6-schip.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc-2)}
+.k6-schip.on b{color:var(--acc-2)}
+.k6-schip.lk{opacity:.5}
+.k6-schiplist{flex:none;height:28px;display:inline-flex;align-items:center;padding:0 9px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--line-2);color:var(--acc-2);font-family:inherit;
+  font-weight:800;font-size:11.5px;white-space:nowrap}
+
 /* ---------- 건반 ---------- */
 .k6-kb{position:relative;flex:none;height:196px;border-radius:13px;overflow:hidden;
   background:linear-gradient(180deg,var(--deck),var(--bg2));border:1px solid var(--line);
@@ -417,6 +485,9 @@ b{font-weight:800}
 
 /* ---------- 임베드 ---------- */
 [data-embed="1"] .k6-app{padding:9px;gap:6px;height:100%;max-width:none}
+[data-embed="1"] .k6-bar{height:40px;margin:0 -9px;padding-left:9px}
+[data-embed="1"] .k6-panel{max-height:62dvh}
+[data-embed="1"] .k6-songchips{height:30px;padding:0 9px;margin:0 -9px}
 [data-embed="1"] .k6-top{display:none}
 [data-embed="1"] .k6-menu{display:none}
 [data-embed="1"] .k6-toastbar{height:23px;font-size:11px}
@@ -454,6 +525,13 @@ b{font-weight:800}
 
 <div class="fx" id="fx" aria-hidden="true"></div>
 
+<div class="k6-dim" id="k6Dim" hidden></div>
+<div class="k6-panel" id="k6Panel" role="dialog" aria-modal="true" aria-label="설정" aria-hidden="true">
+  <div class="k6-pgrab" id="k6Grab" role="button" tabindex="0" aria-label="설정 접기 — 위로 쓸어 올리기"></div>
+  <h3 id="k6PanelTitle">설정</h3>
+  <div id="k6PanelBody"></div>
+</div>
+
 <div class="k6-app" id="app">
   <header class="k6-top">
     <a class="k6-home-link" id="homeLink" href="../cafe/" hidden>← 파리 홈</a>
@@ -467,6 +545,18 @@ b{font-weight:800}
       <span class="k6-chip lv" data-rw-level>Lv1</span>
           </div>
   </header>
+
+  <!-- 소리·진동 한 줄 바 — 왼쪽 반 볼륨, 오른쪽 반 진동, 끝 ⌄ 로 설정 펼치기 -->
+  <div class="k6-bar" id="k6Bar" role="group" aria-label="소리와 진동 빠른 조절">
+    <label class="k6-bvol">
+      <span class="em" aria-hidden="true">🔈</span>
+      <input class="k6-brange" id="barVol" type="range" min="0" max="100" value="55" aria-label="건반 소리 크기" style="--p:55%">
+    </label>
+    <button type="button" class="k6-bhap" id="barHap" data-lv="2" aria-label="건반 진동 중, 눌러서 바꾸기">
+      <span class="em" aria-hidden="true">📳</span><span class="nm" id="barHapN">중</span>
+    </button>
+    <button type="button" class="k6-bchev" id="k6Set" aria-haspopup="dialog" aria-expanded="false" aria-controls="k6Panel" aria-label="설정 펼치기"><span class="cv" aria-hidden="true">⌄</span></button>
+  </div>
 
   <nav class="k6-menu" id="menu" aria-label="게임 메뉴">
     <button class="k6-mbtn" type="button" data-act="songs"><span class="em" aria-hidden="true">🎵</span>곡</button>
@@ -496,6 +586,7 @@ b{font-weight:800}
 
   <!-- 연주 -->
   <section class="k6-play" id="play" hidden>
+    <div class="k6-songchips" id="songChips" role="tablist" aria-label="연주 중 곡 바꾸기"></div>
     <div class="k6-songbar">
       <div class="k6-songtt"><b id="pSong">작은별</b><i id="pMeta">5음 · 규칙 반복</i></div>
       <div class="k6-stars" id="pStars" aria-label="최고 별">☆☆☆</div>
@@ -1470,6 +1561,148 @@ window.V6_SONGS = [
   $('sheetClose').addEventListener('click', closeSheet);
   sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) closeSheet(); });
 
+  /* ---------------- 소리·진동 한 줄 바 · 위에서 내려오는 설정 패널 ----------------
+     피아노 질감: 짧고 또각하게(0.2s, 오버슈트 없음). */
+  var panelOn = false, panelBodyOverflow = '', panelFocus = null;
+  var HAP_NAMES = ['끔', '약', '중', '강'];
+  function paintBar() {
+    if (!DB) return;
+    var r = $('barVol');
+    if (r) { r.value = DB.vol; r.style.setProperty('--p', DB.vol + '%'); }
+    var hb = $('barHap');
+    if (hb) {
+      var nm = HAP_NAMES[DB.haptic | 0] || '끔';
+      var hn = $('barHapN'); if (hn) hn.textContent = nm;
+      hb.setAttribute('data-lv', String(DB.haptic | 0));
+      hb.setAttribute('aria-label', '건반 진동 ' + nm + ', 눌러서 바꾸기');
+    }
+    var g = $('k6Set'); if (g) g.setAttribute('aria-expanded', panelOn ? 'true' : 'false');
+  }
+  function popBtn(el) { if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  function openPanel() {
+    var pn = $('k6Panel'), dm = $('k6Dim');
+    if (!pn) return;
+    if (!panelOn) {
+      panelOn = true; panelFocus = document.activeElement;
+      panelBodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+      if (dm) { dm.hidden = false; void dm.offsetWidth; dm.classList.add('on'); }
+      pn.classList.remove('dragging'); pn.style.transform = ''; pn.style.opacity = '';
+      void pn.offsetWidth; pn.classList.add('on'); pn.setAttribute('aria-hidden', 'false');
+      paintBar();
+      if (!pn.hasAttribute('tabindex')) pn.setAttribute('tabindex', '-1');
+      try { pn.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function closePanel() {
+    var pn = $('k6Panel'), dm = $('k6Dim');
+    if (!pn || !panelOn) return;
+    panelOn = false;
+    pn.classList.remove('on'); pn.style.transform = ''; pn.style.opacity = '';
+    pn.setAttribute('aria-hidden', 'true');
+    if (dm) { dm.classList.remove('on'); setTimeout(function () { if (!panelOn) dm.hidden = true; }, 200); }
+    document.body.style.overflow = panelBodyOverflow;
+    paintBar();
+    if (panelFocus && panelFocus.focus) { try { panelFocus.focus(); } catch (e) {} }
+  }
+  (function () {
+    var pn = $('k6Panel'), dm = $('k6Dim'), grab = $('k6Grab'), setB = $('k6Set'), bar = $('k6Bar');
+    if (setB) setB.addEventListener('click', function () { panelOn ? closePanel() : openSettings(); });
+    if (dm) dm.addEventListener('click', closePanel);
+    if (grab) grab.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closePanel(); }
+    });
+    document.addEventListener('keydown', function (e) { if (panelOn && e.key === 'Escape') closePanel(); });
+    var bv = $('barVol');
+    if (bv) {
+      bv.addEventListener('input', function () {
+        DB.vol = +this.value; saveDB(); volApply();
+        this.style.setProperty('--p', DB.vol + '%');
+        var pv = $('setVol'); if (pv) { pv.value = DB.vol; pv.style.setProperty('--p', DB.vol + '%'); }
+        var pvl = $('setVolV'); if (pvl) pvl.textContent = DB.vol + '%';
+      });
+      bv.addEventListener('change', function () {
+        if (ac) { try { tone(21, ac.currentTime + 0.01, 0.4, 0.26, 'key'); } catch (e) {} }
+      });
+    }
+    var bh = $('barHap');
+    if (bh) bh.addEventListener('click', function () {
+      DB.haptic = ((DB.haptic | 0) + 1) % 4; saveDB(); paintBar(); popBtn(bh);
+      buildKeys(); layout();
+      if (DB.haptic) haptic('combo');
+      if (panelOn) openSettings();
+    });
+    if (bar) {
+      var by = 0, bx = 0, bdrag = false;
+      bar.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('#k6Set') || e.target.closest('#barHap')) return;
+        bdrag = true; by = e.clientY; bx = e.clientX;
+      });
+      bar.addEventListener('pointermove', function (e) {
+        if (!bdrag) return;
+        var dy = e.clientY - by, dx = Math.abs(e.clientX - bx);
+        if (dy > 34 && dy > dx * 1.5) { bdrag = false; openSettings(); }
+      });
+      bar.addEventListener('pointerup', function () { bdrag = false; });
+      bar.addEventListener('pointercancel', function () { bdrag = false; });
+    }
+    if (grab) {
+      var sy = 0, dy = 0, dragging = false, lastY = 0, lastT = 0, vy = 0;
+      grab.addEventListener('pointerdown', function (e) {
+        if (!panelOn) return;
+        dragging = true; sy = e.clientY; dy = 0; lastY = e.clientY; lastT = Date.now(); vy = 0;
+        pn.classList.add('dragging');
+        pn.style.transform = 'translate(-50%,0)'; pn.style.opacity = '1'; pn.classList.add('on');
+        try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      grab.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        dy = Math.min(0, e.clientY - sy);
+        var now = Date.now(), dt = now - lastT;
+        if (dt > 0) { vy = (e.clientY - lastY) / dt; lastY = e.clientY; lastT = now; }
+        pn.style.transform = 'translate(-50%,' + dy + 'px)';
+        pn.style.opacity = String(Math.max(0, 1 + dy / 320));
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false; pn.classList.remove('dragging'); pn.style.opacity = '';
+        if (dy < -60 || vy < -0.55) closePanel();
+        else { pn.style.transform = ''; if (!panelOn) openPanel(); }
+      }
+      grab.addEventListener('pointerup', endDrag);
+      grab.addEventListener('pointercancel', endDrag);
+    }
+    paintBar();
+    setTimeout(paintBar, 0);
+  })();
+
+  /* ---------------- 연주 중 곡 바꾸기 — 가로 스크롤 칩 줄 ---------------- */
+  function renderChips() {
+    var el = $('songChips');
+    if (!el || !PLAY.song) return;
+    var cur = PLAY.song.id;
+    var h = '<button type="button" class="k6-schiplist" id="chipList">‹ 곡 목록</button>';
+    SONGS.forEach(function (s) {
+      var on = s.id === cur, open = songOpen(s);
+      h += '<button type="button" class="k6-schip' + (on ? ' on' : '') + (open ? '' : ' lk') + '"' +
+        ' role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-song="' + s.id + '">' +
+        '<b>' + (s.stage || '') + '</b>' + s.name + '</button>';
+    });
+    el.innerHTML = h;
+    Array.prototype.forEach.call(el.querySelectorAll('.k6-schip'), function (b) {
+      b.addEventListener('click', function () {
+        var s = BY_ID[b.dataset.song];
+        if (!s) return;
+        if (!songOpen(s)) { openUnlockSheet(s); return; }
+        if (PLAY.song && PLAY.song.id === s.id) { toast('지금 치는 곡이에요'); return; }
+        startSong(s);
+      });
+    });
+    var lb = $('chipList');
+    if (lb) lb.addEventListener('click', quitGame);
+    var onEl = el.querySelector('.k6-schip.on');
+    if (onEl) el.scrollLeft = Math.max(0, onEl.offsetLeft - (el.clientWidth - onEl.offsetWidth) / 2);
+  }
+
   function openSettings() {
     var d = diffNow();
     var html = '<p class="k6-sheet-sub">소리와 진동은 기기에 따라 달라요. 아이폰은 진동 대신 화면이 흔들려요. 안 되는 기기에선 화면으로 대신 알려 줘요.</p>';
@@ -1509,11 +1742,14 @@ window.V6_SONGS = [
       '<button class="k6-pill" type="button" data-install>방법 보기 ›</button></div></div>';
     html += '<div class="k6-sheet-foot"><button type="button" data-open="guide">이용 안내 보기</button>' +
       '<button class="main" type="button" id="setDone">닫기</button></div>';
-    openSheet('설정', html);
+    var pbody = $('k6PanelBody');
+    if (pbody) { pbody.innerHTML = html; openPanel(); } else { openSheet('설정', html); }
+    paintBar();
 
     $('setVol').addEventListener('input', function () {
       DB.vol = +this.value; saveDB(); volApply(); this.style.setProperty('--p', DB.vol + '%');
       $('setVolV').textContent = DB.vol + '%';
+      var r = $('barVol'); if (r) { r.value = DB.vol; r.style.setProperty('--p', DB.vol + '%'); }
       if (ac) { try { tone(21, ac.currentTime + 0.01, 0.4, 0.26, 'key'); } catch (e) {} }
     });
     $('setBg').addEventListener('input', function () {
@@ -1540,9 +1776,10 @@ window.V6_SONGS = [
     Array.prototype.forEach.call($('setDiff').children, function (b) {
       b.onclick = function () { DB.diff = b.dataset.diff; saveDB(); openSettings(); };
     });
-    Array.prototype.forEach.call(sheetBody.querySelectorAll('[data-open]'), function (b) {
+    Array.prototype.forEach.call((pbody || sheetBody).querySelectorAll('[data-open]'), function (b) {
       b.onclick = function () {
         var w = b.dataset.open;
+        closePanel();
         if (w === 'theme') openThemes();
         else if (w === 'songs') openSongSheet();
         else if (w === 'calc') openCalib();
@@ -1550,7 +1787,7 @@ window.V6_SONGS = [
         else if (w === 'brand') openBrandSheet();
       };
     });
-    $('setDone').onclick = closeSheet;
+    $('setDone').onclick = closePanel;
   }
 
   function themeOwned(t) {
@@ -1826,6 +2063,7 @@ window.V6_SONGS = [
     PLAY.done = false; PLAY.paused = false;
     PLAY.mode = 'play';
     homeEl.hidden = true; playEl.hidden = false; resultEl.hidden = true;
+    renderChips();
     layout();
     var firstLane = PLAY.notes.length ? PLAY.notes[0].lane.i : 0;
     setCam(PLAY.practice ? Math.max(0, Math.min(maxStart, (song.minLane || 0) - 1)) :
@@ -2256,6 +2494,7 @@ window.V6_SONGS = [
     clearNoteDom();
     playEl.hidden = true; homeEl.hidden = false; resultEl.hidden = true;
     renderHome();
+    renderChips();
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && PLAY.mode === 'play') pauseGame(true);
