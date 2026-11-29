@@ -156,35 +156,134 @@ h1{font-size:30px;color:var(--ink)}
 .play-meta .pm-like{display:inline-flex;margin-left:auto}
 .play-meta .ps-like{margin:0 !important}
 .kps-dot{color:var(--dim);font-size:12px}
+/* ── 설정 패널 — 게임 설정 모양 (v7.29) ─────────────────────────
+   머리말(제목·✕)은 늘 위에 고정, 본문만 스크롤. 행은 아이콘+이름+한 줄 설명 /
+   오른쪽 값 컨트롤, 1px 구분선, 최소 52px. 켜기·끄기는 iOS식 스위치 하나로 통일. */
 .kp-dim{position:fixed;inset:0;z-index:129;background:rgba(59,42,50,.34);opacity:0;pointer-events:none;
  transition:opacity .18s ease}
 .kp-dim.on{opacity:1;pointer-events:auto}
 .kp-panel{position:fixed;top:0;left:50%;width:100%;max-width:520px;z-index:130;
  transform:translate(-50%,-100%) scale(.99);opacity:0;
- background:var(--paper);border-radius:0 0 20px 20px;padding:calc(6px + env(safe-area-inset-top)) 16px 16px;
+ background:var(--paper);border-radius:0 0 20px 20px;
  box-shadow:0 14px 34px rgba(59,42,50,.22);
  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,box-shadow .28s cubic-bezier(.22,1,.36,1);
- will-change:transform;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+ will-change:transform;max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);display:flex;flex-direction:column;overflow:hidden}
 .kp-panel.on{transform:translate(-50%,0) scale(1);opacity:1}
 .kp-panel.dragging{transition:none}
 @keyframes kpsPop{0%{transform:scale(1)}45%{transform:scale(.94)}100%{transform:scale(1)}}
 .kps.pop{animation:kpsPop .22s ease}
-.kp-panel h3{font-size:19px;margin:0 0 2px}
-.kp-panel .close{width:100%;min-height:44px;margin-top:12px;border-radius:12px;border:1px solid var(--line);
- background:#fff;color:var(--deep);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.kp-grab{width:44px;height:20px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
- touch-action:none;cursor:grab}
+.kp-phead{flex:none;position:relative;z-index:3;background:var(--paper);
+ padding:calc(6px + env(safe-area-inset-top)) 16px 6px;border-bottom:1px solid var(--line)}
+.kp-phrow{display:flex;align-items:center;gap:8px}
+.kp-phrow h3{flex:1 1 auto;min-width:0;margin:0;font-size:19px;letter-spacing:-.5px;color:var(--ink);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-x{flex:none;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;
+ border:0;border-radius:12px;background:none;color:var(--ink2);font-family:inherit;
+ font-size:19px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kp-x:active{background:rgba(210,120,154,.12)}
+.kp-x:focus-visible{outline:2px solid var(--deep);outline-offset:-4px}
+.kp-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ padding:2px 16px calc(18px + env(safe-area-inset-bottom))}
+.kp-grab{width:44px;height:18px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;
+ touch-action:none;cursor:grab;border-radius:8px}
 .kp-grab::after{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line)}
-.kp-grab:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:8px}
+.kp-grab:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.kp-panel,.kp-dim{transition:none}}
-.set-lb{margin:12px 0 6px;font-size:12px;font-weight:800;color:var(--ink2)}
-.set-row{display:flex;gap:6px;flex-wrap:wrap}
-.set-btn{min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink2);
- font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
-.set-btn.on{background:var(--deep);border-color:var(--deep);color:#fff}
-.set-range{width:100%;height:44px;margin:0}
-.set-hint{font-size:11.5px;color:var(--dim);margin:10px 0 0;line-height:1.7}
-.set-hint b{color:var(--deep);font-weight:800}
+/* 섹션 · 행 */
+.set-sec{margin:15px 0 0;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--rose)}
+.set-sec:first-child{margin-top:8px}
+.set-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;min-height:56px;padding:9px 0;
+ border-top:1px solid var(--line)}
+.set-sec + .set-row{border-top:0}
+.set-lbl{flex:1 1 150px;min-width:0;display:flex;align-items:flex-start;gap:8px}
+.set-lbl .em{flex:none;width:21px;font-size:15px;line-height:21px;text-align:center}
+.set-tt{min-width:0}
+.set-tt b{display:block;font-size:15px;font-weight:800;letter-spacing:-.4px;color:var(--ink);line-height:1.35}
+.set-tt span{display:block;font-size:11px;color:var(--dim);line-height:1.45;margin-top:1px}
+.set-ctl{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;max-width:100%;margin-left:auto}
+/* iOS식 스위치 — 트랙 44×26, 손잡이 22, 켜짐은 로즈 채움 (세로 터치 영역 44px) */
+.sw{position:relative;flex:none;width:44px;height:26px;padding:0;border:0;border-radius:13px;cursor:pointer;
+ background:rgba(140,110,125,.28);transition:background .18s ease;-webkit-tap-highlight-color:transparent}
+.sw::before{content:"";position:absolute;left:-2px;right:-2px;top:-9px;bottom:-9px}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;
+ box-shadow:0 1px 3px rgba(60,40,50,.28);transition:transform .18s cubic-bezier(.2,.8,.25,1)}
+.sw[aria-checked="true"]{background:linear-gradient(180deg,#D77FA2,#B4577A)}
+.sw[aria-checked="true"]::after{transform:translateX(18px)}
+.sw:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.sw[aria-disabled="true"]{opacity:.42;cursor:not-allowed}
+/* 세그먼트(여러 값 중 하나) */
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:rgba(140,110,125,.13);min-width:0;max-width:100%}
+.seg button{position:relative;min-width:0;height:36px;padding:0 9px;border:0;border-radius:8px;background:none;
+ font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.seg button::after{content:"";position:absolute;inset:-6px 0}
+.seg button[aria-checked="true"]{background:#fff;color:var(--deep);
+ box-shadow:0 1px 3px rgba(90,60,50,.16),inset 0 0 0 1px rgba(168,85,122,.24)}
+.seg button[aria-checked="true"]::after{inset:-4px 0}
+.seg button:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+.seg button[aria-disabled="true"]{opacity:.42;cursor:not-allowed}
+.seg.seg-dim{opacity:.55}
+/* 볼륨 슬라이더 */
+.set-row-vol{display:block;padding:9px 0}
+.set-row-vol .set-ctl{margin-top:3px;justify-content:flex-start;gap:8px}
+.set-vol{flex:1 1 auto;min-width:0}
+.set-vol input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent}
+.set-vol input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;
+ background:linear-gradient(90deg,var(--rose) var(--p,80%),rgba(140,110,125,.22) var(--p,80%))}
+.set-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;
+ border-radius:50%;background:#fff;border:1px solid rgba(168,85,122,.5);box-shadow:0 1px 5px rgba(90,60,50,.26)}
+.set-vol input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(140,110,125,.22)}
+.set-vol input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--rose)}
+.set-vol input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;
+ border:1px solid rgba(168,85,122,.5)}
+.set-vol input[type=range]:focus-visible{outline:2px solid var(--deep);outline-offset:2px;border-radius:8px}
+.set-vol .val{flex:none;width:44px;text-align:right;font-size:13px;font-weight:800;color:var(--deep);
+ font-variant-numeric:tabular-nums}
+/* 작은 단추 · 테마 미리보기 · 안내 문장 */
+.pill{position:relative;min-height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:#fff;
+ color:var(--deep);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+ -webkit-tap-highlight-color:transparent}
+.pill::after{content:"";position:absolute;inset:-5px 0}
+.pill:active{background:rgba(210,120,154,.10)}
+.pill:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.pill[data-armed="1"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pill.danger{color:#B3261E;border-color:rgba(179,38,30,.35);background:#FFF6F5}
+.pill.danger[data-armed="1"]{background:#B3261E;border-color:#B3261E;color:#fff}
+.tprev{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border-radius:8px;background:var(--cream);border:1px solid var(--line)}
+.tprev i{display:block;width:8px;height:16px;border-radius:3px}
+.tname{font-size:12.5px;font-weight:800;color:var(--ink2);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:360px){
+  .set-row-theme .set-lbl{flex:1 1 92px}
+  .set-row-theme .tname{max-width:56px}
+  .set-row-theme .pill{padding:0 10px}
+}
+.note-line{margin:4px 0 2px;font-size:11px;line-height:1.55;color:var(--dim)}
+.note-line b{color:var(--deep);font-weight:800}
+.kp-toast{margin:12px 0 0;padding:8px 10px;border-radius:10px;background:rgba(210,120,154,.10);
+ font-size:11.5px;font-weight:800;color:var(--deep);text-align:center}
+/* 설정 창이 열린 동안에는 사이트 공통 '나가는 길' 알약(page-guard)을 가린다 — 창 위로 떠 내용을 가리기 때문 */
+body.kp-modal #pgExit{opacity:0;pointer-events:none}
+/* 설정이 바꾸는 화면 상태 — 이 페이지 안에서만 */
+body.tone-mid{--cream:#FFF7F4;--paper:#FFFDFB;--ink:#3B2A32;--ink2:#5A4550;--dim:#8A7280}
+body.tone-bright{--cream:#FFFCFB;--paper:#FFFFFF;--ink:#31222A;--ink2:#514049;--dim:#856F7B}
+body.tone-dark{--cream:#F2E5E8;--paper:#FAEFF1;--ink:#2F1F28;--ink2:#4A313D;--dim:#745C68}
+body.no-bub .kp-bub{display:none}
+body.no-nm .kp-nm{display:none}
+body.no-num .kp-no{display:none}
+body.kp-big .kp-nm{font-size:11.5px}
+body.kp-big .set-tt b{font-size:15px}
+body.kp-big .set-tt span{font-size:11.5px}
+body.kp-big .kp-body{font-size:16px}
+.kpad-grid.depth-shallow .kp.down{transform:translateY(2px) scale(.99)}
+.kpad-grid.depth-deep .kp.down{transform:translateY(9px) scale(.975)}
+.kpad-grid.anim-soft .kp.down .kp-art{filter:brightness(.98)}
+.kpad-grid.anim-off .kp{transition:none}
+.kpad-grid.anim-off .kp.down{transform:none}
+.kpad-grid.anim-off .kp.flash{background:linear-gradient(180deg,#FFFDFB,var(--c1,#F6DDE6))}
+.kpad-grid.anim-off .kp.flash .kp-art{filter:none}
+.kp.ring{outline:2px solid rgba(168,85,122,.5);outline-offset:-2px}
+.kpad.shake{animation:kpShake .26s ease}
+@keyframes kpShake{0%,100%{transform:none}25%{transform:translateX(-2px)}65%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.kpad.shake{animation:none}}
 .kp .kp-no{position:absolute;top:6px;left:6px;z-index:3;pointer-events:none;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
  background:rgba(255,253,251,.94);color:var(--deep);font-family:inherit;font-weight:800;font-size:10.5px;line-height:17px;
  text-align:center;box-shadow:0 1px 3px rgba(90,60,50,.18)}
@@ -260,24 +359,143 @@ h1{font-size:30px;color:var(--ink)}
 
 <div class="kp-dim" id="kpDim" hidden></div>
 <div class="kp-panel" id="kpPanel" role="dialog" aria-modal="true" aria-labelledby="kpSheetTitle" aria-hidden="true">
-  <div class="kp-grab" id="kpGrab" role="button" tabindex="0" aria-label="설정 닫기 — 위로 쓸어 올리기"></div>
-  <h3 id="kpSheetTitle">키캡 설정</h3>
-  <p class="set-lb" id="setSoundLb">소리</p>
-  <div class="set-row" role="group" aria-labelledby="setSoundLb">
-    <button type="button" class="set-btn" data-sound="1">켜짐</button>
-    <button type="button" class="set-btn" data-sound="0">꺼짐</button>
+  <div class="kp-phead" id="kpPHead">
+    <div class="kp-grab" id="kpGrab" role="button" tabindex="0" aria-label="설정 접기 — 위로 쓸어 올리기"></div>
+    <div class="kp-phrow">
+      <h3 id="kpSheetTitle">설정</h3>
+      <button type="button" class="kp-x" id="kpSheetClose" aria-label="설정 닫기">✕</button>
+    </div>
   </div>
-  <p class="set-lb" id="setHapLb">진동 세기</p>
-  <div class="set-row" role="group" aria-labelledby="setHapLb">
-    <button type="button" class="set-btn" data-hap="0">끔</button>
-    <button type="button" class="set-btn" data-hap="1">약</button>
-    <button type="button" class="set-btn" data-hap="2">보통</button>
+  <div class="kp-body" id="kpBody">
+
+    <p class="set-sec">소리</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🔊</span><span class="set-tt"><b>소리</b><span>키캡을 누를 때 나는 소리</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="sound" aria-label="소리"></button></div>
+    </div>
+    <div class="set-row set-row-vol">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🔈</span><span class="set-tt"><b>볼륨</b><span>만지면 바로 들려요</span></span></div>
+      <div class="set-ctl set-vol"><input type="range" id="kpVol" min="20" max="100" step="5" value="80" aria-label="키캡 소리 볼륨"><span class="val" id="kpVolVal">80%</span></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🎵</span><span class="set-tt"><b>소리 종류</b><span>테마 소리에 살짝 섞여요</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="소리 종류">
+        <button type="button" role="radio" data-k="voice" data-v="tok" aria-checked="true">톡</button>
+        <button type="button" role="radio" data-k="voice" data-v="ddak" aria-checked="false">또각</button>
+        <button type="button" role="radio" data-k="voice" data-v="mollang" aria-checked="false">말랑</button>
+      </div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">⏱</span><span class="set-tt"><b>소리 길이</b><span>짧게 들리거나 조금 더 울려요</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="소리 길이">
+        <button type="button" role="radio" data-k="len" data-v="0" aria-checked="false">짧게</button>
+        <button type="button" role="radio" data-k="len" data-v="1" aria-checked="true">보통</button>
+        <button type="button" role="radio" data-k="len" data-v="2" aria-checked="false">길게</button>
+      </div></div>
+    </div>
+
+    <p class="set-sec">진동</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">📳</span><span class="set-tt"><b>진동</b><span>손끝에 오는 짧은 울림</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="hapticOn" aria-label="진동"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">📶</span><span class="set-tt"><b>세기</b><span>끔·약·중·강 네 단계</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="진동 세기" id="kpSegHap">
+        <button type="button" role="radio" data-k="haptic" data-v="0" aria-checked="false">끔</button>
+        <button type="button" role="radio" data-k="haptic" data-v="1" aria-checked="false">약</button>
+        <button type="button" role="radio" data-k="haptic" data-v="2" aria-checked="true">중</button>
+        <button type="button" role="radio" data-k="haptic" data-v="3" aria-checked="false">강</button>
+      </div></div>
+    </div>
+    <p class="note-line" id="kpNoVib" hidden>이 기기는 진동을 지원하지 않아요. 소리와 화면으로 대신 알려 드려요.</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">⏱</span><span class="set-tt"><b>진동 시점</b><span>언제 울릴지</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="진동 시점">
+        <button type="button" role="radio" data-k="hapWhen" data-v="down" aria-checked="true">누를 때</button>
+        <button type="button" role="radio" data-k="hapWhen" data-v="up" aria-checked="false">뗄 때</button>
+      </div></div>
+    </div>
+
+    <p class="set-sec">손맛 · 움직임</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🖐</span><span class="set-tt"><b>반응 깊이</b><span>눌렀을 때 내려가는 정도</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="반응 깊이">
+        <button type="button" role="radio" data-k="depth" data-v="0" aria-checked="false">얕게</button>
+        <button type="button" role="radio" data-k="depth" data-v="1" aria-checked="true">보통</button>
+        <button type="button" role="radio" data-k="depth" data-v="2" aria-checked="false">깊게</button>
+      </div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">✨</span><span class="set-tt"><b>눌림 애니메이션</b><span>눌렀다 돌아오는 움직임</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="눌림 애니메이션">
+        <button type="button" role="radio" data-k="anim" data-v="2" aria-checked="true">보통</button>
+        <button type="button" role="radio" data-k="anim" data-v="1" aria-checked="false">약하게</button>
+        <button type="button" role="radio" data-k="anim" data-v="0" aria-checked="false">끔</button>
+      </div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">⬜</span><span class="set-tt"><b>누름 표시</b><span>누를 때 키캡 테두리가 번져요</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="false" data-sw="ring" aria-label="누름 표시"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">〰</span><span class="set-tt"><b>화면 흔들림</b><span>누를 때 화면이 살짝</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="false" data-sw="shake" aria-label="화면 흔들림"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">⏳</span><span class="set-tt"><b>연속 누름 방지</b><span>아주 빠른 두 번 누름을 한 번으로</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="dedupe" aria-label="연속 누름 방지"></button></div>
+    </div>
+
+    <p class="set-sec">표시 · 접근성</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">💬</span><span class="set-tt"><b>말풍선</b><span>사무실 시리즈의 ‘지금?’ 같은 대사</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="bub" aria-label="말풍선"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🏷</span><span class="set-tt"><b>키 이름표</b><span>키캡 아래 이름</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="names" aria-label="키 이름표"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">1️⃣</span><span class="set-tt"><b>순서 번호</b><span>사무실 시리즈 1~9 배지</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="true" data-sw="nums" aria-label="순서 번호"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🔠</span><span class="set-tt"><b>큰 글씨</b><span>키캡 이름·설정 글자를 한 단계 크게</span></span></div>
+      <div class="set-ctl"><button type="button" class="sw" role="switch" aria-checked="false" data-sw="big" aria-label="큰 글씨"></button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🌗</span><span class="set-tt"><b>화면 밝기 톤</b><span>이 페이지 배경·글자만</span></span></div>
+      <div class="set-ctl"><div class="seg" role="radiogroup" aria-label="화면 밝기 톤">
+        <button type="button" role="radio" data-k="tone" data-v="0" aria-checked="false">밝게</button>
+        <button type="button" role="radio" data-k="tone" data-v="1" aria-checked="true">보통</button>
+        <button type="button" role="radio" data-k="tone" data-v="2" aria-checked="false">어둡게</button>
+      </div></div>
+    </div>
+
+    <p class="set-sec">테마</p>
+    <div class="set-row set-row-theme">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🎨</span><span class="set-tt"><b>키캡 테마</b><span>누를 때마다 다음 테마로</span></span></div>
+      <div class="set-ctl"><span class="tprev" id="kpThemePrev" aria-hidden="true"></span><span class="tname" id="kpThemeName">동물</span><button type="button" class="pill" id="kpThemeGo" aria-label="다음 테마로 바꾸기">바꾸기</button></div>
+    </div>
+
+    <p class="set-sec">데이터</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">↺</span><span class="set-tt"><b>설정 초기화</b><span>소리·진동·화면 설정을 처음 값으로</span></span></div>
+      <div class="set-ctl"><button type="button" class="pill" id="kpReset">초기화</button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">🗑</span><span class="set-tt"><b>이 기기 기록 초기화</b><span>테마 선택·누른 횟수 등을 지워요</span></span></div>
+      <div class="set-ctl"><button type="button" class="pill danger" id="kpRecord">지우기</button></div>
+    </div>
+
+    <p class="set-sec">안내</p>
+    <div class="set-row">
+      <div class="set-lbl"><span class="em" aria-hidden="true">📖</span><span class="set-tt"><b>이용 안내 정보 보기</b><span>조작·테마·소리·진동 안내</span></span></div>
+      <div class="set-ctl"><button type="button" class="pill" id="kpGuide">보기 ›</button></div>
+    </div>
+    <p class="kp-toast" id="kpToast" role="status" hidden></p>
   </div>
-  <p class="set-lb"><label for="kpVol">볼륨 <b id="kpVolVal" style="color:var(--deep)">80</b></label></p>
-  <input type="range" class="set-range" id="kpVol" min="20" max="100" step="5" value="80" aria-label="키캡 소리 볼륨">
-  <p class="set-hint">컴퓨터에서는 숫자 <b>1~9</b> 키로도 키캡을 누를 수 있어요. 사무실 테마는 <b>퇴사할게요</b> 9장면 순서로 이어집니다.</p>
-  <div class="set-row" style="margin-top:12px"><button type="button" class="set-btn" id="kpReset">설정 초기화</button></div>
-  <button class="close" type="button" id="kpSheetClose" aria-label="설정 닫기">닫기</button>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
@@ -510,27 +728,59 @@ h1{font-size:30px;color:var(--ink)}
   var tabs=document.getElementById('kpadTabs');
   var soundOn=true, ac=null;
 
-  /* ── 설정(소리·진동·볼륨) ──────────────────────────────────
-     아이폰은 Vibration API가 없어서, 피아노와 같은 방식으로 진짜 스위치를
-     키 위에 투명하게 얹어 탭틱을 낸다(라이브 손가락 탭에만 울린다). */
+  /* ── 설정(소리·진동·화면) ──────────────────────────────────
+     저장 키는 paris_keycap_settings 하나. v=2 스키마에서 진동을 0~3(끔·약·중·강)
+     네 단계로 통일하고 항목을 늘렸다. 예전 저장값(v 없음)은 진동 0·1·2를
+     끔·약·중으로 그대로 읽고, 없던 항목은 기본값을 쓴다. */
   var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var CAN_VIBRATE = typeof navigator.vibrate === 'function';
-  var SWITCH_HAPTIC = !CAN_VIBRATE && IS_IOS;
+  var SWITCH_HAPTIC = !CAN_VIBRATE && IS_IOS;   /* 쓰지 않는다 — 숨은 스위치 경로는 v7.25에서 제거됨 */
+  var REDUCED = false;
+  try { REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
   var SET_KEY = 'paris_keycap_settings';
-  var SET = { sound: true, haptic: 2, volume: 80 };
-  try {
-    var sv = JSON.parse(localStorage.getItem(SET_KEY) || '{}');
+  var DEF = { v: 2, sound: true, haptic: 2, volume: 80,
+    voice: 'tok', len: 1,                      /* 소리 종류(톡·또각·말랑) · 길이(0짧게 1보통 2길게) */
+    hapWhen: 'down',                           /* 진동 시점: down=누를 때만, up=뗄 때 */
+    depth: 1, anim: 2,                         /* 반응 깊이 · 눌림 애니메이션(2보통 1약하게 0끔) */
+    ring: false, shake: false, dedupe: true,   /* 누름 표시 · 화면 흔들림 · 연속 누름 방지 */
+    bub: true, names: true, nums: true, big: false, tone: 1 };  /* 표시 · 접근성 */
+  var SET = {};
+  (function () {
+    var k;
+    for (k in DEF) if (Object.prototype.hasOwnProperty.call(DEF, k)) SET[k] = DEF[k];
+    var sv = null;
+    try { sv = JSON.parse(localStorage.getItem(SET_KEY) || '{}'); } catch (e) { sv = null; }
+    if (!sv || typeof sv !== 'object') return;
     if (typeof sv.sound === 'boolean') SET.sound = sv.sound;
-    if (sv.haptic === 0 || sv.haptic === 1 || sv.haptic === 2) SET.haptic = sv.haptic;
+    if (sv.haptic === 0 || sv.haptic === 1 || sv.haptic === 2 || sv.haptic === 3) SET.haptic = sv.haptic;
     if (typeof sv.volume === 'number' && sv.volume >= 20 && sv.volume <= 100) SET.volume = sv.volume;
-  } catch (e) {}
-  function saveSet() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {} }
-  function haptOn() { return SWITCH_HAPTIC && (SET.haptic | 0) > 0; }
+    if (sv.voice === 'tok' || sv.voice === 'ddak' || sv.voice === 'mollang') SET.voice = sv.voice;
+    if (sv.len === 0 || sv.len === 1 || sv.len === 2) SET.len = sv.len;
+    if (sv.hapWhen === 'down' || sv.hapWhen === 'up') SET.hapWhen = sv.hapWhen;
+    if (sv.depth === 0 || sv.depth === 1 || sv.depth === 2) SET.depth = sv.depth;
+    if (sv.anim === 0 || sv.anim === 1 || sv.anim === 2) SET.anim = sv.anim;
+    if (typeof sv.ring === 'boolean') SET.ring = sv.ring;
+    if (typeof sv.shake === 'boolean') SET.shake = sv.shake;
+    if (typeof sv.dedupe === 'boolean') SET.dedupe = sv.dedupe;
+    if (typeof sv.bub === 'boolean') SET.bub = sv.bub;
+    if (typeof sv.names === 'boolean') SET.names = sv.names;
+    if (typeof sv.nums === 'boolean') SET.nums = sv.nums;
+    if (typeof sv.big === 'boolean') SET.big = sv.big;
+    if (sv.tone === 0 || sv.tone === 1 || sv.tone === 2) SET.tone = sv.tone;
+    SET.v = 2;
+  })();
+  var lastHap = (SET.haptic | 0) > 0 ? (SET.haptic | 0) : 2;   /* 진동 토글을 다시 켜면 돌아갈 세기 */
+  var LENM = 1;                                                /* 소리 길이 배율(apply에서 갱신) */
+  function saveSet() {
+    SET.v = 2;
+    try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) {}
+  }
+  function haptOn() { return CAN_VIBRATE && (SET.haptic | 0) > 0; }
   function haptic() {
     var lv = SET.haptic | 0;
     if (!lv || !CAN_VIBRATE) return;
-    try { navigator.vibrate(lv === 1 ? [8] : [14]); } catch (e) {}   /* 안드로이드 */
+    try { navigator.vibrate(lv === 1 ? [8] : lv === 2 ? [16] : [18, 34, 18]); } catch (e) {}   /* 안드로이드 */
   }
   var theme='fruit';
   try{ var q=(location.search.match(/[?&]theme=(\w+)/)||[])[1] || (location.hash||'').replace('#',''); if(q && T[q]) theme=q; }catch(e){}
@@ -624,7 +874,7 @@ h1{font-size:30px;color:var(--ink)}
 
   /* 과일 · 과즙 톡 — 밝은 물방울이 떨어졌다 튀는 소리 (80~140ms) */
   function vFruit(ctx,out,f,th,t0,peak){
-    var p=640+(clamp(f.f,240,1300)-280)*.85, dur=clamp(f.d*.5+.075,.09,.135);
+    var p=640+(clamp(f.f,240,1300)-280)*.85, dur=clamp(f.d*.5+.075,.09,.135)*LENM;
     tone(ctx,out,'sine',p*1.7,p,.004,dur*.5,dur,peak*.78,t0);
     tone(ctx,out,'triangle',p*2.5,p*1.2,.006,dur*.35,dur*.72,peak*.16,t0);
     puff(ctx,out,'highpass',2600,.7,.002,.028,peak*.2,t0);
@@ -635,7 +885,7 @@ h1{font-size:30px;color:var(--ink)}
   /* 동물 · 울음 한 번 — 사인에 비브라토, 숨결 노이즈 (180~280ms) */
   function vAnimal(ctx,out,f,th,t0,peak){
     var hi=f.f>=800, p=clamp(f.f*.92,200,720);
-    var dur=hi?clamp(f.d*1.6,.16,.18):clamp(f.d*.9,.19,.25);
+    var dur=(hi?clamp(f.d*1.6,.16,.18):clamp(f.d*.9,.19,.25))*LENM;
     var o=ctx.createOscillator(), g=ctx.createGain(), lfo=ctx.createOscillator(), lg=ctx.createGain();
     o.type='sine';
     o.frequency.setValueAtTime(p*.95,t0);
@@ -655,7 +905,7 @@ h1{font-size:30px;color:var(--ink)}
 
   /* 자동차 · 경적 빵 — 두 음(3도/5도)이 겹치는 부드러운 경적 (150~220ms) */
   function vCar(ctx,out,f,th,t0,peak){
-    var base=clamp(f.f,190,760), wide=f.d>=.25, r=wide?1.5:1.26, dur=clamp(f.d,.15,.21);
+    var base=clamp(f.f,190,760), wide=f.d>=.25, r=wide?1.5:1.26, dur=clamp(f.d,.15,.21)*LENM;
     var lp=ctx.createBiquadFilter();
     lp.type='lowpass'; lp.frequency.value=clamp(base*3.2,900,2600); lp.Q.value=.7; lp.connect(out);
     tone(ctx,lp,'square',base,base,.012,dur*.55,dur,peak*.58,t0);
@@ -665,7 +915,7 @@ h1{font-size:30px;color:var(--ink)}
 
   /* 디저트 · 말랑 톡 — 부드러운 어택의 둥근 저음 (120~240ms) */
   function vDessert(ctx,out,f,th,t0,peak){
-    var p=clamp(f.f*.5,120,340), dur=clamp(f.d,.12,.23);
+    var p=clamp(f.f*.5,120,340), dur=clamp(f.d,.12,.23)*LENM;
     tone(ctx,out,'sine',p*.86,p,.02,dur*.45,dur,peak*.82,t0);
     tone(ctx,out,'sine',p*2.02,p*2,.03,dur*.28,dur*.6,peak*.14,t0);
     puff(ctx,out,'lowpass',520,.8,.01,.045,peak*.18,t0);
@@ -676,7 +926,7 @@ h1{font-size:30px;color:var(--ink)}
      '또각'처럼 딱딱 끊지 않고, 아주 짧은 사각(마찰) 두 번 + 낮은 몸통으로
      손끝에 사각사각 남는 느낌을 만든다. (2026-11-29 사장님 요청) */
   function vOffice(ctx,out,f,th,t0,peak){
-    var hi=clamp(f.f,600,1500), dur=clamp(f.d*1.6,.06,.11);
+    var hi=clamp(f.f,600,1500), dur=clamp(f.d*1.6,.06,.11)*LENM;
     /* 1) 첫 사각 — 스위치가 눌리며 스치는 마찰 */
     puff(ctx,out,'bandpass',hi*1.6,.9,.002,.045,peak*.46,t0);
     /* 2) 바로 뒤 사각 — 아주 살짝 늦게, 작게 (사각사각의 '사각' 두 번째) */
@@ -714,7 +964,16 @@ h1{font-size:30px;color:var(--ink)}
     if(gap<60) peak*=.74;
     if(gap<30) peak*=.8;
     lastT=now;
-    var end=(VOICE[id]||vFruit)(ctx,chain(ctx),f,th,t,peak);
+    var out=chain(ctx);
+    /* 소리 종류는 테마 소리를 갈아엎지 않고 결만 살짝 얹는다.
+       사무실(사각사각)은 v7.27에서 다듬은 기본 소리를 그대로 둔다. */
+    var mix=(id!=='office') ? SET.voice : 'tok';
+    if(mix==='mollang'){
+      var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1900; lp.Q.value=.5;
+      lp.connect(out); out=lp; peak*=.92;
+    }
+    var end=(VOICE[id]||vFruit)(ctx,out,f,th,t,peak);
+    if(mix==='ddak') puff(ctx,out,'bandpass',3200,1.6,.001,.016,peak*.24,t);   /* 앞머리에 아주 짧은 딸깍 */
     if(room) live.push(now+Math.max(40,(end-t)*1000));
     return end;
   }
@@ -752,19 +1011,32 @@ h1{font-size:30px;color:var(--ink)}
   function hitKey(b){
     if(!b) return;
     var tt=(window.performance&&performance.now)?performance.now():Date.now();
-    if(b===lastHitEl && tt-lastHitT<40) return;   /* 레이블 활성화로 같은 클릭이 두 번 올 때 대비 */
+    /* 연속 누름 방지 — 끄면 빠른 두 번도 두 번으로 친다 */
+    if(SET.dedupe && b===lastHitEl && tt-lastHitT<40) return;
     lastHitEl=b; lastHitT=tt;
     var th=T[theme], f=th.items[Number(b.dataset.i)||0];
     if(!f) return;
-    b.classList.add('down'); setTimeout(function(){ b.classList.remove('down'); },130);
-    b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); },260);
+    if(SET.anim!==0){
+      b.classList.add('down');
+      var hold=SET.depth===2?170:SET.depth===0?100:130;
+      setTimeout(function(){ b.classList.remove('down'); },hold);
+      b.classList.add('flash'); setTimeout(function(){ b.classList.remove('flash'); },260);
+    }
+    if(SET.ring){
+      b.classList.add('ring'); setTimeout(function(){ b.classList.remove('ring'); },200);
+    }
+    if(SET.shake && !REDUCED){
+      var pad=document.querySelector('.kpad');
+      if(pad){ pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake');
+        setTimeout(function(){ pad.classList.remove('shake'); },300); }
+    }
     beep(f, th, theme);
-    haptic();
+    if(SET.hapWhen!=='down') haptic();   /* 뗄 때 울리는 설정 — 누를 때는 pointerdown이 맡는다 */
     try{ if(window.ParisMission) ParisMission.openCard(theme+'-'+f.n); }catch(e){}
   }
   grid.addEventListener('pointerdown', function(e){
-    /* 진동이 켜져 있으면 손이 닿는 순간 한 번 울린다(지원 기기에서만). 키 누름은 click 이 맡는다. */
-    if(!haptOn()) return;
+    /* 진동을 누를 때 울리게 했으면 손이 닿는 순간 한 번(지원 기기에서만). 키 누름은 click 이 맡는다. */
+    if(SET.hapWhen!=='down' || !haptOn()) return;
     var b=e.target.closest?e.target.closest('.kp'):null;
     if(b) haptic();
   }, true);
@@ -781,18 +1053,149 @@ h1{font-size:30px;color:var(--ink)}
   });
   /* ── 소리·진동 스트립 · 위에서 내려오는 설정 패널 ───────────── */
   function pop(el){ if(!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  var HAPN=['끔','약','중','강'];
+  function segSet(name, val){
+    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-k="'+name+'"]'), function(b){
+      b.setAttribute('aria-checked', String(String(b.getAttribute('data-v'))===String(val)));
+    });
+  }
+  function swSet(name, on){
+    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-sw="'+name+'"]'), function(b){
+      b.setAttribute('aria-checked', on?'true':'false');
+    });
+  }
+  /* 설정값을 화면 상태(클래스)에 반영한다 — 이 페이지 안에서만 */
+  function apply(){
+    LENM=[.72,1,1.34][SET.len|0]||1;
+    var b=document.body;
+    b.classList.toggle('no-bub',!SET.bub);
+    b.classList.toggle('no-nm',!SET.names);
+    b.classList.toggle('no-num',!SET.nums);
+    b.classList.toggle('kp-big',!!SET.big);
+    b.classList.remove('tone-bright','tone-mid','tone-dark');
+    b.classList.add((['tone-bright','tone-mid','tone-dark'][SET.tone|0])||'tone-mid');
+    if(grid){
+      grid.classList.remove('depth-shallow','depth-deep','anim-off','anim-soft');
+      if(SET.depth===0) grid.classList.add('depth-shallow'); else if(SET.depth===2) grid.classList.add('depth-deep');
+      if(SET.anim===0) grid.classList.add('anim-off'); else if(SET.anim===1) grid.classList.add('anim-soft');
+    }
+    var hv=document.getElementById('kpNoVib'); if(hv) hv.hidden=!!CAN_VIBRATE;
+    var hs=document.querySelector('#kpPanel [data-sw="hapticOn"]');
+    if(hs) hs.setAttribute('aria-disabled', CAN_VIBRATE?'false':'true');
+    var sg=document.getElementById('kpSegHap');
+    if(sg){ sg.classList.toggle('seg-dim',!CAN_VIBRATE);
+      Array.prototype.forEach.call(sg.querySelectorAll('button'), function(b2){ b2.setAttribute('aria-disabled', CAN_VIBRATE?'false':'true'); }); }
+    var vg=document.querySelectorAll('#kpPanel [data-k="hapWhen"]');
+    Array.prototype.forEach.call(vg, function(b3){ b3.setAttribute('aria-disabled', CAN_VIBRATE?'false':'true'); });
+  }
+  function paintTheme(){
+    var t=T[theme]; if(!t) return;
+    var nm=document.getElementById('kpThemeName'); if(nm) nm.textContent=t.label;
+    var pv=document.getElementById('kpThemePrev');
+    if(pv){
+      var a=(t.items||[])[0]||{}, b2=(t.items||[])[3]||{}, c=(t.items||[])[6]||{};
+      pv.innerHTML='<i style="background:'+(a.c2||'#D2789A')+'"></i><i style="background:'+(b2.c2||'#B4577A')+'"></i><i style="background:'+(c.c2||'#8F4162')+'"></i>';
+    }
+  }
+  function previewSound(){
+    if(!SET.sound) return;
+    var th=T[theme], it=th&&th.items?th.items[0]:null;
+    if(!it) return;
+    beep(it, th, theme);
+  }
+  var lastPrev=0;
+  function volPreview(){
+    var n=Date.now(); if(n-lastPrev<160) return; lastPrev=n; previewSound();
+  }
+  function nextTheme(){
+    if(!ORDER.length) return;
+    var i=ORDER.indexOf(theme);
+    theme=ORDER[(i+1)%ORDER.length]||theme;
+    render(); paintTheme();
+  }
+  function flashRow(msg){
+    var t=document.getElementById('kpToast'); if(!t) return;
+    t.textContent=msg; t.hidden=false;
+    clearTimeout(t.__t); t.__t=setTimeout(function(){ t.hidden=true; },2600);
+  }
+  function setSwitch(k){
+    if(k==='hapticOn' && !CAN_VIBRATE) return;
+    if(k==='sound') SET.sound=!SET.sound;
+    else if(k==='hapticOn'){ if((SET.haptic|0)>0){ lastHap=SET.haptic|0; SET.haptic=0; } else { SET.haptic=lastHap||2; } }
+    else if(k==='ring') SET.ring=!SET.ring;
+    else if(k==='shake') SET.shake=!SET.shake;
+    else if(k==='dedupe') SET.dedupe=!SET.dedupe;
+    else if(k==='bub') SET.bub=!SET.bub;
+    else if(k==='names') SET.names=!SET.names;
+    else if(k==='nums') SET.nums=!SET.nums;
+    else if(k==='big') SET.big=!SET.big;
+    else return;
+    saveSet(); apply(); paintSet();
+    if(k==='sound' && SET.sound) previewSound();
+    if(k==='hapticOn') haptic();
+    if(k==='big') flashRow(SET.big?'키캡 이름과 설정 글자를 크게':'보통 크기로 돌아왔어요');
+  }
+  /* 두 번 확인 — 첫 탭은 무장만, 4초 안에 한 번 더 누르면 실행 */
+  var armed={};
+  function arm(el, fn){
+    if(!el) return;
+    var id=el.id, now=Date.now();
+    if(armed[id] && now-armed[id].t<4200){ armed[id]=null; el.removeAttribute('data-armed'); el.textContent=el.getAttribute('data-label')||'다시'; fn(); return; }
+    if(!el.getAttribute('data-label')) el.setAttribute('data-label', el.textContent);
+    armed[id]={t:now}; el.setAttribute('data-armed','1'); el.textContent='한 번 더 누르면 지워져요';
+    setTimeout(function(){
+      if(armed[id] && Date.now()-armed[id].t>=4100){ armed[id]=null; el.removeAttribute('data-armed'); el.textContent=el.getAttribute('data-label')||'다시'; }
+    },4200);
+  }
+  function doReset(){
+    var k; for(k in DEF) if(Object.prototype.hasOwnProperty.call(DEF,k)) SET[k]=DEF[k];
+    SET.v=2; lastHap=2;
+    saveSet(); apply(); paintSet(); render(); previewSound();
+    flashRow('설정을 처음 값으로 되돌렸어요');
+  }
+  function doRecord(){
+    try{
+      var ks=[],i,k;
+      for(i=0;i<localStorage.length;i++){
+        k=localStorage.key(i);
+        if(k && k!==SET_KEY && (k.indexOf('paris_keycap_')===0 || k==='paris_mission_v1')) ks.push(k);
+      }
+      for(i=0;i<ks.length;i++){ try{ localStorage.removeItem(ks[i]); }catch(e){} }
+    }catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll('#cards .card.seen'), function(c){ c.classList.remove('seen'); });
+    theme=ORDER[0]||theme; render(); apply(); paintTheme();
+    flashRow('이 기기의 기록을 지웠어요');
+  }
+  function openGuide(){
+    closePanel();
+    setTimeout(function(){
+      var sh=document.getElementById('sheet'); if(!sh) return;
+      document.getElementById('sheetTitle').textContent='이용 안내';
+      document.getElementById('sheetDesc').textContent='말랑 키캡은 눌러 보는 체험입니다. 키를 누르면 소리와 진동으로 반응하고, 테마 탭으로 9종씩 바꿔 볼 수 있어요.';
+      document.getElementById('sheetMeta').innerHTML=
+        '<dt>조작</dt><dd>키캡을 누르거나, 컴퓨터에서 숫자 1~9</dd>'+
+        '<dt>테마</dt><dd>과일 · 동물 · 자동차 · 디저트 · 사무실</dd>'+
+        '<dt>사무실</dt><dd>‘퇴사할게요’ 9장면이 1→9 순서로 이어집니다</dd>'+
+        '<dt>소리</dt><dd>기기 안에서 직접 합성합니다. 무음 스위치가 켜져 있으면 들리지 않아요</dd>'+
+        '<dt>진동</dt><dd>아이폰은 진동을 지원하지 않아, 소리와 화면으로 대신 알려 드려요</dd>'+
+        '<dt>설정</dt><dd>바뀐 값은 이 기기에만 저장됩니다</dd>';
+      sh.classList.add('on'); sh.setAttribute('aria-hidden','false');
+    }, 80);
+  }
   function paintSet(){
     var sb=document.getElementById('kpSoundBtn'), hb=document.getElementById('kpHapBtn');
     if(sb){ sb.innerHTML='소리 <b>'+(SET.sound?'켜짐':'꺼짐')+'</b>'; sb.setAttribute('aria-pressed', String(SET.sound)); }
-    if(hb){ var nm=['끔','약','보통'][SET.haptic|0] || '보통';
-      hb.innerHTML='진동 <b>'+nm+'</b>'; hb.setAttribute('aria-label','진동 세기 '+nm); }
-    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-sound]'), function(b){
-      b.classList.toggle('on', (b.getAttribute('data-sound')==='1')===SET.sound); });
-    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-hap]'), function(b){
-      b.classList.toggle('on', Number(b.getAttribute('data-hap'))===(SET.haptic|0)); });
+    if(hb){ var nm=CAN_VIBRATE?(HAPN[SET.haptic|0]||'중'):'미지원';
+      hb.innerHTML='진동 <b>'+nm+'</b>'; hb.setAttribute('aria-label','진동 '+nm+', 눌러서 세기 바꾸기'); }
+    var swv={sound:SET.sound, hapticOn:(SET.haptic|0)>0, ring:SET.ring, shake:SET.shake, dedupe:SET.dedupe,
+      bub:SET.bub, names:SET.names, nums:SET.nums, big:SET.big};
+    for(var k in swv) if(Object.prototype.hasOwnProperty.call(swv,k)) swSet(k, !!swv[k]);
+    segSet('voice', SET.voice); segSet('len', SET.len); segSet('depth', SET.depth); segSet('anim', SET.anim);
+    segSet('haptic', SET.haptic); segSet('hapWhen', SET.hapWhen); segSet('tone', SET.tone);
     var vr=document.getElementById('kpVol'), vv=document.getElementById('kpVolVal');
-    if(vr){ vr.value=SET.volume; }
-    if(vv){ vv.textContent=SET.volume; }
+    if(vr){ vr.value=SET.volume; vr.style.setProperty('--p', SET.volume+'%'); }
+    if(vv) vv.textContent=SET.volume+'%';
+    paintTheme();
   }
   var panelOn=false, lastFocus=null, bodyOverflow='';
   function openPanel(){
@@ -800,6 +1203,7 @@ h1{font-size:30px;color:var(--ink)}
     if(!pn) return;
     panelOn=true; lastFocus=document.activeElement;
     bodyOverflow=document.body.style.overflow; document.body.style.overflow='hidden';
+    document.body.classList.add('kp-modal');
     if(dm){ dm.hidden=false; void dm.offsetWidth; dm.classList.add('on'); }
     pn.classList.remove('dragging'); pn.style.transform='';
     void pn.offsetWidth; pn.classList.add('on'); pn.setAttribute('aria-hidden','false');
@@ -815,6 +1219,7 @@ h1{font-size:30px;color:var(--ink)}
     var g=document.getElementById('kpSet'); if(g) g.setAttribute('aria-expanded','false');
     if(dm){ dm.classList.remove('on'); setTimeout(function(){ if(!panelOn) dm.hidden=true; }, 260); }
     document.body.style.overflow=bodyOverflow;
+    document.body.classList.remove('kp-modal');
     if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
   }
   (function(){
@@ -883,26 +1288,40 @@ h1{font-size:30px;color:var(--ink)}
     }
     var sb=document.getElementById('kpSoundBtn');
     if(sb) sb.addEventListener('click', function(){
-      SET.sound=!SET.sound; saveSet(); paintSet(); pop(sb);
-      if(SET.sound) beep(T[theme].items[0], T[theme], theme);
+      setSwitch('sound'); pop(sb);
     });
     var hb=document.getElementById('kpHapBtn');
     if(hb) hb.addEventListener('click', function(){
-      SET.haptic=((SET.haptic|0)+1)%3; saveSet(); paintSet(); pop(hb); haptic(); render();
+      SET.haptic=((SET.haptic|0)+1)%4;
+      if((SET.haptic|0)>0) lastHap=SET.haptic|0;
+      saveSet(); apply(); paintSet(); pop(hb); haptic();
     });
-    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-sound]'), function(b){
-      b.addEventListener('click', function(){ SET.sound=(b.getAttribute('data-sound')==='1'); saveSet(); paintSet(); });
+    /* 패널 안 모든 조작 — 한 곳에서 data-sw / data-k / id 로 처리한다 */
+    pn.addEventListener('click', function(e){
+      var t=e.target, el;
+      if(t.closest && (el=t.closest('[data-sw]'))){ setSwitch(el.getAttribute('data-sw')); return; }
+      if(t.closest && (el=t.closest('[data-k]'))){
+        if(el.getAttribute('aria-disabled')==='true') return;
+        var key=el.getAttribute('data-k'), raw=el.getAttribute('data-v');
+        SET[key]=/^\d+$/.test(raw)?Number(raw):raw;
+        if(key==='haptic' && (SET.haptic|0)>0) lastHap=SET.haptic|0;
+        saveSet(); apply(); paintSet();
+        if(key==='voice'||key==='len') previewSound();
+        if(key==='haptic'||key==='hapWhen') haptic();
+        return;
+      }
+      if(t.closest && (el=t.closest('#kpThemeGo'))){ nextTheme(); return; }
+      if(t.closest && (el=t.closest('#kpGuide'))){ openGuide(); return; }
+      if(t.closest && (el=t.closest('#kpReset'))){ arm(el, doReset); return; }
+      if(t.closest && (el=t.closest('#kpRecord'))){ arm(el, doRecord); return; }
     });
-    Array.prototype.forEach.call(document.querySelectorAll('#kpPanel [data-hap]'), function(b){
-      b.addEventListener('click', function(){ SET.haptic=Number(b.getAttribute('data-hap')); saveSet(); paintSet(); haptic(); render(); });
+    pn.addEventListener('input', function(e){
+      if(e.target && e.target.id==='kpVol'){
+        SET.volume=Number(e.target.value)||80;
+        saveSet(); paintSet(); volPreview();
+      }
     });
-    var vr=document.getElementById('kpVol');
-    if(vr) vr.addEventListener('input', function(){ SET.volume=Number(vr.value)||80; saveSet(); paintSet(); });
-    var rs=document.getElementById('kpReset');
-    if(rs) rs.addEventListener('click', function(){
-      SET.sound=true; SET.haptic=2; SET.volume=80; saveSet(); paintSet(); render();
-    });
-    paintSet();
+    apply(); paintSet();
   })();
   fetch('../data/keycap-themes.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
