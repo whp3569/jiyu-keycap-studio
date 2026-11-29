@@ -221,6 +221,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       <span><b id="badgeName">온라인 사원증 · 명함</b><span id="badgeMeta">폰을 그대로 보여 주면 돼요</span><span id="badgeTier" hidden></span></span>
       <span class="go">열기 ›</span>
     </a>
+    <p class="emptyline" id="badgeReq" hidden>영업 담당자에게 계정 연결을 요청해 주세요.</p>
   </section>
 
   <p class="foot"><a href="../">계약서 만들기</a>·<a href="../view/">계약서 보기</a>·<a href="../../contact/">문의</a></p>
@@ -353,6 +354,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     var head = $('badgeHead'), card = $('badgeCard');
     if (head) head.hidden = true;
     if (card) card.hidden = true;
+    if ($('badgeReq')) $('badgeReq').hidden = true;
     if (!u || !u.email) return;
     if (!SALES) {
       try {
@@ -361,10 +363,18 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       } catch (e) { SALES = {}; }
     }
     var email = String(u.email).toLowerCase();
-    var rep = (SALES.reps || []).filter(function (x) {
-      return x && x.active !== false && String(x.email || '').toLowerCase() === email;
+    var mine = (SALES.reps || []).filter(function (x) {
+      if (!x) return false;
+      var byMail = !!email && String(x.email || '').toLowerCase() === email;
+      var byUid = !!(u.uid && x.uid && String(x.uid) === String(u.uid));
+      return byMail || byUid;
     })[0];
-    if (!rep) return;
+    if (!mine) return;
+    if (mine.active === false) {                      /* 명단에 있지만 쉬는 중 — 안내 한 줄만 */
+      if ($('badgeReq')) $('badgeReq').hidden = false;
+      return;
+    }
+    var rep = mine;
     var tier = (SALES.tiers || []).filter(function (t) { return t && t.id === rep.tier; })[0];
     if ($('badgeMeta')) $('badgeMeta').textContent = [rep.name, rep.title, rep.code].filter(Boolean).join(' · ');
     if ($('badgeName')) $('badgeName').textContent = '온라인 사원증 · 명함';
