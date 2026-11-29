@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>마법 과자성 방탈출 — 아이랑 같이 하는 방탈출 | PARIS STUDIO</title>
+<meta name="description" content="딸기 향 방에서 황금 사탕 열쇠를 찾아 탈출하는 아이용 방탈출 게임. 암호 3자리, 별사탕, 곰인형, 무지개 다리까지 — 설치 없이 지금.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/candy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="마법 과자성 방탈출 · 아이랑 같이">
+<meta property="og:description" content="딸기 향 방에서 황금 사탕 열쇠를 찾아 탈출하는 아이용 방탈출. 설치 없이 지금.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/candy/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/shell.css">
+<style>
+/* 마법 과자성 방탈출 — 아이 손으로 누르는 화면.
+   44px 터치, 8px 배수 여백, 라운드 14/20/28. prompt·alert 없이 페이지 안에서 해결. */
+body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
+  radial-gradient(680px 420px at 92% -10%,rgba(255,224,236,.55),transparent 62%),
+  radial-gradient(520px 360px at -6% 6%,rgba(255,246,223,.6),transparent 60%);}
+.ps-shell{padding-left:12px;padding-right:12px}
+@media (min-width:560px){.ps-shell{padding-left:18px;padding-right:18px}}
+
+.game{margin:8px auto 0;max-width:460px;background:#fff;border:3px solid #FFC7DD;border-radius:28px;
+  padding:16px;box-shadow:0 14px 34px rgba(178,86,125,.16)}
+.g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.g-title{font-size:17px;font-weight:800;color:#B83B6E;line-height:1.35;margin:0}
+.pill{background:#FFE3EF;color:#B83B6E;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.scene{background:#FFF7FA;border:2px solid #FFD8E8;border-radius:20px;padding:16px;min-height:150px;
+  font-size:14px;line-height:1.6}
+.scene b{color:#B83B6E}
+.emoji{font-size:40px;text-align:center;margin-bottom:8px;line-height:1}
+.inv{margin-top:12px;background:#F9F5FF;border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700;color:#5C4482}
+.choices{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.choices button, .g-btn{border:none;border-radius:14px;padding:13px 14px;min-height:48px;font-size:14.5px;font-weight:800;
+  background:#FFF0F6;color:#8F2853;box-shadow:0 3px 0 #F5B6CF;cursor:pointer;text-align:left;
+  font-family:inherit;width:100%;box-sizing:border-box}
+.choices button:active, .g-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #F5B6CF}
+.choices button.primary{background:#FF6FA3;color:#fff;box-shadow:0 3px 0 #D94A7E;text-align:center}
+.hint-btn{margin-top:10px;background:#FFF8E1;color:#8C6311;box-shadow:0 3px 0 #EBD18A;text-align:center;font-size:13.5px}
+.code{margin-top:12px;display:none}
+.code.on{display:block}
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;border:2px solid #F5B6CF;border-radius:14px;padding:12px;font-size:20px;font-weight:800;
+  text-align:center;outline:none;font-family:inherit;letter-spacing:.28em;min-height:48px}
+.code-row input:focus{border-color:#FF6FA3;box-shadow:0 0 0 3px rgba(255,111,163,.18)}
+.code-row .ok{flex:0 0 auto;width:auto;padding:0 18px;background:#FF6FA3;color:#fff;box-shadow:0 3px 0 #D94A7E;
+  border:none;border-radius:14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;min-height:48px}
+.say{margin-top:10px;font-size:13px;font-weight:700;color:#8F2853;min-height:20px;line-height:1.5}
+.say.bad{color:#C0362F}
+.note{margin:14px 0 0;font-size:11.5px;color:#8E7C88;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="ps-shell">
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>과</span></div>
+    <div class="titles">
+      <h1 style="margin:0;font-size:20px">마법 과자성 방탈출</h1>
+      <div class="sub">CANDY CASTLE ESCAPE · 한 판 5분</div>
+    </div>
+    <div class="acts">
+      <a href="../cafe/" aria-label="놀이 마당">놀이</a>
+      <a href="../links/" aria-label="전체 메뉴">메뉴</a>
+    </div>
+  </header>
+
+  <section class="game" aria-label="마법 과자성 방탈출 게임">
+    <div class="g-head">
+      <h2 class="g-title">🏰 마법 과자성 방탈출</h2>
+      <div id="stagePill" class="pill">1단계</div>
+    </div>
+    <div id="scene" class="scene" aria-live="polite"></div>
+    <div id="inv" class="inv">🎒 가진 물건: 없음</div>
+    <div id="choices" class="choices"></div>
+    <div id="codeBox" class="code">
+      <div class="code-row">
+        <input id="codeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"
+               aria-label="서랍 자물쇠 3자리 숫자" placeholder="000">
+        <button type="button" class="ok" id="codeOk">열기</button>
+      </div>
+      <div id="say" class="say" aria-live="polite"></div>
+    </div>
+    <button type="button" id="hintBtn" class="g-btn hint-btn">💡 힌트 보기</button>
+  </section>
+
+  <p class="note">아이랑 같이 하기 좋은 짧은 방탈출이에요. 정답은 서랍 암호와 마지막 관문 두 곳뿐.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var state = { stage: 1, hasNote: false, hasStarCandy: false, hasKey: false, drawerOpen: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var codeBox = $('codeBox'), sayEl = $('say'), input = $('codeInput'), hintBtn = $('hintBtn');
+
+  function say(msg, bad) {
+    sayEl.textContent = msg || '';
+    sayEl.className = 'say' + (bad ? ' bad' : '');
+  }
+  function hideCode() { codeBox.classList.remove('on'); input.value = ''; say(''); }
+
+  function render(emoji, html, buttons, stageText) {
+    hideCode();
+    $('stagePill').textContent = stageText || (state.stage + '단계');
+    $('scene').innerHTML = '<div class="emoji">' + emoji + '</div><div>' + html + '</div>';
+    var items = [];
+    if (state.hasNote) items.push('📜 암호 쪽지');
+    if (state.hasStarCandy) items.push('🌟 별사탕');
+    if (state.hasKey) items.push('🔑 황금 사탕 열쇠');
+    $('inv').textContent = '🎒 가진 물건: ' + (items.length ? items.join(' · ') : '없음');
+
+    var box = $('choices');
+    box.innerHTML = '';
+    buttons.forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = b.label;
+      if (b.primary) btn.className = 'primary';
+      btn.addEventListener('click', b.fn);
+      box.appendChild(btn);
+    });
+  }
+
+  function room1() {
+    state.stage = 1;
+    render('🍭',
+      '달콤한 딸기 향이 나는 비밀의 방에 갇혔어요!<br>문 밖으로 나가려면 <b>황금 사탕 열쇠</b>를 찾아야 해요.',
+      [
+        { label: '🍫 초콜릿 책상 살펴보기', fn: desk },
+        { label: '🧸 곰인형 선반 살펴보기', fn: shelf },
+        { label: '🚪 잠긴 사탕 문 확인하기', fn: door1 }
+      ]);
+  }
+
+  function desk() {
+    if (state.drawerOpen) {
+      render('🍫', '초콜릿 책상 서랍은 이미 열려 있어요. 안에는 아무것도 없네요!', [
+        { label: '↩️ 방 가운데로 돌아가기', fn: room1 }
+      ]);
+      return;
+    }
+    render('🍫',
+      '책상 위에 숫자 3자리 자물쇠가 걸린 서랍이 있어요!<br>옆에 <i>"딸기 2개, 마카롱 5개, 쿠키 8개"</i>라고 적힌 그림이 놓여 있네요.',
+      [{ label: '↩️ 돌아가기', fn: room1 }]);
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'primary';
+    open.textContent = '🔐 비밀번호 입력하기';
+    open.addEventListener('click', askDeskCode);
+    $('choices').insertBefore(open, $('choices').firstChild);
+  }
+
+  function askDeskCode() {
+    codeBox.classList.add('on');
+    say('그림에 적힌 간식 개수를 순서대로 넣어 보세요.');
+    input.value = '';
+    input.focus();
+  }
+
+  function tryCode() {
+    var v = (input.value || '').replace(/[^0-9]/g, '');
+    if (v.length !== 3) { say('숫자 3자리를 넣어 주세요.', true); return; }
+    if (v === '258') {
+      state.drawerOpen = true; state.hasNote = true; state.hasStarCandy = true;
+      render('✨', '찰칵! 서랍이 열렸어요!<br>안에서 <b>📜 암호 쪽지</b>와 <b>🌟 별사탕</b>을 얻었어요!', [
+        { label: '📜 쪽지 읽어보기', fn: function () {
+            render('📜', '쪽지 내용: <b>"곰인형이 가장 좋아하는 별사탕을 주면 열쇠의 비밀을 알려 줄게!"</b>',
+              [{ label: '↩️ 방으로', fn: room1 }]);
+          } },
+        { label: '↩️ 방 가운데로', fn: room1 }
+      ]);
+    } else {
+      say('띠딕! 비밀번호가 틀렸어요. 책상 위 간식 개수를 다시 세어 보세요!', true);
+      input.select();
+    }
+  }
+
+  function shelf() {
+    if (state.hasKey) {
+      render('🧸', '곰인형이 별사탕을 맛있게 먹으며 활짝 웃고 있어요!', [{ label: '↩️ 돌아가기', fn: room1 }]);
+      return;
+    }
+    if (state.hasStarCandy) {
+      state.hasKey = true; state.hasStarCandy = false;
+      render('🧸🌟',
+        '곰인형에게 <b>🌟 별사탕</b>을 건네주자 품속에서 반짝이는 <b>🔑 황금 사탕 열쇠</b>를 꺼내 주었어요!',
+        [{ label: '🚪 문으로 가기!', primary: true, fn: door1 }]);
+    } else {
+      render('🧸', '배고파 보이는 곰인형이 선반 위에 앉아 있어요. 뭔가 먹고 싶은 표정이에요.', [
+        { label: '↩️ 돌아가기', fn: room1 }
+      ]);
+    }
+  }
+
+  function door1() {
+    if (!state.hasKey) {
+      render('🚪', '사탕 문이 단단히 잠겨 있어요. 황금 사탕 열쇠가 필요해요!', [{ label: '↩️ 돌아가기', fn: room1 }]);
+      return;
+    }
+    state.stage = 2;
+    render('🌈',
+      '철컥! 문이 열리고 알록달록 <b>무지개 다리</b>가 나타났어요!<br>마지막 관문: <i>"초록색 네잎클로버가 상징하는 것은 무엇일까요?"</i>',
+      [
+        { label: '1️⃣ 슬픔', fn: function () { say('에이, 아니에요! 다시 골라 보세요 🍀', true); room2Wrong(); } },
+        { label: '2️⃣ 행운', primary: true, fn: win },
+        { label: '3️⃣ 졸림', fn: function () { say('쿨쿨... 그건 아니에요! 다시 골라 보세요 🍀', true); room2Wrong(); } }
+      ], '마지막 관문');
+  }
+
+  function room2Wrong() {
+    // 오답이어도 문제는 그대로 두고 안내만 남긴다(아이는 다시 고르면 된다).
+    var msg = sayEl.textContent;
+    setTimeout(function () { say(msg, true); }, 0);
+  }
+
+  function win() {
+    hintBtn.style.display = 'none';
+    render('🎉🏰✨',
+      '<b>탈출 성공!!</b><br>마법 과자성 밖으로 무사히 나왔어요!<br>오늘도 지유 님과 친구분께 행운만 가득하길 바라요 🍀77777',
+      [{ label: '🔄 처음부터 다시 하기', primary: true, fn: reset }], '탈출 완료!');
+  }
+
+  function reset() {
+    state = { stage: 1, hasNote: false, hasStarCandy: false, hasKey: false, drawerOpen: false };
+    hintBtn.style.display = '';
+    room1();
+  }
+
+  hintBtn.addEventListener('click', function () {
+    var msg;
+    if (state.stage === 1 && !state.drawerOpen) msg = '💡 힌트: 초콜릿 책상 그림에 적힌 딸기(2), 마카롱(5), 쿠키(8) 숫자를 순서대로 넣어 보세요!';
+    else if (state.stage === 1 && !state.hasKey) msg = '💡 힌트: 서랍에서 얻은 별사탕을 곰인형 선반에 가져가 보세요!';
+    else if (state.stage === 1 && state.hasKey) msg = '💡 힌트: 황금 사탕 열쇠를 얻었으니 이제 잠긴 사탕 문으로 가세요!';
+    else msg = '💡 힌트: 클로버의 꽃말은 바로 "행운"이에요! 🍀';
+    // 화면 안에서 보여 준다(alert 금지). 방탈출 화면 위쪽에 안내를 띄운다.
+    var box = document.createElement('div');
+    box.className = 'say';
+    box.style.cssText = 'margin-top:12px;background:#FFF8E1;border-radius:14px;padding:11px 12px;font-size:12.5px;font-weight:700;color:#8C6311;line-height:1.55';
+    box.textContent = msg;
+    var old = document.querySelector('.hint-live');
+    if (old) old.remove();
+    box.classList.add('hint-live');
+    hintBtn.parentNode.insertBefore(box, hintBtn);
+  });
+
+  $('codeOk').addEventListener('click', tryCode);
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
+  input.addEventListener('input', function () { input.value = input.value.replace(/[^0-9]/g, '').slice(0, 3); });
+
+  room1();
+})();
+</script>
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+<script src="../assets/page-guard.js" defer></script>
+</body>
+</html>
