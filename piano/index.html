@@ -1417,9 +1417,10 @@ window.V6_SONGS = [
   function haptic(kind) {
     var lv = DB.haptic | 0;
     if (!lv || !CAN_VIBRATE) return;
-    var pat = lv === 1 ? [10]
-      : lv === 2 ? (kind === 'mile' ? [14, 10, 14] : [10])
-      : (kind === 'done' ? [26, 16, 26, 16, 34] : kind === 'mile' ? [14, 10, 14] : [12]);
+    /* 약·중·강이 손끝에서 구분되게 세기를 벌린다 (약 12 / 중 20 / 강 32). */
+    var pat = lv === 1 ? [14]
+      : lv === 2 ? (kind === 'done' ? [22, 14, 22] : kind === 'mile' ? [20, 12, 20] : [20])
+      : (kind === 'done' ? [34, 18, 34, 18, 44] : kind === 'mile' ? [24, 14, 24] : [32]);
     try { navigator.vibrate(pat); } catch (e) {}
   }
   // 아이폰: 울리는 '순간의 수' = 약(콤보 시작) / 중(+10·25) / 강(+완주)
