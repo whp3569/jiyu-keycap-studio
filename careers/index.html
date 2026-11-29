@@ -126,12 +126,10 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .acts a,.acts button{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-size:12.5px;font-weight:800;
   color:var(--ink2);display:inline-flex;align-items:center}
 .note{font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.7}
-.top{position:relative}
-.top-share{position:absolute;right:0;top:50%;transform:translateY(-50%);
-  appearance:none;border:1px solid rgba(0,0,0,.07);background:#FEE500;color:#3C1E1E;
-  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:5px 10px;border-radius:999px;cursor:pointer}
-.top-share:active{filter:brightness(.95)}
-@media (max-width:640px){.top{padding-right:52px}.top-share{font-size:10.5px;padding:4px 8px}}
+.hero-share{display:inline-flex;align-items:center;gap:4px;margin:7px 0 2px;
+  appearance:none;border:1px solid rgba(0,0,0,.06);background:#FEE500;color:#3C1E1E;
+  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:6px 11px;border-radius:999px;cursor:pointer}
+.hero-share:active{filter:brightness(.95)}
 .share-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
   margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
 .share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px}
@@ -165,7 +163,6 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 <div class="wrap">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a>
     <nav><a href="../about/">소개</a><a href="../brand/">브랜드</a><a href="./">영업 파트너 등록</a><a href="../contact/">문의</a><a href="../badge/">명함</a><a href="../partners/">담당자 확인</a></nav>
-    <button type="button" class="top-share" id="shTop">공유</button>
   </div>
 
   <div class="quick-apply">
@@ -232,6 +229,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
   <header class="hero">
     <div class="kick">WITH US</div>
+    <button type="button" class="hero-share" id="shTop">아는 사람에게 카카오톡으로 보내기</button>
     <h1>영업을 <em>함께할 사람</em></h1>
     <p class="lead">AI로 작은 가게의 이야기를 만드는 팀과, 성과로 함께 걷는 자리.</p>
 
