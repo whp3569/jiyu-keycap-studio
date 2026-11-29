@@ -78,55 +78,61 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
 /* ── 윷판: 나무 테두리 + 한지 바닥 ───────────────── */
 .board-wrap{display:flex;justify-content:center;margin:10px 0 0}
-.board{position:relative;width:100%;max-width:430px;padding:9px;border-radius:22px;
+.board{position:relative;width:100%;max-width:430px;padding:10px;border-radius:22px;
   background:
-    repeating-linear-gradient(93deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,0) 1px 6px,rgba(88,52,28,.07) 6px 7px,rgba(0,0,0,0) 7px 14px),
-    repeating-linear-gradient(2deg,rgba(120,74,40,.06) 0 2px,rgba(0,0,0,0) 2px 9px),
-    linear-gradient(152deg,#D9B183,#BC8E5C 38%,#CB9C6A 62%,#AC7C4B);
+    repeating-linear-gradient(93deg,rgba(255,255,255,.12) 0 1px,rgba(0,0,0,0) 1px 6px,rgba(62,34,14,.11) 6px 7px,rgba(0,0,0,0) 7px 14px),
+    repeating-linear-gradient(2deg,rgba(96,54,24,.10) 0 2px,rgba(0,0,0,0) 2px 9px),
+    linear-gradient(152deg,#C99362,#9E6B3A 38%,#B57F48 62%,#83552B);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.55),
-    inset 0 -3px 5px rgba(72,40,18,.35),
-    inset 0 0 0 1px rgba(110,70,40,.35),
-    0 2px 3px rgba(80,40,55,.10),
-    0 20px 34px -26px rgba(70,36,20,.65)}
+    inset 0 2px 0 rgba(255,236,208,.55),
+    inset 0 -4px 7px rgba(52,28,10,.45),
+    inset 2px 0 0 rgba(255,236,208,.18),
+    inset -2px 0 0 rgba(52,28,10,.28),
+    inset 0 0 0 1.5px rgba(74,42,18,.55),
+    0 2px 3px rgba(80,40,55,.14),
+    0 26px 40px -28px rgba(58,28,12,.85)}
+/* 테두리 위에 얹는 얇은 먹선 — 판이 한 단 더 또렷해진다 */
+.board::before{content:"";position:absolute;inset:5px;border-radius:18px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,238,212,.38),0 0 0 1px rgba(60,32,12,.35)}
 .board::after{content:"";position:absolute;left:9px;right:9px;bottom:-5px;height:12px;border-radius:0 0 16px 16px;
   background:linear-gradient(180deg,rgba(110,70,40,.55),rgba(110,70,40,0));z-index:-1}
-.board-paper::before{content:"";position:absolute;inset:6px;border:1px solid rgba(150,105,65,.16);border-radius:10px;pointer-events:none}
+.board-paper::before{content:"";position:absolute;inset:5px;border:1.5px solid rgba(110,70,40,.34);border-radius:10px;pointer-events:none;z-index:4;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.45)}
 .board-paper{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;
   background:
-    radial-gradient(rgba(146,104,62,.055) 1px,rgba(0,0,0,0) 1.4px),
-    radial-gradient(rgba(146,104,62,.045) 1px,rgba(0,0,0,0) 1.4px),
-    radial-gradient(72% 62% at 32% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 62%),
-    linear-gradient(158deg,#FDF6E7,#FBF0D9 56%,#F6E7CB);
+    radial-gradient(rgba(140,96,52,.07) 1px,rgba(0,0,0,0) 1.4px),
+    radial-gradient(rgba(140,96,52,.055) 1px,rgba(0,0,0,0) 1.4px),
+    radial-gradient(72% 62% at 32% 22%,rgba(255,255,255,.9),rgba(255,255,255,0) 62%),
+    linear-gradient(158deg,#FFF9EC,#FBEFD3 56%,#F2DEBA);
   background-size:17px 19px,25px 31px,auto,auto;
   background-position:0 0,7px 11px,0 0,0 0;
-  box-shadow:inset 0 0 0 1px rgba(132,90,54,.22),inset 0 0 24px rgba(150,100,60,.14)}
+  box-shadow:inset 0 0 0 1.5px rgba(96,58,28,.34),inset 0 3px 10px rgba(120,72,36,.20),inset 0 0 30px rgba(150,100,60,.16)}
 .field{position:absolute;inset:11%}
 .field svg.board-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.board-lines .track{fill:none;stroke:#D9BA92;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
-.board-lines .line{fill:none;stroke:#8C5C3D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
-.board-lines .diag{stroke-width:7;opacity:.5}
-.board-lines .diag-line{stroke-width:1.3;opacity:.52}
+.board-lines .track{fill:none;stroke:#D2A874;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.board-lines .line{fill:none;stroke:#5E3A1F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.board-lines .diag{stroke-width:8;opacity:.8}
+.board-lines .diag-line{stroke-width:1.8;opacity:.85}
 .st{position:absolute;width:18%;height:18%;transform:translate(-50%,-50%);padding:0;border:0;background:none;
   display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:default;
   -webkit-tap-highlight-color:transparent}
 .st.corner{width:20%;height:20%}
-.st::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;
-  background:radial-gradient(circle at 34% 28%,#D3A57B,#A5744A 62%,#8A5C3A);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(90,55,30,.28);opacity:.8}
-.st.corner::after{width:15px;height:15px;
-  background:radial-gradient(circle at 34% 28%,#DDB188,#AE7C50 58%,#8A5C3A);
-  box-shadow:inset 0 0 0 3px rgba(255,246,228,.55),0 1px 2px rgba(90,55,30,.32)}
+.st::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#C99162,#8B5732 60%,#5E3A20);
+  box-shadow:inset 0 1px 0 rgba(255,240,215,.6),0 1px 2px rgba(70,40,20,.4);opacity:.95}
+.st.corner::after{width:16px;height:16px;
+  background:radial-gradient(circle at 34% 28%,#D2A170,#7E4C29 58%,#5A3620);
+  box-shadow:inset 0 0 0 3px rgba(255,246,228,.7),0 1px 2px rgba(70,40,20,.42)}
 .st.legal{cursor:pointer}
 .st.legal::before{content:"";position:absolute;width:72%;height:72%;border-radius:50%;
   background:radial-gradient(circle,rgba(180,87,122,.26),rgba(180,87,122,0) 70%);
   animation:yutPulse 1.25s ease-in-out infinite}
 .st.legal:focus-visible{outline:3px solid rgba(180,87,122,.6);outline-offset:2px}
 @keyframes yutPulse{0%,100%{transform:scale(.9);opacity:.45}50%{transform:scale(1.1);opacity:1}}
-.lbl{position:absolute;font-size:9.5px;font-weight:800;color:#9B7A5C;transform:translate(-50%,-50%);
+.lbl{position:absolute;font-size:9.5px;font-weight:800;color:#7C5A38;transform:translate(-50%,-50%);
   pointer-events:none;white-space:nowrap;letter-spacing:-.2px}
-.lbl.room{font-size:10px;color:#8A6448;padding:2px 9px;border-radius:999px;background:#FCF3E0;
-  border:1px solid rgba(140,92,61,.4);box-shadow:0 1px 2px rgba(120,80,50,.12)}
+.lbl.room{font-size:10px;color:#6B4526;padding:2px 9px;border-radius:999px;background:#FFF6E0;
+  border:1.2px solid rgba(110,66,34,.55);box-shadow:0 1px 2px rgba(110,70,40,.2)}
 .st[data-pos="C"]::after{display:none}
 
 /* ── 말(토큰) ─────────────────────────────── */
@@ -421,6 +427,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <div class="t-line">
         <span class="turn" id="turnLine"><img class="pf" id="turnIcon" src="img/p1-rabbit.png" alt="" width="18" height="18"><span id="turnName">토끼</span> 차례</span>
         <span class="res" id="res"><i>윷을 던져 주세요</i></span>
+        <button type="button" id="sfxBtn" aria-label="소리 켜기 끄기">🔊</button>
       </div>
       <div class="controls">
         <div class="sticks" id="sticks" aria-hidden="true"></div>
@@ -478,6 +485,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 <script src="../assets/points.js"></script>
 <script src="../assets/paris-stats.js?v=2"></script>
 <script src="../assets/game-share.js"></script>
+<script src="../assets/sfx.js"></script>
 <script src="../assets/like.js"></script>
 <script src="../assets/play-yard.js"></script>
 <script>
@@ -525,6 +533,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var field = $('field'), boardEl = $('board'), tokensEl = $('tokens');
   var hudEl = $('hud'), traysEl = $('trays'), sticksEl = $('sticks');
   var throwBtn = $('throwBtn'), msgEl = $('msg'), resEl = $('res');
+  if (window.PS) PS.attachMute($('sfxBtn'));
   var turnIcon = $('turnIcon'), turnName = $('turnName');
 
   var RM = false;
@@ -785,6 +794,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 
   function toss() {
     return new Promise(function (resolve) {
+      if (window.PS) { PS.play('toss'); PS.vibe('toss'); }
       sticksEl.classList.remove('toss');
       sticksEl.classList.add('shake');
       setTimeout(function () { sticksEl.classList.remove('shake'); }, 540);
@@ -810,6 +820,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
           { transform: 'translate(' + dx.toFixed(1) + 'px,-8px) rotateX(' + spin + 'deg) rotateY(360deg) rotateZ(' + (rz * 1.15).toFixed(0) + 'deg) scale(1.02,.98)', offset: .85 },
           { transform: 'translate(' + dx.toFixed(1) + 'px,' + dz.toFixed(1) + 'px) rotateX(' + spin + 'deg) rotateY(360deg) rotateZ(' + rz.toFixed(0) + 'deg) scale(1)', offset: 1 }
         ], { duration: 760, delay: i * 55, easing: 'cubic-bezier(.25,.7,.35,1)', fill: 'forwards' });
+        if (window.PS) setTimeout(function () { PS.play('clack', i * 0.02); PS.vibe('clack'); }, 740 + i * 55);
       });
       var last = 760 + 55 * 3;
       setTimeout(function () {
@@ -859,6 +870,11 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       result = { name: r.name, step: r.step, back: false, extra: r.extra, han: r.han };
     }
     showResBadge(result);
+    if (window.PS) {
+      if (result.back) { PS.play('denied'); PS.vibe('deny'); }
+      else if (result.step >= 4) { PS.play('gather'); PS.vibe('finish'); }
+      else { PS.play('clackSoft'); PS.vibe('tap'); }
+    }
 
     phase = 'move';
     busy = false;
@@ -940,8 +956,9 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     });
   }
 
-  function hop(key) {
+  function hop(key, step) {
     var el = tokenEls[key];
+    if (window.PS) { PS.play('hop', step || 0); PS.vibe('hop'); }
     if (!el || RM) return;
     var inner = el.querySelector('.tk-in');
     inner.animate([
@@ -1024,14 +1041,14 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       });
       if (!any) break;
       paintTokens();
-      moves.forEach(function (m) { if (m.path[i] !== undefined && m.path[i] !== 'done') hop(m.key); });
+      moves.forEach(function (m) { if (m.path[i] !== undefined && m.path[i] !== 'done') hop(m.key, i); });
       await sleep(HOP_MS);
     }
     /* 판을 나간 말 */
     moves.forEach(function (m) {
       if (m.path[m.path.length - 1] !== 'done') return;
       var before = m.path[m.path.length - 2];
-      if (before && before !== 'done') floatLabel(before, '완주!', 'catch');
+      if (before && before !== 'done') { floatLabel(before, '완주!', 'catch'); if (window.PS) { PS.play('finish'); PS.vibe('finish'); } }
     });
     await sleep(180);
   }
@@ -1040,6 +1057,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     if (!list.length) return Promise.resolve([]);
     if (RM) return sleep(120).then(function () { return []; });
     floatLabel(list[0].pos, '잡았다!', 'catch');
+    if (window.PS) { PS.play('catch'); PS.vibe('catch'); PS.shake(document.getElementById('board'), 1.6); }
     var anims = [];
     list.forEach(function (c, i) {
       var el = tokenEls[c.pi + '-' + c.qi];
@@ -1092,7 +1110,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       var same = cur.pieces.filter(function (q) { return q.pos === p.pos; }).length;
       if (same > 1) carried = true;
     });
-    if (carried && !RM) floatLabel(moves[0].path[moves[0].path.length - 1], '업기!');
+    if (carried) { if (window.PS) { PS.play('gather'); PS.vibe('finish'); } if (!RM) floatLabel(moves[0].path[moves[0].path.length - 1], '업기!'); }
     if (carried) await sleep(260);
 
     /* 잡기 — 도착한 칸의 상대 말 */
@@ -1170,6 +1188,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       return p.name + ' ' + n + '/4';
     }).join(' · ');
     $('overSub').textContent = '말 4개를 먼저 다 내보냈어요. ' + fin;
+    if (window.PS) { PS.play('win'); PS.vibe('win'); PS.shake(document.getElementById('board'), 2); }
     overEl.hidden = false;
     throwBtn.disabled = true;
     throwBtn.textContent = '판이 끝났어요';
