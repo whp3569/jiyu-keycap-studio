@@ -126,7 +126,7 @@
 
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
-    var tabs = document.querySelector('.ps-tabs, .cf-tabs');
+    var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs, .mtab');
     var tabsVisible = tabs && css(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 10;
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;
