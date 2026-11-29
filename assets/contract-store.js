@@ -206,7 +206,10 @@
          세션 자체는 구글과 같은 모양(kind:'google')을 그대로 둔다 — 이 세션을 읽는 화면
          (지원서·포인트·계약)이 분기 없이 동작하게. */
       via: (STORE.user && STORE.user.uid === u.uid && STORE.user.via) || 'google',
-      phone: (STORE.user && STORE.user.uid === u.uid && STORE.user.phone) || ''
+      phone: (STORE.user && STORE.user.uid === u.uid && STORE.user.phone) || '',
+      /* 이메일 확인 여부 — 구글 계정은 늘 true, 비밀번호 계정은 확인 메일을 누른 뒤에 true.
+         계약서 자동 연결(claim)이 서버에서 이 값을 본다. */
+      emailVerified: !!u.emailVerified
     };
     fireAuth();
     primeToken();
@@ -329,6 +332,36 @@
     if (STORE.user) { STORE.user.via = 'email'; fireAuth(); }
     return { ok: true };
   }
+  /* 확인 메일 — 다시 받기와 상태 확인. 마이페이지 '내 정보' 카드가 이 두 함수만 부르면 된다.
+     (확인 전에는 계약서 자동 연결이 서버에서 막힌다 — 그대로 두는 것이 맞다: 남의 이메일만 아는 사람이
+      계약서를 열면 안 되기 때문.) */
+  async function sendVerify() {
+    await init();
+    var fb = await loadFB();
+    if (!fb.user) return { ok: false, code: 'no-user' };
+    try { await fb.user.reload(); } catch (e) {}
+    if (fb.user.emailVerified) {
+      if (STORE.user) { STORE.user.emailVerified = true; fireAuth(); }
+      return { verified: true };
+    }
+    await fb.mod.sendEmailVerification(fb.user);
+    return { ok: true };
+  }
+  async function refreshVerify() {
+    try {
+      await init();
+      var fb = await loadFB();
+      if (!fb.user) return false;
+      await fb.user.reload();
+      var v = !!fb.user.emailVerified;
+      if (STORE.user && STORE.user.uid === fb.user.uid && STORE.user.emailVerified !== v) {
+        STORE.user.emailVerified = v; fireAuth();
+      }
+      return v;
+    } catch (e) { return !!(STORE.user && STORE.user.emailVerified); }
+  }
+  function verified() { return !!(STORE.user && STORE.user.emailVerified); }
+
   /* 비밀번호 재설정 — Firebase 가 보내는 기본 메일·화면을 쓴다(발송 한도가 넉넉하다). */
   async function sendReset(email) {
     await init();
@@ -1751,6 +1784,7 @@
     auth: { logout: logout, user: user, refresh: refresh, maskEmail: maskEmail,
       signInGoogle: signInGoogle, preload: preload, onChange: onChange, isInApp: isInApp,
       signUpEmail: signUpEmail, signInEmail: signInEmail, sendReset: sendReset, signInMethods: signInMethods,
+      sendVerify: sendVerify, refreshVerify: refreshVerify, verified: verified,
       writeProfile: writeProfile, phoneDigits: phoneDigits,
       deleteUser: deleteUser, reauth: reauth, provider: provider,
       consent: { text: consentText, given: consentGiven, save: saveConsent } },
