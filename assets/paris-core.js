@@ -18,7 +18,7 @@
 
   var FALLBACK = {
     rewards: {
-      schema: 1, points: { daily_cap: 300, actions: {
+      schema: 1, points: { daily_cap: 1000, actions: {
         rating: { points: 50, daily: 1 }, review: { points: 30, daily: 1 }, share: { points: 40, daily: 1 },
         attendance: { points: 10, daily: 1 }, game_clear: { points: 20, daily: 10 },
         feedback: { points: 20, daily: 3 }, feedback_pass: { points: 50, daily: 3 },
@@ -44,7 +44,7 @@
   function sanitize(cfg) {
     // 값 범위 검증 — 음수·문자열 오류를 기본값으로 되돌린다
     var r = cfg.rewards || {};
-    var dc = num(r.points && r.points.daily_cap, 300);
+    var dc = num(r.points && r.points.daily_cap, 1000);
     r.points = r.points || {};
     r.points.daily_cap = Math.max(0, Math.min(100000, dc));
     if (r.points.actions) {

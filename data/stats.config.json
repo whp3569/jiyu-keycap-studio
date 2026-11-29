@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "updated_at": "2026-11-29",
+  "note": "페이지 조회·공유, 게임 플레이·좋아요·공유 집계 설정. on=false 이면 아무것도 보내지도 그리지도 않는다. 게임 목록·순위 가중치·문구는 여기만 고치면 화면이 따라온다. 같은 내용이 work/ps-share/docs/stats.md 에 정리돼 있다.",
+  "on": true,
+  "firebase": {
+    "projectId": "paris-studio-points",
+    "apiKey": "AIzaSyB4D6MUt4yySRdArQbfpcm0_-g6bYZ7lok"
+  },
+  "cache_min": 10,
+  "max_events": 30,
+  "max_shares": 12,
+  "rank": { "views": 1, "plays": 3, "shares": 5, "likes": 4 },
+  "copy": {
+    "today": "오늘의 게임",
+    "month": "이달의 게임",
+    "title": "오늘의 게임 · 이달의 게임",
+    "sub": "사람들이 실제로 연 게임 — 조회·좋아요·공유를 함께 봅니다",
+    "empty": "오늘 처음 세기 시작했어요. 게임을 한 번 열면 그때부터 순위가 쌓입니다.",
+    "views": "조회",
+    "shares": "공유",
+    "plays": "플레이",
+    "likes": "좋아요",
+    "rank_link": "집계 자세히"
+  },
+  "games": [
+    { "key": "piano", "name": "파리 피아노", "short": "피아노", "em": "🎹", "href": "piano/" },
+    { "key": "omok", "name": "오목", "short": "오목", "em": "⚫", "href": "omok/" },
+    { "key": "yut", "name": "윷놀이", "short": "윷놀이", "em": "🪵", "href": "yut/" },
+    { "key": "ladder", "name": "사다리게임", "short": "사다리", "em": "🎢", "href": "ladder/" },
+    { "key": "karaoke", "name": "파리 노래방", "short": "노래방", "em": "🎤", "href": "karaoke/" },
+    { "key": "keycap", "name": "말랑 키캡", "short": "키캡", "em": "🍓", "href": "keycap/" },
+    { "key": "clover", "name": "파리 클로버", "short": "클로버", "em": "🍀", "href": "clover/" },
+    { "key": "candy", "name": "마법 과자성", "short": "과자성", "em": "🏰", "href": "candy/" }
+  ]
+}

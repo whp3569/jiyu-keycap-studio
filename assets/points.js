@@ -9,7 +9,8 @@
   var KEY = 'paris-points';
   var SEED = 'paris-points-seed-v1';
   var SEED2 = 'paris-points-seed-v2';
-  var CAP = 100;              /* 하루 적립 상한 */
+  var CAP = 1000;             /* 하루 적립 상한 — 1P = 1원 기준, 하루 1,000원까지 */
+  var UNIT = 10;              /* 쓰기는 10P 단위(국내 포인트 관행: L.POINT·신세계 10P 이상 10P 단위) */
   var MAXLOG = 200;
 
   function today() {
@@ -157,7 +158,7 @@
     var a2 = acc();
     if (a2) { var rA = a2.spend(pts, page, why); paint(); return rA; }
     S = load();
-    pts = num(pts);
+    pts = Math.floor(num(pts) / UNIT) * UNIT;   /* 10P 단위로만 쓴다 */
     if (!pts || S.balance < pts) return { ok: false, left: S.balance };
     S.balance -= pts;
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '쓰기', pts: -pts });
@@ -179,6 +180,8 @@
     balance: function () { return cur().balance; },
     today: function () { return cur().earned; },
     cap: CAP,
+    unit: UNIT,
+    won: function (p) { return Math.round(Number(p) || 0); },  /* 1P = 1원 */
     log: function () { return load().log.slice(); },
     refresh: function () { S = load(); paint(); },
     key: KEY

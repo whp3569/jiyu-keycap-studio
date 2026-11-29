@@ -23,7 +23,7 @@
   var K_GUEST = 'paris-points';
   var K_LAST = 'paris-account-last-v1';
 
-  var CAP = 100, MERGE_MAX = 5000, MAX_OPS = 60;
+  var CAP = 1000, MERGE_MAX = 5000, MAX_OPS = 60;
   var CFG = null, FB = null, fbp = null, LAST_ERR = null;
   var S = { user: null, cache: null, ready: false, limited: false, waiting: false, subs: [] };
 
