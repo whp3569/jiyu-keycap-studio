@@ -369,7 +369,7 @@
         'white-space:nowrap;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}' +
       '.gs-pill:active{transform:translateY(1px)}' +
       '.gs-pill.gs-compact{padding:0 9px;gap:4px}' +
-      '@media (max-width:404px){.gs-pill .gs-word{display:none}.gs-pill{padding:0 10px}}' +
+      '@media (max-width:360px){.gs-pill .gs-word{display:none}.gs-pill{padding:0 10px}}' +
       '.gs-pill .gs-plus{font-size:10.5px;font-weight:800;color:#8A6D00;letter-spacing:-.2px}' +
       '.gs-pill svg{width:14px;height:14px;flex:none}' +
       '#gsSheet{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;justify-content:center}' +
@@ -409,8 +409,9 @@
     b.setAttribute('data-game-share', '');
     b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 10포인트 받기');
     b.title = '공유하면 +10P · 링크로 처음 온 사람도 +10P';
-    b.innerHTML = '<span aria-hidden="true">💬</span>' + (compact ? '' : '<span class="gs-word">카톡 공유</span> ') +
-      '<i class="gs-plus">+10P</i>';
+    var narrow = (window.innerWidth || 390) <= 404;
+    var word = compact ? '공유' : (narrow ? '카톡' : '카톡 공유');
+    b.innerHTML = '<span aria-hidden="true">💬</span><span class="gs-word">' + word + '</span> <i class="gs-plus">+10P</i>';
     b.addEventListener('click', function (e) {
       e.preventDefault();
       if (kakaoKey()) {
