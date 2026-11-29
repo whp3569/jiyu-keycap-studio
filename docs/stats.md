@@ -62,7 +62,8 @@ function counterOk(d) {
     && d.v == 1
     && (!('views' in d) || (d.views is int && d.views >= 0 && d.views < 100000000))
     && …(plays·likes·shares 같은 상한)…
-    && (!('days' in d) || d.days is map);
+    && (!('days' in d) || d.days is map)
+    && (!('updatedAt' in d) || (d.updatedAt is int || d.updatedAt is timestamp));
 }
 ```
 
