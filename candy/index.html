@@ -68,7 +68,9 @@ body{margin:0;background-color:#FBF4EA;color:#3D2C2E;background-image:
 .say.bad{color:#C0362F}
 .note{margin:14px 0 0;font-size:11.5px;color:#8E7C88;line-height:1.6;text-align:center}
 /* 나가기 확인 — 진행은 저장되니 아이가 속상하지 않게 */
-.leave{position:fixed;inset:0;background:rgba(61,44,46,.42);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px}
+.leave{position:fixed;inset:0;background:rgba(61,44,46,.42);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:16px}
+/* 하단 탭(z70)이 나가기 확인 단추를 덮어 누를 수 없던 문제 — 탭 위로 올리고 그만큼 띄운다 (v7.70) */
+body.ps-has-tabs .leave{padding-bottom:calc(16px + var(--ps-tabbar-h,62px) + env(safe-area-inset-bottom,0px))}
 .leave.on{display:flex}
 .leave-card{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:16px;box-shadow:0 -8px 30px rgba(60,30,45,.2)}
 .leave-card h3{margin:0 0 6px;font-size:15px;color:#B83B6E}
