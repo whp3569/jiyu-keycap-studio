@@ -294,7 +294,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     <span class="find-n" id="findCount" role="status" aria-live="polite">34곡</span>
   </div>
   <div class="find-empty" id="findEmpty" role="status" hidden></div>
-  <p class="find-tip">목록에 없는 곡도 <b>검색하면 유튜브에서 바로 찾아</b> 위 반주기에서 틀어 드려요.</p>
+  <p class="find-tip" id="findTip">목록에 없는 곡도 <b>검색하면 유튜브에서 바로 찾아</b> 위 반주기에서 틀어 드려요.</p>
 
   <h2 class="list-h">노래 목록 <span>곡을 고르면 위 반주기에서 틀어요</span></h2>
   <div class="songs" id="songs"></div>
@@ -337,6 +337,8 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var q = document.getElementById('q');
   var findCount = document.getElementById('findCount');
   var findEmpty = document.getElementById('findEmpty');
+  var findTip = document.getElementById('findTip');
+  var tipHtml = findTip ? findTip.innerHTML : '';
   var machine = document.getElementById('machine');
   var SCREEN_BOX = document.getElementById('playerBox');
   var tapPlay = document.getElementById('tapPlay');
@@ -635,6 +637,10 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     findCount.textContent = (shown + liveN) + '곡';
 
     var loading = !!key && liveState === 'loading' && norm(liveTerm) === key;
+    if (findTip) {
+      if (loading) findTip.textContent = '유튜브에서 ‘' + raw + '’를 더 찾고 있어요…';
+      else findTip.innerHTML = tipHtml;
+    }
     var showEmpty = !!key && shown === 0 && !liveOn;
     findEmpty.hidden = !showEmpty;
     if (showEmpty) {
@@ -797,29 +803,50 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     liveWrap.hidden = true;
   }
 
+  /* 두 Piped 서버에 같은 질문을 동시에 보내고 먼저 답한 쪽을 쓴다(한 쪽이 느려도 안 기다림).
+     둘 다 빈손이면 reject. */
+  function raceSearch(steps, raw) {
+    return new Promise(function (resolve, reject) {
+      var pending = steps.length, done = false;
+      if (!pending) { reject(); return; }
+      steps.forEach(function (st) {
+        pipedSearch(st[0], st[1]).then(function (items) {
+          if (done) return;
+          var rows = items.length ? pickItems(items, raw) : [];
+          if (rows.length) { done = true; resolve(rows); return; }
+          if (--pending === 0) reject();
+        }, function () {
+          if (!done && --pending === 0) reject();
+        });
+      });
+    });
+  }
+
   function runLiveSearch(raw) {
     var seq = ++liveSeq, key = norm(raw);
-    /* 1) '곡 + 노래방'을 먼저(반주 영상이 앞에 오게) → 2) 그래도 없으면 곡 이름만으로 */
+    /* 1) '곡 + 노래방'으로 먼저(반주 영상이 앞에 오게) → 2) 그래도 없으면 곡 이름만으로 */
     var base = /(노래방|karaoke|반주|mr)/i.test(raw) ? raw : raw + ' 노래방';
-    var plan = [[PIPED[0], base], [PIPED[1], base]];
-    if (base !== raw) plan.push([PIPED[0], raw], [PIPED[1], raw]);
-    var i = 0;
+    var first = [[PIPED[0], base], [PIPED[1], base]];
+    var second = base === raw ? [] : [[PIPED[0], raw], [PIPED[1], raw]];
     liveCtls.forEach(function (c) { try { c.abort(); } catch (e) {} });
     liveCtls = [];
     logSearch(raw);
-    (function next() {
+
+    function ok(rows) {
       if (seq !== liveSeq) return;
-      if (i >= plan.length) { liveState = 'fail'; filter(); return; }
-      var step = plan[i++];
-      pipedSearch(step[0], step[1]).then(function (items) {
-        if (seq !== liveSeq) return;
-        if (!items.length) { next(); return; }        /* 그 서버가 빈 답을 주면 다음 시도로 */
-        var rows = pickItems(items, raw);
-        if (!rows.length) { next(); return; }          /* 찾았지만 맞는 곡이 없으면 다음 시도로 */
-        liveCache[key] = rows;
-        applyLive(raw, rows);
-      }, function () { next(); });
-    })();
+      liveCache[key] = rows;
+      applyLive(raw, rows);
+    }
+    function no() {
+      if (seq !== liveSeq) return;
+      liveState = 'fail';
+      filter();
+    }
+    raceSearch(first, raw).then(ok, function () {
+      if (seq !== liveSeq) return;
+      if (!second.length) { no(); return; }
+      raceSearch(second, raw).then(ok, no);
+    });
   }
 
   function onSearchInput() {
