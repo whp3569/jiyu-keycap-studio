@@ -6,7 +6,7 @@
   function fmt(d) { return d ? String(d).replace(/-/g, '.') : ''; }
   function apply(c) {
     if (!c) return;
-    var lbl = c.version_label || ('v' + (c.version || ''));
+    var lbl = c.versionLabel || c.version_label || ('v' + (c.version || ''));   /* versionLabel 이 먼저 — 두 값이 어긋나도 최신 표기를 쓴다 */
     document.querySelectorAll('[data-ver-label]').forEach(function (el) { el.textContent = lbl; });
     document.querySelectorAll('[data-ver-num]').forEach(function (el) { el.textContent = c.version || ''; });
     document.querySelectorAll('[data-ver-date]').forEach(function (el) { el.textContent = fmt(c.updated_at); });
