@@ -146,6 +146,9 @@ details.claim input{width:100%;height:48px;border:1px solid var(--line2);border-
 .foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:26px;line-height:2}
 .foot a{color:var(--deep);font-weight:800;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 5px}
 #printArea{display:none}
+/* 포인트 시트(assets/account.js)는 이 화면에서 열리지 않는다 — 보이지 않는 시트가
+   화면 낭독기·키보드에 '닫기'로 걸리지 않게 감춰 둔다(잔액은 그대로 읽힌다). */
+.ps-a-sheet,.ps-a-shade{display:none !important}
 @page{size:A4 portrait;margin:15mm}
 @media print{
   body{background:#fff}
