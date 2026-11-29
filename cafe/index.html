@@ -2945,6 +2945,10 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   border:1px solid rgba(180,87,122,.16);box-shadow:var(--ps-shadow)}
 .cf-gamecard-bar .lbl{font-size:14px;font-weight:800;letter-spacing:-.3px;color:var(--ps-ink)}
 .cf-gamecard-bar .hint{font-size:12.5px;color:#8E7C9A;letter-spacing:-.2px}
+.cf-gamecard-bar .lesson{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;
+  border-radius:12px;border:1px solid rgba(180,87,122,.28);background:#fff;color:var(--ps-rose-deep);
+  font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cf-gamecard-bar .lesson:active{transform:scale(.98)}
 .cf-gamecard-bar .big{margin-left:auto;display:inline-flex;align-items:center;gap:5px;
   min-height:44px;padding:0 18px;border-radius:12px;font-size:13.5px;font-weight:800;
   color:#fff;text-decoration:none;background:linear-gradient(150deg,var(--ps-rose),var(--ps-rose-deep))}
@@ -3285,6 +3289,7 @@ body.cf-locked{overflow:hidden}
           <div class="cf-gamecard-bar">
             <span class="lbl">파리 피아노 <em>PARIS PIANO</em></span>
             <span class="hint">곡을 고르고, 크게 놀기로 연주해요</span>
+            <a class="lesson" href="../piano-school/">교습소에서 배우기 <span aria-hidden="true">›</span></a>
             <a class="big" id="cfGameBig" href="game.html?from=cafe" target="_blank" rel="noopener">크게 놀기 <span aria-hidden="true">↗</span></a>
           </div>
           <div class="cf-gamebox">
@@ -3448,6 +3453,7 @@ body.cf-locked{overflow:hidden}
         <div class="more-grid" data-jiyu-works="more">
           <a class="more-card" href="../karaoke/"><b>파리 노래방</b><p>유튜브 반주로 한 곡 — 검색하고 바로 부르기</p><span>열기 →</span></a>
           <a class="more-card" href="../piano/"><b>파리 피아노</b><p>32곡·매장 모드 — 바로 연주</p><span>열기 →</span></a>
+          <a class="more-card" href="../piano-school/"><b>🎓 피아노 교습소</b><p>화면 건반으로 배우는 5단계 — 자세부터 두 손까지</p><span>배우기 →</span></a>
           <a class="more-card" href="../taste/"><b>오늘 뭐 먹지</b><p>시간·예산·취향으로 메뉴 3개를 골라 주는 화면</p><span>열기 →</span></a>
           <a class="more-card" href="../paris-data/"><b>파리 데이터</b><p>CCTV 촬영 → 비식별화 → AI 데이터셋</p><span>열기 →</span></a>
           <a class="more-card" href="../contact/"><b>상담·체험 신청</b><p>매장 이름과 원하는 것만 — 영업일 1~2일 연락</p><span>신청 →</span></a>

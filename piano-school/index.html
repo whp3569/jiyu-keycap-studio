@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EA">
+<title>피아노 교습소 · 화면 건반으로 배우는 5단계 | PARIS STUDIO</title>
+<meta name="description" content="피아노 교습소 — 화면 건반으로 자세·도레미·동요·박자·두 손을 5단계로 배웁니다. 단계마다 설명·시연·따라 치기, 진도는 이 브라우저에 저장. 파리(PARIS) 목동점.">
+<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/piano-school/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파리(PARIS) 목동점">
+<meta property="og:title" content="피아노 교습소 · 화면 건반으로 배우는 5단계">
+<meta property="og:description" content="자세와 건반 익히기부터 두 손 연습까지 — 설명·시연·따라 치기로 한 단계씩.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/piano-school/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="피아노 교습소">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23B4577A'/%3E%3Crect x='10' y='16' width='44' height='32' rx='5' fill='%23FFFDF8'/%3E%3Crect x='17' y='16' width='6' height='19' fill='%2333242C'/%3E%3Crect x='29' y='16' width='6' height='19' fill='%2333242C'/%3E%3Crect x='41' y='16' width='6' height='19' fill='%2333242C'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/shell.css">
+<link rel="stylesheet" href="../assets/paris-ui.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Course","name":"피아노 교습소 — 5단계","description":"화면 건반으로 자세·도레미 음계·동요·쉼표와 박자·두 손 연주를 단계별로 익히는 무료 교습 화면.","inLanguage":"ko-KR","provider":{"@type":"Organization","name":"파리(PARIS) 목동점","url":"https://whp3569.github.io/jiyu-keycap-studio/"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT8M"}}
+</script>
+<style>
+/* ============================================================================
+   피아노 교습소 (PARIS PIANO SCHOOL)
+   화면 건반 · 5단계 커리큘럼 · 시연 · 따라 치기 · 진도 저장
+   색·모서리·여백은 assets/shell.css 값을 그대로 쓴다. 여기서 새로 만들지 않는다.
+   ========================================================================== */
+body{
+  margin:0;background-color:var(--ps-cream);color:var(--ps-ink);
+  background-image:
+    radial-gradient(640px 420px at 92% -8%,rgba(255,224,236,.55),transparent 62%),
+    radial-gradient(520px 360px at -8% 4%,rgba(240,236,255,.6),transparent 60%);
+  -webkit-text-size-adjust:100%;
+}
+.ps-shell{padding-bottom:34px}
+.ps-shell :focus-visible{outline:2px solid #E05B8C;outline-offset:2px}
+.ps-head h1{font-family:var(--ps-body);font-weight:800;font-size:20px;letter-spacing:-.6px}
+.ps-head .acts .pss-back{padding:0 8px;color:var(--ps-deep)}
+button{font-family:inherit}
+[hidden]{display:none !important}
+b,strong{font-weight:800}
+
+/* ---------- 히어로 ---------- */
+.pss-hero{padding:2px 0 6px}
+.pss-kick{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+  color:var(--ps-rose);background:rgba(180,87,122,.09);border:1px solid var(--ps-line);border-radius:999px;padding:4px 10px}
+.pss-hero h2{font-family:var(--ps-body);font-weight:800;font-size:25px;line-height:1.24;letter-spacing:-1px;margin:8px 0 0}
+.pss-hero h2 em{font-style:normal;color:var(--ps-deep)}
+.pss-lead{font-size:13px;line-height:1.65;color:var(--ps-ink2);margin:6px 0 0}
+.pss-hero-cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- 버튼 ---------- */
+.pss-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;
+  border-radius:12px;border:1px solid var(--ps-line2);background:#fff;color:var(--ps-deep);
+  font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:rgba(180,87,122,.12);
+  transition:transform .16s ease,background .16s ease}
+.pss-btn:active{transform:scale(.98)}
+.pss-btn.pri{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff}
+.pss-btn.sm{min-height:40px;font-size:11.5px;padding:0 12px}
+.pss-btn[disabled]{opacity:.45;cursor:default}
+
+/* ---------- 단계 칩 ---------- */
+.pss-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pss-chips::-webkit-scrollbar{display:none}
+.pss-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:44px;padding:0 13px;border:1px solid var(--ps-line);
+  border-radius:22px;background:#fff;color:var(--ps-ink2);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pss-chip .n{display:inline-grid;margin-right:1px;place-items:center;width:19px;height:19px;border-radius:50%;
+  background:rgba(180,87,122,.12);color:var(--ps-deep);font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.pss-chip[aria-current="true"]{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff}
+.pss-chip[aria-current="true"] .n{background:rgba(255,255,255,.26);color:#fff}
+.pss-chip .ok{color:#2F9C77;font-size:12px}
+.pss-chip[aria-current="true"] .ok{color:#DFF7EC}
+
+/* ---------- 단계 머리 ---------- */
+.pss-lesson{margin-top:2px}
+.pss-lhead{display:flex;align-items:flex-start;gap:10px;background:var(--ps-paper);border:1px solid var(--ps-line);
+  border-radius:18px;padding:12px 13px;box-shadow:0 1px 2px rgba(80,40,55,.05),0 16px 30px -34px rgba(80,40,55,.7)}
+.pss-lno{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;font-size:17px;font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums}
+.pss-ltx{min-width:0;flex:1 1 auto}
+.pss-ltx .sub{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--ps-rose)}
+.pss-ltx h3{margin:2px 0 0;font-size:16px;font-weight:800;letter-spacing:-.4px;line-height:1.3}
+.pss-ltx p{margin:3px 0 0;font-size:11.5px;color:var(--ps-dim);line-height:1.5}
+.pss-lmeta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pss-lmeta span{font-size:10px;font-weight:800;color:var(--ps-dim);white-space:nowrap}
+.pss-lmeta b{font-size:10.5px;font-weight:800;color:var(--ps-deep);background:rgba(180,87,122,.10);
+  border:1px solid var(--ps-line);border-radius:999px;padding:2px 7px;white-space:nowrap}
+
+/* ---------- 설명·시연·따라 치기 ---------- */
+.pss-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:10px 0 8px;
+  background:rgba(180,87,122,.09);border-radius:14px}
+.pss-seg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--ps-dim);
+  font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.pss-seg button[aria-selected="true"]{background:#fff;color:var(--ps-deep);box-shadow:0 2px 6px -2px rgba(80,40,55,.28)}
+.pss-seg button .k{font-size:12px}
+
+.pss-panel{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:18px;padding:13px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05)}
+
+.pss-goal{margin:0 0 8px;font-size:12.5px;line-height:1.6;color:var(--ps-ink2)}
+.pss-goal b{color:var(--ps-deep)}
+.pss-body p{margin:0 0 8px;font-size:12.5px;line-height:1.72;color:var(--ps-ink2)}
+.pss-body p:last-child{margin-bottom:0}
+.pss-tips{display:grid;gap:6px;margin-top:10px}
+.pss-tip{display:flex;gap:8px;padding:8px 9px;border-radius:11px;background:rgba(180,87,122,.06);border:1px solid rgba(180,87,122,.12)}
+.pss-tip .b{flex:none;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--ps-line);
+  display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--ps-rose)}
+.pss-tip p{margin:0;font-size:11px;line-height:1.6;color:var(--ps-ink2)}
+.pss-tip p b{display:block;font-size:11px;color:var(--ps-deep);margin-bottom:1px}
+.pss-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- 곡 선택 ---------- */
+.pss-songs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.pss-songs::-webkit-scrollbar{display:none}
+.pss-song{flex:none;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--ps-line);background:#fff;
+  color:var(--ps-ink2);font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.pss-song[aria-pressed="true"]{background:#FFF0F6;border-color:rgba(224,91,140,.5);color:var(--ps-deep)}
+
+/* ---------- 시연 ---------- */
+.pss-now{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-height:32px}
+.pss-now .who{font-size:10.5px;font-weight:800;color:var(--ps-dim)}
+.pss-now b{font-size:22px;font-weight:800;color:var(--ps-deep);letter-spacing:-.4px;line-height:1.1}
+.pss-now .f{font-size:11px;font-weight:800;color:var(--ps-ink2)}
+.pss-beats{display:flex;gap:6px;margin:8px 0 2px}
+.pss-beats i{flex:1 1 0;height:26px;border-radius:8px;background:rgba(180,87,122,.08);border:1px solid rgba(180,87,122,.14);
+  display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:var(--ps-dim);
+  transition:background .1s,color .1s,transform .1s}
+.pss-beats i.on{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff;transform:translateY(-1px)}
+.pss-transport{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+
+/* ---------- 따라 치기 ---------- */
+.pss-prompt{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:15px;
+  border:1.5px solid rgba(224,91,140,.38);background:linear-gradient(160deg,#FFF5FA,#FFFDF8)}
+.pss-prompt .big{flex:none;min-width:76px;font-size:26px;font-weight:800;line-height:1.05;color:var(--ps-deep);letter-spacing:-.8px}
+.pss-prompt .pt{min-width:0;flex:1 1 auto}
+.pss-prompt .who{display:block;font-size:10.5px;font-weight:800;color:var(--ps-rose)}
+.pss-prompt .st{display:block;font-size:11px;color:var(--ps-ink2);margin-top:2px;line-height:1.45}
+.pss-prompt .pc{flex:none;font-size:11px;font-weight:800;color:var(--ps-dim);font-variant-numeric:tabular-nums;
+  background:#fff;border:1px solid var(--ps-line);border-radius:999px;padding:4px 8px}
+.pss-prompt.shake{animation:pssshake .38s}
+@keyframes pssshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.pss-hint{font-size:10.5px;line-height:1.6;color:var(--ps-dim);margin:8px 0 0}
+.pss-hint b{color:var(--ps-ink2);letter-spacing:.06em}
+
+/* ---------- 악보 줄 ---------- */
+.pss-score{display:flex;gap:5px;overflow-x:auto;padding:4px 1px 8px;margin-top:4px;scrollbar-width:none;
+  scroll-behavior:smooth}
+.pss-score::-webkit-scrollbar{display:none}
+.pss-nt{flex:none;min-width:38px;height:42px;padding:0 7px;border-radius:10px;border:1px solid var(--ps-line);
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:11.5px;font-weight:800;color:var(--ps-ink2);line-height:1.1}
+.pss-nt .h{font-size:8.5px;font-weight:700;color:var(--ps-faint,#A99AB4)}
+.pss-nt.long{background:#FFFBF0;border-color:rgba(180,140,60,.35)}
+.pss-nt.rest{border-style:dashed;color:var(--ps-dim);background:transparent}
+.pss-nt.on{border-color:#E05B8C;background:#FFEFF6;color:var(--ps-deep);box-shadow:0 0 0 3px rgba(224,91,140,.16)}
+.pss-nt.done{opacity:.4}
+
+/* ---------- 건반 ---------- */
+.pss-kb{margin:6px 0 4px;padding:9px 8px 10px;border-radius:18px;
+  background:linear-gradient(180deg,#3F2536,#251525 78%);
+  box-shadow:0 2px 0 rgba(255,255,255,.35) inset,0 14px 26px -20px rgba(40,10,30,.85)}
+.pss-kb-top{display:flex;align-items:center;gap:6px;padding:0 3px 7px;color:#F3DDE4;font-size:10px;font-weight:800;letter-spacing:.02em}
+.pss-kb-top .dot{width:6px;height:6px;border-radius:50%;background:#FFB86B;box-shadow:0 0 8px #FFB86B}
+.pss-kb-top .brand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pss-kb-top span.nm{margin-left:auto;font-weight:700;color:#C9A9B6;letter-spacing:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:52%;padding-left:8px}
+.pss-kbrow{margin-top:5px}
+.pss-kblab{display:flex;align-items:center;gap:5px;margin:0 2px 3px;color:#F3DDE4;font-size:9.5px;font-weight:800}
+.pss-kblab i{width:7px;height:7px;border-radius:50%;flex:none}
+.pss-kblab em{font-style:normal;font-weight:700;color:#B99CAB;font-size:9px}
+.pss-keys{position:relative;display:flex;height:104px}
+.pss-key{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;border-right:1px solid rgba(70,40,60,.28);
+  border-radius:0 0 7px 7px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,#FFFFFF,#FFFAF4 62%,#F0E4DA);
+  box-shadow:0 3px 0 #D9C8BB,0 5px 8px -5px rgba(40,10,30,.5)}
+.pss-key[data-hand="L"]{background:linear-gradient(180deg,#FCFAFF,#F6F1FF 62%,#E7DFF6);box-shadow:0 3px 0 #CFC5E2,0 5px 8px -5px rgba(40,10,30,.5)}
+.pss-key:last-child{border-right:0}
+.pss-key .nm{position:absolute;left:0;right:0;top:58px;text-align:center;font-size:14px;font-weight:800;color:#4A3444;letter-spacing:-.4px;line-height:1}
+.pss-key .fn{position:absolute;left:0;right:0;top:75px;text-align:center;font-size:9.5px;font-weight:800;color:#8F4162;line-height:1}
+.pss-key .fn:empty{display:none}
+.pss-key[data-hand="L"] .fn{color:#6A4BBE}
+.pss-key .oc{position:absolute;left:3px;bottom:3px;font-size:7.5px;font-weight:700;color:#A08B93;letter-spacing:.02em}
+.pss-key .lt{position:absolute;right:3px;bottom:3px;font-size:8px;font-weight:800;color:#B9A3AB;letter-spacing:.06em;text-transform:uppercase}
+.pss-key.bk{position:absolute;top:0;height:55%;flex:none;z-index:3;border:0;border-radius:0 0 5px 5px;
+  background:linear-gradient(180deg,#553A4C,#2A1723 70%);box-shadow:0 3px 0 #150B12,0 4px 7px -4px rgba(0,0,0,.7);
+  transform:translateX(-50%)}
+.pss-key.bk .fn{display:none}
+.pss-key.b-hit{background:linear-gradient(180deg,#FFE3EC,#EFB2C7 70%,#E09FB6);box-shadow:inset 0 -5px 10px rgba(170,60,100,.25),0 1px 0 #C08CA0}
+.pss-key.b-hold{background:linear-gradient(180deg,#FFF3D6,#FFE2A8 70%,#F2CE84);box-shadow:inset 0 -5px 10px rgba(160,120,20,.22)}
+.pss-key.b-next{background:linear-gradient(180deg,#FFF0F6,#FFD5E3 72%,#F6B9CE);color:#5A2338;
+  box-shadow:0 0 0 3px #E05B8C,0 0 0 7px rgba(224,91,140,.22),0 3px 0 #C98BA1;animation:psspulse 1.15s ease-in-out infinite}
+.pss-key.b-next .nm{color:#5A2338}
+.pss-key.b-next .fn{background:#E05B8C;color:#fff}
+@keyframes psspulse{0%,100%{box-shadow:0 0 0 3px #E05B8C,0 0 0 7px rgba(224,91,140,.10),0 3px 0 #C98BA1}
+  50%{box-shadow:0 0 0 3px #E05B8C,0 0 0 12px rgba(224,91,140,.22),0 3px 0 #C98BA1}}
+.pss-key.b-ok{animation:pssok .42s}
+@keyframes pssok{0%{background:#BDEBD6}55%{background:#E8FBF2}100%{background:linear-gradient(180deg,#FFFFFF,#FFFAF4 62%,#F0E4DA)}}
+.pss-key.b-bad{animation:pssbad .42s}
+@keyframes pssbad{0%,100%{background:linear-gradient(180deg,#FFFFFF,#FFFAF4 62%,#F0E4DA)}
+  35%{background:linear-gradient(180deg,#FFD9DC,#F7B4BC 70%)}}
+
+/* ---------- 설정 줄 ---------- */
+.pss-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pss-spd{display:inline-flex;border:1px solid var(--ps-line);border-radius:999px;overflow:hidden;background:#fff}
+.pss-spd button{min-height:40px;padding:0 11px;border:0;background:transparent;color:var(--ps-ink2);
+  font-size:11px;font-weight:800;cursor:pointer}
+.pss-spd button[aria-pressed="true"]{background:rgba(180,87,122,.12);color:var(--ps-deep)}
+.pss-tgl{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--ps-line);background:#fff;color:var(--ps-ink2);font-size:11px;font-weight:800;cursor:pointer}
+.pss-tgl[aria-pressed="true"]{background:rgba(180,87,122,.12);border-color:rgba(180,87,122,.4);color:var(--ps-deep)}
+.pss-status{min-height:20px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:var(--ps-ink2);line-height:1.5}
+.pss-status.bad{color:#B4364A}
+.pss-status.good{color:#1B7250}
+
+/* ---------- 완주 ---------- */
+.pss-done{margin-top:10px;padding:13px;border-radius:16px;border:1.5px solid rgba(47,156,119,.4);
+  background:linear-gradient(160deg,#EFFBF5,#FFFDF8)}
+.pss-done b{display:block;font-size:15px;color:#1B7250;letter-spacing:-.3px}
+.pss-done p{margin:3px 0 0;font-size:11.5px;color:var(--ps-ink2);line-height:1.6}
+
+/* ---------- 커리큘럼 ---------- */
+.ps-sec > h2{font-family:var(--ps-body);font-weight:800;font-size:18px;letter-spacing:-.5px}
+.pss-cur{display:grid;gap:8px;margin-top:8px}
+.pss-crow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 11px;border-radius:14px;
+  border:1px solid var(--ps-line);background:var(--ps-paper);color:inherit;cursor:pointer}
+.pss-crow[aria-current="true"]{border-color:rgba(224,91,140,.55);background:#FFF8FB;box-shadow:0 0 0 3px rgba(224,91,140,.10)}
+.pss-crow .no{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  background:rgba(180,87,122,.10);color:var(--ps-deep);font-variant-numeric:tabular-nums}
+.pss-crow.done .no{background:#E7F7EF;color:#1B7250}
+.pss-crow .tx{min-width:0;flex:1 1 auto}
+.pss-crow .tx b{display:block;font-size:12.5px;letter-spacing:-.2px}
+.pss-crow .tx span{display:block;font-size:10.5px;color:var(--ps-dim);line-height:1.45}
+.pss-crow .st{flex:none;font-size:10px;font-weight:800;color:var(--ps-dim);white-space:nowrap}
+.pss-crow.done .st{color:#1B7250}
+
+/* ---------- 진도 ---------- */
+.pss-pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.pss-pgrid div{border:1px solid var(--ps-line);border-radius:12px;padding:8px;text-align:center;background:var(--ps-paper)}
+.pss-pgrid b{display:block;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}
+.pss-pgrid span{display:block;font-size:9.5px;color:var(--ps-dim);margin-top:2px}
+.pss-plist{display:grid;gap:5px}
+.pss-prow{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:7px 9px;border-radius:10px;background:rgba(180,87,122,.05)}
+.pss-prow .nm{min-width:0;flex:1 1 auto;font-weight:800;color:var(--ps-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pss-prow .bar{flex:none;width:64px;height:5px;border-radius:3px;background:rgba(180,87,122,.16);overflow:hidden}
+.pss-prow .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#C56687,#8F4162)}
+.pss-prow .v{flex:none;font-size:10px;font-weight:800;color:var(--ps-dim);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+
+/* ---------- 단계 이동 · 푸터 ---------- */
+.pss-nav{display:flex;gap:6px;margin-top:10px}
+.pss-nav .pss-btn{flex:1 1 0}
+.pss-foot{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:20px;padding-top:12px;border-top:1px solid var(--ps-line)}
+.pss-foot a{font-size:11px;font-weight:800;color:var(--ps-ink2);text-decoration:none}
+.pss-msg{padding:12px;border-radius:12px;border:1px solid var(--ps-line);background:var(--ps-paper);font-size:12px;line-height:1.6;color:var(--ps-ink2)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media (max-width:374px){
+  .pss-key .nm{font-size:12px;top:60px}
+  .pss-key .fn{top:76px;font-size:9px}
+  .pss-prompt .big{font-size:22px;min-width:64px}
+  .pss-kb-top{font-size:9px}
+  .pss-kb-top .brand{display:none}
+}
+@media (max-width:344px){
+  .pss-key .lt{display:none}
+  .pss-key .oc{left:0;right:0;text-align:center}
+  .pss-key .nm{font-size:11.5px}
+}
+@media (min-width:720px){
+  .pss-key{height:116px}
+  .pss-keys{height:116px}
+  .pss-key .nm{top:66px;font-size:15px}
+  .pss-key .fn{top:84px}
+  .pss-hero h2{font-size:29px}
+}
+</style>
+</head>
+<body>
+
+<div class="ps-bar">파리(PARIS) 목동점 · 피아노 교습소 <span>5단계 · 결제 없음</span><a href="../cafe/">통합 홈 ›</a></div>
+
+<div class="ps-shell">
+
+  <header class="ps-head">
+    <div class="logo" aria-hidden="true"><span>피</span></div>
+    <div class="titles">
+      <h1>피아노 교습소</h1>
+      <div class="sub">PARIS PIANO SCHOOL</div>
+    </div>
+    <div class="acts">
+      <button type="button" class="pss-back" id="pssBack" aria-label="뒤로 가기">‹ 뒤로</button>
+      <a href="../">홈</a>
+    </div>
+  </header>
+
+  <section class="pss-hero" aria-labelledby="pssH2">
+    <span class="pss-kick">🎓 5단계 · 하루 10분</span>
+    <h2 id="pssH2">화면 건반으로 <em>배우고</em>,<br>진짜 피아노 앞에 앉습니다.</h2>
+    <p class="pss-lead">설명을 읽고, 시연을 보고, 같은 건반을 따라 칩니다. 틀리면 그 자리에서 다시 기다려요. 진도는 이 브라우저에 저장됩니다.</p>
+    <div class="pss-hero-cta">
+      <button class="pss-btn pri" type="button" id="pssStart">1단계부터 시작</button>
+      <a class="pss-btn" href="../piano/">파리 피아노 놀이 →</a>
+    </div>
+  </section>
+
+  <nav class="pss-chips" id="pssChips" aria-label="단계 고르기"></nav>
+
+  <section class="pss-lesson" id="pssLesson" aria-label="지금 단계">
+    <div class="pss-lhead">
+      <div class="pss-lno" id="lsNo">1</div>
+      <div class="pss-ltx">
+        <div class="sub" id="lsSub">1단계 · STEP 1</div>
+        <h3 id="lsTitle">자세와 건반 익히기</h3>
+        <p id="lsDesc">앉는 법부터 도~솔 다섯 손가락까지</p>
+      </div>
+      <div class="pss-lmeta">
+        <span id="lsMin">약 5분</span>
+        <b id="lsHand">오른손</b>
+        <span id="lsDone" hidden>✓ 완주</span>
+      </div>
+    </div>
+
+    <div class="pss-seg" role="tablist" aria-label="단계 보기 방식">
+      <button type="button" role="tab" id="tabRead" aria-selected="true" aria-controls="panelRead"><span class="k">📖</span>설명</button>
+      <button type="button" role="tab" id="tabDemo" aria-selected="false" aria-controls="panelDemo"><span class="k">▶</span>시연</button>
+      <button type="button" role="tab" id="tabFollow" aria-selected="false" aria-controls="panelFollow"><span class="k">👆</span>따라 치기</button>
+    </div>
+
+    <div class="pss-songs" id="pssSongs" aria-label="연습할 곡"></div>
+
+    <div class="pss-panel" id="pssPanel">
+      <!-- 설명 -->
+      <div id="panelRead" role="tabpanel" aria-labelledby="tabRead">
+        <p class="pss-goal" id="rdGoal"></p>
+        <div class="pss-body" id="rdBody"></div>
+        <div class="pss-tips" id="rdTips"></div>
+        <div class="pss-row">
+          <button class="pss-btn pri" type="button" id="rdToDemo">시연 보기 ▶</button>
+          <button class="pss-btn" type="button" id="rdToFollow">바로 따라 치기</button>
+        </div>
+      </div>
+
+      <!-- 시연 -->
+      <div id="panelDemo" role="tabpanel" aria-labelledby="tabDemo" hidden>
+        <div class="pss-now">
+          <span class="who">지금 연주</span>
+          <b id="dmNow">—</b>
+          <span class="f" id="dmWho"></span>
+        </div>
+        <div class="pss-transport">
+          <button class="pss-btn pri" type="button" id="dmPlay">▶ 처음부터</button>
+          <button class="pss-btn" type="button" id="dmStop">■ 멈춤</button>
+        </div>
+        <p class="pss-hint" id="dmHint">건반이 노랗게 남는 음은 길게 끄는 음입니다. 박자 소리를 켜면 한 박마다 '딱' 소리가 납니다.</p>
+      </div>
+
+      <!-- 따라 치기 -->
+      <div id="panelFollow" role="tabpanel" aria-labelledby="tabFollow" hidden>
+        <div class="pss-prompt" id="fwPrompt">
+          <span class="big" id="fwName">도</span>
+          <div class="pt">
+            <span class="who" id="fwWho">오른손 · 1번</span>
+            <span class="st" id="fwStat">1 / 10</span>
+          </div>
+          <span class="pc" id="fwCount">1/10</span>
+        </div>
+        <p class="pss-hint" id="fwHint">건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.</p>
+        <p class="pss-hint" id="fwResumeNote" hidden></p>
+        <div class="pss-row">
+          <button class="pss-btn" type="button" id="fwRestart">처음부터</button>
+        </div>
+        <div class="pss-done" id="fwDone" hidden>
+          <b id="fwDoneT">이 단계를 완주했어요!</b>
+          <p id="fwDoneP">진도에 저장했습니다. 다음 단계로 넘어가 볼까요?</p>
+          <div class="pss-row">
+            <button class="pss-btn pri" type="button" id="fwNext">다음 단계 →</button>
+            <button class="pss-btn" type="button" id="fwAgain">한 번 더</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pss-score" id="pssScore" aria-label="이 곡의 음 순서"></div>
+
+    <div class="pss-kb" id="pssKb">
+      <div class="pss-kb-top"><span class="dot" aria-hidden="true"></span><span class="brand">PARIS PIANO SCHOOL</span><span class="nm" id="kbSong">—</span></div>
+      <div id="kbRows"></div>
+    </div>
+
+    <div class="pss-beats" id="dmBeats" aria-hidden="true" hidden><i>1</i><i>2</i><i>3</i><i>4</i></div>
+
+    <div class="pss-tools">
+      <div class="pss-spd" role="group" aria-label="속도">
+        <button type="button" data-speed="0.7" aria-pressed="false">느리게</button>
+        <button type="button" data-speed="1" aria-pressed="true">보통</button>
+        <button type="button" data-speed="1.3" aria-pressed="false">빠르게</button>
+      </div>
+      <button type="button" class="pss-tgl" id="tglSound" aria-pressed="true">🔊 소리</button>
+      <button type="button" class="pss-tgl" id="tglBeat" aria-pressed="false">🥁 박자 소리</button>
+    </div>
+
+    <p class="pss-status" id="pssStatus" role="status" aria-live="polite"></p>
+
+    <div class="pss-nav">
+      <button class="pss-btn" type="button" id="btnPrev">← 이전 단계</button>
+      <button class="pss-btn" type="button" id="btnNext">다음 단계 →</button>
+    </div>
+  </section>
+
+  <section class="ps-sec" id="curriculum">
+    <h2>5단계 커리큘럼</h2>
+    <p class="pss-hint" style="margin-top:0">끝낸 단계에는 ✓가 붙습니다. 순서대로 하지 않아도 되고, 궁금한 단계부터 열어도 됩니다.</p>
+    <div class="pss-cur" id="pssCur"></div>
+  </section>
+
+  <section class="ps-sec" id="progress">
+    <h2>내 진도</h2>
+    <div class="pss-pgrid">
+      <div><b id="pgDone">0/5</b><span>완주한 단계</span></div>
+      <div><b id="pgToday">0</b><span>오늘 연습</span></div>
+      <div><b id="pgKeys">0</b><span>누른 건반</span></div>
+    </div>
+    <div class="pss-plist" id="pssPList"></div>
+    <p class="pss-hint">진도는 <b>이 브라우저</b>에만 저장됩니다. 다른 기기나 시크릿 창에서는 처음부터 시작합니다.</p>
+    <div class="pss-row">
+      <button class="pss-btn sm" type="button" id="pgReset">진도 지우기</button>
+      <button class="pss-btn sm" type="button" id="pgResetYes" hidden>정말 지울까요? 지우기</button>
+      <button class="pss-btn sm" type="button" id="pgResetNo" hidden>그만두기</button>
+    </div>
+  </section>
+
+  <footer class="pss-foot">
+    <a href="../piano/">파리 피아노 놀이</a>
+    <a href="../academy/">파리 아카데미</a>
+    <a href="../cafe/">통합 홈</a>
+    <a href="../links/">전체 메뉴</a>
+    <a href="../privacy/">개인정보처리방침</a>
+    <div data-nav-footer style="flex-basis:100%"></div>
+  </footer>
+</div>
+
+<noscript><p style="padding:16px;font-size:13px">화면 건반과 따라 치기는 자바스크립트가 필요합니다. 브라우저 설정에서 스크립트를 켜 주세요.</p></noscript>
+
+<script src="../assets/audio-unlock.js"></script>
+<script src="../assets/site-nav.js"></script>
+<script src="../assets/site-footer.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     기본 표
+     ========================================================================== */
+  var DATA_URL = '../data/piano-school.json';
+  var NOTE_STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var KO = { C: '도', D: '레', E: '미', F: '파', G: '솔', A: '라', B: '시' };
+  var KOB = { 'C#': '도♯', 'D#': '레♯', 'F#': '파♯', 'G#': '솔♯', 'A#': '라♯' };
+  /* 기본 손가락(도~솔 다섯 손가락 자리) — 곡에 적힌 운지가 있으면 그쪽이 우선 */
+  var DEF_F = { C4: 1, D4: 2, E4: 3, F4: 4, G4: 5, C3: 5, D3: 4, E3: 3, F3: 2, G3: 1 };
+  /* 문자키 — 왼손 z~m, 오른손 q~i */
+  var LETTER = {
+    C3: 'z', D3: 'x', E3: 'c', F3: 'v', G3: 'b', A3: 'n', B3: 'm',
+    C4: 'q', D4: 'w', E4: 'e', F4: 'r', G4: 't', A4: 'y', B4: 'u', C5: 'i'
+  };
+  var KEY2NOTE = {};
+  Object.keys(LETTER).forEach(function (n) { KEY2NOTE[LETTER[n]] = n; });
+
+  var S = {
+    data: null,
+    lessonId: null,
+    songId: null,
+    mode: 'read',
+    song: null,
+    steps: [],
+    step: 0,
+    tries: 0,
+    speed: 1,
+    sound: true,
+    beatSound: false,
+    demoToken: 0,
+    demoTimers: [],
+    audio: null,
+    progress: null,
+    resumeStep: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+
+  /* ==========================================================================
+     음 이름 · 손 · 주파수
+     ========================================================================== */
+  function oct(n) { return parseInt(String(n).slice(-1), 10); }
+  function letter(n) { return String(n).charAt(0); }
+  function handOf(n) { return oct(n) <= 3 ? 'L' : 'R'; }
+  function handKo(n) { return handOf(n) === 'L' ? '왼손' : '오른손'; }
+  function koName(n) {
+    var L = letter(n), o = oct(n);
+    if (n.indexOf('#') > 0) return KOB[L + '#'] || (KO[L] + '♯');
+    var k = KO[L] || L;
+    if (o <= 3) return '낮은' + k;
+    if (o >= 5) return '높은' + k;
+    return k;
+  }
+  function koNameSp(n) { return koName(n).replace(/^(낮은|높은)/, function (m) { return m + ' '; }); }
+  function freq(n) {
+    var sharp = n.indexOf('#') > 0;
+    var midi = 12 * (oct(n) + 1) + NOTE_STEP[letter(n)] + (sharp ? 1 : 0);
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  /* ==========================================================================
+     소리 — WebAudio (건반 한 음 + 박자 딱)
+     ========================================================================== */
+  function newAC() {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try { return new C(); } catch (e) { return null; }
+  }
+  function ac() {
+    if (!S.audio) S.audio = newAC();
+    /* 아이폰: 통화·앱 전환 뒤 interrupted 로 남아도 다시 깨운다 (assets/audio-unlock.js) */
+    if (window.ParisAudio && window.ParisAudio.wake) {
+      S.audio = window.ParisAudio.wake(S.audio, newAC) || newAC();
+    } else if (S.audio && S.audio.state !== 'running') {
+      try { S.audio.resume(); } catch (e) {}
+    }
+    return S.audio;
+  }
+  function tone(n, sec) {
+    if (!S.sound) return;
+    var a = ac(); if (!a) return;
+    sec = Math.max(0.25, Math.min(sec || 0.9, 1.6));
+    var t0 = a.currentTime, f = freq(n);
+    var g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + sec);
+    g.connect(a.destination);
+    var o1 = a.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
+    var o2 = a.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var g2 = a.createGain(); g2.gain.value = 0.16;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    o1.start(t0); o2.start(t0); o1.stop(t0 + sec + 0.05); o2.stop(t0 + sec + 0.05);
+  }
+  function click(strong) {
+    if (!S.beatSound) return;
+    var a = ac(); if (!a) return;
+    var t0 = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = 'square'; o.frequency.value = strong ? 1320 : 990;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(strong ? 0.09 : 0.05, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 0.08);
+  }
+
+  /* ==========================================================================
+     진도 저장 — 이 브라우저에만
+     ========================================================================== */
+  function key() { return (S.data && S.data.meta && S.data.meta.storageKey) || 'paris-piano-school-v1'; }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function blank() {
+    return { v: 1, lessons: {}, last: null, presses: 0, mistakes: 0, day: today(), today: 0 };
+  }
+  function loadProgress() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(key()) || 'null'); } catch (e) { p = null; }
+    if (!p || typeof p !== 'object' || p.v !== 1) p = blank();
+    if (!p.lessons || typeof p.lessons !== 'object') p.lessons = {};
+    if (!p.last || typeof p.last !== 'object') p.last = null;
+    p.presses = Number(p.presses) || 0;
+    p.mistakes = Number(p.mistakes) || 0;
+    p.today = Number(p.today) || 0;
+    p.day = p.day || today();
+    if (p.day !== today()) { p.day = today(); p.today = 0; }
+    return p;
+  }
+  function saveProgress() {
+    if (!S.progress) return;
+    try { localStorage.setItem(key(), JSON.stringify(S.progress)); } catch (e) {}
+  }
+  function lp(id) {
+    var L = S.progress.lessons[id];
+    if (!L) L = S.progress.lessons[id] = { done: false, count: 0, step: 0, at: null };
+    return L;
+  }
+
+  /* ==========================================================================
+     건반 그리기
+     ========================================================================== */
+  function drawKeyboard() {
+    var low = (S.data.keyboard && S.data.keyboard.low) || 'C3';
+    var high = (S.data.keyboard && S.data.keyboard.high) || 'C5';
+    var rows = { L: [], R: [] };
+    var letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+    var lo = oct(low), hi = oct(high);
+    for (var o = lo; o <= hi; o++) {
+      for (var i = 0; i < 7; i++) {
+        var nm = letters[i] + o;
+        if (o === lo && i < letters.indexOf(letter(low))) continue;
+        if (o === hi && i > letters.indexOf(letter(high))) continue;
+        rows[handOf(nm)].push(nm);
+      }
+    }
+    var host = $('kbRows');
+    var html = '';
+    ['L', 'R'].forEach(function (h) {
+      var ns = rows[h];
+      if (!ns.length) return;
+      var whites = '';
+      ns.forEach(function (nm) {
+        var f = DEF_F[nm] || '';
+        whites += '<button type="button" class="pss-key wk" data-note="' + nm + '" data-hand="' + h + '"' +
+          ' aria-label="' + esc(koName(nm) + ' ' + nm) + '">' +
+          '<span class="fn"' + (f ? '' : ' hidden') + '>' + (f || '') + '</span>' +
+          '<span class="nm">' + (KO[letter(nm)] || nm) + '</span>' +
+          '<span class="oc">' + nm + '</span>' +
+          '<span class="lt">' + (LETTER[nm] || '') + '</span></button>';
+      });
+      var blacks = '';
+      for (var k = 0; k < ns.length - 1; k++) {
+        var L0 = letter(ns[k]);
+        if (L0 === 'E' || L0 === 'B') continue;
+        var bn = L0 + '#' + oct(ns[k]);
+        var left = (k + 1) / ns.length * 100;
+        blacks += '<button type="button" class="pss-key bk" data-note="' + bn + '" data-hand="' + h + '"' +
+          ' style="left:' + left.toFixed(4) + '%;width:calc(' + (100 / ns.length).toFixed(4) + '% * .62)"' +
+          ' aria-label="' + esc(koName(bn) + ' ' + bn) + '"></button>';
+      }
+      html += '<div class="pss-kbrow" data-hand="' + h + '">' +
+        '<div class="pss-kblab"><i style="background:' + (h === 'L' ? '#B9A6FF' : '#FFB3C7') + '"></i>' +
+        (h === 'L' ? '왼손' : '오른손') + ' <em>' + (h === 'L' ? '낮은음 · 새끼가 5번' : '높은음 · 엄지가 1번') + '</em></div>' +
+        '<div class="pss-keys">' + whites + blacks + '</div></div>';
+    });
+    host.innerHTML = html;
+  }
+
+  function keyEl(n) { return document.querySelector('.pss-key[data-note="' + n + '"]'); }
+  function clearMarks() {
+    qsa('.pss-key').forEach(function (el) {
+      el.classList.remove('b-next', 'b-hit', 'b-ok', 'b-bad', 'b-hold');
+    });
+  }
+  function flash(n, cls, ms) {
+    var el = keyEl(n); if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    if (ms) setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+
+  /* 지금 곡에 적힌 운지를 건반에 반영 */
+  function fingerMap() {
+    var m = {}, song = S.song;
+    if (song && song.notes) {
+      song.notes.forEach(function (it) {
+        if (it.n && it.f) m[it.n] = it.f;
+        if (it.ch) it.ch.forEach(function (nn, i) { if (it.f && it.f[i]) m[nn] = it.f[i]; });
+      });
+    }
+    return m;
+  }
+  function paintFingers() {
+    var m = fingerMap();
+    qsa('.pss-key').forEach(function (el) {
+      var n = el.getAttribute('data-note');
+      var f = m[n] || DEF_F[n] || '';
+      var badge = el.querySelector('.fn');
+      if (!badge) return;
+      badge.textContent = f ? f + '번' : '';
+      badge.hidden = !f;
+    });
+  }
+
+  /* ==========================================================================
+     곡 → 따라 치기 단계 만들기
+     ========================================================================== */
+  function stepsOf(song) {
+    var out = [];
+    var pendingRest = 0;
+    (song.notes || []).forEach(function (it) {
+      if (it.r) { pendingRest += (it.d || 1); return; }
+      var notes = it.ch ? it.ch.map(function (n, i) {
+        return { n: n, f: (it.f && it.f[i]) || DEF_F[n] || 0, hand: handOf(n), done: false };
+      }) : [{ n: it.n, f: it.f || DEF_F[it.n] || 0, hand: handOf(it.n), done: false }];
+      out.push({ notes: notes, d: it.d || 1, rest: pendingRest });
+      pendingRest = 0;
+    });
+    return out;
+  }
+
+  /* ==========================================================================
+     칩 · 커리큘럼 · 진도 그리기
+     ========================================================================== */
+  function lessonById(id) {
+    var out = null;
+    (S.data.lessons || []).forEach(function (L) { if (L.id === id) out = L; });
+    return out;
+  }
+
+  function drawChips() {
+    var html = '';
+    S.data.lessons.forEach(function (L) {
+      var p = S.progress.lessons[L.id] || {};
+      html += '<button type="button" class="pss-chip" data-lesson="' + L.id + '"' +
+        (L.id === S.lessonId ? ' aria-current="true"' : '') + '>' +
+        '<span class="n">' + L.no + '</span>' + esc(L.title) +
+        (p.done ? ' <span class="ok" aria-label="완주">✓</span>' : '') + '</button>';
+    });
+    $('pssChips').innerHTML = html;
+  }
+
+  function drawCur() {
+    var html = '';
+    S.data.lessons.forEach(function (L) {
+      var p = S.progress.lessons[L.id] || {};
+      var st = p.done ? '완주 ✓' : (p.count ? '연습 ' + p.count + '회' : '아직');
+      html += '<button type="button" class="pss-crow' + (p.done ? ' done' : '') + '" data-lesson="' + L.id + '"' +
+        (L.id === S.lessonId ? ' aria-current="true"' : '') + '>' +
+        '<span class="no">' + L.no + '</span>' +
+        '<span class="tx"><b>' + esc(L.emoji || '') + ' ' + esc(L.title) + '</b><span>' + esc(L.subtitle || '') + '</span></span>' +
+        '<span class="st">' + st + '</span></button>';
+    });
+    $('pssCur').innerHTML = html;
+  }
+
+  function drawProgress() {
+    var done = 0;
+    S.data.lessons.forEach(function (L) { if ((S.progress.lessons[L.id] || {}).done) done++; });
+    $('pgDone').textContent = done + '/' + S.data.lessons.length;
+    $('pgToday').textContent = String(S.progress.today || 0);
+    $('pgKeys').textContent = String(S.progress.presses || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var html = '';
+    S.data.lessons.forEach(function (L) {
+      var p = S.progress.lessons[L.id] || {};
+      var pct = p.done ? 100 : Math.min(95, Math.round((p.best || 0) * 100));
+      html += '<div class="pss-prow"><span class="nm">' + L.no + '. ' + esc(L.title) + '</span>' +
+        '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="v">' + (p.done ? '완주' : (p.count ? p.count + '회' : '—')) + '</span></div>';
+    });
+    $('pssPList').innerHTML = html;
+  }
+
+  /* ==========================================================================
+     단계 열기
+     ========================================================================== */
+  function setStatus(text, kind) {
+    var el = $('pssStatus');
+    el.textContent = text || '';
+    el.className = 'pss-status' + (kind ? ' ' + kind : '');
+  }
+
+  function selectLesson(id, opt) {
+    opt = opt || {};
+    var L = lessonById(id);
+    if (!L) return;
+    stopDemo();
+    S.lessonId = id;
+    var p = lp(id);
+    var song = L.songs[0];
+    /* 마지막에 치던 곡이 있으면 그 곡으로, 없으면 첫 곡으로 */
+    if (opt.keepSong && S.song) {
+      L.songs.forEach(function (s) { if (s.id === S.song.id) song = s; });
+    } else if (p.song) {
+      L.songs.forEach(function (s) { if (s.id === p.song) song = s; });
+    }
+    setSong(song, { silent: true, resetStep: false });
+    S.resumeStep = Math.max(0, Math.min(p.step || 0, S.steps.length - 1));
+    S.progress.last = { id: id, at: new Date().toISOString() };
+    saveProgress();
+
+    $('lsNo').textContent = L.no;
+    $('lsSub').textContent = 'STEP ' + L.no + ' / ' + S.data.lessons.length;
+    $('lsTitle').textContent = L.title;
+    $('lsDesc').textContent = L.subtitle || '';
+    $('lsMin').textContent = '약 ' + (L.minutes || 5) + '분';
+    $('lsHand').textContent = L.handTag || '오른손';
+    $('lsDone').hidden = !p.done;
+
+    $('rdGoal').innerHTML = '🎯 <b>' + esc(L.goal || '') + '</b>';
+    $('rdBody').innerHTML = (L.body || []).map(function (x) { return '<p>' + x + '</p>'; }).join('');
+    $('rdTips').innerHTML = (L.tips || []).map(function (t, i) {
+      return '<div class="pss-tip"><span class="b">' + (i + 1) + '</span><p><b>' + esc(t.h) + '</b>' + esc(t.p) + '</p></div>';
+    }).join('');
+
+    drawChips(); drawCur(); drawProgress();
+    paintFingers();
+    drawScore();
+    if (S.mode === 'follow') startFollow(S.resumeStep);
+    else if (S.mode === 'demo') playDemo();
+    else renderMode();
+    if (!opt.silent) {
+      if (S.mode === 'read') setStatus(L.no + '단계 · ' + L.title + ' — 설명을 읽고 시연으로 넘어가 보세요.');
+      else if (S.mode === 'follow') setStatus(L.no + '단계 · ' + L.title + ' — 진한 테두리의 건반을 차례로 눌러 보세요.');
+      else setStatus(L.no + '단계 · ' + L.title + ' 시연을 재생합니다.');
+    }
+    if (!opt.noScroll) {
+      var top = $('pssLesson').getBoundingClientRect().top + window.pageYOffset - 8;
+      if (Math.abs(window.pageYOffset - top) > 40) window.scrollTo({ top: top, behavior: 'smooth' });
+    }
+  }
+
+  function drawSongs() {
+    var L = lessonById(S.lessonId);
+    var host = $('pssSongs');
+    if (!L || L.songs.length < 2) { host.innerHTML = ''; host.hidden = true; return; }
+    host.hidden = false;
+    host.innerHTML = L.songs.map(function (s) {
+      return '<button type="button" class="pss-song" data-song="' + s.id + '" aria-pressed="' +
+        (S.song && S.song.id === s.id ? 'true' : 'false') + '">' + esc(s.short || s.title) + '</button>';
+    }).join('');
+  }
+
+  function setSong(song, opt) {
+    opt = opt || {};
+    S.song = song;
+    S.songId = song.id;
+    S.steps = stepsOf(song);
+    if (opt.resetStep !== false) S.step = 0;
+    S.tries = 0;
+    stopDemo();
+    if (!opt.silent && S.lessonId) {
+      var pp = lp(S.lessonId);
+      pp.song = song.id;
+      pp.step = 0;
+      saveProgress();
+    }
+    $('kbSong').textContent = song.title;
+    drawSongs();
+    paintFingers();
+    drawScore();
+    if (!opt.silent) {
+      setStatus('곡: ' + song.title + ' · 1분에 ' + song.bpm + '박');
+      if (S.mode === 'follow') startFollow(0);
+      else if (S.mode === 'demo') playDemo();
+      else renderMode();
+    }
+  }
+
+  /* ==========================================================================
+     악보 줄
+     ========================================================================== */
+  function drawScore(active) {
+    var host = $('pssScore');
+    if (!S.song || S.mode === 'read') { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    var cur = (typeof active === 'number') ? active : (S.mode === 'follow' ? S.step : -1);
+    var html = '';
+    var idx = 0;
+    S.song.notes.forEach(function (it) {
+      if (it.r) {
+        html += '<span class="pss-nt rest" aria-label="쉼표 ' + (it.d || 1) + '박">쉼표</span>';
+        return;
+      }
+      var names = it.ch ? it.ch : [it.n];
+      var cls = 'pss-nt' + ((it.d || 1) > 1 ? ' long' : '') +
+        (idx === cur ? ' on' : '') + (idx < cur ? ' done' : '');
+      html += '<span class="' + cls + '" data-step="' + idx + '">' +
+        names.map(function (n) { return koNameSp(n); }).join(' + ') +
+        '<span class="h">' + (names.length > 1 ? '두 손' : handKo(names[0])) + '</span></span>';
+      idx++;
+    });
+    host.innerHTML = html;
+    var on = host.querySelector('.pss-nt.on');
+    if (on && host.scrollWidth > host.clientWidth) {
+      host.scrollLeft = Math.max(0, on.offsetLeft - host.clientWidth / 2 + on.offsetWidth / 2);
+    }
+  }
+
+  /* ==========================================================================
+     보기 방식
+     ========================================================================== */
+  function renderMode() {
+    $('tabRead').setAttribute('aria-selected', S.mode === 'read' ? 'true' : 'false');
+    $('tabDemo').setAttribute('aria-selected', S.mode === 'demo' ? 'true' : 'false');
+    $('tabFollow').setAttribute('aria-selected', S.mode === 'follow' ? 'true' : 'false');
+    $('panelRead').hidden = S.mode !== 'read';
+    $('panelDemo').hidden = S.mode !== 'demo';
+    $('panelFollow').hidden = S.mode !== 'follow';
+    $('dmBeats').hidden = S.mode !== 'demo';
+    if (S.mode !== 'demo') clearBeats();
+    if (S.mode === 'read') { drawScore(); clearMarks(); }
+    if (S.progress) { S.progress.last = { id: S.lessonId, at: new Date().toISOString() }; saveProgress(); }
+  }
+
+  function setMode(m) {
+    if (m === S.mode && m !== 'demo') return;
+    S.mode = m;
+    stopDemo();
+    renderMode();
+    if (m === 'demo') { drawScore(-1); playDemo(); setStatus('시연을 재생합니다 — 건반이 순서대로 눌립니다. 박자 1·2·3·4를 보세요.'); }
+    if (m === 'follow') {
+      setStatus('진한 테두리의 건반이 다음에 누를 음입니다. 틀리면 그 자리에서 다시 기다려요.');
+      var p = lp(S.lessonId);
+      var start = (p.step || 0);
+      if (start >= S.steps.length) start = 0;
+      startFollow(start);
+    }
+    if (m === 'read') setStatus('읽고, 시연으로 넘어가 보세요.');
+    if (m !== 'read') {
+      var panel = $('pssPanel');
+      var r = panel.getBoundingClientRect();
+      if (r.top < 0 || r.top > window.innerHeight * 0.62) {
+        window.scrollTo({ top: r.top + window.pageYOffset - 10, behavior: 'smooth' });
+      }
+    }
+  }
+
+  /* ==========================================================================
+     시연 재생
+     ========================================================================== */
+  function clearBeats() { qsa('#dmBeats i').forEach(function (el) { el.classList.remove('on'); }); }
+  function setBeat(n) {
+    qsa('#dmBeats i').forEach(function (el, i) { el.classList.toggle('on', i === (n - 1)); });
+  }
+  function stopDemo() {
+    S.demoToken++;
+    S.demoTimers.forEach(function (t) { clearTimeout(t); });
+    S.demoTimers = [];
+    clearBeats();
+    $('dmNow').textContent = '—';
+    $('dmWho').textContent = '';
+  }
+
+  function playDemo() {
+    if (!S.song) return;
+    stopDemo();
+    var token = ++S.demoToken;
+    var beatMs = 60000 / (S.song.bpm || 66) / S.speed;
+    var t = 0;
+    var totalBeats = 0;
+    S.song.notes.forEach(function (it) { totalBeats += (it.d || 1); });
+
+    for (var b = 0; b < Math.ceil(totalBeats); b++) {
+      (function (bi) {
+        S.demoTimers.push(setTimeout(function () {
+          if (token !== S.demoToken) return;
+          setBeat((bi % 4) + 1);
+          click(bi % 4 === 0);
+        }, bi * beatMs));
+      })(b);
+    }
+
+    var stepIdx = 0;
+    S.song.notes.forEach(function (it) {
+      var d = it.d || 1;
+      var at = t;
+      var idxNow = it.r ? -1 : stepIdx;   /* 쉼표는 따라 치기 단계에 없다 */
+      if (!it.r) stepIdx++;
+      t += d * beatMs;
+      S.demoTimers.push(setTimeout(function () {
+        if (token !== S.demoToken) return;
+        if (it.r) {
+          $('dmNow').textContent = '쉼표';
+          $('dmWho').textContent = '소리 내지 않고 ' + fmtBeats(d) + ' 셉니다';
+          return;
+        }
+        var names = it.ch ? it.ch.slice() : [it.n];
+        var fs = it.ch ? (it.f || []) : [it.f];
+        names.forEach(function (nn, i) {
+          var el = keyEl(nn);
+          if (!el) return;
+          el.classList.remove('b-hit', 'b-hold');
+          void el.offsetWidth;
+          el.classList.add(d > 1 ? 'b-hold' : 'b-hit');
+          setTimeout(function () { el.classList.remove('b-hit', 'b-hold'); }, Math.max(200, Math.min(d * beatMs * 0.9, 1100)));
+          setTimeout(function () { tone(nn, Math.max(0.4, d * beatMs / 1000)); }, i * 8);
+        });
+        $('dmNow').textContent = names.map(koNameSp).join(' + ');
+        $('dmWho').textContent = names.map(function (nn, i) {
+          var f = fs[i] || DEF_F[nn];
+          return handKo(nn) + (f ? ' ' + f + '번' : '');
+        }).join(' · ');
+        drawScore(idxNow);
+      }, at));
+    });
+
+    S.demoTimers.push(setTimeout(function () {
+      if (token !== S.demoToken) return;
+      clearBeats();
+      $('dmNow').textContent = '끝';
+      $('dmWho').textContent = '이제 따라 쳐 보세요';
+      setStatus('시연이 끝났습니다. “따라 치기”로 넘어가 보세요.');
+    }, t + 260));
+  }
+
+  function fmtBeats(d) { return (d === 1 ? '한' : d === 2 ? '두' : d === 3 ? '세' : String(d)) + ' 박'; }
+
+  /* ==========================================================================
+     따라 치기
+     ========================================================================== */
+  function startFollow(from) {
+    stopDemo();
+    S.step = Math.max(0, Math.min(from || 0, S.steps.length));
+    S.tries = 0;
+    S.steps.forEach(function (st) { st.notes.forEach(function (x) { x.done = false; }); });
+    $('fwDone').hidden = true;
+    var note = $('fwResumeNote');
+    if (from > 0) {
+      note.textContent = '저장된 자리에서 이어서 — ' + (from + 1) + '번째 음부터 시작합니다. 처음부터 하려면 “처음부터”.';
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+    renderFollow();
+  }
+
+  function remaining(st) { return st.notes.filter(function (x) { return !x.done; }); }
+
+  function renderFollow() {
+    clearMarks();
+    drawScore(S.step);
+    var st = S.steps[S.step];
+    var card = $('fwPrompt');
+    if (!st) {
+      $('fwName').textContent = '✓';
+      $('fwWho').textContent = '이 곡을 끝까지 쳤습니다';
+      $('fwStat').textContent = '틀린 곳 ' + S.tries + '번';
+      $('fwCount').textContent = S.steps.length + '/' + S.steps.length;
+      return;
+    }
+    var rem = remaining(st);
+    rem.forEach(function (x) {
+      var el = keyEl(x.n);
+      if (el) el.classList.add('b-next');
+    });
+    $('fwName').textContent = st.notes.map(function (x) { return koNameSp(x.n); }).join(' + ');
+    $('fwWho').textContent = st.notes.map(function (x) {
+      return handKo(x.n) + (x.f ? ' ' + x.f + '번' : '');
+    }).join(' · ');
+    $('fwStat').textContent = '틀린 곳 ' + S.tries + '번' + (st.rest ? ' · 앞에 ' + fmtBeats(st.rest) + ' 쉼' : '') +
+      (st.notes.length > 1 ? ' · 두 손 함께' : '');
+    $('fwCount').textContent = (S.step + 1) + '/' + S.steps.length;
+  }
+
+  function press(n, fromKey) {
+    ac();
+    tone(n, 0.9);
+    S.progress.presses++;
+    saveProgress();
+    paintStats();
+
+    if (S.mode !== 'follow') { flash(n, 'b-hit', 260); return; }
+
+    var st = S.steps[S.step];
+    if (!st) { flash(n, 'b-hit', 260); return; }
+    var want = remaining(st);
+    var hit = null;
+    want.forEach(function (x) { if (x.n === n) hit = x; });
+
+    if (!hit) {
+      S.tries++;
+      S.progress.mistakes++;
+      saveProgress();
+      flash(n, 'b-bad', 460);
+      var el = keyEl(n);
+      if (el) el.classList.remove('b-next');
+      var wantTxt = want.map(function (x) { return koNameSp(x.n) + ' (' + handKo(x.n) + (x.f ? ' ' + x.f + '번' : '') + ')'; }).join(' + ');
+      setStatus('다시 — 다음은 ' + wantTxt + ' 이에요.', 'bad');
+      var card = $('fwPrompt');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      $('fwStat').textContent = '틀린 곳 ' + S.tries + '번';
+      setTimeout(function () { var e2 = keyEl(n); if (e2) e2.classList.remove('b-next'); if (S.mode === 'follow') renderFollow(); }, 460);
+      return;
+    }
+
+    hit.done = true;
+    flash(n, 'b-ok', 420);
+    var el2 = keyEl(n); if (el2) el2.classList.remove('b-next');
+
+    if (remaining(st).length === 0) {
+      S.step++;
+      var p = lp(S.lessonId);
+      p.step = S.step >= S.steps.length ? 0 : S.step;
+      p.song = S.songId;
+      saveProgress();
+      if (S.step >= S.steps.length) {
+        finishSong();
+        return;
+      }
+      setStatus('좋아요 — 다음은 ' + labelOf(S.steps[S.step]) + '.', 'good');
+      renderFollow();
+    } else {
+      setStatus('한 손 더 — ' + labelOf(st), 'good');
+      $('fwWho').textContent = remaining(st).map(function (x) {
+        return handKo(x.n) + (x.f ? ' ' + x.f + '번' : '');
+      }).join(' · ');
+    }
+  }
+
+  function labelOf(st) {
+    if (!st) return '';
+    return st.notes.map(function (x) {
+      return koNameSp(x.n) + ' (' + handKo(x.n) + (x.f ? ' ' + x.f + '번' : '') + ')';
+    }).join(' + ');
+  }
+
+  function finishSong() {
+    var p = lp(S.lessonId);
+    var first = !p.done;
+    p.done = true;
+    p.count = (p.count || 0) + 1;
+    p.at = new Date().toISOString();
+    p.step = 0;
+    p.best = 1;
+    S.progress.today = (S.progress.today || 0) + 1;
+    saveProgress();
+    drawChips(); drawCur(); drawProgress();
+    $('lsDone').hidden = false;
+    var L = lessonById(S.lessonId);
+    $('fwDoneT').textContent = (first ? L.no + '단계를 완주했어요!' : L.no + '단계를 또 한 번 완주했어요!');
+    $('fwDoneP').textContent = first
+      ? '진도에 저장했습니다. 다음 단계로 넘어가 볼까요?'
+      : '이 곡 ' + p.count + '번째 완주입니다. 진도는 그대로 저장돼 있어요.';
+    $('fwDone').hidden = false;
+    var nx = nextLesson();
+    $('fwNext').hidden = !nx;
+    if (nx) $('fwNext').textContent = '다음 단계 · ' + nx.title + ' →';
+    $('fwName').textContent = '✓';
+    $('fwWho').textContent = '이 곡을 끝까지 쳤습니다';
+    $('fwCount').textContent = S.steps.length + '/' + S.steps.length;
+    $('fwStat').textContent = '틀린 곳 ' + S.tries + '번';
+    setStatus('완주! 진도에 저장했습니다.' + (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ''), 'good');
+    clearMarks();
+    drawScore(S.steps.length);
+  }
+
+  function nextLesson() {
+    var out = null;
+    S.data.lessons.forEach(function (L) {
+      if (!out && L.no > (lessonById(S.lessonId) || {}).no) out = L;
+    });
+    return out;
+  }
+  function prevLesson() {
+    var out = null;
+    S.data.lessons.forEach(function (L) {
+      if (L.no < (lessonById(S.lessonId) || {}).no) out = L;
+    });
+    return out;
+  }
+
+  function paintStats() {
+    $('pgKeys').textContent = String(S.progress.presses || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /* ==========================================================================
+     입력 — 건반 · 키보드
+     ========================================================================== */
+  document.addEventListener('pointerdown', function (e) {
+    var k = e.target && e.target.closest ? e.target.closest('.pss-key') : null;
+    if (!k) return;
+    e.preventDefault();
+    press(k.getAttribute('data-note'));
+  }, { passive: false });
+
+  document.addEventListener('click', function (e) {
+    var k = e.target && e.target.closest ? e.target.closest('.pss-key') : null;
+    if (!k || e.detail !== 0) return;   /* 포커스 뒤 Enter/Space 로 누른 경우만 */
+    press(k.getAttribute('data-note'));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(input|textarea|select)$/i.test((e.target.tagName || ''))) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (S.mode === 'demo') playDemo(); else setMode('demo');
+      return;
+    }
+    if (e.key === 'Escape') { stopDemo(); return; }
+    var ch = String(e.key || '').toLowerCase();
+    var n = KEY2NOTE[ch];
+    if (n) {
+      e.preventDefault();
+      if (S.mode === 'read') setMode('follow');
+      press(n);
+    }
+  });
+
+  /* ==========================================================================
+     화면 연결
+     ========================================================================== */
+  function wire() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var chip = t.closest ? t.closest('[data-lesson]') : null;
+      if (chip) {
+        selectLesson(chip.getAttribute('data-lesson'));
+        return;
+      }
+      var songBtn = t.closest ? t.closest('[data-song]') : null;
+      if (songBtn) {
+        var id = songBtn.getAttribute('data-song');
+        var L = lessonById(S.lessonId);
+        if (L) L.songs.forEach(function (s) { if (s.id === id) setSong(s); });
+        return;
+      }
+    });
+
+    $('pssBack').addEventListener('click', function () {
+      if (document.referrer && document.referrer.indexOf(location.origin) === 0) history.back();
+      else location.href = '../';
+    });
+    $('tabRead').addEventListener('click', function () { setMode('read'); });
+    $('tabDemo').addEventListener('click', function () { setMode('demo'); });
+    $('tabFollow').addEventListener('click', function () { setMode('follow'); });
+    $('rdToDemo').addEventListener('click', function () { setMode('demo'); });
+    $('rdToFollow').addEventListener('click', function () { setMode('follow'); });
+    $('dmPlay').addEventListener('click', function () { playDemo(); setStatus('시연을 처음부터 재생합니다.'); });
+    $('dmStop').addEventListener('click', function () { stopDemo(); setStatus('시연을 멈췄습니다.'); });
+    $('fwRestart').addEventListener('click', function () { startFollow(0); setStatus('처음부터 다시 시작합니다.'); });
+    $('fwAgain').addEventListener('click', function () { startFollow(0); });
+    $('fwNext').addEventListener('click', function () {
+      var nx = nextLesson();
+      if (nx) { selectLesson(nx.id); setMode('read'); }
+    });
+    $('btnPrev').addEventListener('click', function () {
+      var pv = prevLesson();
+      if (pv) selectLesson(pv.id); else setStatus('첫 단계입니다.');
+    });
+    $('btnNext').addEventListener('click', function () {
+      var nx = nextLesson();
+      if (nx) selectLesson(nx.id); else setStatus('마지막 단계입니다. 위의 “5단계 커리큘럼”에서 다시 골라도 됩니다.');
+    });
+    $('pssStart').addEventListener('click', function () {
+      var id = S.startTarget || S.data.lessons[0].id;
+      selectLesson(id);
+      setMode('read');
+      var L = lessonById(id);
+      setStatus((L ? L.no + '단계 · ' + L.title + '. ' : '') + '설명을 읽고 시연으로 넘어가세요.');
+    });
+
+    qsa('.pss-spd button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        S.speed = parseFloat(b.getAttribute('data-speed')) || 1;
+        qsa('.pss-spd button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        if (S.mode === 'demo') playDemo();
+        setStatus('속도 — ' + b.textContent + (S.speed === 1 ? '' : ' (' + Math.round(S.speed * 100) + '%)'));
+      });
+    });
+    $('tglSound').addEventListener('click', function () {
+      S.sound = !S.sound;
+      this.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+      this.textContent = S.sound ? '🔊 소리' : '🔇 소리 끔';
+      setStatus(S.sound ? '소리를 켰습니다.' : '소리를 껐습니다. 화면 표시는 그대로입니다.');
+    });
+    $('tglBeat').addEventListener('click', function () {
+      S.beatSound = !S.beatSound;
+      this.setAttribute('aria-pressed', S.beatSound ? 'true' : 'false');
+      setStatus(S.beatSound ? '박자 소리를 켰습니다. 시연할 때 한 박마다 딱 소리가 납니다.' : '박자 소리를 껐습니다.');
+    });
+
+    $('pgReset').addEventListener('click', function () {
+      $('pgResetYes').hidden = false; $('pgResetNo').hidden = false; this.hidden = true;
+    });
+    $('pgResetNo').addEventListener('click', function () {
+      $('pgResetYes').hidden = true; $('pgResetNo').hidden = true; $('pgReset').hidden = false;
+    });
+    $('pgResetYes').addEventListener('click', function () {
+      S.progress = blank();
+      try { localStorage.removeItem(key()); } catch (e) {}
+      saveProgress();
+      drawChips(); drawCur(); drawProgress(); paintStats();
+      $('lsDone').hidden = true;
+      $('pgResetYes').hidden = true; $('pgResetNo').hidden = true; $('pgReset').hidden = false;
+      setStatus('진도를 지웠습니다. 1단계부터 다시 시작합니다.');
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopDemo();
+    });
+  }
+
+  /* ==========================================================================
+     시작
+     ========================================================================== */
+  function boot() {
+    fetch(DATA_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        S.data = data;
+        S.progress = loadProgress();
+        drawKeyboard();
+        wire();
+        if (window.ParisAudio && window.ParisAudio.bind) {
+          window.ParisAudio.bind(function () { return S.audio; });
+        }
+        drawProgress();
+        var first = S.data.lessons[0] || {};
+        var last = S.progress.last && lessonById(S.progress.last.id);
+        var startId = first.id, startMsg = '1단계부터 시작합니다. 설명을 읽고 시연으로 넘어가세요.';
+        if (last) {
+          var lpLast = lp(last.id);
+          if (!lpLast.done) {
+            startId = last.id;
+            startMsg = last.no + '단계에서 이어갑니다. “따라 치기”를 누르면 저장된 자리에서 시작합니다.';
+          } else {
+            var nextUndone = null;
+            S.data.lessons.forEach(function (L) {
+              if (!nextUndone && !(S.progress.lessons[L.id] || {}).done) nextUndone = L;
+            });
+            if (nextUndone) {
+              startId = nextUndone.id;
+              startMsg = nextUndone.no + '단계부터 이어갑니다.';
+            } else {
+              startId = last.id;
+              startMsg = '5단계를 모두 완주했어요. 아무 단계나 다시 골라 연습해도 됩니다.';
+            }
+          }
+        }
+        var startL = lessonById(startId) || first;
+        S.startTarget = startId;
+        var allDone = S.data.lessons.every(function (L) { return (S.progress.lessons[L.id] || {}).done; });
+        $('pssStart').textContent = startId === first.id && !last
+          ? (first.no + '단계부터 시작')
+          : (allDone ? first.no + '단계 다시 보기' : '이어서 하기 · ' + startL.no + '단계');
+        selectLesson(startId, { silent: true, noScroll: true });
+        setMode('read');
+        setStatus(startMsg);
+        drawScore();
+      })
+      .catch(function () {
+        $('pssPanel').innerHTML = '<div class="pss-msg">단계 내용을 불러오지 못했어요. 잠시 뒤 <b>새로 고침</b>을 해 주세요.<br>계속 안 되면 매장에서 알려 주세요.</div>';
+        $('pssChips').innerHTML = '';
+        setStatus('불러오기 실패 — 네트워크를 확인해 주세요.', 'bad');
+      });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

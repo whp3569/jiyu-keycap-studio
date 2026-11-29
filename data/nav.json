@@ -96,6 +96,11 @@
           "desc": "라이브·다시보기로 배우는 기술"
         },
         {
+          "href": "piano-school/",
+          "name": "피아노 교습소",
+          "desc": "화면 건반으로 배우는 5단계"
+        },
+        {
           "href": "paris-data/#cctv",
           "name": "고화질 CCTV",
           "desc": "매장 CCTV 설치 — 500만 화소부터"
