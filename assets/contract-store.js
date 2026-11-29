@@ -299,6 +299,9 @@
     var cred = await fb.mod.createUserWithEmailAndPassword(fb.auth, String(o.email || '').trim(), String(o.password || ''));
     var name = String(o.name || '').trim();
     if (name) { try { await fb.mod.updateProfile(cred.user, { displayName: name }); } catch (e) {} }
+    /* 확인 메일 한 통 — 계약서 자동 연결(claim)은 서버가 '이메일 확인'을 요구한다.
+       구글 계정은 늘 확인된 상태지만 비밀번호 계정은 아니라서, 가입할 때 한 번 보내 둔다(실패해도 가입은 그대로). */
+    try { await fb.mod.sendEmailVerification(cred.user); } catch (e) {}
     /* 세션은 구글과 같은 모양으로 직접 채운다 — onAuthStateChanged 를 기다리지 않고 토큰까지 여기서 받아 둔다.
        토큰이 없으면 accounts/{uid} 에 이름·번호를 쓸 수 없다(규칙이 로그인 본인만 허용). */
     STORE.user = {
