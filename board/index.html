@@ -813,6 +813,23 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
 [data-view="mobile"] .kb-bottom{order:2}
 [data-view="mobile"] .kb-foot{order:3}
 
+/* 모바일은 화면을 꽉 채워 고정하지 않고 문서가 위아래로 스크롤되게 한다.
+   사업자 푸터(.sitefoot) 아래에 공통 법적 블록(assets/site-footer.js #__legal)이 붙어
+   푸터가 화면보다 길어지는데, 예전에는 .kb-app 이 100dvh 에 overflow:hidden 이라
+   아래쪽 '개인정보처리방침·이용약관·사진·글 사용 안내' 줄이 화면 밖으로 잘려 아예 닿지 못했고,
+   그 마지막 줄 자리에 미아 방지 알약(#pgExit)이 겹쳐 눌리지도 않았다.
+   아래 여백은 그 알약(44 + 14)이 마지막 줄을 덮지 않게 비워 둔 몫이다. (B-2026-11-29-26) */
+html[data-view="mobile"],
+html[data-view="mobile"] body{height:auto;overflow-x:hidden;overflow-y:auto}
+[data-view="mobile"] .kb-app{
+  height:auto;min-height:100dvh;overflow:visible;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+/* 페이지가 스크롤되므로 목록 안에서 또 스크롤하지 않는다 — 손가락이 목록 위에 있어도
+   아래 푸터까지 한 번에 내려간다(목록 칸 안 스크롤 + 문서 스크롤 두 겹 방지). */
+[data-view="mobile"] .kb-list{overflow:visible;max-height:none}
+[data-view="mobile"] .kb-feed{flex:none}
+
 /* ---------- 모바일: 리스트형 1열 ---------- */
 [data-view="mobile"] .kb-grid{grid-template-columns:1fr;gap:6px}
 [data-view="mobile"] .kb-rv{padding:10px 11px 11px;border-radius:16px}
