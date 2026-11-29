@@ -10,6 +10,8 @@
 <meta property="og:title" content="영업을 함께할 사람 · PARIS STUDIO">
 <meta property="og:description" content="매장의 얼굴을 만드는 일을, 함께 팔아 줄 사람.">
 <meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/assets/og/contact.jpg">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/careers/">
+<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
@@ -124,6 +126,13 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .acts a,.acts button{height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-size:12.5px;font-weight:800;
   color:var(--ink2);display:inline-flex;align-items:center}
 .note{font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.7}
+.share-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
+.share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px}
+.share-row button{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--deep);
+  font:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;cursor:pointer}
+.share-row button:active{background:rgba(180,87,122,.08)}
+.share-row .sh-done{font-size:11px;color:var(--rose);font-weight:700}
 .foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
 .modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(30,20,28,.45)}
 .modal.on{display:flex}
@@ -241,6 +250,12 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   <p class="note">이 페이지는 채용 안내를 위한 것이며, 확정되지 않은 근무 조건·급여·계약 형태를 미리 약속하지 않습니다. 조건은 대화에서 정합니다.</p>
 </div>
 
+<div class="share-row" aria-label="페이지 공유">
+  <span class="sh-t">이 자리를 아는 사람에게</span>
+  <button type="button" id="shBtn">링크 보내기</button>
+  <span class="sh-done" id="shDone" hidden>보냈어요</span>
+</div>
+
 <footer class="foot"><span>© 2026 PARIS STUDIO</span><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../about/">소개</a></footer>
 
 <script src="../assets/site-info.js"></script>
@@ -333,6 +348,28 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       if (name) setTimeout(function () { try { name.focus({ preventScroll: true }); } catch (err) {} }, 380);
     });
   });
+
+  /* 페이지 공유 — 아이폰·안드로이드는 공유 시트(카카오톡 포함), 안 되면 링크 복사 */
+  (function () {
+    var b = document.getElementById('shBtn'), done = document.getElementById('shDone');
+    if (!b) return;
+    var url = 'https://whp3569.github.io/jiyu-keycap-studio/careers/';
+    var title = '영업을 함께할 사람 · PARIS STUDIO';
+    var text = '매장의 얼굴을 만드는 일을 함께할 사람을 찾습니다. 세 칸이면 지원되고, 검토는 하루.';
+    function flash(msg) { if (!done) return; done.textContent = msg; done.hidden = false; setTimeout(function () { done.hidden = true; }, 2600); }
+    b.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: url }).then(function () { flash('보냈어요'); }).catch(function () {});
+        return;
+      }
+      var payload = text + '\n' + url;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(function () { flash('복사했어요 — 카톡에 붙여 넣으세요'); }).catch(function () { window.prompt('복사해서 보내 주세요', payload); });
+      } else {
+        window.prompt('복사해서 보내 주세요', payload);
+      }
+    });
+  })();
 
   var bar = document.getElementById('stickyCta');
   var form = document.getElementById('form');
