@@ -328,7 +328,12 @@
     await init();
     if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
     var fb = await loadFB();
-    await fb.mod.signInWithEmailAndPassword(fb.auth, String(email || '').trim(), String(password || ''));
+    var cred = await fb.mod.signInWithEmailAndPassword(fb.auth, String(email || '').trim(), String(password || ''));
+    /* 토큰을 여기서 받아 둔다 — 로그인 직후 마이페이지가 계약 목록·계약서 찾기를 바로 부르므로,
+       토큰이 없는 짧은 사이에 '먼저 로그인해 주세요'가 뜨지 않게. */
+    try { var t = await cred.user.getIdToken();
+      if (STORE.user && STORE.user.uid === cred.user.uid) { STORE.user.idToken = t; STORE.user.exp = expOf(t); }
+    } catch (e) {}
     if (STORE.user) { STORE.user.via = 'email'; fireAuth(); }
     return { ok: true };
   }
