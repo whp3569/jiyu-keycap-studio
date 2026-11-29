@@ -3230,7 +3230,7 @@ window.V6_SONGS = [
   /* 데스크톱 자판 연주 — A S D F G H J K 흰 건반, W E T Y U 검은 건반 */
   var KEYMAP = { a: 'w0', w: 'b0', s: 'w1', e: 'b1', d: 'w2', f: 'w3', t: 'b2', g: 'w4', y: 'b3', h: 'w5', u: 'b4', j: 'w6', k: 'w7' };
   document.addEventListener('keydown', function (ev) {
-    if (PLAY.mode !== 'play' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if ((PLAY.mode !== 'play' && !FREE) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
     var id = KEYMAP[String(ev.key || '').toLowerCase()];
     if (!id) return;
