@@ -124,13 +124,36 @@
     return t;
   }
 
+  /* 페이지가 스스로 화면 아래에 붙인 단추 줄(예: /kiosk/ '처음으로·뒤로').
+     탭·고정 바와 달리 클래스 이름이 제각각이라 자리로 찾는다 — 화면 폭 절반 이상을 덮고
+     화면 아래 끝에 붙은 fixed 줄이면 그 줄로 본다. (2026-11-29 B-2026-11-29-31) */
+  function ownBottomRow() {
+    var vw = window.innerWidth, vh = window.innerHeight, bestH = 0;
+    var list = document.body ? document.body.getElementsByTagName('*') : [];
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if ((el.id && el.id === GUARD_ID) || (el.closest && el.closest('#' + GUARD_ID))) continue;
+      if (el.id === 'cfInstall' || el.id === '__instBar') continue;   /* 설치 안내는 따로 센다 */
+      var s = css(el);
+      if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (parseFloat(s.opacity || '1') < 0.5 || s.pointerEvents === 'none') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < vw * 0.5 || r.height < 30 || r.height > vh * 0.4) continue;
+      if (r.bottom < vh - 24) continue;                                /* 화면 아래 끝에 붙어 있어야 */
+      if (r.height > bestH) bestH = r.height;
+    }
+    return bestH ? Math.round(bestH + 14) : 0;
+  }
+
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
     var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs, .mtab');
     var tabsVisible = tabs && css(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 10;
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;
-    var lift = tabsVisible ? 74 : (barVisible ? 76 : 14);
+    /* 탭·고정 바가 없을 때만 페이지 제 하단 줄을 찾는다(이미 올렸으면 겹치지 않는다). */
+    var ownLift = (!tabsVisible && !barVisible) ? ownBottomRow() : 0;
+    var lift = tabsVisible ? 74 : (barVisible ? 76 : (ownLift || 14));
     /* '홈 화면에 추가' 안내(카페·앱형 화면)가 떠 있으면 그 높이만큼 더 올린다 — 안내가 알약을 덮던 문제. */
     var banner = document.querySelector('#cfInstall.on, #__instBar');
     var bannerVisible = false;
@@ -144,7 +167,7 @@
     }
     var name = pageName();
     /* 단추 자리(하단 탭·안내 배너 유무)까지 key에 넣는다 — 상태가 바뀌면 다시 만든다. */
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + '|' + name;
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + (ownLift ? 'R' + ownLift : '_') + '|' + name;
     /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
        지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
     if (old && old.getAttribute('data-key') === key) return;
