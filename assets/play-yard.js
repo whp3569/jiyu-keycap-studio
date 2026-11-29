@@ -15,7 +15,7 @@
      맨 앞의 '카페'는 늘 보이는 칩줄(sticky)에 붙어, 아래에 떠 있던 나가기 단추가
      곡 목록 같은 조작 요소를 덮지 않게 한다(2026-11-29 B-tap). */
   var CORE = [
-    { href: 'cafe/', name: '카페', em: '☕' },
+    { href: 'cafe/', name: '카페 홈', em: '☕' },
     { href: 'yut/', name: '윷놀이', em: '🪵' },
     { href: 'omok/', name: '오목', em: '⚫' },
     { href: 'ladder/', name: '사다리', em: '🎢' },

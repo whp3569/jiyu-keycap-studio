@@ -1,16 +1,18 @@
-/* PARIS STUDIO — 미아 방지 가드 (v1, 2026-11-29)
-   목적: 처음 온 사람이 어떤 화면에 들어와도 '나가는 길'을 항상 볼 수 있게 한다.
-   1) 첫 화면에 홈(또는 파리 홈 /cafe/) 링크나 뒤로 가는 단추가 없으면
-      왼쪽 아래에 [‹ 뒤로] [홈] 알약 단추를 붙인다. (44px, 하단 탭·고정 바 위)
+/* PARIS STUDIO — 미아 방지 가드 (v2, 2026-11-29)
+   목적: 처음 온 사람이 어떤 화면에 들어와도 '파리 카페 홈(/cafe/)'으로 돌아가는 길을 항상 보게 한다.
+         (현욱 님 지시: 카페 홈이 이 사이트의 메인 홈이다 — docs/site-concept.md)
+   1) 화면을 열었을 때 늘 보이는 자리에 카페 홈 링크가 없으면
+      왼쪽 아래에 [지금 · 화면이름] [☕ 카페 홈] [‹ 뒤로] 단추를 붙인다. (44px, 하단 탭·고정 바 위)
       — 넓은 인쇄용 화면처럼 고정 위치가 화면 밖으로 밀리면 문서 맨 위 고정 바로 바꾼다.
       — 이미 가드 단추가 있으면 두 번 붙이지 않고, 페이지가 제 단추를 만들면 스스로 사라진다.
+      — 카페 홈(/cafe/) 자신과 다른 화면에 끼워 넣은 틀(iframe) 안에는 붙이지 않는다.
    2) Esc 를 누르면 열려 있는 시트·모달을 닫는다. (✕·닫기·close 단추 → 없으면 바깥 층)
       '확인'·'취소' 같은 확정 단추는 절대 누르지 않는다 — Esc 가 결제·삭제를 확정하면 안 되니까.
    3) 바깥 사이트로 나가는 링크는 새 탭으로 연다. (target=_blank rel=noopener)
    페이지마다 규격을 고치지 않아도 되도록 이 파일 하나만 불러온다.
-   규격: docs/page-template.md · 색: assets/shell.css 변수와 같음
+   규격: docs/page-template.md · 개념: docs/site-concept.md · 색: assets/shell.css 변수와 같음
    켜는 곳: 전 페이지의 </body> 앞 한 줄 <script src="../assets/page-guard.js" defer></script>
-            (index.html·studio.html·비공개 자산은 자체 상단 바가 있어 뺐다) */
+            (assets/og/og.html 은 OG 그림 템플릿이라 뺐다 — 그림 안에 단추가 찍히면 안 된다) */
 (function () {
   'use strict';
 
@@ -18,6 +20,8 @@
   var BASE = script && script.src ? script.src.replace(/assets\/page-guard\.js.*$/, '') : '/jiyu-keycap-studio/';
   var ROOT = new URL(BASE, location.href).href;
   var ORIGIN = location.origin;
+  /* 메인 홈 = 파리 카페 홈. 스튜디오 첫 화면(/)은 '만드는 곳' 소개 페이지다. */
+  var CAFE = ROOT + 'cafe/';
   var GUARD_ID = 'pgExit';
 
   function css(el) { return window.getComputedStyle(el); }
@@ -40,16 +44,21 @@
     try { return new URL(href, location.href).href; } catch (e) { return ''; }
   }
 
-  function isHomeLink(a) {
+  /* 파리 카페 홈(/cafe/) 링크인가 — 사이트의 '홈'은 여기 하나다. */
+  function isCafeHome(a) {
     var u = abs(a.getAttribute('href') || '');
     if (!u) return false;
-    var rootNoSlash = ROOT.replace(/\/$/, '');
-    return u === ROOT || u === ROOT + 'index.html' || u === rootNoSlash || u === ORIGIN + '/' + BASE.replace(/^https?:\/\/[^/]+\//, '').replace(/\/$/, '');
+    var plain = u.replace(/#.*$/, '').replace(/index\.html$/, '');
+    if (plain.charAt(plain.length - 1) !== '/') plain += '/';
+    return plain === CAFE;
   }
 
-  function isHubLink(a) {  /* 통합 홈(파리 홈) — /cafe/ 도 홈으로 본다 */
+  /* 스튜디오 첫 화면(/) 링크 — 이제 '홈'이 아니라 '스튜디오'다. */
+  function isStudioLink(a) {
     var u = abs(a.getAttribute('href') || '');
-    return /\/cafe\/?(index\.html)?(#.*)?$/.test(u);
+    if (!u) return false;
+    var plain = u.replace(/#.*$/, '').replace(/index\.html$/, '');
+    return plain === ROOT || plain === ROOT.replace(/\/$/, '');
   }
 
   function label(el) {
@@ -63,29 +72,6 @@
     return /history\.(back|go)/.test(oc);
   }
 
-  function hasExit() {
-    var links = document.querySelectorAll('a[href], button, [role="button"]');
-    var home = false, back = false, tabsHome = false, stickyHub = false;
-    for (var i = 0; i < links.length; i++) {
-      var el = links[i];
-      if (el.closest && el.closest('#' + GUARD_ID)) continue;   /* 내가 붙인 단추는 빼고 센다 */
-      if (!visible(el)) continue;
-      if (el.tagName === 'A' && isHomeLink(el) && nearTop(el)) home = true;
-      if (isBackEl(el) && nearTop(el)) back = true;
-      if (el.closest && el.closest('.ps-tabs') && el.tagName === 'A' && isHomeLink(el)) tabsHome = true;
-      /* 칩줄처럼 늘 붙어 있는(sticky·fixed) 자리의 카페 링크 — 스크롤해도 보인다.
-         이게 있으면 아래에 뜨는 단추는 목록을 덮기만 하므로 붙이지 않는다. */
-      if (el.tagName === 'A' && isHubLink(el) && stickyAncestor(el)) stickyHub = true;
-    }
-    /* 파리 홈(/cafe/) 링크도 '홈'으로 인정 — 첫 화면에 있으면 */
-    for (var j = 0; j < links.length; j++) {
-      var a = links[j];
-      if (a.closest && a.closest('#' + GUARD_ID)) continue;
-      if (a.tagName === 'A' && visible(a) && nearTop(a) && (isHomeLink(a) || isHubLink(a))) home = true;
-    }
-    return { home: home || tabsHome, back: back, stickyHub: stickyHub };
-  }
-
   /* 늘 붙어 있는 자리(sticky·fixed)인지 — 조상 중에 하나라도. */
   function stickyAncestor(el) {
     var p = el;
@@ -97,9 +83,50 @@
     return false;
   }
 
+  function visibleTabsHome() {
+    var tabs = document.querySelector('.ps-tabs, .cf-tabs');
+    if (!tabs || css(tabs).display === 'none' || tabs.getBoundingClientRect().height < 10) return false;
+    var links = tabs.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) if (isCafeHome(links[i])) return true;
+    return false;
+  }
+
+  function hasExit() {
+    var links = document.querySelectorAll('a[href], button, [role="button"]');
+    var home = false, back = false, stickyHub = false, studio = false, topLink = false;
+    for (var i = 0; i < links.length; i++) {
+      var el = links[i];
+      if (el.closest && el.closest('#' + GUARD_ID)) continue;   /* 내가 붙인 단추는 빼고 센다 */
+      if (!visible(el)) continue;
+      if (el.tagName === 'A' && isCafeHome(el)) {
+        /* '늘 보이는' 자리 — 화면에 붙어 있는(sticky·fixed) 자리의 카페 링크만 홈으로 센다.
+           본문 첫머리의 링크는 스크롤하면 사라지므로, 그 경우엔 아래 단추를 붙인다. */
+        if (stickyAncestor(el)) home = true;
+        if (nearTop(el)) topLink = true;
+      }
+      if (isBackEl(el) && nearTop(el)) back = true;
+      if (el.tagName === 'A' && isStudioLink(el) && nearTop(el)) studio = true;
+    }
+    /* 앱형 화면은 늘 붙은 하단 탭이 '홈'을 대신한다. 다만 넓은 화면에서 탭이 숨으면 세지 않는다. */
+    var tabsHome = visibleTabsHome();
+    stickyHub = home;
+    return { home: home || tabsHome, back: back, stickyHub: stickyHub, studio: studio, topLink: topLink };
+  }
+
+  /* 지금 보고 있는 화면 이름 — 가드 단추 위에 작게 (어디에 있는지 보이게) */
+  function pageName() {
+    var b = document.body && document.body.getAttribute('data-page-name');
+    if (b) return b;
+    var m = document.querySelector('meta[name="paris:page-name"]');
+    if (m && m.content) return m.content;
+    var t = (document.title || '').split(/[·|—]/)[0].replace(/\s+/g, ' ').trim();
+    if (t.length > 22) t = t.slice(0, 22).trim() + '…';
+    return t;
+  }
+
   function buildChip(missingHome, missingBack) {
     var old = document.getElementById(GUARD_ID);
-    var tabs = document.querySelector('.ps-tabs, .cf-tabs, .mk-scope .tabs');
+    var tabs = document.querySelector('.ps-tabs, .cf-tabs');
     var tabsVisible = tabs && css(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 10;
     var bottomBar = document.querySelector('.ps-bottom');
     var barVisible = bottomBar && css(bottomBar).display !== 'none' && bottomBar.getBoundingClientRect().height > 10;
@@ -115,9 +142,9 @@
         bannerVisible = true;
       }
     }
-    /* 단추 자리(하단 탭·안내 배너 유무)까지 key에 넣는다 — 단추를 먼저 만들고 하단 탭이 나중에 붙으면
-       lift가 14로 남아 탭 바 밑에 깔리던 문제(2026-11-29 실측). 상태가 바뀌면 다시 만든다. */
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_');
+    var name = pageName();
+    /* 단추 자리(하단 탭·안내 배너 유무)까지 key에 넣는다 — 상태가 바뀌면 다시 만든다. */
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + '|' + name;
     /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
        지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
     if (old && old.getAttribute('data-key') === key) return;
@@ -128,37 +155,55 @@
     wrap.id = GUARD_ID;
     wrap.setAttribute('data-key', key);
     wrap.setAttribute('role', 'navigation');
-    wrap.setAttribute('aria-label', '나가는 길');
+    wrap.setAttribute('aria-label', '나가는 길 — 파리 카페 홈');
     /* 넓은 인쇄용 종이(210mm)처럼 줄여서 보는 페이지 —
        고정 위치가 화면 밖으로 밀리므로 문서 맨 위에 일반 흐름으로 붙인다. */
     var wide = (document.documentElement.scrollWidth || 0) > (document.documentElement.clientWidth || window.innerWidth) + 40;
     if (wide) {
       wrap.style.cssText = [
-        'position:sticky', 'top:0', 'z-index:90', 'display:flex', 'gap:6px', 'align-items:center',
+        'position:sticky', 'top:0', 'z-index:999', 'display:flex', 'gap:6px', 'align-items:center', 'flex-wrap:wrap',
         'padding:7px 10px', 'background:#FFFDF8', 'border-bottom:1px solid rgba(180,87,122,.22)',
         'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'
       ].join(';');
     } else {
-    wrap.style.cssText = [
-      'position:fixed', 'left:10px', 'z-index:72',
-      'bottom:calc(' + lift + 'px + env(safe-area-inset-bottom,0px))',
-      'display:flex', 'gap:6px', 'align-items:center',
-      'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'
-    ].join(';');
+      wrap.style.cssText = [
+        'position:fixed', 'left:10px', 'z-index:999', 'pointer-events:auto',
+        'bottom:calc(' + lift + 'px + env(safe-area-inset-bottom,0px))',
+        'display:flex', 'gap:6px', 'align-items:center', 'flex-wrap:nowrap', 'max-width:calc(100vw - 20px)',
+        'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'
+      ].join(';');
+    }
+
+    /* '지금 · 화면이름' — 홈에서 어디로 들어왔는지 화면 위에서 바로 보이게. 단추 줄과 같은 줄에 둔다. */
+    if (name && !wide) {
+      var now = document.createElement('span');
+      now.textContent = '지금 · ' + name;
+      now.style.cssText = [
+        'order:-1', 'flex:0 1 auto', 'min-width:0', 'max-width:104px',
+        'padding:0 9px', 'height:28px', 'line-height:28px', 'border-radius:999px',
+        'background:rgba(255,253,248,.92)', 'border:1px solid rgba(180,87,122,.22)',
+        'color:#7A6470', 'font-size:9.5px', 'font-weight:800', 'letter-spacing:-.1px',
+        'white-space:nowrap', 'overflow:hidden', 'text-overflow:ellipsis',
+        'box-shadow:0 2px 8px -6px rgba(80,40,60,.4)'
+      ].join(';');
+      wrap.appendChild(now);
     }
 
     function pill(txt, href, onClick, primary) {
       var b = document.createElement(href ? 'a' : 'button');
       if (href) b.href = href; else b.type = 'button';
       b.textContent = txt;
+      var aria = primary ? '파리 카페 홈으로 돌아가기' : (txt === '‹' ? '뒤로 가기' : txt);
+      b.setAttribute('aria-label', aria);
+      if (txt === '‹') b.title = '뒤로 가기';
       b.style.cssText = [
-        'min-height:44px', 'min-width:44px', 'padding:0 12px',
-        'display:inline-flex', 'align-items:center', 'justify-content:center', 'gap:4px',
+        'min-height:44px', txt === '‹' ? 'width:44px' : 'min-width:44px', txt === '‹' ? 'padding:0' : 'padding:0 13px',
+        'display:inline-flex', 'align-items:center', 'justify-content:center', 'gap:4px', 'flex:none',
         'border-radius:999px', 'cursor:pointer', 'text-decoration:none', 'box-sizing:border-box',
         'border:1px solid ' + (primary ? 'transparent' : 'rgba(180,87,122,.30)'),
         'background:' + (primary ? 'rgba(143,65,98,.96)' : 'rgba(255,253,248,.94)'),
-        'color:' + (primary ? '#fff' : '#4A3A44'),
-        'font:inherit', 'font-size:12px', 'font-weight:800', 'letter-spacing:-.2px',
+        'color:' + (primary ? '#FFFDF8' : '#4A3A44'),
+        'font:inherit', 'font-size:' + (txt === '‹' ? '17px' : '12px'), 'font-weight:800', 'letter-spacing:-.2px',
         'box-shadow:0 4px 14px -6px rgba(80,40,60,.42)',
         '-webkit-tap-highlight-color:transparent'
       ].join(';');
@@ -172,43 +217,48 @@
 
     /* 뒤로는 '이 사이트 안에서 들어왔을 때'만 진짜 뒤로.
        검색·메신저·QR로 바깥에서 처음 들어온 사람에게 history.back()은
-       사이트 밖으로 내보내는 단추가 된다 — 그때는 홈으로 보낸다. */
+       사이트 밖으로 내보내는 단추가 된다 — 그때는 카페 홈으로 보낸다. */
     var fromSite = false;
     try { fromSite = (document.referrer || '').indexOf(ORIGIN) === 0; } catch (e) { fromSite = false; }
     if (missingBack) {
-      wrap.appendChild(pill('‹ 뒤로', '', function () {
+      wrap.appendChild(pill('‹', '', function () {
         if (fromSite && history.length > 1) { history.back(); return; }
-        location.href = ROOT;
+        location.href = CAFE;
       }, false));
     }
     if (missingHome) {
-      /* 카페·놀이 페이지에서는 '홈'이 스튜디오 첫 화면이 아니라 파리 카페로 간다.
-         스튜디오 첫 화면으로 튕기면 카페 여정이 끊긴다(현욱 님 지적, 2026-11-29).
-         카페에 embed된 놀이(iframe)는 부모창을 직접 옮긴다. */
-      var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
-      var inCafe = /^\/(cafe|piano|piano-school|karaoke|ladder|yut|omok|candy|card|clover|event|contest|jiyu|taste|shop|board)(\/|$)/.test(path) || (window.top !== window.self);
-      var HOME = inCafe ? (ROOT + 'cafe/') : ROOT;
-      wrap.appendChild(pill(inCafe ? '카페' : '홈', '', function () {
+      /* 끼워 넣은 틀(iframe) 안이면 부모창을 카페 홈으로 옮긴다. */
+      wrap.appendChild(pill('☕ 카페 홈', '', function () {
         if (window.top !== window.self) {
-          try { window.top.location.href = HOME; return; } catch (e) {}
+          try { window.top.location.href = CAFE; return; } catch (e) {}
         }
-        location.href = HOME;
+        location.href = CAFE;
       }, true));
     }
     if (wide) document.body.insertBefore(wrap, document.body.firstChild);
     else document.body.appendChild(wrap);
   }
 
+  function pathNow() {
+    var p = location.pathname;
+    var i = p.indexOf('/jiyu-keycap-studio');
+    if (i >= 0) p = p.slice(i + '/jiyu-keycap-studio'.length);
+    return p || '/';
+  }
+
   function run() {
     if (!document.body) return;
+    /* 다른 화면에 끼워 넣은 틀(iframe) 안에는 단추를 만들지 않는다 —
+       넣은 쪽 화면에 이미 출구가 있고, 틀 안 단추는 그 화면의 조작부를 덮는다. */
+    if (window.top !== window.self) return;
+    var p = pathNow();
+    /* 카페 홈 자신은 홈이다 — 돌아갈 곳이 없으니 단추도 만들지 않는다. */
+    if (/^\/cafe\/?(index\.html)?$/.test(p)) return;
     var st = hasExit();
-    /* 카페 안 놀이 페이지(/piano/·/karaoke/ 등)는 화면 맨 밑 메뉴가 없어져 길을 잃는다.
-       자기 홈 링크가 있어도 '카페' 단추를 꼭 붙인다. (/cafe/ 자체는 자기 탭바가 있다) */
-    var p = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
-    var cafeChild = /^\/(piano|piano-school|karaoke|ladder|yut|omok|candy|card|clover|jiyu|taste|event)(\/|$)/.test(p) || (window.top !== window.self);
-    /* 늘 보이는 칩줄에 '카페'가 있으면(놀이 페이지) 아래에 뜨는 단추는 만들지 않는다 —
-       곡 목록·게임판 위에 겹쳐 누를 수 없게 만들던 원인(2026-11-29 B-tap). */
-    buildChip((cafeChild && !st.stickyHub) ? true : !st.home, st.stickyHub ? false : !st.back);
+    /* 놀이 화면처럼 늘 붙은 칩줄에 '☕ 카페 홈'이 있으면 아래에 뜨는 단추는 만들지 않는다 —
+       게임판·곡 목록 위에 겹쳐 누를 수 없게 만들던 원인. */
+    if (st.stickyHub) return buildChip(false, false);
+    buildChip(!st.home, !st.back);
   }
 
   /* 바깥 링크는 새 탭 */

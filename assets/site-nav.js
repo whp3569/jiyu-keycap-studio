@@ -141,8 +141,10 @@
     l.rel = 'stylesheet'; l.href = BASE + 'assets/paris-ui.css'; l.setAttribute('data-ps-ui', '1');
     document.head.appendChild(l);
   }
+  /* 사이트의 '홈'은 파리 카페 홈(/cafe/) 하나 — 스튜디오 첫 화면(/)은 '브랜드'다.
+     (현욱 님 지시 2026-11-29 · docs/site-concept.md) */
   var TABS = [
-    { href: '', name: '홈', ic: '⌂', match: /^\/(index\.html)?$/ },
+    { href: 'cafe/', name: '카페 홈', ic: '☕', match: /^\/cafe(\/|$)/ },
     { href: 'keycap/', name: '말랑 키캡', ic: '◍', match: /^\/keycap(\/|$)/ },
     { href: 'piano/', name: '파리 피아노', ic: '♪', match: /^\/piano(\/|$)/ },
     { href: 'event/', name: '이벤트', ic: '🎁', match: /^\/event(\/|$)/ },
@@ -173,7 +175,7 @@
     document.body.classList.add('ps-has-tabs');
   }
 
-  /* 상단 '홈' 버튼 — 모든 페이지에서 /로 바로. 로고 이미지도 클릭 가능하게. */
+  /* 상단 '카페 홈' 버튼 — 모든 페이지에서 /cafe/로 바로. 로고 이미지도 클릭 가능하게. */
   function isAppPage() {
     var path = location.pathname.replace(/^\/jiyu-keycap-studio/, '') || '/';
     return /^\/(piano|cafe|clover|multicam|board|shop|contract\/print|qr|kiosk)(\/|$)/.test(path);
@@ -192,13 +194,14 @@
       if (!host || host.querySelector('[data-pnav-home]')) return;
       /* 이미 '홈' 링크가 있는 페이지(새 허브·라인 페이지)는 겹쳐 넣지 않는다 */
       var hasHome = Array.prototype.some.call(host.querySelectorAll('a'), function (a) {
-        return (a.textContent || '').trim() === '홈';
+        var t = (a.textContent || '').replace(/\s+/g, ' ').trim();
+        return t === '카페 홈' || t === '홈';
       });
       if (hasHome) return;
       var a = document.createElement('a');
-      a.href = BASE;
+      a.href = BASE + 'cafe/';
       a.setAttribute('data-pnav-home', '1');
-      a.textContent = '홈';
+      a.textContent = '☕ 카페 홈';
       a.style.cssText = 'font-weight:800;text-decoration:none;display:inline-flex;align-items:center';
       host.insertBefore(a, host.firstChild);
     });

@@ -5,52 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>페이지를 찾을 수 없어요 · 파리(PARIS) 목동점</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#FFF7F0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='16' width='84' height='74' rx='22' fill='%23F5A9C6'/%3E%3Crect x='14' y='15' width='72' height='58' rx='18' fill='%23FFE3EF'/%3E%3Ctext x='50' y='60' font-size='44' text-anchor='middle' fill='%23852C50' font-family='sans-serif' font-weight='bold'%3E%ED%8C%8C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/fonts.css">
+<meta name="theme-color" content="#FBF4EA">
+<link rel="icon" href="https://whp3569.github.io/jiyu-keycap-studio/icons/favicon-32.png">
+<link rel="stylesheet" href="/jiyu-keycap-studio/assets/fonts.css">
 <style>
   :root{
-    --ink:#33243E; --ink2:#5B4B66; --dim:#8E7C9A; --line:rgba(140,110,165,.16);
-    --acc:#E05B8C; --acc2:#7E5BD6; --r-lg:24px; --r-md:16px; --r-sm:10px;
-    --sh:0 24px 60px -30px rgba(40,10,70,.42);
+    --cream:#FBF4EA; --paper:#FFFDF8; --rose:#B4577A; --deep:#8F4162; --ink:#33242C; --ink2:#4A3A44;
+    --dim:#7A6470; --line:rgba(180,87,122,.18); --olive:#9DB25F;
+    --body:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;display:grid;place-items:center;padding:24px;
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,sans-serif;
-    color:var(--ink);background:linear-gradient(168deg,#FFF8F2 0%,#FFEFF6 36%,#EEF3FF 70%,#F7F0FF 100%)}
-  .card{width:100%;max-width:420px;text-align:center;padding:28px 22px 22px;
-    background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.96);border-radius:var(--r-lg);box-shadow:var(--sh)}
-  .keys{display:grid;grid-template-columns:repeat(3,44px);gap:6px;justify-content:center;margin:0 auto 14px}
-  .keys i{display:block;height:40px;border-radius:11px;box-shadow:inset 0 1px 0 #fff,0 3px 6px -4px rgba(80,30,90,.5)}
-  .keys i:nth-child(1){background:#F58BAF;transform:rotate(-4deg)}
-  .keys i:nth-child(2){background:#B79CF0;transform:translateY(-4px)}
-  .keys i:nth-child(3){background:#8FC7EA;transform:rotate(4deg)}
-  .code{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--acc)}
-  h1{margin:6px 0 6px;font-size:21px;letter-spacing:-.6px}
-  p{margin:0 0 16px;font-size:13px;line-height:1.6;color:var(--dim)}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 18px 40px;
+    background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.65;
+    letter-spacing:-.2px;word-break:keep-all;
+    background-image:radial-gradient(760px 460px at 86% -12%,rgba(255,236,214,.7),transparent 60%),
+                     radial-gradient(680px 420px at 4% 88%,rgba(238,243,255,.55),transparent 64%)}
+  .card{width:100%;max-width:420px;text-align:center;padding:24px 20px 20px;
+    background:var(--paper);border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 1px 2px rgba(80,40,55,.05),0 28px 50px -40px rgba(80,40,55,.9)}
+  .mascot{width:96px;height:auto;display:block;margin:0 auto 10px}
+  .code{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;color:var(--rose);
+    background:#FBEFF3;border-radius:999px;padding:3px 10px}
+  h1{margin:10px 0 6px;font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.25}
+  p{margin:0 0 16px;font-size:13.5px;line-height:1.7;color:var(--dim)}
   .btns{display:flex;flex-direction:column;gap:8px}
-  a.btn{display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;text-decoration:none;
-    font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(150deg,var(--acc),var(--acc2));
-    box-shadow:0 10px 22px -14px rgba(150,60,140,.7)}
-  a.btn.ghost{color:var(--ink2);background:rgba(246,240,250,.95);border:1px solid var(--line);box-shadow:none}
-  a.btn:active{transform:scale(.98)}
-  .foot{margin-top:14px;font-size:10.5px;line-height:1.6;color:#A99AB4}
+  a.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 16px;
+    border-radius:14px;text-decoration:none;font-size:14px;font-weight:800;letter-spacing:-.3px;
+    color:#fff;background:linear-gradient(160deg,#C56687,#8F4162);
+    box-shadow:0 12px 24px -16px rgba(143,65,98,.9)}
+  a.btn.ghost{color:var(--deep);background:#FFFDF8;border:1px solid var(--line);box-shadow:none;font-size:13px}
+  a.btn:active{transform:translateY(1px)}
+  .where{margin-top:14px;font-size:11.5px;color:var(--dim);line-height:1.6}
+  .where b{color:var(--ink2)}
+  .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.6;color:#9C8A94}
 </style>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/jiyu-keycap-studio/apple-touch-icon.png">
 </head>
 <body>
   <main class="card">
-    <div class="keys" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="code">404</div>
-    <h1>페이지를 찾을 수 없어요</h1>
-    <p>주소가 바뀌었거나 잠시 닫힌 화면이에요.<br>아래에서 다시 시작해 주세요.</p>
+    <img class="mascot" src="/jiyu-keycap-studio/cafe/mascot-point.svg" alt="말랑이가 길을 잃은 곳을 가리키고 있어요" width="96" height="92">
+    <span class="code">404</span>
+    <h1>이 자리에는 아무것도 없어요</h1>
+    <p>주소가 바뀌었거나 잠시 닫힌 화면이에요.<br>말랑이가 매장 홈으로 안내할게요.</p>
     <div class="btns">
-      <a class="btn" href="/jiyu-keycap-studio/cafe/">통합 홈으로 가기</a>
-      <a class="btn ghost" href="/jiyu-keycap-studio/">키캡 놀이 하러 가기</a>
+      <a class="btn" href="/jiyu-keycap-studio/cafe/">☕ 파리 카페 홈으로</a>
+      <a class="btn ghost" href="/jiyu-keycap-studio/links/">전체 메뉴 보기</a>
     </div>
-    <p class="foot">파리(PARIS) 목동점 · 대표 박현욱 · 사업자등록번호 339-67-00629</p>
+    <p class="where"><b>파리(PARIS) 목동점</b> · 매일 08:00–21:00<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+    <p class="foot">대표 박현욱 · 사업자등록번호 339-67-00629</p>
   </main>
-<script src="./assets/page-guard.js" defer></script>
+<script src="/jiyu-keycap-studio/assets/page-guard.js" defer></script>
 </body>
 </html>
