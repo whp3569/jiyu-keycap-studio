@@ -134,28 +134,82 @@ b,strong{font-weight:800}
 .pss-beats i.on{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#fff;transform:translateY(-1px)}
 .pss-transport{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 
-/* ---------- 따라 치기 ---------- */
-.pss-prompt{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:15px;
-  border:1.5px solid rgba(224,91,140,.38);background:linear-gradient(160deg,#FFF5FA,#FFFDF8)}
-.pss-prompt .big{flex:none;min-width:76px;font-size:26px;font-weight:800;line-height:1.05;color:var(--ps-deep);letter-spacing:-.8px}
-.pss-prompt .pt{min-width:0;flex:1 1 auto}
-.pss-prompt .who{display:block;font-size:10.5px;font-weight:800;color:var(--ps-rose)}
-.pss-prompt .st{display:block;font-size:11px;color:var(--ps-ink2);margin-top:2px;line-height:1.45}
-.pss-prompt .pc{flex:none;font-size:11px;font-weight:800;color:var(--ps-dim);font-variant-numeric:tabular-nums;
-  background:#fff;border:1px solid var(--ps-line);border-radius:999px;padding:4px 8px}
+/* ---------- 따라 치기 : 연주 콘솔(안내·건반·조작을 한 덩어리로) ---------- */
+.pss-console{margin-top:2px;padding-top:2px}
+body.pss-follow .pss-console{padding:8px 0 2px;
+  background:linear-gradient(180deg,rgba(251,244,234,0),#FBF4EA 14px)}
+body.pss-dock .pss-console{position:fixed;
+  left:max(var(--ps-gutter),calc(50% - var(--ps-max)/2 + var(--ps-gutter)));
+  right:max(var(--ps-gutter),calc(50% - var(--ps-max)/2 + var(--ps-gutter)));
+  bottom:calc(var(--ps-tabbar-h) + env(safe-area-inset-bottom));z-index:45;
+  box-shadow:0 -14px 26px -24px rgba(60,25,45,.55)}
+.pss-console-pad{display:none}
+body.pss-dock .pss-console-pad{display:block}
+@media (min-width:900px){body.pss-dock .pss-console{bottom:0}}
+body.pss-follow .pss-inst{background:linear-gradient(180deg,#3D2436,#241422 78%);
+  border-radius:22px;padding:8px 8px 7px;
+  box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 18px 34px -22px rgba(40,10,30,.95)}
+body.pss-follow .pss-kb{margin:0;padding:0;background:none;box-shadow:none;border-radius:0}
+
+/* 안내 줄 — 건반 바로 위에 붙는다 */
+body:not(.pss-follow) #rhTip,body:not(.pss-follow) #fwHint,body:not(.pss-follow) #fwResumeNote{display:none}
+body.pss-follow #pssPanel{display:none}
+body.pss-follow .pss-kb-top{display:none}
+body.pss-follow #fwHint{display:none}
+.pss-prompt{display:none}
+body.pss-follow .pss-prompt{display:flex;align-items:center;gap:9px;min-height:36px;
+  margin:0 0 5px;padding:1px 3px 6px;border:0;border-radius:0;background:none;
+  border-bottom:1px solid rgba(255,255,255,.11)}
+body.pss-follow .pss-prompt .big{flex:none;min-width:46px;font-size:24px;font-weight:800;line-height:1.05;
+  color:#FFD3E3;letter-spacing:-.8px;text-shadow:0 1px 8px rgba(255,140,185,.35)}
+body.pss-follow .pss-prompt .pt{min-width:0;flex:1 1 auto}
+body.pss-follow .pss-prompt .who{display:block;font-size:11px;font-weight:800;color:#F6DDE6}
+body.pss-follow .pss-prompt .st{display:block;font-size:9.5px;color:#BD9CAE;margin-top:1px;
+  line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pss-follow .pss-prompt .pc{flex:none;font-size:10.5px;font-weight:800;color:#EBC8D6;font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 8px}
 .pss-prompt.shake{animation:pssshake .38s}
 @keyframes pssshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .pss-hint{font-size:10.5px;line-height:1.6;color:var(--ps-dim);margin:8px 0 0}
 .pss-hint b{color:var(--ps-ink2);letter-spacing:.06em}
 
-/* ---------- 따라 치기 방식 · 박자 따라치기 ---------- */
-.pss-ctrl{flex-wrap:nowrap;align-items:center;gap:5px}
+/* ---------- 따라 치기 방식 · 콘솔 조작 줄 ---------- */
 .pss-seg2{display:inline-flex;flex:none;border:1px solid var(--ps-line);border-radius:999px;overflow:hidden;background:#fff}
 .pss-seg2 button{min-height:44px;padding:0 9px;border:0;background:transparent;color:var(--ps-ink2);
   font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
 .pss-seg2 button[aria-pressed="true"]{background:rgba(180,87,122,.14);color:var(--ps-deep)}
 .pss-seg2 button .k{font-size:11px}
-.pss-ctrl #fwRestart{flex:none}
+
+/* 콘솔 아래 한 줄 — 방식·시작·멈춤·처음부터 */
+.pss-rail{display:none}
+body.pss-follow .pss-rail{display:flex;align-items:center;gap:4px;margin-top:7px}
+body.pss-follow .pss-rail .pss-seg2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+body.pss-follow .pss-rail .pss-seg2 button{min-height:34px;padding:0 8px;color:#D9BCC9;font-size:10px}
+body.pss-follow .pss-rail .pss-seg2 button[aria-pressed="true"]{background:rgba(255,255,255,.18);color:#fff}
+.pss-railbtn{flex:1 1 auto;min-width:0;height:34px;padding:0 7px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#F3DDE4;
+  font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pss-railbtn .ar{font-style:normal;font-size:10px;line-height:1}
+@media (max-width:359px){
+  body.pss-follow .pss-rail .pss-seg2 button{padding:0 6px;font-size:9.5px}
+  .pss-railbtn{gap:0}
+  .pss-railbtn .lb{display:none}
+}
+.pss-railbtn.pri{background:linear-gradient(160deg,#D2708F,#A34E70);border-color:transparent;color:#fff}
+.pss-railbtn[disabled]{opacity:.4}
+.pss-railbtn:active{transform:scale(.98)}
+body.pss-one .pss-rail #rhStart,body.pss-one .pss-rail #rhStop{display:none}
+
+/* 콘솔 안의 어두운 배경에 맞춘 박자 바·지표 */
+body.pss-follow .pss-rh{margin:0 0 6px}
+body.pss-follow .pss-rh-lane{height:72px;border:1px solid rgba(255,255,255,.08)}
+body.pss-follow .pss-rh-meta{margin-top:5px;font-size:9.5px;color:#C6A6B5}
+body.pss-follow .pss-rh-meta .acc{color:#D9B9C7}
+body.pss-follow .pss-rh-beats i{background:rgba(255,255,255,.09);color:#C6A6B5}
+body.pss-follow .pss-rh-beats i.on{background:linear-gradient(160deg,#E07A9C,#B4547A);color:#fff}
+body.pss-follow .pss-score{margin:0 0 6px;padding:2px 1px 2px}
+body.pss-follow .pss-nt{height:37px;min-width:35px;border-color:transparent;background:rgba(255,255,255,.94)}
 
 .pss-rhtip{display:flex;align-items:flex-start;gap:6px;margin:0 0 8px;padding:7px 9px;border-radius:11px;
   background:#FFF6DA;border:1px solid rgba(200,160,60,.35);font-size:10.5px;line-height:1.5;color:#6B5220}
@@ -265,23 +319,31 @@ b,strong{font-weight:800}
   35%{background:linear-gradient(180deg,#FFD9DC,#F7B4BC 70%)}}
 
 /* ---------- 설정 줄 ---------- */
-.pss-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-.pss-spd{display:inline-flex;border:1px solid var(--ps-line);border-radius:999px;overflow:hidden;background:#fff}
+.pss-tools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.pss-tools::-webkit-scrollbar{display:none}
+.pss-spd{display:inline-flex;flex:none;border:1px solid var(--ps-line);border-radius:999px;overflow:hidden;background:#fff}
 .pss-spd button{min-height:40px;padding:0 11px;border:0;background:transparent;color:var(--ps-ink2);
-  font-size:11px;font-weight:800;cursor:pointer}
+  font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .pss-spd button[aria-pressed="true"]{background:rgba(180,87,122,.12);color:var(--ps-deep)}
-.pss-tgl{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 11px;border-radius:999px;
+.pss-tgl{display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;min-height:40px;padding:0 11px;border-radius:999px;
   border:1px solid var(--ps-line);background:#fff;color:var(--ps-ink2);font-size:11px;font-weight:800;cursor:pointer}
 .pss-tgl[aria-pressed="true"]{background:rgba(180,87,122,.12);border-color:rgba(180,87,122,.4);color:var(--ps-deep)}
 .pss-status{min-height:20px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:var(--ps-ink2);line-height:1.5}
 .pss-status.bad{color:#B4364A}
 .pss-status.good{color:#1B7250}
 
-/* ---------- 완주 ---------- */
-.pss-done{margin-top:10px;padding:13px;border-radius:16px;border:1.5px solid rgba(47,156,119,.4);
-  background:linear-gradient(160deg,#EFFBF5,#FFFDF8)}
-.pss-done b{display:block;font-size:15px;color:#1B7250;letter-spacing:-.3px}
-.pss-done p{margin:3px 0 0;font-size:11.5px;color:var(--ps-ink2);line-height:1.6}
+/* ---------- 완주 — 콘솔 위에 붙는 한 덩어리 배너 ---------- */
+.pss-done{margin:0 0 6px;padding:9px 11px 10px;border-radius:16px;border:1.5px solid rgba(47,156,119,.4);
+  background:linear-gradient(160deg,#EFFBF5,#FFFDF8);box-shadow:0 10px 22px -20px rgba(20,80,60,.7)}
+.pss-done b{display:block;font-size:13.5px;color:#1B7250;letter-spacing:-.3px;line-height:1.3}
+.pss-done p{margin:2px 0 0;font-size:10px;color:var(--ps-ink2);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pss-done .pss-row{margin-top:7px;gap:5px;flex-wrap:nowrap}
+.pss-done .pss-btn{min-height:36px;font-size:11px;padding:0 10px;flex:1 1 auto;min-width:0}
+.pss-done .pss-rh-res{margin:7px 0 0;gap:3px}
+.pss-done .pss-rh-res div{padding:4px 1px;border-radius:9px}
+.pss-done .pss-rh-res b{font-size:12px}
+.pss-done .pss-rh-res span{font-size:8px}
 
 /* ---------- 커리큘럼 ---------- */
 .ps-sec > h2{font-family:var(--ps-body);font-weight:800;font-size:18px;letter-spacing:-.5px}
@@ -418,23 +480,33 @@ b,strong{font-weight:800}
         <p class="pss-hint" id="dmHint">건반이 노랗게 남는 음은 길게 끄는 음입니다. 박자 소리를 켜면 한 박마다 '딱' 소리가 납니다.</p>
       </div>
 
-      <!-- 따라 치기 -->
-      <div id="panelFollow" role="tabpanel" aria-labelledby="tabFollow" hidden>
-        <div class="pss-prompt" id="fwPrompt">
-          <span class="big" id="fwName">도</span>
-          <div class="pt">
-            <span class="who" id="fwWho">오른손 · 1번</span>
-            <span class="st" id="fwStat">1 / 10</span>
-          </div>
-          <span class="pc" id="fwCount">1/10</span>
-        </div>
+      <!-- 따라 치기 — 읽을 거리(도움말)만 패널에 남기고, 연주 도구는 아래 콘솔로 -->
+      <div id="panelFollow" role="tabpanel" aria-labelledby="tabFollow" hidden></div>
+    </div>
 
+    <!-- 따라 치기 도움말 — 콘솔 바로 위에 짧게 -->
+    <p class="pss-rhtip" id="rhTip" hidden>
+      <span>🎵 박자에 맞춰 치면 돼요 — 건반으로 다가오는 음을 그 박에 눌러요. 천천히 하려면 <b>한 음씩</b>.</span>
+      <button type="button" id="rhTipX" aria-label="안내 닫기">×</button>
+    </p>
+    <p class="pss-hint" id="fwHint">건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.</p>
+    <p class="pss-hint" id="fwResumeNote" hidden></p>
+
+    <!-- 연주 콘솔 — 따라 치기에서는 화면 아래에 붙어 안내·건반·조작이 한눈에 남는다 -->
+    <div class="pss-console" id="pssConsole">
+      <div class="pss-done" id="fwDone" hidden>
+        <b id="fwDoneT">이 단계를 완주했어요!</b>
+        <p id="fwDoneP">진도에 저장했습니다. 다음 단계로 넘어가 볼까요?</p>
+        <div class="pss-rh-res" id="rhResult" hidden></div>
+        <div class="pss-row">
+          <button class="pss-btn pri" type="button" id="fwNext">다음 단계 →</button>
+          <button class="pss-btn" type="button" id="fwAgain">한 번 더</button>
+        </div>
+      </div>
+
+      <div class="pss-inst">
         <!-- 박자 따라치기(게임식) -->
         <div class="pss-rh" id="fwRhythm" hidden>
-          <p class="pss-rhtip" id="rhTip" hidden>
-            <span>🎵 박자에 맞춰 치면 돼요 — 건반으로 다가오는 음을 그 박에 눌러요. 천천히 하려면 <b>한 음씩</b>.</span>
-            <button type="button" id="rhTipX" aria-label="안내 닫기">×</button>
-          </p>
           <div class="pss-rh-lane" id="rhLane">
             <div class="pss-rh-track" id="rhTrack"></div>
             <div class="pss-rh-line" id="rhLine" aria-hidden="true"></div>
@@ -445,39 +517,36 @@ b,strong{font-weight:800}
             <span id="rhCombo">콤보 0</span>
             <span class="acc" id="rhAcc">정확도 100%</span>
           </div>
-          <div class="pss-rh-btns">
-            <button class="pss-btn pri" type="button" id="rhStart">▶ 시작</button>
-            <button class="pss-btn" type="button" id="rhStop" disabled>■ 멈춤</button>
-          </div>
         </div>
 
-        <p class="pss-hint" id="fwHint">건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.</p>
-        <p class="pss-hint" id="fwResumeNote" hidden></p>
-        <div class="pss-row pss-ctrl">
+        <div class="pss-score" id="pssScore" aria-label="이 곡의 음 순서"></div>
+
+        <div class="pss-prompt" id="fwPrompt">
+          <span class="big" id="fwName">도</span>
+          <div class="pt">
+            <span class="who" id="fwWho">오른손 · 1번</span>
+            <span class="st" id="fwStat">1 / 10</span>
+          </div>
+          <span class="pc" id="fwCount">1/10</span>
+        </div>
+
+        <div class="pss-kb" id="pssKb">
+          <div class="pss-kb-top"><span class="dot" aria-hidden="true"></span><span class="brand">PARIS PIANO SCHOOL</span><span class="nm" id="kbSong">—</span></div>
+          <div id="kbRows"></div>
+        </div>
+
+        <div class="pss-rail" id="pssRail">
           <div class="pss-seg2" role="group" aria-label="따라 치기 방식">
-            <button type="button" id="fsGame" data-fstyle="game" aria-pressed="true"><span class="k">🎵</span>박자 따라치기</button>
+            <button type="button" id="fsGame" data-fstyle="game" aria-pressed="true"><span class="k">🎵</span>박자</button>
             <button type="button" id="fsOne" data-fstyle="one" aria-pressed="false"><span class="k">👆</span>한 음씩</button>
           </div>
-          <button class="pss-btn" type="button" id="fwRestart">처음부터</button>
-        </div>
-        <div class="pss-done" id="fwDone" hidden>
-          <b id="fwDoneT">이 단계를 완주했어요!</b>
-          <p id="fwDoneP">진도에 저장했습니다. 다음 단계로 넘어가 볼까요?</p>
-          <div class="pss-rh-res" id="rhResult" hidden></div>
-          <div class="pss-row">
-            <button class="pss-btn pri" type="button" id="fwNext">다음 단계 →</button>
-            <button class="pss-btn" type="button" id="fwAgain">한 번 더</button>
-          </div>
+          <button class="pss-railbtn pri" type="button" id="rhStart"><i class="ar" aria-hidden="true">▶</i><span class="lb">시작</span></button>
+          <button class="pss-railbtn" type="button" id="rhStop" disabled aria-label="멈춤"><i class="ar" aria-hidden="true">■</i></button>
+          <button class="pss-railbtn" type="button" id="fwRestart" aria-label="처음부터"><i class="ar" aria-hidden="true">↻</i><span class="lb">처음부터</span></button>
         </div>
       </div>
     </div>
-
-    <div class="pss-score" id="pssScore" aria-label="이 곡의 음 순서"></div>
-
-    <div class="pss-kb" id="pssKb">
-      <div class="pss-kb-top"><span class="dot" aria-hidden="true"></span><span class="brand">PARIS PIANO SCHOOL</span><span class="nm" id="kbSong">—</span></div>
-      <div id="kbRows"></div>
-    </div>
+    <div class="pss-console-pad" id="pssConsolePad" aria-hidden="true"></div>
 
     <div class="pss-beats" id="dmBeats" aria-hidden="true" hidden><i>1</i><i>2</i><i>3</i><i>4</i></div>
 
@@ -982,9 +1051,44 @@ b,strong{font-weight:800}
     $('panelDemo').hidden = S.mode !== 'demo';
     $('panelFollow').hidden = S.mode !== 'follow';
     $('dmBeats').hidden = S.mode !== 'demo';
+    document.body.classList.toggle('pss-follow', S.mode === 'follow');
+    document.body.classList.toggle('pss-one', S.fstyle === 'one');
+    $('fwRhythm').hidden = S.mode !== 'follow' || S.fstyle === 'one';
+    placeTools();
+    dockCheck();
     if (S.mode !== 'demo') clearBeats();
     if (S.mode === 'read') { drawScore(); clearMarks(); }
     if (S.progress) { S.progress.last = { id: S.lessonId, at: new Date().toISOString() }; saveProgress(); }
+  }
+
+  /* 연주 중에는 속도·소리 줄을 콘솔 바로 위(화면 안)로 올린다 */
+  function placeTools() {
+    var t = document.querySelector('.pss-tools');
+    var c = $('pssConsole');
+    if (!t || !c || !c.parentNode) return;
+    if (S.mode === 'follow') {
+      if (t.nextElementSibling !== c) c.parentNode.insertBefore(t, c);
+    } else {
+      var b = $('dmBeats');
+      if (b && t.previousElementSibling !== b) b.parentNode.insertBefore(t, b.nextSibling);
+    }
+  }
+
+  /* 연주 콘솔을 화면 아래에 고정할지 — 단계 화면으로 들어왔을 때만 붙인다 */
+  function dockCheck() {
+    if (S.mode !== 'follow') { document.body.classList.remove('pss-dock'); return; }
+    var les = $('pssLesson');
+    if (!les) return;
+    var con = $('pssConsole'), pad = $('pssConsolePad');
+    if (!con || !pad) return;
+    if (les.getBoundingClientRect().top > 10) {
+      document.body.classList.remove('pss-dock'); pad.style.height = ''; return;
+    }
+    var prev = pad.style.height ? parseFloat(pad.style.height) : 0;
+    var h = con.offsetHeight;
+    pad.style.height = h + 'px';
+    document.body.classList.add('pss-dock');
+    if (prev && h > prev + 2) window.scrollBy(0, h - prev);   /* 콘솔이 위로 자라면 가려지는 글을 함께 비킨다 */
   }
 
   function setMode(m) {
@@ -1003,8 +1107,14 @@ b,strong{font-weight:800}
       if (start >= S.steps.length) start = 0;
       startFollow(start);
     }
+    if (m === 'follow') {
+      /* 콘솔이 화면 아래에 붙을 자리 — 단계 머리를 위로 올린다 */
+      var les = $('pssLesson');
+      var ly = les.getBoundingClientRect().top + window.pageYOffset - 4;
+      if (Math.abs(ly - window.scrollY) > 30) window.scrollTo({ top: ly, behavior: 'smooth' });
+    }
     if (m === 'read') setStatus('읽고, 시연으로 넘어가 보세요.');
-    if (m !== 'read') {
+    if (m === 'demo') {
       var panel = $('pssPanel');
       var r = panel.getBoundingClientRect();
       if (r.top < 0 || r.top > window.innerHeight * 0.62) {
@@ -1469,6 +1579,16 @@ b,strong{font-weight:800}
     RH.raf = requestAnimationFrame(rhTick);
   }
 
+  /* 레일의 재생 단추 — 좁은 화면에서는 글자를 빼고 화살표만 남긴다 */
+  function setStart(txt) {
+    var el = $('rhStart');
+    var m = /^(\S+)\s*(.*)$/.exec(txt || '');
+    var ar = (m && /^[▶✓■]/.test(m[1])) ? m[1] : '▶';
+    var lb = m ? m[2] : '';
+    el.innerHTML = '<i class="ar" aria-hidden="true">' + ar + '</i><span class="lb">' + esc(lb) + '</span>';
+    el.setAttribute('aria-label', lb || txt || '');
+  }
+
   function rhStart() {
     if (!S.song) return;
     rhReset();
@@ -1487,7 +1607,7 @@ b,strong{font-weight:800}
     RH.start = performance.now() + 4 * RH.beatMs;   /* 하나·둘·셋·넷 */
     RH.on = true;
     RH.lastBeat = -999;
-    $('rhStart').textContent = '▶ 다시 시작';
+    setStart('▶ 다시 시작');
     rhPlace(-4 * RH.beatMs);
     rhMeta(); rhPrompt();
     setStatus('하나·둘·셋·넷 센 뒤 시작해요 — 다가오는 음을 박자에 맞춰 누르세요.');
@@ -1504,7 +1624,7 @@ b,strong{font-weight:800}
       qsa('.pss-key').forEach(function (k) { k.classList.remove('b-next'); });
     }
     $('rhStop').disabled = true;
-    $('rhStart').textContent = RH.judged ? '▶ 처음부터' : '▶ 시작';
+    setStart(RH.judged ? '▶ 처음부터' : '▶ 시작');
   }
 
   function rhFinish() {
@@ -1543,7 +1663,7 @@ b,strong{font-weight:800}
     $('fwNext').textContent = nx
       ? '다음 단계 · ' + nx.title + ' →'
       : '처음 단계 · ' + (S.data.lessons[0] || {}).title + ' →';
-    $('rhStart').textContent = '▶ 한 번 더';
+    setStart('▶ 한 번 더');
     rhPrompt();
     setStatus('완주! 정확도 ' + acc + '% — 진도에 저장했어요.' +
       (nx ? ' 다음은 ' + nx.no + '단계 ' + nx.title + '입니다.' : ' 5단계를 모두 마쳤어요.'), 'good');
@@ -1553,6 +1673,7 @@ b,strong{font-weight:800}
   function paintStyle() {
     $('fsGame').setAttribute('aria-pressed', S.fstyle === 'game' ? 'true' : 'false');
     $('fsOne').setAttribute('aria-pressed', S.fstyle === 'one' ? 'true' : 'false');
+    document.body.classList.toggle('pss-one', S.fstyle === 'one');
     $('fwHint').innerHTML = S.fstyle === 'game'
       ? '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다. 박자 소리를 켜면 더 잘 맞아요.'
       : '건반을 누르거나, 키보드 <b>Z X C V B N M</b>(왼손) · <b>Q W E R T Y U I</b>(오른손)으로도 칩니다.';
@@ -1649,9 +1770,18 @@ b,strong{font-weight:800}
       if (S.progress) { S.progress.rhTip = 1; saveProgress(); }
     });
     window.addEventListener('resize', function () {
+      if (S.mode === 'follow') dockCheck();
       if (S.fstyle !== 'game' || RH.on || !RH.hits.length) return;
       rhMetrics(); rhChips(); rhPlace(0); rhPrompt();
     });
+    window.addEventListener('scroll', function () {
+      if (S.mode === 'follow') dockCheck();
+    }, { passive: true });
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        if (document.body.classList.contains('pss-dock')) dockCheck();
+      }).observe($('pssConsole'));
+    }
     $('fwNext').addEventListener('click', function () {
       var id = S.doneNext || (nextLesson() || S.data.lessons[0] || {}).id;
       if (!id) return;
