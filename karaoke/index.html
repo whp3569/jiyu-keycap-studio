@@ -554,7 +554,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
   var lastSong = null;
   var player = null;
   var ytApi = 'loading';
-  var watchdog = 0, tapTimer = 0, tickTimer = 0, stageOn = false;
+  var watchdog = 0, tapTimer = 0, tickTimer = 0, stageOn = false, tapUsed = false;
   var VOL = (function () { var v = parseInt(lget('ps-karaoke-vol'), 10); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 78; })();
 
   /* ── 유튜브 자동 검색 상태 ───────────────────────────────── */
@@ -998,9 +998,11 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     if (st === 1) {
       var muted = false;
       try { muted = !!(player.isMuted && player.isMuted()); } catch (e) {}
-      if (muted) { showTap(true); } else { tapPlay.hidden = true; loadBox.hidden = true; }
+      if (muted && !tapUsed) { showTap(true); } else { tapPlay.hidden = true; loadBox.hidden = true; }
       return;
     }
+    /* 광고·버퍼링(3·5) 중에는 화면을 덮지 않는다 — 한 번 누른 손님에게 같은 단추를 또 들이밀지 않는다 */
+    if (tapUsed) { tapPlay.hidden = true; loadBox.hidden = true; return; }
     showTap(false);
   }
 
@@ -1073,6 +1075,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     loadBox.hidden = false;
     stTime.textContent = '0:00 / 0:00';
     paintCtl(-1);
+    tapUsed = false;
     loadLyrics(song);
     countPlay(song);
 
@@ -1103,7 +1106,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
     try { st = player.getPlayerState(); } catch (e) {}
     try {
       if (st === 1) player.pauseVideo();
-      else { player.playVideo(); if (VOL > 0 && player.unMute) player.unMute(); }
+      else { tapUsed = true; player.playVideo(); if (VOL > 0 && player.unMute) player.unMute(); }
     } catch (e) {}
     setTimeout(tick, 120);
   }
@@ -1371,6 +1374,7 @@ html.stage-lock #pgExit{display:none !important}   /* 미아 방지 단추가 �
   });
   tapPlay.addEventListener('click', function () {
     tapPlay.hidden = true;
+    tapUsed = true;
     if (player) {
       try { if (player.unMute) player.unMute(); } catch (e) {}
       try { player.setVolume(VOL); } catch (e) {}
