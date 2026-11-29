@@ -927,8 +927,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     view(!!u);
     paintVerify(u);            /* 확인되면 줄이 사라진다 — fireAuth 로 다시 들어올 때도 여기서 칠한다 */
     if (u) $('byeDone').hidden = true;
-    /* 동의한 적이 있는 기기에서는 동의 칸을 다시 보여 주지 않는다(로그아웃 뒤에도) */
-    $('consentBox').hidden = PC.auth.consent.given();
+    syncConsentBox();
     if (!u) { lastEmail = ''; $('list').innerHTML = ''; $('listMsg').hidden = true;
       if ($('byeLine')) $('byeLine').hidden = true;
       PROFILE = null;
@@ -986,7 +985,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     document.addEventListener('visibilitychange', verifyRecheck);
     window.addEventListener('pageshow', function (e) { if (e && e.persisted) verifyRecheck(); });
     /* 이미 로그인했거나, 전에 동의한 적이 있는 기기면 동의 칸을 다시 보여 주지 않는다 */
-    if (PC.auth.consent.given()) $('consentBox').hidden = true;
+    syncConsentBox();
     render(PC.auth.user() || null);
     if (!PC.auth.user()) prefillJoin();
     if (!PC.auth.user() && PC.auth.redirectErr) {
@@ -1027,7 +1026,22 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     $('stepDot1').classList.toggle('on', !two);
     $('stepDot2').classList.toggle('on', two);
     emMsg('');
+    syncConsentBox();
     try { (two ? $('iName') : $('iEmail')).focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* [필수] 동의가 두 개로 보이지 않게 — 아래 '회원 계정 만들기' 동의 칸(구글 단추용)은
+     이메일 가입 2단계가 열려 있을 때 감춘다. 그때는 2단계 안의 '개인정보 수집·이용'이
+     같은 일을 하고, 가입은 그 칸을 체크해야 끝난다. 구글 단추를 누르면 2단계 칸을 접고
+     아래 동의 칸을 다시 보여 준다(구글 가입의 기존 동작은 그대로). (B-2026-11-29 / 23:27 기록) */
+  function emailStep2Open() {
+    return EM_MODE === 'join' && EM_STEP === 2 && !$('fs2').hidden && !!$('emailBox').open;
+  }
+  function syncConsentBox() {
+    var hide = PC.auth.consent.given() || emailStep2Open();
+    $('consentBox').hidden = hide;
+    /* 아래 동의 칸을 감춰 두는데 '체크해 달라'는 안내만 남아 있으면 거슬리니 같이 거둔다 */
+    if (hide && /위 동의에 체크/.test($('authMsg').textContent || '')) msg($('authMsg'), '');
+    $('consentBox').classList.remove('bad');
   }
   function emMode(m) {
     EM_MODE = m === 'login' ? 'login' : 'join';
@@ -1089,6 +1103,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       : what === 'reset' ? '재설정 메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'
       : '가입을 마치지 못했어요. 잠시 뒤 다시 해 주세요.');
   }
+  $('emailBox').addEventListener('toggle', syncConsentBox);
   $('modeJoin').addEventListener('click', function () { emMode('join'); try { $('iEmail').focus(); } catch (e) {} });
   $('modeLogin').addEventListener('click', function () { emMode('login'); try { $('iEmail').focus(); } catch (e) {} });
   /* ① → ② — 이메일·비밀번호만 맞으면 넘어간다 */
@@ -1195,7 +1210,9 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   $('google').addEventListener('click', async function () {
     if (busy) return;
     if (!PC.auth.consent.given() && !$('consentChk').checked) {
-      /* 동의 없이는 계정을 만들지 않는다 — 누르면 그 칸으로 안내 */
+      /* 동의 없이는 계정을 만들지 않는다 — 누르면 그 칸으로 안내.
+         이메일 가입 2단계가 열려 그 칸을 감춰 두었으면, 접고 동의 칸을 다시 보여 준다. */
+      if ($('consentBox').hidden) { $('emailBox').open = false; syncConsentBox(); }
       $('consentBox').classList.add('bad');
       $('consentChk').focus();
       msg($('authMsg'), '위 동의에 체크하면 시작할 수 있어요.');
