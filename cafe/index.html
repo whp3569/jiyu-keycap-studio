@@ -2160,8 +2160,6 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 [data-view="mobile"] .cf-ic{height:34px;min-width:34px;padding:0 7px}
 /* 모바일에서는 상단 바를 가볍게: 장바구니는 쇼핑몰 안 상단 세그먼트에서 */
 [data-view="mobile"] #cfCart{display:none}
-[data-view="mobile"] #cfAcct .cf-an{display:none}
-[data-view="mobile"] #cfAcct{min-width:34px}
 
 /* ---------- 웹: 1280 상단 가로 내비 ---------- */
 [data-view="web"] .cf-page{max-width:none;height:100vh;height:100dvh}
@@ -2715,6 +2713,14 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
 .cf-tool.cf-admin:hover{background:rgba(243,221,228,.95)}
 .cf-tool.cf-admin.on{color:#fff;background:linear-gradient(150deg,var(--ps-rose),var(--ps-rose-deep));
   border-color:transparent;box-shadow:0 6px 14px -8px rgba(140,40,90,.8)}
+/* 로그인·내 정보 진입 — 손님이 가장 먼저 찾는 메뉴. 관리자(로즈)와 구분되는 옅은 살구 톤 */
+.cf-tool.cf-join{color:#8A4B2E;background:rgba(255,240,230,.92);border-color:rgba(205,124,78,.38)}
+.cf-tool.cf-join:hover{background:rgba(255,247,240,.98);border-color:rgba(205,124,78,.55)}
+.cf-tool.cf-join.on{color:#fff;background:linear-gradient(150deg,#E08A5B,#C9663F);border-color:transparent;
+  box-shadow:0 6px 14px -8px rgba(160,70,30,.75)}
+/* 로그인한 뒤: 아이콘 없이 글자만 — 좁은 화면에서도 옆 칩을 밀지 않게 */
+.cf-tool.cf-join.plain .ic{display:none}
+.cf-tool.cf-join.plain{padding:0 12px}
 [data-view="web"] .cf-tool{min-height:40px;padding:0 14px 0 11px;font-size:12.5px}
 [data-view="web"] .cf-tool .ic{font-size:14px}
 
@@ -2727,19 +2733,35 @@ html[data-view="web"] body.vw-page{height:auto;overflow:auto}
   [data-view="mobile"] #cfCart{display:none}
 }
 
-/* 360px: 도구 줄이 한 줄에 들어가게 라벨을 아이콘으로만 */
+@media (max-width:420px){
+  /* 포인트 잔액이 길어지면 도구 줄이 넘친다 — 잘리는 대신 다음 줄로 내려가게(오른쪽 정렬 유지) */
+  .cf-acts{flex-wrap:wrap;row-gap:4px}
+}
+/* 360px: 도구 줄이 한 줄에 들어가게 라벨을 아이콘으로만 (로그인만 글자 유지) */
 @media (max-width:380px){
+  .cf-bar{padding-left:8px;padding-right:8px}
   .cf-acts .cf-tool .tx{display:none}
-  .cf-acts .cf-tool{padding:0 10px}
-  .cf-acts .cf-tools{gap:4px}
+  .cf-acts .cf-tool{padding:0 8px}
+  .cf-acts .cf-tools{gap:3px}
+  .cf-acts .cf-join .tx{display:inline}
+  .cf-acts .cf-join{padding:0 8px}
   .cf-lock .sub{font-size:8.5px}
   .cf-wordmark{height:24px}
 }
 
-/* 381~420px: 라벨까지 넣으면 도구 줄이 화면 밖으로 6px 넘쳐 '관리자'가 잘린다 — 이 구간도 아이콘으로 */
-@media (min-width:381px) and (max-width:420px){
+/* 381~520px: 라벨까지 넣으면 도구 줄이 화면 밖으로 넘쳐 '관리자'가 잘린다 — 이 구간도 아이콘으로.
+   단 로그인·내 정보는 글자를 남긴다(짧고, 회원 진입이 화면에 드러나야 한다). */
+@media (min-width:381px) and (max-width:520px){
   .cf-acts .cf-tool .tx{display:none}
   .cf-acts .cf-tool{padding:0 10px}
+  .cf-acts .cf-join .tx{display:inline}
+  .cf-acts .cf-join{padding:0 11px}
+}
+
+/* 350px 이하(아주 좁은 폰): 로그인 칩도 아이콘만 — 이름은 aria-label 로 남긴다 */
+@media (max-width:350px){
+  .cf-acts .cf-join .tx{display:none}
+  .cf-acts .cf-join{padding:0 10px}
 }
 
 /* ---------------------------------------------------------------- 섹션 타이포 (3단 통일) */
@@ -3252,7 +3274,6 @@ body.cf-locked{overflow:hidden}
 .cf-am-tx b{font-size:16px;line-height:1.25}
 .cf-am-tx em{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 @media (max-width:360px){.cf-am-thumb{width:84px;height:84px}.cf-am-tx b{font-size:15px}}
-[data-view="mobile"] #cfAcct{display:none}
 </style>
 <link rel="stylesheet" href="../rewards.css">
 <link rel="stylesheet" href="../viewswitch.css">
@@ -3280,11 +3301,12 @@ body.cf-locked{overflow:hidden}
     <div class="cf-acts">
 <div class="vws" data-vws role="switch" aria-checked="false" tabindex="0" aria-label="화면 버전 전환 — 모바일과 PC"><span class="vws-lbl" data-side="mobile"><i aria-hidden="true">📱</i>모바일</span><span class="vws-lbl" data-side="web"><i aria-hidden="true">🖥️</i>PC</span><span class="vws-knob" aria-hidden="true"></span></div>
       <div class="cf-tools">
-        <button class="cf-ic" id="cfAcct" type="button" aria-label="로그인"><span class="cf-an">로그인</span></button>
         <button class="cf-ic" id="cfCart" type="button" aria-label="장바구니">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.2 13H7.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
           <i class="cf-nb" id="cfCartN">0</i>
         </button>
+        <button class="cf-tool cf-join" id="cfAcct" type="button" aria-label="로그인 · 회원가입">
+          <span class="ic" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg></span><span class="tx">로그인</span></button>
         <button class="cf-tool" id="cfManualBtn" type="button" aria-haspopup="dialog" aria-controls="cfManualSheet">
           <span class="ic" aria-hidden="true">📖</span><span class="tx">사용 매뉴얼</span></button>
         <button class="cf-tool cf-admin" id="cfAdminBtn" type="button" aria-haspopup="dialog"
@@ -7736,24 +7758,33 @@ window.PARIS_SHOP = {
     if (b && (b.brand || b.accent)) applyBrand(b.brand, b.accent);
   })();
 
-  /* ---------------- 공용 계정 ---------------- */
+  /* ---------------- 공용 계정 ----------------
+     회원 상태는 Firebase 구글 세션 하나로 본다 — 카페의 포인트 계정(assets/account.js)과
+     마이페이지(assets/contract-store.js)가 같은 프로젝트·같은 저장소를 쓴다. */
   function nickOf(u) { return String((u && (u.name || u.email)) || '').trim().slice(0, 8); }
+  function acctUser() {
+    try { if (window.ParisAccount && ParisAccount.user) return ParisAccount.user(); } catch (e) {}
+    try { if (window.ParisContracts && ParisContracts.auth && ParisContracts.auth.user) return ParisContracts.auth.user(); } catch (e) {}
+    return null;
+  }
+  var PERSON_IC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>';
 
   function renderAcct() {
     var btn = $('#cfAcct');
     if (!btn) return;
-    var u = (typeof Auth !== 'undefined' && Auth.user) ? Auth.user : null;
-    var person = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>';
+    var u = acctUser();
+    var ic = btn.querySelector('.ic'), tx = btn.querySelector('.tx');
+    if (!ic || !tx) return;
     if (u) {
-      var nm = nickOf(u);
-      btn.innerHTML = '<span class="cf-av" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase()) + '</span>' +
-                      '<span class="cf-an">' + esc(nm) + '</span>';
-      btn.classList.add('on');
-      btn.setAttribute('aria-label', '마이페이지 · ' + nm);
+      ic.innerHTML = PERSON_IC;
+      tx.textContent = '내 정보';
+      btn.classList.add('on', 'plain');
+      btn.setAttribute('aria-label', '내 정보 · 마이페이지');
     } else {
-      btn.innerHTML = person + '<span class="cf-an">로그인</span>';
-      btn.classList.remove('on');
-      btn.setAttribute('aria-label', '로그인');
+      ic.innerHTML = PERSON_IC;
+      tx.textContent = '로그인';
+      btn.classList.remove('on', 'plain');
+      btn.setAttribute('aria-label', '로그인 · 회원가입');
     }
     syncBoardNick(u);
   }
@@ -7778,17 +7809,22 @@ window.PARIS_SHOP = {
   }
 
   if (typeof Auth !== 'undefined') {
-    Auth.onChange(function () { renderAcct(); });
+    Auth.onChange(function () { syncBoardNick(Auth.user); });
   }
-  renderAcct();
+  /* Firebase 세션(포인트 계정)이 붙거나 끊길 때마다 칩의 글자를 바꿔 준다.
+     account.js 는 이 스크립트 뒤에 실리므로 load 뒤에 한 번 더 붙인다. */
+  function hookAcct() {
+    try { if (window.ParisAccount && ParisAccount.onChange) ParisAccount.onChange(renderAcct); } catch (e) {}
+    renderAcct();
+  }
+  hookAcct();
+  window.addEventListener('load', hookAcct);
+  window.addEventListener('pageshow', renderAcct);
 
   var acctBtn = $('#cfAcct');
   if (acctBtn) acctBtn.addEventListener('click', function () {
-    var logged = (typeof Auth !== 'undefined' && Auth.user);
-    openView('shop');
-    setTimeout(function () {
-      if (typeof openAuth === 'function') openAuth(logged ? 'mypage' : 'login');
-    }, 40);
+    /* 로그인 전이면 마이페이지의 구글 로그인 게이트로, 로그인 뒤에는 같은 마이페이지로 */
+    window.location.href = '../contract/my/';
   });
 
   /* ---------------- 장바구니 배지 ---------------- */
@@ -8785,8 +8821,8 @@ window.PARIS_SHOP = {
 <script src="../assets/recent-updates.js"></script>
 <script src="../assets/like.js"></script>
 <script src="../assets/play-yard.js"></script>
-<script src="../assets/account.js?v=7"></script>
-<script src="../assets/points.js?v=7.73.1"></script>
+<script src="../assets/account.js?v=10"></script>
+<script src="../assets/points.js?v=7.74"></script>
 <script src="../assets/game-share.js"></script>
 <script src="../assets/site-footer.js"></script>
 <!-- 취지 상세 시트 (v7.4) -->

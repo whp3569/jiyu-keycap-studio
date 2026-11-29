@@ -2,7 +2,9 @@
    ─────────────────────────────────────────────────────────────
    · 비회원 지갑(assets/points.js 의 localStorage 'paris-points')은 그대로 둔다.
      이 파일은 그 위에 '계정' 한 겹을 얹는다: 구글 로그인 → 계정 잔액(서버) → 여러 기기에서 같은 잔액.
-   · 로그인·가입하는 순간, 그 기기의 비회원 잔액을 계정으로 한 번 옮긴다.
+   · 로그인한 뒤, 그 기기의 비회원 잔액을 계정으로 한 번 옮긴다(기기→계정 1회).
+     100P 미만이면 묻지 않고 조용히 더하고, 100P 이상이면 한 번 묻는다(건너뛰면 다음 로그인에 한 번 더).
+     이미 다른 계정에 담긴 기기는 아무 문구도 없이 지나간다.
      기기 식별자와 옮긴 기록을 서버에 남겨, 같은 잔액이 두 번 합쳐지지 않게 한다.
    · 화면: 포인트를 누르면 바텀시트. 비회원에게는 "가입하면 이 포인트가 그대로 넘어간다"를
      하루 한 번만 권한다(가입 뒤에는 '계정에 보관하고 있어요'로 바뀐다).
@@ -58,9 +60,12 @@
     signed_title: '계정에 보관하고 있어요',
     signed_body: '지금 {n}P · 다른 기기에서도 이어져요',
     logout: '로그아웃',
-    merged: '비회원으로 모은 {n}P를 계정으로 옮겼어요',
+    merged: '{n}P를 계정에 더했어요',
     merged_none: '계정으로 이어서 모아요',
-    merged_other: '이 브라우저의 비회원 포인트는 다른 계정에 담겼어요',
+    ask_title: '이 기기에 모아 둔 {n}P가 있어요',
+    ask_body: '이 계정에 더할까요?',
+    ask_yes: '{n}P 받기',
+    ask_no: '나중에',
     hint: '가입하면 이 포인트가 사라지지 않아요',
     event_note: '비회원 포인트로도 신청할 수 있어요. 가입하면 다음에도 이어져요.',
     event_cta: '회원가입',
@@ -215,33 +220,105 @@
     enter();
   }
 
-  /* 로그인한 뒤 한 번: 계정 문서 만들기 + 이 기기의 비회원 잔액 옮기기 + 실시간 구독 */
-  var entered = {};
+  /* ── 로그인한 계정으로 이 기기의 포인트를 옮긴다 ──
+     적으면(100P 미만) 묻지 않고 조용히 더한다. 많으면 한 번 물어본다(이번 방문에 한 번,
+     '나중에'면 다음 로그인에 다시 한 번). 이미 다른 계정에 담긴 가기기면 아무 말도 하지 않는다.
+     같은 포인트가 두 번 더해지지 않는 것은 runMerge 의 기기 기록이 막는다. */
+  var ASK_MIN = 100;
+  var askedThis = {}, deferThis = {}, askEl = null, entered = {};
+
+  /* 이 기기가 이미 다른 계정에 포인트를 담은 적이 있는지 — 있으면 묻지도 않는다 */
+  function deviceTaken(uidNow) {
+    if (!FB || !FB.db || !FB.fs || typeof FB.fs.getDoc !== 'function') return Promise.resolve(null);
+    var f = FB.fs;
+    try {
+      return f.getDoc(f.doc(FB.db, 'deviceMerges/' + deviceId()))
+        .then(function (snap) {
+          var d = (snap && snap.exists && snap.exists()) ? snap.data() : null;
+          return (d && d.firstUid && d.firstUid !== uidNow) ? d.firstUid : null;
+        }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+
   function enter() {
     trace('enter call');
     if (!active()) { trace('enter: no user'); return Promise.resolve(); }
     if (!FB || !FB.db) { trace('enter: fb not ready'); return Promise.resolve(); }
     var uidNow = S.user.uid;
-    trace('enter run ' + uidNow + ' guest=' + guestWallet().balance);
     if (entered[uidNow]) return entered[uidNow];
     var amount = guestWallet().balance;
+    if (amount >= ASK_MIN && !askedThis[uidNow] && !deferThis[uidNow]) {
+      askedThis[uidNow] = true;
+      /* 다른 계정에 담긴 기기면 물어보지 말고 지나간다(곧 runMerge 가 조용히 막는다) */
+      return deviceTaken(uidNow).then(function (owner) {
+        if (owner) return mergeNow(uidNow, amount, false);
+        askMerge(uidNow, amount);
+        return null;
+      });
+    }
+    return mergeNow(uidNow, amount, false);
+  }
+
+  function mergeNow(uidNow, amount, asked) {
+    if (entered[uidNow]) return entered[uidNow];
     entered[uidNow] = runMerge(uidNow, deviceId(), amount).then(function (res) {
       if (!res) return;
       if (res.merged > 0) {
         guestZero();
         try { if (window.ParisPoints && window.ParisPoints.refresh) window.ParisPoints.refresh(); } catch (e) {}
         setBalance(res.balance, res.earned, res.day);
-        toast(copy('merged', res.merged), 4200);
+        if (asked) toast(copy('merged', res.merged), 3200);
       } else if (res.blocked) {
-        setBalance(res.balance, res.earned, res.day);
-        toast(copy('merged_other'), 4200);
+        setBalance(res.balance, res.earned, res.day);   /* 다른 계정에 담긴 기기 — 조용히 지나간다 */
       } else {
         setBalance(res.balance, res.earned, res.day);
       }
       paintAll(); notify(); watch(uidNow); flushOps();
     }).catch(function (err) { setErr('merge', err); delete entered[uidNow]; });
-    trace('enter assigned');
     return entered[uidNow];
+  }
+
+  function closeAsk() {
+    if (askEl && askEl.parentNode) askEl.parentNode.removeChild(askEl);
+    askEl = null;
+  }
+
+  function askMerge(uidNow, amount) {
+    closeAsk();
+    css();
+    var box = document.createElement('section');
+    box.className = 'ps-a-ask';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-labelledby', 'psAskTitle');
+    box.innerHTML =
+      '<p class="ps-a-ask-t" id="psAskTitle">' + esc(copy('ask_title', amount)) + '</p>' +
+      '<p class="ps-a-ask-d">' + esc(copy('ask_body')) + '</p>' +
+      '<div class="ps-a-ask-b">' +
+        '<button type="button" class="ps-a-ask-no" data-ask-no>' + esc(copy('ask_no')) + '</button>' +
+        '<button type="button" class="ps-a-ask-yes" data-ask-yes>' + esc(copy('ask_yes', amount)) + '</button>' +
+      '</div>';
+    /* 카페 모바일은 하단 탭바가 있어 그 위에 올린다 */
+    try {
+      var tb = document.querySelector('.cf-tabs');
+      if (tb && window.innerWidth <= 820) box.style.bottom = 'calc(84px + env(safe-area-inset-bottom))';
+    } catch (e) {}
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest('[data-ask-no]')) {
+        deferThis[uidNow] = true; entered[uidNow] = Promise.resolve();
+        closeAsk();
+        return;
+      }
+      if (t.closest('[data-ask-yes]')) {
+        var b = box.querySelector('[data-ask-yes]');
+        if (b) { b.disabled = true; b.textContent = copy('working'); }
+        closeAsk();
+        mergeNow(uidNow, amount, true);
+      }
+    });
+    document.body.appendChild(box);
+    askEl = box;
+    try { var y = box.querySelector('[data-ask-yes]'); if (y) y.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function runMerge(uidNow, dev, amount) {
@@ -576,7 +653,27 @@
       '  z-index:1500;max-width:min(92vw,420px);padding:11px 16px;border-radius:999px;background:#8F4162;color:#fff;',
       '  font:800 12.5px/1.45 inherit;box-shadow:0 10px 24px -12px rgba(60,20,40,.7);opacity:0;',
       '  transition:opacity .2s,transform .2s;pointer-events:none;text-align:center}',
-      '.ps-a-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}'
+      '.ps-a-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}',
+      '.ps-a-ask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));',
+      '  z-index:1502;width:min(420px,calc(100% - 24px));box-sizing:border-box;padding:15px 16px 13px;',
+      '  border-radius:18px;background:#FFFDF8;color:#33242C;border:1px solid rgba(180,87,122,.22);',
+      '  box-shadow:0 16px 40px -20px rgba(60,20,40,.6);font-family:inherit;text-align:left}',
+      '.ps-a-ask *{box-sizing:border-box}',
+      '.ps-a-ask-t{margin:0;font-size:14px;font-weight:800;line-height:1.45;letter-spacing:-.3px;word-break:keep-all}',
+      '.ps-a-ask-t b{color:#8F4162;font-variant-numeric:tabular-nums}',
+      '.ps-a-ask-d{margin:2px 0 0;font-size:12.5px;color:#7A6470;line-height:1.5}',
+      '.ps-a-ask-b{display:flex;gap:8px;margin:12px 0 0}',
+      '.ps-a-ask-b button{flex:1 1 0;min-height:44px;border-radius:12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}',
+      '.ps-a-ask-b button:focus-visible{outline:2px solid #8F4162;outline-offset:2px}',
+      '.ps-a-ask-yes{border:0;color:#fff;background:linear-gradient(105deg,#D2738F,#8F4162)}',
+      '.ps-a-ask-yes[disabled]{opacity:.7;cursor:default}',
+      '.ps-a-ask-no{border:1px solid #E7DAD2;background:#FFFDF8;color:#6E5C68}',
+      '@media (prefers-color-scheme: dark){',
+      '  .ps-a-ask{background:#221C27;color:#F4EDE6;border-color:#413442}',
+      '  .ps-a-ask-t b{color:#E7A8BE}',
+      '  .ps-a-ask-d{color:#B7AAB1}',
+      '  .ps-a-ask-no{background:#2A232F;border-color:#413442;color:#D9CFC9}',
+      '}',
     ].join('\n');
     document.head.appendChild(st);
   }

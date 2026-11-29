@@ -253,7 +253,19 @@
   }
   function refresh() {
     var u = STORE.user;
-    if (!u || !u.refreshToken) return Promise.resolve(null);
+    if (!u) return Promise.resolve(null);
+    /* 구글 세션 — SDK 가 토큰을 스스로 갱신한다 */
+    if (u.kind === 'google') {
+      if (!FB.user) return Promise.resolve(u.idToken && u.exp > Date.now() + 30000 ? u : null);
+      return FB.user.getIdToken(!!(u.exp && u.exp < Date.now() + 60000)).then(function (t) {
+        if (!STORE.user || STORE.user.kind !== 'google') return null;
+        STORE.user.idToken = t;
+        STORE.user.exp = expOf(t);
+        writeAuth(STORE.user);
+        return STORE.user;
+      }).catch(function () { return null; });
+    }
+    if (!u.refreshToken) return Promise.resolve(null);
     if (u.exp > Date.now() + 30000) return Promise.resolve(u);
     return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(key()), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -266,7 +278,102 @@
       });
     }).catch(function () { return null; });
   }
-  function logout() { writeAuth(null); }
+
+  /* ---------- 구글 로그인 (contract-store.js 와 같은 방식·같은 저장키) ----------
+     이메일 링크는 하루 발송 한도(QUOTA_EXCEEDED)에 걸려 운영자가 못 들어가는 일이 생겨,
+     운영자 화면은 구글 계정 선택 창 하나로 바꿨다(팝업이 막힐 때만 리디렉션). */
+  var FB = { promise: null, mod: null, app: null, auth: null, user: null };
+  var AUTH_SUBS = [];
+  function fireAuth() { for (var i = 0; i < AUTH_SUBS.length; i++) { try { AUTH_SUBS[i](STORE.user); } catch (e) {} } }
+  function expOf(t) {
+    try {
+      var p = String(t || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      var j = JSON.parse(atob(p));
+      return (Number(j.exp) || 0) * 1000;
+    } catch (e) { return Date.now() + 1800000; }
+  }
+  function isInApp() {
+    var ua = String(navigator.userAgent || '');
+    return /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat|Pinterest/i.test(ua);
+  }
+  function loadFB() {
+    if (!STORE.fb) return Promise.reject(new Error('로그인 연결이 아직 없어요.'));
+    if (FB.promise) return FB.promise;
+    var ver = (STORE.acc && STORE.acc.sdk) || '10.12.2';
+    var base = 'https://www.gstatic.com/firebasejs/' + ver + '/';
+    FB.promise = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')])
+      .then(function (m) {
+        var appM = m[0], authM = m[1];
+        var app;
+        try { app = appM.getApp(); } catch (e) { app = appM.initializeApp(STORE.fb); }
+        var auth = authM.getAuth(app);
+        try { auth.languageCode = 'ko'; } catch (e) {}
+        FB.mod = authM; FB.app = app; FB.auth = auth;
+        authM.onAuthStateChanged(auth, onFbUser, function () {});
+        authM.getRedirectResult(auth).then(function (r) { if (r && r.user) onFbUser(r.user); }).catch(function () {});
+        return FB;
+      })
+      .catch(function (e) { FB.promise = null; throw e; });
+    return FB.promise;
+  }
+  function onFbUser(u) {
+    if (!u) {
+      FB.user = null;
+      if (STORE.user && STORE.user.kind === 'google') { writeAuth(null); fireAuth(); }
+      return;
+    }
+    FB.user = u;
+    writeAuth({ kind: 'google', uid: u.uid, email: String(u.email || '').toLowerCase(),
+      name: u.displayName || '', photo: u.photoURL || '', idToken: '', exp: 0 });
+    fireAuth();
+    u.getIdToken().then(function (t) {
+      if (!STORE.user || STORE.user.kind !== 'google') return;
+      STORE.user.idToken = t; STORE.user.exp = expOf(t);
+      writeAuth(STORE.user); fireAuth();
+    }).catch(function () {});
+  }
+  function waitUser(ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        if (STORE.user && STORE.user.kind === 'google' && STORE.user.idToken) return resolve(true);
+        if (Date.now() - t0 > ms) return resolve(!!STORE.user);
+        setTimeout(tick, 250);
+      })();
+    });
+  }
+  function signInGoogle() {
+    return init().then(function () {
+      if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+      return loadFB();
+    }).then(function (fb) {
+      var authM = fb.mod, auth = fb.auth;
+      var provider = new authM.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      if (isInApp()) { return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; }); }
+      return authM.signInWithPopup(auth, provider).then(function () {
+        return waitUser(2500).then(function () { return { ok: true }; });
+      }).catch(function (err) {
+        var code = (err && err.code) || '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return waitUser(2500).then(function (okU) { return okU ? { ok: true } : { cancelled: true }; });
+        }
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
+            code === 'auth/web-storage-unsupported' || code === 'auth/cookie-disabled') {
+          return authM.signInWithRedirect(auth, provider).then(function () { return { redirect: true }; });
+        }
+        return waitUser(3500).then(function (okU) { if (okU) return { ok: true }; throw err; });
+      });
+    });
+  }
+  function preload() { return loadFB().then(function () { return null; }).catch(function () { return null; }); }
+  function onChange(fn) { if (typeof fn === 'function') AUTH_SUBS.push(fn); }
+
+  function logout() {
+    writeAuth(null);
+    try { if (FB.auth && FB.mod) FB.mod.signOut(FB.auth).catch(function () {}); } catch (e) {}
+    fireAuth();
+  }
   function user() { return STORE.user; }
   function isOperator() {
     var u = STORE.user;
@@ -442,7 +549,8 @@
     init: init, get store() { return STORE; }, ROOT: ROOT,
     STATUS: STATUS, MAIL_KIND: MAIL_KIND,
     statusLabel: statusLabel, statusPlan: statusPlan,
-    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator, authError: authError },
+    auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator, authError: authError,
+      signInGoogle: signInGoogle, preload: preload, onChange: onChange },
     save: save, get: get, list: list, mine: mine,
     setStatus: setStatus, setInterview: setInterview, setMemo: setMemo, logMail: logMail, remove: remove,
     mailFor: mailFor, mailToURL: mailToURL, fmtWhen: fmtWhen,

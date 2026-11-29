@@ -44,21 +44,44 @@ h1{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1.25;margi
 h2.sec{font-size:13px;font-weight:800;color:var(--dim);margin:22px 2px 0;letter-spacing:.01em}
 h2.sec:first-of-type{margin-top:14px}
 
-/* ── 로그인 게이트 ── */
-.gate{padding:20px 16px 16px;text-align:center}
-.gate h2{font-family:var(--disp);font-weight:400;font-size:23px;line-height:1.3;margin:0 0 4px;color:var(--ink);letter-spacing:-.4px}
-.gate .lead{font-size:13px;color:var(--dim);margin:0 auto;max-width:300px;line-height:1.7}
-.gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;
-  margin:16px 0 0;border:0;border-radius:15px;background:linear-gradient(105deg,#D2738F,#A94E72 58%,#8F4162);
-  color:#fff;font:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.3px;cursor:pointer;
-  box-shadow:0 10px 20px -12px rgba(143,65,98,.95)}
+/* ── 로그인 게이트 ──
+   위에서부터: 로고 → 한 줄 제목 → 한 줄 설명 → 구글 단추 → 동의 한 칸 → 안내 두 줄 → 약관 링크.
+   구글 단추는 구글 브랜드 가이드의 흰 바탕·회색 테두리·네 색 G 그대로 둔다(사이트 색으로 바꾸지 않는다). */
+body.gated h1,body.gated .sub{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.gate{padding:24px 18px 18px;text-align:center}
+.glogo{display:block;height:26px;width:auto;margin:0 auto;filter:none}
+.gword{display:none;margin:0 auto;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:400;
+  letter-spacing:.24em;line-height:1.2;color:var(--ink);border-bottom:1px solid var(--rose);padding:0 2px 4px}
+@media (prefers-color-scheme: dark){
+  .glogo{display:none}
+  .gword{display:inline-block}
+}
+.gate h2{font-family:var(--disp);font-weight:400;font-size:21px;line-height:1.35;margin:14px 0 4px;color:var(--ink);letter-spacing:-.4px}
+.gate .lead{font-size:12.5px;color:var(--dim);margin:0 auto;max-width:300px;line-height:1.7}
+.gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;
+  margin:22px 0 0;padding:0 16px;border:1px solid #DADCE0;border-radius:10px;background:#fff;
+  color:#1F1F1F;font-family:var(--ps-body,-apple-system,BlinkMacSystemFont,sans-serif);
+  font-size:15px;font-weight:600;letter-spacing:-.2px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(60,64,67,.12);transition:background .15s ease,border-color .15s ease}
+.gbtn:hover{background:#F8F9FA;border-color:#C8CCD0}
+.gbtn:active{background:#F1F3F4}
 .gbtn:disabled{opacity:.75;cursor:default}
-.gbtn .gmark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 26px;
-  border-radius:50%;background:#fff;font-weight:900;font-size:15px;color:#4285F4;line-height:1}
-.gbtn .spin{display:none;width:15px;height:15px;flex:0 0 15px;border:2px solid rgba(255,255,255,.45);
-  border-top-color:#fff;border-radius:50%;animation:pgs .7s linear infinite}
+.gbtn .gm{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 20px}
+.gbtn .gm svg{display:block;width:100%;height:100%}
+.gbtn .spin{display:none;width:16px;height:16px;flex:0 0 16px;border:2px solid rgba(60,64,67,.25);
+  border-top-color:#1F1F1F;border-radius:50%;animation:pgs .7s linear infinite}
 .gbtn.busy .spin{display:inline-block}
-.gbtn.busy .gmark{display:none}
+.gbtn.busy .gm{display:none}
+@media (prefers-color-scheme: dark){
+  .gbtn{background:#131314;border-color:#5F6368;color:#E3E3E3;box-shadow:none}
+  .gbtn:hover{background:#1E1E20;border-color:#7A7F84}
+  .gbtn:active{background:#26262A}
+}
+.gnote{font-size:11.5px;color:var(--dim);margin:14px 0 0;line-height:1.7}
+.glinks{font-size:11.5px;color:var(--dim);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.glinks a{color:var(--deep);font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;min-height:32px;padding:0 3px}
+.glinks .sep{color:var(--line2);padding:0 2px}
 @keyframes pgs{to{transform:rotate(360deg)}}
 .msg{font-size:12.5px;font-weight:700;color:#C0456A;min-height:0;margin:10px 0 0;line-height:1.6}
 .msg.ok{color:#3F6B55}
@@ -79,9 +102,13 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 .wide{width:100%}
 .tiny{font-size:11px;color:var(--dim);margin:10px 0 0;line-height:1.6}
 .tiny a{color:var(--deep);font-weight:700;text-decoration:underline}
-.consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:11px 12px;text-align:left;
+.consent{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;padding:10px 12px;text-align:left;
   border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:11.5px;line-height:1.6;color:var(--ink2)}
-.consent input{width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;accent-color:#8F4162}
+.consent input{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;
+  border:1.5px solid var(--line2);border-radius:5px;background:var(--field);cursor:pointer}
+.consent input:checked{border-color:#8F4162;background:#8F4162 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.8 6.3 4.7 9.2 10.3 3.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px 13px no-repeat}
+.consent input:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+@media (prefers-color-scheme: dark){ .consent input:checked{border-color:#C97C99;background-color:#C97C99} }
 .consent b{color:var(--ink)}
 .consent a{color:var(--deep);font-weight:800;text-decoration:underline}
 .consent.bad{border-color:#D98BA6;box-shadow:0 0 0 3px rgba(180,87,122,.12)}
@@ -94,6 +121,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 .me-txt{min-width:0;flex:1 1 auto}
 .me-txt b{display:block;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me-txt span{display:block;font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-txt .me-role{font-size:11.5px;font-weight:800;color:var(--deep);margin-top:3px;letter-spacing:-.1px}
 .out{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--field);
   color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 
@@ -167,21 +195,23 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 
   <!-- ── 로그인 게이트 (로그인 전) ── -->
   <section id="gate" class="card gate" hidden>
-    <h2>구글 계정으로 이어서 봐요</h2>
-    <p class="lead">계약서·지원 상태·포인트가 계정에 담겨, 폰을 바꿔도 그대로 남아요.</p>
+    <img class="glogo" src="../../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="114" height="26">
+    <span class="gword" aria-hidden="true">PARIS STUDIO</span>
+    <h2>반가워요, 파리 스튜디오입니다</h2>
+    <p class="lead">내 계약서·지원 상태·포인트를 한곳에서 봅니다</p>
     <button class="gbtn" type="button" id="google">
-      <span class="gmark" aria-hidden="true">G</span>
+      <span class="gm" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
       <span class="spin" aria-hidden="true"></span>
-      <span id="gbLabel">구글 계정으로 계속하기</span>
+      <span id="gbLabel">Google로 계속하기</span>
     </button>
     <label class="consent" id="consentBox">
       <input type="checkbox" id="consentChk">
-      <span><b>회원 계정 만들기에 동의합니다.</b> 구글 계정으로 회원 계정을 만들고, 지원·계약·주문 내역 관리를 위해 이름·이메일을 이용합니다.<br>
-        이름·이메일만 쓰고 탈퇴하면 지체 없이 파기해요 · 동의는 언제든 철회할 수 있어요 · <a href="../../privacy/">개인정보처리방침</a></span>
+      <span><b>[필수]</b> 회원 계정 만들기에 동의해요. 이름·이메일만 쓰고, 탈퇴하면 바로 파기합니다.</span>
     </label>
     <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
     <p class="msg ok" id="authHint" role="status" hidden></p>
-    <p class="tiny">로그인하면 구글 계정의 이름·이메일만 받아요. <a href="../../privacy/">개인정보처리방침</a></p>
+    <p class="gnote">처음이면 이 단추로 회원가입까지 함께 됩니다<br>별도 가입 절차가 없어요</p>
+    <p class="glinks"><a href="../../terms/">이용약관</a><span class="sep" aria-hidden="true">·</span><a href="../../privacy/">개인정보처리방침</a><span class="sep" aria-hidden="true">·</span><a href="../../contact/">문의</a></p>
   </section>
 
   <!-- ── 마이페이지 (로그인 후) ── -->
@@ -189,7 +219,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     <!-- ① 내 정보 -->
     <div class="card me" id="meCard">
       <span class="ava" id="ava" aria-hidden="true"></span>
-      <div class="me-txt"><b id="meName">내 계정</b><span id="meEmail"></span></div>
+      <div class="me-txt"><b id="meName">내 계정</b><span id="meEmail"></span><span class="me-role" id="meRole" hidden></span></div>
       <button class="out" id="logout" type="button">로그아웃</button>
     </div>
 
@@ -204,7 +234,6 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     <h2 class="sec" id="docHead" hidden>내 계약서 · 견적서</h2>
     <div id="list" hidden></div>
     <p class="msg" id="listMsg" hidden></p>
-    <p class="emptyline" id="nothing" hidden>계약이나 지원 내역이 생기면 여기에서 확인할 수 있어요.</p>
 
     <!-- ④ 포인트 잔액 -->
     <h2 class="sec">포인트</h2>
@@ -222,13 +251,17 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       <span class="go">열기 ›</span>
     </a>
     <p class="emptyline" id="badgeReq" hidden>영업 담당자에게 계정 연결을 요청해 주세요.</p>
+
+    <!-- 내역이 없을 때의 한 줄 — 직원 코드가 있는 계정에만 -->
+    <p class="emptyline" id="nothing" hidden>계약이나 지원 내역이 생기면 여기에서 확인할 수 있어요.</p>
   </section>
 
-  <p class="foot"><a href="../">계약서 만들기</a>·<a href="../view/">계약서 보기</a>·<a href="../../contact/">문의</a></p>
+  <!-- 계약서 작성·보기 — 직원 코드가 있는 계정에만 -->
+  <p class="foot" id="footLinks" hidden><a href="../">계약서 만들기</a>·<a href="../view/">계약서 보기</a>·<a href="../../contact/">문의</a></p>
 </main>
 <div id="printArea"></div>
 
-<script src="../../assets/points.js?v=2.2"></script>
+<script src="../../assets/points.js?v=7.74"></script>
 <script src="../../assets/contract-store.js?v=7.98"></script>
 <script>
 (function () {
@@ -236,7 +269,8 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   var PC = window.ParisContracts;
   var $ = function (id) { return document.getElementById(id); };
   function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
-  function view(logged) { $('gate').hidden = !!logged; $('hub').hidden = !logged; }
+  function view(logged) { $('gate').hidden = !!logged; $('hub').hidden = !logged;
+    document.body.classList.toggle('gated', !logged); }
 
   /* ---------- ① 내 정보 ---------- */
   function paintMe(u) {
@@ -254,12 +288,15 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     }
   }
 
-  /* ---------- ③ 내 계약서·견적서 ---------- */
-  var HAVE = { docs: 0, apps: 0 };
+  /* 내역(계약·지원)이 없을 때의 한 줄은 직원 코드가 있는 계정에만 — 판정은 reps[] 한 곳 */
+  var HAVE = { docs: 0, apps: 0 }, IS_REP = false;
   function updateEmpty() {
     var el = $('nothing');
-    if (el) el.hidden = !!(HAVE.docs || HAVE.apps);
+    if (el) el.hidden = !(IS_REP && !HAVE.docs && !HAVE.apps);
   }
+  function repActive(rep) { return !!(rep && rep.active !== false); }
+
+  /* ---------- ③ 내 계약서·견적서 ---------- */
   async function paintDocs() {
     var items = [];
     try { items = await PC.mine(); }
@@ -348,37 +385,60 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     } catch (e) { /* 규칙·연결 문제 — 화면은 숨긴 채로 둔다 */ }
   }
 
-  /* ---------- ⑤ 내 명함 — 영업자 명단(data/sales.config.json)에 이 계정 이메일이 있을 때만 ---------- */
-  var SALES = null;
+  /* ---------- ⑤ 내 명함 — 영업자 명단(data/sales.config.json)에 이 계정 이메일·uid 가 있을 때만 ----------
+     직함·회사 코드는 이 사람 것이 한 번만 보인다: 내 정보 카드에 '대표 · P3375', 명함 카드에는 이름만.
+     할인율·등급표는 어떤 화면에도 적지 않는다(계약서 작성 화면에서만 자동 적용). */
+  var SALES = null, SALES_WAIT = null;
+  function loadSales() {
+    if (SALES) return Promise.resolve(SALES);
+    if (SALES_WAIT) return SALES_WAIT;
+    SALES_WAIT = fetch('../../data/sales.config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (j) { SALES = j || {}; SALES_WAIT = null; return SALES; });
+    return SALES_WAIT;
+  }
+  function myRep(u) {
+    if (!u || !u.email) return null;
+    var email = String(u.email).toLowerCase();
+    return (SALES.reps || []).filter(function (x) {
+      if (!x) return false;
+      var byMail = !!email && String(x.email || '').toLowerCase() === email;
+      var byUid = !!(u.uid && x.uid && String(x.uid) === String(u.uid));
+      return byMail || byUid;
+    })[0] || null;
+  }
+  function paintRole(u) {
+    var el = $('meRole');
+    var rep = myRep(u);
+    IS_REP = repActive(rep);
+    if (el) {
+      var line = rep ? [rep.title, rep.code].filter(Boolean).join(' · ') : '';
+      el.textContent = line;
+      el.hidden = !line;
+    }
+    var foot = $('footLinks');
+    if (foot) foot.hidden = !IS_REP;
+    updateEmpty();
+  }
   async function paintBadge(u) {
     var head = $('badgeHead'), card = $('badgeCard');
     if (head) head.hidden = true;
     if (card) card.hidden = true;
     if ($('badgeReq')) $('badgeReq').hidden = true;
+    if ($('badgeTier')) { $('badgeTier').hidden = true; $('badgeTier').textContent = ''; }
     if (!u || !u.email) return;
-    if (!SALES) {
-      try {
-        var r = await fetch('../../data/sales.config.json', { cache: 'no-store' });
-        SALES = r.ok ? await r.json() : {};
-      } catch (e) { SALES = {}; }
-    }
-    var email = String(u.email).toLowerCase();
-    var mine = (SALES.reps || []).filter(function (x) {
-      if (!x) return false;
-      var byMail = !!email && String(x.email || '').toLowerCase() === email;
-      var byUid = !!(u.uid && x.uid && String(x.uid) === String(u.uid));
-      return byMail || byUid;
-    })[0];
+    await loadSales();
+    var mine = myRep(u);
     if (!mine) return;
     if (mine.active === false) {                      /* 명단에 있지만 쉬는 중 — 안내 한 줄만 */
       if ($('badgeReq')) $('badgeReq').hidden = false;
       return;
     }
     var rep = mine;
-    var tier = (SALES.tiers || []).filter(function (t) { return t && t.id === rep.tier; })[0];
-    if ($('badgeMeta')) $('badgeMeta').textContent = [rep.name, rep.title, rep.code].filter(Boolean).join(' · ');
+    /* 직함·코드는 위 '내 정보' 카드가 이미 보여 준다 — 명함 카드에는 이름만 */
+    if ($('badgeMeta')) $('badgeMeta').textContent = rep.name || '온라인 사원증';
     if ($('badgeName')) $('badgeName').textContent = '온라인 사원증 · 명함';
-    if ($('badgeTier') && tier) { $('badgeTier').textContent = '등급 ' + (tier.name || ''); $('badgeTier').hidden = false; }
     if (head) head.hidden = false;
     if (card) card.hidden = false;
   }
@@ -402,8 +462,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     /* 동의한 적이 있는 기기에서는 동의 칸을 다시 보여 주지 않는다(로그아웃 뒤에도) */
     $('consentBox').hidden = PC.auth.consent.given();
     if (!u) { lastEmail = ''; $('list').innerHTML = ''; $('listMsg').hidden = true;
-      $('list').hidden = true; $('docHead').hidden = true; $('nothing').hidden = true;
-      HAVE.docs = 0; HAVE.apps = 0;
+      $('list').hidden = true; $('docHead').hidden = true;
+      if ($('meRole')) { $('meRole').hidden = true; $('meRole').textContent = ''; }
+      if ($('footLinks')) $('footLinks').hidden = true;
+      if ($('nothing')) $('nothing').hidden = true;
+      IS_REP = false; HAVE.docs = 0; HAVE.apps = 0;
       if ($('badgeHead')) $('badgeHead').hidden = true;
       if ($('badgeCard')) $('badgeCard').hidden = true;
       $('appCard').hidden = true; $('apHead').hidden = true; paintPts(); return; }
@@ -413,6 +476,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       if (!fresh) { PC.auth.logout().then(function () { render(null); }); return; }
       paintDocs();
       paintApps(fresh);
+      loadSales().then(function () { paintRole(fresh); });
       paintBadge(fresh);
       paintPts();
     });
@@ -476,12 +540,18 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     } finally {
       busy = false;
       b.disabled = false; b.classList.remove('busy');
-      $('gbLabel').textContent = '구글 계정으로 계속하기';
+      $('gbLabel').textContent = 'Google로 계속하기';
     }
   });
 
   $('logout').addEventListener('click', function () {
     PC.auth.logout().then(function () { render(null); });
+  });
+
+  /* 동의를 체크하면 안내 문구·붉은 테두리를 바로 거둔다 */
+  $('consentChk').addEventListener('change', function () {
+    $('consentBox').classList.remove('bad');
+    if ($('authMsg').textContent) msg($('authMsg'), '');
   });
 
   boot();
