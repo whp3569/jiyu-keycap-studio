@@ -62,7 +62,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='6' width='60' height='56' rx='16' fill='%238F4162'/%3E%3Crect x='2' y='2' width='60' height='52' rx='16' fill='%23B4577A'/%3E%3Cpath fill='%23FBF4EA' fill-rule='evenodd' d='M22 14h10a10.6 10.6 0 0 1 0 21.2H22zm0 21.2h7V47h-7zM29 20.4h3.4a4.4 4.4 0 0 1 0 8.8H29z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 /* ==========================================================================
    파리(PARIS) — 디자인 토큰 (다섯 페이지 공통)
@@ -3239,6 +3239,7 @@ body.cf-locked{overflow:hidden}
 <link rel="stylesheet" href="../viewswitch.css">
 <link rel="stylesheet" href="../assets/dark.css">
 <link rel="stylesheet" href="../assets/cinema-player.css">
+<link rel="stylesheet" href="../assets/cafe-home.css">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/cafe/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"PARIS STUDIO","url":"https://whp3569.github.io/jiyu-keycap-studio/","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"파리(PARIS) 목동점","telephone":"+82-10-8182-3375","contactPoint":{"@type":"ContactPoint","telephone":"+82-10-8182-3375","contactType":"sales","availableLanguage":["ko","en"]}}}
@@ -3275,15 +3276,16 @@ body.cf-locked{overflow:hidden}
   </header>
 
   <!-- ================= 섹션 바로가기 (웹: 상단 / 모바일: 하단 탭바) ================= -->
-  <nav class="cf-tabs" aria-label="섹션 바로가기">
-    <button class="cf-tab on" type="button" data-scroll="game" aria-current="true"><span class="em" aria-hidden="true">🎹</span>파리 피아노</button>
-    <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>굿즈 샵</button>
+  <nav class="cf-tabs" aria-label="섹션 바로가기 — 지금 있는 곳이 표시됩니다">
+    <button class="cf-tab on" type="button" data-scroll="home" aria-current="true"><span class="em" aria-hidden="true">☕</span>홈</button>
+    <button class="cf-tab" type="button" data-scroll="today"><span class="em" aria-hidden="true">🎮</span>놀이</button>
+    <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>메뉴·판매</button>
     <button class="cf-tab" type="button" data-scroll="board"><span class="em" aria-hidden="true">💬</span>파리 보드</button>
-    <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>파리 시네마</button>
-    <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>파리 라이브</button>
+    <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>시네마</button>
+    <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>라이브</button>
     <a class="cf-tab" href="../brand/"><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
     <a class="cf-tab" href="../badge/"><span class="em" aria-hidden="true">🪪</span>명함</a>
-    <a class="cf-tab" href="../partners/"><span class="em" aria-hidden="true">🧑‍💼</span>담당자 확인</a>
+    <a class="cf-tab" href="../partners/"><span class="em" aria-hidden="true">🧑‍💼</span>담당자</a>
   </nav>
 
   <!-- ================= 본문(한 페이지 스크롤) ================= -->
@@ -3291,44 +3293,47 @@ body.cf-locked{overflow:hidden}
 
     <div class="cf-scroll" id="cfScroll">
 
-      <!-- ① 키캡 플레이 -->
-      <section class="cf-sec cf-sec-hero" id="sec-game" aria-label="키캡 플레이">
+      <!-- ① 파리 카페 홈 — 첫 화면 (2026-11-29 개편: 히어로 → 오늘의 놀이 → 메뉴·판매 → 공지 → 대표 인사) -->
+      <section class="cf-sec cf-sec-home" id="sec-home" aria-label="파리 카페 홈">
+        <a id="home" class="cf-anchor" aria-hidden="true"></a>
+        <div class="cfh-hero">
+          <div class="cfh-top">
+            <span class="cfh-mascot"><img src="mascot-hi.svg" alt="" width="76" height="73" aria-hidden="true"></span>
+            <span class="cfh-store"><b>파리(PARIS) 목동점</b><em><span class="cfh-dot" aria-hidden="true"></span>매일 08:00 – 21:00</em></span>
+          </div>
+          <div class="cfh-bubble" id="cfhBubble" role="note" hidden>
+            <span class="cfh-bubble-tx"><b>처음 오셨나요?</b> 저는 말랑이예요. 놀이는 <b>오늘의 놀이</b>에서, 메뉴는 <b>메뉴·판매</b>에서 골라 보세요.</span>
+            <button class="cfh-bubble-x" type="button" id="cfhBubbleX" aria-label="안내 닫기">✕</button>
+          </div>
+          <h1 class="cfh-h1" id="cfHeroH1">만지고, 놀고, 한 잔 하는 목동의 작은 카페</h1>
+          <p class="cfh-sub" id="cfHeroSub">말랑 키캡으로 놀고, 가게에 쓸 화면과 게임을 직접 눌러 볼 수 있어요.</p>
+          <div class="cfh-cta">
+            <a class="cfh-go" href="#today" data-cfh-go="today"><span aria-hidden="true">🎮</span>오늘의 놀이 보기<span aria-hidden="true">↓</span></a>
+            <a class="cfh-go ghost" href="#shop" data-cfh-go="shop"><span aria-hidden="true">🛍️</span>메뉴·판매</a>
+            <a class="cfh-go ghost" href="#greet" data-cfh-go="greet"><span aria-hidden="true">👋</span>대표 인사</a>
+          </div>
+          <p class="cfh-line"><span aria-hidden="true">📍</span> 서울 양천구 목동중앙북로 33-20, 1층 2호<span class="cfh-line-sep" aria-hidden="true">·</span>☎ 010-8182-3375</p>
+        </div>
+      </section>
+
+      <!-- ② 오늘의 놀이 -->
+      <section class="cf-sec" id="sec-today" aria-label="오늘의 놀이">
+        <a id="today" class="cf-anchor" aria-hidden="true"></a>
         <a id="game" class="cf-anchor" aria-hidden="true"></a>
-        <div class="cf-hero">
-          <div class="cf-hero-tx">
-            <span class="cf-kicker" id="cfHeroKicker">PARIS × KEYCAP</span>
-            <h1 class="cf-h1" id="cfHeroH1">톡톡, 소리가 되는 카페</h1>
-            <p class="cf-h1sub" id="cfHeroSub">키캡을 눌러 놀고, 후기를 읽고, 굿즈를 골라 보세요.</p>
-            <div class="cf-hero-badges" id="cfHeroBadges" aria-hidden="true">
-              <span>🎹 놀이 3가지</span><span>🎵 피아노 32곡</span><span>🪙 포인트 적립</span>
-            </div>
-            <button class="cf-shareband" type="button" data-ps-share="piano" aria-haspopup="dialog"
-                    aria-label="친구에게 파리 놀이 공유하기 — 보낸 사람도 받은 사람도 1,000포인트">
-              <span class="cf-sb-ic" aria-hidden="true">💬</span>
-              <span class="cf-sb-tx"><b>친구에게 보내면 나도, 친구도 +1,000P</b>
-                <span>카톡으로 보내면 그 놀이가 바로 열려요</span></span>
-              <span class="cf-sb-go">공유하기</span>
-            </button>
-            <a class="cf-hero-play" href="../piano/" aria-label="파리 피아노 바로 플레이">
-              <span class="shot"><img src="shots/game-home-piano.jpg" alt="파리 피아노 건반을 누르는 게임 시작 화면"><span class="pl" aria-hidden="true">▶</span></span>
-              <span class="tx"><b>파리 피아노</b>
-                <i>동요·클래식 32곡 · 진도 게이지 · 매장 모드</i></span>
-              <span class="go">바로 플레이</span>
-            </a>
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2>오늘의 놀이</h2>
+            <p>매장에서 바로 되는 것 — 누르면 열려요</p>
           </div>
-          <!-- 취지 — 목록은 요약 카드, 누르면 원래 그림을 그대로 (v7.4) -->
-          <div class="cf-about-mini">
-            <button class="cf-am-card" type="button" id="cfAboutOpen" aria-haspopup="dialog" aria-controls="cfAboutSheet">
-              <span class="cf-am-thumb" aria-hidden="true">
-                <img src="why-paris-studio.png" width="1080" height="1350" alt="" loading="lazy">
-              </span>
-              <span class="cf-am-tx">
-                <b>만들고, 연결하고, 키웁니다</b>
-                <em>작은 가게의 홈페이지·콘텐츠·촬영·교육</em>
-              </span>
-              <span class="cf-am-go" aria-hidden="true">›</span>
-            </button>
-          </div>
+          <a class="cf-more" href="../links/">전체 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="cfh-plays">
+          <a class="cfh-play" href="../piano/"><span class="em" aria-hidden="true">🎹</span><b>파리 피아노</b><i>동요·클래식 32곡</i></a>
+          <a class="cfh-play" href="../karaoke/"><span class="em" aria-hidden="true">🎤</span><b>파리 노래방</b><i>반주에 맞춰 한 곡</i></a>
+          <a class="cfh-play" href="../yut/"><span class="em" aria-hidden="true">🪵</span><b>윷놀이</b><i>2~4명 한 기기</i></a>
+          <a class="cfh-play" href="../omok/"><span class="em" aria-hidden="true">⚫</span><b>오목</b><i>한 판 5분</i></a>
+          <a class="cfh-play" href="../ladder/"><span class="em" aria-hidden="true">🎢</span><b>사다리</b><i>순서 정하기</i></a>
+          <a class="cfh-play" href="../keycap/"><span class="em" aria-hidden="true">🍓</span><b>말랑 키캡</b><i>눌러 보기</i></a>
         </div>
         <div class="cf-gamecard">
           <div class="cf-gamecard-bar">
@@ -3345,7 +3350,86 @@ body.cf-locked{overflow:hidden}
             <iframe id="gameFrame" src="../piano/?embed=1" title="파리 피아노 플레이" allow="autoplay" loading="lazy"></iframe>
           </div>
         </div>
+        <button class="cf-shareband" type="button" data-ps-share="piano" aria-haspopup="dialog"
+                aria-label="친구에게 파리 놀이 공유하기 — 보낸 사람도 받은 사람도 1,000포인트">
+          <span class="cf-sb-ic" aria-hidden="true">💬</span>
+          <span class="cf-sb-tx"><b>친구에게 보내면 나도, 친구도 +1,000P</b>
+            <span>카톡으로 보내면 그 놀이가 바로 열려요</span></span>
+          <span class="cf-sb-go">공유하기</span>
+        </button>
         <div class="ad-slot ad-home-mid" data-ad-slot="home-mid" hidden></div>
+      </section>
+
+      <!-- ③ 메뉴·판매 -->
+      <section class="cf-sec" id="sec-shop" aria-label="메뉴·판매">
+        <a id="shop" class="cf-anchor" aria-hidden="true"></a>
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2 id="cfShopTitle">메뉴 · 판매</h2>
+            <p id="cfShopSub">오늘 13시 전 주문 · 매장 픽업 15분</p>
+          </div>
+          <a class="cf-more" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="cfh-prices">
+          <a class="cfh-price" href="../keycap/"><b>말랑 키캡</b><i>1개부터 · 5테마</i><em>8,800원부터</em></a>
+          <a class="cfh-price" href="../price/"><b>명함 · 인쇄</b><i>200매 · 첫 제작 지원</i><em>12,000원부터</em></a>
+          <a class="cfh-price" href="../contact/"><b>매장 모드</b><i>우리 가게 게임 화면</i><em>협의</em></a>
+        </div>
+        <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
+        <div class="cf-prods" id="cfShopCards"><p class="cfh-loading"><img src="mascot-neutral.svg" alt="" width="30" height="29" aria-hidden="true"> 굿즈를 불러오는 중…</p></div>
+        <a class="cf-moreline" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
+
+        <!-- 공모전 바로 가기 — 게임 카드·굿즈 샵 아래 (2026-11-29) -->
+        <a class="cf-contest" href="../contest/">
+          <span class="cf-contest-em" aria-hidden="true">★</span>
+          <span class="cf-contest-tx">
+            <b>내가 만든 게임, 공모전에 내 볼까요?</b>
+            <span>지유도 냈어요. 상이 걸려 있고, 누구나 낼 수 있어요.</span>
+          </span>
+          <span class="cf-contest-go" aria-hidden="true">보러 가기 →</span>
+        </a>
+      </section>
+
+      <!-- ④ 공지 -->
+      <section class="cf-sec" id="sec-notice" aria-label="공지">
+        <a id="notice" class="cf-anchor" aria-hidden="true"></a>
+        <div class="cf-sechead">
+          <div class="cf-sectx">
+            <h2>공지</h2>
+            <p>매장에서 꼭 알아 두실 것</p>
+          </div>
+          <a class="cf-more" href="../changelog/">바뀐 것 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="cfh-notice" data-cafe-notice>
+          <li class="cfh-notice-skel">공지를 불러오는 중…</li>
+        </ul>
+      </section>
+
+      <!-- ⑤ 대표 인사 -->
+      <section class="cf-sec" id="sec-greet" aria-label="대표 인사">
+        <a id="greet" class="cf-anchor" aria-hidden="true"></a>
+        <div class="cfh-greet" data-cafe-greeting>
+          <img class="cfh-gm" src="mascot-wave.svg" alt="" width="54" height="52" loading="lazy" aria-hidden="true">
+          <div class="cfh-gbody">
+            <p class="cfh-gk">대표 인사</p>
+            <blockquote class="cfh-gtx" data-cafe-greeting-text>인사말을 불러오는 중…</blockquote>
+            <p class="cfh-sign" data-cafe-greeting-sign>— 파리(PARIS) 목동점</p>
+            <div class="cfh-glinks">
+              <a href="../about/greeting/">인사말 전문 보기 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+        <!-- 취지 — 파리 스튜디오가 하는 일 (누르면 상세 시트, v7.4) -->
+        <button class="cf-am-card" type="button" id="cfAboutOpen" aria-haspopup="dialog" aria-controls="cfAboutSheet">
+          <span class="cf-am-thumb" aria-hidden="true">
+            <img src="why-paris-studio.png" width="1080" height="1350" alt="" loading="lazy">
+          </span>
+          <span class="cf-am-tx">
+            <b>만들고, 연결하고, 키웁니다</b>
+            <em>작은 가게의 홈페이지·콘텐츠·촬영·교육</em>
+          </span>
+          <span class="cf-am-go" aria-hidden="true">›</span>
+        </button>
       </section>
 
       <!-- ★ 놀이 순위 — 사람들이 실제로 연 게임 (v7.50, Firestore 집계) -->
@@ -3361,30 +3445,6 @@ body.cf-locked{overflow:hidden}
         <div class="cf-rank" data-stats-rank>
           <p class="cf-rank-foot">불러오는 중…</p>
         </div>
-      </section>
-
-      <section class="cf-sec" id="sec-shop" aria-label="MD 추천 상품">
-        <a id="shop" class="cf-anchor" aria-hidden="true"></a>
-        <div class="cf-sechead">
-          <div class="cf-sectx">
-            <h2 id="cfShopTitle">파리 굿즈 샵</h2>
-            <p id="cfShopSub">오늘 13시 전 주문 · 매장 픽업 15분</p>
-          </div>
-          <a class="cf-more" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="ad-slot ad-shop" data-ad-slot="shop-top" hidden></div>
-        <div class="cf-prods" id="cfShopCards"></div>
-        <a class="cf-moreline" href="../shop/">굿즈 샵 열기 <span aria-hidden="true">→</span></a>
-
-        <!-- 공모전 바로 가기 — 게임 카드·굿즈 샵 아래 (2026-11-29) -->
-        <a class="cf-contest" href="../contest/">
-          <span class="cf-contest-em" aria-hidden="true">★</span>
-          <span class="cf-contest-tx">
-            <b>내가 만든 게임, 공모전에 내 볼까요?</b>
-            <span>지유도 냈어요. 상이 걸려 있고, 누구나 낼 수 있어요.</span>
-          </span>
-          <span class="cf-contest-go" aria-hidden="true">보러 가기 →</span>
-        </a>
       </section>
 
 
@@ -3593,6 +3653,17 @@ body.cf-locked{overflow:hidden}
         <p class="sg-note">이 사이트 <b><span data-ver-label>v7.0</span> · <span data-ver-date>2026-11-29</span> 기준 최신</b>. 기준일 이후로 고친 내용이 있으면 주소 뒤 판 번호(예: ?v=7.0)로 구분합니다. 문의 박현욱 · 010-8182-3375</p>
       </div>
     </details>
+
+      <!-- ⑥ 어디서든 돌아오기 · 전체 메뉴 -->
+      <section class="cf-sec cfh-exit" id="sec-exit" aria-label="돌아가기와 전체 메뉴">
+        <h2>여기서 나가기</h2>
+        <div class="cfh-exit-row">
+          <a class="cfh-go" href="#home" data-cfh-go="home"><span aria-hidden="true">☕</span>카페 홈 맨 위로</a>
+          <a class="cfh-go ghost" href="../links/"><span aria-hidden="true">🗺️</span>전체 메뉴</a>
+          <a class="cfh-go ghost" href="../"><span aria-hidden="true">🏷️</span>PARIS STUDIO — 만드는 곳</a>
+        </div>
+        <p class="cfh-exit-note">다른 화면에 들어가도 왼쪽 아래 <b>☕ 카페 홈</b> 단추로 언제든 이리로 돌아올 수 있어요.</p>
+      </section>
 
       <div class="cf-endnote">
         <b>PARIS STUDIO · 파리(PARIS) 목동점</b>
@@ -4068,12 +4139,15 @@ body.cf-locked{overflow:hidden}
 
   <!-- ================= 푸터 ================= -->
   <footer class="cf-foot">
-    <div class="cf-foot-grid">
-      <div class="fi store"><span class="k">지점</span><span class="v">파리(PARIS) 목동점</span></div>
-      <div class="fi addr"><span class="k">주소</span><span class="v">서울 양천구 목동중앙북로 33-20, 1층 2호</span></div>
-      <div class="fi hours"><span class="k">운영</span><span class="v">매일 08:00 – 21:00</span></div>
-      <div class="fi tel"><span class="k">문의</span><span class="v">010-8182-3375</span></div>
-    </div>
+    <p class="cf-foot-info">
+      <span class="fi store"><b class="k">지점</b>파리(PARIS) 목동점</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi hours"><b class="k">운영</b>매일 08:00 – 21:00</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi addr"><b class="k">주소</b>서울 양천구 목동중앙북로 33-20, 1층 2호</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="fi tel"><b class="k">문의</b>010-8182-3375</span>
+    </p>
     <div class="cf-foot-meta">
       <span>대표 박현욱</span><span class="sep" aria-hidden="true"></span>
       <span>사업자등록번호 339-67-00629</span><span class="sep" aria-hidden="true"></span>
@@ -6982,13 +7056,14 @@ window.PARIS_SHOP = {
   }
 
   function scrollToSec(k) {
+    if (k === 'game') k = 'today';   /* 옛 이름 — '파리 피아노' 탭은 이제 '놀이' 섹션이다 */
     closeViews();
     var sec = document.getElementById('sec-' + k);
     if (!sec || !scroller) return;
     /* offsetTop은 offsetParent 기준이라 스크롤 컨테이너와 어긋난다 → 좌표로 계산.
-       '파리 피아노' 탭은 섹션 맨 위(히어로)가 아니라 실제 게임 화면(.cf-gamecard)으로 내려간다. (2026-11-29)
+       '놀이' 탭은 섹션 맨 위가 아니라 실제 게임 화면(.cf-gamecard)으로 내려간다. (2026-11-29)
        아이폰에서 smooth 이동이 무시되는 경우가 있어, 안 움직였으면 직접 옮긴다. */
-    var target = (k === 'game') ? (sec.querySelector('.cf-gamecard') || sec) : sec;
+    var target = (k === 'today') ? (sec.querySelector('.cf-gamecard') || sec) : sec;
     function where() {
       return Math.max(0, target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 10);
     }
@@ -7013,18 +7088,32 @@ window.PARIS_SHOP = {
     b.addEventListener('click', function () { scrollToSec(b.dataset.scroll); });
   });
 
-  /* 스크롤 위치에 따라 탭 표시 */
-  var secs = ['game', 'shop', 'board', 'video', 'live', 'now', 'partner'].map(function (k) { return document.getElementById('sec-' + k); }).filter(Boolean);
+  /* 첫 화면의 큰 단추(오늘의 놀이 · 메뉴·판매 · 대표 인사 · 카페 홈 맨 위로)도 같은 이동 */
+  $$('[data-cfh-go]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      scrollToSec(a.dataset.cfhGo);
+    });
+  });
+
+  /* 스크롤 위치에 따라 탭 표시 — 지금 어디에 있는지 화면 위에 보이게 */
+  var secs = ['home', 'today', 'shop', 'notice', 'greet', 'rank', 'board', 'video', 'live', 'now', 'partner'].map(function (k) { return document.getElementById('sec-' + k); }).filter(Boolean);
   function paintActiveTab() {
     if (!scroller || !secs.length) return;
     var y = scroller.scrollTop + scroller.clientHeight * 0.35;
     var cur = secs[0];
     secs.forEach(function (s) { if (s.offsetTop <= y) cur = s; });
     var k = (cur.id || '').replace('sec-', '');
+    /* 공지·대표 인사·순위는 따로 탭이 없다 — 가까운 위 탭(메뉴·판매)을 켜 둔다 */
+    if (k === 'notice' || k === 'greet' || k === 'rank') k = 'shop';
     $$('.cf-tab[data-scroll]').forEach(function (b) {
       var on = b.dataset.scroll === k;
       b.classList.toggle('on', on);
-      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      if (on) {
+        b.setAttribute('aria-current', 'true');
+        /* 탭 줄이 가로로 밀리는 화면에서도 지금 탭이 보이게 */
+        try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+      } else b.removeAttribute('aria-current');
     });
   }
   if (scroller) {
@@ -7879,7 +7968,7 @@ window.PARIS_SHOP = {
     render: function () { renderBoard(); renderShop(); },
     section: function () {
       var y = scroller ? scroller.scrollTop + 4 : 0;
-      var cur = 'game';
+      var cur = 'home';
       secs.forEach(function (s) { if (s.offsetTop <= y) cur = s.id.replace('sec-', ''); });
       return cur;
     }
@@ -8725,6 +8814,7 @@ window.PARIS_SHOP = {
   });
 })();
 </script>
+<script src="../assets/cafe-home.js" defer></script>
 <script src="../assets/page-guard.js" defer></script>
 </body>
 </html>
