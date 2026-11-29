@@ -13,7 +13,7 @@
 
   var SCRIPT = document.currentScript;
   var ROOT = (SCRIPT && SCRIPT.src) ? new URL(SCRIPT.src, location.href).pathname.replace(/assets\/diagnose\.js.*$/, '') : '../';
-  var D = { cfg: null, ready: null, fb: null };
+  var D = { cfg: null, ready: null, fb: null, sales: null };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
@@ -29,12 +29,14 @@
     D.ready = Promise.all([
       fetch(ROOT + 'data/diagnose.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(ROOT + 'data/account.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch(ROOT + 'data/site.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(ROOT + 'data/site.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(ROOT + 'data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
       D.cfg = r[0] || {};
       var acc = r[1] || {};
       D.fb = (acc.on !== false && acc.firebase && acc.firebase.projectId && acc.firebase.apiKey) ? acc.firebase : null;
       D.site = r[2] || {};
+      D.sales = r[3] || null;
       return D;
     });
     return D.ready;
@@ -295,6 +297,100 @@
     return null;
   }
 
+  /* ---------- 등급 (100점 만점) ----------
+     경계는 설정(grades.tiers)에서만 온다. 잰 축이 없어 총점이 없으면 등급도 없다. */
+  function gradeOf(total) {
+    if (total == null || !isFinite(total)) return null;
+    var tiers = (D.cfg && D.cfg.grades && D.cfg.grades.tiers) || [];
+    for (var i = 0; i < tiers.length; i++) {
+      if (total >= Number(tiers[i].min || 0)) return tiers[i];
+    }
+    return tiers.length ? tiers[tiers.length - 1] : null;
+  }
+  function axisCfgBy(key) {
+    var list = (D.cfg && D.cfg.axes) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+  /* 잰 축 중 점수가 낮은 순서로 n개. 못 잰 축은 넣지 않는다. */
+  function weakest(res, n) {
+    return (res.axes || []).filter(function (a) { return a.score != null; })
+      .slice().sort(function (a, b) { return a.score - b.score; })
+      .slice(0, n || 2)
+      .map(function (a) {
+        var cf = axisCfgBy(a.key);
+        return { key: a.key, name: (cf && (cf.short || cf.name)) || a.key, score: a.score };
+      });
+  }
+
+  /* ---------- 공유 ----------
+     링크에 담는 것: 총점·등급·약한 축 2개(키)·진단 날짜·(있으면) 담당자 코드.
+     담지 않는 것: 진단한 홈페이지 주소·도메인·연락처 등 개인정보. */
+  function refCode(search) {
+    var m = /[?&](?:ref|code)=([A-Za-z0-9-]{2,20})/.exec(String(search == null ? location.search : search));
+    return m ? m[1] : '';
+  }
+  /* sales.config.json 의 reps 에서 코드로 담당자 이름을 찾는다(중지된 코드는 붙이지 않는다). */
+  function repName(code) {
+    code = String(code || '').trim().toUpperCase();
+    if (!code || !D.sales) return '';
+    var reps = D.sales.reps || [];
+    for (var i = 0; i < reps.length; i++) {
+      var r = reps[i];
+      if (String(r.code || '').trim().toUpperCase() === code && r.active !== false) return String(r.name || '').trim();
+    }
+    return '';
+  }
+  function dateKey(d) {
+    d = d || new Date();
+    return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+  function shareUrl(res, code) {
+    var g = gradeOf(res.total);
+    var w = weakest(res, 2).map(function (x) { return x.key; });
+    var q = '?s=' + encodeURIComponent(res.total) + (g ? '&g=' + encodeURIComponent(g.key) : '') +
+      (w.length ? '&w=' + encodeURIComponent(w.join('.')) : '') + '&t=' + dateKey();
+    if (repName(code)) q += '&ref=' + encodeURIComponent(String(code).toUpperCase());
+    return location.origin + ROOT + 'diagnose/' + q;
+  }
+  /* 역할을 가르지 않는 문구 — 고객이 지인에게, 영업자가 고객에게 보내도 같은 문장이 읽힌다. */
+  function shareMessage(res, code) {
+    var c = (D.cfg && D.cfg.copy) || {};
+    var g = gradeOf(res.total);
+    var wk = weakest(res, 2).map(function (x) { return x.name; });
+    var tpl = wk.length ? (c.shareText || '') : (c.shareTextNoWeak || c.shareText || '');
+    var text = String(tpl)
+      .replace(/\{score\}/g, String(res.total == null ? '-' : res.total))
+      .replace(/\{grade\}/g, g ? g.label : '')
+      .replace(/\{weak\}/g, wk.join(', '))
+      .replace(/\(\s*\)/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    var rep = repName(code);
+    if (rep) text += '\n' + String(c.shareRepLine || '담당 {name}').replace(/\{name\}/g, rep);
+    return { title: c.shareTitle || '홈페이지 무료 진단 · PARIS STUDIO', text: text, url: shareUrl(res, code) };
+  }
+  /* 공유 링크로 들어온 화면 — 링크에 담긴 값만 읽는다. 없거나 이상하면 null. */
+  function parseShared(search) {
+    var q = null;
+    try { q = new URLSearchParams(String(search == null ? location.search : search)); } catch (e) { return null; }
+    var raw = q.get('s');
+    if (raw == null || !/^\d{1,3}$/.test(String(raw))) return null;
+    var s = Number(raw);
+    if (!isFinite(s) || s < 0 || s > 100) return null;
+    s = Math.round(s);
+    var keys = ((D.cfg && D.cfg.axes) || []).map(function (a) { return a.key; });
+    var w = String(q.get('w') || '').split('.').filter(function (k) { return keys.indexOf(k) >= 0; }).slice(0, 2);
+    var t = String(q.get('t') || '');
+    return {
+      score: s,
+      grade: gradeOf(s),
+      weak: w.map(function (k) { var cf = axisCfgBy(k); return { key: k, name: (cf && (cf.short || cf.name)) || k }; }),
+      date: /^\d{8}$/.test(t) ? t : '',
+      ref: q.get('ref') || ''
+    };
+  }
+
   /* ---------- 실행 ---------- */
   function run(raw, onStep) {
     return init().then(function () {
@@ -373,6 +469,8 @@
   window.ParisDiagnose = {
     init: init, run: run, normalizeUrl: normalizeUrl, build: build,
     countResult: countResult, countCta: countCta,
+    gradeOf: gradeOf, weakest: weakest, shareUrl: shareUrl, shareMessage: shareMessage,
+    parseShared: parseShared, refCode: refCode, repName: repName,
     cfg: function () { return D.cfg || {}; }, site: function () { return D.site || {}; },
     esc: esc, ROOT: ROOT
   };

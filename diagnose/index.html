@@ -8,6 +8,17 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#FBF4EA">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/diagnose/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PARIS STUDIO">
+<meta property="og:title" content="홈페이지 무료 진단 · 100점 만점 · PARIS STUDIO">
+<meta property="og:description" content="가게 홈페이지 주소만 넣으면 휴대폰 화면·문의 동선·굿즈 접점·속도를 100점 만점으로 봐 드립니다. 무료, 주소는 저장하지 않습니다.">
+<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/diagnose/">
+<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/assets/og/diagnose.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="홈페이지 무료 진단 — 100점 만점, PARIS STUDIO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://whp3569.github.io/jiyu-keycap-studio/assets/og/diagnose.jpg">
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/fonts.css">
@@ -61,11 +72,44 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 .prog li.on .d{color:var(--rose)}
 .prog li.done .d{color:var(--ok)}
 .note{font-size:12px;color:var(--dim);margin:8px 0 0}
-/* 결과 */
-.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.total{display:flex;align-items:baseline;gap:6px}
-.total b{font-family:var(--jua);font-size:44px;line-height:1;color:var(--deep);font-weight:400}
-.total span{font-size:13px;color:var(--dim);font-weight:800}
+/* 결과 — 100점 카드 */
+.scorecard{padding:18px 16px 16px}
+.bigrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bigscore{display:flex;align-items:baseline;gap:5px}
+.bigscore b{font-family:var(--jua);font-size:64px;line-height:.9;color:var(--deep);font-weight:400;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.bigscore .of{font-size:14px;font-weight:800;color:var(--dim)}
+.nahead{font-family:var(--jua);font-size:27px;line-height:1.25;color:var(--dim);font-weight:400;margin:2px 0 0}
+.grade{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:900;
+  white-space:nowrap;background:var(--blush);color:var(--deep)}
+.grade.great{background:rgba(47,156,119,.14);color:#1F6E53}
+.grade.good{background:rgba(180,87,122,.12);color:var(--deep)}
+.grade.mid{background:#F1EAE4;color:#6B5560}
+.grade.low{background:rgba(180,54,74,.10);color:var(--warn)}
+.meter{height:8px;border-radius:999px;background:#F2E7DF;margin:12px 0 0;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C9789A,#8F4162);transition:width .5s ease}
+.meter.great i{background:linear-gradient(90deg,#7CCBAE,#2F9C77)}
+.meter.mid i{background:linear-gradient(90deg,#D8B49B,#B0785F)}
+.meter.low i{background:linear-gradient(90deg,#D98C95,#B4364A)}
+.gradeline{font-size:12.5px;font-weight:700;color:var(--ink2);margin:8px 0 0;line-height:1.5}
+.scorenums{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.scoretime{font-size:11.5px;color:var(--dim);font-weight:700}
+.weak{list-style:none;margin:10px 0 0;padding:10px 12px;border-radius:var(--r14);background:rgba(180,87,122,.05);
+  border:1px solid var(--line);display:grid;gap:4px}
+.weak li{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.weak li.wh{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--rose);margin-bottom:2px}
+.weak li b{margin-left:auto;font-family:var(--jua);font-size:19px;font-weight:400;color:var(--deep);line-height:1}
+.weakline{margin:10px 0 0;padding:10px 12px;border-radius:var(--r14);background:rgba(255,255,255,.6);
+  border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--ink2)}
+.weakline span{color:var(--rose);font-weight:800;margin-right:4px}
+.scoreurl{font-size:11.5px;color:var(--dim);margin:10px 0 0;overflow-wrap:anywhere}
+.btn.share{margin-top:12px;min-height:50px;background:var(--deep);color:#fff;border-color:var(--deep)}
+.btn.ctafree{margin-top:8px;min-height:46px;background:transparent;color:var(--deep);border-color:var(--line2);text-decoration:none}
+.sharenote{font-size:12px;font-weight:700;color:var(--deep);margin:6px 0 0}
+.sharenote:empty{margin:0}
+.sharebox{margin:8px 0 0;padding:10px 12px;border-radius:var(--r14);background:#fff;border:1px solid var(--line);
+  font:inherit;font-size:12.5px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+/* 공유받은 결과 */
+.sharedcard{border-radius:var(--r22);border:1px solid var(--line2);background:linear-gradient(165deg,#FFF7F2,#F7E4EC);padding:18px 16px 16px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:var(--r8);
   font-size:12px;font-weight:800;background:var(--blush);color:var(--deep)}
 .chip.ok{background:rgba(47,156,119,.12);color:#1F6E53}
@@ -122,7 +166,7 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
 .foot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:24px;padding-top:16px;border-top:1px solid #F1E6DE}
 .foot a{color:var(--deep);font-weight:800;text-decoration:none;margin:0 6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:400px){h1{font-size:26px}h2.sec{font-size:22px}.owner .tel b{font-size:19px}}
+@media (max-width:400px){h1{font-size:26px}h2.sec{font-size:22px}.owner .tel b{font-size:19px}.bigscore b{font-size:56px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -136,6 +180,9 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
     <p class="lead" id="lead">가게 홈페이지 주소만 넣으면, 손님이 쓰는 휴대폰 기준으로 네 가지를 봐 드려요.</p>
     <p class="free"><span aria-hidden="true">✓</span>진단 무료 · 상담도 비용 없음 · 가입 없음</p>
   </header>
+
+  <!-- 공유받은 결과 -->
+  <section id="shared" class="hide" aria-live="polite"></section>
 
   <!-- 입력 -->
   <section class="card" id="formCard" aria-label="홈페이지 주소 입력">
@@ -167,8 +214,7 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
   'use strict';
   var PD = window.ParisDiagnose;
   var $ = function (id) { return document.getElementById(id); };
-  var CFG = {}, SITE = {}, RES = null, timer = null;
-  var AXES = [];
+  var CFG = {}, SITE = {}, RES = null, timer = null, REF = '';
 
   function stateLabel(st, cfg) {
     return st === 'good' ? '좋아요' : st === 'mid' ? '아쉬워요' : st === 'bad' ? '고쳐야 해요' : '못 쟀어요';
@@ -216,20 +262,118 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
   function progressStop() { if (timer) { clearInterval(timer); timer = null; } }
 
   /* ---------------- 결과 그리기 ---------------- */
+  /* 100점 만점 카드 — 총점·등급·먼저 손볼 곳 2개·공유·무료 상담을 한 화면에.
+     잰 축이 없어 총점이 없으면 점수를 만들지 않고 '–'로만 둔다(공유 단추도 감춘다). */
+  function scoreCard(res, c) {
+    var g = PD.gradeOf(res.total);
+    var wk = PD.weakest(res, 2);
+    var gc = g ? String(g.key || '') : '';
+    var h = '<div class="card scorecard">';
+    h += '<p class="kick" style="margin:0 0 8px">' + PD.esc(c.resultHead || '진단 결과') + '</p>';
+    if (res.total == null) {
+      h += '<p class="nahead">' + PD.esc(c.unknownFact || '자동으로 못 쟀어요') + '</p>';
+      h += '<p class="gradeline">' + PD.esc(c.unknownLine || '자동으로 못 잰 항목은 점수로 만들지 않았어요.') + '</p>';
+      h += '<p class="scorenums"><span class="chip na">' +
+        PD.esc((c.measured || '{n}/{of}').replace('{n}', res.measured).replace('{of}', res.of)) + '</span></p>';
+    } else {
+      h += '<div class="bigrow"><span class="bigscore"><b>' + res.total + '</b><span class="of">' + PD.esc(c.totalOf || '/ 100점') + '</span></span>' +
+        (g ? '<span class="grade ' + PD.esc(gc) + '">' + PD.esc(g.label) + '</span>' : '') + '</div>';
+      h += '<div class="meter ' + PD.esc(gc) + '" role="img" aria-label="100점 만점에 ' + res.total + '점"><i style="width:' + Math.max(3, Math.min(100, res.total)) + '%"></i></div>';
+      if (g && g.line) h += '<p class="gradeline">' + PD.esc(g.line) + '</p>';
+      h += '<p class="scorenums"><span class="chip ' + (res.measured === res.of ? 'ok' : 'na') + '">' +
+        PD.esc((c.measured || '{n}/{of}').replace('{n}', res.measured).replace('{of}', res.of)) + '</span>' +
+        '<span class="scoretime">' + PD.esc(c.scoreNote || '') + '</span></p>';
+      if (wk.length) {
+        h += '<ul class="weak"><li class="wh">' + PD.esc(c.weakTitle || '먼저 손볼 곳') + '</li>' +
+          wk.map(function (x) { return '<li><span>' + PD.esc(x.name) + '</span><b>' + x.score + '</b></li>'; }).join('') + '</ul>';
+      }
+    }
+    if (res.finalUrl) h += '<p class="scoreurl">' + PD.esc(res.finalUrl) + '</p>';
+    if (res.total != null) {
+      h += '<button class="btn share" id="shareBtn" type="button"><span aria-hidden="true">💬</span><b id="shareLabel">' + PD.esc(c.shareButton || '카카오톡으로 보내기') + '</b></button>';
+      h += '<p class="sharenote" id="shareNote" role="status" aria-live="polite"></p>';
+      h += '<pre class="sharebox hide" id="shareBox" tabindex="0"></pre>';
+    }
+    h += '<a class="btn ctafree" href="../contact/" data-cta="contact">' + PD.esc(c.freeCta || '무료 상담') + ' <span aria-hidden="true">→</span></a>';
+    h += '</div>';
+    return h;
+  }
+
+  /* 공유 링크로 들어온 화면 — 링크에 담긴 값만 보여 주고, 아래에서 자기 사이트를 진단하게 한다. */
+  function renderShared(sh) {
+    var c = CFG.copy || {};
+    var g = sh.grade;
+    var gc = g ? String(g.key || '') : '';
+    var h = '<div class="card sharedcard">';
+    h += '<p class="kick" style="margin:0 0 8px">' + PD.esc(c.sharedHead || '공유받은 진단 결과') + '</p>';
+    h += '<div class="bigrow"><span class="bigscore"><b>' + sh.score + '</b><span class="of">' + PD.esc(c.totalOf || '/ 100점') + '</span></span>' +
+      (g ? '<span class="grade ' + PD.esc(gc) + '">' + PD.esc(g.label) + '</span>' : '') + '</div>';
+    h += '<div class="meter ' + PD.esc(gc) + '" role="img" aria-label="100점 만점에 ' + sh.score + '점"><i style="width:' + Math.max(3, Math.min(100, sh.score)) + '%"></i></div>';
+    if (g && g.line) h += '<p class="gradeline">' + PD.esc(g.line) + '</p>';
+    if (sh.weak.length) {
+      h += '<p class="weakline"><span>' + PD.esc(c.weakTitle || '먼저 손볼 곳') + '</span> ' +
+        sh.weak.map(function (x) { return PD.esc(x.name); }).join(' · ') + '</p>';
+    }
+    if (sh.date) h += '<p class="scoreurl">' + PD.esc(sh.date.slice(0, 4) + '.' + sh.date.slice(4, 6) + '.' + sh.date.slice(6, 8)) + ' 진단</p>';
+    h += '<p class="note" style="margin:8px 0 0">' + PD.esc(c.sharedNote || '') + '</p>';
+    h += '</div>';
+    $('shared').innerHTML = h;
+    $('shared').classList.remove('hide');
+    if (c.sharedLead) $('lead').textContent = c.sharedLead;
+  }
+
+  /* ---------- 공유 ---------- */
+  function copyText(t) {
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && location.protocol === 'https:') {
+      return navigator.clipboard.writeText(t).then(function () { return true; }).catch(legacy);
+    }
+    return Promise.resolve(legacy());
+  }
+  function note(msg) { var n = $('shareNote'); if (n) n.textContent = msg || ''; }
+  function shareResult() {
+    if (!RES || RES.total == null) return;
+    var c = CFG.copy || {};
+    var msg = PD.shareMessage(RES, REF);
+    var full = msg.text + '\n' + msg.url;
+    function fallback() {
+      return copyText(full).then(function (ok) {
+        if (ok) { note(c.shareCopied || '복사했어요 — 카카오톡 대화창에 붙여 넣으세요.'); return; }
+        var box = $('shareBox');
+        if (box) { box.textContent = full; box.classList.remove('hide'); }
+        note(c.shareCopiedFail || '자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요.');
+      });
+    }
+    try { PD.countCta('share'); } catch (e) {}
+    if (navigator.share) {
+      navigator.share({ title: msg.title, text: msg.text, url: msg.url }).then(function () {
+        note(c.shareDone || '공유했어요.');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { note(''); return; }
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  }
+
   function renderResult(res) {
     RES = res;
     var c = CFG.copy || {};
-    var html = '';
+    var html = scoreCard(res, c);
 
     html += '<div class="card">';
-    html += '<div class="rhead">';
-    html += '<div><p class="kick" style="margin:0 0 4px">' + PD.esc(c.resultHead || '진단 결과') + '</p>' +
-      '<div class="total">' + (res.total == null ? '<b>–</b><span>' + PD.esc(c.unknownFact || '자동으로 못 쟀어요') + '</span>'
-        : '<b>' + res.total + '</b><span>' + PD.esc(c.totalLabel || '총점') + ' / 100' + PD.esc(c.totalUnit || '점') + '</span>') + '</div></div>';
-    html += '<span class="chip ' + (res.measured === res.of ? 'ok' : 'na') + '">' + PD.esc((c.measured || '{n}/{of}').replace('{n}', res.measured).replace('{of}', res.of).replace('{n}', res.measured)) + '</span>';
-    html += '</div>';
-    html += '<p class="note" style="margin:8px 0 0">' + PD.esc(c.lead2 || '') + '</p>';
-    if (res.finalUrl) html += '<p class="note" style="margin:4px 0 0;overflow-wrap:anywhere">' + PD.esc(res.finalUrl) + '</p>';
+    html += '<h2 class="sec" style="margin-top:0">' + PD.esc(c.axesTitle || '네 가지로 나눠 봤어요') + '</h2>';
+    html += '<p class="note" style="margin:0">' + PD.esc(c.lead2 || '') + '</p>';
 
     (res.axes || []).forEach(function (a) {
       var cf = axisCfg(a.key);
@@ -291,6 +435,8 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
 
     var again = $('againBtn');
     if (again) again.addEventListener('click', function (e) { e.preventDefault(); reset(); });
+    var sb = $('shareBtn');
+    if (sb) sb.addEventListener('click', shareResult);
 
     Array.prototype.forEach.call($('result').querySelectorAll('[data-cta]'), function (a) {
       a.addEventListener('click', function () { try { PD.countCta(a.getAttribute('data-cta')); } catch (e) {} });
@@ -377,11 +523,14 @@ h3.sub{font-size:14px;font-weight:800;margin:16px 0 8px;color:var(--ink2)}
   PD.init().then(function () {
     CFG = PD.cfg() || {}; SITE = PD.site() || {};
     var c = CFG.copy || {};
+    REF = PD.refCode();
+    var shared = PD.parseShared();
     if (c.lead) $('lead').textContent = c.lead;
     if (c.label) $('urlLabel').textContent = c.label;
     if (c.button) $('goLabel').textContent = c.button;
     if (c.privacy) $('privacyText').textContent = c.privacy;
     $('url').placeholder = c.placeholder || '예: example.co.kr';
+    if (shared) renderShared(shared);
   });
 })();
 </script>

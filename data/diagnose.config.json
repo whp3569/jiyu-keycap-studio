@@ -27,7 +27,12 @@
     "resultHead": "진단 결과",
     "totalLabel": "총점",
     "totalUnit": "점",
-    "measured": "4개 중 {n}개 축 진단",
+    "totalOf": "/ 100점",
+    "scoreNote": "100점 만점 · Google PageSpeed(휴대폰) 기준",
+    "axesTitle": "네 가지로 나눠 봤어요",
+    "weakTitle": "먼저 손볼 곳",
+    "freeCta": "무료 상담",
+    "measured": "잰 항목 {n}/{of}",
     "notMeasured": "자동으로 못 잰 축",
     "screenshotTitle": "휴대폰에서 이렇게 보여요",
     "screenshotNote": "Google이 휴대폰 화면(세로 412px)으로 실제로 열어 본 화면이에요.",
@@ -51,7 +56,29 @@
     "salesBlockTitle": "진단은 여기까지예요",
     "salesBlockBody": "고칠 부분은 담당이 직접 봐 드립니다.",
     "smsText": "[홈페이지 진단] 상담 문의드려요. 주소: ",
-    "salesNote": "진단 결과는 참고용이에요. 실제 수정 범위와 금액은 상담에서 정합니다."
+    "salesNote": "진단 결과는 참고용이에요. 실제 수정 범위와 금액은 상담에서 정합니다.",
+    "shareButton": "카카오톡으로 보내기",
+    "shareButtonShort": "이 결과 보내기",
+    "shareTitle": "홈페이지 무료 진단 · PARIS STUDIO",
+    "shareText": "홈페이지 무료 진단 결과 {score}점({grade})이에요 — {weak}부터 손보면 좋다고 나왔어요.",
+    "shareTextNoWeak": "홈페이지 무료 진단 결과 {score}점({grade})이에요.",
+    "shareRepLine": "담당 {name}",
+    "shareDone": "공유했어요.",
+    "shareCopied": "복사했어요 — 카카오톡 대화창에 붙여 넣으세요.",
+    "shareCopiedFail": "자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요.",
+    "shareFallback": "보낼 문구",
+    "sharedHead": "공유받은 진단 결과",
+    "sharedLead": "공유받은 결과예요. 아래에 내 홈페이지 주소를 넣으면 똑같이 무료로 진단해 드려요.",
+    "sharedNote": "이 카드에는 점수만 담겼어요. 진단한 홈페이지 주소는 링크에 담기지 않습니다."
+  },
+  "grades": {
+    "note": "총점 100점 만점 등급. 숫자 경계(90·70·50)는 고정이고, 문구만 여기서 바꾼다. key 는 공유 링크·색에 쓰인다.",
+    "tiers": [
+      { "min": 90, "key": "great", "label": "아주 좋음", "line": "지금 그대로도 충분해요. 손볼 곳이 거의 없습니다." },
+      { "min": 70, "key": "good", "label": "좋음", "line": "기본은 되어 있어요. 약한 한두 곳만 손보면 됩니다." },
+      { "min": 50, "key": "mid", "label": "보통", "line": "첫인상과 문의 동선에서 손님이 나갈 수 있어요." },
+      { "min": 0, "key": "low", "label": "손볼 곳 많음", "line": "지금은 손님이 오기 전에 나갈 수 있어요. 순서대로 고치면 됩니다." }
+    ]
   },
   "axes": [
     {
