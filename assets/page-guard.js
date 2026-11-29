@@ -192,7 +192,7 @@
     /* 시트가 알약 자리를 덮으면 이번에는 만들지 않는다(시트가 닫히면 되돌아온다). */
     var veiled = sheetCoversChip(lift);
     /* 단추 자리(하단 탭·안내 배너·시트 유무)까지 key에 넣는다 — 상태가 바뀌면 다시 만든다. */
-    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + (ownLift ? 'R' + ownLift : '_') + (veiled ? 'M' : '_') + '|' + name;
+    var key = (missingHome ? 'h' : '') + (missingBack ? 'b' : '') + (tabsVisible ? 'T' : '_') + (barVisible ? 'B' : '_') + (bannerVisible ? 'N' : '_') + (ownLift ? 'R' + ownLift : '_') + (veiled ? 'M' : '_') + (window.innerWidth > 480 ? 'W' : 'n') + '|' + name;
     /* 같은 내용이면 다시 만들지 않는다 — 칩이 스스로 화면 변화를 일으켜
        지켜보는 쪽(MutationObserver)이 되울리는 것을 막는다. */
     if (old && old.getAttribute('data-key') === key) return;
@@ -222,8 +222,10 @@
       ].join(';');
     }
 
-    /* '지금 · 화면이름' — 홈에서 어디로 들어왔는지 화면 위에서 바로 보이게. 단추 줄과 같은 줄에 둔다. */
-    if (name && !wide) {
+    /* '지금 · 화면이름' — 홈에서 어디로 들어왔는지 화면 위에서 바로 보이게. 단추 줄과 같은 줄에 둔다.
+       폰(≤480px)에서는 이 이름표를 달지 않는다 — 알약이 화면 절반을 덮어
+       가격 줄·작업 단추 위에 걸리면 누를 곳을 가로챘다. 넓은 화면에서만 붙인다. */
+    if (name && !wide && window.innerWidth > 480) {
       var now = document.createElement('span');
       now.textContent = '지금 · ' + name;
       now.style.cssText = [
