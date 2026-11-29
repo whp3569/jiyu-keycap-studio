@@ -791,6 +791,7 @@
       if (String(reps[i].code || '').toUpperCase() === code) { rep = reps[i]; break; }
     }
     var partner = String((d && d.docs && d.docs.partner && d.docs.partner.name) || '');
+    if (partner === '본사') partner = '';
     var name, note = '';
     if (rep) { name = rep.name + (rep.title ? ' ' + rep.title : ''); note = code; }
     else if (code) { name = code + ' · 목록에 없는 코드'; }
@@ -829,7 +830,7 @@
     } catch (e) { EVENT_CACHE[token] = null; }
     return EVENT_CACHE[token];
   }
-  var EV_NAME = { save: '저장', print: '출력', share: '공유', open: '열람', delete: '삭제' };
+  var EV_NAME = { save: '저장', print: '출력', share: '공유', open: '열람', delete: '삭제', claim: '내 계약 찾기' };
   function eventLine(ev) {
     if (!ev) return '';
     var t = ts(ev.at).slice(5);
@@ -940,6 +941,7 @@
       var date = ((any && any.docs && any.docs.issued_on) || (any && any.createdAt || '').slice(0, 10) || '');
       var status = (p.contract && p.contract.status === 'signed') ? '서명 완료' : '서명 대기';
       var partner = (any && any.docs && any.docs.partner && any.docs.partner.name) || '';
+      if (partner === '본사') partner = '';
       var h = '<div class="pc-mycard">' +
         '<div class="pc-chead"><b>' + esc(c.company || '고객') + '</b><span class="pc-amt">' + won(a.total) + '원</span></div>' +
         '<p class="pc-meta">계약일 ' + esc(date) + ' · ' + status + (partner ? ' · 담당 ' + esc(partner) : '') + '</p>';
