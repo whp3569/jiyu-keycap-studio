@@ -936,6 +936,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     var join = EM_MODE === 'join';
     $('modeJoin').setAttribute('aria-pressed', join ? 'true' : 'false');
     $('modeLogin').setAttribute('aria-pressed', join ? 'false' : 'true');
+    $('stepBar').hidden = !join;       /* 단계 표시는 가입에만 */
     $('fPw2').hidden = !join;          /* 로그인은 비밀번호 한 칸 */
     $('toStep2').hidden = !join;
     $('loginGo').hidden = join;
@@ -1134,7 +1135,12 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   });
 
   $('logout').addEventListener('click', function () {
+    /* 다음 사람을 위해 남기지 않는다 — 비밀번호·이름·번호·동의는 비우고 1단계부터 */
     $('iPw').value = ''; $('iPw2').value = '';
+    $('iName').value = ''; $('iPhone').value = '';
+    $('pvChk').checked = false; $('mkChk').checked = false;
+    emMode('join');
+    $('emailBox').open = false;
     PC.auth.logout().then(function () { render(null); });
   });
 
