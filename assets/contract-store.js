@@ -1039,6 +1039,8 @@
       var noQ = r.kind === 'quote' || !!opt.pairToken;
       h += '<button type="button" class="pc-b" data-act="pdf" data-kind="contract"' + (noC ? '' : ' disabled title="이 문서에는 계약서가 없습니다"') + '>계약서 PDF</button>';
       h += '<button type="button" class="pc-b" data-act="pdf" data-kind="quote"' + (noQ ? '' : ' disabled title="이 문서에는 견적서가 없습니다"') + '>견적서 PDF</button>';
+      /* 출력은 PDF를 파일로 떨어뜨리지 않고 화면 가득 띄운다(인쇄 · 파일로 저장). */
+      h += '<button type="button" class="pc-b" data-act="print" title="출력 화면을 열고 인쇄로 이어집니다">출력</button>';
       /* 삭제는 마스터에게만 그린다. 보존기간이 남아 있어도 지울 수 있고(원본 사본·이력은 남김),
          화면 확인창에서 한 번 더 묻는다. */
       if (opt.master !== false) h += '<button type="button" class="pc-b del" data-act="del" title="지우면 목록·마이페이지에서 사라지고, 원본 사본과 삭제 이력은 남습니다">삭제</button>';
@@ -1160,39 +1162,277 @@
   /* 인쇄가 열리지 않는 환경 — 폰(iPhone·Android)과 카톡·인스타 같은 인앱 브라우저에서는
      window.print() 가 아무 창도 열지 않는다. 눌러도 아무 일이 없는 것처럼 보이던 원인이다. */
   function printBlocked() {
-    /* 확인용 강제값(?print=file) — 폰과 같은 경로를 컴퓨터에서 시험할 때만 쓴다 */
-    if (/[?&]print=file(&|$)/.test(String(location.search || ''))) return true;
+    /* 확인용 강제값(?print=native|viewer|file) — 폰과 같은 경로를 컴퓨터에서 시험할 때만 쓴다 */
+    if (/[?&]print=(file|native|tab|viewer)(&|$)/.test(String(location.search || ''))) return true;
     if (typeof window.print !== 'function') return true;
     if (isInApp()) return true;
     return /iPhone|iPad|iPod|Android|Mobile/i.test(String(navigator.userAgent || ''));
   }
-  /* 출력 — 컴퓨터에서는 이 문서만 인쇄하고, 폰·인앱에서는 인쇄 대신 PDF를 먼저 내려받게 한다.
-     파일이 손에 남으므로 파일 앱(또는 다운로드)에서 열어 인쇄할 수 있다. */
-  async function printFlow(token, d, kind, pin) {
-    var k = kind === 'quote' ? 'quote' : 'contract';
-    if (printBlocked()) {
-      if (token) bump(token, 'print');
-      return pdfToFile(d, k, pin);
+
+  /* 출력 방식 — A 새 탭 PDF(기본) / B 사이트 안 뷰어(비교용).
+     주소의 ?print=native|viewer 가 있으면 그것을, 없으면 이 기기에 골라 둔 값을 쓴다. */
+  function printMode() {
+    var m = (/[?&]print=(native|tab|file|viewer)(&|$)/.exec(String(location.search || '')) || [])[1] || '';
+    if (m === 'viewer') return 'viewer';
+    if (m) return 'native';
+    var saved = '';
+    try { saved = localStorage.getItem('paris-print-mode') || ''; } catch (e) { saved = ''; }
+    return saved === 'viewer' ? 'viewer' : 'native';
+  }
+  function setPrintMode(m) {
+    try { localStorage.setItem('paris-print-mode', m === 'viewer' ? 'viewer' : 'native'); } catch (e) {}
+  }
+
+  /* ═════════════════════════════════════════════════════════════
+     출력 화면(뷰어) — v8.01
+     '출력'은 파일만 떨어뜨리지 않고, 만든 PDF를 화면 가득 띄운다. 위에 '인쇄'와
+     '파일로 저장'을 같이 두어 폰에서는 공유 → 인쇄, 컴퓨터에서는 인쇄 창으로 이어진다.
+     PDF는 blob 주소로 iframe 에 그대로 띄우므로 내용은 서버가 만든 그대로다.
+     ═════════════════════════════════════════════════════════════ */
+  var VIEW = null;
+
+  function viewerStyle() {
+    if (document.getElementById('pc-viewer-css')) return;
+    var st = document.createElement('style');
+    st.id = 'pc-viewer-css';
+    st.textContent = [
+      '#pc-viewer{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:#221A20;color:#F8F1EB;',
+        'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;',
+        'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}',
+      '#pc-viewer .pcv-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;background:#2E232B;border-bottom:1px solid rgba(255,255,255,.12)}',
+      '#pc-viewer .pcv-t{flex:1 1 120px;min-width:0}',
+      '#pc-viewer .pcv-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#pc-viewer .pcv-t span{display:block;font-size:11px;color:#CBBAC3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#pc-viewer .pcv-a{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}',
+      '#pc-viewer button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:#FBF4EA;',
+        'font:inherit;font-size:13px;font-weight:800;height:40px;padding:0 13px;border-radius:11px;cursor:pointer;white-space:nowrap}',
+      '#pc-viewer button.main{background:linear-gradient(160deg,#C56687,#8F4162);border-color:transparent;color:#FFF8F6}',
+      '#pc-viewer button.on{background:#FBF4EA;border-color:transparent;color:#8F4162}',
+      '#pc-viewer button.x{background:transparent;border-color:transparent;color:#D9C9D1;padding:0 9px}',
+      '#pc-viewer .pcv-hint{margin:0;padding:8px 14px;font-size:12px;line-height:1.6;color:#EBD9E2;background:#382832;border-bottom:1px solid rgba(255,255,255,.08)}',
+      '#pc-viewer .pcv-body{flex:1 1 auto;min-height:0;background:#7E6C77}',
+      '#pc-viewer iframe{display:block;width:100%;height:100%;border:0;background:#7E6C77}',
+      '@media print{#pc-viewer{display:none !important}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function closeViewer() {
+    var el = document.getElementById('pc-viewer');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (VIEW) {
+      if (VIEW.onKey) document.removeEventListener('keydown', VIEW.onKey);
+      if (VIEW.prevOverflow != null) document.documentElement.style.overflow = VIEW.prevOverflow;
+      var urls = VIEW.urls || [];
+      setTimeout(function () { urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); }, 60000);
     }
+    VIEW = null;
+  }
+
+  /* items: {blob, name, label} 하나 또는 그 배열. 화면을 못 띄우면 null. */
+  function openViewer(items, opt) {
+    opt = opt || {};
+    if (!window.URL || !URL.createObjectURL) return null;
+    var docs = (Object.prototype.toString.call(items) === '[object Array]' ? items : [items])
+      .filter(function (x) { return !!(x && x.blob && x.blob.size); });
+    if (!docs.length) return null;
+    viewerStyle();
+    closeViewer();
+    var urls = [];
+    docs.forEach(function (x) { x.url = URL.createObjectURL(x.blob); urls.push(x.url); });
+    var cur = 0;
+    var el = document.createElement('div');
+    el.id = 'pc-viewer';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '출력 화면');
+    var h = '<div class="pcv-bar"><div class="pcv-t"><b data-pcv-title>' + esc(opt.title || '출력 화면') + '</b><span data-pcv-sub></span></div><div class="pcv-a">';
+    if (docs.length > 1) {
+      docs.forEach(function (x, i) {
+        h += '<button type="button" data-pcv="doc" data-i="' + i + '">' + esc(x.label || ('문서 ' + (i + 1))) + '</button>';
+      });
+    }
+    h += '<button type="button" class="main" data-pcv="print">인쇄</button>';
+    h += '<button type="button" data-pcv="save">파일로 저장</button>';
+    h += '<button type="button" data-pcv="tab">새 창</button>';
+    h += '<button type="button" class="x" data-pcv="close" aria-label="출력 화면 닫기">닫기</button>';
+    h += '</div></div><p class="pcv-hint" data-pcv-hint></p><div class="pcv-body">' +
+      '<iframe title="출력 미리보기" src="' + esc(docs[0].url) + '"></iframe></div>';
+    el.innerHTML = h;
+    var prevOverflow = document.documentElement.style.overflow;
+    document.body.appendChild(el);
+    document.documentElement.style.overflow = 'hidden';
+
+    function hint(t) { var p = el.querySelector('[data-pcv-hint]'); if (p) p.textContent = t || ''; }
+    function phoneHint() {
+      return '출력 화면을 열었어요 · 인쇄는 공유 → 인쇄를 눌러 주세요';
+    }
+    function show(i) {
+      cur = Math.max(0, Math.min(docs.length - 1, Number(i) || 0));
+      var x = docs[cur];
+      var fr = el.querySelector('iframe');
+      if (fr) fr.src = x.url;
+      var t = el.querySelector('[data-pcv-title]'); if (t) t.textContent = x.label || opt.title || '출력 화면';
+      var s = el.querySelector('[data-pcv-sub]');
+      if (s) s.textContent = [x.name || '', (x.blob.size ? Math.max(1, Math.round(x.blob.size / 1024)) + 'KB' : '')].filter(Boolean).join(' · ');
+      [].forEach.call(el.querySelectorAll('button[data-pcv="doc"]'), function (b) {
+        b.className = (Number(b.getAttribute('data-i')) === cur) ? 'on' : '';
+      });
+      hint(opt.hint || (printBlocked() ? phoneHint() : '출력 화면을 열었어요 · ‘인쇄’를 누르면 인쇄 창이 열려요'));
+      return x;
+    }
+
+    VIEW = { el: el, urls: urls, prevOverflow: prevOverflow, onKey: null };
+
+    [].forEach.call(el.querySelectorAll('button[data-pcv]'), function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-pcv');
+        if (act === 'doc') { show(b.getAttribute('data-i')); return; }
+        if (act === 'close') { closeViewer(); return; }
+        var x = docs[cur];
+        if (act === 'save') {
+          download(x.blob, x.name || '문서.pdf');
+          hint('파일로 저장했어요 · 파일 앱(다운로드)에서 열어 인쇄할 수 있어요');
+          return;
+        }
+        if (act === 'tab') {
+          var w2 = null;
+          try { w2 = window.open(x.url, '_blank'); } catch (e) { w2 = null; }
+          hint(w2 ? '새 창에서 열었어요 · 폰에서는 공유 → 인쇄로 출력해 주세요'
+                  : '새 창을 열지 못했어요 · ‘파일로 저장’ 뒤 파일 앱에서 인쇄해 주세요');
+          return;
+        }
+        if (act === 'print') {
+          /* 컴퓨터: 지금 보고 있는 PDF를 그대로 인쇄 창으로. 폰·인앱: window.print 가 막히므로
+             기기의 PDF 화면(새 탭)으로 넘겨 공유 → 인쇄로 가게 한다. */
+          if (!printBlocked()) {
+            try {
+              var fr = el.querySelector('iframe');
+              if (fr && fr.contentWindow) { fr.contentWindow.focus(); fr.contentWindow.print(); hint('인쇄 창을 열었어요'); return; }
+            } catch (err) {}
+          }
+          var w = null;
+          try { w = window.open(x.url, '_blank'); } catch (e) { w = null; }
+          hint(w ? '새 창에서 출력 화면을 열었어요 · 인쇄는 공유 → 인쇄를 눌러 주세요'
+                 : '인쇄는 공유 → 인쇄로 해 주세요 · 안 되면 ‘파일로 저장’ 뒤 파일 앱에서 인쇄하세요');
+          return;
+        }
+      });
+    });
+    VIEW.onKey = function (e) { if (e.key === 'Escape' || e.keyCode === 27) closeViewer(); };
+    document.addEventListener('keydown', VIEW.onKey);
+    show(0);
+    return VIEW;
+  }
+
+  /* 여러 PDF를 한 파일로 — 계약서·견적서를 한 번에 출력할 때 페이지를 이어 붙인다.
+     (각 문서는 서버가 A4로 만든 그대로라 용지·여백이 그대로 유지된다) */
+  async function mergePdfs(blobs) {
+    var lib = await loadPdfLib();
+    var out = await lib.PDFDocument.create();
+    for (var i = 0; i < blobs.length; i++) {
+      var src = await lib.PDFDocument.load(new Uint8Array(await blobs[i].arrayBuffer()), { ignoreEncryption: true });
+      var pages = await out.copyPages(src, src.getPageIndices());
+      for (var j = 0; j < pages.length; j++) out.addPage(pages[j]);
+    }
+    var bytes = await out.save();
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+
+  /* 출력용 PDF — 화면에 띄워 인쇄하는 사본이라 열람 암호를 걸지 않는다.
+     암호를 걸면 PDF 화면이 비밀번호를 먼저 묻고, 인쇄 권한도 막힌다.
+     관리자·작성자·이미 잠금을 푼 열람자가 보는 사본이므로 물을 이유가 없다.
+     고객에게 나가는 발송본은 지금처럼 pdf(d, kind, pin) 으로 6자리 암호를 건다. */
+  async function printPdf(d, kind) {
+    return pdf(d, kind === 'quote' ? 'quote' : 'contract', '');
+  }
+
+  /* A안 — 누른 순간 빈 탭을 잡아 두고, PDF가 다 만들어지면 그 탭을 PDF로 바꾼다.
+     (만드는 데 몇 초가 걸려 그냥 window.open 하면 폰에서 팝업으로 막힌다.) */
+  function openWaitingTab() {
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    if (!w) return null;
+    try {
+      w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<title>출력 준비 중 · PARIS STUDIO</title></head>' +
+        '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF4EA;color:#5B4A55;' +
+        'font-family:-apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif">' +
+        '<p style="font-size:14px;font-weight:800;letter-spacing:-.2px">출력 화면을 준비하는 중…</p></body></html>');
+      w.document.close();
+    } catch (e) {}
+    return w;
+  }
+  function fillTab(w, url) {
+    if (!w) return false;
+    try { w.location.replace(url); return true; } catch (e) { return false; }
+  }
+
+  /* 이 문서만 인쇄 — 인쇄 창이 실제로 열렸는지는 beforeprint 로 확인한다.
+     인쇄용 틀(#printArea + 인쇄 CSS)이 있는 화면에서만 쓴다. 없으면 PDF 화면으로 간다. */
+  function printInPlace(d) {
     var area = document.getElementById('printArea');
-    if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
-    if (token) bump(token, 'print');
+    if (!area) return false;
     area.innerHTML = docHTML(d);
     document.body.classList.add('printing');
     var saw = false;
     function onBefore() { saw = true; window.removeEventListener('beforeprint', onBefore); }
+    function after() { document.body.classList.remove('printing'); area.innerHTML = ''; }
+    function onAfter() { window.removeEventListener('afterprint', onAfter); after(); }
     window.addEventListener('beforeprint', onBefore);
-    var opened = false;
-    try { window.print(); opened = saw; } catch (e) { opened = false; }
-    /* 인쇄 창이 열리지 않았으면 두 번 누르라고 하지 않고, 한 번에 PDF로 받게 한다 */
-    if (!opened) {
-      document.body.classList.remove('printing'); area.innerHTML = '';
-      return pdfToFile(d, k, pin);
-    }
-    document.body.classList.remove('printing'); area.innerHTML = '';
-    return { ok: true, mode: 'print', opened: true };
+    window.addEventListener('afterprint', onAfter);
+    try { window.print(); } catch (e) {}
+    window.removeEventListener('beforeprint', onBefore);
+    /* 인쇄 창이 안 열렸으면(폰·인앱) 틀을 그대로 두지 않고 바로 정리한다 */
+    if (!saw) after(); else setTimeout(after, 4000);
+    return saw;
   }
-  /* PDF를 만들어 바로 내려받는다 — 인쇄가 안 되는 환경의 결과물은 늘 이 파일이다 */
+
+  /* 출력 — ① 컴퓨터에서는 이 문서만 인쇄 창(인쇄 미리보기)을 띄운다.
+     ② 폰·인앱·인쇄가 막힌 곳: 기본(A)은 서버가 만든 PDF를 새 탭의 기기 PDF 화면으로 열고,
+        비교 옵션(B, ?print=viewer)은 사이트 안 전체화면 뷰어로 연다. */
+  async function printFlow(token, d, kind) {
+    var k = kind === 'quote' ? 'quote' : 'contract';
+    if (token) bump(token, 'print');
+    if (!printBlocked() && printInPlace(d)) return { ok: true, mode: 'print', opened: true };
+    if (printMode() === 'viewer') return viewerFlow(d, k);
+    var w = openWaitingTab();       /* 동기 — 누른 순간 빈 탭을 잡아 둔다 */
+    return tabFlow(d, k, w);
+  }
+
+  /* A안 — 새 탭에 무암호 PDF. 폰에서는 기기의 PDF 화면이 열려 공유 → 인쇄로 바로 인쇄한다. */
+  async function tabFlow(d, k, w) {
+    var r = await printPdf(d, k);
+    if (!r.ok) {
+      if (w) { try { w.close(); } catch (e) {} }
+      return { ok: false, mode: 'tab', error: r.error || 'PDF를 만들지 못했어요' };
+    }
+    var url = '';
+    try { url = URL.createObjectURL(r.blob); } catch (e) { url = ''; }
+    if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 600000);
+    if (!url || !w || !fillTab(w, url)) {
+      /* 팝업이 막힌 곳 — 조용히 파일로 내려받고 'PDF 열기' 링크를 남긴다(누르면 그때 열린다) */
+      var dl = download(r.blob, r.name);
+      if (w) { try { w.close(); } catch (e) {} }
+      return { ok: true, mode: 'file', name: r.name, url: dl, size: r.blob.size };
+    }
+    return { ok: true, mode: 'tab', name: r.name, url: url, size: r.blob.size };
+  }
+
+  /* B안(비교용) — 사이트 안 전체화면 뷰어. 인쇄· 파일로 저장·새 창 단추를 뷰어 위에 둔다. */
+  async function viewerFlow(d, k) {
+    var r = await printPdf(d, k);
+    if (!r.ok) return { ok: false, mode: 'viewer', error: r.error || 'PDF를 만들지 못했어요' };
+    var v = openViewer({ blob: r.blob, name: r.name, label: kindText(k) }, { title: kindText(k) });
+    if (!v) {
+      var url = download(r.blob, r.name);
+      return { ok: true, mode: 'file', name: r.name, url: url, size: r.blob.size };
+    }
+    return { ok: true, mode: 'viewer', name: r.name, size: r.blob.size };
+  }
+
+  /* PDF를 만들어 바로 내려받는다 — 'PDF 내려받기' 단추가 쓰는 길(출력과 역할이 다르다) */
   async function pdfToFile(d, kind, pin) {
     var k = kind === 'quote' ? 'quote' : 'contract';
     var r = await pdf(d, k, pin);
@@ -1217,13 +1457,21 @@
     var kind = d.kind === 'quote' ? 'quote' : 'contract';
     var label = kindText(kind);
     btn.disabled = true;
-    msgIn(row, printBlocked() ? label + ' PDF를 만드는 중…' : '인쇄 창을 여는 중…');
+    msgIn(row, printBlocked() ? label + ' 출력 화면을 준비하는 중…' : '인쇄 창을 여는 중…');
     var res = await printFlow(token, d, kind);
     btn.disabled = false;
-    if (!res.ok) { msgIn(row, (res.error || '인쇄하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
+    if (!res.ok) { msgIn(row, (res.error || '출력하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
+    if (res.mode === 'tab') {
+      msgIn(row, '새 탭에 출력 화면을 열었어요 · 인쇄는 공유 → 인쇄를 눌러 주세요', true);
+      return;
+    }
+    if (res.mode === 'viewer') {
+      msgIn(row, '출력 화면을 열었어요 · 인쇄는 위의 ‘인쇄’를 누르세요', true);
+      return;
+    }
     if (res.mode === 'file') {
-      if (res.url) msgLink(row, 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', res.url, 'PDF 열기');
-      else msgIn(row, 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요', true);
+      if (res.url) msgLink(row, '출력 화면을 열지 못해 PDF로 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', res.url, 'PDF 열기');
+      else msgIn(row, '출력 화면을 열지 못해 PDF로 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요', true);
       return;
     }
     msgIn(row, '인쇄 창을 열었어요.', true);
@@ -1321,6 +1569,9 @@
     adminRowsHTML: adminRowsHTML, myCardsHTML: myCardsHTML, actButtons: actButtons,
     bindList: bindList, recentEvent: recentEvent, eventLine: eventLine, remove: remove, msgIn: msgIn,
     printBlocked: printBlocked, printFlow: printFlow, pdfToFile: pdfToFile, msgLink: msgLink,
+    /* v8.01 — 출력 화면: A 새 탭 PDF(기본) · B 사이트 안 뷰어(비교용) */
+    printMode: printMode, setPrintMode: setPrintMode, printPdf: printPdf, mergePdfs: mergePdfs,
+    openWaitingTab: openWaitingTab, fillTab: fillTab, openViewer: openViewer, closeViewer: closeViewer,
     /* 마이페이지가 읽기 전용 보조 자료(지원 상태 등)를 직접 읽을 때 쓰는 도구 */
     fsURL: fsURL, docData: docData, authHeader: authHeader
   };

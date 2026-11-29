@@ -173,6 +173,14 @@ table.tb tr.rep:hover td{background:#FFF7F2}
         <div class="f full rowbtn"><button class="btn" id="fReset" style="height:40px;font-size:12.5px">조건 지우기</button></div>
       </div>
       <p class="listcount" id="listCount">불러오는 중…</p>
+      <!-- 출력 방식 비교(시험용) — 이 화면은 마스터 계정에만 보이므로 손님에게는 노출되지 않는다.
+           A: 새 탭에 PDF(기기 PDF 화면, 공유 → 인쇄) / B: 사이트 안 전체화면 뷰어. 고른 값은 이 기기에만 저장된다. -->
+      <div id="pmode" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:12px;color:#6E5C68">
+        <span>출력 방식 <b style="color:#8F4162">(시험용)</b></span>
+        <button type="button" data-pmode="native" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid #E7DAD2;background:#FFFDF8;color:#4A3A44;font:inherit;font-weight:800;cursor:pointer">A · 새 탭 PDF</button>
+        <button type="button" data-pmode="viewer" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid #E7DAD2;background:#FFFDF8;color:#4A3A44;font:inherit;font-weight:800;cursor:pointer">B · 사이트 뷰어</button>
+        <span id="pmodeMsg"></span>
+      </div>
       <div id="docList"></div>
       <div class="pager" id="docPager"></div>
       <div id="delBox"></div>
@@ -182,7 +190,7 @@ table.tb tr.rep:hover td{background:#FFF7F2}
 </main>
 <div class="dlg" id="delDlg" hidden></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-<script src="../../assets/contract-store.js?v=7.98"></script>
+<script src="../../assets/contract-store.js?v=8.01"></script>
 <script>
 (function () {
   'use strict';
@@ -684,6 +692,26 @@ table.tb tr.rep:hover td{background:#FFF7F2}
     if (REPS.contracts) renderReps();
     toast('지웠습니다 · 복구는 담당자에게');
   }
+
+  /* 출력 방식 비교(시험용) — A 새 탭 PDF / B 사이트 안 뷰어. 고른 값은 이 기기에만 저장된다. */
+  function paintPrintMode() {
+    var m = PC.printMode();
+    [].forEach.call(document.querySelectorAll('#pmode button[data-pmode]'), function (b) {
+      var on = b.getAttribute('data-pmode') === m;
+      b.style.background = on ? '#8F4162' : '#FFFDF8';
+      b.style.color = on ? '#FFF8F6' : '#4A3A44';
+      b.style.borderColor = on ? 'transparent' : '#E7DAD2';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var t = $('pmodeMsg');
+    if (t) t.textContent = m === 'viewer'
+      ? '지금은 B · ‘출력’을 누르면 사이트 안 뷰어가 열립니다'
+      : '지금은 A · ‘출력’을 누르면 새 탭에 PDF가 열립니다';
+  }
+  [].forEach.call(document.querySelectorAll('#pmode button[data-pmode]'), function (b) {
+    b.addEventListener('click', function () { PC.setPrintMode(b.getAttribute('data-pmode')); paintPrintMode(); });
+  });
+  paintPrintMode();
 
   (async function () {
     show('loading');

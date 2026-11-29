@@ -110,13 +110,13 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
       </div>
     </div>
     <p class="msg" id="docMsg" style="text-align:left"></p>
-    <p class="hint" id="docHint" style="text-align:left">저장은 PDF 파일로, 출력은 이 문서만 인쇄합니다. 기록은 참고용입니다.</p>
+    <p class="hint" id="docHint" style="text-align:left">저장은 PDF 파일로, 출력은 출력 화면을 열어 그 자리에서 인쇄합니다. 기록은 참고용입니다.</p>
   </div>
 
   <p class="foot">PARIS STUDIO · <a href="../../contact/">문의·고객센터</a> · <a href="../my/">내 계약서</a></p>
 </main>
 <div id="printArea"></div>
-<script src="../../assets/contract-store.js?v=7.98"></script>
+<script src="../../assets/contract-store.js?v=8.01"></script>
 <script>
 (function () {
   'use strict';
@@ -245,12 +245,22 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
   $('bPrint').addEventListener('click', function () {
     var b = $('bPrint');
     b.disabled = true;
-    msg($('docMsg'), PC.printBlocked() ? (KIND === 'quote' ? '견적서' : '계약서') + ' PDF를 만드는 중…' : '인쇄 창을 여는 중…');
-    PC.printFlow(TOKEN, DATA, KIND, PIN_ENTERED).then(function (res) {
+    msg($('docMsg'), PC.printBlocked() ? (KIND === 'quote' ? '견적서' : '계약서') + ' 출력 화면을 준비하는 중…' : '인쇄 창을 여는 중…');
+    PC.printFlow(TOKEN, DATA, KIND).then(function (res) {
       b.disabled = false;
-      if (!res.ok) { msg($('docMsg'), (res.error || '인쇄하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
+      if (!res.ok) { msg($('docMsg'), (res.error || '출력하지 못했어요') + ' · 잠시 뒤 다시 눌러 주세요.'); return; }
+      if (res.mode === 'tab') {
+        msg($('docMsg'), '새 탭에 출력 화면을 열었어요 · 인쇄는 공유 → 인쇄를 눌러 주세요', true);
+        refreshChips();
+        return;
+      }
+      if (res.mode === 'viewer') {
+        msg($('docMsg'), '출력 화면을 열었어요 · 인쇄는 위의 ‘인쇄’를 누르세요', true);
+        refreshChips();
+        return;
+      }
       if (res.mode === 'file') {
-        msg($('docMsg'), 'PDF를 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', true);
+        msg($('docMsg'), '출력 화면을 열지 못해 PDF로 내려받았어요 · 파일 앱에서 열어 인쇄해 주세요 · ', true);
         if (res.url) {
           var a = document.createElement('a');
           a.href = res.url; a.target = '_blank'; a.rel = 'noopener';

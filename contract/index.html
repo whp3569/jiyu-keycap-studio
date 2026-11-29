@@ -622,7 +622,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/mask.js"></script>
-<script src="../assets/contract-store.js?v=7.98"></script>
+<script src="../assets/contract-store.js?v=8.01"></script>
 <script>
 (function () {
   'use strict';
@@ -1384,10 +1384,10 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   }
   function doPrint(kind) {
     var v = validate(); if (!v) return;
-    /* 폰·인앱 브라우저(카톡·인스타)는 인쇄 창을 열지 못한다 — 인쇄 대신 PDF를 먼저 받게 한다.
-       (영업자용 요약은 PDF가 없어 그대로 인쇄를 시도한다) */
+    /* 폰·인앱 브라우저(카톡·인스타)는 인쇄 창을 열지 못한다 — 만든 PDF를 화면 가득 띄운
+       '출력 화면'(인쇄 · 파일로 저장)으로 연다. (영업자용 요약은 PDF가 없어 그대로 인쇄를 시도한다) */
     if (window.ParisContracts && window.ParisContracts.printBlocked() && kind !== 'partner') {
-      savePdf(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
+      printViewer(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
       return;
     }
     if (!window.print) { toast(ui('print_blocked', '이 브라우저는 인쇄를 지원하지 않아요.')); return; }
@@ -1418,14 +1418,15 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     var tBlocked = setTimeout(function () {
       if (saw || kind === 'partner') return;
       done();
-      savePdf(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
+      printViewer(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
     }, 600);
     var tHard = setTimeout(done, 60000);
     try {
       window.print();
     } catch (e) {
       clearTimeout(tBlocked); clearTimeout(tHard); done();
-      toast(ui('print_blocked', '이 브라우저는 인쇄 창을 열지 못했어요.'));
+      if (kind !== 'partner') printViewer(kind === 'both' ? 'both' : kind === 'quote' ? 'quote' : 'contract');
+      else toast(ui('print_blocked', '이 브라우저는 인쇄 창을 열지 못했어요.'));
     }
   }
 
@@ -1577,6 +1578,54 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return sendEndpoint(p).then(function (res) {
       if (!res.ok) return { ok: false, error: res.error || (res.skipped ? '발송 창구 없음' : ''), files: [] };
       return { ok: true, files: pdfFilesFromResponse(res.res || {}, v) };
+    });
+  }
+  /* 출력 화면 — 만든 PDF를 그대로 띄우고 인쇄로 잇는다.
+     기본(A)은 새 탭의 기기 PDF 화면(공유 → 인쇄), 비교용(B, ?print=viewer)은 사이트 안 뷰어.
+     출력용 PDF에는 열람 암호를 걸지 않는다(화면에 띄워 바로 인쇄하는 사본이다). */
+  function printViewer(which) {
+    var v = values();
+    if (!v.items.length || !v.rep) { pdfNote('먼저 계약서를 만들어 주세요.'); return; }
+    var PC = window.ParisContracts;
+    if (!CFG.send || !CFG.send.endpoint) {
+      pdfNote('출력 화면은 발송 창구가 연결되면 열려요 · 지금은 아래 ‘요약 복사’로 붙여 넣으세요.'); return;
+    }
+    if (!PC || !PC.openWaitingTab) { savePdf(which); return; }
+    var mode = PC.printMode ? PC.printMode() : 'native';
+    /* A안 — 누른 순간 빈 탭을 잡아 두고, 다 만들어지면 그 탭을 PDF로 바꿔 준다 */
+    var tab = (mode === 'viewer') ? null : PC.openWaitingTab();
+    pdfNote('출력 화면을 준비하는 중…'); setProg('PDF 만드는 중…');
+    requestPdfs(v, which || 'both').then(async function (r) {
+      setProg('');
+      function closeTab() { if (tab) { try { tab.close(); } catch (e) {} } }
+      if (!r.ok) { closeTab(); pdfNote('출력 화면을 열지 못했어요 · ' + (r.error || '') + ' — 잠시 뒤 다시 눌러 주세요.'); return; }
+      var files = r.files;
+      if ((which || 'both') !== 'both') {
+        var only = files.filter(function (f) { return which === 'quote' ? f.kind === 'quote' : f.kind !== 'quote'; });
+        if (only.length) files = only;
+      }
+      if (!files.length) { closeTab(); pdfNote('PDF 응답이 비어 있어요 · 잠시 뒤 다시 눌러 주세요.'); return; }
+      var blob = files[0].blob, name = files[0].name;
+      if (files.length > 1) {
+        try {
+          blob = await PC.mergePdfs(files.map(function (f) { return f.blob; }));
+          name = '계약서·견적서_' + safeName(v.company) + '_' + DOCNO + '.pdf';
+        } catch (e) { blob = files[0].blob; name = files[0].name; }
+      }
+      if (mode === 'viewer') {
+        if (PC.openViewer({ blob: blob, name: name, label: files.length > 1 ? '계약서·견적서' : '계약서' }, { title: '출력 화면' })) {
+          pdfNote('출력 화면을 열었어요 · 인쇄는 위의 ‘인쇄’를 누르세요'); return;
+        }
+      } else {
+        var url = URL.createObjectURL(blob);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 600000);
+        if (tab && PC.fillTab && PC.fillTab(tab, url)) {
+          pdfNote('새 탭에 출력 화면을 열었어요 · 인쇄는 공유 → 인쇄를 눌러 주세요'); return;
+        }
+      }
+      closeTab();
+      downloadBlob(blob, name);
+      pdfNote('출력 화면을 열지 못해 PDF로 저장했어요 · 파일 앱에서 열어 인쇄해 주세요.');
     });
   }
   function savePdf(which) {
