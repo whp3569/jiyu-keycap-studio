@@ -138,9 +138,14 @@
       return b;
     }
 
+    /* 뒤로는 '이 사이트 안에서 들어왔을 때'만 진짜 뒤로.
+       검색·메신저·QR로 바깥에서 처음 들어온 사람에게 history.back()은
+       사이트 밖으로 내보내는 단추가 된다 — 그때는 홈으로 보낸다. */
+    var fromSite = false;
+    try { fromSite = (document.referrer || '').indexOf(ORIGIN) === 0; } catch (e) { fromSite = false; }
     if (missingBack) {
       wrap.appendChild(pill('‹ 뒤로', '', function () {
-        if (history.length > 1) { history.back(); return; }
+        if (fromSite && history.length > 1) { history.back(); return; }
         location.href = ROOT;
       }, false));
     }
