@@ -12,7 +12,7 @@
   "messagingSenderId": "870156539978",
   "appId": "1:870156539978:web:aa49558346074b401b2eb3"
  },
- "cap": 100,
+ "cap": 1000,
  "merge_max": 5000,
  "prompt": {
   "first_earn": true,

@@ -72,7 +72,16 @@
     if (!isFinite(w.xp)) w.xp = 0;
     if (!isFinite(w.level)) w.level = 1;
     w.level = levelInfo(w.xp).level;
+    /* 잔액은 사이트 지갑 하나(assets/points.js → ParisWallet)를 따른다.
+       예전에는 이 파일의 points 가 따로 있어 카페·피아노·노래방 숫자가 갈라졌다(2026-11-29). */
+    var P = walletApi();
+    if (P) w.points = P.balance();
     return w;
+  }
+
+  /* 지갑 하나 — assets/points.js 가 이 페이지에 있으면 그 잔액을 쓰고, 없으면 예전처럼 이 파일에서만 센다. */
+  function walletApi() {
+    return window.ParisWallet || null;
   }
   function save(w, silent) {
     w.level = levelInfo(w.xp).level;
@@ -126,8 +135,16 @@
     if (ups) {
       var c = cfg();
       gave = Math.round(c.pointsPerLevel * ups * rate(after));
-      w.points += gave;
-      push(w, 'level', gave, '레벨 업 Lv' + after + ' 보너스');
+      var P = walletApi();
+      if (P) {
+        var got = 0;
+        try { got = P.add(gave, { page: 'cafe', why: '레벨 업 Lv' + after + ' 보너스', quiet: true }) || 0; } catch (e) { got = 0; }
+        gave = got;
+        w.points = P.balance();
+      } else {
+        w.points += gave;
+      }
+      if (gave > 0) push(w, 'level', gave, '레벨 업 Lv' + after + ' 보너스');
     }
     save(w, true);
     emit();
@@ -137,6 +154,15 @@
     pts = Math.round(+pts || 0);
     if (!pts) return 0;
     var w = read();
+    var P = walletApi();
+    if (P) {
+      var got = 0;
+      try { got = P.add(pts, { page: 'cafe', why: why || '포인트', quiet: true }) || 0; } catch (e) { got = 0; }
+      w.points = P.balance();
+      if (got > 0) push(w, kind || 'earn', got, why);
+      save(w, true); emit();
+      return w.points;
+    }
     w.points = Math.max(0, w.points + pts);
     push(w, kind || 'earn', pts, why);
     save(w, true); emit();
@@ -144,8 +170,19 @@
   }
   function spend(pts, why) {
     pts = Math.round(+pts || 0);
+    if (pts <= 0) return false;
     var w = read();
-    if (pts <= 0 || w.points < pts) return false;
+    var P = walletApi();
+    if (P) {
+      var r = null;
+      try { r = P.pay(pts, { page: 'cafe', why: why || '포인트 쓰기', quiet: true, unit: 1 }); } catch (e) { r = null; }
+      if (!r || !r.ok) return false;
+      w.points = r.left;
+      push(w, 'spend', -pts, why);
+      save(w, true); emit();
+      return true;
+    }
+    if (w.points < pts) return false;
     w.points -= pts;
     push(w, 'spend', -pts, why);
     save(w, true); emit();
@@ -153,8 +190,23 @@
   }
   function grant(pts, why) { return award(Math.abs(pts), why || '관리자 지급', 'grant'); }
   function revoke(pts, why) {
+    pts = Math.abs(Math.round(+pts || 0));
+    if (!pts) return 0;
     var w = read();
-    var p = Math.min(w.points, Math.abs(Math.round(+pts || 0)));
+    var P = walletApi();
+    if (P) {
+      var bal = P.balance();
+      var take = Math.min(bal, pts);
+      if (!take) return 0;
+      var r = null;
+      try { r = P.pay(take, { page: 'cafe', why: why || '관리자 회수', quiet: true, unit: 1 }); } catch (e) { r = null; }
+      if (!r || !r.ok) return 0;
+      w.points = r.left;
+      push(w, 'revoke', -take, why || '관리자 회수');
+      save(w, true); emit();
+      return take;
+    }
+    var p = Math.min(w.points, pts);
     if (!p) return 0;
     w.points -= p;
     push(w, 'revoke', -p, why || '관리자 회수');
@@ -165,6 +217,15 @@
     var w = read(), c = cfg();
     if (w.lastDaily === today()) return 0;
     w.lastDaily = today();
+    var P = walletApi();
+    if (P) {
+      var got = 0;
+      try { got = P.add(c.dailyPlay, { page: 'cafe', why: '오늘 첫 플레이', quiet: true }) || 0; } catch (e) { got = 0; }
+      w.points = P.balance();
+      if (got > 0) push(w, 'daily', got, '오늘 첫 플레이');
+      save(w, true); emit();
+      return got;
+    }
     w.points += c.dailyPlay;
     push(w, 'daily', c.dailyPlay, '오늘 첫 플레이');
     save(w, true); emit();

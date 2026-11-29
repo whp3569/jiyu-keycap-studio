@@ -337,7 +337,7 @@
       '<div class="gs-card">' +
         '<div class="gs-handle" aria-hidden="true"></div>' +
         '<b class="gs-tt">' + esc(g.em) + ' ' + esc(g.name) + ' <span>친구에게 보내기</span></b>' +
-        '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+1,000P</b><br>링크를 누르면 그 게임이 바로 열려요.</p>' +
+        '<p class="gs-sub">공유한 사람도, 링크로 처음 들어온 사람도 <b>+1,000P</b><br>링크를 누르면 그 게임이 바로 열려요.<br>공유 혜택은 사이트 전체에서 <b>5,000P</b>까지예요.</p>' +
         '<button class="gs-row gs-kakao" type="button" data-gs="kakao"' + (kakaoKey() ? '' : ' aria-disabled="true"') + '>' +
           '<span class="gs-ic">💬</span><span class="gs-lb">카카오톡으로 보내기</span>' +
           (kakaoKey() ? '<span class="gs-p">+1,000P</span>' : '<span class="gs-now">준비 중</span>') +
@@ -465,8 +465,8 @@
     b.type = 'button';
     b.className = 'gs-pill' + (compact ? ' gs-compact' : '');
     b.setAttribute('data-game-share', '');
-    b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 10포인트 받기');
-    b.title = '공유하면 +1,000P(5번까지) · 링크로 처음 온 사람도 +1,000P';
+    b.setAttribute('aria-label', g.name + '을(를) 카카오톡으로 공유하고 1,000포인트 받기');
+    b.title = '공유하면 +1,000P(5번까지 · 사이트 전체 5,000P까지) · 링크로 처음 온 사람도 +1,000P';
     var narrow = (window.innerWidth || 390) <= 404;
     var word = compact ? '공유' : (narrow ? '카톡' : '카톡 공유');
     b.innerHTML = '<span aria-hidden="true">💬</span><span class="gs-word">' + word + '</span> <i class="gs-plus">+1,000P</i>';

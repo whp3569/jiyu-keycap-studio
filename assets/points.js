@@ -1,25 +1,46 @@
-/* PARIS STUDIO — 놀이 포인트 지갑 (v1, 2026-11-29)
+/* PARIS STUDIO — 놀이 포인트 지갑 (v2, 2026-11-29) — 사이트의 지갑은 이것 하나
    · 저장 키는 하나: localStorage 'paris-points' — 어느 놀이 페이지에서 놀아도 같은 잔액이 이어진다.
-   · 적립: 한 판 마침 +5, 이기면 +10. 하루에 모을 수 있는 양은 100포인트까지.
-   · 쓴 기록: 오늘 모은 양은 자정에 다시 0이 되고, 잔액(balance)은 그대로 남는다.
+     로그인했으면 계정(서버) 잔액을 쓴다(assets/account.js 한 겹).
+   · 사이트의 다른 지갑 'paris-rewards-v1'(rewards.js — 카페·쇼핑 칩과 결제)은 이제 이 지갑의
+     거울이다. 여기서 잔액이 바뀌면 거울 숫자도 같이 바뀌고, rewards.js 도 여기 잔액을 읽는다.
+     (2026-11-29 — 페이지마다 숫자가 갈라지던 문제를 한 지갑으로 모음)
+   · 적립: 한 판 마침 +5, 이기면 +10 (페이지가 정한다). 하루에 모을 수 있는 양은 1,000P까지.
+   · 쓰기: 10P 단위(국내 포인트 관행). 페이지가 unit:1 을 주면 1P 단위로도 쓴다(쇼핑몰 결제).
    · 상품권·현금 같은 실물 보상과는 연결하지 않는다(공모전 상금과 별개).
-   · 표시: <span data-points></span> 한 곳만 넣으면 '🪙 포인트 N' 으로 채운다. */
+   · 표시: <span data-points></span> 한 곳만 넣으면 '🪙 포인트 N' 으로 채운다.
+     [data-rw-points] 칩(카페·쇼핑)도 같은 숫자로 채운다.
+
+   다른 페이지가 부르는 이름
+     window.ParisWallet = { balance, add, bonus, pay, log, refresh, onChange, cap, unit }
+     window.ParisPoints = { earn, bonus, spend, balance, today, cap, unit, won, log, refresh, key }
+       (예전 이름 — 지우지 않고 ParisWallet 위에 얹어 둔다. 페이지는 ParisWallet 만 부르면 된다.)
+*/
 (function () {
   'use strict';
+
   var KEY = 'paris-points';
+  var RW_KEY = 'paris-rewards-v1';       /* 카페·쇼핑이 보던 옛 지갑 — 이제 거울 */
   var SEED = 'paris-points-seed-v1';
   var SEED2 = 'paris-points-seed-v2';
+  var UNIFY = 'paris-wallet-merge-v2';   /* 옛 지갑 숫자를 이어받은 표시(한 번만) */
   var CAP = 1000;             /* 하루 적립 상한 — 1P = 1원 기준, 하루 1,000원까지 */
-  var UNIT = 10;              /* 쓰기는 10P 단위(국내 포인트 관행: L.POINT·신세계 10P 이상 10P 단위) */
+  var UNIT = 10;              /* 쓰기는 기본 10P 단위 */
   var MAXLOG = 200;
 
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() {
-    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
   function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function jget(k, d) {
+    try { var raw = localStorage.getItem(k); if (raw == null || raw === '') return d; var v = JSON.parse(raw); return v == null ? d : v; }
+    catch (e) { return d; }
+  }
+  function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
-  function blank() { return { v: 1, balance: 0, day: today(), earned: 0, log: [] }; }
+  function blank() { return { v: 2, balance: 0, day: today(), earned: 0, log: [] }; }
   function load() {
     var o = null;
     try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
@@ -57,7 +78,7 @@
   var S = load();
 
   /* ── 계정 한 겹 (assets/account.js) ──
-     로그인해 있으면 잔액은 계정(서버) 쪽을 쓰고, 아니면 지금처럼 이 기기 지갑을 쓴다.
+     로그인해 있으면 잔액은 계정(서버) 쪽을 쓰고, 아니면 이 기기 지갑을 쓴다.
      다른 페이지가 부르는 이름(earn·spend·balance·refresh)은 그대로다. */
   function acc() { var a = window.ParisAccount; return (a && a.active && a.active()) ? a : null; }
   function cur() { var a = acc(); return a ? a.wallet() : S; }
@@ -67,16 +88,46 @@
     try { localStorage.setItem(SEED, '1'); } catch (e) {}
     try { localStorage.setItem(SEED2, '1'); } catch (e) {}
   }
-  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
-  /* 사이트의 다른 지갑(PARIS_RW, rewards.js)과 같은 숫자를 쓰게 맞춘다.
-     게임 화면의 P 칩·파리 카페의 포인트 칩은 그쪽을 읽기 때문에, 여기서 함께 넣지 않으면
-     열심히 놀아도 화면 숫자가 그대로다(현욱 님 지적, 2026-11-29). */
-  function syncRw(pts, why) {
+  /* ── 거울(paris-rewards-v1) — 카페·쇼핑이 보던 숫자를 같은 값으로 맞춘다 ──
+     rewards.js 가 이 페이지에 있으면 화면도 다시 그리게 한다. */
+  var mirrorLast = null;
+  function mirror() {
+    var bal = 0;
+    try { bal = Math.round(Number(cur().balance) || 0); } catch (e) { return; }
+    if (mirrorLast === bal) return;   /* 숫자가 그대로면 아무 일도 하지 않는다 */
+    mirrorLast = bal;
     try {
-      if (!window.PARIS_RW || typeof window.PARIS_RW.award !== 'function') return;
-      if (pts > 0) window.PARIS_RW.award(pts, why || '놀이 포인트', 'earn');
-      else if (pts < 0) window.PARIS_RW.spend(-pts, why || '포인트 쓰기');
+      var w = jget(RW_KEY, null);
+      if (w && typeof w === 'object' && w.points !== bal) { w.points = bal; jset(RW_KEY, w); }
+    } catch (e) {}
+    try {
+      if (window.PARIS_RW && window.PARIS_RW.paint) window.PARIS_RW.paint();
+      window.dispatchEvent(new CustomEvent('paris-rw', { detail: { from: 'wallet' } }));
+    } catch (e) {}
+  }
+
+  /* 옛 지갑(카페·쇼핑에서만 모은 포인트)이 더 많으면 한 번 이어받는다 — 숫자가 줄어들지 않게. */
+  function unifyOldWallet() {
+    try {
+      if (localStorage.getItem(UNIFY) === '1') return;
+      if (acc()) { localStorage.setItem(UNIFY, '1'); return; }   /* 로그인 상태는 계정이 기준 */
+      S = load();
+      var w = jget(RW_KEY, null);
+      var rpts = (w && typeof w === 'object' && isFinite(w.points)) ? Math.round(w.points) : 0;
+      if (rpts > S.balance) {
+        var before = S.balance;
+        S.balance = Math.min(rpts, 5000);
+        var gained = S.balance - before;
+        if (gained > 0) {
+          S.log.push({ at: new Date().toISOString(), page: 'cafe', why: '파리 카페·쇼핑 포인트 이어받기', pts: gained });
+          save();
+          paint(0, true);
+          toast('파리 카페에서 모은 ' + fmt(gained) + 'P를 이어받았어요');
+        }
+      }
+      localStorage.setItem(UNIFY, '1');
+      mirror();
     } catch (e) {}
   }
 
@@ -91,7 +142,17 @@
       el.setAttribute('title', '놀이 포인트 — 어느 놀이에서든 같은 잔액이에요');
       el.hidden = false;
     }
+    /* 카페·쇼핑·피아노의 P 칩도 같은 숫자 (거울 저장소를 읽는 화면과 어긋나지 않게) */
+    var pts = document.querySelectorAll('[data-rw-points]');
+    for (var j = 0; j < pts.length; j++) {
+      var b = pts[j].querySelector('b');
+      if (b) b.textContent = fmt(w.balance);
+      pts[j].hidden = false;
+      pts[j].setAttribute('title', '지금 포인트 ' + w.balance + 'P — 놀이·카페에서 같은 잔액이에요');
+    }
+    mirror();
     if (add > 0 && !quiet) toast('+' + add + ' 포인트');
+    emitChange();
   }
   function toast(msg) {
     var box = document.getElementById('ppToast');
@@ -112,79 +173,120 @@
     }, 1500);
   }
 
-  /* 보너스 적립 — 하루 상한(CAP)과 상관없이 들어간다. 공유·초대처럼
-     한 번에 큰 값(500P)을 주는 보상에만 쓴다. */
-  function bonus(pts, page, why, quiet) {
-    var a0 = acc();
-    if (a0) {
-      var gotB = 0;
-      try {
-        gotB = (a0.bonus ? a0.bonus(pts, page, why) : a0.earn(pts, page, why)) || 0;
-      } catch (e) { gotB = 0; }
-      if (gotB > 0) { paint(gotB, quiet); if (a0.afterEarn) a0.afterEarn(gotB); } else paint();
-      return gotB;
-    }
-    S = load();
-    pts = num(pts);
-    if (!pts) return 0;
-    S.balance += pts;
+  function logPush(page, why, pts) {
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: pts });
     if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint(pts, quiet); syncRw(pts, why);
-    if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(pts);
-    return pts;
   }
 
-  function earn(pts, page, why) {
+  /* ── 적립 ────────────────────────────────────────────────
+     opt: { page, why, quiet, bonus }
+     · bonus=true — 하루 상한과 상관없이 들어간다(공유·초대처럼 한 번에 큰 값).
+     돌려주는 값: 실제로 늘어난 양(상한에 걸리면 요청보다 작다). */
+  function add(pts, opt) {
+    opt = opt || {};
+    var page = opt.page, why = opt.why, quiet = !!opt.quiet, isBonus = !!opt.bonus;
     var a = acc();
     if (a) {
-      var gotA = a.earn(pts, page, why);
-      if (gotA > 0) { paint(gotA); if (a.afterEarn) a.afterEarn(gotA); } else paint();
+      var gotA = 0;
+      try {
+        if (isBonus && a.bonus) gotA = a.bonus(pts, page, why) || 0;
+        else gotA = a.earn(pts, page, why) || 0;
+      } catch (e) { gotA = 0; }
+      if (gotA > 0) { paint(gotA, quiet); if (a.afterEarn) { try { a.afterEarn(gotA); } catch (e) {} } }
+      else paint(0, true);
       return gotA;
     }
     S = load();
     pts = num(pts);
     if (!pts) return 0;
-    var give = Math.min(pts, Math.max(0, CAP - S.earned));
-    if (give <= 0) { paint(); return 0; }
-    S.balance += give; S.earned += give;
-    S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: give });
-    if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint(give); syncRw(give, why);
-    if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(give);
+    var give = isBonus ? pts : Math.min(pts, Math.max(0, CAP - S.earned));
+    if (give <= 0) { paint(0, true); return 0; }
+    S.balance += give;
+    if (!isBonus) S.earned += give;
+    logPush(page, why, give);
+    save(); paint(give, quiet);
+    if (window.ParisAccount && window.ParisAccount.afterEarn) { try { window.ParisAccount.afterEarn(give); } catch (e) {} }
     return give;
   }
-  function spend(pts, page, why) {
-    var a2 = acc();
-    if (a2) { var rA = a2.spend(pts, page, why); paint(); return rA; }
+
+  /* ── 쓰기 ────────────────────────────────────────────────
+     opt: { page, why, quiet, unit }
+     돌려주는 값: { ok, left }  — 부족하면 ok:false, left 에 지금 잔액. */
+  function pay(pts, opt) {
+    opt = opt || {};
+    var page = opt.page, why = opt.why, quiet = !!opt.quiet;
+    var unit = (typeof opt.unit === 'number' && opt.unit > 0) ? opt.unit : 1;
+    var cost = Math.floor(num(pts) / unit) * unit;
+    var a = acc();
+    if (a) {
+      var rA = { ok: false, left: 0 };
+      try { rA = a.spend(cost, page, why) || rA; } catch (e) { rA = { ok: false, left: 0 }; }
+      paint(0, true);
+      var leftA = (rA && typeof rA.left === 'number') ? rA.left : 0;
+      if (!quiet && rA && rA.ok) toast('−' + fmt(cost) + 'P · 남은 ' + fmt(leftA) + 'P');
+      return { ok: !!(rA && rA.ok), left: leftA };
+    }
     S = load();
-    pts = Math.floor(num(pts) / UNIT) * UNIT;   /* 10P 단위로만 쓴다 */
-    if (!pts || S.balance < pts) return { ok: false, left: S.balance };
-    S.balance -= pts;
-    S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '쓰기', pts: -pts });
-    if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint();
+    if (!cost) return { ok: false, left: S.balance };
+    if (S.balance < cost) return { ok: false, left: S.balance };
+    S.balance -= cost;
+    logPush(page, why || '쓰기', -cost);
+    save(); paint(0, true);
+    if (!quiet) toast('−' + fmt(cost) + 'P · 남은 ' + fmt(S.balance) + 'P');
     return { ok: true, left: S.balance };
   }
 
   window.addEventListener('storage', function (e) {
-    if (e.key === KEY) { S = load(); paint(); }
+    if (e.key === KEY) { S = load(); paint(0, true); }
     /* 다른 탭·카페 카드에서 포인트가 바뀌면 이 화면의 P 칩도 같이 새로 그린다 */
-    try { if (window.PARIS_RW && window.PARIS_RW.KEY === e.key) { S = load(); paint(); if (window.PARIS_RW.paint) window.PARIS_RW.paint(); } } catch (err) {}
+    try { if (e.key === RW_KEY) { S = load(); paint(0, true); } } catch (err) {}
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { S = load(); paint(); });
-  else { S = load(); paint(); }
 
-  window.ParisPoints = {
-    earn: earn, bonus: bonus, spend: spend,
-    balance: function () { return cur().balance; },
-    today: function () { return cur().earned; },
+  var subs = [];
+  function emitChange() {
+    if (!subs) return;
+    var bal = 0;
+    try { bal = Math.round(Number(cur().balance) || 0); } catch (e) {}
+    for (var i = 0; i < subs.length; i++) { try { subs[i](bal); } catch (e) {} }
+  }
+
+  function boot() { S = load(); paint(0, true); setTimeout(unifyOldWallet, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* ── 공개 API ─────────────────────────────────────────── */
+  var Wallet = {
+    version: 2,
+    key: KEY,
     cap: CAP,
     unit: UNIT,
-    won: function (p) { return Math.round(Number(p) || 0); },  /* 1P = 1원 */
+    balance: function () { return Math.round(Number(cur().balance) || 0); },
+    today: function () { return Math.round(Number(cur().earned) || 0); },
+    add: add,
+    bonus: function (pts, opt) { opt = opt || {}; opt.bonus = true; return add(pts, opt); },
+    pay: pay,
     log: function () { return load().log.slice(); },
-    refresh: function () { S = load(); paint(); },
-    key: KEY
+    won: function (p) { return Math.round(Number(p) || 0); },  /* 1P = 1원 */
+    refresh: function () { S = load(); paint(0, true); emitChange(); },
+    onChange: function (fn) { if (typeof fn === 'function') subs.push(fn); return Wallet; },
+    sync: mirror
+  };
+  window.ParisWallet = Wallet;
+
+  /* 예전 이름 그대로 — 페이지마다 부르던 earn/spend 도 같은 지갑을 쓴다. */
+  window.ParisPoints = {
+    earn: function (pts, page, why, quiet) { return add(pts, { page: page, why: why, quiet: quiet }); },
+    bonus: function (pts, page, why, quiet) { return add(pts, { page: page, why: why, quiet: quiet, bonus: true }); },
+    spend: function (pts, page, why, quiet) { return pay(pts, { page: page, why: why, quiet: quiet, unit: UNIT }); },
+    balance: Wallet.balance,
+    today: Wallet.today,
+    cap: CAP,
+    unit: UNIT,
+    won: Wallet.won,
+    log: function () { return load().log.slice(); },
+    refresh: Wallet.refresh,
+    key: KEY,
+    wallet: Wallet
   };
 
   /* 계정 한 겹(assets/account.js)을 여기서 함께 불러온다.
@@ -194,7 +296,7 @@
     var s = document.currentScript || document.querySelector('script[src$="points.js"]');
     if (!s || !s.src || document.querySelector('script[data-ps-account]')) return;
     var t = document.createElement('script');
-    t.src = s.src.replace(/points\.js.*$/, 'account.js') + '?v=8';
+    t.src = s.src.replace(/points\.js.*$/, 'account.js') + '?v=9';
     t.async = true;
     t.setAttribute('data-ps-account', '');
     (document.head || document.documentElement).appendChild(t);
