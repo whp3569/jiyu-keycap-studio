@@ -179,6 +179,11 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
 
 /* ---------- 홈(곡 고르기) ---------- */
 .k6-home{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+.k6-xlinks{flex:none;margin:10px 0 2px;text-align:center;font-size:11.5px}
+.k6-xlinks a{color:var(--acc-2);font-weight:800;text-decoration:none}
+.k6-xlinks .sp{opacity:.45;margin:0 6px}
+/* 좁은 화면에서는 미아 방지 알약(고정 하단)이 이 줄을 덮지 않게 아래 여백을 비워 둔다 */
+@media (max-width:640px){.k6-xlinks{margin-bottom:56px}}
 .k6-paths{display:flex;gap:5px;flex:none}
 .k6-path{flex:1;height:34px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);
   font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:var(--dim2)}
@@ -824,7 +829,7 @@ img{max-width:100%;height:auto}
     </div>
     <div class="k6-list" id="songList"></div>
     <button class="k6-cta" type="button" id="ctaBig" hidden>크게 보기 · 전체 화면 ›</button>
-    <p style="margin:10px 0 2px;text-align:center;font-size:11.5px"><a href="../piano-school/" style="color:var(--acc-2);font-weight:800;text-decoration:none">🎓 피아노 교습소에서 배우기 ›</a><span style="opacity:.45;margin:0 6px">·</span><a href="../keycap/" style="color:var(--acc-2);font-weight:800;text-decoration:none">말랑 키캡 구경하기 ›</a></p>
+    <p class="k6-xlinks"><a href="../piano-school/">🎓 피아노 교습소에서 배우기 ›</a><span class="sp" aria-hidden="true">·</span><a href="../keycap/">말랑 키캡 구경하기 ›</a></p>
   </section>
 
   <!-- 연주 -->
