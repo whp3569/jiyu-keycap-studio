@@ -134,6 +134,14 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       <label class="fld"><span>시작일</span><input id="cStart" type="date"></label>
       <label class="fld"><span>종료일</span><input id="cEnd" type="date"></label>
     </div>
+    <div class="row2">
+      <label class="fld"><span>약정</span><select id="cPlan">
+        <option value="무약정">무약정</option>
+        <option value="1년 약정 (할인 적용)">1년 약정 (할인 적용)</option>
+        <option value="3년 약정 (할인 적용)">3년 약정 (할인 적용)</option>
+      </select></label>
+      <label class="fld"><span>약정 할인액 (원)</span><input id="cDiscount" maxlength="14" inputmode="numeric" placeholder="예: 300000"></label>
+    </div>
     <label class="fld"><span>담당자 확인</span><select id="cPartner"><option value="">본사</option></select></label>
     <div class="nav2"><button class="btn" type="button" id="b2">이전</button><button class="btn pri" type="button" id="n2">다음 — 확인·서명</button></div>
     <p class="msg" id="m2" role="status" aria-live="polite"></p>
@@ -268,6 +276,7 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       company: $('cCompany').value.trim() || $('cRep').value.trim(), rep: $('cRep').value.trim(), biz: $('cBiz').value.trim(),
       address: $('cAddress').value.trim(), phone: $('cPhone').value.trim(), email: $('cEmail').value.trim(),
       item: item, amount: won($('cAmount').value), pay: $('cPay').value.trim(),
+      plan: $('cPlan').value, discount: won($('cDiscount').value),
       start: $('cStart').value, end: $('cEnd').value,
       partner: p ? p.name : '본사', partnerPhone: p ? p.phone : '', partnerEmail: p ? p.email : '',
       partnerSlug: $('cPartner').value, signer: $('cSigner').value.trim()
@@ -277,7 +286,8 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     var body = (CFG.clauses || []).map(function (c) {
       var t = c.body.replace(/\{company\}/g, esc(v.company)).replace(/\{item\}/g, esc(v.item))
         .replace(/\{amount\}/g, esc(v.amount)).replace(/\{pay\}/g, esc(v.pay || '별도 협의'))
-        .replace(/\{start\}/g, esc(v.start || '계약일')).replace(/\{end\}/g, esc(v.end || '별도 협의'));
+        .replace(/\{start\}/g, esc(v.start || '계약일')).replace(/\{end\}/g, esc(v.end || '별도 협의'))
+        .replace(/\{plan\}/g, esc(v.plan || '무약정')).replace(/\{discount\}/g, esc(v.discount || '0'));
       return '<h3>' + esc(c.title) + '</h3><p>' + t + '</p>';
     }).join('');
     return '<div class="hd">계 약 서</div>' +
@@ -291,6 +301,7 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
       '<tr><td style="border:1px solid #ddd;padding:5px 7px">품목</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.item) + '</td></tr>' +
       '<tr><td style="border:1px solid #ddd;padding:5px 7px">금액</td><td style="border:1px solid #ddd;padding:5px 7px">금 ' + esc(v.amount) + '원 (부가세 별도)</td></tr>' +
       '<tr><td style="border:1px solid #ddd;padding:5px 7px">기간</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.start || '—') + ' ~ ' + esc(v.end || '—') + '</td></tr>' +
+      '<tr><td style="border:1px solid #ddd;padding:5px 7px">약정</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.plan || '무약정') + (v.discount && v.discount !== '0' ? ' · 할인 ' + esc(v.discount) + '원' : '') + '</td></tr>' +
       '<tr><td style="border:1px solid #ddd;padding:5px 7px">결제 조건</td><td style="border:1px solid #ddd;padding:5px 7px">' + esc(v.pay || '별도 협의') + '</td></tr>' +
       '</table>' + body +
       '<p style="margin-top:14px">2026년 ' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일</p>' +
