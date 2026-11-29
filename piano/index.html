@@ -220,6 +220,9 @@ b{font-weight:800}
 .k6-exit{display:none;flex:none;width:34px;height:30px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
   align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--ink2)}
 [data-embed="1"] .k6-exit{display:flex}
+.k6-home{display:none;flex:none;height:30px;padding:0 8px;margin-left:2px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
+  align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--ink2)}
+[data-embed="1"] .k6-home{display:flex}
 [data-embed="1"] .k6-songbar .k6-stars{margin-left:auto}
 .k6-field{position:relative;flex:1;min-height:150px;border-radius:15px;overflow:hidden;
   background:linear-gradient(180deg,var(--field1),var(--field2));border:1px solid var(--line);
@@ -724,6 +727,7 @@ img{max-width:100%;height:auto}
       <div class="k6-stars" id="pStars" aria-label="최고 별">☆☆☆</div>
       <button class="k6-pause" type="button" id="pauseBtn" aria-label="잠깐 멈추기">⏸ 멈춤</button>
       <button class="k6-exit" type="button" id="k6Exit" aria-label="연주 그만두고 카페로 돌아가기">✕</button>
+      <button class="k6-home" type="button" id="k6Home" aria-label="연주 그만두고 파리 홈으로 돌아가기"><span aria-hidden="true">🏠</span> 홈</button>
     </div>
     <div class="k6-prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="곡 진행">
       <div class="k6-prog-track" id="progTrack">
@@ -2984,11 +2988,13 @@ window.V6_SONGS = [
     } catch (e) {}
   }
   function goHome() {
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'paris-game', action: 'nav', to: 'home' }, '*');
-      }
-    } catch (e) {}
+    var inFrame = false;
+    try { inFrame = !!(window.parent && window.parent !== window); } catch (e) { inFrame = false; }
+    if (inFrame) {
+      /* iframe 안에서는 부모(카페 카드)가 처리한다 — 여기서 ./로 가면 카드 안에 피아노가 또 열린다 */
+      try { window.parent.postMessage({ type: 'paris-game', action: 'nav', to: 'home' }, '*'); } catch (e) {}
+      return;
+    }
     setTimeout(function () { location.href = './'; }, 60);
   }
   function goBigWith(id) {
@@ -3037,6 +3043,13 @@ window.V6_SONGS = [
       try { if (PLAY.raf) cancelAnimationFrame(PLAY.raf); } catch (e) {}
       quitGame();
       postHeight('home');
+    });
+    var hb = $('k6Home');
+    if (hb) hb.addEventListener('click', function () {
+      try { if (PLAY.raf) cancelAnimationFrame(PLAY.raf); } catch (e) {}
+      quitGame();
+      postHeight('home');
+      goHome();
     });
   })();
   if (progTrack) {

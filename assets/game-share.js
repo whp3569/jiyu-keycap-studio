@@ -29,6 +29,14 @@
   var SHARE_REWARD = 1000;   /* 공유 보너스 — 한 번에 1,000P, 계정 통틀어 5번까지 */
   var INVITE_REWARD = 1000;  /* 초대받아 처음 들어와 게임을 시작한 사람 — 그 게임에서 1회 */
   var MAX_SHARE = 5;        /* 공유 혜택을 받을 수 있는 전체 횟수(계정 기준, 2026-11-29 결정) */
+
+  /* 사이트 전체 공유 보상 상한 — 명함·게임 어느 쪽으로 받았든 한 사람(이 기기) 5,000P까지.
+     badge-share.js 와 같은 저장 키를 쓴다. */
+  var POOL_KEY = 'paris-share-pool-v1';
+  var POOL_MAX = 5000;
+  function poolUsed() { try { return Number(localStorage.getItem(POOL_KEY)) || 0; } catch (e) { return 0; } }
+  function poolLeft() { var l = POOL_MAX - poolUsed(); return l > 0 ? l : 0; }
+  function poolAdd(n) { try { localStorage.setItem(POOL_KEY, String(poolUsed() + n)); } catch (e) {} }
   var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';   /* 카카오 JavaScript 키 — 파리 스튜디오 (앱 ID 1670934)
                                SDK 도메인: https://whp3569.github.io 등록됨(2026-11-29)
                                키를 바꾸려면 <meta name="kakao-js-key" content="..."> 로 덮어쓸 수 있다. */
@@ -146,14 +154,21 @@
       toast('공유 혜택은 ' + MAX_SHARE + '번까지예요 · 고마워요!');
       return 0;
     }
+    var left = poolLeft();
+    if (left <= 0) {
+      toast('공유 혜택은 여기까지예요 · 고마워요!');
+      return 0;
+    }
+    var amount = left < SHARE_REWARD ? left : SHARE_REWARD;
     var got = 0;
     try {
       var give = w.bonus || w.earn;   /* 하루 상한과 상관없이 들어가는 보너스 적립 */
-      got = give.call(w, SHARE_REWARD, path.replace(/\/$/, ''), '게임 공유') || 0;
+      got = give.call(w, amount, path.replace(/\/$/, ''), '게임 공유') || 0;
     } catch (e) { got = 0; }
     if (got > 0) {
       st.shared = used + 1;
       writeState(st);
+      poolAdd(got);
       toast('공유 고마워요 · +' + got + 'P (' + st.shared + '/' + MAX_SHARE + ')', 2200);
       try { if (window.ParisStats) window.ParisStats.share(String(path || '').replace(/\/$/, '')); } catch (e) {}
     } else {
@@ -381,6 +396,7 @@
     if (got > 0) {
       st.inv[path] = new Date().toISOString();
       writeState(st);
+      poolAdd(got);
       toast('초대 포인트 +' + got + 'P · 고마워요!', 2600);
       try { if (window.ParisStats) window.ParisStats.play(String(path || '').replace(/\/$/, '')); } catch (e) {}
     }

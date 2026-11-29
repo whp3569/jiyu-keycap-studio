@@ -3333,7 +3333,7 @@ body.cf-locked{overflow:hidden}
             </div>
           </div>
           <div class="cf-gamebox">
-            <iframe id="gameFrame" src="game.html?embed=1" title="파리 피아노 플레이" allow="autoplay" loading="lazy"></iframe>
+            <iframe id="gameFrame" src="../piano/?embed=1" title="파리 피아노 플레이" allow="autoplay" loading="lazy"></iframe>
           </div>
         </div>
         <div class="ad-slot ad-home-mid" data-ad-slot="home-mid" hidden></div>
@@ -8701,6 +8701,14 @@ window.PARIS_SHOP = {
       box.classList.toggle('is-playing', play);
       if (play) { fit(); setTimeout(fit, 60); }
       else { box.style.height = ''; }
+      return;
+    }
+    /* 게임 쪽 '홈' 단추 — 카드를 원래대로 되돌리고 페이지 맨 위로 */
+    if (d.action === 'nav' && d.to === 'home') {
+      box.classList.remove('is-playing');
+      box.style.height = '';
+      try { var g = document.getElementById('gameFrame'); if (g) g.src = '../piano/?embed=1'; } catch (e) {}
+      if (wrap) wrap.scrollTop = 0;
     }
   });
   window.addEventListener('resize', function () {

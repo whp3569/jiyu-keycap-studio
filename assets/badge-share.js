@@ -22,6 +22,14 @@
   var REWARD = 100;   /* 명함 공유 — 보낸 사람·받은 사람 모두 100P (2026-11-29 결정) */
   var MAX = 50;       /* 공유 혜택 횟수 상한 — 100P × 50 = 5,000P */
 
+  /* 사이트 전체 공유 보상 상한 — 명함·게임 어느 쪽으로 받았든 한 사람(이 기기) 5,000P까지.
+     game-share.js 와 같은 저장 키를 쓴다. */
+  var POOL_KEY = 'paris-share-pool-v1';
+  var POOL_MAX = 5000;
+  function poolUsed() { try { return Number(localStorage.getItem(POOL_KEY)) || 0; } catch (e) { return 0; } }
+  function poolLeft() { var l = POOL_MAX - poolUsed(); return l > 0 ? l : 0; }
+  function poolAdd(n) { try { localStorage.setItem(POOL_KEY, String(poolUsed() + n)); } catch (e) {} }
+
   /* ---------------- 저장 ---------------- */
   function read() {
     var s = null;
@@ -84,6 +92,10 @@
       toast('공유 혜택은 ' + MAX + '번까지예요 · 고마워요!');
       return 0;
     }
+    if (poolLeft() < REWARD) {
+      toast('공유 혜택은 여기까지예요 · 고마워요!');
+      return 0;
+    }
     var got = give('명함 공유');
     if (got <= 0) {
       toast('오늘 모을 수 있는 포인트는 다 모았어요 · 내일 또 모아요');
@@ -92,6 +104,7 @@
     s.shared += 1;
     s.at = new Date().toISOString();
     write(s);
+    poolAdd(got);
     toast('공유 고마워요 · +' + got + 'P (' + s.shared + '/' + MAX + ')');
     return got;
   }
@@ -107,6 +120,7 @@
     if (got <= 0) return;
     s.invited = new Date().toISOString();
     write(s);
+    poolAdd(got);
     toast('초대 링크로 오셨어요 · +' + got + 'P');
   }
 
