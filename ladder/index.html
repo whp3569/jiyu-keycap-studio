@@ -259,6 +259,12 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     prizes = [''];
   }
   function nameOf(i) { return String(people[i] == null ? '' : people[i]).trim() || PNAME[i] || (i + 1) + '번'; }
+  /* 부르는 말투 — 받침 있으면 '아', 없으면 '야' (서윤아 / 서준아) */
+  function callOut(nm) {
+    var ch = String(nm).slice(-1), c = ch.charCodeAt(0);
+    if (c < 0xAC00 || c > 0xD7A3) return nm + '야';
+    return nm + (((c - 0xAC00) % 28) ? '아' : '야');
+  }
   function prizeOf(i) {
     if (i < 0 || i >= prizes.length) return '';
     return String(prizes[i] == null ? '' : prizes[i]).trim() || PPRIZE[i] || '';
@@ -521,13 +527,13 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     function finish() {
       anim = null;
       startBtn.disabled = false;
-      statusEl.innerHTML = '결과가 나왔어요. 아래에서 한눈에 확인하세요.';
+      statusEl.innerHTML = '결과 나왔어요! 누가 걸렸는지 아래에서 확인해 보세요.';
       resWait.hidden = true;
       var list = '';
       for (var i3 = 0; i3 < n; i3++) {
         list += '<li><span class="dot" style="background:' + COLORS[i3] + '"></span>' +
-          '<b>' + esc(nameOf(i3)) + '</b><span class="arrow">→</span>' +
-          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '꽝') + '</span></li>';
+          '<b>' + esc(callOut(nameOf(i3))) + '</b><span class="arrow">→</span>' +
+          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '꽝') + '!</span></li>';
       }
       resList.innerHTML = list;
       afterBtns.style.display = 'flex';
