@@ -322,14 +322,24 @@
     try {
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) done(); else toast('길게 눌러 복사해 주세요: ' + text);
     } catch (e) { toast('길게 눌러 복사해 주세요: ' + text); }
   }
 
-  /* 공유 기본 = 링크 공유(휴대폰 공유 시트 → 카카오톡). 미지원이면 링크 복사. */
+  /* 공유 기본 = 휴대폰 공유 창(카톡·문자) → 안 되면 링크 복사.
+     링크에 내 공유 코드(?via=share&s=…)를 붙인다 — 받은 사람도 100P, 보낸 나도 100P. */
   function shareUrl(cfg) {
-    var base = cfg.qr_url || (SITE + '/badge/');
-    return base + (base.indexOf('?') < 0 ? '?' : '&') + 'utm_source=kakao&utm_medium=share';
+    var base = String((cfg && cfg.qr_url) || (SITE + '/badge/')).split('#')[0];
+    var sid = '';
+    try { if (window.ParisBadgeShare) sid = window.ParisBadgeShare.sid(); } catch (e) {}
+    var add = 'via=share' + (sid ? '&s=' + encodeURIComponent(sid) : '');
+    return base + (base.indexOf('?') < 0 ? '?' : '&') + add;
+  }
+  function sharedOk() {
+    try { if (window.ParisBadgeShare && window.ParisBadgeShare.reward) window.ParisBadgeShare.reward(); } catch (e) {}
   }
   function shareLink(cfg) {
     var url = shareUrl(cfg);
@@ -342,17 +352,12 @@
     ].filter(Boolean);
     var data = { title: (cfg.name || 'PARIS STUDIO') + ' · PARIS STUDIO 명함', text: lines.join('\n'), url: url };
     if (navigator.share) {
-      return navigator.share(data).catch(function (err) {
-        if (err && err.name === 'AbortError') return;
-        /* 2순위: 명함 이미지 파일 공유 */
-        return shareImageFile(cfg).then(function (ok) {
-          if (!ok) copyText(url, '공유 시트를 열지 못해 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요');
-        });
+      return navigator.share(data).then(function () { sharedOk(); }, function (err) {
+        if (err && err.name === 'AbortError') return;   /* 사용자가 취소 — 적립 없음 */
+        copyText(url, '공유 창을 열지 못해 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요', true);
       });
     }
-    return shareImageFile(cfg).then(function (ok) {
-      if (!ok) copyText(url, '이 브라우저는 공유 시트가 없어 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요');
-    });
+    copyText(url, '이 브라우저는 공유 창이 없어 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요', true);
   }
   function shareImageFile(cfg) {
     if (!navigator.share || !navigator.canShare) return Promise.resolve(false);
@@ -371,11 +376,11 @@
       });
     }).catch(function () { return false; });
   }
-  function copyText(text, msg) {
+  function copyText(text, msg, rewardOnOk) {
+    var done = function () { toast(msg || '주소를 복사했어요'); if (rewardOnOk) sharedOk(); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(msg || '주소를 복사했어요'); })
-        .catch(function () { fallbackCopy(text, function () { toast(msg || '주소를 복사했어요'); }); });
-    } else fallbackCopy(text, function () { toast(msg || '주소를 복사했어요'); });
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
   }
 
   /* 보조 = 이미지 저장(사원증+명함 한 장, 1080×1350) */
@@ -406,6 +411,8 @@
     render: function (c, root) { return render(c, root); },
     shareCanvas: function (c, matrix) { return buildShare(c, matrix); },
     shareFile: function (c, matrix) { return loadImg(c.photo).then(function (i) { c._photoImg = i; return buildShare(c, matrix); }); },
+    shareLink: shareLink,
+    copyLink: function (c) { copyText(shareUrl(c), '명함 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요', true); },
     phone: prettyPhone, digits: digits, maskPhone: maskPhone, makeQr: makeQr
   };
 
@@ -417,6 +424,14 @@
       if (!navigator.share) sh.textContent = '링크 복사';
       sh.addEventListener('click', function (e) { e.preventDefault(); shareLink(cfg); });
     }
+    /* 사원증·명함 바로 아래, 늘 보이는 공유 줄 */
+    var sk = document.getElementById('bdShareKakao');
+    if (sk) sk.addEventListener('click', function (e) { e.preventDefault(); shareLink(cfg); });
+    var sc = document.getElementById('bdCopyLink');
+    if (sc) sc.addEventListener('click', function (e) {
+      e.preventDefault();
+      copyText(shareUrl(cfg), '명함 주소를 복사했어요 — 카카오톡에 붙여넣으면 돼요', true);
+    });
     var si = document.getElementById('bdShareImg');
     if (si) si.addEventListener('click', function (e) {
       e.preventDefault();

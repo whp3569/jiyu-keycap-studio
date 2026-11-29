@@ -80,7 +80,7 @@
     } catch (e) {}
   }
 
-  function paint(add) {
+  function paint(add, quiet) {
     var w = cur();
     var els = document.querySelectorAll('[data-points]');
     for (var i = 0; i < els.length; i++) {
@@ -91,7 +91,7 @@
       el.setAttribute('title', '놀이 포인트 — 어느 놀이에서든 같은 잔액이에요');
       el.hidden = false;
     }
-    if (add > 0) toast('+' + add + ' 포인트');
+    if (add > 0 && !quiet) toast('+' + add + ' 포인트');
   }
   function toast(msg) {
     var box = document.getElementById('ppToast');
@@ -114,14 +114,14 @@
 
   /* 보너스 적립 — 하루 상한(CAP)과 상관없이 들어간다. 공유·초대처럼
      한 번에 큰 값(500P)을 주는 보상에만 쓴다. */
-  function bonus(pts, page, why) {
+  function bonus(pts, page, why, quiet) {
     var a0 = acc();
     if (a0) {
       var gotB = 0;
       try {
         gotB = (a0.bonus ? a0.bonus(pts, page, why) : a0.earn(pts, page, why)) || 0;
       } catch (e) { gotB = 0; }
-      if (gotB > 0) { paint(gotB); if (a0.afterEarn) a0.afterEarn(gotB); } else paint();
+      if (gotB > 0) { paint(gotB, quiet); if (a0.afterEarn) a0.afterEarn(gotB); } else paint();
       return gotB;
     }
     S = load();
@@ -130,7 +130,7 @@
     S.balance += pts;
     S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: pts });
     if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
-    save(); paint(pts); syncRw(pts, why);
+    save(); paint(pts, quiet); syncRw(pts, why);
     if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(pts);
     return pts;
   }

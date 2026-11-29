@@ -82,6 +82,34 @@
 .bd-btn.pri{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent;
   box-shadow:0 14px 26px -18px rgba(140,40,90,.9)}
 .bd-btn:active{transform:translateY(1px)}
+
+/* ---------- 공유 줄 (사원증·명함 바로 아래, 늘 보이는 곳) ---------- */
+.bd-sharebar{max-width:520px;margin:16px auto 0;display:flex;flex-direction:column;gap:8px}
+@media (min-width:1000px){.bd-sharebar{flex-direction:row;align-items:stretch}}
+.bd-kakao{flex:1 1 auto;display:flex;align-items:center;gap:11px;min-height:58px;padding:9px 15px;
+  border:1px solid #E6CE3E;border-radius:14px;background:#FEE500;color:#3C1E1E;font:inherit;text-align:left;
+  cursor:pointer;box-shadow:0 12px 24px -20px rgba(120,90,0,.95);-webkit-tap-highlight-color:transparent}
+.bd-kakao:active{transform:translateY(1px)}
+.bd-kakao-ic{width:36px;height:36px;border-radius:11px;background:#3C1E1E;display:grid;place-items:center;flex:none}
+.bd-kakao-ic svg{display:block;width:21px;height:21px}
+.bd-kakao-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.bd-kakao-tx b{font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+.bd-kakao-tx span{font-size:10.5px;font-weight:700;color:#6B4E00;letter-spacing:-.1px}
+.bd-kakao-tx em{font-style:normal;font-weight:800;color:#8F4162;background:rgba(255,255,255,.66);
+  border-radius:6px;padding:1px 4px;margin-left:1px}
+.bd-share-alt{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.bd-copy{flex:1 1 auto;min-height:44px;padding:0 15px;border:1px solid var(--bd-line2);border-radius:12px;
+  background:#fff;color:var(--bd-ink2);font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.bd-copy:active{transform:translateY(1px)}
+.bd-pts{display:inline-flex;align-items:center;gap:3px;min-height:34px;padding:0 11px;border:1px solid var(--bd-line);
+  border-radius:999px;background:rgba(255,255,255,.7);color:var(--bd-deep);font-size:11px;font-weight:800;white-space:nowrap}
+.bd-pts b{font-size:12px}
+@media (max-width:380px){
+  .bd-kakao{padding:8px 12px;gap:9px}
+  .bd-kakao-tx b{font-size:12.5px}
+  .bd-kakao-tx span{font-size:10px}
+  .bd-copy{font-size:11.5px;padding:0 12px}
+}
 .bd-note{font-size:11px;color:var(--bd-dim);margin-top:12px;line-height:1.65}
 .bd-note a{color:var(--bd-deep);font-weight:800;text-decoration:underline}
 .bd-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--bd-line);font-size:11px;color:var(--bd-dim);
