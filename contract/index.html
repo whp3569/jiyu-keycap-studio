@@ -223,6 +223,8 @@ h1{font-family:inherit;font-weight:800;font-size:29px;margin:8px 0 3px}
     fetch('../data/catalog.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         var sel = $('cItem'), opts = '<option value="">골라 주세요</option>';
+        /* 서비스 계약이 기본 — 서비스 품목을 먼저 보여 주고, 상품은 그 아래에 둔다 */
+        (CFG.services || []).forEach(function (t) { if (t.indexOf('직접 입력') < 0) opts += '<option>' + esc(t) + '</option>'; });
         ((j && j.items) || []).forEach(function (it) { opts += '<option>' + esc(it.name) + '</option>'; });
         opts += '<option value="__free">직접 입력</option>';
         sel.innerHTML = opts;
