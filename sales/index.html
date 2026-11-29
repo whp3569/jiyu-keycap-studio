@@ -63,6 +63,17 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 .msg{font-size:12.5px;font-weight:700;color:var(--warn);margin:8px 0 0;min-height:18px}
 .msg.ok{color:var(--ok)}
 .hide{display:none!important}
+.gate{background:var(--paper);border:1px solid #EFE4DB;border-radius:var(--r22);padding:20px 16px;margin-top:16px;box-shadow:0 2px 10px rgba(51,36,44,.05);text-align:center}
+.gate h1{font-size:26px;margin:0 0 6px}
+.gate .sub{font-size:13px;color:var(--ink2);margin:0 0 14px}
+.gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;
+  padding:0 16px;border:1px solid #DADCE0;border-radius:10px;background:#fff;color:#1F1F1F;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.2px;cursor:pointer;box-shadow:0 1px 2px rgba(60,64,67,.12)}
+.gbtn:hover{background:#F8F9FA;border-color:#C8CCD0}
+.gbtn:disabled{opacity:.75;cursor:default}
+.gbtn .gm{display:inline-flex;width:20px;height:20px;flex:0 0 20px}
+.gbtn .gm svg{display:block;width:100%;height:100%}
+.denied{font-size:15px;font-weight:800;color:#8A4A33;background:#FFF6F2;border:1px solid #F0CDBD;border-radius:12px;padding:14px 12px;margin:0}
 .me{border-radius:var(--r22);border:1px solid var(--line2);background:linear-gradient(165deg,#FFF7F2,#F7E4EC);padding:16px;margin-top:16px}
 .me .who{font-family:var(--jua);font-size:22px;font-weight:400;color:var(--deep);margin:0}
 .me .meta{font-size:12.5px;font-weight:800;color:var(--ink2);margin:4px 0 0}
@@ -89,6 +100,26 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 <body>
 <div class="wrap">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a><a href="../contract/">계약서 작성</a></div>
+
+  <!-- ===== 잠금 — 직원 코드가 연결된 계정만 (관리자는 모두) ===== -->
+  <section class="gate" id="gGate" hidden>
+    <h1 id="gGateTitle">영업 도구</h1>
+    <p class="sub" id="gGateState">계정을 확인하는 중…</p>
+    <div id="gLogin" hidden>
+      <button class="gbtn" id="gSignIn" type="button">
+        <span class="gm" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
+        <span id="gLabel">구글 계정으로 로그인</span>
+      </button>
+      <p class="msg" id="gMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div id="gDenied" hidden>
+      <p class="denied" role="status" aria-live="polite">권한이 없습니다.</p>
+      <button class="btn ghost sm" id="gSwitch" type="button" style="margin-top:10px">다른 계정으로 로그인</button>
+      <p class="note" style="margin-top:10px">이 화면은 직원 코드가 연결된 계정만 열 수 있어요. 코드 연결은 담당자에게 요청해 주세요.</p>
+    </div>
+  </section>
+
+  <div id="salesBody" hidden>
 
   <header class="hero">
     <p class="kick">SALES TOOL · 영업자용</p>
@@ -150,7 +181,7 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
   <!-- ⑥ 내 실적 -->
   <section class="card">
     <h2 class="sec"><span class="n">6</span>내 실적</h2>
-    <p class="note" style="margin-top:0">본인 코드를 넣으면 <b>내 계약만</b> 보여요. 코드는 담당자에게만 공유해 주세요.</p>
+    <p class="note" style="margin-top:0">내 코드는 <b>로그인한 계정에 연결</b>돼 있어 바로 내 계약만 보입니다. 코드는 담당자에게만 공유해 주세요.</p>
     <input type="text" id="code" placeholder="영업자 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-label="영업자 코드">
     <button class="btn ghost" id="codeBtn" style="margin-top:8px">내 실적 보기</button>
     <p class="msg" id="codeMsg" role="status" aria-live="polite"></p>
@@ -159,10 +190,12 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 
   <p class="note" style="text-align:center;margin-top:16px">이 화면은 영업자용이에요. 손님께는 <b>진단 결과 링크만</b> 보내 주세요.</p>
   <p class="foot"><a href="../cafe/">파리 홈</a><a href="../diagnose/">무료 진단</a><a href="../contract/">계약서</a><a href="../contact/">상담</a></p>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/contract-store.js?v=7.98"></script>
+<script src="../assets/admin-gate.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -290,7 +323,7 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
     h += '<div><b>' + pre.length + '건</b><i>지난달</i><s>' + won(sum(pre)) + '</s></div>';
     h += '<div><b>' + all.length + '건</b><i>전체</i><s>' + won(sum(all)) + '</s></div>';
     h += '</div>';
-    h += '<p class="note" style="color:var(--ink2)">미서명·입금 전(대기) <b>' + wait + '건</b> · 코드를 아는 사람은 이 화면을 볼 수 있어요.</p>';
+    h += '<p class="note" style="color:var(--ink2)">미서명·입금 전(대기) <b>' + wait + '건</b> · 직원 코드가 연결된 계정만 이 화면을 볼 수 있어요.</p>';
     h += '<h3 style="font-size:13px;margin:12px 0 0">최근 5건</h3>';
     if (!all.length) h += '<p class="note">아직 이 코드로 저장된 계약이 없어요.</p>';
     else h += '<ul class="list">' + all.slice(0, 5).map(function (x) {
@@ -310,8 +343,66 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
     SALES = res[0] || { tiers: [], reps: [] };
     CC = res[1] || {};
     renderPrices();
+    if (window.__wantAuto && !window.__salesLoaded) {
+      window.__wantAuto = false; window.__salesLoaded = true;
+      try { $('codeBtn').click(); } catch (e) {}
+    }
   });
   if (window.ParisContracts) window.ParisContracts.init().catch(function () {});
+
+  /* ---------- 잠금 — 직원 코드가 연결된 계정만 (관리자는 모두) ----------
+     계정 확인은 assets/admin-gate.js 하나로 한다(관리자 화면과 같은 규칙).
+     권한이 없으면 이 화면의 어떤 버튼도 그리지 않는다. */
+  function gate(st) {
+    var ok = st && (st.state === 'operator' || st.state === 'staff');
+    $('gGate').hidden = ok;
+    $('salesBody').hidden = !ok;
+    if (ok) {
+      document.title = '내 영업 · PARIS STUDIO';
+      /* 내 코드가 연결돼 있으면 바로 내 실적을 보여 준다 */
+      autoMine(st.rep);
+      return;
+    }
+    var s = (st && st.state) || 'off';
+    $('gLogin').hidden = s !== 'guest';
+    $('gDenied').hidden = s !== 'denied';
+    if (s === 'guest') $('gGateState').textContent = '직원 코드가 연결된 구글 계정으로 로그인하면 열립니다.';
+    else if (s === 'denied') $('gGateState').textContent = '이 계정으로는 열 수 없습니다.';
+    else $('gGateState').innerHTML = '<b>계정 확인을 할 수 없습니다.</b> 로그인 설정이 닿지 않아 잠근 상태로 둡니다.';
+  }
+
+  /* 내 실적 자동 보기 — 영업 설정(sales.config.json)이 먼저 읽혀야 코드 이름을 찾을 수 있다 */
+  function autoMine(rep) {
+    if (!rep || !rep.code) return;
+    if ($('code') && !$('code').value) $('code').value = String(rep.code).toUpperCase();
+    if (window.__salesLoaded) return;
+    if (!SALES) { window.__wantAuto = true; return; }
+    window.__salesLoaded = true;
+    try { $('codeBtn').click(); } catch (e) {}
+  }
+
+  $('gSignIn').addEventListener('click', function () {
+    var b = $('gSignIn');
+    if (b.disabled) return;
+    b.disabled = true; $('gLabel').textContent = '구글 창을 여는 중이에요…';
+    $('gMsg').textContent = '';
+    window.ParisGate.signIn().then(function (r) {
+      if (r && r.redirect) $('gMsg').textContent = '구글 화면으로 넘어갑니다…';
+    }).catch(function (e) {
+      var code = (e && e.code) || '';
+      var m = '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      if (code === 'auth/network-request-failed') m = '연결이 잠깐 끊겼어요. 다시 눌러 주세요.';
+      if (code === 'auth/unauthorized-domain') m = '이 주소에서는 구글 로그인이 아직 열려 있지 않아요.';
+      if (code === 'auth/operation-not-allowed') m = '구글 로그인이 아직 켜지지 않았어요.';
+      $('gMsg').textContent = m;
+    }).then(function () { b.disabled = false; $('gLabel').textContent = '구글 계정으로 로그인'; });
+  });
+  $('gSwitch').addEventListener('click', function () {
+    window.ParisGate.signOut().then(function () { window.ParisGate.signIn(); });
+  });
+
+  if (window.ParisGate) window.ParisGate.ready(gate);
+  else { $('gGate').hidden = false; $('gGateState').innerHTML = '<b>계정 확인을 할 수 없습니다.</b> 새로 고침해 주세요.'; }
 })();
 </script>
 </body>

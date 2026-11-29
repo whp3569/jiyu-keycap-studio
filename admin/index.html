@@ -29,6 +29,15 @@
 .gate .msg{font-size:12px;color:#B4364A;margin-top:10px;min-height:16px;line-height:1.55}
 .gate .msg.ok{color:#2F5D4A}
 .gate .fine{font-size:11px;color:var(--bd-dim);line-height:1.65;margin-top:14px;border-top:1px solid var(--bd-line);padding-top:11px;text-align:left}
+.gate .gbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;
+  padding:0 16px;border:1px solid #DADCE0;border-radius:12px;background:#fff;color:#1F1F1F;
+  font:inherit;font-size:15px;font-weight:600;letter-spacing:-.2px;cursor:pointer;box-shadow:0 1px 2px rgba(60,64,67,.12)}
+.gate .gbtn:hover{background:#F8F9FA;border-color:#C8CCD0}
+.gate .gbtn:disabled{opacity:.75;cursor:default}
+.gate .gbtn .gm{display:inline-flex;width:20px;height:20px;flex:0 0 20px}
+.gate .gbtn .gm svg{display:block;width:100%;height:100%}
+.gate .denied{font-size:15px;font-weight:800;color:#8A4A33;background:#FFF6F2;border:1px solid #F0CDBD;
+  border-radius:12px;padding:14px 12px;margin:0}
 #camWrap{margin-top:10px}
 #camWrap video{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#000}
 .sec .kpi{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 2px}
@@ -99,26 +108,45 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 
   <section class="gate" id="gate" aria-labelledby="gateTitle">
     <h1 id="gateTitle">관리자 인증</h1>
-    <p class="state" id="gateState">인증 서버에 연결하는 중…</p>
-    <div class="pinbox">
-      <input id="pw" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="PIN" aria-label="관리자 PIN">
-      <button id="enter" type="button">열기</button>
+    <p class="state" id="gateState">계정을 확인하는 중…</p>
+
+    <!-- 로그인 전 -->
+    <div id="gLogin" hidden>
+      <button class="gbtn" id="gSignIn" type="button">
+        <span class="gm" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
+        <span id="gLabel">운영자 구글 계정으로 로그인</span>
+      </button>
+      <p class="msg" id="gMsg" role="status" aria-live="polite"></p>
     </div>
-    <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
-    <div class="row2">
-      <button class="btn" id="btnCam" type="button">QR 스캔</button>
-      <label class="btn" id="btnQrFile" for="qrFile" role="button" tabindex="0">사진에서 QR</label>
-      <input id="qrFile" type="file" accept="image/*" hidden>
+
+    <!-- 다른 계정으로 로그인한 경우 — 이 한 줄만 -->
+    <div id="gDenied" hidden>
+      <p class="denied" role="status" aria-live="polite">권한이 없습니다.</p>
+      <button class="btn" id="gSwitch" type="button">다른 계정으로 로그인</button>
     </div>
-    <div id="camWrap" hidden><video id="cam" playsinline muted aria-label="QR 카메라 화면"></video>
-      <button class="btn" id="btnCamStop" type="button" style="margin-top:8px">카메라 끄기</button></div>
-    <div class="row2" id="bypassRow" hidden><button class="btn" id="btnOpenAnyway" type="button">지금 열기(잠금 없음)</button></div>
-    <p class="fine" id="gateFine">불러오는 중…</p>
+
+    <!-- 운영자 + PIN 서버가 붙어 있을 때의 2단계 (지금은 서버 주소가 비어 있어 숨김) -->
+    <div id="pinArea" hidden>
+      <div class="pinbox">
+        <input id="pw" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="PIN" aria-label="관리자 PIN">
+        <button id="enter" type="button">열기</button>
+      </div>
+      <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+      <div class="row2">
+        <button class="btn" id="btnCam" type="button">QR 스캔</button>
+        <label class="btn" id="btnQrFile" for="qrFile" role="button" tabindex="0">사진에서 QR</label>
+        <input id="qrFile" type="file" accept="image/*" hidden>
+      </div>
+      <div id="camWrap" hidden><video id="cam" playsinline muted aria-label="QR 카메라 화면"></video>
+        <button class="btn" id="btnCamStop" type="button" style="margin-top:8px">카메라 끄기</button></div>
+    </div>
+
+    <p class="fine" id="gateFine">이 화면은 운영자 구글 계정으로만 열립니다. 계정 확인은 Firebase 로그인으로 하고, 화면을 보지 못한 사람은 자료도 받지 못합니다.</p>
   </section>
 
   <div id="app" hidden>
     <div class="bd-top" style="padding:6px 0"><a href="../cafe/">‹ 파리 홈</a>
-      <span class="bd-top-r"><a href="../qr/">QR 세트</a><a href="../partners/">담당자 확인</a><a href="../badge/">명함</a><a href="../links/">전체 메뉴</a></span></div>
+      <span class="bd-top-r"><a href="../qr/">QR 세트</a><a href="../partners/">담당자 확인</a><a href="../badge/">명함</a><a href="../links/">전체 메뉴</a><button class="btn" id="gOut" type="button" style="height:32px;margin-left:4px">계정 바꾸기</button></span></div>
     <h1 class="ad">담당 영업자 관리</h1>
     <p class="sub" id="authState" role="status" style="margin-top:4px;border-radius:10px;padding:8px 10px;border:1px solid var(--bd-line2);background:#FFFDF8">인증 상태를 확인하는 중…</p>
     <p class="ad-lead">승인 → 발급 → 배포까지. 서버가 없는 정적 사이트라 승인 신호를 남기고 자비스가 배포하는 구조입니다.</p>
@@ -292,6 +320,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
 </div>
 <div class="toast" id="toast"></div>
 <script src="../assets/qr.js"></script>
+<script src="../assets/admin-gate.js?v=1"></script>
 <script>window.BADGE_BASE = '../'; window.BADGE_NOBOOT = true;</script>
 <script src="../assets/badge.js"></script>
 <script src="../assets/mask.js"></script>
@@ -399,45 +428,104 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
   }
 
   function gateNote() {
-    var fine = $('gateFine');
+    /* PIN·QR은 운영자 구글 계정을 통과한 뒤에만 보이는 2단계다(서버 주소가 붙었을 때).
+       화면 안에서만 하는 PIN은 잠금이 아니므로 잠금 수단으로 쓰지 않는다. */
+    var area = $('pinArea');
     if (!S.endpoint) {
-      $('gateState').innerHTML = '인증 서버 <b>연결 전</b> — 지금은 잠금이 없습니다';
-      fine.innerHTML = '이 사이트는 정적 GitHub Pages라서, 화면 안에서만 하는 확인은 잠금이 되지 않습니다. 그래서 PIN은 <b>서버(Google Apps Script)</b>에만 두고 서버에서 비교하게 만들고 있습니다. <b>지금은 서버가 아직 붙지 않아 이 화면에 잠금이 없습니다</b> — 누구나 열 수 있습니다.';
-      $('bypassRow').hidden = false;
-      var pb = document.querySelector('.pinbox'); if (pb) pb.hidden = true;
-      $('pwMsg').hidden = true;
-      $('btnCam').disabled = true; $('btnQrFile').setAttribute('aria-disabled', 'true'); $('btnQrFile').style.pointerEvents = 'none'; $('btnQrFile').style.opacity = '.45';
-    } else {
-      $('gateState').innerHTML = 'PIN을 넣거나 관리자 QR로 열 수 있습니다.';
-      $('bypassRow').hidden = true;
-      var pb2 = document.querySelector('.pinbox'); if (pb2) pb2.hidden = false;
-      $('pwMsg').hidden = false;
-      $('btnCam').disabled = false; $('btnQrFile').removeAttribute('aria-disabled'); $('btnQrFile').style.pointerEvents = ''; $('btnQrFile').style.opacity = '';
-      fine.innerHTML = 'PIN은 <b>서버에만</b> 저장되고 이 페이지·저장소에는 없습니다. 5회 틀리면 10분, 1시간에 20회면 1시간, 하루 50회면 다음 날까지 잠깁니다(잠금 중에는 맞는 PIN도 받지 않습니다). 잊었을 때는 서버에서 새 PIN을 발급합니다.';
+      area.hidden = true;
+      $('gateFine').innerHTML = '이 화면은 <b>운영자 구글 계정(whp3569@gmail.com)</b>으로만 열립니다. 계정 확인은 Firebase 로그인에서 하고, 권한이 없는 계정에는 화면도 자료도 보내지 않습니다.';
+      return;
     }
+    area.hidden = false;
+    $('gateState').innerHTML = '운영자 계정으로 확인됐습니다. PIN을 넣거나 관리자 QR로 열어 주세요.';
+    $('btnCam').disabled = false; $('btnQrFile').removeAttribute('aria-disabled'); $('btnQrFile').style.pointerEvents = ''; $('btnQrFile').style.opacity = '';
+    $('gateFine').innerHTML = 'PIN은 <b>서버에만</b> 저장되고 이 페이지·저장소에는 없습니다. 5회 틀리면 10분, 1시간에 20회면 1시간, 하루 50회면 다음 날까지 잠깁니다(잠금 중에는 맞는 PIN도 받지 않습니다). 잊었을 때는 서버에서 새 PIN을 발급합니다.';
   }
 
+  var entered = false;
   function boot() {
     fetch('../data/admin.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j) cfg = j; }).catch(function () {}).then(after);
     function after() {
       S.endpoint = String((cfg.auth && cfg.auth.endpoint) || '').trim();
       gateNote();
-      if (S.scope) return; // 이미 세션 있음
-      var ss = savedSession();
-      var qk = qrKeyFromHash();
-      if (qk) { useQr(qk); return; }
-      if (S.endpoint) {
-        api('status', {}, function (r) {
-          if (!r.ok) { msg('인증 서버에 닿지 않았습니다. 잠시 뒤 다시 열어 주세요.'); return; }
-          S.pinSet = !!r.pinSet; S.qrSet = !!r.qrSet;
-          if (r.locked) { showLock(r.remainSec, r.lockReason); return; }
-          if (!r.pinSet) { $('gateState').innerHTML = '서버에 <b>PIN이 아직 설정되지 않았습니다</b>'; msg('관리자에게 PIN 설정을 요청해 주세요.'); }
-        });
-        if (ss && ss.tok) { S.tok = ss.tok; S.scope = ss.scope; S.exp = ss.exp; verifySession(); }
-      }
+      if (!window.ParisGate) { $('gateState').innerHTML = '<b>계정 확인을 불러오지 못했습니다.</b> 새로 고침해 주세요.'; return; }
+      window.ParisGate.ready(onGate);
     }
   }
+
+  /* 화면 상태는 계정 하나로만 갈린다 — 알 수 없는 상태에서는 절대 열지 않는다 */
+  function onGate(st) {
+    var state = st && st.state;
+    var app = $('app'), gate = $('gate');
+    var login = $('gLogin'), denied = $('gDenied'), area = $('pinArea');
+    if (state !== 'operator') {
+      if (entered) location.reload();   /* 로그아웃·계정 변경 → 다시 확인 */
+      gate.hidden = false; app.hidden = true;
+      login.hidden = state !== 'guest';
+      denied.hidden = state !== 'denied';
+      area.hidden = true;
+      $('pwMsg').hidden = false;
+      if (state === 'guest') {
+        $('gateState').textContent = '운영자 계정으로 로그인하면 열립니다.';
+      } else if (state === 'denied') {
+        $('gateState').textContent = '이 계정으로는 열 수 없습니다.';
+      } else {
+        $('gateState').innerHTML = '<b>계정 확인을 할 수 없습니다.</b> 로그인 설정이 닿지 않아 잠근 상태로 둡니다.';
+        login.hidden = true;
+      }
+      return;
+    }
+    /* 운영자 — PIN 서버가 붙어 있으면 2단계, 없으면 바로 연다 */
+    login.hidden = true; denied.hidden = true;
+    if (!S.endpoint) {
+      $('gateState').textContent = '운영자 계정으로 확인됐습니다.';
+      enterApp();
+      return;
+    }
+    gate.hidden = false; app.hidden = true; area.hidden = false;
+    var ss = savedSession();
+    var qk = qrKeyFromHash();
+    if (qk) { useQr(qk); return; }
+    if (ss && ss.tok) { S.tok = ss.tok; S.scope = ss.scope; S.exp = ss.exp; verifySession(); return; }
+    api('status', {}, function (r) {
+      if (!r.ok) { msg('인증 서버에 닿지 않았습니다. 잠시 뒤 다시 열어 주세요.'); return; }
+      S.pinSet = !!r.pinSet; S.qrSet = !!r.qrSet;
+      if (r.locked) { showLock(r.remainSec, r.lockReason); return; }
+      if (!r.pinSet) { $('gateState').innerHTML = '서버에 <b>PIN이 아직 설정되지 않았습니다</b>'; msg('관리자에게 PIN 설정을 요청해 주세요.'); }
+    });
+  }
+
+  $('gSignIn').addEventListener('click', function () {
+    var b = $('gSignIn');
+    if (b.disabled) return;
+    b.disabled = true;
+    $('gLabel').textContent = '구글 창을 여는 중이에요…';
+    $('gMsg').textContent = '';
+    window.ParisGate.signIn().then(function (r) {
+      if (r && r.redirect) { $('gMsg').textContent = '구글 화면으로 넘어갑니다…'; return; }
+      if (r && r.cancelled) { $('gMsg').textContent = ''; return; }
+    }).catch(function (e) {
+      var code = (e && e.code) || '';
+      var m = '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      if (code === 'auth/network-request-failed') m = '연결이 잠깐 끊겼어요. 다시 눌러 주세요.';
+      if (code === 'auth/unauthorized-domain') m = '이 주소에서는 구글 로그인이 아직 열려 있지 않아요.';
+      if (code === 'auth/operation-not-allowed') m = '구글 로그인이 아직 켜지지 않았어요.';
+      $('gMsg').textContent = m;
+    }).then(function () {
+      b.disabled = false;
+      $('gLabel').textContent = '운영자 구글 계정으로 로그인';
+    });
+  });
+
+  $('gSwitch').addEventListener('click', function () {
+    window.ParisGate.signOut().then(function () { window.ParisGate.signIn(); });
+  });
+
+  $('gOut').addEventListener('click', function () {
+    if (!confirm('이 기기에서 관리자 계정을 로그아웃할까요?')) return;
+    window.ParisGate.signOut();
+  });
 
   function verifySession() {
     api('status', { t: S.tok }, function (r) {
@@ -490,8 +578,6 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       msg('PIN이 맞지 않습니다. 남은 시도 횟수는 알려 드리지 않습니다(대입 방지).');
     });
   }
-
-  $('btnOpenAnyway').addEventListener('click', function () { if (!S.endpoint) enterApp(); });
 
   /* ---- 카메라 QR ---- */
   $('btnCam').addEventListener('click', function () {
@@ -567,6 +653,8 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
   }
 
   function enterApp() {
+    if (entered) return;
+    entered = true;
     $('gate').hidden = true; $('app').hidden = false;
     applyScope();
     loadWait(); loadIssued(); loadContracts(); loadVoice(); loadPerms(); loadManagerForm(); loadRequests();
@@ -582,8 +670,8 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       st.innerHTML = '<b>QR(조회 전용)로 열었습니다.</b> 목록만 볼 수 있고, 변경·발급은 PIN으로 들어가야 합니다.';
       st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
     } else if (!S.endpoint) {
-      st.innerHTML = '<b>잠금 없음.</b> 인증 서버 연결 전이라 누구나 이 화면을 열 수 있습니다. 계약·의견의 고객 정보는 가린 값만 보여 주고, 영업자 본인이 공개에 동의한 이름·업무 번호는 그대로 보입니다. 원본 개인정보는 이 화면에 두지 않습니다.';
-      st.style.color = '#8A4A33'; st.style.background = '#FFF6F2'; st.style.borderColor = '#F0CDBD';
+      st.innerHTML = '<b>운영자 계정으로 들어왔습니다.</b> 이 화면은 운영자 구글 계정에서만 그려집니다. 계약·의견의 고객 정보는 가린 값만 보여 주고, 영업자 본인이 공개에 동의한 이름·업무 번호는 그대로 보입니다. 원본 개인정보는 이 화면에 두지 않습니다.';
+      st.style.color = '#2F5D4A'; st.style.background = '#F3FAF5'; st.style.borderColor = '#BFD9CB';
     } else {
       st.innerHTML = '<b>서버 인증을 통과했습니다.</b> 이 세션은 ' + (S.exp ? fmtTime(S.exp) : '잠시') + '까지 유효합니다. QR은 조회 전용, PIN은 전체 권한입니다.';
       st.style.color = '#2F5D4A'; st.style.background = '#F3FAF5'; st.style.borderColor = '#BFD9CB';

@@ -223,6 +223,12 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       <button class="out" id="logout" type="button">로그아웃</button>
     </div>
 
+    <!-- ①-2 진입점 — 역할별로만 보인다: 관리자 계정은 '관리자', 직원 코드 계정은 '내 영업' -->
+    <div class="card" id="roleCard" hidden style="display:flex;flex-direction:column;gap:6px">
+      <a class="mini" id="toAdmin" href="../../admin/" hidden>관리자 화면 · 지원자 · 계약 · 영업 실적 ›</a>
+      <a class="mini" id="toSales" href="../../sales/" hidden>내 영업 · 내 실적 보기 ›</a>
+    </div>
+
     <!-- ② 내 지원 상태 — 지원서 색인(applicants/{이메일}/items)이 있을 때만 보인다 -->
     <h2 class="sec" id="apHead" hidden>내 지원 상태</h2>
     <div class="card" id="appCard" hidden>
@@ -261,7 +267,7 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
 </main>
 <div id="printArea"></div>
 
-<script src="../../assets/points.js?v=7.74"></script>
+<script src="../../assets/points.js?v=7.75"></script>
 <script src="../../assets/contract-store.js?v=7.98"></script>
 <script>
 (function () {
@@ -412,6 +418,11 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     var el = $('meRole');
     var rep = myRep(u);
     IS_REP = repActive(rep);
+    /* 진입점 — 손님·일반 회원에게는 둘 다 보이지 않는다 */
+    var op = String((u && u.email) || '').toLowerCase() === 'whp3569@gmail.com';
+    if ($('toAdmin')) $('toAdmin').hidden = !op;
+    if ($('toSales')) $('toSales').hidden = !IS_REP;
+    if ($('roleCard')) $('roleCard').hidden = !(op || IS_REP);
     if (el) {
       var line = rep ? [rep.title, rep.code].filter(Boolean).join(' · ') : '';
       el.textContent = line;

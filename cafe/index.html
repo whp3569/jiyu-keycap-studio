@@ -1664,6 +1664,17 @@ body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .cf-foot .cf-t{flex:1 1 auto}
 
 /* ---------- 공용 시트 ---------- */
+.cf-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cf-more-i{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;
+  border:1px solid rgba(140,90,120,.18);background:#FFF9F4;font:inherit;font-size:12.5px;font-weight:800;
+  color:#5B4B66;text-decoration:none;cursor:pointer;text-align:left;white-space:nowrap}
+.cf-more-i span{font-size:16px;line-height:1;flex:none}
+.cf-more-i:active{transform:scale(.98)}
+/* 모바일 하단 탭: 다섯 칸 + 더 보기 — 나머지는 시트로 */
+.cf-more-tab{display:none}
+[data-view="mobile"] .cf-more-tab{display:inline-flex}
+[data-view="mobile"] .cf-tabs .cf-tab[data-more]{display:none}
+.cf-tool[hidden]{display:none !important}
 .cf-shade{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:16px;
   background:rgba(38,22,58,.38);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .cf-shade.on{display:grid}
@@ -3279,7 +3290,7 @@ body.cf-locked{overflow:hidden}
 <link rel="stylesheet" href="../viewswitch.css">
 <link rel="stylesheet" href="../assets/dark.css">
 <link rel="stylesheet" href="../assets/cinema-player.css">
-<link rel="stylesheet" href="../assets/cafe-home.css">
+<link rel="stylesheet" href="../assets/cafe-home.css?v=7.99">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/cafe/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"PARIS STUDIO","url":"https://whp3569.github.io/jiyu-keycap-studio/","inLanguage":"ko-KR","publisher":{"@type":"Organization","name":"파리(PARIS) 목동점","telephone":"+82-10-8182-3375","contactPoint":{"@type":"ContactPoint","telephone":"+82-10-8182-3375","contactType":"sales","availableLanguage":["ko","en"]}}}
@@ -3310,8 +3321,10 @@ body.cf-locked{overflow:hidden}
         <button class="cf-tool" id="cfManualBtn" type="button" aria-haspopup="dialog" aria-controls="cfManualSheet">
           <span class="ic" aria-hidden="true">📖</span><span class="tx">사용 매뉴얼</span></button>
         <button class="cf-tool cf-admin" id="cfAdminBtn" type="button" aria-haspopup="dialog"
-                aria-controls="cfPinSheet" aria-label="관리자 화면 열기">
+                aria-controls="cfPinSheet" aria-label="관리자 화면 열기" hidden>
           <span class="ic" aria-hidden="true">🔑</span><span class="tx">관리자</span></button>
+        <a class="cf-tool cf-sales" id="cfSalesBtn" href="../sales/" aria-label="내 영업 화면 열기" hidden>
+          <span class="ic" aria-hidden="true">📈</span><span class="tx">내 영업</span></a>
       </div>
     </div>
   </header>
@@ -3321,12 +3334,13 @@ body.cf-locked{overflow:hidden}
     <button class="cf-tab on" type="button" data-scroll="home" aria-current="true"><span class="em" aria-hidden="true">☕</span>홈</button>
     <button class="cf-tab" type="button" data-scroll="today"><span class="em" aria-hidden="true">🎮</span>놀이</button>
     <button class="cf-tab" type="button" data-scroll="shop"><span class="em" aria-hidden="true">🛍️</span>메뉴·판매</button>
-    <button class="cf-tab" type="button" data-scroll="board"><span class="em" aria-hidden="true">💬</span>파리 보드</button>
-    <button class="cf-tab" type="button" data-scroll="video"><span class="em" aria-hidden="true">🎬</span>시네마</button>
-    <button class="cf-tab" type="button" data-scroll="live"><span class="em" aria-hidden="true">📡</span>라이브</button>
-    <a class="cf-tab" href="../brand/"><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
-    <a class="cf-tab" href="../badge/"><span class="em" aria-hidden="true">🪪</span>명함</a>
-    <a class="cf-tab" href="../partners/"><span class="em" aria-hidden="true">🧑‍💼</span>담당자</a>
+    <button class="cf-tab cf-more-tab" id="cfMoreTab" type="button" aria-haspopup="dialog" aria-controls="cfMoreSheet"><span class="em" aria-hidden="true">⋯</span>더 보기</button>
+    <button class="cf-tab" type="button" data-scroll="board" data-more><span class="em" aria-hidden="true">💬</span>파리 보드</button>
+    <button class="cf-tab" type="button" data-scroll="video" data-more><span class="em" aria-hidden="true">🎬</span>시네마</button>
+    <button class="cf-tab" type="button" data-scroll="live" data-more><span class="em" aria-hidden="true">📡</span>라이브</button>
+    <a class="cf-tab" href="../brand/" data-more><span class="em" aria-hidden="true">🏷️</span>브랜드</a>
+    <a class="cf-tab" href="../badge/" data-more><span class="em" aria-hidden="true">🪪</span>명함</a>
+    <a class="cf-tab" href="../partners/" data-more><span class="em" aria-hidden="true">🧑‍💼</span>담당자</a>
     <a class="cf-tab" href="../contract/my/"><span class="em" aria-hidden="true">👤</span>마이</a>
   </nav>
 
@@ -3685,7 +3699,7 @@ body.cf-locked{overflow:hidden}
           <div class="sg-col">
             <h3>사장님으로 보기</h3>
             <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 <b>예시</b> 화면(잠금 없음). 실제 관리는 <a href="../admin/">/admin/</a>에서 PIN·QR 인증 후입니다.</li>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자(관련자) 화면이 열립니다. 실제 관리는 <a href="../admin/">/admin/</a>에서 운영자 계정으로 로그인한 뒤입니다.</li>
               <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
               <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
               <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
@@ -4226,7 +4240,7 @@ body.cf-locked{overflow:hidden}
         <button type="button" data-k="0">0</button>
         <button class="ghost" type="button" data-k="back" aria-label="한 자리 지우기">←</button>
       </div>
-      <p class="cf-hint">예시 화면이라 <b>잠금이 아닙니다.</b> 실제 관리는 /admin/에서 PIN·QR로 들어갑니다. 누른 값은 저장하지 않아요.</p>
+      <p class="cf-hint">실제 관리는 <b>/admin/</b>에서 운영자 계정으로 로그인한 뒤 합니다. 누른 값은 저장하지 않아요.</p>
     </div>
   </div>
 
@@ -4238,6 +4252,11 @@ body.cf-locked{overflow:hidden}
       <h2 class="cf-ctitle" id="cfAdminTitle">운영자 모드</h2>
       <p class="cf-cdesc">게시판·쇼핑몰 관리와 광고·포인트까지<br>모두 열려 있어요. 어디로 갈까요?</p>
       <div class="cf-abtns">
+        <button type="button" data-realadmin>
+          <span class="ic" aria-hidden="true">🛠️</span>
+          <span class="tx">실제 관리자 화면<i>지원자 · 계약 · 영업 실적 · 포인트</i></span>
+          <span class="ar" aria-hidden="true">›</span>
+        </button>
         <button type="button" data-go="board">
           <span class="ic" aria-hidden="true">💬</span>
           <span class="tx">게시판 관리<i>후기 답글 · 숨김 · 공지 · CSV</i></span>
@@ -4352,7 +4371,7 @@ body.cf-locked{overflow:hidden}
 
 <h3 id="m-admin"><span class="n">07</span>관리자 모드</h3>
 <ol>
-  <li>오른쪽 위 <b>🔑 관리자</b>를 누르면 <b>예시</b> 관리자 화면이 열립니다(잠금 아님 — 둘러보기용).</li>
+  <li>오른쪽 위 <b>🔑 관리자</b>를 누르면 관련자용 화면이 열립니다(운영자 계정으로 로그인한 기기에서만 보입니다).</li>
   <li>실제 관리는 <b>관리자 화면</b>에서 PIN 또는 관리자 QR(조회 전용)로 들어갑니다. PIN·QR 발급 관리도 그 화면의 <b>⑦ 보안</b> 탭에서 합니다.</li>
   <li>들어가면 게시판·쇼핑몰 관리와 광고 배너·포인트·할인 티켓·콘텐츠 설정이 열립니다.</li>
   <li>나올 때는 운영자 모드 창의 <b>관리자 나가기</b>를 누릅니다.</li>
@@ -4397,6 +4416,23 @@ body.cf-locked{overflow:hidden}
         </div>
       </div>
       <p class="cf-hint">주문·결제는 매장에서 · 메일 발송은 하지 않습니다</p>
+    </div>
+  </div>
+
+  <!-- ================= 더 보기 (모바일 탭: 다섯 칸 + 더 보기) ================= -->
+  <div class="cf-shade" id="cfMoreSheet" aria-hidden="true">
+    <div class="cf-card" role="dialog" aria-modal="true" aria-labelledby="cfMoreTitle">
+      <button class="cf-x" id="cfMoreClose" type="button" aria-label="닫기">✕</button>
+      <h2 class="cf-ctitle" id="cfMoreTitle">더 보기</h2>
+      <div class="cf-more-grid">
+        <button type="button" class="cf-more-i" data-more-go="board"><span aria-hidden="true">💬</span>파리 보드</button>
+        <button type="button" class="cf-more-i" data-more-go="video"><span aria-hidden="true">🎬</span>시네마</button>
+        <button type="button" class="cf-more-i" data-more-go="live"><span aria-hidden="true">📡</span>라이브</button>
+        <a class="cf-more-i" href="../brand/"><span aria-hidden="true">🏷️</span>브랜드</a>
+        <a class="cf-more-i" href="../badge/"><span aria-hidden="true">🪪</span>명함</a>
+        <a class="cf-more-i" href="../partners/"><span aria-hidden="true">🧑‍💼</span>담당자</a>
+      </div>
+      <p class="cf-hint">홈·놀이·메뉴·판매·마이는 아래 탭에 있어요</p>
     </div>
   </div>
 
@@ -5351,7 +5387,7 @@ function renderPin() {
       <button type="button" class="del" data-k="del" aria-label="지우기">⌫</button>
     </div>
     <button class="pinback" type="button" data-exit-admin>쇼핑몰로 돌아가기</button>
-    <div class="demopin">예시 화면이라 <b>잠금이 아닙니다.</b> 실제 관리자 화면은 /admin/에서 PIN·QR로 들어갑니다.<br>여기서 누른 값은 저장되지 않아요.</div>
+    <div class="demopin">실제 관리는 <b>/admin/</b>에서 운영자 계정으로 로그인한 뒤 합니다.<br>여기서 누른 값은 저장되지 않아요.</div>
   </div>`;
 }
 function pinKey(k) {
@@ -6888,7 +6924,7 @@ window.PARIS_SHOP = {
       setTimeout(function(){
         closePin();
         switchView("admin");
-        toast("예시 화면으로 들어왔어요 · 실제 관리는 /admin/에서");
+        toast("관련자용 화면으로 들어왔어요");
       }, 140);
     }
   }
@@ -7769,8 +7805,27 @@ window.PARIS_SHOP = {
   }
   var PERSON_IC = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.6 3.8-5.7 7.5-5.7s6.7 2.1 7.5 5.7"/></svg>';
 
+  /* ---------------- 역할에 따른 진입점 (2026-11-29)
+     손님·일반 회원 : 관리자·영업 진입점 둘 다 없음
+     직원 코드 계정 : '내 영업'(/sales/)만
+     운영자 계정    : '관리자'(데모 운영자 모드) + '내 영업'
+     판정은 assets/admin-gate.js 한 곳(data/sales.config.json)으로 한다. */
+  function renderRoles(u) {
+    var adminBtnEl = document.getElementById('cfAdminBtn');
+    var salesBtnEl = document.getElementById('cfSalesBtn');
+    if (!window.ParisGate) {
+      if (salesBtnEl) salesBtnEl.hidden = true;
+      return;
+    }
+    window.ParisGate.roleOf(u || null).then(function (role) {
+      if (adminBtnEl) adminBtnEl.hidden = role !== 'operator';
+      if (salesBtnEl) salesBtnEl.hidden = !(role === 'operator' || role === 'staff');
+    });
+  }
+
   function renderAcct() {
     var btn = $('#cfAcct');
+    renderRoles(acctUser());
     if (!btn) return;
     var u = acctUser();
     var ic = btn.querySelector('.ic'), tx = btn.querySelector('.tx');
@@ -7787,6 +7842,9 @@ window.PARIS_SHOP = {
       btn.setAttribute('aria-label', '로그인 · 회원가입');
     }
     syncBoardNick(u);
+    /* 관리자(예시) 화면 진입은 운영자 계정에서만 보인다 */
+    var adminBtn = document.getElementById('cfAdminBtn');
+    if (adminBtn) adminBtn.hidden = !(u && String(u.email || '').toLowerCase() === 'whp3569@gmail.com');
   }
 
   var autoNick = false;
@@ -7866,6 +7924,24 @@ window.PARIS_SHOP = {
   bindClose('cfPinClose', 'cfPinSheet');
   bindClose('cfAdminClose', 'cfAdminSheet');
   bindClose('cfLegalClose', 'cfLegalSheet');
+  bindClose('cfMoreClose', 'cfMoreSheet');
+
+  /* 하단 탭 '더 보기' — 시트에서 고른 칸으로 이동(숨은 탭을 대신 눌러 준다) */
+  (function bindMore() {
+    var moreBtn = document.getElementById('cfMoreTab');
+    var moreSheet = document.getElementById('cfMoreSheet');
+    if (!moreBtn || !moreSheet) return;
+    moreBtn.addEventListener('click', function () { sheet('cfMoreSheet', true); });
+    moreSheet.addEventListener('click', function (e) {
+      var go = e.target && e.target.closest ? e.target.closest('[data-more-go]') : null;
+      if (!go) return;
+      e.preventDefault();
+      var k = go.getAttribute('data-more-go');
+      sheet('cfMoreSheet', false);
+      var tab = document.querySelector('.cf-tab[data-scroll="' + k + '"]');
+      if (tab) setTimeout(function () { tab.click(); }, 140);
+    });
+  })();
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -7940,8 +8016,7 @@ window.PARIS_SHOP = {
     try { if (window.PARIS_SHOP && PARIS_SHOP.exitAdmin) PARIS_SHOP.exitAdmin(); } catch (e) {}
   }
 
-  $$('#cfAdminSheet [data-go]').forEach(function (b) {
-    b.addEventListener('click', function () {
+  $$('#cfAdminSheet [data-go]').forEach(function (b) {    b.addEventListener('click', function () {
       var go = b.dataset.go;
       sheet('cfAdminSheet', false);
       openView(go);
@@ -7949,6 +8024,11 @@ window.PARIS_SHOP = {
       if (go === 'shop') toast('쇼핑몰 관리 화면이에요 · PIN 다시 묻지 않아요');
     });
   });
+  var realAdmin = document.querySelector('#cfAdminSheet [data-realadmin]');
+  if (realAdmin) realAdmin.addEventListener('click', function () {
+    window.location.href = '../admin/';
+  });
+
   var adminExit = document.getElementById('cfAdminExit');
   if (adminExit) adminExit.addEventListener('click', function () {
     sheet('cfAdminSheet', false);
@@ -8821,8 +8901,9 @@ window.PARIS_SHOP = {
 <script src="../assets/recent-updates.js"></script>
 <script src="../assets/like.js"></script>
 <script src="../assets/play-yard.js"></script>
-<script src="../assets/account.js?v=10"></script>
-<script src="../assets/points.js?v=7.74"></script>
+<script src="../assets/admin-gate.js?v=1"></script>
+<script src="../assets/account.js?v=11"></script>
+<script src="../assets/points.js?v=7.75"></script>
 <script src="../assets/game-share.js"></script>
 <script src="../assets/site-footer.js"></script>
 <!-- 취지 상세 시트 (v7.4) -->

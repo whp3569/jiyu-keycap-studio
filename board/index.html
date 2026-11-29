@@ -1374,7 +1374,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
           <div class="sg-col">
             <h3>사장님으로 보기</h3>
             <ol>
-              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자 <b>예시</b> 화면(잠금 없음). 실제 관리는 <a href="../admin/">/admin/</a>에서 PIN·QR 인증 후입니다.</li>
+              <li>오른쪽 위 <b>열쇠</b> 버튼 → 관리자(관련자) 화면이 열립니다. 실제 관리는 <a href="../admin/">/admin/</a>에서 운영자 계정으로 로그인한 뒤입니다.</li>
               <li><b>광고 배너</b>: + 새 배너 → 이미지 올리고 링크 넣으면 바로 손님 화면에 붙습니다.</li>
               <li><b>포인트·티켓</b>: 적립률·한도·월 발행 수를 바꾸면 게임과 결제에 바로 반영됩니다.</li>
               <li><b>콘텐츠</b>: 지유 놀이 / 매장용 프리셋을 골라 전환합니다.</li>
@@ -1479,7 +1479,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
       <button class="kb-x" id="kbPinClose" type="button" aria-label="닫기">✕</button>
       <div class="kb-sicon" aria-hidden="true">🔑</div>
       <h2 class="kb-sh-title" id="kbPinTitle">관리자(관련자) 입장</h2>
-      <p class="kb-sh-desc">이 화면은 <b>예시</b>입니다. 아무 4자리나 눌러 열 수 있어요(잠금 아님).<br>실제 관리자 화면은 <b>/admin/</b>에서 PIN·QR로 들어갑니다.</p>
+      <p class="kb-sh-desc">매장 사장님·관련자용 화면입니다.<br>4자리 PIN을 눌러 주세요.</p>
       <div class="kb-pin-dots" id="kbPinDots" aria-label="PIN 입력 0/4"><i></i><i></i><i></i><i></i></div>
       <div class="kb-keypad" id="kbKeypad">
         <button class="kb-key" type="button" data-k="1">1</button>
@@ -2162,7 +2162,7 @@ html[data-view="web"] body.vw-page .kb-list{overflow:visible;max-height:none}
       setTimeout(function(){
         closePin();
         switchView("admin");
-        toast("예시 화면으로 들어왔어요 · 실제 관리는 /admin/에서");
+        toast("관련자용 화면으로 들어왔어요");
       }, 140);
     }
   }
