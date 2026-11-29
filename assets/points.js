@@ -86,6 +86,29 @@
     }, 1500);
   }
 
+  /* 보너스 적립 — 하루 상한(CAP)과 상관없이 들어간다. 공유·초대처럼
+     한 번에 큰 값(500P)을 주는 보상에만 쓴다. */
+  function bonus(pts, page, why) {
+    var a0 = acc();
+    if (a0) {
+      var gotB = 0;
+      try {
+        gotB = (a0.bonus ? a0.bonus(pts, page, why) : a0.earn(pts, page, why)) || 0;
+      } catch (e) { gotB = 0; }
+      if (gotB > 0) { paint(gotB); if (a0.afterEarn) a0.afterEarn(gotB); } else paint();
+      return gotB;
+    }
+    S = load();
+    pts = num(pts);
+    if (!pts) return 0;
+    S.balance += pts;
+    S.log.push({ at: new Date().toISOString(), page: page || '', why: why || '', pts: pts });
+    if (S.log.length > MAXLOG) S.log = S.log.slice(-MAXLOG);
+    save(); paint(pts);
+    if (window.ParisAccount && window.ParisAccount.afterEarn) window.ParisAccount.afterEarn(pts);
+    return pts;
+  }
+
   function earn(pts, page, why) {
     var a = acc();
     if (a) {
@@ -125,7 +148,7 @@
   else { S = load(); paint(); }
 
   window.ParisPoints = {
-    earn: earn, spend: spend,
+    earn: earn, bonus: bonus, spend: spend,
     balance: function () { return cur().balance; },
     today: function () { return cur().earned; },
     cap: CAP,
