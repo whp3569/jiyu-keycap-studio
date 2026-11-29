@@ -318,6 +318,22 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 })();
 
 (function () {
+  /* '간편 지원'을 누르면 지원서로 바로 가서 이름 칸에 커서를 둔다 — 한 번 더 누르지 않게 */
+  ['qApply', 'qApply2'].forEach(function (id) {
+    var a = document.getElementById(id);
+    if (!a) return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var f = document.getElementById('form');
+      if (!f) return;
+      f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      f.classList.add('on');
+      ['fName', 'fPhone', 'fEmail'].forEach(function (k) { var x = document.getElementById(k); if (x) x.setAttribute('autocomplete', x.getAttribute('autocomplete') || 'on'); });
+      var name = document.getElementById('fName');
+      if (name) setTimeout(function () { try { name.focus({ preventScroll: true }); } catch (err) {} }, 380);
+    });
+  });
+
   var bar = document.getElementById('stickyCta');
   var form = document.getElementById('form');
   var hero = document.querySelector('.hero');
