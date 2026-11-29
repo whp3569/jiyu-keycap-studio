@@ -620,8 +620,11 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     var ctl = ('AbortController' in window) ? new AbortController() : null;
     if (ctl) liveCtls.push(ctl);
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, 2600);
-    var u = 'https://' + host + '/search?q=' + encodeURIComponent(term + ' 노래방') + '&filter=videos';
-    return fetch(u, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
+    /* cache 옵션을 주면 Cache-Control 헤더가 따라붙어 프리플라이트(OPTIONS)가 나가고,
+       Piped 인스턴스가 그에 답하지 않아 요청이 그대로 멈춘다. 캐시는 주소의 _ 로 막는다. */
+    var u = 'https://' + host + '/search?q=' + encodeURIComponent(term + ' 노래방') +
+            '&filter=videos&_=' + Date.now().toString(36);
+    return fetch(u, { signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
         clearTimeout(t);
         if (!r.ok) throw new Error('http ' + r.status);
