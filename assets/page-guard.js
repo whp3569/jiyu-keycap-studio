@@ -108,7 +108,7 @@
       ].join(';');
     } else {
     wrap.style.cssText = [
-      'position:fixed', 'left:10px', 'z-index:2147483000',
+      'position:fixed', 'left:10px', 'z-index:60',
       'bottom:calc(' + lift + 'px + env(safe-area-inset-bottom,0px))',
       'display:flex', 'gap:6px', 'align-items:center',
       'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'
@@ -145,7 +145,16 @@
       }, false));
     }
     if (missingHome) {
-      wrap.appendChild(pill('홈', ROOT, null, true));
+      /* 카페(통합 홈) 안이나 카페에 embed된 놀이에서는 '홈'은 스튜디오 첫 화면이 아니라 카페 홈으로 간다.
+         스튜디오 첫 화면으로 튕기면 카페 여정이 끊긴다(현욱 님 지적, 2026-11-29). */
+      var inCafe = /\/cafe(\/|$)/.test(location.pathname) || (window.top !== window.self);
+      var HOME = inCafe ? (ROOT + 'cafe/') : ROOT;
+      wrap.appendChild(pill('홈', '', function () {
+        if (window.top !== window.self) {
+          try { window.top.location.href = HOME; return; } catch (e) {}
+        }
+        location.href = HOME;
+      }, true));
     }
     if (wide) document.body.insertBefore(wrap, document.body.firstChild);
     else document.body.appendChild(wrap);
