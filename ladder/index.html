@@ -87,6 +87,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
 @media (min-width:900px){.track{height:380px}}
 .track .vl{position:absolute;top:0;bottom:0;width:2.5px;background:linear-gradient(180deg,#D8BDA0,#C9A98B);border-radius:2px;transform:translateX(-50%)}
 .track .br{position:absolute;height:2.5px;background:#C9A98B;border-radius:2px;transform:translateY(-50%)}
+.br.hit{background:#E8A33D;box-shadow:0 0 0 3px rgba(232,163,61,.28);transition:background .12s ease,box-shadow .16s ease}
 .tok{position:absolute;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);z-index:3;
   border:2px solid #fff;box-shadow:0 3px 6px rgba(60,25,40,.3)}
 .tok.run{transition:none}
@@ -168,6 +169,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       <div data-pop-close style="position:absolute;inset:0;background:rgba(40,20,30,.35)"></div>
       <div style="position:absolute;left:50%;bottom:calc(14px + var(--ps-tabbar-h, 62px) + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box;background:#FFFDF9;border:1.5px solid #EBDCC8;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(60,30,40,.18)">
         <b style="display:block;font-size:13.5px;color:#5A3A48;margin-bottom:8px">자주 쓰는 내기 — 누르면 그대로 들어가요</b>
+        <span style="display:block;font-size:12px;color:#8A6B78;margin:-4px 0 8px">별명(JJ 같은)이나 요즘 말투(L 가져가기)도 그대로 써도 돼요</span>
         <div id="prizeChips" style="display:flex;flex-wrap:wrap;gap:7px"></div>
         <button type="button" class="btn" data-pop-close style="margin-top:10px;width:100%;min-height:44px">닫기</button>
       </div>
@@ -226,7 +228,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
   var PNAME = ['서윤', '도윤', '하은', '서준', '수아', '시우', '채원', '하준'];   /* 요즘 초등학생 세대 이름 (2026-11-29) */
   var PPRIZE = ['커피 쏘기', '밥 쏘기', '당번', '면제', '설거지', '음료 쏘기', '간식 쏘기', '청소'];
   /* 자주 쓰는 내기 — 팝업 칩에 그대로 뜨는 이름들 */
-  var PCHIP = ['커피 쏘기', '밥 쏘기', '간식 쏘기', '음료 쏘기', '아이스크림 쏘기', '빵 쏘기', '당번', '설거지', '청소', '노래 한 곡', '안마 10분', '면제'];   /* 요즘 많이 거는 내기 순 (2026-11-29) */
+  var PCHIP = ['커피 쏘기', '밥 쏘기', 'L 가져가기', '간식 쏘기', '음료 쏘기', '아이스크림 쏘기', '빵 쏘기', '당번', '설거지', '청소', '노래 한 곡', '안마 10분', '면제'];   /* 요즘 많이 거는 내기 순 (2026-11-29) */
 
   var MAXN = 8, MINN = 2;
   var people = [];
@@ -425,7 +427,7 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
       for (var c = 0; c < n - 1; c++) {
         if (!bridges[r][c]) continue;
         var left = colX(c), w = colX(c + 1) - colX(c);
-        html += '<span class="br" style="left:' + left + '%;width:' + w + '%;top:' + rowY(r) + '%"></span>';
+        html += '<span class="br" data-br="' + r + '-' + c + '" style="left:' + left + '%;width:' + w + '%;top:' + rowY(r) + '%"></span>';
       }
     }
     track.innerHTML = html;
@@ -478,13 +480,18 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     /* 각 사람의 경로(픽셀 좌표) */
     var paths = [];
     for (var p = 0; p < n; p++) {
-      var col = p, pts = [];
+      var col = p, pts = [], marks = [];
       pts.push([colX(p) / 100 * W, TOP]);
       for (var r = 0; r < rows; r++) {
         var y = TOP + rowY(r) / 100 * H2;
         pts.push([colX(col) / 100 * W, y]);
-        if (bridges[r][col]) { col += 1; pts.push([colX(col) / 100 * W, y]); }
-        else if (col > 0 && bridges[r][col - 1]) { col -= 1; pts.push([colX(col) / 100 * W, y]); }
+        if (bridges[r][col]) {
+          marks.push({ k: pts.length, key: r + '-' + col });
+          col += 1; pts.push([colX(col) / 100 * W, y]);
+        } else if (col > 0 && bridges[r][col - 1]) {
+          marks.push({ k: pts.length, key: r + '-' + (col - 1) });
+          col -= 1; pts.push([colX(col) / 100 * W, y]);
+        }
       }
       pts.push([colX(col) / 100 * W, TOP + H2]);
       var segs = [], total = 0;
@@ -494,24 +501,55 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
         segs.push({ a: pts[q - 1], b: pts[q], d: d, s: total });
         total += d;
       }
-      paths.push({ segs: segs, total: total, end: pts[pts.length - 1] });
+      paths.push({ segs: segs, total: total, end: pts[pts.length - 1],
+        cross: marks.map(function (m) {
+          var sg = segs[m.k - 1];
+          return { d: sg ? sg.s + sg.d : 0, key: m.key };
+        }) });
     }
 
-    var speed = Math.max(160, Math.min(460, H2 * 1.25));   /* px per second */
+    /* ── 속도: 천천히 시작해 가운데서 빨라지고 끝에서 다시 느려진다 (긴장감) ── */
+    var BASE = 150;                       /* px per second, 기준 속도 (예전보다 느리게) */
+    var STAG = 0.14;                      /* 사람마다 출발 간격 (초) */
     var startT = performance.now();
-    statusEl.innerHTML = '사다리를 타는 중…';
+    statusEl.innerHTML = '사다리를 타는 중… 두근두근';
     resWait.hidden = false;
     resWait.textContent = '아직 타는 중…';
     resList.innerHTML = '';
     startBtn.disabled = true;
 
+    var dur = paths.map(function (pth) {
+      return Math.max(3.4, Math.min(7.2, pth.total / BASE));
+    });
+    var hitAt = paths.map(function () { return 0; });
+    var brEls = {};
+    Array.prototype.forEach.call(track.querySelectorAll('[data-br]'), function (el) {
+      brEls[el.getAttribute('data-br')] = el;
+    });
+    function easeInOut(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+    function flash(key) {
+      var el = brEls[key];
+      if (!el) return;
+      el.classList.add('hit');
+      setTimeout(function () { el.classList.remove('hit'); }, 260);
+    }
+
     function frame(now) {
       var el = (now - startT) / 1000;
       var doneCount = 0;
       for (var i2 = 0; i2 < n; i2++) {
-        var pth = paths[i2], dist = el * speed;
+        var pth = paths[i2];
+        var spent = el - i2 * STAG;
+        if (spent < 0) continue;
+        var u = Math.min(1, spent / dur[i2]);
+        var dist = pth.total * easeInOut(u);
+        /* 다리를 건널 때마다 그 다리를 잠깐 밝힌다 */
+        while (hitAt[i2] < pth.cross.length && dist >= pth.cross[hitAt[i2]].d) {
+          flash(pth.cross[hitAt[i2]].key);
+          hitAt[i2] += 1;
+        }
         var x, y;
-        if (dist >= pth.total) {
+        if (u >= 1) {
           x = pth.end[0]; y = pth.end[1]; doneCount++;
           toks[i2].style.left = (x / W * 100) + '%';
           toks[i2].style.top = (y / H * 100) + '%';
@@ -536,18 +574,28 @@ body{margin:0;background-color:var(--ps-cream);color:var(--ps-ink);background-im
     function finish() {
       anim = null;
       startBtn.disabled = false;
-      statusEl.innerHTML = '결과 나왔어요! 누가 걸렸는지 아래에서 확인해 보세요.';
+      statusEl.innerHTML = '두구두구… 결과가 나옵니다';
       resWait.hidden = true;
-      var list = '';
+      resList.innerHTML = '';
+      var items = [];
       for (var i3 = 0; i3 < n; i3++) {
-        list += '<li><span class="dot" style="background:' + COLORS[i3] + '"></span>' +
+        items.push('<li><span class="dot" style="background:' + COLORS[i3] + '"></span>' +
           '<b>' + esc(callOut(nameOf(i3))) + '</b><span class="arrow">→</span>' +
-          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '꽝') + '!</span></li>';
+          '<span class="prize">' + esc(prizeOf(mapping[i3]) || '꽝') + '!</span></li>');
       }
-      resList.innerHTML = list;
-      afterBtns.style.display = 'flex';
       resCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      try { if (window.ParisPoints) window.ParisPoints.earn(5, 'ladder', '사다리 한 판'); } catch (e) {}
+      var k = 0;
+      (function reveal() {
+        if (k >= items.length) {
+          statusEl.innerHTML = '결과 나왔어요! 누가 걸렸는지 확인해 보세요.';
+          afterBtns.style.display = 'flex';
+          try { if (window.ParisPoints) window.ParisPoints.earn(5, 'ladder', '사다리 한 판'); } catch (e) {}
+          return;
+        }
+        resList.insertAdjacentHTML('beforeend', items[k]);
+        k += 1;
+        setTimeout(reveal, 230);
+      })();
     }
   }
 
