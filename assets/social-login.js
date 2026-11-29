@@ -44,27 +44,55 @@
     return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
   }
   function saveState(v) { try { sessionStorage.setItem(K_STATE, v); } catch (e) {} }
+
+  /* 브라우저 하나를 가리키는 값(bucket) — 창구가 state 를 이 값에 묶어 발급한다.
+     남의 인가 코드를 내 브라우저에 끼워 넣는 로그인 CSRF 를 막는 두 번째 자물쇠다
+     (첫째는 sessionStorage 의 state 대조). 서버에 저장하는 개인정보는 없다. */
+  var K_BUCKET = 'paris-social-bucket-v1';
+  function bucket() {
+    var v = '';
+    try { v = sessionStorage.getItem(K_BUCKET) || localStorage.getItem(K_BUCKET) || ''; } catch (e) { v = ''; }
+    if (!/^[a-f0-9]{16,64}$/.test(v)) {
+      v = rand(16);
+      try { localStorage.setItem(K_BUCKET, v); } catch (e) {}
+      try { sessionStorage.setItem(K_BUCKET, v); } catch (e) {}
+    }
+    return v;
+  }
+
+  /* state 는 창구가 서명해 준 값만 쓴다 — 위조·재사용·만료가 서버에서 걸린다. */
+  function freshState(provider) {
+    return fetch(S.cfg.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'loginState', provider: provider, bucket: bucket() })
+    }).then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.state) throw new Error((j && j.error) || 'state');
+        return j.state;
+      });
+  }
   function takeState() {
     try { var v = sessionStorage.getItem(K_STATE) || ''; sessionStorage.removeItem(K_STATE); return v; } catch (e) { return ''; }
   }
 
   /* ---------- 인가 URL ---------- */
   function callbackURL() { return location.origin + ROOT + 'contract/my/'; }
-  function naverURL() {
+  function naverURL(st) {
     var q = [
       'response_type=code',
       'client_id=' + encodeURIComponent(S.cfg.naver.client_id),
       'redirect_uri=' + encodeURIComponent(callbackURL()),
-      'state=' + encodeURIComponent(S.state)
+      'state=' + encodeURIComponent(st)
     ];
     return 'https://nid.naver.com/oauth2.0/authorize?' + q.join('&');
   }
-  function kakaoURL() {
+  function kakaoURL(st) {
     var q = [
       'response_type=code',
       'client_id=' + encodeURIComponent(S.cfg.kakao.rest_key),
       'redirect_uri=' + encodeURIComponent(callbackURL()),
-      'state=' + encodeURIComponent(S.state)
+      'state=' + encodeURIComponent(st)
     ];
     return 'https://kauth.kakao.com/oauth/authorize?' + q.join('&');
   }
@@ -117,8 +145,8 @@
     else if (g && g.parentNode) g.parentNode.insertBefore(box, g.nextSibling);
     else gate.appendChild(box);
 
-    if (el('pslNaver')) el('pslNaver').addEventListener('click', function () { go('naver', naverURL()); });
-    if (el('pslKakao')) el('pslKakao').addEventListener('click', function () { go('kakao', kakaoURL()); });
+    if (el('pslNaver')) el('pslNaver').addEventListener('click', function () { go('naver', naverURL); });
+    if (el('pslKakao')) el('pslKakao').addEventListener('click', function () { go('kakao', kakaoURL); });
     return true;
   }
 
@@ -134,14 +162,31 @@
     return false;
   }
 
-  function go(provider, url) {
+  function setBusy(on) {
+    if (el('pslNaver')) el('pslNaver').disabled = !!on;
+    if (el('pslKakao')) el('pslKakao').disabled = !!on;
+    S.busy = !!on;
+  }
+  function go(provider, makeURL) {
     if (S.busy) return;
     if (!consentOK()) return;
-    S.busy = true;
-    S.state = rand(16);
-    saveState(provider + ':' + S.state);
-    msg('', true);
-    try { location.assign(url); } catch (e) { S.busy = false; msg('로그인 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+    setBusy(true);
+    msg('로그인 화면을 여는 중이에요…', true);
+    freshState(provider).then(function (st) {
+      S.state = st;
+      saveState(provider + ':' + st);
+      msg('', true);
+      try { location.assign(makeURL(st)); }
+      catch (e) { setBusy(false); msg('로그인 화면을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+    }).catch(function (err) {
+      setBusy(false);
+      var why = String((err && err.message) || '');
+      msg(why === 'not_configured'
+        ? '네이버·카카오 로그인은 준비 중이에요. 조금만 기다려 주세요.'
+        : (why === 'too_many' ? '시도가 너무 잦아요. 잠시 뒤 다시 눌러 주세요.'
+          : '로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.'));
+      log('state ' + why);
+    });
   }
 
   /* ---------- 돌아온 결과 처리 ---------- */
@@ -195,10 +240,14 @@
     takeState();
     if (!back.provider) { cleanURL(); return; }
     msg('로그인을 마무리하는 중이에요…');
+    setBusy(true);
     fetch(S.cfg.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },   /* Apps Script 는 preflight 를 피하려고 text/plain */
-      body: JSON.stringify({ action: 'socialLogin', provider: back.provider, code: back.code, state: back.state, redirectUri: callbackURL() })
+      body: JSON.stringify({
+        action: 'socialLogin', provider: back.provider, code: back.code,
+        state: back.state, redirectUri: callbackURL(), bucket: bucket()
+      })
     }).then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         if (!j || !j.ok || !j.customToken) {
@@ -208,13 +257,25 @@
             ? '네이버·카카오 로그인은 준비 중이에요. 조금만 기다려 주세요.'
             : (why === 'email_required'
               ? '이메일 제공에 동의해야 가입할 수 있어요. 다시 눌러 이메일까지 동의해 주세요.'
-              : '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'), why === 'not_configured');
+              : (why === 'bad_state' || why === 'state_used' || why === 'state_expired' || why === 'state_bucket'
+              ? '보안 확인이 맞지 않아 로그인하지 않았어요. 처음부터 다시 눌러 주세요.'
+              : (why === 'too_many' ? '시도가 너무 잦아요. 잠시 뒤 다시 눌러 주세요.'
+                : '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'))), why === 'not_configured');
           log('server ' + why);
           return;
         }
-        return signInWithToken(j.customToken).then(function (u) {
+        /* 세션은 사이트 공용(계약·지원서·포인트가 함께 보는) 로그인 상태로 만든다.
+           창구가 확인한 이메일·이름을 그대로 넘겨, 소셜 계정도 '내 계약'·'내 지원서'가 열린다. */
+        var auth = (window.ParisContracts && window.ParisContracts.auth) || null;
+        var done = (auth && auth.signInSocial)
+          ? auth.signInSocial(j.customToken, {
+              email: j.email, name: j.name, via: back.provider,
+              emailTrusted: j.email_trusted !== false
+            })
+          : signInWithToken(j.customToken);
+        return done.then(function () {
           cleanURL();
-          if (!u) { msg('로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+          setBusy(false);
           msg('', true);
         });
       })
