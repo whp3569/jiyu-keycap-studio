@@ -131,11 +131,12 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   appearance:none;border:1px solid rgba(0,0,0,.06);background:#FEE500;color:#3C1E1E;
   font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:6px 14px;border-radius:999px;cursor:pointer}
 .hero-share:active{filter:brightness(.95)}
-.share-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
-  margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
-.share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px}
+.share-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  margin:18px 0 6px;padding:14px 4px 0;border-top:1px solid var(--line);text-align:center}
+.share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px;white-space:nowrap}
 .share-row button{appearance:none;border:1px solid rgba(0,0,0,.07);background:#FEE500;color:#3C1E1E;
-  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;cursor:pointer}
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;max-width:100%}
 .share-row button:active{filter:brightness(.95)}
 .share-row .sh-done{font-size:11px;color:var(--rose);font-weight:700}
 #form.collapsed{display:none}
@@ -274,12 +275,12 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
   <div class="sticky-cta" id="stickyCta"><a href="#form" id="qApply2">간편 지원 <span aria-hidden="true">↗</span></a></div>
 
   <p class="note">이 페이지는 채용 안내를 위한 것이며, 확정되지 않은 근무 조건·급여·계약 형태를 미리 약속하지 않습니다. 조건은 대화에서 정합니다.</p>
-</div>
 
-<div class="share-row" aria-label="페이지 공유">
-  <span class="sh-t">아는 사람에게</span>
-  <button type="button" id="shBtn">카카오톡으로 보내기</button>
-  <span class="sh-done" id="shDone" hidden>보냈어요</span>
+  <div class="share-row" aria-label="페이지 공유">
+    <span class="sh-t">아는 사람에게</span>
+    <button type="button" id="shBtn">카카오톡으로 보내기</button>
+    <span class="sh-done" id="shDone" hidden>보냈어요</span>
+  </div>
 </div>
 
 <footer class="foot"><span>© 2026 PARIS STUDIO</span><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="../about/">소개</a></footer>
