@@ -24,8 +24,10 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
 .btn:active{transform:scale(.985)}
 .btn.pri{background:var(--ps-deep);border-color:transparent;color:#fff}
 .btn[disabled]{opacity:.55}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.row3 .btn{font-size:12.5px;padding:0 4px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.acts .btn{height:48px;font-size:13.5px}
+.acts .btn.pri{height:52px;font-size:15.5px;letter-spacing:-.2px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pin{display:flex;gap:10px;justify-content:center;margin:20px 0 8px}
 .pin input{width:44px;height:56px;border:1px solid #E7DAD2;border-radius:12px;background:#FFFDF8;text-align:center;
  font:inherit;font-size:24px;font-weight:800;color:var(--ps-ink);padding:0}
@@ -99,10 +101,12 @@ h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}
     <div id="docBody"></div>
     <div class="chips" id="docChips"></div>
     <p class="last" id="docLast"></p>
-    <div class="row3">
-      <button class="btn" id="bSave">저장</button>
-      <button class="btn" id="bPrint">출력</button>
-      <button class="btn" id="bShare">카톡·문자</button>
+    <div class="acts">
+      <button class="btn pri" id="bSave">저장</button>
+      <div class="acts2">
+        <button class="btn" id="bPrint">출력</button>
+        <button class="btn" id="bShare">카톡·문자</button>
+      </div>
     </div>
     <p class="msg" id="docMsg" style="text-align:left"></p>
     <p class="hint" id="docHint" style="text-align:left">저장은 PDF 파일로, 출력은 이 문서만 인쇄합니다. 기록은 참고용입니다.</p>

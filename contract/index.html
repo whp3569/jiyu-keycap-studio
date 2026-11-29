@@ -112,13 +112,28 @@ input:focus,select:focus{outline:2px solid rgba(143,65,98,.35);outline-offset:1p
 @media (max-width:520px){input,select,textarea{font-size:16px}.itm .q,.itm .ui{font-size:16px}}
 /* 아이폰 안전영역·키보드: 하단 바가 화면 끝에 붙고 본문이 바 높이만큼 비켜 서게 */
 body{overflow-x:clip}
-.ps-shell.ps-has-bottom{padding-bottom:calc(var(--ps-bar-real, 62px) + 44px)}
+.ps-shell.ps-has-bottom{padding-bottom:calc(var(--ps-bar-real, 118px) + 32px)}
 .card>h2{flex-wrap:wrap;row-gap:2px}
 .card>h2 .req{white-space:normal;text-align:right}
-html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
-#bar{bottom:var(--ps-kb,0px);transition:bottom .16s}
-#prog{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, var(--ps-bottom-h)) + 10px)}
-.toast{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, var(--ps-bottom-h)) + 16px)}
+html{scroll-padding-bottom:calc(var(--ps-bar-real, 118px) + 28px)}
+/* 하단 고정 바 — 페이지 크림색과 같은 바탕이라 마지막 카드에 붙은 것처럼 보였다.
+   불투명 바탕·윗선·옅은 그림자로 페이지에서 떼어 놓고, 주 단추를 바 폭 전체로 둔다. */
+#bar{bottom:calc(var(--ps-kb,0px));transition:bottom .16s;display:block;min-height:0;
+ padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#FFFDF8;
+ border-top:1px solid #e9ded4;box-shadow:0 -2px 12px rgba(51,36,44,.06);
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+/* 사이트 하단 탭이 있는 화면이면 탭 높이 위로 — 탭과 겹치지 않게 */
+body.ps-has-tabs #bar{bottom:calc(var(--ps-kb,0px) + var(--ps-tabbar-h, 58px) + env(safe-area-inset-bottom))}
+#bar .pri{display:flex;align-items:center;justify-content:center;width:100%;height:52px;min-height:52px;
+ border:0;border-radius:14px;background:var(--ps-deep);color:#fff;font:inherit;font-size:15.5px;font-weight:800;
+ letter-spacing:-.2px;padding:0 12px;white-space:nowrap}
+/* 더 보기 — 주 단추와 같은 줄에 두지 않는다. 아래 한 줄, 가운데 정렬 텍스트 단추 */
+#bar #moreBtn{display:flex;flex-direction:row;gap:4px;align-items:center;justify-content:center;width:100%;height:44px;min-height:44px;
+ margin-top:2px;border:0;background:none;color:var(--ps-ink2);font:inherit;font-size:12.5px;font-weight:700;
+ letter-spacing:-.1px;padding:0}
+#bar #moreBtn::after{content:'⌄';font-size:11px;color:var(--ps-dim);margin-left:4px}
+#prog{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, 118px) + 10px)}
+.toast{bottom:calc(var(--ps-kb,0px) + var(--ps-bar-real, 118px) + 16px)}
 .sheet{bottom:var(--ps-kb,0px);max-height:calc(100% - var(--ps-kb,0px) - 20px);overflow:auto}
 .amtrow{display:grid;grid-template-columns:1fr 74px;gap:8px}
 .help{font-size:11px;color:var(--ps-dim);margin:2px 0 0;line-height:1.55}
@@ -160,9 +175,8 @@ html{scroll-padding-bottom:calc(var(--ps-bar-real, 62px) + 28px)}
  background:rgba(51,36,44,.94);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;
  box-shadow:0 10px 24px -14px rgba(0,0,0,.6);display:none}
 #prog.on{display:block}
-.ps-bottom .pri{flex:2.6 1 0;font-size:13px;padding:0 6px;white-space:nowrap;gap:4px}
 @media (min-width:900px){
-  .ps-bottom{padding-left:max(10px, calc((100vw - var(--ps-max)) / 2));padding-right:max(10px, calc((100vw - var(--ps-max)) / 2))}
+  #bar{padding-left:max(16px, calc((100vw - var(--ps-max)) / 2));padding-right:max(16px, calc((100vw - var(--ps-max)) / 2))}
 }
 .ps-bottom button[disabled]{opacity:.6}
 /* 더 보기 시트 */
@@ -324,8 +338,10 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
 .done-btns{gap:8px;margin-top:16px}
 .done-btns button,.done-btns a{height:48px;min-height:48px;border-radius:14px;border-color:#DCE9E1;
  background:#fff;font-size:13.5px;color:var(--ps-ink2)}
-.done-btns .pri{background:var(--ps-deep);background-image:none;border-color:transparent;color:#fff}
-.done-btns .linkbtn{height:auto;min-height:44px;background:none;border:0;color:var(--ps-deep);font-size:11.5px;text-decoration:underline}
+.done-btns .pri{height:52px;min-height:52px;background:var(--ps-deep);background-image:none;border-color:transparent;
+ color:#fff;font-size:15.5px;letter-spacing:-.2px}
+.done-btns .linkbtn{height:auto;min-height:44px;background:none;border:0;color:var(--ps-dim);font-size:12px;
+ font-weight:700;text-decoration:none;letter-spacing:-.1px}
 .pin{display:flex;gap:6px;margin-top:8px}
 .pin input{width:40px;height:48px;text-align:center;font-size:19px;font-weight:800;padding:0;border-radius:10px}
 .pinfld .help{margin-top:6px}
@@ -514,10 +530,8 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     <table class="sumtable" id="dSum"></table>
     <p class="done-note" id="dTrans"></p>
     <div class="done-btns">
-      <div class="two">
-        <button type="button" class="pri" id="savePdf">PDF 저장</button>
-        <button type="button" id="shareBtn">카카오톡·문자로 보내기</button>
-      </div>
+      <button type="button" class="pri" id="savePdf">PDF 저장</button>
+      <button type="button" id="shareBtn">카카오톡·문자로 보내기</button>
       <p class="done-note" id="shareNote">공유 시트에서 카카오톡을 고르고 보낼 사람을 한 번 선택하면 돼요.</p>
       <p class="done-note" id="pdfMsg" role="status" aria-live="polite"></p>
       <p class="done-note" id="dLinks"></p>
@@ -650,10 +664,16 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       fillStatic(); buildChips(); renderHonesty(); restoreDraft();
     });
   }
+  /* 주 단추 이름 — 고객 메일이 없으면 메일을 보내지 않고 저장·링크만 만들므로 이름도 그에 맞춘다 */
+  function syncPrimary() {
+    if (!$('doAll')) return;
+    var hasMail = !!($('cEmail') && $('cEmail').value.trim());
+    $('doAll').textContent = hasMail ? ui('primary', '계약서 만들고 본사로 보내기') : '계약서 저장하고 링크 만들기';
+  }
   function fillStatic() {
     if (CFG.form_url) $('doForm').href = CFG.form_url;
     if (ui('lead')) $('lead').textContent = ui('lead');
-    $('doAll').textContent = ui('primary', '계약서 만들고 본사로 보내기');
+    syncPrimary();
     if ($('draftText') && ui('reset_hint')) $('draftText').textContent = ui('reset_hint');
     if ($('draftReset') && ui('draft_new')) $('draftReset').textContent = ui('draft_new');
     document.title = '계약서·견적서 작성 · PARIS STUDIO';
@@ -1561,6 +1581,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
       var addBtn = document.getElementById('addEmail');
       if (addBtn) addBtn.addEventListener('click', function () {
         $('done').hidden = true; $('viewDoc').hidden = true; $('formArea').hidden = false; $('bar').hidden = false;
+        syncPrimary();
         if ($('dMore1')) $('dMore1').open = true;
         $('cEmail').scrollIntoView({ behavior: 'smooth', block: 'center' });
         setTimeout(function () { try { $('cEmail').focus({ preventScroll: true }); } catch (e) {} }, 350);
@@ -1603,12 +1624,14 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   $('nextC').addEventListener('click', function () { resetAll(true); });
   $('toForm').addEventListener('click', function () {
     $('done').hidden = true; $('formArea').hidden = false; $('bar').hidden = false;
+    syncPrimary();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   /* ---------- 초기화 ---------- */
   function resetAll(focus) {
     ['cRep', 'cPhone', 'cCompany', 'cBiz', 'cEmail', 'cAddress', 'cPay', 'cDiscount', 'cDiscount2', 'cStaffCode', 'cStaffUse', 'cMgrCode', 'cSigner', 'pcMonths', 'pcDiscount', 'pcUsed', 'pcOut', 'aName', 'aUnit'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    syncPrimary();
     if ($('aQty')) $('aQty').value = '1';
     ITEMS = []; renderItems(); openAdd(false); note(''); clearPins(); window.__archive = null;
     DOC_KIND = 'both';
@@ -1693,6 +1716,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     else if (d.free) ITEMS = [{ name: d.free, unit: String(d.unit || ''), qty: itemQty(d) }];
     renderItems();
     applyDraftPartner();
+    syncPrimary();
     if (d.sig) {
       restoredImg = new Image();
       restoredImg.onload = function () { fitCanvas(true); };
@@ -1727,7 +1751,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
   });
   ['cRep', 'cPhone', 'cCompany', 'cBiz', 'cEmail', 'cAddress', 'cPay', 'cDiscount', 'cDiscount2', 'cSigner', 'cStaffCode', 'cStart', 'cEnd'].forEach(function (id) {
     var el = $(id); if (!el) return;
-    el.addEventListener('input', function () { if (id === 'cDiscount' || id === 'cDiscount2') amountHelp(); if (id === 'cEmail') clearErr('eEmail'); if ($('dPreview') && $('dPreview').open) renderPreview(); saveDraft(); });
+    el.addEventListener('input', function () { if (id === 'cDiscount' || id === 'cDiscount2') amountHelp(); if (id === 'cEmail') { clearErr('eEmail'); syncPrimary(); } if ($('dPreview') && $('dPreview').open) renderPreview(); saveDraft(); });
     el.addEventListener('change', function () { if (id === 'cEnd') endTouched = true; saveDraft(); });
   });
   bindMoney($('cDiscount')); bindMoney($('cDiscount2')); bindMoney($('pcDiscount'));
