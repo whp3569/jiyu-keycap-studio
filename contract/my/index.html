@@ -970,8 +970,10 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     PC.auth.preload();                    /* 구글 SDK 미리 받아 둔다 — 단추를 누르면 바로 창 */
     PC.auth.onChange(render);
     /* 메일의 확인 링크를 누르고 이 화면으로 돌아오면 상태를 새로 읽는다 — 확인됐으면 줄이 사라지고,
-       그때 이름·번호가 있으면 계약서 자동 연결을 한 번 더 시도한다(확인 전에는 서버가 막는다). */
-    window.addEventListener('focus', function () {
+       그때 이름·번호가 있으면 계약서 자동 연결을 한 번 더 시도한다(확인 전에는 서버가 막는다).
+       폰에서는 탭을 다시 열 때 focus 가 오지 않고 visibilitychange·pageshow 만 오기도 해서 셋 다 맡는다. */
+    function verifyRecheck() {
+      if (document.visibilityState === 'hidden') return;
       var u = PC.auth.user();
       if (!u) return;
       var was = PC.auth.verified();
@@ -979,7 +981,10 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
         paintVerify(PC.auth.user());
         if (v && !was && PROFILE && PROFILE.name && PROFILE.phone) autoLink(PC.auth.user());
       });
-    });
+    }
+    window.addEventListener('focus', verifyRecheck);
+    document.addEventListener('visibilitychange', verifyRecheck);
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) verifyRecheck(); });
     /* 이미 로그인했거나, 전에 동의한 적이 있는 기기면 동의 칸을 다시 보여 주지 않는다 */
     if (PC.auth.consent.given()) $('consentBox').hidden = true;
     render(PC.auth.user() || null);
