@@ -177,7 +177,12 @@
       try { auth.languageCode = 'ko'; } catch (e) {}
       var db = fsM.getFirestore(app);
       FB = { app: app, auth: auth, db: db, authM: authM, fsM: fsM, fs: fsM, unsub: null };
-      authM.onAuthStateChanged(auth, onUser);
+      authM.onAuthStateChanged(auth, onUser, function (e) { setErr('authstate', e); });
+      /* 리디렉션으로 돌아온 결과는 여기서 한 번 받아 준다 — 이게 없으면 돌아와도 로그인 상태가 안 붙는 경우가 있다. */
+      authM.getRedirectResult(auth).then(function (res) {
+        trace('redirect: ' + (res && res.user ? 'user ' + res.user.uid : 'none'));
+        if (res && res.user) onUser(res.user);
+      }).catch(function (e) { setErr('redirect', e); });
       S.ready = true;
       return FB;
     }).catch(function (err) { fbp = null; setErr('load', err); throw err; });
@@ -736,7 +741,6 @@
     if (backendOn()) {
       /* Firebase 준비가 끝난 뒤에 이어야 한다 — 그 전에 부르면 계정 문서·이전이 그냥 건너뛰어진다. */
       loadFB().then(function () { trace('fb ready, active=' + active()); if (active()) enter(); }).catch(function (e) { setErr('load-then', e); });
-      setTimeout(function () { if (active()) enter(); }, 2500);
     }
     window.addEventListener('storage', function (e) {
       if (!e.key) return;
