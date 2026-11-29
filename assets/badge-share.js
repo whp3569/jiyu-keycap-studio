@@ -15,6 +15,9 @@
 (function () {
   'use strict';
 
+  /* 명함은 손님에게 그대로 보여 주는 화면이다 — 포인트가 붙어도 가입 권유 창을 띄우지 않는다. */
+  window.PARIS_NO_JOIN_PROMPT = true;
+
   var KEY = 'paris-badge-share-v1';
   var REWARD = 100;   /* 명함 공유 — 보낸 사람·받은 사람 모두 100P (2026-11-29 결정) */
   var MAX = 50;       /* 공유 혜택 횟수 상한 — 100P × 50 = 5,000P */

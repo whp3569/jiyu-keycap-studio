@@ -486,6 +486,7 @@
   }
 
   function maybePrompt(reason) {
+    if (window.PARIS_NO_JOIN_PROMPT) return;   /* 명함처럼 손님에게 보여 주는 화면 — 가입 권유를 띄우지 않는다 */
     if (active() || !backendOn() || sheetOn()) return;
     if (CFG && CFG.prompt && CFG.prompt.first_earn === false && reason === 'first') return;
     var p = promptState();
