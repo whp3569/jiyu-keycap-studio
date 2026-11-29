@@ -693,10 +693,13 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
       var d = PC.docData(await r.json()) || {};
       if (!d.doneAt) return false;
       mark('남은 탈퇴 마무리');
-      await PC.auth.deleteUser();
+      var du = await PC.auth.deleteUser();
       clearLocalAfterBye(String(u.email || '').toLowerCase());
       $('hub').hidden = true; $('gate').hidden = true; $('byeDone').hidden = false;
-      $('byeDoneNote').textContent = '탈퇴를 마쳤어요. 계정 정보·포인트·지원서는 지웠고, 보낸 계약서·견적서는 법정 보존기간 동안 이름·연락처와 함께 남아 있습니다.';
+      $('byeDoneNote').textContent = du && du.ok
+        ? '탈퇴를 마쳤어요. 계정 정보·포인트·지원서는 지웠고, 보낸 계약서·견적서는 법정 보존기간 동안 이름·연락처와 함께 남아 있습니다.'
+        : '계정 정보·포인트·지원서는 지웠어요. 보안상 방금 로그인해야 로그인 계정을 지울 수 있어서, 그건 남겨 두었어요 — 다시 로그인하면 자동으로 마무리됩니다.';
+      if (!du || !du.ok) { try { await PC.auth.logout(); } catch (e) {} }
       return true;
     } catch (e) { return false; }
   }
