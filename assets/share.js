@@ -1,8 +1,12 @@
 /* ==========================================================================
-   PARIS STUDIO — 공유 (v6.2)
+   PARIS STUDIO — 공유 (v6.3)
    · navigator.share 1순위(모바일에서 카카오톡이 목록에 뜸)
    · 실패/미지원: 링크 복사 + X 문구 복사 (앱 키·SDK 없이 동작)
    · 초대 코드(?ref=)를 붙여 공유한다. 코드는 localStorage 에만 저장.
+   v6.3 — 페이지별 문구·표식을 몸통 속성으로 넘길 수 있게 (다른 페이지는 그대로):
+     <body data-share-title="…" data-share-text="…" data-share-extra="sh=1">
+   · 공유 시트 성공·링크 복사 성공 때 document 에 'paris-share-done' 을 쏘고,
+     듣는 쪽이 e.detail.msg 를 적으면 그 문구로 토스트를 띄운다(적립 안내 등).
    ========================================================================== */
 (function () {
   'use strict';
@@ -20,9 +24,30 @@
     }
     return s.code;
   }
+  function attr(name) {
+    try { return (document.body && document.body.getAttribute(name)) || ''; } catch (e) { return ''; }
+  }
   function pageUrl() {
     var u = location.origin + location.pathname;
-    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'ref=' + encodeURIComponent(code());
+    var qs = ['ref=' + encodeURIComponent(code())];
+    var extra = attr('data-share-extra').replace(/^[?&]+/, '').trim();
+    if (extra) qs.push(extra);
+    return u + '?' + qs.join('&');
+  }
+  function payloadFor(url) {
+    return {
+      title: attr('data-share-title') || document.title,
+      text: attr('data-share-text') || ('파리 스튜디오 — ' + document.title),
+      url: url
+    };
+  }
+  /* 공유가 실제로 끝났을 때(시트 성공·복사 성공) — 페이지가 포인트를 줄 수 있게 알린다. */
+  function done(url, how) {
+    var detail = { url: url, how: how };
+    try { document.dispatchEvent(new CustomEvent('paris-share-done', { detail: detail })); } catch (e) {}
+    var msg = detail.msg;
+    if (!msg) msg = how === 'share' ? '공유했어요' : (how === 'copy-x' ? 'X에 붙여 넣을 문구를 복사했어요' : '링크를 복사했어요');
+    toast(msg);
   }
   function toast(msg) {
     var t = document.getElementById('__shareToast');
@@ -70,10 +95,12 @@
       if (!b) return;
       e.preventDefault();
       var a = b.dataset.a;
-      if (a === 'copy') { toast(copy(url) ? '링크를 복사했어요' : '복사가 안 돼요 — 길게 눌러 복사해 주세요'); }
+      if (a === 'copy') {
+        if (copy(url)) done(url, 'copy'); else toast('복사가 안 돼요 — 길게 눌러 복사해 주세요');
+      }
       if (a === 'x') {
-        var txt = document.title + ' ' + url;
-        toast(copy(txt) ? 'X에 붙여 넣을 문구를 복사했어요' : '복사가 안 돼요');
+        var txt = payloadFor(url).title + ' ' + url;
+        if (copy(txt)) done(url, 'copy-x'); else toast('복사가 안 돼요');
       }
       box.remove();
     });
@@ -88,9 +115,8 @@
     el.addEventListener('click', function (e) {
       e.preventDefault();
       var url = pageUrl();
-      var payload = { title: document.title, text: '파리 스튜디오 — ' + document.title, url: url };
       if (navigator.share) {
-        navigator.share(payload).then(function () { toast('공유했어요'); })
+        navigator.share(payloadFor(url)).then(function () { done(url, 'share'); })
           .catch(function () { menu(el, url); });
       } else {
         menu(el, url);

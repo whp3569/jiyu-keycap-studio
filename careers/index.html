@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>영업을 함께할 사람 · PARIS STUDIO</title>
 <meta name="description" content="매장과 소상공인에게 브랜드 킷·매장 모드·데이터를 제안하는 영업 파트너를 찾습니다. 조건은 대화에서 정합니다.">
 <link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/careers/">
@@ -26,7 +26,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);f
 a{color:inherit;text-decoration:none}
 h1,h2{margin:0;font-family:inherit;font-weight:800;letter-spacing:-.5px}
 p{margin:0}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px 40px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 20px}
 .top{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;gap:12px;padding:12px 0;font-size:12px;border-bottom:1px solid var(--line)}
 .top a{color:var(--deep);font-weight:800}
 .top nav{margin-left:auto;display:flex;gap:12px;color:var(--dim);flex-wrap:wrap}
@@ -50,11 +50,31 @@ p{margin:0}
   .quick-apply .qa-note{font-size:10.5px}
   .quick-apply a{min-height:44px;padding:0 15px;font-size:14.5px}
 }
-.comic-wrap{margin-top:16px}
-.comic-wrap img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 18px 36px -32px rgba(80,40,55,.9)}
-.comic-cap{font-size:10.5px;color:var(--dim);margin-top:6px;text-align:center}
-@media (min-width:900px){.comic-wrap{max-width:560px;margin-left:auto;margin-right:auto}}
-.hero{padding:22px 0 4px}
+/* 포인트 혜택 띠 — 얇은 한 줄, 노랑은 P 배지에만 */
+.perk{display:flex;align-items:center;justify-content:center;gap:8px;margin:11px 0 0}
+.perk-t{display:inline-flex;align-items:center;gap:5px;min-width:0;padding:5px 11px;border-radius:999px;
+  background:rgba(180,87,122,.07);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink2);
+  letter-spacing:-.3px;white-space:nowrap}
+.perk-t b{color:var(--deep);font-weight:800}
+.pbadge{flex:none;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;
+  background:#FEE500;color:#3C1E1E;font-size:9px;font-weight:900;line-height:1}
+.perk-b{flex:none;appearance:none;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);
+  background:#fff;color:var(--deep);font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;cursor:pointer}
+.perk-b:active{background:#FFF4F6}
+.perk-rule{font-size:9.5px;color:var(--dim);text-align:center;margin-top:4px;letter-spacing:-.2px}
+@media (max-width:380px){
+  .perk{gap:6px}
+  .perk-t{font-size:10px;padding:5px 9px;gap:4px}
+  .perk-b{padding:0 11px}
+}
+/* 소개받아 들어온 지원자에게만 — 작은 한 줄 */
+.ref{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px 0 0;
+  padding:6px 10px;border:1px dashed var(--line2);border-radius:12px;background:#FFF9F4;
+  font-size:10.5px;color:var(--ink2);letter-spacing:-.2px;text-align:center}
+.ref button{appearance:none;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);
+  background:#fff;color:var(--deep);font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.ref .ref-done{color:var(--rose);font-weight:800}
+.hero{padding:15px 0 2px}
 .kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--deep)}
 h1{font-size:36px;margin:10px 0 10px;line-height:1.2}
 h1 em{font-style:normal;color:var(--deep)}
@@ -88,7 +108,23 @@ h1 em{font-style:normal;color:var(--deep)}
 .blk{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
 .blk h2{font-size:16px;margin-bottom:6px}
 .blk p{font-size:12.5px;color:var(--ink2);line-height:1.7}
-.pay{margin-top:14px;font-size:13px;color:var(--deep);font-weight:700}
+/* 보상 — 큰 한 줄 + 3단계 + 짧은 두 줄 */
+.deal{margin-top:18px}
+.deal-h{font-family:var(--disp);font-size:24px;line-height:1.3;letter-spacing:-.4px;color:var(--ink)}
+.deal-h em{font-style:normal;color:var(--deep)}
+.flow{display:grid;grid-template-columns:1fr;gap:7px;margin:11px 0 0;padding:0;list-style:none}
+@media (min-width:600px){.flow{grid-template-columns:repeat(3,1fr)}}
+.flow li{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px 11px}
+.flow .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;
+  background:rgba(180,87,122,.10);color:var(--deep);font-family:var(--disp);font-size:13px;line-height:1;margin-top:1px}
+.flow b{display:block;font-size:13.5px;line-height:1.35;letter-spacing:-.3px}
+.flow .t{display:block;font-size:11px;color:var(--dim);line-height:1.55;margin-top:2px}
+.deal-sub{font-size:11px;color:var(--dim);line-height:1.65;margin-top:7px;letter-spacing:-.2px}
+.comic-thumb-wrap{text-align:center;margin-top:11px}
+.comic-thumb{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 6px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,253,248,.75);color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:-.2px}
+.comic-thumb img{display:block;width:26px;height:33px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line)}
+.comic-thumb:active{background:#FFF4F6}
 form{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;
   box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 34px -34px rgba(80,40,55,.8)}
 h2.f{font-size:20px;margin-bottom:2px}
@@ -135,34 +171,39 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .acts a,.acts button{min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--line2);background:#fff;font-size:12.5px;font-weight:800;
   color:var(--ink2);display:inline-flex;align-items:center}
 .note{font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.7}
-.share-inline{display:flex;justify-content:center;margin:8px 0 0}
-.hero-share{display:inline-flex;align-items:center;gap:4px;margin:0;
-  appearance:none;border:1px solid rgba(0,0,0,.06);background:#FEE500;color:#3C1E1E;
-  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:44px}
-.hero-share:active{filter:brightness(.95)}
 .share-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-  margin:18px 0 6px;padding:14px 4px 0;border-top:1px solid var(--line);text-align:center}
+  margin:10px 0 4px;padding:11px 4px 0;border-top:1px solid var(--line);text-align:center}
 .share-row .sh-t{font-size:11.5px;color:var(--dim);letter-spacing:-.2px;white-space:nowrap}
 .share-row button{appearance:none;border:1px solid rgba(0,0,0,.07);background:#FEE500;color:#3C1E1E;
   font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;padding:7px 13px;border-radius:999px;
   cursor:pointer;white-space:nowrap;max-width:100%;min-height:44px}
 .share-row button:active{filter:brightness(.95)}
-.share-row .sh-done{font-size:11px;color:var(--rose);font-weight:700}
 #form.collapsed{display:none}
 #form{scroll-margin-top:12px}
-.sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(51,36,44,.42);backdrop-filter:blur(2px);display:none}
+.sheet-bg{position:fixed;inset:0;z-index:70;background:rgba(30,20,28,.62);backdrop-filter:blur(4px);display:none}
 .sheet-bg.on{display:block}
-#form.sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;margin:0;max-height:88vh;overflow:auto;
-  border-radius:18px 18px 0 0;box-shadow:0 -18px 40px -24px rgba(80,40,55,.55);
-  padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#form.sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;margin:0;max-height:88vh;max-height:88dvh;
+  overflow:hidden;display:flex;flex-direction:column;border-radius:18px 18px 0 0;
+  box-shadow:0 -18px 40px -24px rgba(80,40,55,.55);padding-bottom:0}
+#form.sheet .fbody{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:4px}
+#form.sheet .sheet-foot{flex:none;padding:8px 0 calc(10px + env(safe-area-inset-bottom));background:#FFFDF8;
+  border-top:1px solid var(--line);box-shadow:0 -12px 20px -18px rgba(80,40,55,.5)}
+#form.sheet .sheet-foot .msg{margin:0 0 6px}
+#form.sheet .sheet-foot .submit{margin-top:0}
 #form.sheet .sheet-close{position:absolute;top:8px;right:10px;appearance:none;border:0;background:transparent;
   color:var(--dim);font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer}
 #form.sheet .sheet-close:active{background:rgba(180,87,122,.10)}
 @media (min-width:700px){
   #form.sheet{left:50%;right:auto;transform:translateX(-50%);width:min(560px,94vw);bottom:auto;top:7vh;
-    border-radius:18px;max-height:86vh}
+    border-radius:18px;max-height:86vh;max-height:86dvh}
 }
-.foot{margin-top:26px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+/* 입력칸 — 폭·터치·모바일 확대 방지(글자 16px) 통일. type=email 이 좁아지던 문제까지 */
+.fld input,.fld textarea{width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;font-size:16px !important}
+.fld input::placeholder,.fld textarea::placeholder{color:#7A6470;opacity:1}
+#form .fld input:focus,#form .fld textarea:focus{outline:2px solid rgba(143,65,98,.45);outline-offset:1px;border-color:rgba(180,87,122,.55)}
+/* 제출 단추 — 필수 칸·동의가 다 차기 전에는 흐리게(누르면 안내가 뜬다) */
+#fSubmit[data-ready="0"]{opacity:.62}
+.foot{margin:20px auto 0;max-width:720px;padding:14px 18px 0;border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
 .foot a{min-height:44px;display:inline-flex;align-items:center}
 #__legal a{min-height:44px;display:inline-flex;align-items:center}
 #__legal a,#__legal button{min-height:44px}
@@ -173,10 +214,29 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 .modal.on{display:flex}
 .modal .c{width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--cream);border-radius:18px;padding:12px}
 .modal iframe{width:100%;height:680px;border:0;border-radius:12px;background:#fff}
+/* 다크 모드에서도 지원서·시트는 밝은 크림 고정 — 어두운 칸·회색 placeholder·검은 자동완성 방지 */
+@media (prefers-color-scheme: dark){
+  #form{background:#FFFDF8 !important;color:#33242C !important;border-color:rgba(180,87,122,.30) !important}
+  #form.sheet .sheet-foot{background:#FFFDF8 !important;border-top-color:rgba(180,87,122,.22) !important}
+  #form h2,#form .consent div,#form .mailline,#form .formguide{color:#4A3A44 !important}
+  #form .fld span{color:#6B5A76 !important}
+  #form .fld input,#form .fld textarea,#form .fld select{background:#FFFDF8 !important;color:#33242C !important;
+    border-color:rgba(180,87,122,.30) !important;-webkit-text-fill-color:#33242C;-webkit-appearance:none;appearance:none}
+  #form .fld input::placeholder,#form .fld textarea::placeholder{color:#7A6470 !important;opacity:1}
+  #form .consent{background:#FFF9F4 !important;border-color:rgba(180,87,122,.30) !important}
+  #form .consent b{color:#8F4162 !important}
+  #form .mailline{background:#FFF7F2 !important;border-color:rgba(180,87,122,.30) !important}
+  #form .formguide{background:#FFF7F2 !important;border-color:rgba(180,87,122,.30) !important}
+  #form input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;background:#fff !important}
+  #form .fld input:-webkit-autofill,#form .fld input:-webkit-autofill:hover,#form .fld input:-webkit-autofill:focus{
+    -webkit-text-fill-color:#33242C !important;-webkit-box-shadow:0 0 0 1000px #FFFDF8 inset !important;
+    box-shadow:0 0 0 1000px #FFFDF8 inset !important;caret-color:#33242C}
+  .sheet-bg{background:rgba(10,8,12,.72) !important}
+}
 </style>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
-<body>
+<body data-share-extra="sh=1" data-share-title="영업 파트너 지원 안내 · PARIS STUDIO" data-share-text="매장의 얼굴을 만드는 일을 함께할 지원자를 찾습니다. 세 칸이면 지원되고, 검토는 하루.">
 <div class="wrap">
   <div class="top"><a href="../cafe/">‹ 파리 홈</a>
     <nav><a href="../about/">소개</a><a href="../brand/">브랜드</a><a href="./">영업 파트너 등록</a><a href="../contact/">문의</a><a href="../badge/">명함</a><a href="../partners/">담당자 확인</a></nav>
@@ -188,8 +248,16 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <span class="qa-note">검토 하루</span>
   </div>
 
-  <div class="share-inline">
-    <button type="button" class="hero-share" id="shTop">공유</button>
+  <div class="perk">
+    <span class="perk-t"><span class="pbadge" aria-hidden="true">P</span>지원자에게 보내면 <b>1,000P</b> · 소개받으면 <b>1,000P</b></span>
+    <button type="button" class="perk-b" id="shTop" data-share>공유</button>
+  </div>
+  <p class="perk-rule">하루 한 번, 사이트 지갑에 적립</p>
+
+  <div class="ref" id="refLine" hidden>
+    <span>소개받은 페이지예요</span>
+    <button type="button" id="refBtn">1,000P 받기</button>
+    <span class="ref-done" id="refDone" hidden></span>
   </div>
 
   <div class="sheet-bg" id="sheetBg" hidden></div>
@@ -197,6 +265,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     <button type="button" class="sheet-close" id="fClose" aria-label="지원서 닫기">닫기 ✕</button>
     <h2 class="f">지원하기</h2>
 
+    <div class="fbody">
     <div id="fFields">
     <label class="fld"><span>이름</span><input id="fName" type="text" maxlength="20" autocomplete="name" placeholder="성함"></label>
     <label class="fld"><span>연락처</span><input id="fPhone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
@@ -226,10 +295,14 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     </label>
 
     </div>
-    <button class="submit" id="fSubmit" type="submit">지원서 접수하기</button>
     <p class="mailline">문자 안내는 연결 전이라 <b>메일과 확인 화면</b>으로 알려 드립니다. 검토는 <b>하루</b> 안에, 지원서는 <b>3개월</b> 뒤 파기합니다.</p>
     <p class="formguide" id="fGuide" hidden></p>
-    <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="sheet-foot">
+      <p class="msg" id="fMsg" role="status" aria-live="polite"></p>
+      <button class="submit" id="fSubmit" type="submit">지원서 제출하기</button>
+    </div>
   </form>
 
   <div class="receipt" id="receipt">
@@ -259,13 +332,6 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     </div>
   </div>
 
-
-  <section class="comic-wrap" aria-label="보상 구조 만화">
-    <a href="../assets/guide/careers-incentive-comic.png" target="_blank" rel="noopener">
-      <img src="../assets/guide/careers-incentive-comic.png" alt="6컷 만화 — 아는 가게에서 시작해 성사되면 보상이 생기는 흐름" width="1080" height="1350" loading="lazy">
-    </a>
-    <p class="comic-cap">한눈에 보는 구조 · 탭하면 크게 보입니다</p>
-  </section>
 
   <header class="hero">
     <div class="kick">WITH US</div>
@@ -302,18 +368,31 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
       <h2>④ 성과만큼 역할이 커집니다</h2>
       <p>계약과 인수 협상에도 함께 들어갑니다. 잘 된 건이 쌓이면 맡는 범위와 역할이 자연스럽게 넓어집니다.</p>
     </div>
-  </div>    <p class="pay">이 자리는 고정급이 없는 성과 기반 업무위탁입니다. 성사된 건에 대한 보상으로 정산하고, 조건은 대화에서 함께 정합니다.</p>
-  <p class="note" style="margin-top:6px">명함 제작 비용은 첫 제작 50%(6,000원)·재제작 20%(2,400원)를 지원합니다. 지원 조건은 회사 정책에 따라 변경될 수 있으며, 변경 시 신청 전에 안내드립니다.</p>
-<p class="note" style="margin-top:6px">근로계약이 아닌 업무위탁(프리랜서·개인사업자) 계약이며, 근로기준법상 근로자에게 적용되는 최저임금·4대보험·퇴직금은 적용되지 않습니다. 정산 기준은 계약 체결과 입금 확인입니다.</p>
+  </div>
+
+  <section class="deal" aria-labelledby="dealH">
+    <p class="deal-h" id="dealH">고정급 없음 · <em>성사되면 보상</em></p>
+    <ol class="flow">
+      <li><span class="n" aria-hidden="true">1</span><div><b>아는 가게에 소개</b><span class="t">늘 가던 카페·식당에 한 번 말을 겁니다.</span></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><b>계약 성사</b><span class="t">제안서와 체험 링크는 저희가 준비합니다.</span></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><b>보상 정산</b><span class="t">조건은 대화에서 정하고, 입금 확인 뒤 정산합니다.</span></div></li>
+    </ol>
+    <p class="deal-sub">업무위탁(프리랜서) 계약 — 근로계약이 아니며 최저임금·4대보험·퇴직금은 적용되지 않습니다.</p>
+    <p class="deal-sub">정산은 계약 체결·입금 확인 기준 · 명함 제작비 첫 50%(6,000원)·재제작 20%(2,400원) 지원</p>
+    <div class="comic-thumb-wrap">
+      <a class="comic-thumb" href="../assets/guide/careers-incentive-comic.png" target="_blank" rel="noopener">
+        <img src="../assets/guide/careers-incentive-comic.png" alt="보상 구조 6컷 만화 — 크게 보기" width="1080" height="1350" loading="lazy">
+        <span>만화로 보기 · 6컷</span>
+      </a>
+    </div>
+  </section>
 
   <div class="sticky-cta" id="stickyCta"><a href="#form" id="qApply2">간편 지원 <span aria-hidden="true">↗</span></a></div>
 
-  <p class="note">이 페이지는 채용 안내를 위한 것이며, 확정되지 않은 근무 조건·급여·계약 형태를 미리 약속하지 않습니다. 조건은 대화에서 정합니다.</p>
+  <p class="note">이 페이지는 채용 안내를 위한 것이며, 확정되지 않은 근무 조건·급여·계약 형태를 미리 약속하지 않습니다. 조건은 대화에서 정합니다. 명함 지원 조건은 회사 정책에 따라 바뀔 수 있고, 바뀌면 신청 전에 안내합니다.</p>
 
-  <div class="share-row" aria-label="페이지 공유">
-    <span class="sh-t">아는 사람에게</span>
-    <button type="button" id="shBtn">카카오톡으로 보내기</button>
-    <span class="sh-done" id="shDone" hidden>보냈어요</span>
+  <div class="share-row" aria-label="지원자에게 보내기">
+    <button type="button" id="shBtn" data-share>지원자에게 보내기</button>
   </div>
 </div>
 
@@ -321,6 +400,53 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
 <script src="../assets/site-info.js"></script>
 <script src="../assets/apply-store.js?v=1.0"></script>
+<script src="../assets/points.js"></script>
+<script>
+/* 지원 페이지 — 공유·소개 포인트. 지갑은 사이트 지갑 하나(assets/points.js)만 쓴다.
+   보낸 사람·소개받은 사람 모두 하루 한 번 1,000P, 지갑의 하루 상한 1,000P를 그대로 존중한다. */
+(function () {
+  'use strict';
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var SHARE_KEY = 'paris-share-careers-' + today();
+  var REF_KEY = 'paris-ref-careers-' + today();
+  function got(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+  function mark(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+  function give(why) {
+    var w = window.ParisWallet;
+    if (!w || !w.add) return 0;
+    try { return w.add(1000, { page: 'careers', why: why, quiet: true }) || 0; } catch (e) { return 0; }
+  }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* 보낸 사람 — 공유 시트 성공 또는 링크 복사 성공을 share.js 가 알려 준다 */
+  document.addEventListener('paris-share-done', function (e) {
+    var d = e.detail || {};
+    if (!window.ParisWallet) return;
+    if (got(SHARE_KEY)) { d.msg = '오늘은 이미 받았어요 · 1,000P'; return; }
+    var g = give('지원 페이지 공유');
+    if (g > 0) { mark(SHARE_KEY); d.msg = fmt(g) + 'P 적립 — 보내 주셔서 고맙습니다'; }
+    else { d.msg = '오늘 포인트 한도까지 모으셨어요'; }
+  });
+
+  /* 소개받아 들어온 지원자(?sh=1)에게만 — 작은 한 줄 */
+  var line = document.getElementById('refLine');
+  var btn = document.getElementById('refBtn');
+  var doneEl = document.getElementById('refDone');
+  function showDone(msg) { if (btn) btn.hidden = true; if (doneEl) { doneEl.textContent = msg; doneEl.hidden = false; } }
+  if (line && /[?&]sh=1(&|$)/.test(location.search)) {
+    line.hidden = false;
+    if (got(REF_KEY)) showDone('오늘 1,000P 받았어요');
+  }
+  if (btn) btn.addEventListener('click', function () {
+    if (!window.ParisWallet) { showDone('포인트 지갑을 불러오지 못했어요'); return; }
+    if (got(REF_KEY)) { showDone('오늘은 이미 받았어요'); return; }
+    var g = give('소개 링크로 방문');
+    if (g > 0) { mark(REF_KEY); showDone(fmt(g) + 'P 받았어요'); }
+    else { showDone('오늘 포인트 한도까지 모으셨어요'); }
+  });
+})();
+</script>
 <script>
 (function () {
   'use strict';
@@ -332,7 +458,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
 
   function formMode() {
     var url = String((cfg && cfg.form_url) || '').trim();
-    if (!url || !$('fOpen')) return;
+    if (!url || !$('fOpen') || !$('fSubmit')) return;
     $('fOpen').href = url;
     $('fOpen').hidden = false;
     $('fSubmit').hidden = true;
@@ -379,7 +505,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     window.ParisApply.save('careers', {
       name: name, phone: phone, email: email, area: area, intro: intro, wantAccount: wantAccount
     }).then(function (r) {
-      if (btn) { btn.disabled = false; btn.textContent = '지원서 접수하기'; }
+      if (btn) { btn.disabled = false; btn.textContent = '지원서 제출하기'; }
       $('fMsg').textContent = '';
       try { if (window.ParisTrack) ParisTrack.track('career', { page: '/careers/' }); } catch (e3) {}
 
@@ -417,7 +543,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
         });
       };
     }).catch(function () {
-      if (btn) { btn.disabled = false; btn.textContent = '지원서 접수하기'; }
+      if (btn) { btn.disabled = false; btn.textContent = '지원서 제출하기'; }
       $('fMsg').textContent = '접수하지 못했어요. 잠시 뒤 다시 시도해 주세요. 계속 안 되면 010-8182-3375로 전화 주세요.';
     });
   });
@@ -465,29 +591,28 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
     });
   });
 
-  /* 페이지 공유 — 아이폰·안드로이드는 공유 시트(카카오톡 포함), 안 되면 링크 복사 */
+  /* 공유 단추(위 칩·아래 줄)는 공용 assets/share.js가 맡는다 — data-share */
+
+  /* 제출 단추 — 필수 세 칸과 동의 두 개가 차면 진하게 */
   (function () {
-    var b = document.getElementById('shBtn'), done = document.getElementById('shDone');
-    if (!b) return;
-    var url = 'https://whp3569.github.io/jiyu-keycap-studio/careers/';
-    var title = '영업을 함께할 사람 · PARIS STUDIO';
-    var text = '매장의 얼굴을 만드는 일을 함께할 사람을 찾습니다. 세 칸이면 지원되고, 검토는 하루.';
-    function flash(msg) { if (!done) return; done.textContent = msg; done.hidden = false; setTimeout(function () { done.hidden = true; }, 2600); }
-    var top = document.getElementById('shTop');
-    function go() {
-      if (navigator.share) {
-        navigator.share({ title: title, text: text, url: url }).then(function () { flash('보냈어요'); }).catch(function () {});
-        return;
-      }
-      var payload = text + '\n' + url;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).then(function () { flash('복사했어요 — 카톡에 붙여 넣으세요'); }).catch(function () { window.prompt('복사해서 보내 주세요', payload); });
-      } else {
-        window.prompt('복사해서 보내 주세요', payload);
-      }
+    var btn = document.getElementById('fSubmit');
+    if (!btn) return;
+    function filled(id) { var e = document.getElementById(id); return !!(e && e.value && e.value.trim()); }
+    function ok() {
+      var a = document.getElementById('fAgree'), c = document.getElementById('fContract');
+      return filled('fName') && filled('fPhone') && filled('fEmail') && !!(a && a.checked) && !!(c && c.checked);
     }
-    b.addEventListener('click', go);
-    if (top) top.addEventListener('click', go);
+    function sync() {
+      btn.setAttribute('data-ready', ok() ? '1' : '0');
+      var m = document.getElementById('fMsg');
+      if (m && m.textContent) m.textContent = '';
+    }
+    ['fName', 'fPhone', 'fEmail', 'fAgree', 'fContract'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.addEventListener('input', sync); e.addEventListener('change', sync);
+    });
+    sync();
   })();
 
   var bar = document.getElementById('stickyCta');
