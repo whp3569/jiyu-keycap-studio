@@ -372,25 +372,33 @@ button.k6-chip.coin:focus-visible{outline:2px solid var(--acc-2);outline-offset:
   box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 1px var(--line-2)}
 .k6-bseg button:active{background:var(--acc-soft)}
 .k6-bseg button:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
-/* 설정 단추 — ⚙ 와 ⌄ 가 함께 보이는 보통 단추다(설정 손잡이 스위치를 다시 만들지 마라).
+/* 설정 단추 — 스위치 비율의 구조. 가로로 긴 트랙(40×24) 안 왼쪽에 보라 정사각 손잡이(18×18),
+   오른쪽에 큰 아래 화살표. 손잡이를 아래로 당기면 시트가 따라 내려오고, 탭해도 열린다.
    줄 폭은 볼륨·진동에서 조금씩 빌려 온다. */
-.k6-bchev{width:100%;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  padding:0 4px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);
+.k6-bchev{width:100%;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:0 2px;border:0;background:none;border-radius:6px;
   color:var(--acc-2);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.3px;
   position:relative;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 /* 보이는 높이는 34px, 손가락 닿는 높이는 44px */
 .k6-bchev::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
-.k6-bchev .box{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:3px;
-  background:linear-gradient(150deg,#B4577A,#8F4162);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.k6-bchev .em{font-size:12px;line-height:1;color:#fff}
-/* 아래로 내린다는 표시 — 기어 옆에 큰 화살표. 아주 약하게 아래로 한 번씩만 꾸벅인다(움직임 최소화 설정이면 끔) */
+.k6-bchev .track{position:relative;flex:none;width:40px;height:24px;border-radius:6px;
+  border:1px solid var(--line-2);background:var(--surface);
+  box-shadow:inset 0 1px 2px rgba(30,26,34,.07)}
+.k6-bchev .kn{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:3px;
+  display:grid;place-items:center;background:linear-gradient(150deg,#B4577A,#8F4162);
+  box-shadow:0 1px 3px -1px rgba(140,40,90,.7),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.25,1)}
+.k6-bchev .kn .em{font-size:11px;line-height:1;color:#fff;font-style:normal}
+.k6-bchev.dragging .kn{transition:none}
+/* 아래로 내린다는 표시 — 트랙 오른쪽의 큰 화살표. 아주 약하게 아래로 한 번씩만 꾸벅인다(움직임 최소화 설정이면 끔) */
 .k6-bchev .cv{font-size:16px;line-height:1;font-weight:900;color:var(--ink2);
   display:inline-block;transform:translateY(-1px)}
 .k6-bchev[aria-expanded="false"] .cv{animation:k6nudge 2.6s ease-in-out infinite}
 @keyframes k6nudge{0%,72%,100%{transform:translateY(-1px)}80%{transform:translateY(1.5px)}90%{transform:translateY(-1px)}}
-.k6-bchev[aria-expanded="true"]{background:var(--acc-soft);border-color:var(--acc-line)}
+.k6-bchev[aria-expanded="true"] .track{background:var(--acc-soft);border-color:var(--acc-line)}
+.k6-bchev[aria-expanded="true"] .kn{transform:translateY(8px)}
 .k6-bchev[aria-expanded="true"] .cv{transform:rotate(180deg);color:var(--acc-2);animation:none}
-.k6-bchev:active{background:var(--acc-soft)}
+.k6-bchev:active .track{background:var(--acc-soft)}
 .k6-bchev:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .k6-bar #k6Notice{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);
   z-index:70;box-shadow:0 4px 12px rgba(30,26,34,.14);white-space:nowrap}
@@ -782,7 +790,7 @@ img{max-width:100%;height:auto}
       <button type="button" role="radio" data-hap="2" aria-checked="true" aria-label="진동 중">중</button>
       <button type="button" role="radio" data-hap="3" aria-checked="false" aria-label="진동 강">강</button>
     </div>
-    <button type="button" class="k6-bchev" id="k6Set" aria-haspopup="dialog" aria-expanded="false" aria-controls="k6Panel" aria-label="설정 열기 — 소리·진동·테마"><span class="box" aria-hidden="true"><span class="em">⚙</span></span><span class="cv" aria-hidden="true">⌄</span></button>
+    <button type="button" class="k6-bchev" id="k6Set" aria-haspopup="dialog" aria-expanded="false" aria-controls="k6Panel" aria-label="설정 열기 — 아래로 당기거나 누르기"><span class="track" aria-hidden="true"><span class="kn"><span class="em">⚙</span></span></span><span class="cv" aria-hidden="true">⌄</span></button>
   </div>
 
   <nav class="k6-menu" id="menu" aria-label="게임 메뉴">
@@ -2189,7 +2197,7 @@ window.V6_SONGS = [
         pn.style.transform = 'translate(-50%,' + y + 'px)';
         pn.style.opacity = String(Math.max(0, 1 + y / H));
         /* 노브가 손가락을 따라 내려온다 */
-        if (knb) knb.style.transform = 'translateY(' + Math.min(19, Math.max(0, dy * 19 / 120)).toFixed(1) + 'px)';
+        if (knb) knb.style.transform = 'translateY(' + Math.min(8, Math.max(0, dy * 8 / 80)).toFixed(1) + 'px)';
       });
       function endHapDrag() {
         if (!hdrag) return;
