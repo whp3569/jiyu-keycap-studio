@@ -78,6 +78,8 @@
      값은 이 페이지 키로 직접 센 값. 아직 한 번도 없으면 아무것도 그리지 않는다. */
   function showPageHits(v) {
     if (typeof v !== 'number') return;
+    /* 집계 화면이 켜져 있으면 이 자리는 ParisStats(서버 집계)가 그린다 — 두 숫자가 겹치지 않게 */
+    if (window.ParisStats && window.ParisStats.on && window.ParisStats.on()) return;
     var slots = [].slice.call(document.querySelectorAll('[data-hits]'));
     slots.forEach(function (el) {
       el.hidden = false;

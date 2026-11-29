@@ -50,6 +50,13 @@
     if (meta && meta.page) bump(M.pages, meta.page);
     if (meta && meta.song) bump(M.songs, meta.song);
     save(M);
+    /* 이 기기 기록과 함께 서버 집계에도 보낸다(없으면 조용히 넘어간다) */
+    try {
+      if (window.ParisStats) {
+        if (name === 'pageview' && meta && meta.page) window.ParisStats.pageview(meta.page);
+        else if (name === 'game_start') window.ParisStats.play('piano');
+      }
+    } catch (e) {}
     return M;
   }
 

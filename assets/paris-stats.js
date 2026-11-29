@@ -330,7 +330,6 @@
     var html = '<span aria-hidden="true">👀</span> 조회 <b>' + fmt(v) + '</b>';
     if (s) html += ' <span aria-hidden="true" style="opacity:.7">·</span> <span aria-hidden="true">🔗</span> 공유 <b>' + fmt(s) + '</b>';
     Array.prototype.forEach.call(slots, function (el) {
-      if (el.getAttribute('data-hits-by') === 'counter') return;   /* 구 카운터가 이미 그린 자리는 건드리지 않는다 */
       el.setAttribute('data-hits-by', 'stats');
       el.hidden = false;
       el.classList.add('psr-hits');
@@ -355,15 +354,15 @@
     var max = list.length ? Math.max.apply(null, list.map(function (r) { return Math.max(r.ms, r.all, 1); })) : 1;
     var html = '<div class="psr-wrap">';
     html += '<div class="psr-band">';
-    [{ k: copy('today') || '오늘의 게임', r: t, cls: '' }, { k: copy('month') || '이달의 게임', r: m, cls: ' m' }].forEach(function (b) {
-      if (b.r) {
-        var a = b.k === (copy('today') || '오늘의 게임') ? b.r.today : b.r.month;
+    [{ label: copy('today') || '오늘의 게임', r: t, a: t && t.today, cls: '' },
+     { label: copy('month') || '이달의 게임', r: m, a: m && m.month, cls: ' m' }].forEach(function (b) {
+      if (b.r && b.a) {
         html += '<a class="psr-card' + b.cls + '" href="' + esc(b.r.href) + '">' +
-          '<span class="psr-k">' + esc(b.k) + '</span>' +
+          '<span class="psr-k">' + esc(b.label) + '</span>' +
           '<span class="psr-n"><em aria-hidden="true">' + esc(b.r.em) + '</em>' + esc(b.r.name) + '</span>' +
-          '<span class="psr-s">' + statLine(a) + '</span></a>';
+          '<span class="psr-s">' + statLine(b.a) + '</span></a>';
       } else {
-        html += '<div class="psr-card' + b.cls + '"><span class="psr-k">' + esc(b.k) + '</span>' +
+        html += '<div class="psr-card' + b.cls + '"><span class="psr-k">' + esc(b.label) + '</span>' +
           '<span class="psr-none">–</span><span class="psr-s">아직 이 기간 기록이 없어요</span></div>';
       }
     });
@@ -394,10 +393,12 @@
     var hosts = document.querySelectorAll('[data-stats-rank]');
     if (!hosts.length) return;
     var html = rankHTML();
+    var sig = String(cache.at) + ':' + html.length + ':' + dkey();
     Array.prototype.forEach.call(hosts, function (h) {
-      if (h.getAttribute('data-stats-done') === '1' && !h.__psrDirty) return;
+      if (h.getAttribute('data-stats-done') === '1' && h.getAttribute('data-stats-sig') === sig) return;
       h.innerHTML = html;
       h.setAttribute('data-stats-done', '1');
+      h.setAttribute('data-stats-sig', sig);
     });
   }
 
@@ -411,6 +412,7 @@
 
   /* ───────── 공개 API ───────── */
   function pageview(path) {
+    if (/[?&]embed=1/.test(location.search)) return;     /* 다른 화면에 박혀 도는 판은 페이지로 세지 않는다 */
     var pk = path ? pageKeyOf(path) : pageKey();
     if (/^p-insight$/.test(pk)) return;             /* 운영 대시보드는 세지 않는다 */
     var seen = 'pst-v-' + pk;
@@ -452,6 +454,8 @@
     rows: rows,
     pick: pick,
     page: pageDoc,
+    pages: function () { return cache.pages; },
+    updated: function () { return cache.at; },
     sum: sumDays,
     pageview: pageview,
     play: play,

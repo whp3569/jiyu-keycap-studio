@@ -155,6 +155,7 @@
       st.shared = used + 1;
       writeState(st);
       toast('공유 고마워요 · +' + got + 'P (' + st.shared + '/' + MAX_SHARE + ')', 2200);
+      try { if (window.ParisStats) window.ParisStats.share(String(path || '').replace(/\/$/, '')); } catch (e) {}
     } else {
       toast('포인트를 넣지 못했어요 · 잠시 뒤 다시 해 주세요');
     }
@@ -381,6 +382,7 @@
       st.inv[path] = new Date().toISOString();
       writeState(st);
       toast('초대 포인트 +' + got + 'P · 고마워요!', 2600);
+      try { if (window.ParisStats) window.ParisStats.play(String(path || '').replace(/\/$/, '')); } catch (e) {}
     }
   }
 
@@ -402,7 +404,7 @@
     var st = document.createElement('style');
     st.id = 'gsStyle';
     st.textContent =
-      '.gs-pill{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border:1px solid #E6CE3E;' +
+      '.gs-pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid #E6CE3E;' +
         'border-radius:999px;background:#FEE500;color:#3C1E1E;font-family:inherit;font-size:12px;font-weight:800;' +
         'white-space:nowrap;cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent}' +
       '.gs-pill:active{transform:translateY(1px)}' +
@@ -436,7 +438,9 @@
       '#gsSheet .gs-close{width:100%;min-height:44px;border:0;border-radius:13px;background:#F3E7EC;color:#5A3A48;' +
         'font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}' +
       'html.gs-lock{overflow:hidden}' +
-      'html.gs-lock #pgExit{display:none !important}';
+      'html.gs-lock #pgExit{display:none !important}' +
+      '.gs-note-line{margin:7px 0 0;font-size:11px;line-height:1.5;font-weight:700;color:#7A6470}' +
+      '.gs-note-line b{color:#8F4162;font-weight:800}';
     document.head.appendChild(st);
   }
 
@@ -471,18 +475,32 @@
     if (!meta) return;
     var compact = !!(slot && (slot.getAttribute('data-share-host') === 'compact' || slot.hasAttribute('data-compact')));
     var btn = pill(g, path, compact);
-    /* 좋아요(오른쪽 끝) 뒤에 붙인다 — 좁은 화면에서 통계 줄이 한 줄로 유지되고,
-       공유 단추는 다음 줄 왼쪽에 놓여 누르기 쉽다. */
-    meta.appendChild(btn);
+    /* 통계 줄 맨 앞에 — 공유를 앞쪽으로 (2026-11-29 요청). 오른쪽 좋아요는 그대로 끝에 남는다. */
+    meta.insertBefore(btn, meta.firstChild);
+  }
+
+  /* "공유하면 나도 +1,000P, 친구도 +1,000P" 한 줄 — 놀이 페이지 머리말 아래 */
+  function rewardNote() {
+    if (document.querySelector('[data-gs-note]')) return;
+    if (document.querySelector('[data-share-host]')) return;    /* 피아노는 머리말에 이미 단추가 있다 */
+    var meta = document.querySelector('.play-meta') || document.querySelector('.cl-meta');
+    if (!meta) return;
+    var p = document.createElement('p');
+    p.className = 'gs-note-line';
+    p.setAttribute('data-gs-note', '');
+    p.innerHTML = '<b>공유하면 나도 +1,000P</b> · 링크로 처음 온 친구도 +1,000P';
+    meta.insertAdjacentElement('afterend', p);
   }
 
   /* ---------------- 시작 ---------------- */
   function boot() {
     var path = gamePath();
-    if (!GAMES[String(path).replace(/\/$/, '')]) return;   /* 놀이 페이지에서만 */
+    if (!GAMES[String(path).replace(/\/$/, '')]) { delegate(); return; }   /* 다른 페이지에서는 놀이 공유 단추만 받는다 */
     var g = gameInfo(path);
     css();
     placePill(g, path);
+    rewardNote();
+    delegate();
 
     var via = qs('via');
     if (via === 'share') {
@@ -510,11 +528,32 @@
     }
   }
 
+  /* 다른 페이지(통합 홈)에서도 [data-ps-share="피아노"] 단추를 누르면 그 놀이 공유 창이 열린다 */
+  function delegate() {
+    if (window.__gsDelegated) return;
+    window.__gsDelegated = true;
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-ps-share]') : null;
+      if (!b) return;
+      var k = String(b.getAttribute('data-ps-share') || '').toLowerCase();
+      if (!GAMES[k]) return;
+      e.preventDefault();
+      css();
+      sheet(GAMES[k], k + '/');
+    }, false);
+  }
+
   window.ParisGameShare = {
     key: KEY,
     url: shareUrl,
     game: function () { return gamePath(); },
     open: function () { sheet(gameInfo(gamePath()), gamePath()); },
+    openFor: function (k) {
+      k = String(k || '').toLowerCase();
+      if (!GAMES[k]) return false;
+      css(); sheet(GAMES[k], k + '/');
+      return true;
+    },
     claimInvite: claimInvite,
     kakaoReady: kakaoReady,
     payload: function () { var g = gameInfo(gamePath()); return { title: shareTitle(g), image: shareImage(g), feed: kakaoPayload(g, shareUrl()), list: listPayload(g, shareUrl()) }; }

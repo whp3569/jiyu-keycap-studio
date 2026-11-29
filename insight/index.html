@@ -120,6 +120,29 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
       </section>
     </div>
 
+    <section class="sec" style="margin-top:20px" id="srvSec">
+      <div class="hd"><h2>사이트 전체 집계 <em style="font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--rose-d);border-radius:999px;padding:1px 7px;vertical-align:2px">서버</em></h2><small id="srvAt">불러오는 중…</small></div>
+      <div class="grid" style="margin-top:0">
+        <div class="stat"><b id="svV">–</b><span>오늘 페이지 조회</span></div>
+        <div class="stat"><b id="svP">–</b><span>오늘 게임 플레이</span></div>
+        <div class="stat"><b id="svS">–</b><span>오늘 공유</span></div>
+        <div class="stat"><b id="svL">–</b><span>오늘 좋아요</span></div>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div>
+          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">게임 순위</h2><small>이달 → 전체</small></div>
+          <table id="srvGames"><thead><tr><th>게임</th><th>이달(조회·플레이·좋아요·공유)</th><th>전체 조회</th></tr></thead>
+            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
+        </div>
+        <div>
+          <div class="hd" style="margin-bottom:4px"><h2 style="font-size:14px">인기 페이지</h2><small>누적 조회</small></div>
+          <table id="srvPages"><thead><tr><th>경로</th><th>조회</th><th>공유</th></tr></thead>
+            <tbody><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody></table>
+        </div>
+      </div>
+      <p class="note">사람들이 실제로 연 화면만 숫자로 남깁니다(Firestore · 무료 한도). IP·이메일·위치·기기 지문은 저장하지 않고, 세션 구분은 이 기기 안에서만 씁니다. 이 화면(인사이트)은 집계에서 뺑니다.</p>
+    </section>
+
     <section class="sec" style="margin-top:20px" id="cardsSec">
       <div class="hd"><h2>내 명함 만들기</h2><small>이 기기 접수 · 입금 확인 → 제작 → 발송</small></div>
       <div id="cardsList"><div class="empty">아직 신청이 없어요</div></div>
@@ -137,6 +160,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
 <footer class="foot">© 2026 파리(PARIS) 목동점 · 이 화면은 검색에 노출되지 않습니다(noindex).</footer>
 
 <script src="../assets/paris-track.js"></script>
+<script src="../assets/paris-stats.js"></script>
 <script>
 (function () {
   'use strict';
@@ -224,6 +248,63 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink
     if (!confirm('이 기기의 측정 기록을 지울까요?')) return;
     ParisTrack.reset(); render();
   };
+
+  /* ── 사이트 전체 집계(서버) — Firestore 에 쌓인 숫자만 보여 준다 ── */
+  function fmtS(n) { n = Number(n) || 0; return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function pathName(k) {
+    var p = String(k || '').replace(/^p-/, '');
+    if (!p) return '/';
+    if (p === 'home') return '/';
+    return '/' + p + '/';
+  }
+  function paintServer() {
+    if (!window.ParisStats || !ParisStats.on()) {
+      $('srvAt').textContent = '집계 설정을 읽지 못했어요';
+      return;
+    }
+    var rows = ParisStats.rows();
+    var t = { v: 0, p: 0, s: 0, l: 0 };
+    rows.forEach(function (r) { t.v += r.today.v; t.p += r.today.p; t.s += r.today.s; t.l += r.today.l; });
+    var pgs = ParisStats.pages();
+    Object.keys(pgs).forEach(function (k) {
+      var d = pgs[k], s = ParisStats.sum(d, 'today');
+      t.v += s.v; t.s += s.s;
+    });
+    /* 게임 페이지는 위에서 이미 셋으니 두 번 세지 않게 빼 준다 */
+    rows.forEach(function (r) {
+      var d = pgs['p-' + r.key];
+      if (!d) return;
+      var s = ParisStats.sum(d, 'today');
+      t.v -= s.v; t.s -= s.s;
+    });
+    $('svV').textContent = fmtS(t.v);
+    $('svP').textContent = fmtS(t.p);
+    $('svS').textContent = fmtS(t.s);
+    $('svL').textContent = fmtS(t.l);
+    var at = ParisStats.updated();
+    $('srvAt').textContent = at ? (new Date(at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' 기준') : '아직 서버 기록 없음';
+
+    var sorted = rows.slice().sort(function (a, b) { return (b.ms - a.ms) || (b.all - a.all); });
+    $('srvGames').querySelector('tbody').innerHTML = sorted.some(function (r) { return r.ms || r.all; })
+      ? sorted.map(function (r) {
+        var m = r.month;
+        return '<tr><td>' + r.em + ' ' + r.short + '</td><td>' + fmtS(m.v) + '·' + fmtS(m.p) + '·' + fmtS(m.l) + '·' + fmtS(m.s) + '</td><td>' + fmtS(r.views) + '</td></tr>';
+      }).join('')
+      : '<tr><td colspan="3" class="empty">아직 쌓인 숫자가 없어요</td></tr>';
+
+    var list = Object.keys(pgs).map(function (k) {
+      var d = pgs[k];
+      return { k: k, v: Number(d.views) || 0, s: Number(d.shares) || 0 };
+    }).filter(function (x) { return x.v || x.s; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 8);
+    $('srvPages').querySelector('tbody').innerHTML = list.length
+      ? list.map(function (x) { return '<tr><td>' + pathName(x.k) + '</td><td>' + fmtS(x.v) + '</td><td>' + fmtS(x.s) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="3" class="empty">아직 기록이 없어요</td></tr>';
+  }
+  if (window.ParisStats) {
+    ParisStats.onChange(paintServer);
+    ParisStats.refresh().then(paintServer);
+    paintServer();
+  }
 })();
 </script>
 <script src="../viewswitch.js"></script>
