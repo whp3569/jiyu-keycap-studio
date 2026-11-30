@@ -976,7 +976,11 @@ async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
   spinOn();
   const work = Promise.all([quotesSoon(), spareSoon(), credit(),
-    ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
+    ...Object.keys(T).map(async k => {
+      /* 읽기가 실패하면 null 이 온다 — 그대로 덮으면 기준가가 '미정'으로 되돌아간다(2026-12-01) */
+      const d = await readDoc('pospub/' + k, '');
+      if (d) S.pubs[k] = d;
+    })]);
   const lr = lastRefs();
   for (const k of Object.keys(T)) {
     const pub = S.pubs[k] || {};
@@ -1919,7 +1923,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201013127';
+  const BUILD = '20261201013727';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
