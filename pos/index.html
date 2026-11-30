@@ -48,15 +48,15 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .tabs button.on.on{background:#fff;box-shadow:inset 0 0 0 3px currentColor;font-weight:900}
 .tabs button.on.on::after{content:'';position:absolute;left:5px;right:5px;bottom:-5px;height:4px;border-radius:2px;background:currentColor}
 .top .out{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
-.price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:#98A2B3}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
 .pcol{flex:1 1 auto;min-width:0}
 .pw{display:inline-flex;flex-direction:column;align-items:flex-end;max-width:100%}
 .prow .price{min-width:0}
-.price.live{color:var(--up)}
-/* 2분 안에 갱신된 값은 검정 — 경계에서 색이 흔들리지 않게(2026-12-01 사장님 결정) */
+/* 2분 안에 갱신된 값만 검정, 넘으면 회색 — 기본이 검정이라 차이가 안 보이던 문제(2026-12-01) */
 .price.fresh{color:var(--ink)}
+.price.live{color:var(--up)}
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
 .sub .bq{color:var(--up);font-weight:800}
@@ -1923,7 +1923,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201013727';
+  const BUILD = '20261201014322';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
