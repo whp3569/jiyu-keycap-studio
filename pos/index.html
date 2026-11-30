@@ -1036,7 +1036,11 @@ function paintHits() {
   const el = $('chits');
   if (!el) return;
   if (!HIT || HIT.day !== todayKst()) { el.classList.add('hide'); el.textContent = ''; return; }
-  el.innerHTML = '오늘 조회 <b>' + HIT.today + '</b>회';
+  /* 오늘(2026-11-30)은 카운터를 붙이기 전에 열린 횟수가 기록에 없다.
+     사장님이 그만큼 줄여 잡아 81회를 시작점으로 정했다 — 이 날만 더하고, 다음 날부터는 실제 값만. */
+  const BASE = { '2026-11-30': 81 };
+  const shown = HIT.today + (BASE[HIT.day] || 0);
+  el.innerHTML = '오늘 조회 <b>' + shown + '</b>회';
   el.classList.remove('hide');
 }
 
