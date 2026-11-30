@@ -550,7 +550,7 @@ function refOf(k) {
   const q = cur(k) || S.quotes[k] || null;
   const pc = q ? Number(q.prevClose) : 0;
   if (pc > 0) return pc;
-  const av = AVG[(T[k] && T[k].sym) || ''];      /* 마지막으로 avg.json 의 10일 종가 평균 */
+  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;   /* 마지막으로 avg.json 의 10일 종가 평균 */
   return (av && av.ref > 0) ? av.ref : null;
 }
 function tabDev(k) {
@@ -1620,7 +1620,7 @@ function saveManualNow() {
 const HI_KEY = 'ps_hi_v1';
 /* 눌림 평균 — 서버가 하루 여러 번 다시 계산해 pos/avg.json 에 둔다(고정값 아님).
    화면은 그 값을 5분마다 다시 읽어 와서 보여 준다(2026-12-01). */
-let AVG = {};
+var AVG = {};   /* var — 화면을 그리기 전에 읽을 수 있어야 한다(2026-12-01) */
 async function loadAvg() {
   try {
     const a = await fetch('avg.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
@@ -1653,7 +1653,7 @@ function paintPullback(k, p) {
     const hit = drop <= -5;   /* 눌림 기준 5% — 7일치 1분봉 실측(3%는 매일, 평균 13.9%) 뒤 정함(2026-12-01) */
     el.classList.toggle('hit', hit);
     const sym = (T[k] && T[k].sym) || '';
-    const av = AVG[sym];
+    const av = (AVG && AVG[sym]) || null;
     const avgTxt = (!hit && av && av.avg) ? ' · 눌림 평균 <b>' + av.avg.toFixed(1) + '%</b>' : '';   /* 눌림 기준을 넘으면 평균은 뺀다(2026-12-01) */
     /* 기준을 넘어도 문구 형태는 모든 종목이 같게 — 굵기만 '눌림'으로 바뀐다(2026-12-01) */
     el.innerHTML = '고점 대비 <b>' + drop.toFixed(1) + '%</b>' + avgTxt + ' · 고점 ' + dec4(h)
@@ -2107,7 +2107,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201042000';
+  const BUILD = '20261201042500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
