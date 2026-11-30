@@ -347,10 +347,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       box.remove();
     }
   }
+  var ref = document.referrer || '';
+  var canBack = history.length > 1 || (ref && ref.indexOf(location.origin) === 0);
+  if (!canBack) $('kclose').classList.add('hide');
   $('kclose').addEventListener('click', function () {
-    var ref = document.referrer || '';
-    if (ref && ref.indexOf(location.origin) === 0 && history.length > 1) { history.back(); return; }
-    location.href = posUrl();
+    if (history.length > 1) { history.back(); return; }
+    $('copied').textContent = '돌아갈 화면이 없어요.';
   });
 
   $('kshare').addEventListener('click', async function () {
