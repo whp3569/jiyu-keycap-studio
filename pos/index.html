@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFFFFF">
-<title>포지션</title>
+<title>주식 매매 현황판</title>
 <link rel="icon" href="../icons/favicon-32.png">
 <style>
 :root{--ink:#14181F;--dim:#6B7583;--bg:#FFFFFF;--card:#F7F8FA;--line:#E4E7EC;--up:#D92D20;--down:#1D4ED8}
@@ -294,7 +294,7 @@ tr.rejrow td{background:#FFF8F7}
     </section>
     <footer class="foot">
   <div class="fcard">
-    <p class="pname">HP 매매 현황판</p>
+    <p class="pname">주식 매매 현황판</p>
     <p class="lbl">구매 문의</p>
     <p class="who">손문희 이사</p>
     <div class="fbtns">
@@ -393,7 +393,7 @@ async function loadAuth() {
   $('sharebtn').addEventListener('click', async () => {
     const b = $('sharebtn');
     const url = location.origin + location.pathname;   /* 키(?k=)는 빼고 보낸다 */
-    const data = { title: 'HP 매매 현황판', text: '실시간 매매 신호 현황판', url };
+    const data = { title: '주식 매매 현황판', text: '실시간 매매 신호 현황판', url };
     try {
       if (navigator.share) { await navigator.share(data); return; }
       await navigator.clipboard.writeText(url);
