@@ -30,8 +30,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
 .spare{font-size:10px;color:inherit;letter-spacing:0}
-#spareline{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:6px 10px;border:1px solid #d8dee8;border-radius:10px;background:#f4f7fb;font-size:12px;color:#33415c;font-weight:600}
-#spareline b{font-size:11px;font-weight:600;color:#5b6b86}
+.spareline{margin:2px 0 6px;font-size:15px;line-height:1.2;color:#33415c;font-weight:600}
+.spareline b{font-weight:700;color:#111827}
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1}
@@ -265,9 +265,8 @@ tr.rejrow td{background:#FFF8F7}
         <span class="rfl">새로고침</span>
       </div>
     </div>
+    <p class="spareline" id="spareline">우회 <b id="spareval">값 없음</b></p>
     <p class="sub" id="sub">불러오는 중</p>
-    <!-- 우회 서버 값 전용 줄: 다른 그리기가 덮어써도 지워지지 않게 따로 둔다 -->
-    <p class="sub" id="spareline"><b>우회 서버</b><span id="spareval">값 없음</span></p>
 
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
@@ -1552,9 +1551,12 @@ function paint() {
     $('price').classList.toggle('stale', q.src === 'live' && stale);
     if (q.src === 'live') {
       /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
-      let line = (q.last ? '체결 <b>' + num(q.last, dec) + '</b> · ' : '')
-        + '매수 <b class="bq">' + num(q.bid || q.price, dec) + '</b>'
-        + (q.ask ? ' · 매도 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>' : '');
+      /* 어디서 받은 호가인지 줄 앞에 밝힌다 — 나스닥 / 야후 (2026-11-30 사장님 지시) */
+      const srcName = /yahoo/i.test(q.q || '') ? '야후' : (/nasdaq/i.test(q.q || '') ? '나스닥' : '');
+      let line = (srcName ? srcName + ' ' : '')
+        + (q.last ? '체결 <b>' + num(q.last, dec) + '</b> · ' : '')
+        + '매수 1호가 <b class="bq">' + num(q.bid || q.price, dec) + '</b>'
+        + (q.ask ? ' · 매도 1호가 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>' : '');
       if (qt) {
         line += '<br>호가 ' + kstHHMM(qt) + ' · ' + agoText(qt)
           + (stale ? ' · <span class="old">낡음</span>' : '');
@@ -1564,14 +1566,6 @@ function paint() {
       }
       const yq = S.quotes[k];
       if (yq && yq.yahoo) line += '<br>' + yLine(yq);
-      const sp = S.spare[k];
-      if (sp) {
-        const dq = q.price ? (sp.last / q.price - 1) * 100 : 0;
-        line += '<br><span class="spare">우회 ' + num(sp.last, decOf(sp.last))
-          + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
-          + (Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
-          + (sp.stale ? ' · 이전 값' : '') + '</span>';
-      }
       $('sub').innerHTML = line;
     } else if (q.yahoo) {
       $('sub').innerHTML = yLine(q);
@@ -1581,30 +1575,7 @@ function paint() {
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
         : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
     }
-    /* 우회 서버 값 — 어느 경로로 그렸든 값이 있으면 항상 한 줄 붙인다(2026-11-30) */
-    if (S.spare[k] && $('sub').innerHTML.indexOf('우회') < 0) {
-      const sp = S.spare[k];
-      const dq = q.price ? (sp.last / q.price - 1) * 100 : 0;
-      $('sub').innerHTML += '<br><span class="spare">우회 ' + num(sp.last, decOf(sp.last))
-        + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
-        + (Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
-        + (sp.stale ? ' · 이전 값' : '') + '</span>';
-    }
-    /* 예비 서버에서 받은 값이면 출처를 작은 글씨로 밝힌다(사장님 요청) */
-    if (S.priceProxy && /ps-price-spare/.test(S.priceProxy)) {
-      /* 현재 주가 바로 밑, 다른 설명보다 먼저 작게 */
-      $('sub').innerHTML = '<span class="spare">예비 서버</span><br>' + $('sub').innerHTML;
-    }
-    /* 우회 값이 아직 안 붙었으면 여기서 붙인다 — 어느 갈래로 그려졌든 항상 보이게 */
-    const spNow = S.spare[sel];
-    if (spNow && $('sub').innerHTML.indexOf('우회 ') < 0) {
-      const base0 = (q && q.last) ? q.last : (q ? q.price : 0);
-      const dq0 = base0 ? (spNow.last / base0 - 1) * 100 : 0;
-      $('sub').innerHTML += '<br><span class="spare">우회 ' + num(spNow.last, decOf(spNow.last))
-        + (spNow.at ? ' · ' + kstHHMM(spNow.at) : '')
-        + (Math.abs(dq0) >= 0.01 ? ' · ' + sgn(dq0) + '%' : ' · 같음')
-        + (spNow.stale ? ' · 이전 값' : '') + '</span>';
-    }
+    /* 우회 값은 큰 숫자 바로 밑 전용 칸(#spareline)에만 쓴다(2026-11-30 사장님 지시) */
     /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
     const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
     $('sub').style.color = freshAge <= 60 * 1000 ? 'var(--ink)' : 'var(--dim)';
