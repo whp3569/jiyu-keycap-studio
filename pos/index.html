@@ -372,7 +372,9 @@ let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르�
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, spareProxy: '', spare: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
-  priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec' };   /* 시세 프록시 기본값 — data/pos.config.json 의 price.proxy 가 있으면 그것을 쓴다 */
+  priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec',
+  /* 조회수는 앱스크립트(?pq=hit)에만 있다 — 시세 프록시를 바꿔도 이 주소는 그대로 둔다 */
+  hitProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec' };   /* 시세 프록시 기본값 — data/pos.config.json 의 price.proxy 가 있으면 그것을 쓴다 */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
 function setSel(t, push) {
@@ -1032,8 +1034,9 @@ async function hitCount(mayCount) {
     if (mayCount && at > 0 && (Date.now() - at) < 5 * 1000) skip = true;
   } catch (e) {}
   try {
-    const sep = S.priceProxy.indexOf('?') < 0 ? '?' : '&';
-    const u = S.priceProxy + sep + 'pq=hit' + (skip ? '&ro=1' : '') + '&_=' + Date.now();
+    const hp = S.hitProxy || S.priceProxy;
+    const sep = hp.indexOf('?') < 0 ? '?' : '&';
+    const u = hp + sep + 'pq=hit' + (skip ? '&ro=1' : '') + '&_=' + Date.now();
     const j = await fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
     hitAt = Date.now();
     if (!j || !j.ok || !j.day || j.day !== todayKst()) HIT = null;

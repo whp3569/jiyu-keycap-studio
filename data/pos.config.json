@@ -1,25 +1,26 @@
 {
- "schema": 1,
- "updated_at": "2026-11-30",
- "note": "비공개 포지션 화면(/pos/)의 공개 설정. 종목 이름·갱신 간격·신호 임계값만 둔다. 기준가·매수단가·수량 같은 값은 여기 쓰지 않는다 — 기준가는 Firestore pospub/{ticker}, 매수단가·수량은 pos/{ticker} 에 있고 운영자 계정으로 로그인해야 읽힌다.",
- "symbol": "BRAI",
- "refresh_sec": 30,
- "sig": {
-  "note": "신호 점수 설정. t = 임계값 T(%). edge = 점수 상한(점) — 실측 근거는 work/ps-pos/research/signal-accuracy-2026-11-30.md. dead = |점수−50| 이 이보다 작으면 중립(점).",
-  "t": {
-   "brai": 2.0,
-   "sls": 2.5,
-   "aixi": 8.0,
-   "crmn": 8.5
+  "schema": 1,
+  "updated_at": "2026-11-30T21:38:00+09:00",
+  "note": "비공개 포지션 화면(/pos/)의 공개 설정. 종목 이름·갱신 간격·신호 임계값만 둔다. 기준가·매수단가·수량 같은 값은 여기 쓰지 않는다 — 기준가는 Firestore pospub/{ticker}, 매수단가·수량은 pos/{ticker} 에 있고 운영자 계정으로 로그인해야 읽힌다.",
+  "symbol": "BRAI",
+  "refresh_sec": 30,
+  "sig": {
+    "note": "신호 점수 설정. t = 임계값 T(%). edge = 점수 상한(점) — 실측 근거는 work/ps-pos/research/signal-accuracy-2026-11-30.md. dead = |점수−50| 이 이보다 작으면 중립(점).",
+    "t": {
+      "brai": 2.0,
+      "sls": 2.5,
+      "aixi": 8.0,
+      "crmn": 8.5
+    },
+    "edge": {
+      "sell": 4.0,
+      "buy": 4.0
+    },
+    "dead": 2
   },
-  "edge": {
-   "sell": 4.0,
-   "buy": 4.0
-  },
-  "dead": 2
- },
- "price": {
-  "note": "현재가 출처는 프록시 한 곳(Apps Script). 프록시가 세션을 판정해 데이마켓(오버나이트)=야후, 그 외(프리·정규·애프터·마감)=나스닥 값을 준다. 값을 못 받으면 직전 성공값을 stale 로 내려 화면에 이전 값으로 표시한다.",
-  "proxy": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
- }
+  "price": {
+    "note": "현재가 출처는 프록시 한 곳(Netlify 예비 서버). 프록시가 세션을 판정해 데이마켓(오버나이트)=야후, 그 외(프리·정규·애프터·마감)=나스닥 값을 준다. 값을 못 받으면 화면에 이전 값으로 표시한다. 되돌리려면 proxy 를 앱스크립트 주소로 바꾸면 된다.",
+    "proxy": "https://ps-price-spare.netlify.app/api/price",
+    "fallback": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
+  }
 }
