@@ -1211,11 +1211,11 @@ function posMsg(t, bad) {
   var msg=document.getElementById('siteshareMsg');
   b.addEventListener('click',async function(){
     var url='https://whp3569.github.io/jiyu-keycap-studio/';
-    var txt='PARIS STUDIO - 가게의 물건과 화면을 만듭니다';
+    var txt='PARIS STUDIO · 영업 문의 손문희 이사 010-5595-1463';
     try{
       if(navigator.share){ await navigator.share({title:'PARIS STUDIO',text:txt,url:url}); return; }
     }catch(e){ if(e&&e.name==='AbortError') return; }
-    try{ await navigator.clipboard.writeText(url); b.textContent='링크 복사됨'; setTimeout(function(){b.textContent='사이트 공유';},2000); }
+    try{ await navigator.clipboard.writeText(txt+'\n'+url); b.textContent='링크 복사됨'; setTimeout(function(){b.textContent='사이트 공유';},2000); }
     catch(e){ window.prompt('아래 주소를 복사해 주세요', url); }
   });
 })();
