@@ -1432,8 +1432,11 @@ function cur(k) {
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
   const manualAt = m.iso ? new Date(m.iso).getTime() : 0;
   if (!q) return { price: m.p, sess: '직접 입력', date: '', src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
-  const stale = true;   // 사용자가 불러준 값을 기준으로 본다(자동 값은 참고)
-  if (stale || manualAt > new Date(q.at || 0).getTime()) {
+  /* 큰 숫자는 실시간 시세가 우선 — 예전에 직접 입력해 둔 값이 먼저 떠 보이던 문제(2026-11-30).
+     직접 입력값은 실시간 값이 없거나 5분 넘게 낡았을 때만 쓴다. */
+  const qAt = q.gotAt || (q.at ? new Date(q.at).getTime() : 0) || 0;
+  const qFresh = qAt && (Date.now() - qAt) < 5 * 60 * 1000;
+  if (!qFresh && manualAt > qAt) {
     return { price: m.p, sess: '직접 입력', date: '', high: q.high, low: q.low,
              src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
   }
