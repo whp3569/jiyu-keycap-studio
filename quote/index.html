@@ -279,14 +279,8 @@ body.view .kbtn.main { display: none; }
   }
 
   function sync() {
-    var q = [];
-    if (Object.keys(picked).length) q.push('i=' + Object.keys(picked).join(','));
-    var w = $('who').value.trim();
-    if (w) q.push('c=' + encodeURIComponent(w));
-    var m = $('memo').value.trim();
-    if (m) q.push('m=' + encodeURIComponent(m));
-    var url = location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
-    history.replaceState(null, '', url);
+    // 주소에 내용을 싣지 않는다 (긴 링크는 스팸처럼 보인다)
+    if (location.search) history.replaceState(null, '', location.pathname);
   }
 
   function load() {
@@ -466,37 +460,43 @@ body.view .kbtn.main { display: none; }
     $('copied').textContent = '돌아갈 화면이 없어요.';
   });
 
-  function linkUrl() {
-    var u = docUrl();
-    return u + (u.indexOf('?') > -1 ? '&' : '?') + 'v=1';
-  }
-  function linkMsg(url) {
-    var who = $('who').value.trim();
-    var sum = $('sum').textContent;
-    return (who ? who + '님, ' : '') + '요청하신 견적서입니다.\n'
-      + (sum && sum !== '—' ? '합계 ' + sum + ' (부가세 포함)\n' : '')
-      + '아래 링크를 누르면 바로 보입니다.\n' + url;
+  async function buildImage() {
+    if (!window.html2canvas) {
+      await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+    }
+    var el = $('doc');
+    // 카톡은 긴 변 1440px까지만 원본으로 보낸다 → 그보다 크면 다시 줄인다
+    var scale = Math.min(2, 1440 / el.offsetHeight);
+    var cv = await window.html2canvas(el, { scale: scale, backgroundColor: '#ffffff', useCORS: true });
+    return await new Promise(function (res) {
+      cv.toBlob(function (b) { res(b); }, 'image/png');
+    });
   }
   $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
-    var url = linkUrl();
-    var msg = linkMsg(url);
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'PARIS STUDIO 견적서', text: msg });
+    var name = '견적서-주식매매현황판.png';
+    btn.disabled = true; btn.textContent = '이미지 만드는 중…';
+    var blob = null;
+    try { blob = await buildImage(); } catch (e) { blob = null; }
+    btn.disabled = false; btn.textContent = '카카오톡 보내기';
+    if (!blob) {
+      $('copied').textContent = '이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+      return;
+    }
+    var f = null;
+    try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f] });
         return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
     }
-    try { await navigator.clipboard.writeText(msg); } catch (e) {
-      var ta = document.createElement('textarea');
-      ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e2) {}
-      ta.remove();
-    }
-    $('copied').textContent = '링크와 안내 문구를 복사했어요. 카톡에 붙여 넣어 주세요.';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    $('copied').textContent = '견적서 이미지를 저장했어요. 카톡에 사진으로 첨부해 주세요.';
     setTimeout(function () { $('copied').textContent = ''; }, 6000);
   });
 
