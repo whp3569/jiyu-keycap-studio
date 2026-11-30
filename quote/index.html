@@ -470,15 +470,16 @@ body.view .kbtn.main { display: none; }
     var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
     var page = await pdf.getPage(1);
     var base = page.getViewport({ scale: 1 });
-    var big = 2880 / Math.max(base.width, base.height);
+    // 출력 2480px의 1.5배로 그려서 줄인다(원본 화질로 보내는 폰 기준)
+    var big = 3720 / Math.max(base.width, base.height);
     var vp = page.getViewport({ scale: big });
     var src = document.createElement('canvas');
     src.width = Math.round(vp.width); src.height = Math.round(vp.height);
     var sctx = src.getContext('2d');
     sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, src.width, src.height);
     await page.render({ canvasContext: sctx, viewport: vp }).promise;
-    // 2배로 그린 뒤 고품질로 줄여야 글자가 또렷하다
-    var k = 1440 / Math.max(src.width, src.height);
+    // 크게 그린 뒤 고품질로 줄여야 글자가 또렷하다
+    var k = 2480 / Math.max(src.width, src.height);
     var cv = document.createElement('canvas');
     cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
     var ctx = cv.getContext('2d');
@@ -505,8 +506,8 @@ body.view .kbtn.main { display: none; }
     host.appendChild(el);
     document.body.appendChild(host);
     await new Promise(function (r) { setTimeout(r, 250); });
-    // 카톡은 긴 변 1440px까지만 원본으로 보낸다 → 그보다 크면 다시 줄인다
-    var scale = Math.min(2, 1440 / el.offsetHeight);
+    // 카톡 '일반화질'은 긴 변 1440px로 줄인다. 원본 설정이면 그대로 가므로 2480으로 보낸다
+    var scale = Math.min(2.2, 2480 / el.offsetHeight);
     var cv = await window.html2canvas(el, { scale: scale, backgroundColor: '#ffffff', useCORS: true });
     host.remove();
     return await new Promise(function (res) {
