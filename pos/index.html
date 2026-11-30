@@ -65,6 +65,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .rf.busy img{animation:rfspin .9s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .sub{font-size:12px;color:var(--ink);margin:0 0 10px}
+#refnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
 .sig.buy{border-color:#F5C9C5;background:#FEF3F2}
 .sig.sell{border-color:#C7D9F5;background:#F1F6FE}
@@ -1493,7 +1494,8 @@ function paint() {
   $('refnote').textContent = !ref ? '기준가를 넣어 주세요.'
     : pub.refPrev ? '이전 기준가 · 새 값 못 받음'
     : pub.mode === 'manual' ? '직접 넣은 기준가 · 자동 재계산 멈춤'
-    : (pub.at ? '2주 평균 · ' + pub.at + ' 계산' : '2주 평균 기준가');
+    /* 한 줄에 들어가게 — 시각은 HH:MM만 쓰고, 넘치면 말줄임(#refnote CSS) */
+    : (pub.at ? '2주 평균 · ' + String(pub.at).slice(-5) + ' 계산' : '2주 평균 기준가');
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
