@@ -67,6 +67,15 @@ th,td{font-size:10.5px;color:var(--dim);text-align:right;padding:2px 0;font-weig
 th:first-child,td:first-child{text-align:left}
 td.p{color:#C9D1DC}
 td.b{color:var(--down)}td.s{color:var(--up)}
+.pin{display:flex;gap:7px;justify-content:center;margin:6px 0 0}
+.pin input{width:118px;height:50px;border:1px solid var(--line);border-radius:13px;background:#11151B;color:var(--ink);
+  font:inherit;font-size:24px;font-weight:800;letter-spacing:9px;text-align:center;padding:0 0 0 8px;
+  font-variant-numeric:tabular-nums}
+.pin button{height:50px;padding:0 16px;border:0;border-radius:13px;background:#2A3140;color:var(--ink);
+  font:inherit;font-size:14px;font-weight:800}
+.pin button:disabled{opacity:.55}
+.or{display:flex;align-items:center;gap:10px;width:180px;margin:4px 0 0;color:#5C6570;font-size:11px;font-weight:700}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#232932}
 .gate{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center}
 .gate h1{font-size:20px;font-weight:800;margin:0}
 .gate p{font-size:13px;color:var(--dim);margin:0;line-height:1.6}
@@ -89,6 +98,11 @@ td.b{color:var(--down)}td.s{color:var(--up)}
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2 1.4-4.8 2.5-8.3 2.5-6.4 0-11.7-3.7-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       <span>구글 로그인</span>
     </button>
+    <p class="or">또는</p>
+    <div class="pin">
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="비밀번호">
+      <button id="pinbtn" type="button">들어가기</button>
+    </div>
     <p id="gmsg" class="msg"></p>
   </section>
 
@@ -150,6 +164,8 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a0e7c14c5b1cbb4f4cf2c9f0b76f0ba0d5c40ee08f2f1d7f6e8ba11';
 const PROJECT = 'paris-studio-points';
+const VIEWER_UID = 'lQojZECrOcgP8aX7njOXKml2zkJ3';
+const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
 const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' } };
 
 const $ = (id) => document.getElementById(id);
@@ -201,12 +217,30 @@ async function loadAuth() {
   authM.getRedirectResult(auth).catch(() => {});
   authM.onAuthStateChanged(auth, (u) => { user = u; onUser(); });
   $('gbtn').addEventListener('click', signIn);
+  $('pinbtn').addEventListener('click', signInPin);
+  $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') signInPin(); });
   $('out').addEventListener('click', () => authM.signOut(auth));
   $('refsave').addEventListener('click', () => saveRef(false));
   $('auto').addEventListener('click', () => saveRef(true));
 }
 
 function gateMsg(t) { $('gmsg').textContent = t || ''; }
+
+async function signInPin() {
+  const el = $('pin'), btn = $('pinbtn');
+  const pin = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+  if (pin.length !== 4) { gateMsg('숫자 4자리를 넣어 주세요.'); return; }
+  gateMsg(''); btn.disabled = true; el.disabled = true;
+  try {
+    await fb.authM.signInWithEmailAndPassword(fb.auth, VIEWER_EMAIL, 'psx-' + pin + '-v');
+  } catch (e) {
+    const code = (e && e.code) || '';
+    gateMsg(code === 'auth/too-many-requests' ? '시도가 많았어요. 잠시(10분쯤) 뒤에 다시 해 주세요.' : '비밀번호가 맞지 않습니다.');
+    el.value = '';
+  } finally {
+    setTimeout(() => { btn.disabled = false; el.disabled = false; el.focus(); }, 1000);
+  }
+}
 
 async function signIn() {
   gateMsg('');
@@ -229,7 +263,9 @@ async function signIn() {
 
 async function onUser() {
   if (!user) { show('gate'); return; }
-  if ((await sha256(String(user.email || '').toLowerCase())) !== OWNER_HASH) {
+  const isOwner = (await sha256(String(user.email || '').toLowerCase())) === OWNER_HASH;
+  const isViewer = user.uid === VIEWER_UID;
+  if (!isOwner && !isViewer) {
     show('gate');
     $('gbtn').classList.add('hide');
     $('gmsg').textContent = '이 계정으로는 볼 수 없어요.';

@@ -300,8 +300,13 @@ service cloud.firestore {
         && (!('updated_at' in d) || (d.updated_at is string && d.updated_at.size() <= 40))
         && d.keys().hasOnly(['schema', 'ref', 'buy', 'shares', 'updated_at']);
     }
+    /* 비밀번호 입구(공유용)로 들어온 계정 — 이 uid 하나만 pos 를 읽는다.
+       비밀번호 확인은 Firebase Auth 가 서버에서 한다(해시는 우리 쪽에 두지 않는다). */
+    function isViewer() {
+      return request.auth != null && request.auth.uid == 'lQojZECrOcgP8aX7njOXKml2zkJ3';
+    }
     match /pos/{docId} {
-      allow get: if isOperator();
+      allow get: if isOperator() || isViewer();
       allow list: if false;
       allow create, update: if isOperator() && posOk(request.resource.data);
       allow delete: if false;
