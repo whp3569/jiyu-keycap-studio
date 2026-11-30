@@ -643,7 +643,11 @@ function loadCache() {
 
 /* 서버에 한 번 시세를 받아 쓰게 한다(Apps Script 1분 트리거와 같은 일을 그 자리에서 1회).
    페이지가 열릴 때 · 60초마다 · 새로고침 버튼에서만 부른다. */
+let lastSrv = 0;
 async function serverTick() {
+  /* 화면은 30초마다 갱신하되, 서버 시세 요청은 1분에 한 번만 보낸다 */
+  if (Date.now() - lastSrv < 55000) return;
+  lastSrv = Date.now();
   try {
     const c = new AbortController();
     const timer = setTimeout(() => c.abort(), 7000);
