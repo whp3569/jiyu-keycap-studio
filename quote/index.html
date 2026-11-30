@@ -328,32 +328,46 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
     }
     var src = $('doc');
-    var W = 794;                       /* A4 폭 96dpi */
+    var W = 794;                                  /* A4 폭 96dpi */
+    var ov = document.createElement('div');       /* 만드는 동안 화면을 가린다 */
+    ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999';
+    document.body.appendChild(ov);
+
     var box = document.createElement('div');
-    box.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;opacity:0;pointer-events:none;overflow:hidden;background:#fff;width:' + W + 'px;';
+    box.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;z-index:99998;background:#fff;';
     var clone = src.cloneNode(true);
-    clone.style.cssText += ';width:' + W + 'px;max-width:none;margin:0;box-shadow:none;border-radius:0;';
+    clone.style.width = W + 'px';
+    clone.style.maxWidth = 'none';
+    clone.style.margin = '0';
+    clone.style.borderRadius = '0';
+    clone.style.boxShadow = 'none';
     box.appendChild(clone);
     document.body.appendChild(box);
+
     try {
-      await new Promise(function (r) { setTimeout(r, 150); });
-      var H = Math.max(clone.scrollHeight, 1);
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      await new Promise(function (r) { setTimeout(r, 250); });
+
+      var cw = Math.ceil(clone.getBoundingClientRect().width) || W;
+      var chh = Math.ceil(clone.scrollHeight) || 1;
       var canvas = await window.html2canvas(clone, {
         scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false,
-        width: W, height: H, windowWidth: W, windowHeight: H,
+        width: cw, height: chh, windowWidth: W + 40, windowHeight: chh + 40,
         scrollX: 0, scrollY: 0, x: 0, y: 0
       });
+
       var J = window.jspdf.jsPDF;
       var pdf = new J({ unit: 'mm', format: 'a4', orientation: 'portrait' });
       var pw = 210, ph = 297, m = 10;
-      var iw = pw - m * 2;                       /* 190mm */
-      var ihp = ph - m * 2;                      /* 277mm */
+      var iw = pw - m * 2;
+      var ihp = ph - m * 2;
       var mmPerPx = iw / canvas.width;
       var totalH = canvas.height * mmPerPx;
+      var png = canvas.toDataURL('image/png');
+
       if (totalH <= ihp) {
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', m, m, iw, totalH);
+        pdf.addImage(png, 'PNG', m, m, iw, totalH);
       } else {
-        /* 내용이 한 장을 넘으면 페이지 단위로 잘라 넣는다. */
         var pageHpx = Math.floor(ihp / mmPerPx);
         var pages = Math.ceil(canvas.height / pageHpx);
         for (var i = 0; i < pages; i++) {
@@ -370,6 +384,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       return pdf.output('blob');
     } finally {
       box.remove();
+      ov.remove();
     }
   }
 
