@@ -474,7 +474,10 @@ body.view .kbtn.main { display: none; }
   }
   $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
-    var name = '견적서-주식매매현황판.jpg';
+    var who = $('who').value.trim().replace(/[\\/:*?"<>|]/g, '');
+    var d = new Date();
+    var ymd = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+    var name = '견적서' + (who ? '_' + who : '') + '_' + ymd + '.jpg';
     btn.disabled = true; btn.textContent = '이미지 만드는 중…';
     var blob = null;
     try { blob = await buildImage(); } catch (e) { blob = null; }
