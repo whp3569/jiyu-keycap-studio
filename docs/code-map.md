@@ -84,6 +84,17 @@
 
 ---
 
+## 4-1. `/pos/` 현재가 출처 (2026-11-30 바뀜)
+
+- 현재가는 **야후**(`query1.finance.yahoo.com/v8/finance/chart/{심볼}?includePrePost=true`) 값을 쓴다.
+  `regularMarketPrice` = 정규장 종가, `fulldayPrice` = 오버나이트 포함 최신가. 화면에는 두 값을 나눠 적고,
+  시각은 **'갱신'(조회 시각)** 으로만 쓴다 — 야후는 체결 시각을 주지 않는다.
+- 야후는 CORS 헤더가 없어 브라우저가 직접 못 부른다 → 앱스크립트 웹앱 **`paris-yahoo-proxy`**
+  (`whp3569@gmail.com`, 액세스 '모든 사용자')를 거친다. 소스는 `tools/yahoo-proxy.gs`.
+  부르는 법: `<웹앱 /exec>?pq=price&syms=SLS,BRAI,AIXI,CRMN` (종목별 50초 캐시).
+- 프록시 주소는 `data/pos.config.json` 의 `price.proxy` 한 곳에만 있다. 비우면 예전처럼 CNBC.
+- 실패(403·429·시간 초과)하면 직전 값을 그대로 두고 '지연'만 붙인다. CNBC로 갈아타지 않는다.
+
 ## 5. 배포 절차 (짧게)
 
 ```
