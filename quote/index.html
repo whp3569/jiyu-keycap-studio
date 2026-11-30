@@ -42,7 +42,7 @@ textarea{min-height:56px;resize:vertical}
 .total b{font-size:19px;letter-spacing:-.6px;color:var(--acc)}
 .note{font-size:10px;color:var(--dim);line-height:1.7;margin:10px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.acts a.sub{flex:1 1 30%;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.acts a.sub{flex:1 1 30%;display:flex;align-items:center;justify-content:center;text-decoration:none;height:42px;border-radius:12px;font:inherit;font-size:13px;font-weight:800}
 .acts button{flex:1;height:42px;border-radius:12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .acts .main{background:#14181F;color:#fff;border:0}
 .acts .sub,.acts a.sub{background:#fff;color:#333B47;border:1px solid #C3CBD7;box-sizing:border-box}
@@ -95,7 +95,8 @@ textarea{min-height:56px;resize:vertical}
   <div class="acts">
     <button class="main" id="kshare" type="button">카카오톡으로 보내기</button>
     <button class="sub" id="share" type="button">링크 복사</button>
-    <button class="sub" id="print" type="button">인쇄하기</button>
+    <button class="sub" id="print" type="button">PDF 인쇄</button>
+    <a class="sub" id="pdfsave" href="quote.pdf" download="견적서-주식매매현황판.pdf">PDF 저장</a>
   </div>
   <p class="copied" id="copied"></p>
 
@@ -254,6 +255,10 @@ textarea{min-height:56px;resize:vertical}
   });
 
   $('print').addEventListener('click', function () { window.print(); });
+  $('pdfsave').addEventListener('click', function () {
+    $('copied').textContent = '견적서 PDF를 내려받아요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 2500);
+  });
 
   (function () {
     var t = new Date();
