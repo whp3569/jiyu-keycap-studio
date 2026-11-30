@@ -1,5 +1,11 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v5, 2026-11-30)
+/* PARIS STUDIO — Firestore 규칙 (v6, 2026-11-30)
+   v6 — 비공개 포지션 화면(/pos/)의 값 자리를 만든다. pos/{docId} 는 운영자 계정만
+     읽고 쓴다. 화면에서 숨기는 것만으로는 값이 내려가므로, 읽기 자체를 규칙에서 막는다.
+     로그인하지 않았거나 다른 계정이면 문서를 요청해도 403 이고 값은 전달되지 않는다.
+     운영자 판정은 아래 isOperator() 하나를 그대로 쓴다(주소·이메일을 화면에 적지 않는다).
+     pospub/{docId} 는 기준가 하나만 열어 둔다(5분 감시가 로그인 없이 읽는다).
+   ─────────────────────────────────────────────────────────────
    v5 — 쓰기 구멍 세 곳을 좁힌다(비회원 계약 작성·손님 열람·지원서 접수는 그대로).
      · owners/{email}/items 만들기: 토큰이 경로와 같고, 그 계약이 실제로 있으며 그 계약의
        ownerEmail 이 같은 이메일일 때만. 사유: 예전에는 누구나 아무 이메일 밑에 아무 줄이나
@@ -282,6 +288,43 @@ service cloud.firestore {
         && (!('docCount' in d) || (d.docCount is int && d.docCount >= 0 && d.docCount < 100000))
         && (!('appCount' in d) || (d.appCount is int && d.appCount >= 0 && d.appCount < 100000));
     }
+    /* ── 비공개 포지션 (v6, 2026-11-30) ─────────────────────────────
+       pos/{docId} 한 칸에 기준가·매수단가·수량만 둔다. 사업 화면과 무관한 개인 값이라
+       읽기도 운영자만 허용한다(목록까지 막아 다른 계정이 어떤 문서가 있는지도 모른다).
+       쓰기는 운영자만, 모양은 아래 키로 제한한다. 삭제는 막는다. */
+    function posOk(d) {
+      return d.schema == 1
+        && (!('ref' in d) || (d.ref is number && d.ref > 0 && d.ref < 100000))
+        && (!('buy' in d) || (d.buy is number && d.buy > 0 && d.buy < 100000))
+        && (!('shares' in d) || (d.shares is int && d.shares > 0 && d.shares < 10000000))
+        && (!('updated_at' in d) || (d.updated_at is string && d.updated_at.size() <= 40))
+        && d.keys().hasOnly(['schema', 'ref', 'buy', 'shares', 'updated_at']);
+    }
+    match /pos/{docId} {
+      allow get: if isOperator();
+      allow list: if false;
+      allow create, update: if isOperator() && posOk(request.resource.data);
+      allow delete: if false;
+    }
+
+    /* 비공개 포지션 화면이 쓰는 기준가 한 칸 (v6). 화면 숫자의 기준선이다.
+       자동 재계산과 '직접 입력'이 모두 여기를 고친다. 읽기는 get 만 열어 둔다(목록은 막음) —
+       5분 감시가 로그인 없이 읽어 같은 기준으로 판정해야 하기 때문이다.
+       값은 기준가·계산 시각·최근 기록뿐이다(매수단가·수량은 여기 두지 않는다). */
+    function refOk(d) {
+      return d.schema == 1
+        && d.ref is number && d.ref > 0 && d.ref < 100000
+        && d.mode in ['auto', 'manual']
+        && d.at is string && d.at.size() <= 40
+        && d.history is list && d.history.size() <= 5;
+    }
+    match /pospub/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOperator() && refOk(request.resource.data);
+      allow delete: if false;
+    }
+
     match /withdrawals/{uid} {
       allow get: if isOperator() || (request.auth != null && request.auth.uid == uid);
       allow list: if isOperator();
