@@ -321,16 +321,25 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   }
   $('kshare').addEventListener('click', async function () {
     var url = docUrl();
-    if (kakaoshare(url)) { $('copied').textContent = '카카오톡으로 견적서를 보냅니다.'; return; }
-    try {
-      if (navigator.share) {
+    var msg = shareText(url) + '\n' + url;
+    if (navigator.share) {
+      try {
         await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(url), url: url });
+        $('copied').textContent = '';
         return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); } catch (e) {}
-    $('copied').textContent = '이 브라우저에서는 카톡 공유가 안 돼서 주소를 복사했어요. 카톡에 붙여 넣어 주세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 4000);
+    }
+    try { await navigator.clipboard.writeText(msg); } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    $('copied').textContent = '공유 창이 안 열려서 내용을 복사했어요. 카톡에 붙여 넣어 주세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 5000);
   });
 
   $('share').addEventListener('click', async function () {
@@ -360,14 +369,6 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
     if (el) el.textContent = 'QUOTATION · ' + t.getFullYear() + '. ' + (t.getMonth() + 1) + '. ' + t.getDate() + '.';
   })();
   load(); renderChips(); render(); grow($('memo'));
-  (function () {
-    var k = document.createElement('script');
-    k.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
-    k.onload = function () {
-      try { if (window.Kakao && !Kakao.isInitialized()) Kakao.init('44690e699bc89fb784b41b60d02aeb84'); } catch (e) {}
-    };
-    document.head.appendChild(k);
-  })();
 })();
 </script>
 </body>
