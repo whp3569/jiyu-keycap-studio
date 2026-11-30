@@ -1628,7 +1628,7 @@ function paint() {
     /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
     /* 마지막으로 값이 온 시각 — 서버 기록(q.iso)과 나스닥 마지막 체결 중 새것. 호가 시각(q.q)은 쓰지 않는다(2026-12-01). */
     const srcAt = q.src === 'live'
-      ? Math.max(qTime(q.iso), (S.quotes[k] || {}).lastAt || 0, (S.quotes[k] || {}).gotAt || 0)
+      ? Math.max(qTime(q.iso), (S.quotes[k] || {}).lastAt || 0)
       : (q.lastAt || 0);
     const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
     const liveSrc = q.src === 'live' || q.srcTag === 'nasdaq';
@@ -1971,7 +1971,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201020938';
+  const BUILD = '20261201021009';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
