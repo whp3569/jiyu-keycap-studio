@@ -352,7 +352,7 @@ let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
-  priceProxy: '' };   /* 야후 시세 프록시 주소 — data/pos.config.json 의 price.proxy */
+  priceProxy: '', creditDaily: 0 };   /* 야후 시세 프록시 주소 — data/pos.config.json 의 price.proxy */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
 function setSel(t, push) {
@@ -426,6 +426,7 @@ function setSel(t, push) {
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
+    if (c && c.credit && Number(c.credit.daily) > 0) S.creditDaily = Number(c.credit.daily);
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
@@ -807,6 +808,7 @@ function paintCredit() {
     if (mins > 0) n += Math.floor(mins / Math.max(1, CRED.interval));
   }
   const cyc = CRED.cycle > 1 ? (CRED.cycle - 1) + '회차 소진 · ' + CRED.cycle + '회차 ' : '';
+  if (!CRED.d && S.creditDaily) CRED.d = S.creditDaily;   /* 한도 값은 data/pos.config.json 의 credit.daily */
   if (!CRED.d) {
     fill.style.width = '0%'; fill.className = '';
     el.innerHTML = cyc + '오늘 실행 <b>' + n + '회</b> · 한도 미확정 <span class="tmp">?</span>%';

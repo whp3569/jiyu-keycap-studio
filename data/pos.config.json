@@ -6,12 +6,23 @@
  "refresh_sec": 30,
  "sig": {
   "note": "신호 점수 설정. t = 임계값 T(%). edge = 점수 상한(점) — 실측 근거는 work/ps-pos/research/signal-accuracy-2026-11-30.md. dead = |점수−50| 이 이보다 작으면 중립(점).",
-  "t": { "brai": 2.0, "sls": 2.5, "aixi": 8.0, "crmn": 8.5 },
-  "edge": { "sell": 4.0, "buy": 4.0 },
+  "t": {
+   "brai": 2.0,
+   "sls": 2.5,
+   "aixi": 8.0,
+   "crmn": 8.5
+  },
+  "edge": {
+   "sell": 4.0,
+   "buy": 4.0
+  },
   "dead": 2
  },
  "price": {
   "note": "현재가 출처. proxy 가 비어 있으면 예전처럼 CNBC 를 쓴다. 채우면 야후(정규장 종가 + 오버나이트)를 그 주소에서 받는다 — 프록시 소스는 tools/yahoo-proxy.gs.",
   "proxy": "https://script.google.com/macros/s/AKfycbzF3tDdeTM84fOhy7SNNpXX8lka_myXctKGryxbxquGYialLEB1cJYV6Xyg7vZq_RpPTw/exec"
+ },
+ "credit": {
+  "daily": 288
  }
 }
