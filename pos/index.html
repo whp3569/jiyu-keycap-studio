@@ -381,6 +381,7 @@ function setSel(t, push) {
   var okFlag = false; try { okFlag = sessionStorage.getItem('ps_ok') === '1'; } catch (e) {}
   /* 이 세션에서 이미 들어온 기기면 게이트를 건너뛰고, 처음이면 게이트를 바로 띄운다. */
   if (!okFlag) show('gate');
+  else setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 8000);
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
