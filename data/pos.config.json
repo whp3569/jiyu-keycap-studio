@@ -12,6 +12,6 @@
  },
  "price": {
   "note": "현재가 출처. proxy 가 비어 있으면 예전처럼 CNBC 를 쓴다. 채우면 야후(정규장 종가 + 오버나이트)를 그 주소에서 받는다 — 프록시 소스는 tools/yahoo-proxy.gs.",
-  "proxy": ""
+  "proxy": "https://script.google.com/macros/s/AKfycbzF3tDdeTM84fOhy7SNNpXX8lka_myXctKGryxbxquGYialLEB1cJYV6Xyg7vZq_RpPTw/exec"
  }
 }
