@@ -218,15 +218,15 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
     if (on) {
       row('주식 매매 현황판 제작', '첫해 유지·관리 포함 · 정상가 (부가세 포함)', won(LIST));
-      row('코드 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
-          '손문희 이사 가족·직원·지인', '-' + won(LIST - FINAL), 'disc-row');
+      row('가족·지인 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
+          '손문희 이사', '-' + won(LIST - FINAL), 'disc-row');
     }
 
     $('sum').textContent = on ? won(FINAL) : '—';
     $('vatout').textContent = on
       ? '공급가액 ' + won(SUPPLY) + ' + 부가세 ' + won(FINAL - SUPPLY) + ' (부가세 포함)'
       : '';
-    $('codeout').textContent = on ? '할인 코드 ' + CODE + ' 자동 적용' : '';
+    $('codeout').textContent = on ? '가족·지인 할인 코드 ' + CODE + ' 자동 적용' : '';
 
     var who = $('who').value.trim();
     var from = $('from').value.trim() || '손문희 이사';
