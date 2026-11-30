@@ -325,6 +325,11 @@ const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
    T = max(1.5×스프레드%, 0.2×최근10일 일중범위 중앙값%, 1%).
    data/pos.config.json 의 sig.t 로 덮어쓸 수 있다(배포 없이 값을 바꾸려면 그 파일). */
 const SIG_T = { brai: 2.0, sls: 2.5, aixi: 8.0, crmn: 8.5 };
+/* 신호 점수 상한 E(점) — research/signal-accuracy-2026-11-30.md 실측에서 기준가 괴리만으로는
+   3분 뒤 방향 적중이 기본값과 구분되지 않았다(매도 +0~3%p, 매수 0). 그래서 98% 같은 큰 숫자 대신
+   50±E 로 묶는다. data/pos.config.json 의 sig.edge · sig.dead 로 배포 없이 조정할 수 있다. */
+const SIG_EDGE = { sell: 4.0, buy: 4.0 };
+const SIG_DEAD = 2;   /* |점수−50| 이 이보다 작으면 중립 */
 const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' } };
 
 const $ = (id) => document.getElementById(id);
@@ -336,7 +341,9 @@ const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
+  sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false };
+const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
 function setSel(t, push) {
   sel = (t === 'eng' || T[t]) ? t : 'brai';
@@ -388,6 +395,15 @@ function setSel(t, push) {
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
+    }
+    if (c && c.sig && c.sig.edge) {
+      const es = Number(c.sig.edge.sell), eb = Number(c.sig.edge.buy);
+      if (es >= 0 && es <= 20) S.sigEdge.sell = es;
+      if (eb >= 0 && eb <= 20) S.sigEdge.buy = eb;
+    }
+    if (c && c.sig) {
+      const dl = Number(c.sig.dead);
+      if (dl >= 0 && dl <= 10) S.sigDead = dl;
     }
   } catch (e) {}
   loadManualAll();
@@ -548,6 +564,7 @@ async function readDoc(path, tok) {
       iso: (mf.iso || {}).stringValue || '', ss: (mf.ss || {}).stringValue || '' } : null;
     const af = f.auto && f.auto.mapValue ? (f.auto.mapValue.fields || {}) : null;
     const auto = af ? { bid: dbl(af.bid || {}), ask: dbl(af.ask || {}),
+      bs: dbl(af.bs || {}), as: dbl(af.as || {}), feed: (af.feed || {}).stringValue || '',
       at: (af.at || {}).stringValue || '', iso: (af.iso || {}).stringValue || '',
       q: (af.q || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
@@ -768,25 +785,74 @@ function agoText(t) {
 /* 부호 붙인 숫자: sgn(6.60) → '+6.6', sgn(-9.9) → '−9.9' */
 function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), n === undefined ? 1 : n); }
 
-/* ── 신호: 기준가 대비 중간가 괴리 + 스프레드 감점 → 매도 우위 % ──
-   d = (중간가/기준가 − 1)×100,  점수 p = 50×d/(2T) (−50~+50),
-   감점 = min(20, 3×스프레드%),  매도 우위 = 50 + sign(d)×max(0, |p| − 감점)
-   돌려주는 dev 는 0~100 의 '매도 우위' 값이다(50=중립, 35=매수 우위 65%).
-   값은 규칙 점수이지 과거 승률이 아니다(research/threshold-2026-11-30.md). */
+/* ── 신호: 기준가 대비 중간가의 '자리'를 점수로 나타낸다 ──
+   T_eff = max(T, 1.5×스프레드%)      ← 왕복 비용보다 작은 움직임에는 신호를 켜지 않는다
+   d     = (중간가/기준가 − 1)×100
+   f     = min(1, |d| / T_eff)        ← 1T 에서 포화
+   감점  = f × min(0.5, 스프레드% / T_eff)
+   점수 g = E × (f − 감점)             ← E = 4 (실측 상한, SIG_EDGE)
+   매도 우위 = 50 + sign(d) × g        ← |점수−50| < 2 면 중립
+   호가가 3분 넘게 낡았으면 g 를 절반으로 줄인다.
+   돌려주는 dev 는 0~100 의 '매도 우위' 값이다(50=중립, 46=매수 우위 54%).
+   값은 규칙 점수이지 과거 승률이 아니다 — 실측은 research/signal-accuracy-2026-11-30.md. */
 function sigOf(k, q, ref) {
   if (!q || !ref || !q.price || !q.ask || q.ask <= 0) return null;
   const bid = Number(q.price), ask = Number(q.ask);
   const mid = (bid + ask) / 2;
   if (!mid) return null;
-  const T = S.sigT[k] || SIG_T[k] || 2.0;
-  const d = (mid / ref - 1) * 100;
+  const T0 = S.sigT[k] || SIG_T[k] || 2.0;
   const spread = (ask - bid) / mid * 100;
-  const rawP = 50 * d / (2 * T);
-  const p = Math.max(-50, Math.min(50, rawP));
-  const cut = Math.min(20, 3 * spread);
-  const dev = Math.round(50 + Math.sign(d) * Math.max(0, Math.abs(p) - cut));
-  return { bid, ask, mid, T, d, spread, rawP, p, cut, dev,
+  const T = Math.max(T0, 1.5 * spread);
+  const d = (mid / ref - 1) * 100;
+  const f = Math.min(1, Math.abs(d) / T);
+  const E = d >= 0 ? S.sigEdge.sell : S.sigEdge.buy;
+  const costFrac = Math.min(0.5, spread / T);
+  let g = E * f * (1 - costFrac);
+  const qt = q.q ? qTime(q.q) : 0;
+  const ageMin = qt ? (Date.now() - qt) / 60000 : 0;
+  const stale = !!qt && ageMin > 10;   /* 10분 넘게 안 바뀐 호가는 점수를 절반으로 */
+  if (stale) g = g / 2;
+  let dev = Math.round(50 + Math.sign(d) * g);
+  if (Math.abs(dev - 50) < S.sigDead) dev = 50;
+  return { bid, ask, mid, bs: q.bs || 0, as: q.as || 0, T, T0, d, spread, f, E,
+           costFrac, g, dev, stale, ageMin,
            side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
+}
+
+/* ── 이 기기에서 본 신호의 3분 뒤 결과(실측 적중률) ──
+   화면을 열어 둔 동안 45초에 한 점만 남기고, 3~8분 뒤 이 기기에서 본 중간가와 비교한다.
+   표본이 20건 미만이면 화면에 쓰지 않는다(지어내지 않음). */
+function sigObsKey(k) { return 'pos-sig-obs-' + k.toUpperCase(); }
+function sigObsLoad(k) {
+  if (SIGOBS[k]) return SIGOBS[k];
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(sigObsKey(k)) || '[]'); } catch (e) { a = []; }
+  SIGOBS[k] = Array.isArray(a) ? a : [];
+  return SIGOBS[k];
+}
+function sigObserve(k, sg) {
+  if (!sg || !sg.mid) return;
+  try {
+    const a = sigObsLoad(k), now = Date.now();
+    const rec = { t: now, m: sg.mid, dev: sg.dev };
+    const last = a[a.length - 1];
+    if (last && now - last.t < 45000) a[a.length - 1] = rec;
+    else a.push(rec);
+    while (a.length > 400) a.shift();
+    localStorage.setItem(sigObsKey(k), JSON.stringify(a));
+  } catch (e) {}
+}
+function sigStats(k) {
+  const a = sigObsLoad(k);
+  let n = 0, hit = 0;
+  for (const o of a) {
+    if (!o || o.dev === 50) continue;
+    const gap = a.find(x => x && x.t - o.t >= 180000 && x.t - o.t <= 480000);
+    if (!gap) continue;
+    n++;
+    if ((o.dev > 50 && gap.m < o.m) || (o.dev < 50 && gap.m > o.m)) hit++;
+  }
+  return n >= 20 ? { n, hit } : null;
 }
 
 /* ── 매수단가·수량: 이 기기에 저장하고, 운영자 로그인일 때만 Firestore pos/{ticker} 에도 ──
@@ -824,7 +890,7 @@ function cur(k) {
   /* 자동 매수호가(1분 트리거가 쓴 값) — 최근 3분 이내이고, 직접 입력값보다 새로우면 그것을 쓴다. */
   const autoAt = tOf(pa);
   if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
-    return { price: pa.bid, ask: pa.ask, sess: '자동', date: '',
+    return { price: pa.bid, ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
              src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
   }
@@ -963,23 +1029,27 @@ function paint() {
       : sg.side === 'sell' ? '매도 우위 ' + sg.dev + '%' : '매수 우위 ' + (100 - sg.dev) + '%';
     $('pct').textContent = '';
     $('why').innerHTML = '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
-      + '% · 임계값 ' + num(sg.T, 1) + '% → ' + sg.dev + '%'
+      + '% · 임계값 ' + num(sg.T, 1) + '% → '
+      + (sg.side === 'flat' ? '중립(±' + S.sigDead + '점 안)' : sg.dev + '%')
+      + (sg.stale ? ' · 호가 낡음' : '')
       + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>';
-    const ap = num(Math.abs(sg.p), 1), ct = num(sg.cut, 1);
-    const over = Math.abs(sg.p) > sg.cut;
-    const calcLine = over
-      ? (sg.d >= 0 ? '50 + (' + ap + ' − ' + ct + ')' : '50 − (' + ap + ' − ' + ct + ')')
-      : '50 + 0';
+    sigObserve(k, sg);
+    const obs = sigStats(k);
+    const gTxt = num(sg.g, 1), fTxt = num(sg.f, 2), cTxt = num(sg.costFrac, 2);
     $('calc').innerHTML = '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
-      + ' → 괴리 ' + sgn(sg.d) + '%'
-      + '\n점수 = 50 × ' + sgn(sg.d) + '% ÷ (2 × ' + num(sg.T, 1) + '%) = ' + num(sg.rawP, 1)
-      + (Math.abs(sg.rawP) > 50 ? ' → ' + num(sg.p, 1) + ' (상한 ±50)' : '')
-      + '\n감점 = min(20, 3 × ' + num(sg.spread, 1) + '%) = ' + ct
-      + '\n매도 우위 = ' + calcLine + ' = ' + sg.dev + '%'
-      + (over ? '' : ' (점수 ' + ap + ' < 감점 ' + ct + ', 신호 없음)')
-      + (sg.side === 'buy' ? ' (매수 우위 ' + (100 - sg.dev) + '%)' : '')
-      + (sg.dev === 50 ? '\n기준가에서 움직인 폭이 임계값 안이거나, 스프레드를 빼면 남는 신호가 없어요.' : '')
-      + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b></div>';
+      + ' → 괴리 ' + sgn(sg.d) + '% (임계값의 '
+      + num(Math.abs(sg.d) / sg.T, 2) + '배)'
+      + '\n임계값 = max(' + num(sg.T0, 1) + '% , 1.5 × 스프레드 ' + num(sg.spread, 1) + '%) = ' + num(sg.T, 1) + '%'
+      + '\n자리 f = min(1, |' + sgn(sg.d) + '%| ÷ ' + num(sg.T, 1) + '%) = ' + fTxt
+      + '\n감점 = min(0.5, ' + num(sg.spread, 1) + '% ÷ ' + num(sg.T, 1) + '%) = ' + cTxt
+      + '\n점수 = 상한 ' + num(sg.E, 1) + ' × ' + fTxt + ' × (1 − ' + cTxt + ') = ' + gTxt
+      + (sg.stale ? ' → 호가가 ' + Math.round(sg.ageMin) + '분 낡아 절반' : '')
+      + '\n매도 우위 = 50 ' + (sg.d >= 0 ? '+' : '−') + ' ' + gTxt + ' = ' + sg.dev + '%'
+      + (sg.dev === 50 ? '\n점수가 중립 폭(±' + S.sigDead + ') 안이라 중립으로 보여요.' : '')
+      + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b>'
+      + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향 적중은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
+      + (obs ? '\n이 기기 관측 ' + obs.n + '건 · 3분 뒤 적중 ' + Math.round(obs.hit / obs.n * 100) + '%' : '')
+      + '</div>';
     $('calc').classList.toggle('on', S.calcOpen);
   }
 
