@@ -165,6 +165,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .fmeta{margin:5px 0 0;font-size:10.5px;color:#98A2B3;line-height:1.6}
 .fmeta a,.fmeta button{color:#5A6472;font:inherit;font-weight:700;text-decoration:none;background:none;border:0;padding:0}
 .fmeta .dot{margin:0 5px;color:#C3CBD7}
+.load{padding:64px 16px;text-align:center;color:var(--dim);font-size:13px;letter-spacing:-.2px}
 .bad{min-height:70vh;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
   color:var(--dim);font-size:15px;text-align:center;padding:0 24px}
 .bad small{font-size:11.5px;color:#98A2B3;line-height:1.7}
@@ -185,6 +186,7 @@ tr.rejrow td{background:#FFF8F7}
 </head>
 <body>
 <main>
+  <div id="load" class="load hide"><span>불러오는 중…</span></div>
   <div id="bad" class="bad hide">
     <span>잘못된 접근입니다.</span>
     <small>보내 주신 링크에 잠금 키가 빠졌을 수 있어요. 링크 전체를 다시 받아 주세요.</small>
@@ -375,9 +377,9 @@ function setSel(t, push) {
   });
   }
   /* 이미 로그인한 기기면 로그인 화면을 보여 주지 않는다: 인증 결과를 기다렸다가 필요할 때만 게이트를 띄운다. */
-  show(null);
+  show('load');
   var okFlag = false; try { okFlag = sessionStorage.getItem('ps_ok') === '1'; } catch (e) {}
-  if (!okFlag) setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 15000);
+  if (!okFlag) setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 8000);
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
@@ -394,7 +396,7 @@ function setSel(t, push) {
   await loadAuth();
 })();
 
-function show(which) { for (const id of ['bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
+function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
 const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', eng: '\uC601\uC5B4' };
 function paintTabs() { [...document.querySelectorAll('#tabs button')].forEach(b => b.textContent = LBL[b.dataset.t] || b.dataset.t); }
 
