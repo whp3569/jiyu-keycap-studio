@@ -38,8 +38,9 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .spareline b.old{color:#98A2B3}    /* 2분 넘으면 회색 */
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.tabs{display:flex;gap:5px;flex:1}
-.tabs button{position:relative;flex:1;height:36px;border:1px solid var(--line);border-radius:11px;background:#F2F4F7;color:#5A6472;
+.tabs{display:flex;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;flex:0 0 auto;min-width:56px;padding:0 10px;height:36px;border:1px solid var(--line);border-radius:11px;background:#F2F4F7;color:#5A6472;
   font:inherit;font-size:13px;font-weight:800;letter-spacing:.3px}
 .tabs button.on{background:#E7EBF1;color:#14181F;border-color:#C3CBD7}
 .tabs button.buyt{color:var(--up);border-color:#F3C7C2;background:#FDF1F0}
@@ -264,6 +265,7 @@ tr.rejrow td{background:#FFF8F7}
         <button data-t="brai">BRAI</button>
         <button data-t="sls">SLS</button>
         <button data-t="crmn">CRMN</button>
+        <button data-t="reto">RETO</button>
         <button data-t="eng">영어</button>
       </div>
       <button id="out" class="out" type="button">로그아웃</button>
@@ -375,13 +377,13 @@ const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
 /* 신호 임계값 T(%) — research/threshold-2026-11-30.md 권고값.
    T = max(1.5×스프레드%, 0.2×최근10일 일중범위 중앙값%, 1%).
    data/pos.config.json 의 sig.t 로 덮어쓸 수 있다(배포 없이 값을 바꾸려면 그 파일). */
-const SIG_T = { brai: 2.0, sls: 2.5, aixi: 8.0, crmn: 8.5 };
+const SIG_T = { brai: 2.0, sls: 2.5, aixi: 8.0, crmn: 8.5, reto: 8.0 };
 /* 신호 점수 상한 E(점) — research/signal-accuracy-2026-11-30.md 실측에서 기준가 괴리만으로는
    3분 뒤 방향 적중이 기본값과 구분되지 않았다(매도 +0~3%p, 매수 0). 그래서 98% 같은 큰 숫자 대신
    50±E 로 묶는다. data/pos.config.json 의 sig.edge · sig.dead 로 배포 없이 조정할 수 있다. */
 const SIG_EDGE = { sell: 4.0, buy: 4.0 };
 const SIG_DEAD = 2;   /* |점수−50| 이 이보다 작으면 중립 */
-const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' } };
+const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' }, reto: { sym: 'RETO' } };
 
 const $ = (id) => document.getElementById(id);
 const hex = (b) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -521,7 +523,7 @@ function setSel(t, push) {
 })();
 
 function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
-const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', eng: '\uC601\uC5B4' };
+const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', reto: 'RETO', eng: '\uC601\uC5B4' };
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
     const t = b.dataset.t, s = t === 'eng' ? null : tabDev(t);
@@ -2072,7 +2074,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201030659';
+  const BUILD = '20261201032000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

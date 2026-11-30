@@ -14,7 +14,7 @@ import sys
 import time
 from datetime import datetime, timezone, timedelta
 
-SYMS = ["BRAI", "SLS", "AIXI", "CRMN"]
+SYMS = ["BRAI", "SLS", "AIXI", "CRMN", "RETO"]
 DAYS = 10
 OUT = "pos/avg.json"
 KST = timezone(timedelta(hours=9))
