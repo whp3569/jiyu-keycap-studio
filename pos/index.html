@@ -18,6 +18,8 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
+#call.loading{color:#98A2B3;animation:ldpulse 1.1s ease-in-out infinite}
+@keyframes ldpulse{0%,100%{opacity:.45}50%{opacity:1}}
 .credit{position:relative;display:flex;align-items:center;flex-wrap:nowrap;gap:0 6px;margin:0 0 10px;overflow:visible;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
@@ -965,6 +967,7 @@ function quotesSoon() {
   return pr.finally(() => spinOff());
 }
 
+var tickDone = false;   /* 첫 데이터(시세·기준가)를 다 받았는지 — 그 전엔 '없어요' 대신 '불러오는 중'(2026-12-01) */
 async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
   spinOn();
@@ -980,6 +983,7 @@ async function tick() {
   try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
   work.catch(() => {}); work.then(() => { try { for (const k of Object.keys(T)) logRow(k); paint(); saveCache(); } catch (e) {} });
   for (const k of Object.keys(T)) logRow(k);
+  tickDone = true;
   paint();
   saveCache();
   const n = $('mnote');
@@ -1639,7 +1643,7 @@ function paint() {
     }
     return out;
   })();
-  $('refnote').textContent = !ref ? '기준가를 넣어 주세요.'
+  $('refnote').textContent = !ref ? (tickDone ? '기준가를 넣어 주세요.' : '기준가를 불러오는 중…')
     : pub.refPrev ? '새 값을 못 받아서 예전 기준가를 쓰고 있어요'
     : pub.mode === 'manual' ? '직접 넣은 기준가예요 · 자동 계산은 멈춤'
     : (atTxt ? '기준가는 최근 10거래일 종가 평균 · ' + atTxt : '기준가는 최근 10거래일 종가 평균이에요');
@@ -1648,7 +1652,8 @@ function paint() {
   sig.classList.remove('buy', 'sell');
   const sg = (q && ref) ? sigOf(k, q, ref) : null;
   if (!q || !ref) {
-    $('call').textContent = !ref ? '기준가가 없어요' : '—';
+    $('call').textContent = !ref ? (tickDone ? '기준가가 없어요' : '불러오는 중…') : '—';
+    $('call').classList.toggle('loading', !ref && !tickDone);
     $('pct').textContent = ''; $('why').innerHTML = '';
     $('calc').innerHTML = ''; $('calc').classList.remove('on');
   } else if (!sg) {
@@ -1892,7 +1897,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201002315';
+  const BUILD = '20261201002741';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
