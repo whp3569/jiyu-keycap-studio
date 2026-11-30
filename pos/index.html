@@ -1079,8 +1079,8 @@ function paintCredit() {
    화면이 열릴 때 한 번 세고, 열려 있는 동안의 정기 갱신은 세지 않고 값만 다시 읽는다(ro=1).
    Firestore 읽기가 실패하거나 날짜가 다르면 지난 값 캐시 → 프록시 응답 순서로 떨어진다.
    값을 못 받으면 항목 자체를 숨긴다 — 0이나 추정값을 만들지 않는다. */
-let HIT = null, hitAt = 0, hitBusy = false;
-const HIT_DOC = 'pospub/hits';
+var HIT = null, hitAt = 0, hitBusy = false;
+var HIT_DOC = 'pospub/hits';
 function hitInt(f, k) {
   const v = f[k];
   if (!v || (v.integerValue === undefined && v.doubleValue === undefined)) return null;
@@ -1112,14 +1112,14 @@ function hitFsSoon() {
   hitFromFs();
 }
 /* 조회수는 서버(앱스크립트) 응답을 기다려야 해서 늦게 뜬다 → 지난번 값을 기기에 남겨 두고 열자마자 그린다 */
-const HIT_KEY = 'ps_hit_v1';
+var HIT_KEY = 'ps_hit_v1';
 function hitCache() { try { return JSON.parse(localStorage.getItem(HIT_KEY) || 'null'); } catch (e) { return null; } }
 function hitPaintFromCache() {
   const c = hitCache();
   if (c && c.day === todayKst()) { HIT = c; paintHits(); return true; }
   return false;
 }
-const PV_KEY = 'pos-pv-at';
+var PV_KEY = 'pos-pv-at';
 async function hitCount(mayCount) {
   if (hitBusy) return;
   hitBusy = true;
