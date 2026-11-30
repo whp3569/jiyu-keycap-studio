@@ -389,6 +389,9 @@ function setSel(t, push) {
 }
 
 (async function boot() {
+  /* 조회수는 로그인·게이트를 기다리지 않는다: 저장해 둔 값으로 즉시 그리고, 서버 값은 오는 대로 덮는다 */
+  hitPaintFromCache();
+  hitCount();
   const k = new URLSearchParams(location.search).get('k') || '';
   const keyOk = !!k && (await sha256(k)) === HASH;
   /* 잠금 키가 없어도 비밀번호로 들어올 수 있다. 키가 새어 나가지 않게 공유 링크에는 키를 넣지 않는다. */
@@ -631,8 +634,6 @@ async function onUser() {
     return;
   }
   show('view');
-  hitPaintFromCache();   /* 열자마자 지난번 값으로 먼저 — 서버 응답을 기다리지 않는다 */
-  hitCount(true);        /* 오늘 조회수 — 들어온 화면에서만 센다 */
   if (loadCache()) {
     paint();
     const n = $('mnote');
