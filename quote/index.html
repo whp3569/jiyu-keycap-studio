@@ -324,40 +324,55 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     });
   }
   async function buildPdf() {
-    if (!window.html2pdf) {
+    if (!window.html2canvas || !window.jspdf) {
       await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
     }
     var src = $('doc');
-    var W = 794;                       /* A4 폭(96dpi) */
+    var W = 794;                       /* A4 폭 96dpi */
     var box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + W + 'px;background:#fff;padding:0;';
+    box.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;opacity:0;pointer-events:none;overflow:hidden;background:#fff;width:' + W + 'px;';
     var clone = src.cloneNode(true);
-    clone.style.width = W + 'px';
-    clone.style.maxWidth = 'none';
-    clone.style.margin = '0';
-    clone.style.boxShadow = 'none';
-    clone.style.borderRadius = '0';
+    clone.style.cssText += ';width:' + W + 'px;max-width:none;margin:0;box-shadow:none;border-radius:0;';
     box.appendChild(clone);
     document.body.appendChild(box);
     try {
-      var H = clone.scrollHeight;
-      var blob = await window.html2pdf().set({
-        margin: [10, 10, 10, 10],
-        filename: '견적서-주식매매현황판.pdf',
-        image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: {
-          scale: 2, backgroundColor: '#ffffff', useCORS: true,
-          width: W, height: H, windowWidth: W, windowHeight: H,
-          scrollX: 0, scrollY: 0, x: 0, y: 0
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] }
-      }).from(clone).outputPdf('blob');
-      return blob;
+      await new Promise(function (r) { setTimeout(r, 150); });
+      var H = Math.max(clone.scrollHeight, 1);
+      var canvas = await window.html2canvas(clone, {
+        scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        width: W, height: H, windowWidth: W, windowHeight: H,
+        scrollX: 0, scrollY: 0, x: 0, y: 0
+      });
+      var J = window.jspdf.jsPDF;
+      var pdf = new J({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      var pw = 210, ph = 297, m = 10;
+      var iw = pw - m * 2;                       /* 190mm */
+      var ihp = ph - m * 2;                      /* 277mm */
+      var mmPerPx = iw / canvas.width;
+      var totalH = canvas.height * mmPerPx;
+      if (totalH <= ihp) {
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', m, m, iw, totalH);
+      } else {
+        /* 내용이 한 장을 넘으면 페이지 단위로 잘라 넣는다. */
+        var pageHpx = Math.floor(ihp / mmPerPx);
+        var pages = Math.ceil(canvas.height / pageHpx);
+        for (var i = 0; i < pages; i++) {
+          var hh = Math.min(pageHpx, canvas.height - i * pageHpx);
+          var c = document.createElement('canvas');
+          c.width = canvas.width; c.height = hh;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(canvas, 0, i * pageHpx, canvas.width, hh, 0, 0, canvas.width, hh);
+          if (i > 0) pdf.addPage();
+          pdf.addImage(c.toDataURL('image/png'), 'PNG', m, m, iw, hh * mmPerPx);
+        }
+      }
+      return pdf.output('blob');
     } finally {
       box.remove();
     }
   }
+
   var ref = document.referrer || '';
   var canBack = history.length > 1 || (ref && ref.indexOf(location.origin) === 0);
   if (!canBack) $('kclose').classList.add('hide');
