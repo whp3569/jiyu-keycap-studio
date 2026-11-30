@@ -415,19 +415,13 @@ function setSel(t, push) {
   } else {
     show('gate');
   }
-  else {
-    /* 20초 한 번으로 튕기지 않고, 인증이 살아나기를 조금 더 기다린다 */
-    let tries = 0;
-    const g = setInterval(function () {
-      if (S.isOwner || S.isViewer) { clearInterval(g); return; }
-      if (fb && fb.auth && fb.auth.currentUser) return;   /* 아직 복원 중 */
-      if (++tries >= 4) { clearInterval(g); show('gate'); }
-    }, 5000);
-  }
-  /* 9초가 지나도 '불러오는 중' 화면이면 알린다(휴대폰 네트워크에서 SDK가 안 받아질 때 밋밋한 대기 방지) */
+  /* 18초가 지나도 화면이 안 떴으면(인증 복원이 끝내 안 됨) 게이트로 넘긴다 */
   setTimeout(function () {
-    try { const ld = $('load'); if (ld && !ld.classList.contains('hide')) gateMsg('연결이 늦어요. 화면을 다시 열어 주세요.'); } catch (e) {}
-  }, 9000);
+    try {
+      const v = $('view'), gt = $('gate');
+      if (v && v.classList.contains('hide') && gt && gt.classList.contains('hide')) gateMsg('연결이 늦어요. 화면을 다시 열어 주세요.');
+    } catch (e) {}
+  }, 18000);
 
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
