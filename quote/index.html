@@ -534,7 +534,10 @@ body.view .kbtn.main { display: none; }
     try { f = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
       try {
-        await navigator.share({ files: [f] });
+        await navigator.share({
+          files: [f],
+          text: 'PARIS STUDIO 견적서\n영업 문의 손문희 이사 010-5595-1463'
+        });
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;
