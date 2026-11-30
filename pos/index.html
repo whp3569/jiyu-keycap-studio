@@ -457,6 +457,9 @@ function setSel(t, push) {
     const c = await fetch('../data/pos.config.json?v=3', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
     if (c && (c.spareProxy || c.spare_proxy)) S.spareProxy = String(c.spareProxy || c.spare_proxy);
+    /* price 블록 안에 둔 경우도 읽는다(설정 파일에 price.spareProxy 로 넣었을 때) */
+    if (c && c.price && (c.price.spareProxy || c.price.spare_proxy))
+      S.spareProxy = String(c.price.spareProxy || c.price.spare_proxy);
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
