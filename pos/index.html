@@ -767,6 +767,8 @@ async function quotesNasdaq() {
    (야후 프록시로 바꿨다가 프리마켓 값이 12분 늦게 들어와 되돌림. 야후는 CNBC가 못 준 종목만 보충.) */
 async function prices() {
   try { await quotes(); } catch (e) {}
+  /* 나스닥 마지막 체결가를 덮어쓴다 — CNBC 확장 시간 값이 한 박자 늦다(2026-11-30 20:06 확인) */
+  try { await quotesNasdaq(); } catch (e) {}
   const miss = Object.keys(T).some(k => !(S.quotes[k] && S.quotes[k].price));
   if (miss && S.priceProxy) { try { await quotesYahoo(); } catch (e) {} }
 }
