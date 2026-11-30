@@ -396,6 +396,8 @@ function setSel(t, push) {
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
   paint();
+  /* 탭을 바꾸면 그 종목의 우회 값을 새로 받아 와 아래에 붙인다(2026-11-30) */
+  if (!isEn) spareSoon().then(() => paint());
 }
 
 (async function boot() {
@@ -1556,10 +1558,29 @@ function paint() {
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
         : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
     }
+    /* 우회 서버 값 — 어느 경로로 그렸든 값이 있으면 항상 한 줄 붙인다(2026-11-30) */
+    if (S.spare[k] && $('sub').innerHTML.indexOf('우회') < 0) {
+      const sp = S.spare[k];
+      const dq = q.price ? (sp.last / q.price - 1) * 100 : 0;
+      $('sub').innerHTML += '<br><span class="spare">우회 ' + num(sp.last, decOf(sp.last))
+        + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
+        + (Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
+        + (sp.stale ? ' · 이전 값' : '') + '</span>';
+    }
     /* 예비 서버에서 받은 값이면 출처를 작은 글씨로 밝힌다(사장님 요청) */
     if (S.priceProxy && /ps-price-spare/.test(S.priceProxy)) {
       /* 현재 주가 바로 밑, 다른 설명보다 먼저 작게 */
       $('sub').innerHTML = '<span class="spare">예비 서버</span><br>' + $('sub').innerHTML;
+    }
+    /* 우회 값이 아직 안 붙었으면 여기서 붙인다 — 어느 갈래로 그려졌든 항상 보이게 */
+    const spNow = S.spare[sel];
+    if (spNow && $('sub').innerHTML.indexOf('우회 ') < 0) {
+      const base0 = (q && q.last) ? q.last : (q ? q.price : 0);
+      const dq0 = base0 ? (spNow.last / base0 - 1) * 100 : 0;
+      $('sub').innerHTML += '<br><span class="spare">우회 ' + num(spNow.last, decOf(spNow.last))
+        + (spNow.at ? ' · ' + kstHHMM(spNow.at) : '')
+        + (Math.abs(dq0) >= 0.01 ? ' · ' + sgn(dq0) + '%' : ' · 같음')
+        + (spNow.stale ? ' · 이전 값' : '') + '</span>';
     }
     /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
     const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
