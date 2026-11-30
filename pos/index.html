@@ -367,6 +367,9 @@ const num = (v, n = 2) => Number(v).toFixed(n);
 /* 끝의 0을 떼고 보여 준다 — 1.5484는 그대로, 1.5500은 1.55로. 소수 자리는 값이 작을수록 늘린다. */
 const numt = (v, n = 2) => { const s = Number(v).toFixed(n); return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
 const decOf = (v) => (Math.abs(Number(v) || 0) < 10 ? 4 : 2);
+/* 자리만 채운다 — 반올림도, 끝자리 0 떼기도 하지 않는다(0.9 → 0.9000) */
+const dec4 = (v) => { const n = Math.abs(Number(v) || 0); const d = n < 10 ? 4 : 2;
+  const t = Number(v).toFixed(d + 2); const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + d + 1); };
 const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${p}`;
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
@@ -1508,7 +1511,7 @@ function paint() {
     /* 원본 호가 시각(auto.q)이 3분 넘게 낡았는지 — 서버가 쓴 시각(iso)이 아니라 호가 자체의 나이 */
     const qt = q.src === 'live' ? qTime(q.q) : 0;
     const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
-    $('price').innerHTML = '<small>$</small>' + numt(q.price, dec);
+    $('price').innerHTML = '<small>$</small>' + dec4(q.price);
     /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
     const srcAt = q.src === 'live' ? qTime(q.q) : (q.lastAt || 0);
     const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
