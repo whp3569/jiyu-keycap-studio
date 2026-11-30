@@ -31,6 +31,11 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .top .out{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
 .price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
+.prow{display:flex;align-items:flex-start;gap:8px}
+.prow .price{flex:1 1 auto;min-width:0}
+.rf{flex:0 0 auto;margin-top:7px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:10px;
+  background:#F2F4F7;color:#333B47;font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px}
+.rf:disabled{opacity:.6}
 .sub{font-size:12px;color:var(--dim);margin:0 0 10px}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
 .sig.buy{border-color:#C7D9F5;background:#F1F6FE}
@@ -145,17 +150,20 @@ tr.rejrow td{background:#FFF8F7}
 
     <div class="top">
       <div class="tabs" id="tabs">
+        <button data-t="aixi">AIXI</button>
         <button data-t="brai" class="on">BRAI</button>
         <button data-t="sls">SLS</button>
         <button data-t="crmn">CRMN</button>
-        <button data-t="aixi">AIXI</button>
         <button data-t="eng">영어</button>
       </div>
       <button id="out" class="out" type="button">로그아웃</button>
     </div>
     <div id="stockview">
 
-    <div class="price" id="price"><small>$</small>—</div>
+    <div class="prow">
+      <div class="price" id="price"><small>$</small>—</div>
+      <button id="refresh" class="rf" type="button" aria-label="새로고침">새로고침</button>
+    </div>
     <p class="sub" id="sub">불러오는 중</p>
 
     <div class="sig" id="sig">
@@ -220,6 +228,10 @@ tr.rejrow td{background:#FFF8F7}
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a0e7c14c5b1cbb4f4cf2c9f0b76f0ba0d5c40ee08f2f1d7f6e8ba11';
 const PROJECT = 'paris-studio-points';
+/* 자동 시세: Apps Script 1분 트리거가 Firestore pospub/{ticker}.auto 에 매수호가를 쓴다.
+   화면은 그 값을 먼저 쓰고, 3분 넘게 새로 안 바뀌었으면 자동값을 쓰지 않는다. */
+const TICK_URL = 'https://script.google.com/macros/s/AKfycbxIskU0qcD8dzXj0xYHxIZ9p22_gGMFJ9BizoRL03M3ZYbCf2H43SMTkcD4s7aKRDgB/exec';
+const AUTO_FRESH_MS = 3 * 60 * 1000;
 const VIEWER_UID = 'lQojZECrOcgP8aX7njOXKml2zkJ3';
 const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
 const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' } };
@@ -284,6 +296,7 @@ async function loadAuth() {
   $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') signInPin(); });
   $('out').addEventListener('click', () => authM.signOut(auth));
   $('refsave').addEventListener('click', () => saveRef(false));
+  $('refresh').addEventListener('click', hardRefresh);
   $('manok').addEventListener('click', saveManualNow);
   $('more').addEventListener('click', () => { S.logAll = !S.logAll; loadTabLogs(); });
   $('manin').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveManualNow(); });
@@ -373,8 +386,12 @@ async function readDoc(path, tok) {
     const mf = f.man && f.man.mapValue ? (f.man.mapValue.fields || {}) : null;
     const man = mf ? { p: dbl(mf.p || {}), at: (mf.at || {}).stringValue || '',
       iso: (mf.iso || {}).stringValue || '', ss: (mf.ss || {}).stringValue || '' } : null;
+    const af = f.auto && f.auto.mapValue ? (f.auto.mapValue.fields || {}) : null;
+    const auto = af ? { bid: dbl(af.bid || {}), ask: dbl(af.ask || {}),
+      at: (af.at || {}).stringValue || '', iso: (af.iso || {}).stringValue || '',
+      q: (af.q || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
-      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg };
+      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto };
   } catch (e) { return null; }
 }
 
@@ -404,11 +421,37 @@ async function quotes() {
 }
 
 async function tick() {
+  await serverTick();
   try {
     await Promise.all([quotes(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   } catch (e) {}
   for (const k of Object.keys(T)) logRow(k);
   paint();
+}
+
+/* 서버에 한 번 시세를 받아 쓰게 한다(Apps Script 1분 트리거와 같은 일을 그 자리에서 1회).
+   페이지가 열릴 때 · 60초마다 · 새로고침 버튼에서만 부른다. */
+async function serverTick() {
+  try {
+    const c = new AbortController();
+    const timer = setTimeout(() => c.abort(), 7000);
+    await fetch(TICK_URL + '?pq=tick', { cache: 'no-store', signal: c.signal });
+    clearTimeout(timer);
+  } catch (e) {}
+}
+
+async function hardRefresh() {
+  const b = $('refresh');
+  if (!b || b.disabled) return;
+  const label = b.textContent;
+  b.disabled = true; b.textContent = '갱신 중';
+  try { await tick(); } catch (e) {}
+  b.disabled = false; b.textContent = label;
+  const d = new Date();
+  const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const note = $('mnote');
+  note.textContent = '새로고침 · ' + hhmm + ' 갱신';
+  note.classList.remove('hide');
 }
 
 
@@ -461,6 +504,7 @@ function logKey(k) { return 'pos-log-' + k.toUpperCase(); }
 function logRow(k) {
   const q = cur(k), pub = S.pubs[k];
   if (!q || !pub || !pub.ref) return;
+  if (q.src === 'live') return;   // 자동 매수호가는 기록 표(불러준 값)에 섞지 않는다
   const d = new Date();
   const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const pct = (q.price / pub.ref - 1) * 100;
@@ -528,6 +572,12 @@ function sessOf(date) {
 }
 function sessLabel(r) { return r.sess && r.sess !== '장 마감' ? r.sess : '—'; }
 function autoSess(s) { return s === '프리마켓' ? '프리' : s === '정규장' ? '정규' : s === '애프터마켓' ? '애프터' : '마감'; }
+/* 호가 자체가 10분 넘게 안 움직였는지(장이 쉬는 시간 등) — 값이 멈춘 상태를 화면에 밝힌다. */
+function quoteStale(q) {
+  if (!q || !q.q) return false;
+  const t = new Date(q.q).getTime();
+  return !!t && (Date.now() - t) > 10 * 60 * 1000;
+}
 
 /* ── 지금 화면에 쓸 값: 자동 조회 · 내가 불러준 값(수동) ── */
 function manKey(k) { return 'pos-man-' + k.toUpperCase(); }
@@ -537,9 +587,16 @@ function loadManual() {
   }
 }
 function cur(k) {
-  const q = S.quotes[k], pm = (S.pubs[k] || {}).man || null, lm = S.manual[k];
+  const q = S.quotes[k], pub0 = S.pubs[k] || {}, pm = pub0.man || null, lm = S.manual[k], pa = pub0.auto || null;
   const tOf = (x) => (x && x.iso ? new Date(x.iso).getTime() : 0);
   const m = tOf(lm) >= tOf(pm) ? lm : (pm && pm.p ? pm : lm);
+  /* 자동 매수호가(1분 트리거가 쓴 값) — 최근 3분 이내이고, 직접 입력값보다 새로우면 그것을 쓴다. */
+  const autoAt = tOf(pa);
+  if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
+    return { price: pa.bid, ask: pa.ask, sess: '자동', date: '',
+             high: q ? q.high : null, low: q ? q.low : null,
+             src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
+  }
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
   const manualAt = m.iso ? new Date(m.iso).getTime() : 0;
   if (!q) return { price: m.p, sess: '직접 입력', date: '', src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
@@ -620,7 +677,11 @@ function paint() {
     $('price').innerHTML = '<small>$</small>' + num(q.price, dec);
     $('sub').textContent = q.src === 'manual'
       ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
-      : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
+      : q.src === 'live'
+        ? '매수호가 · 자동 1분 갱신 · ' + (q.at || '') + ' 갱신'
+          + (q.ask ? ' · 매도 $' + num(q.ask, q.ask < 1 ? 3 : 2) : '')
+          + (quoteStale(q) ? ' · 호가 멈춤' : '')
+        : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
   } else {
     $('price').innerHTML = '<small>$</small>—';
     $('sub').textContent = '시세를 못 받았어요';
