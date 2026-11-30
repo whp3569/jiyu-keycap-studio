@@ -191,6 +191,24 @@
       return (Number(j.exp) || 0) * 1000;
     } catch (e) { return Date.now() + 1800000; }
   }
+  /* ── 소셜 로그인 기억 (v8.18) ──
+     네이버·카카오 계정은 Firebase 사용자 레코드에 email·displayName 이 없다. 로그인 직후에는
+     창구가 준 이름·이메일이 세션에 있지만, 앱을 다시 열면 Firebase 가 복원한 사용자만 남아
+     '내 계정'으로 보이고 '확인 메일 다시 받기' 줄이 헛되이 떴다. 이 기기(localStorage)에
+     uid 별로 이름·이메일·들어온 길만 남겨 다시 열 때 그대로 되살린다. 로그아웃하면 지운다. */
+  var K_SOCIAL = 'paris-social-session-v1';
+  function socialMap() { try { return JSON.parse(localStorage.getItem(K_SOCIAL) || '{}') || {}; } catch (e) { return {}; } }
+  function saveSocial(uid, o) {
+    if (!uid) return;
+    try { var m = socialMap(); m[uid] = { email: String((o && o.email) || ''), name: String((o && o.name) || ''), via: String((o && o.via) || '') };
+      localStorage.setItem(K_SOCIAL, JSON.stringify(m)); } catch (e) {}
+  }
+  function readSocial(uid) { var m = socialMap(); return (uid && m[uid]) || null; }
+  function forgetSocial(uid) {
+    if (!uid) return;
+    try { var m = socialMap(); delete m[uid]; localStorage.setItem(K_SOCIAL, JSON.stringify(m)); } catch (e) {}
+  }
+
   function onFbUser(u) {
     if (!u) {
       FB.user = null;
@@ -199,18 +217,19 @@
     }
     FB.user = u;
     var prev = (STORE.user && STORE.user.uid === u.uid) ? STORE.user : null;
+    var soc = prev ? null : readSocial(u.uid);
     STORE.user = {
       kind: 'google', uid: u.uid,
       /* 소셜 로그인(네이버·카카오) 계정은 Firebase 사용자 레코드에 email 이 없다.
          로그인한 계정의 이메일을 창구에서 받아 세션에 넣었으므로, 세션이 다시 그려질 때
          그 값을 잃지 않게 이어받는다(계약 목록·지원서가 이메일 기준이라 반드시 필요). */
-      email: String(u.email || (prev && prev.email) || '').toLowerCase(),
-      name: u.displayName || ((STORE.user && STORE.user.uid === u.uid && STORE.user.name) || ''),
+      email: String(u.email || (prev && prev.email) || (soc && soc.email) || '').toLowerCase(),
+      name: u.displayName || ((STORE.user && STORE.user.uid === u.uid && STORE.user.name) || (soc && soc.name) || ''),
       photo: u.photoURL || '', idToken: '', exp: 0,
       /* 어느 길로 들어왔는지 — 구글 단추는 'google', 이메일·비밀번호는 'email'.
          세션 자체는 구글과 같은 모양(kind:'google')을 그대로 둔다 — 이 세션을 읽는 화면
          (지원서·포인트·계약)이 분기 없이 동작하게. */
-      via: (STORE.user && STORE.user.uid === u.uid && STORE.user.via) || 'google',
+      via: (STORE.user && STORE.user.uid === u.uid && STORE.user.via) || (soc && soc.via) || 'google',
       phone: (STORE.user && STORE.user.uid === u.uid && STORE.user.phone) || '',
       /* 이메일 확인 여부 — 구글 계정은 늘 true, 비밀번호 계정은 확인 메일을 누른 뒤에 true.
          계약서 자동 연결(claim)이 서버에서 이 값을 본다. */
@@ -367,6 +386,7 @@
       contactEmail: String(inf.email || '').toLowerCase()
     };
     try { var t = await u.getIdToken(); STORE.user.idToken = t; STORE.user.exp = expOf(t); } catch (e) {}
+    saveSocial(u.uid, { email: STORE.user.email || inf.email || '', name: STORE.user.name, via: via });
     fireAuth();
     if (STORE.user.name) await writeProfile(STORE.user.name, '');
     return { ok: true, uid: u.uid, email: STORE.user.email, via: via };
@@ -491,6 +511,7 @@
     return res;
   }
   async function logout() {
+    if (STORE.user && STORE.user.uid) forgetSocial(STORE.user.uid);
     try { if (FB.auth && FB.mod) await FB.mod.signOut(FB.auth); } catch (e) {}
     FB.user = null;
     writeAuth(null);
