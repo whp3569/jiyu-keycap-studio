@@ -325,10 +325,7 @@ body.view .kbtn.main { display: none; }
     return (who ? who + '님, ' : '') + '요청하신 견적서입니다.\n'
       + (names ? '품목: ' + names + '\n' : '')
       + (sum && sum !== '—' ? '합계: ' + sum + '\n' : '')
-      + '\n현황판 미리보기\n' + posUrl() + '\n(비밀번호는 따로 알려 드립니다)';
-  }
-  function posUrl() {
-    return location.origin + location.pathname.replace(/quote\/[^/]*$/, 'pos/');
+      ;
   }
   function loadScript(src) {
     return new Promise(function (res, rej) {
