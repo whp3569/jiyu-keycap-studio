@@ -1623,6 +1623,9 @@ function paintPullback(k, p) {
   let m = {};
   try { m = JSON.parse(localStorage.getItem(HI_KEY) || '{}') || {}; } catch (e) {}
   const rec = (m[k] && m[k].d === today) ? m[k] : { d: today, h: 0 };
+  /* 오늘 고가를 시세에서도 받아 둔다 — 화면을 늦게 열어도 그날 고점이 바로 잡힌다(2026-12-01) */
+  const qh = Number((S.quotes[k] || {}).high) || 0;
+  if (qh > (rec.h || 0)) { rec.h = qh; m[k] = rec; try { localStorage.setItem(HI_KEY, JSON.stringify(m)); } catch (e) {} }
   if (p > (rec.h || 0)) {
     rec.h = p; m[k] = rec;
     try { localStorage.setItem(HI_KEY, JSON.stringify(m)); } catch (e) {}
@@ -2086,7 +2089,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201032330';
+  const BUILD = '20261201032930';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
