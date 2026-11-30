@@ -162,12 +162,14 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
 <script>
 (function () {
-  var CODE = 'SMHEE';
-  var LIST = 1490000;   // 정상가 (부가세 포함)
-  var NET  = 990000;    // 손문희 이사님 소개 고객 할인가 (부가세 포함)
-  var SUPPLY = 900000;  // 공급가액 (부가세 제외)
+  var CODE = 'SMHEE';        // 손문희 이사님 가족·직원·지인 코드
+  var RATE = 0.25;           // 이사 등급 할인율 25%
+  var LIST = 1490000;        // 정상가 (부가세 포함)
+  var NET  = 990000;         // 첫 파트너가 (부가세 포함)
+  var FINAL = Math.round(NET * (1 - RATE));
+  var SUPPLY = Math.round(FINAL / 1.1);
   var ITEMS = [
-    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: NET },
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: FINAL },
     { id: 'care', name: '유지·관리 (1년 포함)', desc: '시세 점검 · 문구·화면 수정 · 제작비에 포함', price: 0 }
   ];
   var picked = { pos: 1, care: 1 };
@@ -213,15 +215,17 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
     if (on) {
       row('주식 매매 현황판 제작', '정상가 (부가세 포함)', won(LIST));
-      row('파트너 할인 · 코드 ' + CODE, '손문희 이사님 소개 고객 전용', '-' + won(LIST - NET), 'disc-row');
+      row('파트너가', '첫 고객 기준 (부가세 포함)', won(NET));
+      row('코드 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
+          '손문희 이사님 가족·직원·지인', '-' + won(NET - FINAL), 'disc-row');
     }
     if (picked.care) {
       row('유지·관리 (1년 포함)', '시세 점검 · 문구·화면 수정 · 제작비에 포함', '포함');
     }
 
-    $('sum').textContent = on ? won(NET) : '—';
+    $('sum').textContent = on ? won(FINAL) : '—';
     $('vatout').textContent = on
-      ? '공급가액 ' + won(SUPPLY) + ' + 부가세 ' + won(NET - SUPPLY) + ' (부가세 포함)'
+      ? '공급가액 ' + won(SUPPLY) + ' + 부가세 ' + won(FINAL - SUPPLY) + ' (부가세 포함)'
       : '';
     $('codeout').textContent = on ? '할인 코드 ' + CODE + ' 자동 적용' : '';
   function sync() {
