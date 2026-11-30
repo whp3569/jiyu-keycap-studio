@@ -31,8 +31,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .tabs button{flex:1;height:36px;border:1px solid var(--line);border-radius:11px;background:#F2F4F7;color:#5A6472;
   font:inherit;font-size:13px;font-weight:800;letter-spacing:.3px}
 .tabs button.on{background:#E7EBF1;color:#14181F;border-color:#C3CBD7}
-.tabs button.buyt{color:var(--down);border-color:#C6D2F5;background:#EEF3FE}
-.tabs button.sellt{color:var(--up);border-color:#F3C7C2;background:#FDF1F0}
+.tabs button.buyt{color:var(--up);border-color:#F3C7C2;background:#FDF1F0}
+.tabs button.sellt{color:var(--down);border-color:#C6D2F5;background:#EEF3FE}
 .tabs button.engt{color:#5A6472;background:#F2F4F7;border-color:var(--line)}
 .top .out{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
 .price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -59,11 +59,11 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .sub{font-size:12px;color:var(--dim);margin:0 0 10px}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
-.sig.buy{border-color:#C7D9F5;background:#F1F6FE}
-.sig.sell{border-color:#F5C9C5;background:#FEF3F2}
+.sig.buy{border-color:#F5C9C5;background:#FEF3F2}
+.sig.sell{border-color:#C7D9F5;background:#F1F6FE}
 .sig .call{font-size:30px;font-weight:800;letter-spacing:-1.3px;line-height:1.15;margin:0}
-.sig.buy .call,.sig.buy .pct{color:var(--down)}
-.sig.sell .call,.sig.sell .pct{color:var(--up)}
+.sig.buy .call,.sig.buy .pct{color:var(--up)}
+.sig.sell .call,.sig.sell .pct{color:var(--down)}
 .sig .pct{font-size:17px;font-weight:700;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .sig .pct:empty{display:none}
 .sig .step{font-size:12px;color:var(--dim);margin:4px 0 0}
