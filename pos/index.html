@@ -189,6 +189,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .rj,.nr{font-style:normal;display:inline-block;margin:2px 0 0 3px;padding:1px 5px;border-radius:6px;font-size:9px;font-weight:800}
 .rj{color:#B42318;background:#FEF3F2;border:1px solid #F5C9C5}
 .nr{color:#5A6472;background:#F2F4F7;border:1px solid #E4E7EC}
+i.mb{color:#8b9099;font-style:normal;font-size:11px}
 tr.rejrow td{background:#FFF8F7}
 </style>
 </head>
@@ -643,7 +644,8 @@ async function readDoc(path, tok) {
     const auto = af ? { bid: dbl(af.bid || {}), ask: dbl(af.ask || {}),
       bs: dbl(af.bs || {}), as: dbl(af.as || {}), feed: (af.feed || {}).stringValue || '',
       at: (af.at || {}).stringValue || '', iso: (af.iso || {}).stringValue || '',
-      q: (af.q || {}).stringValue || '' } : null;
+      q: (af.q || {}).stringValue || '', last: dbl(af.last || {}),
+      lastat: (af.lastat || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
       buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto,
       lv10at: (f.lv10at || {}).stringValue || '' };
@@ -883,7 +885,7 @@ function logKey(k) { return 'pos-log-' + k.toUpperCase(); }
 function logRow(k) {
   const q = cur(k), pub = S.pubs[k];
   if (!q || !pub || !pub.ref) return;
-  if (q.src === 'live') return;   // 자동 매수호가는 기록 표(불러준 값)에 섞지 않는다
+  /* 자동 시세일 때도 기록을 쌓는다(2026-11-30 사용자 지적) — 값은 큰 숫자와 같은 체결가. */
   const d = new Date();
   const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const pct = (q.price / pub.ref - 1) * 100;
@@ -919,13 +921,17 @@ function loadTabLogs() {
   const shown = S.logAll ? rows.slice(-60) : rows.slice(-20);
   $('more').classList.toggle('hide', rows.length <= 20);
   $('more').textContent = S.logAll ? '접기' : '이전 기록 더 보기 (' + rows.length + '줄)';
+  const buyP = ((S.pubs[sel] || {}).buy) || null;
+  const buyP = ((S.pubs[sel] || {}).buy) || null;
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
+    const ssTxt = (r.ss || sessLabel(r)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, buyP < 1 ? 3 : 2) + ')</i>' : '');
+    const ssTxt = (r.ss || sessLabel(r)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, buyP < 1 ? 3 : 2) + ')</i>' : '');
     const upTxt = r.up ? num(r.up, r.up < 1 ? 3 : 2) : '—';
     const dnTxt = (r.dn || []).map(x => num(x, x < 1 ? 3 : 2)).join(' ') || '—';
     /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘 표지는 뚫을 쪽 값에 붙는다. */
     const mk = r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
-    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${r.ss || sessLabel(r)}</td>`
+    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${ssTxt}</td>`
       + `<td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
       + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td>`
       + `<td class="s">${upTxt}${mk}</td><td class="b">${dnTxt}</td></tr>`;
@@ -1111,7 +1117,11 @@ function cur(k) {
   /* 자동 매수호가(1분 트리거가 쓴 값) — 최근 3분 이내이고, 직접 입력값보다 새로우면 그것을 쓴다. */
   const autoAt = tOf(pa);
   if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
-    return { price: pa.bid, ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
+    /* 큰 숫자는 마지막 체결가(auto.last) — 10분 안에 적힌 것만 믿고, 없으면 매수호가. */
+    const lastAt = pa.lastiso ? new Date(pa.lastiso).getTime() : 0;
+    const freshLast = pa.last && lastAt && (Date.now() - lastAt) <= 10 * 60 * 1000;
+    return { price: freshLast ? pa.last : pa.bid, bid: pa.bid, last: freshLast ? pa.last : null,
+             ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
              src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
   }
@@ -1201,7 +1211,8 @@ function paint() {
     $('price').classList.toggle('stale', q.src === 'live' && stale);
     if (q.src === 'live') {
       /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
-      let line = '매수호가 <b class="bq">' + num(q.price, dec) + '</b>'
+      let line = (q.last ? '체결 <b>' + num(q.last, dec) + '</b> · ' : '')
+        + '매수 <b class="bq">' + num(q.bid || q.price, dec) + '</b>'
         + (q.ask ? ' · 매도 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>' : '');
       if (qt) {
         line += '<br>호가 ' + kstHHMM(qt) + ' · ' + agoText(qt)
