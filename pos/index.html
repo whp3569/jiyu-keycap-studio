@@ -152,8 +152,11 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .gbtn:disabled{opacity:.7}
 .msg{font-size:12.5px;color:var(--up);min-height:16px;margin:0}
 .lv .u2{font-style:normal;color:#6B7583;font-size:9.5px;margin-left:3px}
-.foot{max-width:430px;margin:0 auto;padding:0 16px calc(20px + env(safe-area-inset-bottom));
-  font-size:11.5px;color:var(--dim);text-align:center}
+.foot{max-width:430px;margin:0 auto;padding:4px 16px calc(22px + env(safe-area-inset-bottom));
+  font-size:11.5px;color:var(--dim);text-align:center;line-height:1.7}
+.foot p{margin:0}
+.foot .pname{font-size:13px;font-weight:800;color:#333B47;letter-spacing:-.2px;margin:0 0 6px}
+.foot .lbl{font-size:10.5px;color:#98A2B3;font-weight:700;letter-spacing:.3px}
 .foot a{color:#5A6472;text-decoration:none;font-weight:700;letter-spacing:.2px}
 .bad{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
 .wtitle{font-size:15px;margin:6px 0 2px;letter-spacing:-.3px}
@@ -283,7 +286,12 @@ tr.rejrow td{background:#FFF8F7}
     </section>
   </section>
 </main>
-<footer class="foot"><span>제작 문의 </span><a href="mailto:whp3569@gmail.com?subject=%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">whp3569@gmail.com</a></footer>
+<footer class="foot">
+  <p class="pname">HP 매매 현황판</p>
+  <p class="lbl">구매·제작 문의</p>
+  <p>손문희 이사 · <a href="tel:01055951463">010-5595-1463</a></p>
+  <p><a href="mailto:whp3569@gmail.com?subject=%EA%B5%AC%EB%A7%A4%C2%B7%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">whp3569@gmail.com</a></p>
+</footer>
 
 <script type="module">
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
