@@ -717,13 +717,18 @@ async function quotesYahoo() {
     if (price == null) { if (prev) prev.delayed = true; return; }
     /* 마지막 봉의 실제 체결가가 있으면 그 값을 쓴다(반올림 없는 4자리) */
     const lastN = (j.last != null && isFinite(Number(j.last))) ? Number(j.last) : null;
+    /* 프록시가 직전 성공값을 그대로 내려보낸 경우(stale) — 숫자는 유지하고 '이전 값'으로 표시한다 */
+    const isStale = !!j.stale;
+    const staleMinV = (j.staleMin != null && isFinite(Number(j.staleMin))) ? Number(j.staleMin) : null;
     S.quotes[k] = {
       price: (lastN != null ? lastN : price), regular: reg, fullday: full,
       last: (j.last != null && isFinite(Number(j.last))) ? Number(j.last) : null,
       lastAt: j.lastAt ? Date.parse(j.lastAt) : null,
-      sess: (full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장',
+      sess: SESS_KO[j.market] || ((full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장'),
       date: '', high: prev ? prev.high : null, low: prev ? prev.low : null,
-      at: new Date().toISOString(), gotAt: Date.now(), yahoo: true, delayed: false
+      at: new Date().toISOString(), gotAt: Date.now(), yahoo: true,
+      delayed: isStale, stale: isStale, staleMin: staleMinV,
+      staleAt: j.staleAt ? Date.parse(j.staleAt) : null, srcTag: j.src || ''
     };
     ok++;
   });
@@ -764,14 +769,11 @@ async function quotesNasdaq() {
   return ok > 0;
 }
 
-/* 시세 한 바퀴 — 2026-11-30 19:52 되돌림. 예전처럼 CNBC 실시간 체결가를 먼저 쓴다.
-   (야후 프록시로 바꿨다가 프리마켓 값이 12분 늦게 들어와 되돌림. 야후는 CNBC가 못 준 종목만 보충.) */
+/* 시세 한 바퀴 — 프록시 한 곳에서 받는다(2026-11-30 사용자 규칙).
+   프록시가 세션을 판정해 데이마켓(오버나이트)=야후 / 그 외(프리·정규·애프터·마감)=나스닥 값을 준다.
+   CNBC·직접 나스닥 호출은 쓰지 않는다. 실패하면 프록시가 직전 성공값을 stale:true 로 내려 화면은 그 숫자를 '이전 값'으로 표시한다. */
 async function prices() {
-  try { await quotes(); } catch (e) {}
-  /* 나스닥 마지막 체결가를 덮어쓴다 — CNBC 확장 시간 값이 한 박자 늦다(2026-11-30 20:06 확인) */
-  try { await quotesNasdaq(); } catch (e) {}
-  const miss = Object.keys(T).some(k => !(S.quotes[k] && S.quotes[k].price));
-  if (miss && S.priceProxy) { try { await quotesYahoo(); } catch (e) {} }
+  if (S.priceProxy) { try { await quotesYahoo(); } catch (e) {} }
 }
 
 /* 시세는 공개 값이라 로그인·토큰을 기다릴 이유가 없다.
@@ -999,6 +1001,9 @@ function loadTabLogs() {
 
 /* 세션: KST 기준. 데이 09:00~17:00 · 프리 17:00~23:30 · 정규 23:30~06:00 · 애프터 06:00~09:00
    (미국 서머타임이 끝나면 정규장이 23:30→22:30 로 한 시간 당겨진다. 그때 이 두 줄만 고치면 된다.) */
+/* 프록시가 알려 주는 세션(market) → 화면 표기 */
+const SESS_KO = { overnight: '데이마켓', pre: '프리마켓', regular: '정규장', after: '애프터마켓', closed: '장 마감' };
+
 /* 야후 값 한 줄: '정규장 종가 · 오버나이트 · 갱신 HH:MM(+지연)'
    시각은 체결 시각이 아니라 조회(갱신) 시각이다 — 야후는 체결 시각을 주지 않는다. */
 function yLine(y) {
@@ -1011,8 +1016,11 @@ function yLine(y) {
   if (full) s2 += ' · 오버나이트 <b>' + full + '</b>';
   /* 마지막 체결가와 그 체결 시각 — 소수 둘째 자리 반올림으로 '늦은 값'처럼 보이던 문제를 없앤다 */
   if (last) s2 += '<br>마지막 체결 <b>' + last + '</b>' + (y.lastAt ? ' · ' + kstHHMM(y.lastAt) + ' 체결' : '');
+  if (y.sess) s2 += ' · ' + y.sess;
   if (g) s2 += ' · 갱신 ' + g;
-  if (y.delayed) s2 += ' · <span class="old">지연</span>';
+  if (y.delayed) s2 += y.stale
+    ? ' · <span class="old">이전 값' + (y.staleMin != null ? ' · ' + y.staleMin + '분 전' : '') + '</span>'
+    : ' · <span class="old">지연</span>';
   return s2;
 }
 
