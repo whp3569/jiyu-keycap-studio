@@ -1103,7 +1103,7 @@ async function hardRefresh() {
   note.classList.remove('hide');
   quotesAt = 0; spareAt = 0; forceNext = true;   /* 15초 캐시 무시하고 새로 받기 */
   try {
-    await Promise.race([tick(), new Promise(r => setTimeout(r, 12000))]);
+    await Promise.race([Promise.all([tick(), loadAvg(), loadFx()]), new Promise(r => setTimeout(r, 12000))]);
   } catch (e) {}
   /* 새로고침이 화면을 바꾸지 않게 한다: 보고 있던 화면으로 돌린다 */
   if (wasView && user) show('view');
@@ -1635,8 +1635,9 @@ function paintPullback(k, p) {
   let m = {};
   try { m = JSON.parse(localStorage.getItem(HI_KEY) || '{}') || {}; } catch (e) {}
   const rec = (m[k] && m[k].d === today) ? m[k] : { d: today, h: 0 };
-  /* 오늘 고가를 시세에서도 받아 둔다 — 화면을 늦게 열어도 그날 고점이 바로 잡힌다(2026-12-01) */
-  const qh = Number((S.quotes[k] || {}).high) || 0;
+  /* 오늘 고가를 시세와 avg.json 에서도 받아 둔다 — 화면을 늦게 열어도 그날 고점이 바로 잡힌다(2026-12-01) */
+  const avHi = Number(((AVG && AVG[(T[k] && T[k].sym) || '']) || {}).hi) || 0;
+  const qh = Math.max(Number((S.quotes[k] || {}).high) || 0, avHi);
   if (qh > (rec.h || 0)) { rec.h = qh; m[k] = rec; try { localStorage.setItem(HI_KEY, JSON.stringify(m)); } catch (e) {} }
   if (p > (rec.h || 0)) {
     rec.h = p; m[k] = rec;
@@ -1834,9 +1835,11 @@ function paint() {
       dns = dnArr.map(x => ({ p: Number(x), l: '' }));
     }
   }
-  /* 자리 목록도, 표에 남은 값도 없으면 시세에서 기본 자리를 잡는다 — 오늘 새로 넣은 종목(2026-12-01) */
+  /* 자리 목록도, 표에 남은 값도 없으면 시세·avg.json 에서 기본 자리를 잡는다 — 오늘 새로 넣은 종목(2026-12-01) */
   if (!up && !dns.length && q) {
-    const qh2 = Number(q.high), pc2 = Number(q.prevClose);
+    const av0 = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
+    const qh2 = Number(q.high) || Number(av0 && av0.hi) || 0;
+    const pc2 = Number(q.prevClose) || Number(av0 && av0.pc) || 0;
     if (qh2 > q.price) up = { p: qh2, l: '' };
     if (pc2 > 0 && pc2 < q.price) dns = [{ p: pc2, l: '' }];
   }
@@ -2107,7 +2110,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201042500';
+  const BUILD = '20261201043000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

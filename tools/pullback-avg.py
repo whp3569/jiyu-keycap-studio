@@ -58,8 +58,14 @@ def main():
         # 기준가 = 최근 10거래일 종가 평균(오늘 봉 제외, 서버 PosLevels 와 같은 정의)
         closes = [x["c"] for x in b[:-1] if x.get("c")]
         ref = round(statistics.mean(closes[-DAYS:]), 4) if closes else None
+        hi = round(b[-1]["h"], 4) if b else None
+        lo = round(b[-1]["l"], 4) if b else None
+        pc = round(b[-2]["c"], 4) if len(b) >= 2 and b[-2].get("c") else None
         res["sym"][s] = {
             "ref": ref,
+            "hi": hi,
+            "lo": lo,
+            "pc": pc,
             "avg": round(statistics.mean(drops), 2),
             "med": round(statistics.median(drops), 2),
             "n": len(drops),
