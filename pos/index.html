@@ -624,22 +624,22 @@ async function quotesYahoo() {
   const base = S.priceProxy;
   if (!base) return false;
   const ks = Object.keys(T);
-  const got = await Promise.all(ks.map(async (k) => {
-    try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 8000);
-      const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&sym=' + encodeURIComponent(T[k].sym);
-      const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(timer);
-      if (!r.ok) return null;
-      const j = await r.json();
-      return (j && j.ok) ? j : null;
-    } catch (e) { return null; }
-  }));
+  /* 네 종목을 한 번에 받는다 — 앱스크립트를 네 번 부르면 동시 실행 한도·콜드스타트로 일부가 늦는다 */
+  let data = null;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&syms=' + encodeURIComponent(ks.map(k => T[k].sym).join(','));
+    const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(timer);
+    if (r.ok) data = await r.json();
+  } catch (e) { data = null; }
+  const list = (data && data.ok && data.list) ? data.list : null;
   let ok = 0;
-  ks.forEach((k, i) => {
-    const j = got[i], prev = S.quotes[k];
-    if (!j) { if (prev) prev.delayed = true; return; }        /* 실패 → 직전 값 유지 + 지연 */
+  ks.forEach((k) => {
+    const j = list ? list[T[k].sym] : null;
+    const prev = S.quotes[k];
+    if (!j || !j.ok) { if (prev) prev.delayed = true; return; }   /* 실패 → 직전 값 유지 + 지연 */
     const reg = (j.regular != null && isFinite(Number(j.regular))) ? Number(j.regular) : null;
     const full = (j.fullday != null && isFinite(Number(j.fullday))) ? Number(j.fullday) : null;
     const price = (full != null ? full : reg);
