@@ -18,7 +18,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;flex-wrap:nowrap;gap:0 6px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px;padding-right:73px}
+.credit{display:flex;align-items:center;flex-wrap:nowrap;gap:0 6px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
 .credit #ctext{flex:0 0 auto;white-space:nowrap;font-size:10.5px;color:#98A1AE}
@@ -1886,7 +1886,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201000539';
+  const BUILD = '20261201000855';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
