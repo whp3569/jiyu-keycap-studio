@@ -905,7 +905,7 @@ function spareSoon() {
             const dq = base ? (Number(it.last) / base - 1) * 100 : 0;
             el.textContent = num(it.last, decOf(Number(it.last)))
               + (it.lastAt ? ' · ' + kstHHMM(Date.parse(it.lastAt)) : '')
-              + (base && Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
+              + (base && Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : '')
               + (it.stale ? ' · 이전 값' : '');
             el.style.display = '';
           }
