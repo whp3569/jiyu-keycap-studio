@@ -264,6 +264,8 @@ tr.rejrow td{background:#FFF8F7}
       </div>
     </div>
     <p class="sub" id="sub">불러오는 중</p>
+    <!-- 우회 서버 값 전용 줄: 다른 그리기가 덮어써도 지워지지 않게 따로 둔다 -->
+    <p class="sub spare" id="spareline" style="display:none"></p>
 
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
@@ -893,6 +895,20 @@ function spareSoon() {
       if (it && it.ok && it.last != null && isFinite(Number(it.last))) {
         S.spare[sel] = { last: Number(it.last), at: it.lastAt ? Date.parse(it.lastAt) : null,
           stale: !!it.stale, src: it.src || '' };
+        /* 전용 줄에 바로 쓴다 — 다른 그리기와 상관없이 남는다 */
+        try {
+          const el = document.getElementById('spareline');
+          if (el) {
+            const q0 = S.quotes[sel] || {};
+            const base = (q0.last != null && q0.last > 0) ? q0.last : q0.price;
+            const dq = base ? (Number(it.last) / base - 1) * 100 : 0;
+            el.textContent = '우회 ' + num(it.last, decOf(Number(it.last)))
+              + (it.lastAt ? ' · ' + kstHHMM(Date.parse(it.lastAt)) : '')
+              + (base && Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
+              + (it.stale ? ' · 이전 값' : '');
+            el.style.display = '';
+          }
+        } catch (e) {}
       } else { delete S.spare[sel]; }
     })
     .catch(() => {})
