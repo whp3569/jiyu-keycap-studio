@@ -999,6 +999,8 @@ async function hardRefresh() {
   if (wasView && user) show('view');
   forceNext = false;
   b.disabled = false; b.classList.remove('busy');
+  hitCountSoon();
+  hitCount(true);      /* 새로고침도 방문으로 센다 — 30초 안이면 위 함수가 알아서 한 번으로 막는다 */
   note.textContent = '새로고침 · ' + hhmmNow() + ' 갱신';
   note.classList.remove('hide');
 }
