@@ -110,6 +110,10 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .wtbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
 .wtbl td.en{font-weight:700;letter-spacing:-.2px}
 .wtbl td.say{color:#6B7583;font-size:11.5px}
+.rj,.nr{font-style:normal;display:inline-block;margin:2px 0 0 3px;padding:1px 5px;border-radius:6px;font-size:9px;font-weight:800}
+.rj{color:#B42318;background:#FEF3F2;border:1px solid #F5C9C5}
+.nr{color:#5A6472;background:#F2F4F7;border:1px solid #E4E7EC}
+tr.rejrow td{background:#FFF8F7}
 </style>
 </head>
 <body>
@@ -185,7 +189,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </div>
     <p class="mnote hide" id="mnote"></p>
 
-    <details id="logbox">
+    <details id="logbox" open>
       <summary id="logsum">최근 기록</summary>
       <p class="note" id="logstat" style="margin:6px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
       <p class="note" id="logstats" style="margin:3px 0 0"></p>
@@ -355,8 +359,19 @@ async function readDoc(path, tok) {
       p: dbl(v.mapValue.fields.p || {}), l: (v.mapValue.fields.l || {}).stringValue || '',
       k: (v.mapValue.fields.k || {}).stringValue || 'up'
     })) : [];
+    const lg = f.log && f.log.arrayValue ? (f.log.arrayValue.values || []).map(v => {
+      const m = (v.mapValue && v.mapValue.fields) || {};
+      const g = (k) => (m[k] || {}).stringValue || '';
+      const n = (k) => (m[k] && (m[k].doubleValue !== undefined || m[k].integerValue !== undefined))
+        ? Number(m[k].doubleValue !== undefined ? m[k].doubleValue : m[k].integerValue) : null;
+      return { t: g('t'), ss: g('ss'), p: n('p'), pct: n('pct'), up: n('up'),
+        dn: [n('d1'), n('d2')].filter(x => x), near: n('near'), rej: n('rej'), pub: true };
+    }) : [];
+    const mf = f.man && f.man.mapValue ? (f.man.mapValue.fields || {}) : null;
+    const man = mf ? { p: dbl(mf.p || {}), at: (mf.at || {}).stringValue || '',
+      iso: (mf.iso || {}).stringValue || '', ss: (mf.ss || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
-      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels };
+      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg };
   } catch (e) { return null; }
 }
 
@@ -453,9 +468,13 @@ function logRow(k) {
   try { rows = JSON.parse(localStorage.getItem(logKey(k)) || '[]'); } catch (e) {}
   const last = rows[rows.length - 1];
   if (last && last.t === t && last.p === q.price) return;
+  const nearLv = (upL && q.price < upL.p && q.price >= upL.p * 0.995) ? upL.p : null;
+  let rej = null;
+  if (last && last.near && q.price < last.near * 0.995) rej = last.near;
   rows.push({ t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100,
               src: q.src || 'auto', ss: q.ss || autoSess(q.sess),
-              up: upL ? upL.p : null, dn: dnL.map(x => x.p) });
+              up: upL ? upL.p : null, dn: dnL.map(x => x.p),
+              near: nearLv, rej: rej });
   if (rows.length > 240) rows = rows.slice(-240);
   try { localStorage.setItem(logKey(k), JSON.stringify(rows)); } catch (e) {}
 }
@@ -464,6 +483,12 @@ function loadTabLogs() {
   if (sel === 'eng') return;
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(sel)) || '[]'); } catch (e) {}
+  const plog = ((S.pubs[sel] || {}).log || []).filter(r => r && r.p);
+  if (plog.length) {
+    const seen = new Set(plog.map(r => r.t + '|' + r.p));
+    rows = plog.slice().reverse().concat(rows.filter(r => !seen.has(r.t + '|' + r.p)))
+      .sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+  }
   const body = $('logbody');
   const shown = S.logAll ? rows.slice(-60) : rows.slice(-20);
   $('more').classList.toggle('hide', rows.length <= 20);
@@ -471,16 +496,18 @@ function loadTabLogs() {
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
     const sig = (r.up ? num(r.up, r.up < 1 ? 3 : 2) : '—') + ' / ' + ((r.dn || []).map(x => num(x, x < 1 ? 3 : 2)).join(' ') || '—');
-    return `<tr><td>${r.t}</td><td class="ss">${r.ss || sessLabel(r)}</td><td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
-      + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td><td class="${c}">${sig}</td></tr>`;
+    const mk = r.rej ? `<i class="rj">${num(r.rej, r.rej < 1 ? 3 : 2)} \ub9c9\ud798</i>`
+      : r.near ? `<i class="nr">${num(r.near, r.near < 1 ? 3 : 2)} \uadfc\uc811</i>` : '';
+    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td class="ss">${r.ss || sessLabel(r)}</td><td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
+      + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td><td class="${c}">${sig}${mk}</td></tr>`;
   }).join('');
   const today = new Date().toISOString().slice(0, 10);
   const stats = rows.filter(r => r.t);
   if (stats.length) {
     const hi = stats.reduce((a, b) => b.pct > a.pct ? b : a);
     const lo = stats.reduce((a, b) => b.pct < a.pct ? b : a);
-    $('logstats').textContent = `오늘(이 기기 기록 ${stats.length}줄) 기준가 대비 최고 ${num(hi.pct)}% ${hi.t} · 최저 ${num(lo.pct)}% ${lo.t}`;
-  } else { $('logstats').textContent = '이 기기에 기록이 아직 없어요.'; }
+    $('logstats').textContent = `오늘(기록 ${stats.length}줄) 기준가 대비 최고 ${num(hi.pct)}% ${hi.t} · 최저 ${num(lo.pct)}% ${lo.t}`;
+  } else { $('logstats').textContent = '기록이 아직 없어요.'; }
   $('logsum').textContent = '최근 기록 ' + Math.min(rows.length, S.logAll ? 60 : 20) + '줄 (탭별)' + (rows.length > 20 ? ' · 전체 ' + rows.length + '줄' : '');
 }
 
@@ -507,7 +534,9 @@ function loadManual() {
   }
 }
 function cur(k) {
-  const q = S.quotes[k], m = S.manual[k];
+  const q = S.quotes[k], pm = (S.pubs[k] || {}).man || null, lm = S.manual[k];
+  const tOf = (x) => (x && x.iso ? new Date(x.iso).getTime() : 0);
+  const m = tOf(lm) >= tOf(pm) ? lm : (pm && pm.p ? pm : lm);
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
   const manualAt = m.iso ? new Date(m.iso).getTime() : 0;
   if (!q) return { price: m.p, sess: '직접 입력', date: '', src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
