@@ -1029,9 +1029,12 @@ function sigOf(k, q, ref) {
   const spread = (ask - bid) / mid * 100;       /* 호가 벌어짐(%) */
   const T = Math.max(T0, 1.5 * spread);         /* 이 정도 움직여야 신호로 본다 */
   const d = (mid / ref - 1) * 100;              /* 기준가 대비(%) — 음수면 매수 쪽 */
-  const f = Math.min(1, Math.abs(d) / T);       /* 임계값 대비 얼마나 왔는가 */
+  /* 거리 판정(f)은 기본 임계값(T0)만 본다. 스프레드가 크다고 T 를 키우면
+     프리마켓·오버나이트에서 괴리가 커도 전부 중립이 된다(2026-11-30 실사용 지적).
+     스프레드는 아래 감점으로만 반영한다. */
+  const f = Math.min(1, Math.abs(d) / T0);      /* 기본 임계값 대비 얼마나 왔는가 */
   const E = d >= 0 ? S.sigEdge.sell : S.sigEdge.buy;
-  const costFrac = Math.min(0.5, spread / T);   /* 벌어진 호가만큼 점수 깎기 */
+  const costFrac = Math.min(0.5, spread / T0);  /* 벌어진 호가만큼 점수 깎기 */
   let g = E * f * (1 - costFrac);
   const qt = q.q ? qTime(q.q) : 0;
   const ageMin = qt ? (Date.now() - qt) / 60000 : 0;
