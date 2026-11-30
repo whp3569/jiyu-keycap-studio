@@ -1127,7 +1127,7 @@ async function hitCount(mayCount) {
   let skip = !mayCount;
   try {
     const at = Number(localStorage.getItem(PV_KEY) || 0);
-    if (mayCount && at > 0 && (Date.now() - at) < 5 * 1000) skip = true;
+    if (mayCount && at > 0 && (Date.now() - at) < 30 * 1000) skip = true;   /* 30초 안에 또 열면 한 번으로 */
   } catch (e) {}
   try {
     const hp = S.hitProxy || S.priceProxy;
