@@ -1502,7 +1502,7 @@ function paint() {
   $('refnote').textContent = !ref ? '기준가를 넣어 주세요.'
     : pub.refPrev ? '새 값을 못 받아서 예전 기준가를 쓰고 있어요'
     : pub.mode === 'manual' ? '직접 넣은 기준가예요 · 자동 계산은 멈춤'
-    : (atTxt ? '2주 평균값이에요 · ' + atTxt + ' 계산' : '2주 평균으로 계산한 기준가예요');
+    : (atTxt ? '최근 10거래일 종가 평균이에요 · ' + atTxt + ' 계산' : '최근 10거래일 종가 평균이에요');
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
