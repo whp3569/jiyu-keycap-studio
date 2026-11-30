@@ -46,7 +46,9 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   padding:0 0 11px;margin:0 0 12px;border-bottom:1px solid var(--ink)}
 .doc .brand b{font-size:12.5px;letter-spacing:1.2px;font-weight:800}
 .doc .brand span{font-size:9px;letter-spacing:1.6px;color:var(--faint);font-weight:700}
-.doc .who{font-size:11px;line-height:1.85;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s2)}
+.doc .who{font-size:11px;line-height:1.85;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s2);display:grid;grid-template-columns:64px 1fr;column-gap:8px;align-items:baseline}
+.doc .who span{display:block}
+.doc .who b{font-weight:600;color:var(--ink)}
 .doc .who b{color:var(--ink2);font-weight:700}
 .doc .who b.ph{color:#B9C1CC;font-weight:600}
 .tbl{width:100%;border-collapse:collapse}
@@ -131,7 +133,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
   <section class="doc" id="doc">
     <div class="brand"><b>PARIS STUDIO</b><span id="qdate">QUOTATION</span></div>
-    <p class="who" id="whoout">받는 분 <b class="ph">받는 분 성함</b><br>보내는 분 <b>손문희 이사</b><br>제작 담당 <b>박현욱 본부장</b> · 010-8182-3375<br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+    <div class="who" id="whoout"></div>
     <table class="tbl">
       <thead><tr><th>품목</th><th class="r">금액</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -234,13 +236,21 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
     var who = $('who').value.trim();
     var from = $('from').value.trim() || '손문희 이사';
-    $('whoout').innerHTML = '받는 분 <b></b><br>보내는 분 <b></b><br>'
-      + '제작 담당 <b>박현욱 본부장</b> · 010-8182-3375<br>'
-      + '사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
-    var bs = $('whoout').querySelectorAll('b');
-    if (who) { bs[0].textContent = who; }
-    else { bs[0].textContent = '받는 분 성함'; bs[0].className = 'ph'; }
-    bs[1].textContent = from;
+    var wo = $('whoout');
+    wo.textContent = '';
+    function line(label, value, cls) {
+      var l = document.createElement('span'); l.textContent = label;
+      var v = document.createElement('span');
+      var b = document.createElement('b'); b.className = cls || ''; b.textContent = value;
+      v.appendChild(b);
+      wo.appendChild(l); wo.appendChild(v);
+      return b;
+    }
+    line('받는 분', who || '받는 분 성함', who ? '' : 'ph');
+    line('보내는 분', from + ' · 010-5595-1463');
+    line('제작 담당', '박현욱 본부장 · 010-8182-3375');
+    line('사업자', '339-67-00629');
+    line('주소', '서울 양천구 목동중앙북로 33-20, 1층 2호');
     $('noteout').textContent = $('memo').value.trim();
   }
 
