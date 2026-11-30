@@ -1100,7 +1100,7 @@ function paintCredit() {
   const isToday = !!CRED.day && CRED.day === todayKst();
   let txt = !CRED.day ? '실행 <b>' + n + '회</b>'
     : isToday ? '오늘 실행 <b>' + n + '회</b>'
-    : CRED.day + ' 기록 · <b>' + n + '회</b>';
+    : (function(){ var d = String(CRED.day || '').split('-'); return (d.length===3 ? (+d[1]) + '월 ' + (+d[2]) + '일' : CRED.day) + ' 기록 · <b>' + n + '회</b>'; })();
   if (isToday && CRED.fails > 0) txt += ' · 실패 ' + CRED.fails + '건';
 
   /* 값이 마지막으로 들어온 때 — 사실만 적고, 늦었으면 '마지막 기록 N분 전' */
@@ -1886,7 +1886,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201000122';
+  const BUILD = '20261201000417';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
