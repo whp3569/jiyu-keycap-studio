@@ -146,8 +146,8 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </div>
 
     <div class="lv">
-      <div class="up"><span>위 자리</span><b id="upv">—</b><span id="uppct"></span></div>
-      <div class="dn"><span>아래 자리</span><b id="dnv">—</b><span id="dnpct"></span></div>
+      <div class="up"><span>뚫을 자리</span><b id="upv">—</b><span id="uppct"></span></div>
+      <div class="dn"><span>지킬 자리</span><b id="dnv">—</b><span id="dnpct"></span></div>
     </div>
 
     <p class="note" id="hi">—</p>
@@ -172,7 +172,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
       <summary id="logsum">최근 기록</summary>
       <p class="note" id="logstat" style="margin:6px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
       <p class="note" id="logstats" style="margin:3px 0 0"></p>
-      <table><thead><tr><th>시각</th><th class="ss">세션</th><th>현재가</th><th>기준가 대비</th><th class="ss">위/아래</th></tr></thead>
+      <table><thead><tr><th>시각</th><th class="ss">세션</th><th>현재가</th><th>기준가 대비</th><th class="ss">뚫을/지킬</th></tr></thead>
         <tbody id="logbody"></tbody></table>
       <button id="more" class="auto hide" type="button">더 보기</button>
     </details>
@@ -474,7 +474,7 @@ function cur(k) {
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
   const manualAt = m.iso ? new Date(m.iso).getTime() : 0;
   if (!q) return { price: m.p, sess: '직접 입력', date: '', src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
-  const stale = q.sess === '장 마감';
+  const stale = true;   // 사용자가 불러준 값을 기준으로 본다(자동 값은 참고)
   if (stale || manualAt > new Date(q.at || 0).getTime()) {
     return { price: m.p, sess: '직접 입력', date: '', high: q.high, low: q.low,
              src: 'manual', at: m.at, iso: m.iso, ss: m.ss };
@@ -566,9 +566,9 @@ function paint() {
   const dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
   const dec = (v) => num(v, v < 1 ? 3 : 2);
   $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
-  $('uppct').textContent = up && q ? num((up.p / q.price - 1) * 100) + '% 위' : '';
+  $('uppct').textContent = up && q ? '+' + num((up.p / q.price - 1) * 100) + '%' : '';
   $('dnv').textContent = dns.length ? dns.map(x => dec(x.p)).join(' / ') : '—';
-  $('dnpct').textContent = dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '% 아래' : '';
+  $('dnpct').textContent = dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '%' : '';
 
   $('hi').textContent = q && (q.high || q.low)
     ? '오늘 고 ' + num(q.high, q.price < 1 ? 3 : 2) + ' · 저 ' + num(q.low, q.price < 1 ? 3 : 2) : '';
