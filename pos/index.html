@@ -18,10 +18,10 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
+.credit{display:flex;align-items:center;flex-wrap:nowrap;gap:4px 8px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
-.credit #ctext{flex:0 1 auto;min-width:0;text-align:right}
+.credit #ctext{flex:0 1 auto;min-width:0;text-align:right;white-space:nowrap;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
 .credit .crun{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
 .credit .chits{flex:0 0 auto;white-space:nowrap;color:#98A1AE;font-size:11px}
 .credit .chits b{color:#333B47;font-weight:700}
@@ -1056,9 +1056,7 @@ function paintCredit() {
   const t = CRED.lastOk ? new Date(CRED.lastOk).getTime() : 0;
   if (t) {
     const m = Math.floor((Date.now() - t) / 60000);
-    txt += ' · ' + (m < 1 ? '방금 갱신' : m >= 10 ? '마지막 기록 ' + m + '분 전' : m + '분 전 갱신');
-  } else if (CRED.updated) {
-    txt += ' · 마지막 기록 ' + CRED.updated;
+    txt += ' · ' + (m < 1 ? '방금' : m + '분 전');
   }
 
   /* 막대 = 이 트리거가 오늘 쓴 실행 시간 / 하루 트리거 한도(기본 90분, 서버가 적은 측정값) */
@@ -1068,8 +1066,8 @@ function paintCredit() {
     const pct = Math.min(100, Math.round(min / lim * 1000) / 10);
     fill.style.width = pct + '%';
     fill.className = pct > 80 ? 'warn' : '';
-    txt += ' · <b>' + min.toFixed(1) + '분</b> / ' + lim + '분'
-      + (pct > 80 ? ' <span class="tmp">한도 임박</span>' : '');
+    txt += ' · <b>' + min.toFixed(1) + '</b>/' + lim + '분'
+      + (pct > 80 ? ' <span class="tmp">임박</span>' : '');
   } else {
     fill.style.width = '0%'; fill.className = '';
   }
