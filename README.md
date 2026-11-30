@@ -14,6 +14,7 @@
 | [`/changelog/`](https://whp3569.github.io/jiyu-keycap-studio/changelog/) | 변경 내역 | 버전별로 무엇이 바뀌었는지. `data/changelog.json`만 고치면 화면이 따라온다 |
 | [`/notes/`](https://whp3569.github.io/jiyu-keycap-studio/notes/) | 협업 노트 | 요청과 만든 것을 시각까지 남긴 타임라인. `data/notes.json`이 원본 |
 | [`/status/`](https://whp3569.github.io/jiyu-keycap-studio/status/) | 사이트 상태 | 마지막 업데이트·오늘 바뀐 것·점검 결과 |
+| [`/wait/`](https://whp3569.github.io/jiyu-keycap-studio/wait/) | 대기 명단 (매장 도구) | 팀 등록 · 번호표 인쇄(A4) · 호출(소리) · 착석 · 손님용 현황판. 저장은 그 기기에만 |
 
 페이지가 더 있다(놀이·아카데미·영업 도구 등). 주소 전체는 [`sitemap.xml`](https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml)에 있다.
 버전 표기는 `data/site.config.json` 한 곳에서 온다(각 페이지 푸터 `site-info.js`). `CHANGELOG.md`는 `python3 tools/changelog_md.py`로 `data/changelog.json`에서 생성한다.

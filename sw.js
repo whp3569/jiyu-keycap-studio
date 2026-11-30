@@ -1,7 +1,7 @@
 /* PARIS STUDIO 서비스 워커 — 앱 껍데기 캐시 + 오프라인 마지막 화면
    · 캐시 버전(CACHE)은 사이트 판 번호(SITE_VERSION)와 따로 올린다.
      사이트 내용만 바뀌면 CACHE 를 그대로 두고, 캐시 규칙이 바뀌면 여기만 올린다. */
-const CACHE = 'paris-shell-2026-11-30a';
+const CACHE = 'paris-shell-2026-11-30b';
 const OFFLINE_URL = '/jiyu-keycap-studio/cafe/';
 const SHELL = [
   '/jiyu-keycap-studio/',
@@ -13,7 +13,8 @@ const SHELL = [
   '/jiyu-keycap-studio/manifest.webmanifest',
   '/jiyu-keycap-studio/icons/icon-192.png',
   '/jiyu-keycap-studio/icons/icon-512.png',
-  '/jiyu-keycap-studio/apple-touch-icon.png'
+  '/jiyu-keycap-studio/apple-touch-icon.png',
+  '/jiyu-keycap-studio/wait/'
 ];
 
 self.addEventListener('install', (e) => {

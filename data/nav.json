@@ -1,318 +1,323 @@
 {
-  "schema": 1,
-  "updated_at": "2026-11-29",
-  "note": "사이트 지도 단일 출처. 푸터·메인 둘러보기·/links/ 가 이 파일을 읽는다. href는 사이트 루트 기준 상대 경로.",
-  "groups": [
+ "schema": 1,
+ "updated_at": "2026-11-30",
+ "note": "사이트 지도 단일 출처. 푸터·메인 둘러보기·/links/ 가 이 파일을 읽는다. href는 사이트 루트 기준 상대 경로.",
+ "groups": [
+  {
+   "id": "sales",
+   "name": "상담·계약",
+   "line": "영업할 때 먼저 쓰는 것 — 상담·계약·영업자.",
+   "items": [
     {
-      "id": "sales",
-      "name": "상담·계약",
-      "line": "영업할 때 먼저 쓰는 것 — 상담·계약·영업자.",
-      "items": [
-        {
-          "href": "contact/",
-          "name": "무료 체험 신청",
-          "desc": "부담 없이 먼저 써 보기"
-        },
-        {
-          "href": "diagnose/",
-          "name": "홈페이지 무료 진단",
-          "desc": "주소만 넣으면 4가지 점검 — 무료"
-        },
-        {
-          "href": "contract/",
-          "name": "계약서 작성",
-          "desc": "3단계로 쓰고 서명해 저장"
-        },
-        {
-          "href": "demo/",
-          "name": "매장 체험 링크",
-          "desc": "매장 이름 넣어 시연 링크 만들기"
-        },
-        {
-          "href": "partners/",
-          "name": "담당자 확인",
-          "desc": "이름·사번으로 조회"
-        },
-        {
-          "href": "badge/",
-          "name": "명함 확인",
-          "desc": "정식 등록 확인 카드"
-        },
-        {
-          "href": "partners/requests/",
-          "name": "맞춤 제작 요청",
-          "desc": "우리 매장에 맞게 만들어 달라기"
-        },
-        {
-          "href": "join/",
-          "name": "내 명함 만들기",
-          "desc": "30초 만에 명함 발급"
-        },
-        {
-          "href": "guide/sales/",
-          "name": "영업 3단계",
-          "desc": "보여 주고, 쓰고, 보내면 끝"
-        },
-        {
-          "href": "careers/",
-          "name": "영업 파트너 등록",
-          "desc": "매장을 소개하고 수익을 나눠요"
-        },
-        {
-          "href": "card/",
-          "name": "종이 명함(필요한 경우)",
-          "desc": "필요할 때만 실비로 받는 명함"
-        }
-      ]
+     "href": "contact/",
+     "name": "무료 체험 신청",
+     "desc": "부담 없이 먼저 써 보기"
     },
     {
-      "id": "store",
-      "name": "매장·구매",
-      "line": "매장에서 바로 쓰는 화면 — 통합 홈·굿즈·게시판·시연.",
-      "items": [
-        {
-          "href": "cafe/",
-          "name": "통합 홈 — 놀이·게임 전부",
-          "desc": "키캡·피아노·노래방·놀이·굿즈가 한 화면에"
-        },
-        {
-          "href": "shop/",
-          "name": "굿즈 샵",
-          "desc": "말랑이·키링 — 매장에서 고르는 작은 굿즈"
-        },
-        {
-          "href": "board/",
-          "name": "게시판",
-          "desc": "손님 한 줄 후기와 사장님 답글"
-        },
-        {
-          "href": "multicam/",
-          "name": "멀티캠",
-          "desc": "여러 화면을 한 번에 찍는 시연"
-        },
-        {
-          "href": "live/",
-          "name": "파리 라이브",
-          "desc": "라이브 클래스·촬영(준비 중)"
-        },
-        {
-          "href": "academy/",
-          "name": "아카데미",
-          "desc": "라이브·다시보기로 배우는 기술"
-        },
-        {
-          "href": "piano-school/",
-          "name": "피아노 교습소",
-          "desc": "화면 건반으로 배우는 5단계"
-        },
-        {
-          "href": "paris-data/#cctv",
-          "name": "고화질 CCTV",
-          "desc": "매장 CCTV 설치 — 500만 화소부터"
-        }
-      ]
+     "href": "diagnose/",
+     "name": "홈페이지 무료 진단",
+     "desc": "주소만 넣으면 4가지 점검 — 무료"
     },
     {
-      "id": "tools",
-      "name": "매장 도구",
-      "line": "매장에서 바로 인쇄·연습하는 것들.",
-      "items": [
-        {
-          "href": "install/",
-          "name": "앱 설치",
-          "desc": "홈 화면에 앱처럼 추가하는 순서"
-        },
-        {
-          "href": "kiosk/",
-          "name": "키오스크 연습",
-          "desc": "큰 글씨 4단계, 실제 주문 없음"
-        },
-        {
-          "href": "qr/",
-          "name": "QR 인쇄 세트",
-          "desc": "테이블·카운터에 붙이는 QR 6장"
-        }
-      ],
-      "pin": true
+     "href": "contract/",
+     "name": "계약서 작성",
+     "desc": "3단계로 쓰고 서명해 저장"
     },
     {
-      "id": "studio",
-      "name": "스튜디오",
-      "line": "사이트와 브랜드 이야기.",
-      "items": [
-        {
-          "href": "about/",
-          "name": "파리 스튜디오 소개",
-          "desc": "어떤 가게인지 1분 소개"
-        },
-        {
-          "href": "why/",
-          "name": "만든 이유",
-          "desc": "무엇을 확인하고 왜 이렇게 정했는지"
-        },
-        {
-          "href": "about/greeting/",
-          "name": "대표 인사",
-          "desc": "대표가 직접 쓴 글"
-        },
-        {
-          "href": "brand/",
-          "name": "브랜드",
-          "desc": "로고·색·타이포 기준 한 장"
-        },
-        {
-          "href": "price/",
-          "name": "제작 가격",
-          "desc": "키캡·명함 가격표"
-        },
-        {
-          "href": "products/",
-          "name": "광고 상품 보기",
-          "desc": "매장 홍보 상품과 가격"
-        },
-        {
-          "href": "notes/",
-          "name": "협업 노트",
-          "desc": "함께 만든 기록들"
-        }
-      ]
+     "href": "demo/",
+     "name": "매장 체험 링크",
+     "desc": "매장 이름 넣어 시연 링크 만들기"
     },
     {
-      "id": "ops",
-      "name": "데이터·운영",
-      "line": "숫자와 기록 — 데이터 사업·상태·변경.",
-      "items": [
-        {
-          "href": "paris-data/",
-          "name": "데이터 사업",
-          "desc": "매장 촬영에서 비식별화·AI 데이터까지."
-        },
-        {
-          "href": "insight/",
-          "name": "익명 인사이트",
-          "desc": "무엇이 쓰이는지 익명으로 세는 대시보드."
-        },
-        {
-          "href": "status/",
-          "name": "상태",
-          "desc": "무엇을 세고 무엇을 안 세는지 공개."
-        },
-        {
-          "href": "changelog/",
-          "name": "변경 내역",
-          "desc": "버전별로 무엇이 바뀌었는지."
-        },
-        {
-          "href": "links/",
-          "name": "전체 메뉴",
-          "desc": "모든 페이지 한눈에"
-        },
-        {
-          "href": "en/",
-          "name": "English",
-          "desc": "영문 소개 — 작은 가게의 얼굴을 만듭니다."
-        }
-      ]
+     "href": "partners/",
+     "name": "담당자 확인",
+     "desc": "이름·사번으로 조회"
     },
     {
-      "id": "legal",
-      "name": "영문·약관",
-      "line": "영문 4장과 법적 고지.",
-      "items": [
-        {
-          "href": "en/about/",
-          "name": "About (EN)",
-          "desc": "영문 소개."
-        },
-        {
-          "href": "en/brand/",
-          "name": "Brand (EN)",
-          "desc": "영문 브랜드 가이드."
-        },
-        {
-          "href": "en/data/",
-          "name": "Data (EN)",
-          "desc": "영문 데이터 사업 소개."
-        },
-        {
-          "href": "privacy/",
-          "name": "개인정보처리방침",
-          "desc": "무엇을 받고 얼마나 보관하는지."
-        },
-        {
-          "href": "terms/",
-          "name": "이용약관",
-          "desc": "사이트와 명함 신청 이용 조건."
-        },
-        {
-          "href": "credits/",
-          "name": "사진·글 사용 안내",
-          "desc": "가져다 써도 되는 범위"
-        }
-      ]
+     "href": "badge/",
+     "name": "명함 확인",
+     "desc": "정식 등록 확인 카드"
     },
     {
-      "id": "lines",
-      "name": "놀이 마당",
-      "line": "키캡·피아노·노래방·윷놀이·오목·사다리 — 심심할 때 바로 꺼내는 것들.",
-      "explore": false,
-      "items": [
-        {
-          "href": "event/",
-          "name": "이벤트",
-          "desc": "포인트로 말랑이 한 개 — 12/5 20:00까지"
-        },
-        {
-          "href": "yut/",
-          "name": "윷놀이",
-          "desc": "한 기기에서 2~4명, 말 4개"
-        },
-        {
-          "href": "omok/",
-          "name": "오목",
-          "desc": "15×15, 둘이 번갈아 한 판"
-        },
-        {
-          "href": "ladder/",
-          "name": "사다리게임",
-          "desc": "밥 사기·당번, 이름 2~8명"
-        },
-        {
-          "href": "keycap/",
-          "name": "말랑 키캡",
-          "desc": "책상 위 작은 말랑이, 키캡"
-        },
-        {
-          "href": "piano/",
-          "name": "파리 피아노",
-          "desc": "카페 피아노로 박자 맞추기"
-        },
-        {
-          "href": "karaoke/",
-          "name": "파리 노래방",
-          "desc": "곡을 찾아 반주기로 한 곡"
-        },
-        {
-          "href": "contest/",
-          "name": "게임 공모전",
-          "desc": "우리 가게를 게임으로, 출품 접수"
-        },
-        {
-          "href": "clover/",
-          "name": "파리 클로버",
-          "desc": "공모전 예시 작품 · 클로버 다마고치"
-        },
-        {
-          "href": "candy/",
-          "name": "과자성 방탈출",
-          "desc": "지유가 만든 5분 방탈출"
-        },
-        {
-          "href": "wallpaper/",
-          "name": "배경화면",
-          "desc": "말랑 키캡 배경화면 무료 4종"
-        }
-      ]
+     "href": "partners/requests/",
+     "name": "맞춤 제작 요청",
+     "desc": "우리 매장에 맞게 만들어 달라기"
+    },
+    {
+     "href": "join/",
+     "name": "내 명함 만들기",
+     "desc": "30초 만에 명함 발급"
+    },
+    {
+     "href": "guide/sales/",
+     "name": "영업 3단계",
+     "desc": "보여 주고, 쓰고, 보내면 끝"
+    },
+    {
+     "href": "careers/",
+     "name": "영업 파트너 등록",
+     "desc": "매장을 소개하고 수익을 나눠요"
+    },
+    {
+     "href": "card/",
+     "name": "종이 명함(필요한 경우)",
+     "desc": "필요할 때만 실비로 받는 명함"
     }
-  ]
+   ]
+  },
+  {
+   "id": "store",
+   "name": "매장·구매",
+   "line": "매장에서 바로 쓰는 화면 — 통합 홈·굿즈·게시판·시연.",
+   "items": [
+    {
+     "href": "cafe/",
+     "name": "통합 홈 — 놀이·게임 전부",
+     "desc": "키캡·피아노·노래방·놀이·굿즈가 한 화면에"
+    },
+    {
+     "href": "shop/",
+     "name": "굿즈 샵",
+     "desc": "말랑이·키링 — 매장에서 고르는 작은 굿즈"
+    },
+    {
+     "href": "board/",
+     "name": "게시판",
+     "desc": "손님 한 줄 후기와 사장님 답글"
+    },
+    {
+     "href": "multicam/",
+     "name": "멀티캠",
+     "desc": "여러 화면을 한 번에 찍는 시연"
+    },
+    {
+     "href": "live/",
+     "name": "파리 라이브",
+     "desc": "라이브 클래스·촬영(준비 중)"
+    },
+    {
+     "href": "academy/",
+     "name": "아카데미",
+     "desc": "라이브·다시보기로 배우는 기술"
+    },
+    {
+     "href": "piano-school/",
+     "name": "피아노 교습소",
+     "desc": "화면 건반으로 배우는 5단계"
+    },
+    {
+     "href": "paris-data/#cctv",
+     "name": "고화질 CCTV",
+     "desc": "매장 CCTV 설치 — 500만 화소부터"
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "name": "매장 도구",
+   "line": "매장에서 바로 인쇄·연습하는 것들.",
+   "items": [
+    {
+     "href": "wait/",
+     "name": "대기 명단",
+     "desc": "번호표 인쇄·손님 현황판"
+    },
+    {
+     "href": "install/",
+     "name": "앱 설치",
+     "desc": "홈 화면에 앱처럼 추가하는 순서"
+    },
+    {
+     "href": "kiosk/",
+     "name": "키오스크 연습",
+     "desc": "큰 글씨 4단계, 실제 주문 없음"
+    },
+    {
+     "href": "qr/",
+     "name": "QR 인쇄 세트",
+     "desc": "테이블·카운터에 붙이는 QR 6장"
+    }
+   ],
+   "pin": true
+  },
+  {
+   "id": "studio",
+   "name": "스튜디오",
+   "line": "사이트와 브랜드 이야기.",
+   "items": [
+    {
+     "href": "about/",
+     "name": "파리 스튜디오 소개",
+     "desc": "어떤 가게인지 1분 소개"
+    },
+    {
+     "href": "why/",
+     "name": "만든 이유",
+     "desc": "무엇을 확인하고 왜 이렇게 정했는지"
+    },
+    {
+     "href": "about/greeting/",
+     "name": "대표 인사",
+     "desc": "대표가 직접 쓴 글"
+    },
+    {
+     "href": "brand/",
+     "name": "브랜드",
+     "desc": "로고·색·타이포 기준 한 장"
+    },
+    {
+     "href": "price/",
+     "name": "제작 가격",
+     "desc": "키캡·명함 가격표"
+    },
+    {
+     "href": "products/",
+     "name": "광고 상품 보기",
+     "desc": "매장 홍보 상품과 가격"
+    },
+    {
+     "href": "notes/",
+     "name": "협업 노트",
+     "desc": "함께 만든 기록들"
+    }
+   ]
+  },
+  {
+   "id": "ops",
+   "name": "데이터·운영",
+   "line": "숫자와 기록 — 데이터 사업·상태·변경.",
+   "items": [
+    {
+     "href": "paris-data/",
+     "name": "데이터 사업",
+     "desc": "매장 촬영에서 비식별화·AI 데이터까지."
+    },
+    {
+     "href": "insight/",
+     "name": "익명 인사이트",
+     "desc": "무엇이 쓰이는지 익명으로 세는 대시보드."
+    },
+    {
+     "href": "status/",
+     "name": "상태",
+     "desc": "무엇을 세고 무엇을 안 세는지 공개."
+    },
+    {
+     "href": "changelog/",
+     "name": "변경 내역",
+     "desc": "버전별로 무엇이 바뀌었는지."
+    },
+    {
+     "href": "links/",
+     "name": "전체 메뉴",
+     "desc": "모든 페이지 한눈에"
+    },
+    {
+     "href": "en/",
+     "name": "English",
+     "desc": "영문 소개 — 작은 가게의 얼굴을 만듭니다."
+    }
+   ]
+  },
+  {
+   "id": "legal",
+   "name": "영문·약관",
+   "line": "영문 4장과 법적 고지.",
+   "items": [
+    {
+     "href": "en/about/",
+     "name": "About (EN)",
+     "desc": "영문 소개."
+    },
+    {
+     "href": "en/brand/",
+     "name": "Brand (EN)",
+     "desc": "영문 브랜드 가이드."
+    },
+    {
+     "href": "en/data/",
+     "name": "Data (EN)",
+     "desc": "영문 데이터 사업 소개."
+    },
+    {
+     "href": "privacy/",
+     "name": "개인정보처리방침",
+     "desc": "무엇을 받고 얼마나 보관하는지."
+    },
+    {
+     "href": "terms/",
+     "name": "이용약관",
+     "desc": "사이트와 명함 신청 이용 조건."
+    },
+    {
+     "href": "credits/",
+     "name": "사진·글 사용 안내",
+     "desc": "가져다 써도 되는 범위"
+    }
+   ]
+  },
+  {
+   "id": "lines",
+   "name": "놀이 마당",
+   "line": "키캡·피아노·노래방·윷놀이·오목·사다리 — 심심할 때 바로 꺼내는 것들.",
+   "explore": false,
+   "items": [
+    {
+     "href": "event/",
+     "name": "이벤트",
+     "desc": "포인트로 말랑이 한 개 — 12/5 20:00까지"
+    },
+    {
+     "href": "yut/",
+     "name": "윷놀이",
+     "desc": "한 기기에서 2~4명, 말 4개"
+    },
+    {
+     "href": "omok/",
+     "name": "오목",
+     "desc": "15×15, 둘이 번갈아 한 판"
+    },
+    {
+     "href": "ladder/",
+     "name": "사다리게임",
+     "desc": "밥 사기·당번, 이름 2~8명"
+    },
+    {
+     "href": "keycap/",
+     "name": "말랑 키캡",
+     "desc": "책상 위 작은 말랑이, 키캡"
+    },
+    {
+     "href": "piano/",
+     "name": "파리 피아노",
+     "desc": "카페 피아노로 박자 맞추기"
+    },
+    {
+     "href": "karaoke/",
+     "name": "파리 노래방",
+     "desc": "곡을 찾아 반주기로 한 곡"
+    },
+    {
+     "href": "contest/",
+     "name": "게임 공모전",
+     "desc": "우리 가게를 게임으로, 출품 접수"
+    },
+    {
+     "href": "clover/",
+     "name": "파리 클로버",
+     "desc": "공모전 예시 작품 · 클로버 다마고치"
+    },
+    {
+     "href": "candy/",
+     "name": "과자성 방탈출",
+     "desc": "지유가 만든 5분 방탈출"
+    },
+    {
+     "href": "wallpaper/",
+     "name": "배경화면",
+     "desc": "말랑 키캡 배경화면 무료 4종"
+    }
+   ]
+  }
+ ]
 }

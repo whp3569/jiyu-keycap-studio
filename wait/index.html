@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko" data-notabs>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF4EA">
+<title>매장 대기 명단 · 번호표 — PARIS STUDIO</title>
+<meta name="description" content="카운터에서 쓰는 대기 명단. 팀을 등록하고 번호표를 인쇄하며, 손님에게 보여 주는 현황판까지 한 화면에서. 입력한 내용은 이 기기에만 저장됩니다.">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/paris-ui.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;background:var(--ps-cream);color:var(--ps-ink);
+ font-family:var(--ps-font-body);font-size:15px;line-height:var(--ps-lh-b);letter-spacing:-.2px;word-break:keep-all;
+ background-image:radial-gradient(720px 420px at 88% -8%, rgba(255,236,214,.75), transparent 62%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.5px;line-height:1.25}
+p{margin:0}
+:focus-visible{outline:2px solid var(--ps-deep);outline-offset:2px;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 96px}
+
+/* 상단 */
+.top{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;gap:10px;padding:12px 0 4px;font-size:12px}
+.top a{color:var(--ps-deep);font-weight:800}
+.top .sp{margin-left:auto;display:flex;gap:6px}
+.top .sp a{min-height:44px;display:inline-flex;align-items:center;padding:0 10px;border-radius:10px;
+ border:1px solid var(--ps-line);background:var(--ps-paper);font-size:11.5px;color:var(--ps-ink2)}
+
+/* 머리 */
+.head{padding:16px 0 0}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--ps-deep)}
+h1{font-size:28px;margin:8px 0 6px}
+@media (min-width:760px){h1{font-size:34px}}
+.lead{font-size:13.5px;color:var(--ps-ink2);max-width:56ch}
+
+/* 요약 */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sum div{background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:14px;padding:10px 12px;min-width:0}
+.sum b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:24px;line-height:1.15;color:var(--ps-deep)}
+.sum span{display:block;font-size:10.5px;color:var(--ps-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 등록 */
+.card{margin-top:16px;background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:14px;padding:16px}
+.card h2{font-size:17px}
+.card .hint{font-size:11.5px;color:var(--ps-dim);margin-top:2px}
+.form{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.lab{display:block;font-size:11px;font-weight:800;color:var(--ps-dim);margin-bottom:4px}
+.sizeline{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+input[type=text]{width:100%;height:48px;border:1px solid var(--ps-line2);border-radius:12px;background:#fff;
+ padding:0 12px;font:inherit;font-size:15px;color:var(--ps-ink)}
+input[type=text]::placeholder{color:#B4A2AC}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.sizes button{width:42px;height:48px;border-radius:12px;border:1px solid var(--ps-line2);background:#fff;
+ font-weight:800;font-size:15px;color:var(--ps-ink2);font-variant-numeric:tabular-nums}
+.sizes button[aria-pressed="true"]{background:var(--ps-deep);border-color:var(--ps-deep);color:#fff}
+@media (max-width:430px){.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.sizes button{width:auto}}
+.add{height:48px;border-radius:12px;background:var(--ps-deep);color:#fff;font-weight:800;font-size:15px;padding:0 22px;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin-left:auto}
+@media (max-width:619px){.add{width:100%;margin-left:0}.sizeline{display:block}.sizeline>div{width:100%}}
+.add:active{transform:translateY(1px)}
+.switchline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ps-dim);margin-top:10px;flex-wrap:wrap}
+.switchline input{width:18px;height:18px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pick button{height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--ps-line);background:#fff;font-size:11.5px;font-weight:800;color:var(--ps-ink2)}
+
+/* 목록 */
+.list{margin-top:16px;list-style:none;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+ background:var(--ps-paper);border:1px solid var(--ps-line);border-radius:14px;padding:10px 12px}
+.row.next{border-color:var(--ps-rose);box-shadow:0 0 0 2px rgba(180,87,122,.10)}
+.row.called{border-color:var(--ps-deep);background:#FFF3F7}
+.no{width:52px;height:52px;border-radius:14px;background:#F6ECF1;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;color:var(--ps-deep);flex:none}
+.no b{font-family:var(--ps-font-display);font-weight:400;font-size:23px;line-height:1}
+.no span{font-size:8.5px;font-weight:800;letter-spacing:.04em;color:var(--ps-dim);margin-top:2px}
+.row.next .no,.row.called .no{background:var(--ps-deep);color:#fff}
+.row.next .no span,.row.called .no span{color:rgba(255,255,255,.75)}
+.who{min-width:0}
+.who b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;font-size:11.5px;color:var(--ps-dim);margin-top:1px;font-variant-numeric:tabular-nums}
+.who .st{font-weight:800;color:var(--ps-deep)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts button{min-height:44px;min-width:44px;border-radius:11px;padding:0 12px;font-size:12.5px;font-weight:800;
+ border:1px solid var(--ps-line2);background:#fff;color:var(--ps-ink2)}
+.acts .call{background:var(--ps-deep);border-color:var(--ps-deep);color:#fff}
+.acts .seat{background:#F1F7F3;border-color:#BFD9CB;color:#2F5D4A}
+.acts .x{color:var(--ps-dim);padding:0;width:44px;font-size:16px}
+.acts .ticketb{color:var(--ps-deep);white-space:nowrap}
+@media (max-width:520px){
+ .row{grid-template-columns:auto 1fr;row-gap:8px}
+ .acts{grid-column:1 / -1;justify-content:stretch}
+ .acts button{flex:1 1 0}
+ .acts .x{flex:0 0 52px}
+}
+
+/* 빈 상태 */
+.empty{margin-top:16px;border:1px dashed var(--ps-line2);border-radius:14px;background:rgba(255,255,255,.55);
+ padding:22px 16px;text-align:center}
+.empty .em{font-size:30px;line-height:1}
+.empty b{display:block;font-size:14px;margin-top:6px}
+.empty p{font-size:12px;color:var(--ps-dim);margin-top:4px}
+
+/* 안내 */
+.note{margin-top:16px;background:#FFFDF3;border:1px solid #EBDCB8;border-radius:12px;padding:11px 13px;
+ font-size:11.5px;color:#6B5A2A;line-height:1.7}
+.note b{color:#4A3D14}
+.warn{margin-top:12px;background:#FFF4F1;border:1px solid #F0CDBD;border-radius:12px;padding:10px 12px;
+ font-size:11.5px;color:#7A3B25}
+.foot{margin-top:18px;font-size:11.5px;color:var(--ps-dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.foot a{font-weight:800;color:var(--ps-deep)}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+ background:#2B1D24;color:#fff;border-radius:999px;padding:10px 16px;font-size:12.5px;font-weight:700;
+ display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 160ms,transform 160ms;z-index:60;
+ max-width:calc(100vw - 24px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{color:#FFD9E6;font-weight:800;text-decoration:underline;font-size:12.5px;min-height:28px}
+
+/* 현황판 — 손님에게 보여 주는 화면 */
+.board{position:fixed;inset:0;z-index:80;background:#2B1D24;color:#FBF4EA;display:none;
+ padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+body.boardon{overflow:hidden}
+body.boardon .board{display:flex;flex-direction:column;gap:14px}
+.board .b-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#E7CBD6}
+.board .b-top b{color:#FBF4EA;font-size:15px}
+.board .b-top .clk{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;color:#FBF4EA;font-size:16px}
+.board .b-top button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(251,244,234,.35);
+ color:#FBF4EA;font-size:12.5px;font-weight:800}
+.board h2{font-family:var(--ps-font-display);font-weight:400;font-size:30px;line-height:1.1;color:#FBF4EA}
+.board .b-sub{font-size:13px;color:#D9BCC8;margin-top:-6px}
+.b-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#B4577A;border:1px solid #D08BA4;
+ border-radius:22px;padding:16px 22px}
+.b-hero span{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;color:#FFE3EC}
+.b-hero strong{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:clamp(72px,14vw,120px);
+ line-height:.95;color:#FFFDF8}
+.b-hero em{font-style:normal;font-size:18px;font-weight:800;color:#FFF1F5;margin-left:auto}
+.b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.b-card{background:rgba(251,244,234,.08);border:1px solid rgba(251,244,234,.18);border-radius:16px;padding:14px;text-align:center}
+.b-card b{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:56px;line-height:1.05;color:#FFFDF8}
+.b-card span{display:block;font-size:12px;color:#E2C4D0;margin-top:2px}
+.b-card.end b{font-size:24px;padding:16px 0;color:#FFFDF8}
+.b-end{margin-top:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:#E7CBD6}
+@media (min-width:1000px){
+ .board h2{font-size:34px}
+ .b-hero strong{font-size:150px}
+ .b-hero em{font-size:22px}
+ .b-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ .b-card b{font-size:64px}
+}
+.b-end canvas{width:84px;height:84px;background:#fff;border-radius:10px;padding:5px}
+.b-end p{max-width:34ch;line-height:1.6}
+.b-end a{color:#FBF4EA;font-weight:800;text-decoration:underline}
+
+/* 번호표 인쇄 */
+.ticket{display:none}
+body.printing .app,body.printing .board,body.printing .toast{display:none!important}
+body.printing .ticket{display:block}
+.tk{width:100mm;margin:0 auto;border:2px dashed #8F4162;border-radius:8px;padding:6mm;color:#33242C;
+ font-family:var(--ps-font-body);background:#fff}
+.tk-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+ border-bottom:1px solid #E7D9DF;padding-bottom:3mm;margin-bottom:4mm}
+.tk-h b{font-family:var(--ps-font-display);font-weight:400;font-size:15pt}
+.tk-h span{font-size:8.5pt;color:#7A6470}
+.tk-no{text-align:center;padding:2mm 0 3mm}
+.tk-no span{display:block;font-size:9.5pt;font-weight:800;color:#8F4162;letter-spacing:.1em}
+.tk-no strong{display:block;font-family:var(--ps-font-display);font-weight:400;font-size:56pt;line-height:1;color:#33242C}
+.tk-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12pt;
+ border-top:1px solid #E7D9DF;padding-top:3mm}
+.tk-row b{font-size:13pt}
+.tk-time{font-size:9.5pt;color:#7A6470;margin-top:1mm;font-variant-numeric:tabular-nums}
+.tk-qr{display:flex;align-items:center;gap:4mm;margin-top:4mm;border-top:1px solid #E7D9DF;padding-top:3mm}
+.tk-qr canvas{width:24mm;height:24mm;image-rendering:pixelated}
+.tk-qr p{font-size:9pt;line-height:1.5;color:#4A3A44}
+.tk-f{font-size:8.5pt;color:#7A6470;margin-top:4mm;text-align:center;line-height:1.6}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff!important;background-image:none!important}
+ .tk{border-color:#B4A2AC}
+ #pgExit{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body>
+<div class="app">
+<div class="wrap">
+  <div class="top">
+    <a href="../">‹ PARIS STUDIO</a>
+    <div class="sp">
+      <a href="../qr/">QR 세트</a>
+      <a href="../kiosk/">키오스크 연습</a>
+      <a href="../cafe/">카페 홈</a>
+    </div>
+  </div>
+
+  <div class="head">
+    <p class="kick">매장 도구 · 카운터</p>
+    <h1>오늘 대기 명단</h1>
+    <p class="lead">팀을 등록하면 번호표를 인쇄할 수 있고, 손님에게 보여 주는 현황판까지 이 화면 하나로 됩니다. 입력한 이름은 <b>이 기기(브라우저)에만</b> 저장되고 서버로 보내지 않아요.</p>
+  </div>
+
+  <div class="sum" aria-live="polite">
+    <div><b id="sWait">0</b><span>기다리는 팀</span></div>
+    <div><b id="sPeople">0</b><span>기다리는 인원</span></div>
+    <div><b id="sSeated">0</b><span>오늘 안내한 팀</span></div>
+  </div>
+
+  <div class="card">
+    <h2>팀 등록</h2>
+    <p class="hint">이름은 호칭으로 적어도 됩니다(예: 김 선생님, 3번 테이블). 비워 두면 '손님'으로 들어가요.</p>
+    <div class="form">
+      <div>
+        <label class="lab" for="nm">이름·호칭</label>
+        <input type="text" id="nm" maxlength="14" autocomplete="off" placeholder="예: 김 선생님">
+      </div>
+      <div class="sizeline">
+        <div>
+          <span class="lab" id="szLab">인원</span>
+          <div class="sizes" role="group" aria-labelledby="szLab" id="sizes"></div>
+        </div>
+        <button type="button" class="add" id="btnAdd">대기 등록 <span aria-hidden="true">＋</span></button>
+      </div>
+    </div>
+    <div class="switchline">
+      <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="snd" checked> 부를 때 소리로 알리기</label>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="pick" id="btnBoard" style="all:unset;cursor:pointer;font-weight:800;color:#8F4162;text-decoration:underline;font-size:12px">손님용 현황판 열기</button>
+    </div>
+  </div>
+
+  <div id="warn" class="warn" hidden>이 브라우저에서는 저장이 막혀 있어요. 새로 고침하면 명단이 사라지니 화면을 닫지 마세요.</div>
+  <div id="dayNote" class="note" hidden></div>
+
+  <ul class="list" id="list" aria-label="대기 명단"></ul>
+  <div class="empty" id="empty">
+    <div class="em" aria-hidden="true">🪑</div>
+    <b>지금은 기다리는 팀이 없어요</b>
+    <p>손님이 오면 위에서 이름과 인원을 넣고 '대기 등록'을 눌러 주세요.</p>
+  </div>
+
+  <div class="note">
+    <b>쓰는 순서</b> — ① 이름·인원 등록 ② <b>번호표 인쇄</b>해서 손님께 ③ 부를 때 <b>호출</b>(소리 안내) ④ 들어오면 <b>착석</b>.
+    맨 위 카드가 다음 차례예요. 잘못 눌렀으면 아래에 뜨는 <b>되돌리기</b>를 누르세요.
+  </div>
+
+  <div class="foot">
+    <a href="../cafe/">☕ 카페 홈</a>
+    <a href="../qr/">QR 인쇄 세트</a>
+    <a href="../kiosk/">키오스크 연습</a>
+    <span>· 실제 매장 운영용 연습 화면입니다. 전화·문자 발송은 하지 않아요.</span>
+  </div>
+</div>
+</div>
+
+<!-- 손님에게 보여 주는 현황판 -->
+<div class="board" id="board" role="dialog" aria-modal="true" aria-label="대기 현황판">
+  <div class="b-top">
+    <b>파리 목동점</b><span>지금 대기</span>
+    <span class="clk" id="bClk">--:--</span>
+    <button type="button" id="btnBoardClose">닫기 ✕</button>
+  </div>
+  <h2 id="bTitle">기다리는 팀이 없어요</h2>
+  <p class="b-sub" id="bSub">들어오시면 바로 안내해 드려요.</p>
+  <div class="b-hero" id="bHero" hidden>
+    <div><span>다음 차례</span><strong id="bNext">1</strong></div>
+    <em id="bNextSub">2명</em>
+  </div>
+  <div class="b-grid" id="bGrid"></div>
+  <div class="b-end">
+    <canvas id="bQr" width="168" height="168" role="img" aria-label="카페 홈 QR"></canvas>
+    <p>기다리는 동안 <a href="../cafe/">카페 홈</a>에서 피아노·굿즈·메뉴를 구경해 보세요.<br>QR을 찍으면 바로 열려요.</p>
+  </div>
+</div>
+
+<!-- 인쇄용 번호표 -->
+<div class="ticket" id="ticket" aria-hidden="true">
+  <div class="tk">
+    <div class="tk-h"><b>파리 목동점</b><span>08:00–21:00</span></div>
+    <div class="tk-no"><span>대기번호</span><strong id="tNo">1</strong></div>
+    <div class="tk-row"><span id="tName">손님</span><b id="tSize">2명</b></div>
+    <p class="tk-time">접수 <span id="tAt">--:--</span></p>
+    <div class="tk-qr">
+      <canvas id="tQr" width="144" height="144" role="img" aria-label="카페 홈 QR"></canvas>
+      <p>기다리는 동안<br>카페 홈 구경하기<br><b>whp3569.github.io</b></p>
+    </div>
+    <p class="tk-f">부르면 이 번호표를 보여 주세요.<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>되돌리기</button></div>
+
+<script src="../assets/qr.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'paris_wait_v1';
+  var SITE = 'https://whp3569.github.io/jiyu-keycap-studio/cafe/';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function today() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function hhmm(ms) {
+    var d = new Date(ms);
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function mins(ms) { return Math.max(0, Math.floor((Date.now() - ms) / 60000)); }
+
+  var broken = false;
+  var state = { date: today(), seq: 0, list: [], seated: [], sound: true, prev: null };
+
+  function blank() { return { date: today(), seq: 0, list: [], seated: [], sound: state.sound, prev: null }; }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { broken = true; }
+    if (broken || !raw) return;
+    var s = null;
+    try { s = JSON.parse(raw); } catch (e) { s = null; }
+    if (!s || typeof s !== 'object' || !Array.isArray(s.list)) return;
+    if (s.date === today()) {
+      state = {
+        date: s.date,
+        seq: Number(s.seq) || 0,
+        list: s.list.filter(function (p) { return p && p.no && p.at; }),
+        seated: Array.isArray(s.seated) ? s.seated : [],
+        sound: s.sound !== false,
+        prev: null
+      };
+    } else {
+      /* 날짜가 바뀌면 어제 명단은 비우고, 어제 몇 팀을 안내했는지만 한 줄 남긴다 */
+      var n = Array.isArray(s.seated) ? s.seated.length : 0;
+      var nd = document.getElementById('dayNote');
+      state = blank();
+      if (nd) {
+        nd.hidden = false;
+        nd.innerHTML = '<b>' + String(s.date || '').replace(/[<>&]/g, '') + '</b>에 안내한 <b>' + n + '팀</b> 기록을 마치고, 오늘 명단을 새로 시작했어요.';
+      }
+    }
+  }
+
+  function save() {
+    if (broken) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { broken = true; $('warn').hidden = false; }
+  }
+
+  /* ---- QR ---- */
+  function drawQr(cv, text) {
+    if (!cv || typeof qrcode !== 'function') return;
+    var m;
+    try { m = qrcode(0, 'M'); m.addData(text); m.make(); } catch (e) { return; }
+    var n = m.getModuleCount(), quiet = 4, total = n + quiet * 2;
+    var px = 240;
+    cv.width = px; cv.height = px;
+    var cell = px / total, g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, px, px);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (m.isDark(r, c)) g.fillRect(Math.floor((c + quiet) * cell), Math.floor((r + quiet) * cell), Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+
+  /* ---- 소리 ---- */
+  function speak(t) {
+    if (!state.sound || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* 소리 못 내는 기기면 조용히 넘어간다 */ }
+  }
+
+  /* ---- 토스트 ---- */
+  var toastT = null, undoT = null, undoFn = null;
+  function toast(msg, undo) {
+    $('toastMsg').textContent = msg;
+    var b = $('toastUndo');
+    if (undo) { b.hidden = false; undoFn = undo; } else { b.hidden = true; undoFn = null; }
+    $('toast').classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(hideToast, 6000);
+    clearTimeout(undoT);
+    undoT = setTimeout(function () { undoFn = null; }, 6000);
+  }
+  function hideToast() { $('toast').classList.remove('on'); }
+  $('toastUndo').addEventListener('click', function () {
+    if (typeof undoFn === 'function') { undoFn(); }
+    undoFn = null;
+    hideToast();
+  });
+
+  /* ---- 인원 선택 ---- */
+  var size = 2;
+  function renderSizes() {
+    var box = $('sizes');
+    var h = '';
+    for (var i = 1; i <= 8; i++) {
+      h += '<button type="button" data-sz="' + i + '" aria-pressed="' + (i === size) + '" aria-label="' + i + '명">' + i + '</button>';
+    }
+    box.innerHTML = h;
+  }
+  $('sizes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sz]');
+    if (!b) return;
+    size = Number(b.getAttribute('data-sz')) || 1;
+    renderSizes();
+  });
+
+  /* ---- 등록 ---- */
+  function add() {
+    var nm = ($('nm').value || '').trim().slice(0, 14) || '손님';
+    state.seq += 1;
+    var p = { no: state.seq, name: nm, size: size, at: Date.now(), calledAt: null };
+    state.list.push(p);
+    $('nm').value = '';
+    save(); render();
+    speak('대기번호 ' + p.no + '번 접수했습니다.');
+    toast(p.no + '번 · ' + p.name + ' ' + p.size + '명 등록했어요. 번호표를 인쇄할 수 있어요.');
+    return p;
+  }
+  $('btnAdd').addEventListener('click', add);
+  $('nm').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); add(); }
+  });
+
+  /* ---- 호출·착석·취소 ---- */
+  function find(no) {
+    for (var i = 0; i < state.list.length; i++) if (state.list[i].no === no) return i;
+    return -1;
+  }
+  function call(no) {
+    var i = find(no); if (i < 0) return;
+    var p = state.list[i];
+    p.calledAt = Date.now();
+    save(); render();
+    speak('대기번호 ' + p.no + '번 ' + p.name + ', ' + p.size + '명, 들어오세요.');
+    toast(p.no + '번을 불렀어요.');
+  }
+  function seat(no) {
+    var i = find(no); if (i < 0) return;
+    var p = state.list[i];
+    var wait = mins(p.at);
+    state.list.splice(i, 1);
+    state.seated.push({ wait: wait });
+    save(); render();
+    toast(p.no + '번 ' + p.name + ' 안내 완료 (기다린 시간 ' + wait + '분)', function () {
+      state.seated.pop();
+      state.list.push(p);
+      state.list.sort(function (a, b) { return a.at - b.at; });
+      save(); render();
+      toast(p.no + '번을 명단으로 되돌렸어요.');
+    });
+  }
+  function cancel(no) {
+    var i = find(no); if (i < 0) return;
+    var p = state.list[i];
+    state.list.splice(i, 1);
+    save(); render();
+    toast(p.no + '번 ' + p.name + '을 명단에서 뺐어요.', function () {
+      state.list.push(p);
+      state.list.sort(function (a, b) { return a.at - b.at; });
+      save(); render();
+      toast(p.no + '번을 명단으로 되돌렸어요.');
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+
+  /* ---- 그리기 ---- */
+  function render() {
+    state.list.sort(function (a, b) { return a.at - b.at; });
+    var people = state.list.reduce(function (s, p) { return s + (Number(p.size) || 0); }, 0);
+    $('sWait').textContent = String(state.list.length);
+    $('sPeople').textContent = String(people);
+    $('sSeated').textContent = String(state.seated.length);
+    $('empty').hidden = state.list.length > 0;
+
+    $('list').innerHTML = state.list.map(function (p, i) {
+      var w = mins(p.at);
+      var st = p.calledAt ? '<span class="st">호출함 · ' + mins(p.calledAt) + '분 전</span>' : (i === 0 ? '다음 차례' : '기다리는 중');
+      var waited = w === 0 ? '방금' : w + '분째';
+      return '<li class="row' + (i === 0 ? ' next' : '') + (p.calledAt ? ' called' : '') + '" data-no="' + p.no + '">' +
+        '<div class="no"><b>' + p.no + '</b><span>번</span></div>' +
+        '<div class="who"><b>' + esc(p.name) + ' · ' + p.size + '명</b>' +
+          '<small>' + hhmm(p.at) + ' 접수 · ' + waited + ' · ' + st + '</small></div>' +
+        '<div class="acts">' +
+          '<button type="button" class="call" data-act="call">' + (p.calledAt ? '다시 호출' : '호출') + '</button>' +
+          '<button type="button" class="seat" data-act="seat">착석</button>' +
+          '<button type="button" class="ticketb" data-act="print" aria-label="번호표 인쇄">번호표</button>' +
+          '<button type="button" class="x" data-act="cancel" aria-label="' + esc(p.name) + ' 명단에서 빼기">✕</button>' +
+        '</div></li>';
+    }).join('');
+
+    drawBoard();
+  }
+
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var row = e.target.closest('.row');
+    if (!row) return;
+    var no = Number(row.getAttribute('data-no'));
+    var act = b.getAttribute('data-act');
+    if (act === 'call') call(no);
+    else if (act === 'seat') seat(no);
+    else if (act === 'cancel') cancel(no);
+    else if (act === 'print') printTicket(no);
+  });
+
+  /* ---- 현황판 ---- */
+  function drawBoard() {
+    var list = state.list;
+    $('bClk').textContent = hhmm(Date.now());
+    if (!list.length) {
+      $('bTitle').textContent = '기다리는 팀이 없어요';
+      $('bSub').textContent = '들어오시면 바로 안내해 드려요.';
+      $('bHero').hidden = true;
+      $('bGrid').innerHTML = '';
+      return;
+    }
+    $('bTitle').textContent = '대기 ' + list.length + '팀';
+    $('bSub').textContent = '번호가 작은 순서대로 안내해 드려요.';
+    var first = list[0];
+    $('bHero').hidden = false;
+    $('bNext').textContent = String(first.no);
+    $('bNextSub').textContent = first.size + '명 · ' + (mins(first.at) === 0 ? '방금 접수' : mins(first.at) + '분 기다림');
+    $('bGrid').innerHTML = list.slice(1, 13).map(function (p) {
+      return '<div class="b-card"><b>' + p.no + '</b><span>' + p.size + '명 · ' + mins(p.at) + '분</span></div>';
+    }).join('') + (list.length > 13 ? '<div class="b-card end"><b>+' + (list.length - 13) + '</b></div>' : '');
+  }
+
+  var boardTimer = null;
+  function openBoard() {
+    $('board').classList.add('open');
+    document.body.classList.add('boardon');
+    drawBoard();
+    drawQr($('bQr'), SITE);
+    clearInterval(boardTimer);
+    boardTimer = setInterval(function () { drawBoard(); }, 15000);
+    try { $('btnBoardClose').focus(); } catch (e) {}
+  }
+  function closeBoard() {
+    document.body.classList.remove('boardon');
+    $('board').classList.remove('open');
+    clearInterval(boardTimer);
+  }
+  $('btnBoard').addEventListener('click', openBoard);
+  $('btnBoardClose').addEventListener('click', closeBoard);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeBoard(); });
+
+  /* ---- 번호표 인쇄 ---- */
+  function printTicket(no) {
+    var i = find(no); if (i < 0) return;
+    var p = state.list[i];
+    $('tNo').textContent = String(p.no);
+    $('tName').textContent = p.name;
+    $('tSize').textContent = p.size + '명';
+    $('tAt').textContent = hhmm(p.at);
+    drawQr($('tQr'), SITE);
+    document.body.classList.add('printing');
+    setTimeout(function () { window.print(); }, 60);
+  }
+  window.addEventListener('afterprint', function () {
+    document.body.classList.remove('printing');
+  });
+
+  /* ---- 소리 설정 ---- */
+  $('snd').addEventListener('change', function (e) {
+    state.sound = !!e.target.checked;
+    save();
+    if (!state.sound) { try { window.speechSynthesis.cancel(); } catch (err) {} }
+  });
+
+  /* ---- 시작 ---- */
+  load();
+  renderSizes();
+  $('snd').checked = state.sound;
+  if (broken) $('warn').hidden = false;
+  render();
+  drawQr($('bQr'), SITE);
+  setInterval(function () { render(); }, 30000);
+
+  /* 검증용 훅 */
+  window.__wait = {
+    count: function () { return state.list.length; },
+    seated: function () { return state.seated.length; },
+    nums: function () { return state.list.map(function (p) { return p.no; }); },
+    add: add, call: call, seat: seat, cancel: cancel, print: printTicket, board: openBoard, closeBoard: closeBoard
+  };
+})();
+</script>
+<script src="../assets/page-guard.js" defer></script>
+</body>
+</html>
