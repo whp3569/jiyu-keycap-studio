@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E1116">
+<title>포지션</title>
+<link rel="icon" href="../icons/favicon-32.png">
+<style>
+:root{--ink:#F2F4F7;--dim:#98A2B3;--bg:#0E1116;--card:#171B22;--line:#252B35;
+  --up:#FF5A5F;--down:#4C8DFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{display:flex;justify-content:center}
+main{width:100%;max-width:430px;padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
+.hide{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.top .sym{font-size:13px;font-weight:800;letter-spacing:.6px;color:var(--dim)}
+.top button{background:none;border:0;color:var(--dim);font:inherit;font-size:13px;padding:6px}
+.price{font-size:62px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 5px;
+  font-variant-numeric:tabular-nums}
+.price small{font-size:25px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
+.sub{font-size:12.5px;color:var(--dim);margin:0 0 14px}
+.sig{border-radius:20px;padding:16px 18px 14px;margin:0 0 12px;background:var(--card);
+  border:1px solid var(--line)}
+.sig.buy{border-color:#1E3A6E;background:#101A2B}
+.sig.sell{border-color:#5B2024;background:#221114}
+.sig .call{font-size:33px;font-weight:800;letter-spacing:-1.4px;line-height:1.15;margin:0}
+.sig.buy .call,.sig.buy .pct{color:var(--down)}
+.sig.sell .call,.sig.sell .pct{color:var(--up)}
+.sig .pct{font-size:18px;font-weight:700;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.sig .step{font-size:12.5px;color:var(--dim);margin:5px 0 0}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 10px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px}
+.cell .k{font-size:11.5px;color:var(--dim);margin:0 0 4px}
+.cell .v{font-size:20px;font-weight:800;letter-spacing:-.6px;margin:0;font-variant-numeric:tabular-nums}
+.cell .v.up{color:var(--up)}.cell .v.down{color:var(--down)}
+.note{font-size:12px;color:var(--dim);line-height:1.55;margin:0 0 6px}
+.note b{color:#C9D1DC;font-weight:700}
+.hist{font-size:11px;color:#79838F;line-height:1.5;margin:0 0 12px;word-break:keep-all}
+.refbox{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.refbox label{font-size:12.5px;color:var(--dim);flex:0 0 auto}
+.refbox input{flex:1 1 auto;min-width:0;height:42px;border:1px solid var(--line);border-radius:12px;
+  background:#11151B;color:var(--ink);font:inherit;font-size:17px;font-weight:700;
+  text-align:center;padding:0 10px;font-variant-numeric:tabular-nums}
+.refbox button{height:42px;padding:0 15px;border:0;border-radius:12px;background:#2A3140;color:var(--ink);
+  font:inherit;font-size:14px;font-weight:800}
+.refbox button:disabled{opacity:.6}
+.auto{background:none;border:0;color:#79838F;font:inherit;font-size:11.5px;
+  text-decoration:underline;padding:6px 0 0}
+.gate{min-height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center}
+.gate h1{font-size:20px;font-weight:800;margin:0}
+.gate p{font-size:13px;color:var(--dim);margin:0;line-height:1.6}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;
+  padding:0 22px;border:1px solid #DADCE0;border-radius:14px;background:#fff;color:#1F1F1F;
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.gbtn svg{width:20px;height:20px;flex:0 0 20px}
+.gbtn:disabled{opacity:.7}
+.msg{font-size:12.5px;color:var(--up);min-height:16px;margin:0}
+.bad{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div id="bad" class="bad hide">잘못된 접근입니다.</div>
+
+  <section id="gate" class="gate hide">
+    <h1>비공개 화면</h1>
+    <p>내 구글 계정으로만 열립니다.</p>
+    <button id="gbtn" class="gbtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2 1.4-4.8 2.5-8.3 2.5-6.4 0-11.7-3.7-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      <span>구글 로그인</span>
+    </button>
+    <p id="gmsg" class="msg"></p>
+  </section>
+
+  <section id="view" class="hide">
+    <div class="top">
+      <span class="sym" id="sym">BRAI</span>
+      <button id="out" type="button">로그아웃</button>
+    </div>
+    <div class="price" id="price"><small>$</small>—</div>
+    <p class="sub" id="sub">불러오는 중</p>
+
+    <div class="sig" id="sig">
+      <p class="call" id="call">—</p>
+      <p class="pct" id="pct"></p>
+      <p class="step" id="step"></p>
+    </div>
+
+    <div class="rows">
+      <div class="cell"><p class="k">기준가</p><p class="v" id="refv">—</p></div>
+      <div class="cell"><p class="k">매수단가</p><p class="v" id="buyv">—</p></div>
+    </div>
+
+    <p class="note" id="pnl"></p>
+    <p class="note" id="refnote"></p>
+    <p class="hist" id="hist"></p>
+
+    <div class="refbox">
+      <label for="refin">기준가</label>
+      <input id="refin" type="text" inputmode="decimal" autocomplete="off" placeholder="1.59">
+      <button id="refsave" type="button">저장</button>
+    </div>
+    <button id="auto" class="auto hide" type="button">자동(2주 평균)으로 되돌리기</button>
+  </section>
+</main>
+
+<script type="module">
+const HASH = 'e164644492d4cdc0f2f418274820f8bc6d882aec1e3d542afd94217d793d5f21'; // ?k= 토큰의 SHA-256
+const OWNER_HASH = 'ed05aa360a0e7c14c5b1cbb4f4cf2c9f0b76f0ba0d5c40ee08f2f1d7f6e8ba11'; // 운영자 계정 이메일의 SHA-256
+const PROJECT = 'paris-studio-points';
+const DOC_POS = 'pos/brai';       // 매수단가·수량 (운영자만 읽힘)
+const DOC_REF = 'pospub/brai';    // 기준가 (읽기 열림, 운영자만 씀)
+
+const $ = (id) => document.getElementById(id);
+const hex = (b) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha256 = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex);
+const num = (v, n = 2) => Number(v).toFixed(n);
+const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${p}`;
+const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
+
+let CFG = { symbol: 'BRAI', refresh_sec: 60 };
+let fb = null, user = null, token = '', pos = null, refDoc = null, timer = null;
+
+(async function boot() {
+  const k = new URLSearchParams(location.search).get('k') || '';
+  if (!k || (await sha256(k)) !== HASH) return show('bad');
+  show('gate');
+  try {
+    const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    if (c && c.symbol) CFG = Object.assign(CFG, c);
+  } catch (e) {}
+  $('sym').textContent = CFG.symbol;
+  await loadAuth();
+})();
+
+function show(which) { for (const id of ['bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
+
+async function loadAuth() {
+  const cfg = await fetch('../data/account.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!cfg || !cfg.firebase || !cfg.firebase.apiKey) return gateMsg('로그인 설정을 읽지 못했어요.');
+  const ver = cfg.sdk || '10.12.2';
+  const base = 'https://www.gstatic.com/firebasejs/' + ver + '/';
+  const [appM, authM] = await Promise.all([
+    import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')
+  ]);
+  let app; try { app = appM.getApp(); } catch (e) { app = appM.initializeApp(cfg.firebase); }
+  const auth = authM.getAuth(app);
+  try { auth.languageCode = 'ko'; } catch (e) {}
+  fb = { auth, authM };
+  authM.getRedirectResult(auth).catch(() => {});
+  authM.onAuthStateChanged(auth, (u) => { user = u; onUser(); });
+  $('gbtn').addEventListener('click', signIn);
+  $('out').addEventListener('click', () => authM.signOut(auth));
+  $('refsave').addEventListener('click', () => saveRef(false));
+  $('auto').addEventListener('click', () => saveRef(true));
+}
+
+function gateMsg(t) { $('gmsg').textContent = t || ''; }
+
+async function signIn() {
+  gateMsg('');
+  const b = $('gbtn'); b.disabled = true;
+  const p = new fb.authM.GoogleAuthProvider();
+  try { p.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+  const ua = navigator.userAgent || '';
+  const inapp = /KAKAOTALK|Instagram|FBAN|FBAV|FBIOS|Line\/|NAVER\(inapp|DaumApps|Twitter|Snapchat/i.test(ua)
+    || (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua)) || (/;\s*wv\)/i.test(ua));
+  try {
+    if (inapp) { await fb.authM.signInWithRedirect(fb.auth, p); return; }
+    await fb.authM.signInWithPopup(fb.auth, p);
+  } catch (e) {
+    const code = (e && e.code) || '';
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+    try { await fb.authM.signInWithRedirect(fb.auth, p); return; } catch (e2) {}
+    gateMsg('로그인을 마치지 못했어요. 한 번 더 눌러 주세요.');
+  } finally { b.disabled = false; }
+}
+
+async function onUser() {
+  if (!user) { show('gate'); return; }
+  if ((await sha256(String(user.email || '').toLowerCase())) !== OWNER_HASH) {
+    show('gate');
+    $('gbtn').classList.add('hide');
+    $('gmsg').textContent = '이 계정으로는 볼 수 없어요.';
+    if (!$('otheracc')) {
+      const o = document.createElement('button');
+      o.id = 'otheracc'; o.className = 'gbtn'; o.textContent = '다른 계정으로';
+      o.onclick = () => { fb.authM.signOut(fb.auth); location.reload(); };
+      $('gate').appendChild(o);
+    }
+    return;
+  }
+  show('view');
+  token = await user.getIdToken();
+  [pos, refDoc] = await Promise.all([readDoc(DOC_POS, token), readDoc(DOC_REF, '')]);
+  paintRef();
+  refresh();
+  if (!timer) timer = setInterval(refresh, Math.max(30, CFG.refresh_sec || 60) * 1000);
+}
+
+async function readDoc(path, tok) {
+  try {
+    const r = await fetch(fsUrl(path), tok ? { headers: { Authorization: 'Bearer ' + tok } } : undefined);
+    if (!r.ok) return null;
+    const f = (await r.json()).fields || {};
+    const hist = f.history && f.history.arrayValue ? (f.history.arrayValue.values || []).map(v => ({
+      at: (v.mapValue.fields.at || {}).stringValue || '',
+      ref: dbl((v.mapValue.fields.ref) || {})
+    })) : [];
+    return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
+      buy: dbl(f.buy), shares: dbl(f.shares), history: hist };
+  } catch (e) { return null; }
+}
+
+function curRef() { return (refDoc && refDoc.ref) || Number(localStorage.getItem('pos-ref')) || null; }
+
+function paintRef() {
+  const r = curRef();
+  $('refv').textContent = r ? num(r) : '미정';
+  if (document.activeElement !== $('refin')) $('refin').value = r ? num(r) : '';
+  const manual = refDoc && refDoc.mode === 'manual';
+  $('auto').classList.toggle('hide', !manual);
+  $('refnote').textContent = !r ? '기준가를 넣어 주세요.'
+    : manual ? '직접 넣은 기준가 · 자동 재계산 멈춤'
+    : (refDoc && refDoc.at ? '2주 평균 · ' + refDoc.at + ' 계산' : '2주 평균 기준가');
+  const h = (refDoc && refDoc.history) || [];
+  $('hist').textContent = h.length ? '기록 ' + h.map(x => num(x.ref) + '(' + String(x.at).slice(0, 5) + ')').join(' · ') : '';
+}
+
+function toVal(v) {
+  return {
+    fields: {
+      schema: { integerValue: '1' },
+      ref: { doubleValue: Number(v.ref) },
+      mode: { stringValue: v.mode },
+      at: { stringValue: v.at },
+      history: { arrayValue: { values: (v.history || []).slice(0, 5).map(x => ({
+        mapValue: { fields: { at: { stringValue: String(x.at) }, ref: { doubleValue: Number(x.ref) } } }
+      })) } }
+    }
+  };
+}
+
+async function writeRef(doc) {
+  const r = await fetch(fsUrl(DOC_REF), {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(toVal(doc))
+  });
+  return r.ok;
+}
+
+async function saveRef(toAuto) {
+  const r = curRef();
+  let v = r;
+  if (!toAuto) {
+    v = Number(String($('refin').value).replace(/[^0-9.]/g, ''));
+    if (!v || v <= 0) { $('refin').value = r ? num(r) : ''; return; }
+  }
+  const at = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const hist = []; 
+  if (refDoc && refDoc.history) hist.push(...refDoc.history);
+  if (!toAuto) hist.unshift({ at, ref: v });
+  const doc = { ref: v, mode: toAuto ? 'auto' : 'manual', at, history: hist.slice(0, 5) };
+  const btn = $('refsave'); btn.disabled = true;
+  const ok = await writeRef(doc);
+  btn.disabled = false;
+  if (ok) refDoc = Object.assign({}, refDoc || {}, doc);
+  else { try { localStorage.setItem('pos-ref', v); } catch (e) {} }
+  $('refsave').textContent = ok ? '저장됨' : '이 기기에만';
+  setTimeout(() => { $('refsave').textContent = '저장'; }, 1300);
+  paintRef();
+  refresh();
+}
+
+/* ── 현재가 (CNBC 공개 시세, 프리마켓·애프터마켓 포함) ── */
+async function price() {
+  const u = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol'
+    + '?symbols=' + encodeURIComponent(CFG.symbol) + '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
+  const j = await fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+  const q = j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote && j.FormattedQuoteResult.FormattedQuote[0];
+  if (!q) throw new Error('no quote');
+  const st = q.curmktstatus || '';
+  const ext = q.ExtendedMktQuote || null;
+  let last = Number(q.last), sess = '정규장';
+  if ((st === 'PRE_MKT' || st === 'POST_MKT') && ext && Number(ext.last)) {
+    last = Number(ext.last); sess = st === 'PRE_MKT' ? '프리마켓' : '애프터마켓';
+  } else if (st === 'CLOSED' || st === '') { sess = '장 마감'; }
+  return { last, sess, date: q.last_timedate || '' };
+}
+
+async function refresh() {
+  let q;
+  try { q = await price(); }
+  catch (e) { $('sub').textContent = '시세를 못 받았어요'; return; }
+  const p = q.last, r = curRef();
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  $('price').innerHTML = '<small>$</small>' + num(p);
+  $('sub').textContent = q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
+
+  const sig = $('sig');
+  sig.classList.remove('buy', 'sell');
+  if (!r) {
+    $('call').textContent = '기준가가 없어요'; $('pct').textContent = ''; $('step').textContent = '';
+  } else {
+    const pct = (p / r - 1) * 100;
+    if (pct < 0) {
+      sig.classList.add('buy');
+      $('call').textContent = '지금 사야 됩니다';
+      $('pct').textContent = '기준가 ' + num(r) + '보다 ' + num(-pct) + '% 아래';
+    } else if (pct > 0) {
+      sig.classList.add('sell');
+      $('call').textContent = '지금 팔아야 됩니다';
+      $('pct').textContent = '기준가 ' + num(r) + '보다 ' + num(pct) + '% 위';
+    } else {
+      $('call').textContent = '기준가 자리예요'; $('pct').textContent = '기준가 ' + num(r);
+    }
+    const lvl = Math.trunc(pct / 3) * 3;
+    const next = pct >= 0 ? lvl + 3 : lvl - 3;
+    const here = lvl === 0 ? '0% 단계' : (lvl > 0 ? '+' + lvl + '% 단계' : '−' + Math.abs(lvl) + '% 단계');
+    $('step').textContent = here + ' · 다음 ' + (next > 0 ? '+' : '−') + Math.abs(next) + '%는 ' + num(r * (1 + next / 100), 4);
+  }
+
+  if (pos && pos.buy && pos.shares) {
+    const diff = (p - pos.buy) * pos.shares, pct2 = (p / pos.buy - 1) * 100;
+    $('buyv').textContent = num(pos.buy) + ' × ' + pos.shares;
+    $('buyv').className = 'v ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '');
+    $('pnl').textContent = '매수단가 대비 ' + (pct2 > 0 ? '+' : '') + num(pct2) + '% · 평가손익 '
+      + (diff >= 0 ? '+' : '−') + '$' + Math.abs(diff).toFixed(2);
+  } else {
+    $('buyv').textContent = '—'; $('pnl').textContent = '';
+  }
+}
+</script>
+</body>
+</html>
