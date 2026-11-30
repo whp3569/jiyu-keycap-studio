@@ -7,59 +7,94 @@
 <title>견적서 공유 · PARIS STUDIO</title>
 <link rel="icon" href="../icons/favicon-32.png">
 <style>
-:root{--ink:#14181F;--dim:#6B7583;--bg:#FFFFFF;--card:#F7F8FA;--line:#E4E7EC;--acc:#1660B6}
+:root{
+  --ink:#11161D; --ink2:#333B47; --dim:#6B7583; --faint:#98A2B3;
+  --bg:#FFFFFF; --wash:#F6F8FA; --line:#E6E9EE; --line2:#C9D0DA;
+  --acc:#14609F; --r:14px;
+  --s1:8px; --s2:12px; --s3:16px; --s4:24px; --s5:32px;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
 body{display:flex;justify-content:center}
-main{width:100%;max-width:430px;padding:14px 16px calc(22px + env(safe-area-inset-bottom))}
-h1{font-size:17px;letter-spacing:-.4px;margin:2px 0 4px}
-.lead{font-size:11.5px;color:var(--dim);margin:0 0 16px;line-height:1.6}
-.sec{margin:0 0 14px}
-.sec>p.k{font-size:10.5px;font-weight:800;color:#6B7583;letter-spacing:-.2px;margin:0 0 6px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;
-  font:inherit;font-size:13px;padding:10px 12px;color:var(--ink)}
-textarea{min-height:56px;resize:vertical}
+main{width:100%;max-width:440px;padding:var(--s4) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom))}
+
+/* ---- header: one clear title, one quiet line ---- */
+h1{font-size:20px;line-height:1.3;letter-spacing:-.5px;font-weight:800;margin:0 0 6px}
+.lead{font-size:12px;line-height:1.65;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s4)}
+
+/* ---- form fields: same rhythm everywhere ---- */
+.sec{margin:0 0 var(--s3)}
+.sec>p.k{font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.1px;margin:0 0 7px}
+input,select,textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:#fff;
+  font:inherit;font-size:13.5px;line-height:1.5;letter-spacing:-.1px;padding:11px 13px;color:var(--ink);
+  transition:border-color .15s, box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#AEB6C2}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(20,96,159,.10)}
+textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:#F2F4F7;border-radius:10px;padding:8px 10px;
-  font:inherit;font-size:12px;font-weight:700;color:#5A6472}
-.chip.on{background:#E7EBF1;color:#14181F;border-color:#C3CBD7}
-.doc{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 12px;background:#fff}
-.doc .brand{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
-.doc .brand b{font-size:13px;letter-spacing:.4px}
-.doc .brand span{font-size:9.5px;color:var(--dim);letter-spacing:.4px}
-.doc .who{font-size:11px;color:var(--dim);line-height:1.7;margin:0 0 12px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:8px 13px;
+  font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;color:var(--dim);cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---- the document card ---- */
+.doc{border:1px solid var(--line);border-radius:var(--r);background:#fff;
+  padding:var(--s3) var(--s3) 14px;margin:var(--s4) 0 var(--s2);
+  box-shadow:0 1px 2px rgba(17,22,29,.04)}
+.doc .brand{display:flex;align-items:baseline;justify-content:space-between;
+  padding:0 0 11px;margin:0 0 12px;border-bottom:1px solid var(--ink)}
+.doc .brand b{font-size:12.5px;letter-spacing:1.2px;font-weight:800}
+.doc .brand span{font-size:9px;letter-spacing:1.6px;color:var(--faint);font-weight:700}
+.doc .who{font-size:11px;line-height:1.85;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s2)}
+.doc .who b{color:var(--ink2);font-weight:700}
 .doc .who b.ph{color:#B9C1CC;font-weight:600}
-.doc .who b{color:#333B47}
-.tbl{width:100%;border-collapse:collapse;font-size:12px}
-.tbl th{font-size:10px;color:var(--dim);font-weight:700;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:9.5px;letter-spacing:.6px;color:var(--faint);font-weight:800;text-align:left;
+  padding:0 0 7px;border-bottom:1px solid var(--line)}
 .tbl th.r,.tbl td.r{text-align:right}
-.tbl td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
-.tbl td .n{font-weight:700;display:block}
-.tbl td .d{font-size:10px;color:var(--dim);display:block;margin-top:2px}
-.total{display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 0}
-.total span{font-size:10.5px;font-weight:800;color:var(--dim)}
-.total b{font-size:19px;letter-spacing:-.6px;color:var(--acc)}
-.note{font-size:10px;color:var(--dim);line-height:1.7;margin:10px 0 0}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.acts>button,.acts>a.sub{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;text-decoration:none;box-sizing:border-box;padding:0 8px}
+.tbl td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top;
+  font-size:12.5px;letter-spacing:-.2px;color:var(--ink)}
+.tbl td .n{font-weight:700;display:block;line-height:1.45}
+.tbl td .d{font-size:10px;letter-spacing:-.1px;color:var(--faint);display:block;margin-top:3px;line-height:1.5}
+.tbl tr.vat td{color:var(--dim);font-size:12px;border-bottom:0;padding-bottom:2px}
+.tbl tr:last-child td{border-bottom:0}
+.total{display:flex;align-items:baseline;justify-content:space-between;
+  margin:var(--s2) 0 0;padding:var(--s2) 0 0;border-top:1px solid var(--ink)}
+.total span{font-size:10.5px;font-weight:800;letter-spacing:.1px;color:var(--dim)}
+.total b{font-size:23px;line-height:1.1;letter-spacing:-.9px;font-weight:800;color:var(--ink)}
+.note{font-size:10.5px;line-height:1.8;letter-spacing:-.1px;color:var(--dim);margin:10px 0 0}
+.disc{border-top:1px solid var(--line);padding:var(--s2) 0 0;margin:var(--s2) 0 0;
+  font-size:9.5px;line-height:1.85;letter-spacing:-.1px;color:var(--faint)}
+.disc b{display:block;font-size:10px;font-weight:800;letter-spacing:.1px;color:var(--ink2);margin:0 0 3px}
+
+/* ---- actions: four equals ---- */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);margin:var(--s3) 0 var(--s1)}
+.acts>button,.acts>a.sub{display:flex;align-items:center;justify-content:center;height:46px;
+  border-radius:11px;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;
+  white-space:nowrap;text-decoration:none;padding:0 8px}
 .acts button{cursor:pointer}
-.acts .main{background:#14181F;color:#fff;border:0}
-.acts .sub,.acts a.sub{background:#fff;color:#333B47;border:1px solid #C3CBD7;box-sizing:border-box}
-.copied{font-size:11px;color:var(--acc);min-height:16px;margin:0 0 12px;text-align:center}
-.foot{border-top:1px solid var(--line);margin:6px 0 0;padding:12px 0 0;text-align:center}
-.foot .b{font-size:11px;font-weight:800;letter-spacing:.5px;color:#333B47}
-.foot .m{font-size:10.5px;color:#98A2B3;line-height:1.7;margin:4px 0 0}
-.foot a{color:#5A6472;font-weight:700;text-decoration:none}
-.disc{border:1px solid #E3E8EF;background:#F7F9FC;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-size:10px;line-height:1.75;color:#5A6472}
-.disc b{display:block;font-size:10.5px;color:#333B47;margin:0 0 3px}
+.acts .main{background:var(--ink);color:#fff;border:0}
+.acts .sub,.acts a.sub{background:#fff;color:var(--ink2);border:1px solid var(--line2)}
+.acts .sub:active,.acts .main:active{transform:translateY(1px)}
+.copied{font-size:11px;letter-spacing:-.1px;color:var(--acc);min-height:16px;margin:0 0 var(--s2);text-align:center}
+
+/* ---- footer ---- */
+.foot{border-top:1px solid var(--line);margin:var(--s2) 0 0;padding:var(--s3) 0 0;text-align:center}
+.foot .b{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ink2);margin:0}
+.foot .m{font-size:10.5px;letter-spacing:-.1px;color:var(--faint);line-height:1.8;margin:5px 0 0}
+.foot a{color:var(--dim);font-weight:700;text-decoration:none}
+
+@media (min-width:480px){ main{padding-top:var(--s5)} }
+
 @media print{
-  body{display:block}
+  body{display:block;background:#fff}
   main{max-width:none;padding:0}
-  .sec,.acts,.copied,h1,.lead,select{display:none}
-  .doc{border:0;border-radius:0;padding:0}
-  .disc{border:1px solid #ddd;background:#fff;page-break-inside:avoid}
-  .foot{border-top:1px solid #ddd}
+  h1,.lead,.sec,.acts,.copied,.chip,.vendored{display:none}
+  .doc{border:0;border-radius:0;padding:0;margin:0;box-shadow:none}
+  .doc .brand span{color:#666}
+  .disc{page-break-inside:avoid}
+  .foot{border-top:1px solid #ccc;margin-top:16px}
 }
 </style>
 </head>
@@ -85,7 +120,7 @@ textarea{min-height:56px;resize:vertical}
 
   <section class="doc" id="doc">
     <div class="brand"><b>PARIS STUDIO</b><span id="qdate">QUOTATION</span></div>
-    <p class="who" id="whoout">수신 <b>손문희 이사</b><br>공급자 <b>파리(PARIS) · 박현욱 본부장</b><br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+    <p class="who" id="whoout">받는 분 <b class="ph">받는 분 성함</b><br>보내는 분 <b>파리(PARIS) · 박현욱 본부장</b><br>연락처 010-8182-3375 · pariscafelive@gmail.com<br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
     <table class="tbl">
       <thead><tr><th>품목</th><th class="r">금액</th></tr></thead>
       <tbody id="rows"></tbody>
