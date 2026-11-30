@@ -85,7 +85,11 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   background:var(--ink);color:#fff;font:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;
   box-shadow:0 2px 10px rgba(17,24,39,.16)}
 .kbtn:active{transform:translateY(1px)}
+.kbtns{position:absolute;right:0;top:calc(var(--s4) * -1 - 30px);display:flex;gap:8px}
+.kbtns .kbtn{position:static;top:auto;right:auto}
+.kbtn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:none}
 @media (max-width:520px){.kbtn{position:static;width:100%;margin:0 0 var(--s1)}}
+@media (max-width:520px){.kbtns{position:static;display:flex;gap:8px;margin:0 0 var(--s1)}.kbtns .kbtn{flex:1;width:auto;margin:0}}
 /* iOS가 입력할 때 화면을 확대하지 않도록 16px 이상 유지 */
 @media (max-width:520px){input,select,textarea{font-size:16px;line-height:1.6}}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -142,7 +146,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   </div>
 
   <div class="docwrap">
-  <button class="kbtn main" id="kshare" type="button">카카오톡 보내기</button>
+  <div class="kbtns">
+    <button class="kbtn ghost" id="kclose" type="button">닫기</button>
+    <button class="kbtn main" id="kshare" type="button">카카오톡 보내기</button>
+  </div>
   <section class="doc" id="doc">
     <div class="brand"><b>PARIS STUDIO</b><span id="qdate">QUOTATION</span></div>
     <div class="who" id="whoout"></div>
@@ -340,6 +347,14 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       box.remove();
     }
   }
+  $('kclose').addEventListener('click', function () {
+    window.close();
+    setTimeout(function () {
+      if (history.length > 1) history.back();
+      else $('copied').textContent = '이 탭을 직접 닫아 주세요.';
+    }, 120);
+  });
+
   $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
     var name = '견적서-주식매매현황판.pdf';
