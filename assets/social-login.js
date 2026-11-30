@@ -228,6 +228,7 @@
     if (back.error) {
       cleanURL();
       msg('로그인을 취소했거나 동의가 끝나지 않았어요.');
+      try { mount(); } catch (e) {}   /* 단추는 그대로 남긴다 — 바로 다시 누를 수 있게 */
       return;
     }
     var expected = back.provider + ':' + back.state;
@@ -235,6 +236,7 @@
       cleanURL();
       msg('보안 확인(state)이 맞지 않아 로그인하지 않았어요. 처음부터 다시 눌러 주세요.');
       log('state mismatch');
+      try { mount(); } catch (e) {}
       return;
     }
     takeState();
@@ -262,6 +264,7 @@
               : (why === 'too_many' ? '시도가 너무 잦아요. 잠시 뒤 다시 눌러 주세요.'
                 : '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'))), why === 'not_configured');
           log('server ' + why);
+          try { mount(); } catch (e) {}
           return;
         }
         /* 세션은 사이트 공용(계약·지원서·포인트가 함께 보는) 로그인 상태로 만든다.
@@ -300,6 +303,7 @@
         if (ready && (hasNaver || hasKakao)) { finish(back); return; }
         cleanURL();
         if (back.code) msg('네이버·카카오 로그인은 준비 중이에요. 조금만 기다려 주세요.', true);
+        try { mount(); } catch (e) {}
         return;
       }
       if (!ready) return;                    /* 창구 주소가 없으면 단추를 그리지 않는다 */
