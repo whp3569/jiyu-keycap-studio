@@ -373,6 +373,7 @@ const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, 
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, spareProxy: '', spare: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
   priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec',
+  priceFallback: '',
   /* 조회수는 앱스크립트(?pq=hit)에만 있다 — 시세 프록시를 바꿔도 이 주소는 그대로 둔다 */
   hitProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec' };   /* 시세 프록시 기본값 — data/pos.config.json 의 price.proxy 가 있으면 그것을 쓴다 */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
@@ -449,7 +450,7 @@ function setSel(t, push) {
   }, 18000);
 
   try {
-    const c = await fetch('../data/pos.config.json?v=2', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    const c = await fetch('../data/pos.config.json?v=3', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
     if (c && (c.spareProxy || c.spare_proxy)) S.spareProxy = String(c.spareProxy || c.spare_proxy);
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
@@ -467,6 +468,8 @@ function setSel(t, push) {
     }
     /* 설정 파일이 낡은(죽은) 옛 프록시를 가리키면 기본값을 유지한다 */
     if (c && c.price && c.price.proxy && String(c.price.proxy).indexOf('AKfycbzF3') < 0) S.priceProxy = String(c.price.proxy).trim();
+    /* 예비 서버가 죽으면 앱스크립트로 조용히 돌아간다(화면에는 그대로 값이 뜬다) */
+    if (c && c.price && c.price.fallback) S.priceFallback = String(c.price.fallback).trim();
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
@@ -730,16 +733,21 @@ async function quotesYahoo() {
   if (!base) return false;
   const ks = Object.keys(T);
   /* 네 종목을 한 번에 받는다 — 앱스크립트를 네 번 부르면 동시 실행 한도·콜드스타트로 일부가 늦는다 */
-  let data = null;
-  try {
+  async function pull(b) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15000);
-    let u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&syms=' + encodeURIComponent(ks.map(k => T[k].sym).join(','));
-    if (forceNext) u += '&t=' + Date.now();
-    const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
-    clearTimeout(timer);
-    if (r.ok) data = await r.json();
-  } catch (e) { data = null; }
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    try {
+      let u = b + (b.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&syms=' + encodeURIComponent(ks.map(k => T[k].sym).join(','));
+      if (forceNext) u += '&t=' + Date.now();
+      const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return (d && d.ok && d.list) ? d : null;
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+  }
+  let data = await pull(base);
+  /* 주 프록시가 죽었으면 예비(앱스크립트)로 한 번 더 */
+  if (!data && S.priceFallback && S.priceFallback !== base) data = await pull(S.priceFallback);
   const list = (data && data.ok && data.list) ? data.list : null;
   let ok = 0;
   ks.forEach((k) => {
