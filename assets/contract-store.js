@@ -200,7 +200,10 @@
   function socialMap() { try { return JSON.parse(localStorage.getItem(K_SOCIAL) || '{}') || {}; } catch (e) { return {}; } }
   function saveSocial(uid, o) {
     if (!uid) return;
-    try { var m = socialMap(); m[uid] = { email: String((o && o.email) || ''), name: String((o && o.name) || ''), via: String((o && o.via) || '') };
+    /* email 은 **서비스가 확인해 준 값**만 남긴다. 네이버 프로필 주소처럼 확인되지 않은 값은
+       contact 로만 두어, 다시 열었을 때 신원(이메일)처럼 쓰이지 않게 한다. */
+    try { var m = socialMap(); m[uid] = { email: String((o && o.email) || ''), contact: String((o && o.contact) || ''),
+      name: String((o && o.name) || ''), via: String((o && o.via) || '') };
       localStorage.setItem(K_SOCIAL, JSON.stringify(m)); } catch (e) {}
   }
   function readSocial(uid) { var m = socialMap(); return (uid && m[uid]) || null; }
@@ -230,6 +233,7 @@
          세션 자체는 구글과 같은 모양(kind:'google')을 그대로 둔다 — 이 세션을 읽는 화면
          (지원서·포인트·계약)이 분기 없이 동작하게. */
       via: (STORE.user && STORE.user.uid === u.uid && STORE.user.via) || (soc && soc.via) || 'google',
+      contactEmail: (prev && prev.contactEmail) || (soc && soc.contact) || '',
       phone: (STORE.user && STORE.user.uid === u.uid && STORE.user.phone) || '',
       /* 이메일 확인 여부 — 구글 계정은 늘 true, 비밀번호 계정은 확인 메일을 누른 뒤에 true.
          계약서 자동 연결(claim)이 서버에서 이 값을 본다. */
@@ -386,7 +390,7 @@
       contactEmail: String(inf.email || '').toLowerCase()
     };
     try { var t = await u.getIdToken(); STORE.user.idToken = t; STORE.user.exp = expOf(t); } catch (e) {}
-    saveSocial(u.uid, { email: STORE.user.email || inf.email || '', name: STORE.user.name, via: via });
+    saveSocial(u.uid, { email: STORE.user.email || '', contact: inf.email || '', name: STORE.user.name, via: via });
     fireAuth();
     if (STORE.user.name) await writeProfile(STORE.user.name, '');
     return { ok: true, uid: u.uid, email: STORE.user.email, via: via };
