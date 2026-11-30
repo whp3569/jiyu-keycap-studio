@@ -348,8 +348,9 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     }
   }
   $('kclose').addEventListener('click', function () {
-    if (history.length > 1) { history.back(); return; }
-    $('copied').textContent = '돌아갈 화면이 없어요. 브라우저 뒤로 가기를 눌러 주세요.';
+    var ref = document.referrer || '';
+    if (ref && ref.indexOf(location.origin) === 0 && history.length > 1) { history.back(); return; }
+    location.href = posUrl();
   });
 
   $('kshare').addEventListener('click', async function () {
