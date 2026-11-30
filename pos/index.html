@@ -19,7 +19,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .credit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
-.credit #ctext{flex:0 1 auto;min-width:0;margin-left:auto;text-align:right}
+.credit #ctext{flex:0 1 auto;min-width:0;text-align:right}
+.credit .crun{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
 .credit .chits{flex:0 0 auto;white-space:nowrap;color:#98A1AE;font-size:11px}
 .credit .chits b{color:#333B47;font-weight:700}
 .cbar{flex:0 0 76px;height:5px;border-radius:3px;background:#EAECF0;overflow:hidden}
@@ -231,8 +232,10 @@ tr.rejrow td{background:#FFF8F7}
     <div class="credit" title="오늘 시세가 갱신된 횟수 · 막대는 지금까지의 진행률">
       <img class="me" src="../assets/people/ceo-fun-192.jpg" alt="박현욱" width="40" height="40">
       <span id="chits" class="chits hide"></span>
-      <span id="ctext">—</span>
-      <div class="cbar"><i id="cfill"></i></div>
+      <span class="crun">
+        <span id="ctext">—</span>
+        <div class="cbar"><i id="cfill"></i></div>
+      </span>
     </div>
 
     <div class="top">
