@@ -454,7 +454,12 @@ function setSel(t, push) {
 
 function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
 const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', eng: '\uC601\uC5B4' };
-function paintTabs() { [...document.querySelectorAll('#tabs button')].forEach(b => b.textContent = LBL[b.dataset.t] || b.dataset.t); }
+function paintTabs() {
+  [...document.querySelectorAll('#tabs button')].forEach(b => {
+    const t = b.dataset.t, s = t === 'eng' ? null : tabBuy(t);
+    b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + Math.round(s));
+  });
+}
 
 /* ── 탭 순서: 매수 우위가 센 종목을 왼쪽부터 ──
    정렬 키 = 매수 우위 원점수 = 50 − sign(d)×g (소수 그대로). 높을수록 매수 쪽.
@@ -1194,6 +1199,7 @@ function saveManualNow() {
 
 function paint() {
   sortTabs();
+  try { paintTabs(); } catch (e) {}   /* 탭마다 매수 우위 점수(50±g)를 같이 보여 준다 */
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
   const ref = pub.ref || null;
