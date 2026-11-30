@@ -392,6 +392,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     }
   }
 
+  window.__buildPdf = buildPdf;
   var ref = document.referrer || '';
   var canBack = history.length > 1 || (ref && ref.indexOf(location.origin) === 0);
   if (!canBack) $('kclose').classList.add('hide');
