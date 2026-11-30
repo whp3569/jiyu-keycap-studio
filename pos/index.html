@@ -153,6 +153,10 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .gbtn svg{width:20px;height:20px;flex:0 0 20px}
 .gbtn:disabled{opacity:.7}
 .msg{font-size:12.5px;color:var(--up);min-height:16px;margin:0}
+.keyline{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--dim);margin:2px 0 0}
+.keyline b{font-weight:700;color:#333B47;letter-spacing:.4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keyline button{border:1px solid var(--line);background:#fff;color:#5A6472;font:inherit;font-size:10.5px;font-weight:700;
+  border-radius:8px;padding:3px 8px}
 .lv .u2{font-style:normal;color:#6B7583;font-size:9.5px;margin-left:3px}
 .foot{width:100%;margin:12px 0 0;padding:12px 2px 0;border-top:1px solid var(--line);text-align:center}
 .fbrand{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800;
@@ -184,6 +188,7 @@ tr.rejrow td{background:#FFF8F7}
   <section id="gate" class="gate hide">
     <h1>비공개 화면</h1>
     <p>구글 로그인 또는 비밀번호로 열립니다.</p>
+    <p class="keyline">잠금 키 <b id="keytxt">—</b> <button id="keycopy" type="button">복사</button></p>
     <button id="gbtn" class="gbtn" type="button">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2 1.4-4.8 2.5-8.3 2.5-6.4 0-11.7-3.7-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       <span>구글 로그인</span>
@@ -343,6 +348,20 @@ function setSel(t, push) {
 (async function boot() {
   const k = new URLSearchParams(location.search).get('k') || '';
   if (!k || (await sha256(k)) !== HASH) return show('bad');
+  const kt = $('keytxt');
+  if (kt) kt.textContent = k;
+  const kc = $('keycopy');
+  if (kc) kc.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(k); } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = k; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    kc.textContent = '복사됨';
+    setTimeout(() => { kc.textContent = '복사'; }, 1500);
+  });
   show('gate');
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
