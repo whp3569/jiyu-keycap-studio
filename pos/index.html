@@ -1601,9 +1601,9 @@ function paintPullback(k, p) {
     el.classList.remove('hit');
     el.innerHTML = '오늘 고점 <b>' + dec4(h) + '</b> · 지금이 고점';
   } else {
-    const hit = drop <= -6;   /* 눌림 기준 6% — 7일치 1분봉으로 재 보니 3%는 매일 나와서 너무 흔했다(2026-12-01) */
+    const hit = drop <= -5;   /* 눌림 기준 5% — 7일치 1분봉 실측(3%는 매일, 평균 13.9%) 뒤 정함(2026-12-01) */
     el.classList.toggle('hit', hit);
-    el.innerHTML = (hit ? '눌림 6% · ' : '고점 대비 ') + '<b>' + drop.toFixed(1) + '%</b>'
+    el.innerHTML = (hit ? '눌림 5% · ' : '고점 대비 ') + '<b>' + drop.toFixed(1) + '%</b>'
       + (hit ? ' (' + dec4(h) + ' → ' + dec4(p) + ')' : ' · 고점 ' + dec4(h));
   }
 }
@@ -1961,7 +1961,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201015212';
+  const BUILD = '20261201015232';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
