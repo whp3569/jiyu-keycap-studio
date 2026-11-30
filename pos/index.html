@@ -304,7 +304,7 @@ tr.rejrow td{background:#FFF8F7}
       <p class="fmeta">
         <a href="tel:01055951463">손문희 이사 010-5595-1463</a><span class="dot">·</span><a href="mailto:whp3569@gmail.com?subject=%EA%B5%AC%EB%A7%A4%C2%B7%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">whp3569@gmail.com</a>
       </p>
-      <p class="fmeta"><a href="../quote/">가격 안내</a>
+      <p class="fmeta"><button type="button" id="siteshare">사이트 공유</button><span class="dot">·</span><a href="../quote/">가격 안내</a>
       </p>
     </footer>
   </section>
@@ -1204,6 +1204,21 @@ function posMsg(t, bad) {
   el.style.color = bad ? 'var(--up)' : '#0E9384';
   el.classList.toggle('hide', !t);
 }
+</script>
+<script>
+(function(){
+  var b=document.getElementById('siteshare'); if(!b) return;
+  var msg=document.getElementById('siteshareMsg');
+  b.addEventListener('click',async function(){
+    var url='https://whp3569.github.io/jiyu-keycap-studio/';
+    var txt='PARIS STUDIO - 가게의 물건과 화면을 만듭니다';
+    try{
+      if(navigator.share){ await navigator.share({title:'PARIS STUDIO',text:txt,url:url}); return; }
+    }catch(e){ if(e&&e.name==='AbortError') return; }
+    try{ await navigator.clipboard.writeText(url); b.textContent='링크 복사됨'; setTimeout(function(){b.textContent='사이트 공유';},2000); }
+    catch(e){ window.prompt('아래 주소를 복사해 주세요', url); }
+  });
+})();
 </script>
 </body>
 </html>
