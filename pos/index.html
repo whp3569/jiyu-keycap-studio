@@ -1412,7 +1412,7 @@ function paint() {
   const levels = pub.levels || [];
   const up = q ? levels.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0] : null;
   const dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
-  const dec = (v) => num(v, v < 1 ? 3 : 2);
+  const dec = (v) => num(v, 2);   /* 뚫을자리·지킬자리 모두 소수 둘째 자리까지 */
   $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
   /* '10일선' 자리가 보이는 칸에 마지막 자동 계산 시각을 아주 작게 붙인다(PosLevels.gs).
      뚫을자리면 라벨에 '10일선'이 이미 있으니 시각만, 지킬자리면 어느 값인지 함께 적는다. */
