@@ -825,6 +825,7 @@ let quotesP = null, quotesAt = 0;
 /* 새로고침 버튼을 누르면 15초 캐시를 건너뛰고 서버에 새로 물어본다 */
 let forceNext = false;
 function kickQuotes() {
+  loadFx();                     /* 환율도 같이 받아 둔다 */
   if (!quotesP) {
     quotesP = prices().catch(() => {}).then(() => { quotesP = null; quotesAt = Date.now(); });
   }
@@ -852,6 +853,24 @@ function spareSoon() {
     .catch(() => {})
     .then(() => { spareP = null; spareAt = Date.now(); });
   return spareP;
+}
+
+/* 원화 환산용 실시간 환율 — 프록시의 야후 경로로 달러/원을 받아 둔다(실패하면 이전 값 유지). */
+let fxRate = 0, fxAt = 0, fxP = null;
+function loadFx() {
+  if (fxP) return fxP;
+  if (!S.priceProxy) return Promise.resolve();
+  const base = S.priceProxy;
+  const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'syms=KRW%3DX&force=overnight';
+  fxP = fetch(u, { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const it = j && j.ok && j.list ? j.list['KRW=X'] : null;
+      if (it && it.last) { fxRate = Number(it.last); fxAt = Date.now(); try { paint(); } catch (e) {} }
+    })
+    .catch(() => {})
+    .then(() => { fxP = null; });
+  return fxP;
 }
 
 function quotesSoon() {
@@ -1560,8 +1579,12 @@ function paint() {
     const gain = (q.price - pv.buy) * pv.shares;
     const gpct = (q.price / pv.buy - 1) * 100;
     $('pnl').className = 'note ' + (gain >= 0 ? 'up' : 'dn');
+    /* 달러 / 원화를 슬래시로 나란히 — 환율을 못 받으면 달러만 보여 준다 */
+    const krw = fxRate ? (v) => Math.round(v * fxRate).toLocaleString('ko-KR') : null;
     $('pnl').textContent = '평가금액 $' + amount.toFixed(2)
+      + (krw ? ' / ' + krw(amount) + '원' : '')
       + ' · 평가손익 ' + (gain >= 0 ? '+' : '−') + '$' + Math.abs(gain).toFixed(2)
+      + (krw ? ' / ' + (gain >= 0 ? '+' : '−') + krw(Math.abs(gain)) + '원' : '')
       + ' (' + sgn(gpct, 2) + '%)';
   } else {
     $('pnl').className = 'note'; $('pnl').textContent = '';
