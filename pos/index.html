@@ -1313,9 +1313,11 @@ function paint() {
     const qt = q.src === 'live' ? qTime(q.q) : 0;
     const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
     $('price').innerHTML = '<small>$</small>' + numt(q.price, dec);
-    /* 나스닥에서 받은 값은 실시간(빨강), 그 밖의 경로는 기본색 */
+    /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
+    const srcAt = q.src === 'live' ? qTime(q.q) : (q.lastAt || 0);
+    const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
     const liveSrc = q.src === 'live' || q.srcTag === 'nasdaq';
-    $('price').classList.toggle('live', liveSrc);
+    $('price').classList.toggle('live', liveSrc && ageMin2 <= 1);
     $('price').classList.toggle('stale', q.src === 'live' && stale);
     if (q.src === 'live') {
       /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
