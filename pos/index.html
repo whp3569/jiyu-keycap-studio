@@ -1283,9 +1283,9 @@ function paint() {
     $('calc').innerHTML = '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
       + ' → 괴리 ' + sgn(sg.d) + '% (임계값의 '
       + num(Math.abs(sg.d) / sg.T, 2) + '배)'
-      + '\n임계값 = max(' + num(sg.T0, 1) + '% , 1.5 × 스프레드 ' + num(sg.spread, 1) + '%) = ' + num(sg.T, 1) + '%'
-      + '\n자리 f = min(1, |' + sgn(sg.d) + '%| ÷ ' + num(sg.T, 1) + '%) = ' + fTxt
-      + '\n감점 = min(0.5, ' + num(sg.spread, 1) + '% ÷ ' + num(sg.T, 1) + '%) = ' + cTxt
+      + '\n임계값 = ' + num(sg.T0, 1) + '% (스프레드가 커도 안 키움) · 스프레드 ' + num(sg.spread, 1) + '%'
+      + '\n자리 f = min(1, |' + sgn(sg.d) + '%| ÷ ' + num(sg.T0, 1) + '%) = ' + fTxt
+      + '\n감점 = min(0.5, ' + num(sg.spread, 1) + '% ÷ ' + num(sg.T0, 1) + '%) = ' + cTxt
       + '\n점수 = 상한 ' + num(sg.E, 1) + ' × ' + fTxt + ' × (1 − ' + cTxt + ') = ' + gTxt
       + (sg.stale ? ' → 호가가 ' + Math.round(sg.ageMin) + '분 낡아 절반' : '')
       + '\n매도 우위 = 50 ' + (sg.d >= 0 ? '+' : '−') + ' ' + gTxt + ' = ' + sg.dev + '%'
