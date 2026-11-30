@@ -138,7 +138,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
   <div class="sec">
     <p class="k">메모 (선택)</p>
-    <textarea id="memo" placeholder="예: 첫 고객 기준가로 적용합니다.">정상가 440,000원(부가세 포함)에 손문희 이사 코드 SMHEE 25% 할인이 적용된 금액입니다. 표시 금액은 모두 부가세를 포함한 금액입니다. 첫해 유지·관리는 포함입니다.</textarea>
+    <textarea id="memo" placeholder="예: 첫 고객 기준가로 적용합니다.">정상가 440,000원(부가세 포함)에 손문희 이사 코드 SMHEE 25% 할인이 적용된 금액입니다. 표시 금액은 모두 부가세를 포함한 금액입니다. 첫해 유지·관리는 포함이며, 매달 수정 2회까지 가능합니다.</textarea>
   </div>
 
   <div class="docwrap">
@@ -190,7 +190,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   var FINAL = Math.round(LIST * (1 - RATE));
   var SUPPLY = Math.round(FINAL / 1.1);
   var ITEMS = [
-    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 1년 유지·관리 포함', price: FINAL }
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 1년 유지·관리 포함(매달 수정 2회)', price: FINAL }
   ];
   var picked = { pos: 1 };
   var $ = function (id) { return document.getElementById(id); };
@@ -234,7 +234,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     }
 
     if (on) {
-      row('주식 매매 현황판 제작', '첫해 유지·관리 포함 · 정상가 (부가세 포함)', won(LIST));
+      row('주식 매매 현황판 제작', '첫해 유지·관리 포함(매달 수정 2회) · 정상가 (부가세 포함)', won(LIST));
       row('가족·지인 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
           '손문희 이사', '-' + won(LIST - FINAL), 'disc-row');
     }
