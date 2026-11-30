@@ -889,10 +889,8 @@ function spareText(sym) {
   if (!sp || sp.last == null || !isFinite(sp.last)) return '';
   const q0 = S.quotes[sym] || {};
   const base = (q0.last != null && q0.last > 0) ? q0.last : q0.price;
-  const dq = base ? (sp.last / base - 1) * 100 : 0;
   return num(sp.last, decOf(sp.last))
     + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
-    + (base && Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : '')
     + (sp.stale ? ' · 이전 값' : '');
 }
 /* 받은 값이 없어도 마지막으로 본 값을 남긴다 — 칸이 비거나 '없음'으로 깜빡이지 않게 */
