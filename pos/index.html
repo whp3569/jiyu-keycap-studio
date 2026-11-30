@@ -631,7 +631,8 @@ async function onUser() {
     return;
   }
   show('view');
-  hitCount(true);   /* 오늘 조회수 — 들어온 화면에서만 센다 */
+  hitPaintFromCache();   /* 열자마자 지난번 값으로 먼저 — 서버 응답을 기다리지 않는다 */
+  hitCount(true);        /* 오늘 조회수 — 들어온 화면에서만 센다 */
   if (loadCache()) {
     paint();
     const n = $('mnote');
@@ -1002,6 +1003,14 @@ function paintCredit() {
    화면이 열릴 때 한 번 세고, 열려 있는 동안의 정기 갱신은 세지 않고 값만 다시 읽는다(ro=1).
    같은 로드에서 두 번 불리는 것만 5초로 막는다. 값을 못 받으면 항목 자체를 숨긴다 — 0이나 추정값을 만들지 않는다. */
 let HIT = null, hitAt = 0, hitBusy = false;
+/* 조회수는 서버(앱스크립트) 응답을 기다려야 해서 늦게 뜬다 → 지난번 값을 기기에 남겨 두고 열자마자 그린다 */
+const HIT_KEY = 'ps_hit_v1';
+function hitCache() { try { return JSON.parse(localStorage.getItem(HIT_KEY) || 'null'); } catch (e) { return null; } }
+function hitPaintFromCache() {
+  const c = hitCache();
+  if (c && c.day === todayKst()) { HIT = c; paintHits(); return true; }
+  return false;
+}
 const PV_KEY = 'pos-pv-at';
 async function hitCount(mayCount) {
   if (hitBusy) return;
@@ -1020,6 +1029,7 @@ async function hitCount(mayCount) {
     if (!j || !j.ok || !j.day || j.day !== todayKst()) HIT = null;
     else {
       HIT = { day: j.day, today: Number(j.today) || 0, total: Number(j.total) || 0 };
+      try { localStorage.setItem(HIT_KEY, JSON.stringify(HIT)); } catch (e) {}
       if (!skip) { try { localStorage.setItem(PV_KEY, String(Date.now())); } catch (e) {} }
     }
   } catch (e) { HIT = null; }
