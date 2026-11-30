@@ -1954,7 +1954,7 @@ function posMsg(t, bad) {
   /* 공유 문구 — 현황판 주소와 비밀번호를 함께 보낸다. 소스에 평문으로 남기지 않게 감싼다(데모 페이지). */
   /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여준다.
      공유 주소에 판 번호를 붙여 두면 판이 바뀔 때마다 카톡이 새로 읽는다(2026-12-01). */
-  var SHARE_VER='d2';
+  var SHARE_VER='d3';
   var url='https://whp3569.github.io/jiyu-keycap-studio/pos/?s='+SHARE_VER;
   var pw='';
   try{ pw=atob('NTkwMg=='); }catch(e){ pw=''; }
@@ -2019,7 +2019,7 @@ function posMsg(t, bad) {
     }catch(e){}
   }
   kLoad();
-  var IMG='https://whp3569.github.io/jiyu-keycap-studio/assets/og/pos.jpg';
+  var IMG='https://whp3569.github.io/jiyu-keycap-studio/assets/og/pos-card-2.jpg';
   function kShare(){
     if(!kReady()) return false;
     var link={mobileWebUrl:url,webUrl:url};
@@ -2059,7 +2059,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201025238';
+  const BUILD = '20261201025437';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
