@@ -316,12 +316,22 @@ service cloud.firestore {
         && d.ref is number && d.ref > 0 && d.ref < 100000
         && d.mode in ['auto', 'manual']
         && d.at is string && d.at.size() <= 40
-        && d.history is list && d.history.size() <= 5;
+        && d.history is list && d.history.size() <= 5
+        && (!('levels' in d) || (d.levels is list && d.levels.size() <= 12));
     }
     match /pospub/{docId} {
       allow get: if true;
       allow list: if false;
       allow create, update: if isOperator() && refOk(request.resource.data);
+      allow delete: if false;
+    }
+
+    /* 실행 횟수 기반 크레딧 추정 게이지 (v6). 값은 '얼마나 돌았나'의 추정치뿐이라 읽기는 열어 두고
+       (페이지가 로그인 전에도 게이지를 그릴 수 있게), 쓰기는 운영자·서비스 계정만 허용한다. */
+    match /credit/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOperator();
       allow delete: if false;
     }
 
