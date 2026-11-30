@@ -626,16 +626,25 @@ async function serverTick() {
   } catch (e) {}
 }
 
+function hhmmNow() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+/* 새로고침: 누르자마자 표시가 바뀌고, 네트워크가 늦어도 12초 안에 반드시 풀린다.
+   (예전에는 tick()이 끝나지 않으면 버튼이 disabled 로 남아 '안 눌리는' 것처럼 보였다.) */
 async function hardRefresh() {
   const b = $('refresh');
   if (!b || b.disabled) return;
   b.disabled = true; b.classList.add('busy');
-  try { await tick(); } catch (e) {}
-  b.disabled = false; b.classList.remove('busy');
-  const d = new Date();
-  const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const note = $('mnote');
-  note.textContent = '새로고침 · ' + hhmm + ' 갱신';
+  note.textContent = '불러오는 중';
+  note.classList.remove('hide');
+  try {
+    await Promise.race([tick(), new Promise(r => setTimeout(r, 12000))]);
+  } catch (e) {}
+  b.disabled = false; b.classList.remove('busy');
+  note.textContent = '새로고침 · ' + hhmmNow() + ' 갱신';
   note.classList.remove('hide');
 }
 
