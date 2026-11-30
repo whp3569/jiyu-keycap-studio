@@ -394,7 +394,15 @@ function setSel(t, push) {
   })();
   show('load');
   if (!seenBefore) show('gate');
-  else setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 20000);
+  else {
+    /* 20초 한 번으로 튕기지 않고, 인증이 살아나기를 조금 더 기다린다 */
+    let tries = 0;
+    const g = setInterval(function () {
+      if (S.isOwner || S.isViewer) { clearInterval(g); return; }
+      if (fb && fb.auth && fb.auth.currentUser) return;   /* 아직 복원 중 */
+      if (++tries >= 4) { clearInterval(g); show('gate'); }
+    }, 5000);
+  }
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
@@ -666,6 +674,7 @@ function hhmmNow() {
 async function hardRefresh() {
   const b = $('refresh');
   if (!b || b.disabled) return;
+  const wasView = !$('view').classList.contains('hide');
   b.disabled = true; b.classList.add('busy');
   const note = $('mnote');
   note.textContent = '불러오는 중';
@@ -673,6 +682,8 @@ async function hardRefresh() {
   try {
     await Promise.race([tick(), new Promise(r => setTimeout(r, 12000))]);
   } catch (e) {}
+  /* 새로고침이 화면을 바꾸지 않게 한다: 보고 있던 화면으로 돌린다 */
+  if (wasView && user) show('view');
   b.disabled = false; b.classList.remove('busy');
   note.textContent = '새로고침 · ' + hhmmNow() + ' 갱신';
   note.classList.remove('hide');
