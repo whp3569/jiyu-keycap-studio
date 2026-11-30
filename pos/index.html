@@ -397,12 +397,22 @@ function setSel(t, push) {
      - 처음이면 바로 게이트
      - 들어온 적이 있으면 '불러오는 중'을 보여 주고, 20초 안에 인증이 살아나면 그대로 화면
      - 그 안에 안 되면 게이트  (인증 복원이 늦으면 로그인한 사람까지 튕겨내던 문제 수정) */
-  const authP = loadAuth();     /* 계정 설정·SDK 불러오기를 먼저 띄운다(아래 pos 설정과 동시에) */
+  /* SDK·설정을 못 받아오면 영원히 '불러오는 중'에 머무르지 않게 잡아 준다 */
+  const authP = loadAuth().catch(function (e) {
+    console.warn('auth load failed', e);
+    try { gateMsg('연결이 늦어요. 화면을 다시 열어 주세요.'); } catch (_) {}
+  });     /* 계정 설정·SDK 불러오기를 먼저 띄운다(아래 pos 설정과 동시에) */
   const seenBefore = (function () {
     try { return sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1'; }
     catch (e) { return false; }
   })();
-  show('load');
+  /* 들어온 적이 있으면 빈 '불러오는 중' 대신 저장된 값을 먼저 띄운다(새로고침·당겨서 새로고침 때 흰 화면 대기 제거).
+     인증이 늦어도 보던 화면이 그대로 있고, 값은 곧 새로 받은 값으로 덮인다. */
+  let cachedShown = false;
+  if (seenBefore) {
+    try { if (loadCache()) { show('view'); paint(); cachedShown = true; } } catch (e) {}
+  }
+  if (!cachedShown) show('load');
   if (!seenBefore) show('gate');
   else {
     /* 20초 한 번으로 튕기지 않고, 인증이 살아나기를 조금 더 기다린다 */
@@ -413,6 +423,11 @@ function setSel(t, push) {
       if (++tries >= 4) { clearInterval(g); show('gate'); }
     }, 5000);
   }
+  /* 9초가 지나도 '불러오는 중' 화면이면 알린다(휴대폰 네트워크에서 SDK가 안 받아질 때 밋밋한 대기 방지) */
+  setTimeout(function () {
+    try { const ld = $('load'); if (ld && !ld.classList.contains('hide')) gateMsg('연결이 늦어요. 화면을 다시 열어 주세요.'); } catch (e) {}
+  }, 9000);
+
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
