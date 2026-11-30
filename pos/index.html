@@ -1455,6 +1455,10 @@ function paint() {
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
         : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
     }
+    /* 예비 서버에서 받은 값이면 출처를 작은 글씨로 밝힌다(사장님 요청) */
+    if (S.priceProxy && /ps-price-spare/.test(S.priceProxy)) {
+      $('sub').innerHTML = $('sub').innerHTML + '<br><span class="spare">예비 서버</span>';
+    }
   } else {
     $('price').innerHTML = '<small>$</small>—';
     $('price').classList.remove('live', 'stale');
