@@ -922,7 +922,6 @@ function loadTabLogs() {
   $('more').classList.toggle('hide', rows.length <= 20);
   $('more').textContent = S.logAll ? '접기' : '이전 기록 더 보기 (' + rows.length + '줄)';
   const buyP = ((S.pubs[sel] || {}).buy) || null;
-  const buyP = ((S.pubs[sel] || {}).buy) || null;
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
     const ssTxt = (r.ss || sessLabel(r)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, buyP < 1 ? 3 : 2) + ')</i>' : '');
