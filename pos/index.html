@@ -1997,9 +1997,16 @@ function posMsg(t, bad) {
      안 봐서 공유가 조용히 실패한다(다른 사람 폰에서 안 되던 원인, 2026-12-01).
      카톡 앱 링크(kakaolink://)는 다른 폰에서 페이지를 먹통으로 만들어 빼고,
      안 되면 복사 → 안내 상자 순으로 넘어간다. */
-  /* 사용자 지시(2026-12-01): 카톡 바로 보내기는 오류를 낸다(코어 파라뮤터 누락).
-     그래서 누르면 문구를 복사하고, 카톡에 붙여넣는 방식으로 바꾼다. */
   b.addEventListener('click',function(){
+    if(navigator.share){
+      var p;
+      try{ p=navigator.share({title:'PARIS STUDIO',text:txt,url:url}); }catch(e){ p=null; }
+      if(p&&p.then){
+        p.then(function(){ setLabel('공유했어요'); setTimeout(function(){ setLabel(LABEL); },2000); })
+         .catch(function(e){ if(e&&e.name==='AbortError') return; viaCopy(); });
+        return;
+      }
+    }
     viaCopy();
   });
 })();
@@ -2008,7 +2015,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201022749';
+  const BUILD = '20261201022527';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
