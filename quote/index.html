@@ -85,9 +85,9 @@ textarea{min-height:56px;resize:vertical}
       <thead><tr><th>품목</th><th class="r">금액</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <div class="total"><span>합계 (공급가액)</span><b id="sum">—</b></div>
+    <div class="total"><span>합계 (부가세 포함)</span><b id="sum">—</b></div>
     <p class="note" id="noteout"></p>
-    <p class="note">부가세·결제 조건은 계약 시 협의합니다. 견적 유효 기간은 발행일로부터 30일입니다.</p>
+    <p class="note">부가세 포함 금액입니다. 결제 조건은 계약 시 협의하며, 견적 유효 기간은 발행일로부터 30일입니다.</p>
   </section>
 
   <div class="acts">
@@ -108,7 +108,7 @@ textarea{min-height:56px;resize:vertical}
 <script>
 (function () {
   var ITEMS = [
-    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: 990000 },
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: 900000 },
     { id: 'pos-lite', name: '주식 매매 현황판 (화면 전용)', desc: '시세 연동 없이 화면만 · 1식', price: 590000 },
     { id: 'care', name: '유지·관리 (1년 포함)', desc: '시세 점검 · 문구·화면 수정 · 제작비에 포함', price: 0 }
   ];
@@ -149,7 +149,18 @@ textarea{min-height:56px;resize:vertical}
       tr.appendChild(td1); tr.appendChild(td2);
       rows.appendChild(tr);
     });
-    $('sum').textContent = sum ? won(sum) : '—';
+    if (sum) {
+      var vat = Math.round(sum * 0.1);
+      var trV = document.createElement('tr');
+      trV.className = 'vat';
+      var c1 = document.createElement('td'); c1.textContent = '부가세 (10%)';
+      var c2 = document.createElement('td'); c2.className = 'r'; c2.textContent = won(vat);
+      trV.appendChild(c1); trV.appendChild(c2);
+      rows.appendChild(trV);
+      $('sum').textContent = won(sum + vat);
+    } else {
+      $('sum').textContent = '—';
+    }
     var who = $('who').value.trim() || '손문희 이사';
     $('whoout').innerHTML = '수신 <b></b><br>공급자 <b>파리(PARIS) · 박현욱 본부장</b><br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
     $('whoout').querySelector('b').textContent = who;
