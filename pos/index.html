@@ -541,6 +541,11 @@ async function onUser() {
     return;
   }
   show('view');
+  if (loadCache()) {
+    paint();
+    const n = $('mnote');
+    if (n) { n.textContent = '저장된 값 · 새 값 불러오는 중'; n.classList.remove('hide'); }
+  }
   token = await user.getIdToken();
   await loadPos();
   await tick();
@@ -607,12 +612,37 @@ async function quotes() {
 }
 
 async function tick() {
-  await serverTick();
+  serverTick();   /* 서버 시세 갱신은 뒤에서 돌린다 — 화면을 기다리게 하지 않는다 */
   try {
     await Promise.all([quotes(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   } catch (e) {}
   for (const k of Object.keys(T)) logRow(k);
   paint();
+  saveCache();
+}
+
+/* 지난번에 본 값을 기기에 저장해 두었다가, 열자마자 그걸로 먼저 그린다.
+   네트워크(로그인·시세)를 기다리느라 흰 화면이 길어지던 문제를 줄인다. */
+const CACHE_KEY = 'ps_snap_v1';
+
+function saveCache() {
+  try {
+    const p = {};
+    for (const k of Object.keys(T)) if (S.pubs[k]) p[k] = S.pubs[k];
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: new Date().toISOString(), q: S.quotes, p }));
+  } catch (e) {}
+}
+
+function loadCache() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (!s || !s.q) return false;
+    const ageMin = (Date.now() - new Date(s.at).getTime()) / 60000;
+    if (!(ageMin >= 0 && ageMin < 360)) return false;
+    Object.assign(S.quotes, s.q);
+    for (const k in (s.p || {})) S.pubs[k] = s.p[k];
+    return true;
+  } catch (e) { return false; }
 }
 
 /* 서버에 한 번 시세를 받아 쓰게 한다(Apps Script 1분 트리거와 같은 일을 그 자리에서 1회).
