@@ -1333,11 +1333,11 @@ function paint() {
     if (sg.side === 'sell') sig.classList.add('sell');
     else if (sg.side === 'buy') sig.classList.add('buy');
     $('call').textContent = sg.side === 'flat' ? '중립'
-      : sg.side === 'sell' ? '매도 우위 ' + sg.dev.toFixed(1) + '%' : '매수 우위 ' + (100 - sg.dev).toFixed(1) + '%';
+      : sg.side === 'sell' ? '매도 우위 ' + sg.dev.toFixed(2) + '%' : '매수 우위 ' + (100 - sg.dev).toFixed(2) + '%';
     $('pct').textContent = '';
     $('why').innerHTML = '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
       + '% · 임계값 ' + num(sg.T, 1) + '% → '
-      + (sg.side === 'flat' ? '중립(±' + S.sigDead + '점 안)' : sg.dev.toFixed(1) + '%')
+      + (sg.side === 'flat' ? '중립(±' + S.sigDead + '점 안)' : sg.dev.toFixed(2) + '%')
       + (sg.stale ? ' · 호가 낡음' : '')
       + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>';
     sigObserve(k, sg);
@@ -1351,7 +1351,7 @@ function paint() {
       + '\n감점 = min(0.5, ' + num(sg.spread, 1) + '% ÷ ' + num(sg.T0, 1) + '%) = ' + cTxt
       + '\n점수 = 상한 ' + num(sg.E, 1) + ' × ' + fTxt + ' × (1 − ' + cTxt + ') = ' + gTxt
       + (sg.stale ? ' → 호가가 ' + Math.round(sg.ageMin) + '분 낡아 절반' : '')
-      + '\n매도 우위 = 50 ' + (sg.d >= 0 ? '+' : '−') + ' ' + gTxt + ' = ' + sg.dev.toFixed(1) + '%'
+      + '\n매도 우위 = 50 ' + (sg.d >= 0 ? '+' : '−') + ' ' + gTxt + ' = ' + sg.dev.toFixed(2) + '%'
       + (sg.dev === 50 ? '\n점수가 중립 폭(±' + S.sigDead + ') 안이라 중립으로 보여요.' : '')
       + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b>'
       + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향 적중은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
