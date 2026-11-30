@@ -32,7 +32,7 @@ input,select,textarea{width:100%;border:1px solid var(--line2);border-radius:10p
   transition:border-color .15s, box-shadow .15s}
 input::placeholder,textarea::placeholder{color:#AEB6C2}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(20,96,159,.10)}
-textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
+textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:8px 13px;
   font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;color:var(--dim);cursor:pointer}
@@ -68,7 +68,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 .vatline{font-size:9.5px;letter-spacing:-.1px;color:var(--faint);margin:5px 0 0;text-align:right}
 .vatline:empty{display:none}
 .tbl tr.disc-row td{color:var(--acc);font-weight:700}
-.note{font-size:10.5px;line-height:1.8;letter-spacing:-.1px;color:var(--dim);margin:10px 0 0}
+.note{font-size:10.5px;line-height:1.8;letter-spacing:-.1px;color:var(--dim);margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 .disc{border-top:1px solid var(--line);padding:var(--s2) 0 0;margin:var(--s2) 0 0;
   font-size:9.5px;line-height:1.85;letter-spacing:-.1px;color:var(--faint)}
 .disc b{display:block;font-size:10px;font-weight:800;letter-spacing:.1px;color:var(--ink2);margin:0 0 3px}
