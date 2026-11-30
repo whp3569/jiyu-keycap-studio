@@ -374,7 +374,9 @@ function setSel(t, push) {
     setTimeout(() => { kc.textContent = '복사'; }, 1500);
   });
   }
-  show('gate');
+  /* 이미 로그인한 기기면 로그인 화면을 보여 주지 않는다: 인증 결과를 기다렸다가 필요할 때만 게이트를 띄운다. */
+  show(null);
+  setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 4000);
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
@@ -454,7 +456,7 @@ async function loadAuth() {
   $('auto').addEventListener('click', () => saveRef(true));
 }
 
-function gateMsg(t) { $('gmsg').textContent = t || ''; }
+function gateMsg(t) { show('gate'); $('gmsg').textContent = t || ''; }
 
 async function signInPin() {
   const el = $('pin'), btn = $('pinbtn');
