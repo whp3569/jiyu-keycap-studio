@@ -63,6 +63,9 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   margin:var(--s2) 0 0;padding:var(--s2) 0 0;border-top:1px solid var(--ink)}
 .total span{font-size:10.5px;font-weight:800;letter-spacing:.1px;color:var(--dim)}
 .total b{font-size:23px;line-height:1.1;letter-spacing:-.9px;font-weight:800;color:var(--ink)}
+.vatline{font-size:9.5px;letter-spacing:-.1px;color:var(--faint);margin:5px 0 0;text-align:right}
+.vatline:empty{display:none}
+.tbl tr.disc-row td{color:var(--acc);font-weight:700}
 .note{font-size:10.5px;line-height:1.8;letter-spacing:-.1px;color:var(--dim);margin:10px 0 0}
 .disc{border-top:1px solid var(--line);padding:var(--s2) 0 0;margin:var(--s2) 0 0;
   font-size:9.5px;line-height:1.85;letter-spacing:-.1px;color:var(--faint)}
@@ -126,6 +129,8 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
       <tbody id="rows"></tbody>
     </table>
     <div class="total"><span>합계 (부가세 포함)</span><b id="sum">—</b></div>
+    <p class="vatline" id="vatout"></p>
+    <p class="vatline" id="codeout"></p>
     <p class="note" id="noteout"></p>
     <p class="note">부가세 포함 금액입니다. 결제 조건은 계약 시 협의하며, 견적 유효 기간은 발행일로부터 30일입니다.</p>
     <div class="disc">
@@ -157,8 +162,12 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
 <script>
 (function () {
+  var CODE = 'SMHEE';
+  var LIST = 1490000;   // 정상가 (부가세 포함)
+  var NET  = 990000;    // 손문희 이사님 소개 고객 할인가 (부가세 포함)
+  var SUPPLY = 900000;  // 공급가액 (부가세 제외)
   var ITEMS = [
-    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: 900000 },
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: NET },
     { id: 'care', name: '유지·관리 (1년 포함)', desc: '시세 점검 · 문구·화면 수정 · 제작비에 포함', price: 0 }
   ];
   var picked = { pos: 1, care: 1 };
@@ -184,42 +193,37 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   function render() {
     var rows = $('rows');
     rows.textContent = '';
-    var sum = 0;
-    ITEMS.forEach(function (it) {
-      if (!picked[it.id]) return;
-      sum += it.price;
+    var on = !!picked.pos;
+
+    function row(name, desc, amount, cls) {
       var tr = document.createElement('tr');
+      if (cls) tr.className = cls;
       var td1 = document.createElement('td');
-      var n = document.createElement('span'); n.className = 'n'; n.textContent = it.name;
-      var d = document.createElement('span'); d.className = 'd'; d.textContent = it.desc;
-      td1.appendChild(n); td1.appendChild(d);
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = name;
+      td1.appendChild(n);
+      if (desc) {
+        var d = document.createElement('span'); d.className = 'd'; d.textContent = desc;
+        td1.appendChild(d);
+      }
       var td2 = document.createElement('td'); td2.className = 'r';
-      td2.textContent = it.price ? won(it.price) : '포함';
+      td2.textContent = amount;
       tr.appendChild(td1); tr.appendChild(td2);
       rows.appendChild(tr);
-    });
-    if (sum) {
-      var vat = Math.round(sum * 0.1);
-      var trV = document.createElement('tr');
-      trV.className = 'vat';
-      var c1 = document.createElement('td'); c1.textContent = '부가세 (10%)';
-      var c2 = document.createElement('td'); c2.className = 'r'; c2.textContent = won(vat);
-      trV.appendChild(c1); trV.appendChild(c2);
-      rows.appendChild(trV);
-      $('sum').textContent = won(sum + vat);
-    } else {
-      $('sum').textContent = '—';
     }
-    var who = $('who').value.trim();
-    $('whoout').innerHTML = '받는 분 <b></b><br>보내는 분 <b>파리(PARIS) · 박현욱 본부장</b><br>'
-      + '연락처 010-8182-3375 · pariscafelive@gmail.com<br>'
-      + '사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
-    var bw = $('whoout').querySelector('b');
-    if (who) { bw.textContent = who; }
-    else { bw.textContent = '받는 분 성함'; bw.className = 'ph'; }
-    $('noteout').textContent = $('memo').value.trim();
-  }
 
+    if (on) {
+      row('주식 매매 현황판 제작', '정상가 (부가세 포함)', won(LIST));
+      row('파트너 할인 · 코드 ' + CODE, '손문희 이사님 소개 고객 전용', '-' + won(LIST - NET), 'disc-row');
+    }
+    if (picked.care) {
+      row('유지·관리 (1년 포함)', '시세 점검 · 문구·화면 수정 · 제작비에 포함', '포함');
+    }
+
+    $('sum').textContent = on ? won(NET) : '—';
+    $('vatout').textContent = on
+      ? '공급가액 ' + won(SUPPLY) + ' + 부가세 ' + won(NET - SUPPLY) + ' (부가세 포함)'
+      : '';
+    $('codeout').textContent = on ? '할인 코드 ' + CODE + ' 자동 적용' : '';
   function sync() {
     var q = [];
     if (Object.keys(picked).length) q.push('i=' + Object.keys(picked).join(','));
