@@ -100,6 +100,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .pay b{display:block;font-size:11px;letter-spacing:.06em;color:var(--dim);font-weight:600;margin-bottom:2px}
 .payh{color:var(--dim)}
 .copied{font-size:11px;letter-spacing:-.1px;color:var(--acc);min-height:16px;margin:0 0 var(--s2);text-align:center}
+.howto{border:1px solid var(--line);border-radius:12px;background:var(--wash);padding:var(--s3);margin:0 0 var(--s3)}
+.howto[hidden]{display:none}
+.howto b{display:block;font-size:12px;font-weight:800;letter-spacing:-.2px;margin:0 0 4px}
+.howto p{font-size:11px;line-height:1.7;color:var(--dim);margin:0 0 var(--s2);letter-spacing:-.1px}
+.howto ol{margin:0;padding:0 0 0 18px;font-size:11.5px;line-height:1.85;color:var(--ink2);letter-spacing:-.2px;word-break:keep-all}
+.howto li b{display:inline;font-weight:800;color:var(--ink)}
 
 /* ---- footer ---- */
 .foot{border-top:1px solid var(--line);margin:var(--s2) 0 0;padding:var(--s3) 0 0;text-align:center}
@@ -186,6 +192,15 @@ body.view .kbtn.main { display: none; }
     <a class="sub" id="pdfsave" href="quote.pdf" download="견적서-주식매매현황판.pdf">PDF 저장</a>
   </div>
   <p class="copied" id="copied"></p>
+  <div class="howto" id="howto" hidden>
+    <b>아이폰에 저장하는 방법</b>
+    <p>공유 화면이 안 뜨면 이 순서로 하세요.</p>
+    <ol>
+      <li>오른쪽 위 <b>···</b> 를 누르고 <b>다른 브라우저로 열기</b></li>
+      <li>열린 화면에서 <b>PDF 저장</b>을 다시 누르기</li>
+      <li>공유 화면에서 <b>파일에 저장</b> 고르기</li>
+    </ol>
+  </div>
 
   <footer class="foot">
     <p class="b">PARIS STUDIO</p>
@@ -614,8 +629,9 @@ body.view .kbtn.main { display: none; }
       t.href = u; t.download = name;
       document.body.appendChild(t); t.click(); t.remove();
     }
-    $('copied').textContent = 'PDF를 열었어요. 오른쪽 위 공유에서 파일에 저장하세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 6000);
+    $('howto').hidden = false;
+    $('copied').textContent = 'PDF를 열었어요. 아래 순서대로 저장하세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 8000);
     setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   });
 
