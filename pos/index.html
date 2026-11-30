@@ -59,6 +59,12 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .price.live{color:var(--up)}
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
+/* 오늘 고점 대비 눌림 — 1분마다 갱신되는 값으로 바로 보여 준다(2026-12-01) */
+.pbline{margin:0 0 6px;font-size:13px;font-weight:600;color:#6B7583;letter-spacing:-.2px}
+.pbline b{font-weight:800;color:#1D4ED8}
+.pbline.hit{color:#14181F}
+.pbline.hit b{color:#1D4ED8}
+.pbline.hide{display:none}
 .sub .bq{color:var(--up);font-weight:800}
 .sub .aq{color:var(--down);font-weight:800}
 .sub .old{color:#B54708;font-weight:800}
@@ -276,6 +282,7 @@ tr.rejrow td{background:#FFF8F7}
         <span class="rfl">새로고침</span>
       </div>
     </div>
+    <p class="pbline hide" id="pbline"></p>
     <p class="sub" id="sub">불러오는 중</p>
 
     <div class="sig" id="sig">
@@ -1571,6 +1578,36 @@ function saveManualNow() {
   loadTabLogs();
 }
 
+/* 오늘 고점 대비 얼마나 내려왔는지 — 화면이 1분마다 값을 받으므로 그 값으로 바로 보여 준다.
+   고점은 이 기기가 본 값으로만 센다(장중에 쌓인다). 3% 넘게 빠지면 '눌림'으로 굵게. */
+const HI_KEY = 'ps_hi_v1';
+function paintPullback(k, p) {
+  const el = $('pbline');
+  if (!el || !(p > 0)) return;
+  const d0 = new Date();
+  const today = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(HI_KEY) || '{}') || {}; } catch (e) {}
+  const rec = (m[k] && m[k].d === today) ? m[k] : { d: today, h: 0 };
+  if (p > (rec.h || 0)) {
+    rec.h = p; m[k] = rec;
+    try { localStorage.setItem(HI_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  const h = rec.h || 0;
+  if (!(h > 0)) { el.classList.add('hide'); return; }
+  const drop = (p / h - 1) * 100;
+  el.classList.remove('hide');
+  if (drop > -0.4) {
+    el.classList.remove('hit');
+    el.innerHTML = '오늘 고점 <b>' + dec4(h) + '</b> · 지금이 고점';
+  } else {
+    const hit = drop <= -3;
+    el.classList.toggle('hit', hit);
+    el.innerHTML = (hit ? '눌림 · ' : '고점 대비 ') + '<b>' + drop.toFixed(1) + '%</b>'
+      + (hit ? ' (' + dec4(h) + ' → ' + dec4(p) + ')' : ' · 고점 ' + dec4(h));
+  }
+}
+
 function paint() {
   sortTabs();
   try { paintTabs(); } catch (e) {}
@@ -1587,6 +1624,7 @@ function paint() {
     /* 큰 숫자와 '체결' 줄이 같은 값을 가리키게 한다(2026-11-30) */
     const bigP = (q.last != null && q.last > 0) ? q.last : q.price;
     $('price').innerHTML = '<small>$</small>' + dec4(bigP);
+    try { paintPullback(k, bigP); } catch (e) {}
     /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
     const srcAt = q.src === 'live' ? qTime(q.q) : (q.lastAt || 0);
     const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
@@ -1923,7 +1961,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201014322';
+  const BUILD = '20261201014919';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
