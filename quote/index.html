@@ -31,7 +31,6 @@ input,select,textarea{width:100%;border:1px solid var(--line2);border-radius:10p
   font:inherit;font-size:13.5px;line-height:1.5;letter-spacing:-.1px;padding:11px 13px;color:var(--ink);
   transition:border-color .15s, box-shadow .15s}
 input::placeholder,textarea::placeholder{color:#AEB6C2}
-input.ghost{color:#AEB6C2}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(20,96,159,.10)}
 textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -114,7 +113,7 @@ textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padd
 
   <div class="sec">
     <p class="k">받는 분</p>
-    <input id="who" type="text" value="손문희 이사" data-def="손문희 이사" class="ghost" autocomplete="off">
+    <input id="who" type="text" value="" placeholder="손문희 이사" autocomplete="off">
   </div>
 
   <div class="sec">
@@ -276,8 +275,7 @@ textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padd
     if (p.get('m')) $('memo').value = p.get('m');
   }
 
-  function whoStyle() { var i = $('who'); i.classList.toggle('ghost', i.value.trim() === (i.dataset.def || '')); }
-  $('who').addEventListener('input', function () { whoStyle(); render(); sync(); });
+  $('who').addEventListener('input', function () { render(); sync(); });
   if ($('from')) $('from').addEventListener('input', function () { render(); });
   $('memo').addEventListener('input', function () { render(); sync(); });
 
@@ -350,7 +348,7 @@ textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padd
     var el = $('qdate');
     if (el) el.textContent = 'QUOTATION · ' + t.getFullYear() + '. ' + (t.getMonth() + 1) + '. ' + t.getDate() + '.';
   })();
-  load(); whoStyle(); renderChips(); render();
+  load(); renderChips(); render();
   (function () {
     var k = document.createElement('script');
     k.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
