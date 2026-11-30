@@ -460,6 +460,28 @@ body.view .kbtn.main { display: none; }
     $('copied').textContent = '돌아갈 화면이 없어요.';
   });
 
+  async function pdfToJpeg(blob) {
+    if (!window.pdfjsLib) {
+      await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+    }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    var buf = await blob.arrayBuffer();
+    var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    var page = await pdf.getPage(1);
+    var base = page.getViewport({ scale: 1 });
+    var scale = 1440 / Math.max(base.width, base.height);
+    var vp = page.getViewport({ scale: scale });
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    return await new Promise(function (res) {
+      cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
+    });
+  }
+
   async function buildImage() {
     if (!window.html2canvas) {
       await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
@@ -491,7 +513,10 @@ body.view .kbtn.main { display: none; }
     var name = '견적서' + (who ? '_' + who : '') + '_' + ymd + '.jpg';
     btn.disabled = true; btn.textContent = '이미지 만드는 중…';
     var blob = null;
-    try { blob = await buildImage(); } catch (e) { blob = null; }
+    var pdf = null;
+    try { pdf = await buildPdf(); } catch (e) { pdf = null; }
+    if (pdf) { try { blob = await pdfToJpeg(pdf); } catch (e) { blob = null; } }
+    if (!blob) { try { blob = await buildImage(); } catch (e) { blob = null; } }
     btn.disabled = false; btn.textContent = '카카오톡 보내기';
     if (!blob) {
       $('copied').textContent = '이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
