@@ -1098,16 +1098,16 @@ function paintCredit() {
   if (!CRED) { el.textContent = '실행 기록 아직 없음'; fill.style.width = '0%'; fill.className = ''; return; }
   const n = CRED.count || 0;
   const isToday = !!CRED.day && CRED.day === todayKst();
-  let txt = !CRED.day ? '실행 <b>' + n + '</b>'
-    : isToday ? '실행 <b>' + n + '</b>'
-    : CRED.day.slice(5) + ' · <b>' + n + '</b>';
-  if (isToday && CRED.fails > 0) txt += ' · 실패 ' + CRED.fails;
+  let txt = !CRED.day ? '실행 <b>' + n + '회</b>'
+    : isToday ? '오늘 실행 <b>' + n + '회</b>'
+    : CRED.day + ' 기록 · <b>' + n + '회</b>';
+  if (isToday && CRED.fails > 0) txt += ' · 실패 ' + CRED.fails + '건';
 
   /* 값이 마지막으로 들어온 때 — 사실만 적고, 늦었으면 '마지막 기록 N분 전' */
   const t = CRED.lastOk ? new Date(CRED.lastOk).getTime() : 0;
   if (t) {
     const m = Math.floor((Date.now() - t) / 60000);
-    txt += ' · ' + (m < 1 ? '방금' : m + '분');
+    txt += ' · ' + (m < 1 ? '방금' : m + '분 전');
   }
 
   /* 막대 = 이 트리거가 오늘 쓴 실행 시간 / 하루 트리거 한도(기본 90분, 서버가 적은 측정값) */
@@ -1117,7 +1117,7 @@ function paintCredit() {
     const pct = Math.min(100, Math.round(min / lim * 1000) / 10);
     fill.style.width = pct + '%';
     fill.className = pct > 80 ? 'warn' : '';
-    txt += ' · <b>' + min.toFixed(1) + '</b>/' + lim
+    txt += ' · <b>' + min.toFixed(1) + '</b>/' + lim + '분'
       + (pct > 80 ? ' <span class="tmp">임박</span>' : '');
   } else {
     fill.style.width = '0%'; fill.className = '';
@@ -1212,7 +1212,7 @@ function paintHits() {
      사장님이 그만큼 줄여 잡아 81회를 시작점으로 정했다 — 이 날만 더하고, 다음 날부터는 실제 값만. */
   const BASE = { '2026-11-30': 81 };
   const shown = HIT.today + (BASE[HIT.day] || 0);
-  el.innerHTML = '조회 <b>' + shown + '</b>';
+  el.innerHTML = '오늘 조회 <b>' + shown + '</b>회';
   el.classList.remove('hide');
 }
 
@@ -1886,7 +1886,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261130233844';
+  const BUILD = '20261130234013';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
