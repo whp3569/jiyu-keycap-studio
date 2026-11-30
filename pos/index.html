@@ -823,7 +823,7 @@ function paintCredit() {
   let txt = !CRED.day ? '실행 <b>' + n + '회</b>'
     : isToday ? '오늘 실행 <b>' + n + '회</b>'
     : CRED.day + ' 기록 · <b>' + n + '회</b>';
-  if (isToday && CRED.fails > 0) txt += ' · 실패 ' + CRED.fails;
+  if (isToday && CRED.fails > 0) txt += ' · 실패 ' + CRED.fails + '건';
 
   /* 값이 마지막으로 들어온 때 — 사실만 적고, 늦었으면 '마지막 기록 N분 전' */
   const t = CRED.lastOk ? new Date(CRED.lastOk).getTime() : 0;
