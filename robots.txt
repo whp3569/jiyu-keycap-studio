@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /pos/
 Disallow: /insight/
 Disallow: /data/
 Disallow: /contract/view/
