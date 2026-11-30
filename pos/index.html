@@ -465,6 +465,8 @@ function setSel(t, push) {
     const pcfg = (c && c.price) || {};
     const sp = c && (c.spareProxy || c.spare_proxy || pcfg.spareProxy || pcfg.spare_proxy);
     if (sp) S.spareProxy = String(sp);
+    /* 우회 주소를 읽은 즉시 한 번 받아 둔다 — 첫 화면부터 보이게(2026-11-30) */
+    if (S.spareProxy) { try { spareSoon().then(function(){ try { paint(); } catch (e) {} }); } catch (e) {} }
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
