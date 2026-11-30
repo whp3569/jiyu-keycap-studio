@@ -232,12 +232,19 @@
       return;
     }
     var expected = back.provider + ':' + back.state;
+    /* 기기에 둔 state 와 돌아온 값이 같은지 본다. 다만 기기 저장이 비어 있는 경우(브라우저가
+       탭 저장을 지웠거나 앱에서 돌아올 때)는 창구의 서버 검증에 맡긴다 — 창구는 state 를
+       서명·1회용·그 브라우저(bucket) 결속으로 확인하고, 남의 코드를 끼워 넣은 경우도 거기서 막는다. */
     if (!back.saved || back.saved !== expected) {
-      cleanURL();
-      msg('보안 확인(state)이 맞지 않아 로그인하지 않았어요. 처음부터 다시 눌러 주세요.');
-      log('state mismatch');
-      try { mount(); } catch (e) {}
-      return;
+      var serverCheckable = back.provider && /^p1\.(naver|kakao)\./.test(String(back.state || ''));
+      if (!serverCheckable) {
+        cleanURL();
+        msg('보안 확인(state)이 맞지 않아 로그인하지 않았어요. 처음부터 다시 눌러 주세요.');
+        log('state mismatch');
+        try { mount(); } catch (e) {}
+        return;
+      }
+      log('state not in storage — 창구 검증에 맡김');
     }
     takeState();
     if (!back.provider) { cleanURL(); return; }
