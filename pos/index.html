@@ -861,6 +861,20 @@ function loadTabLogs() {
 
 /* 세션: KST 기준. 데이 09:00~17:00 · 프리 17:00~23:30 · 정규 23:30~06:00 · 애프터 06:00~09:00
    (미국 서머타임이 끝나면 정규장이 23:30→22:30 로 한 시간 당겨진다. 그때 이 두 줄만 고치면 된다.) */
+/* 야후 값 한 줄: '정규장 종가 · 오버나이트 · 갱신 HH:MM(+지연)'
+   시각은 체결 시각이 아니라 조회(갱신) 시각이다 — 야후는 체결 시각을 주지 않는다. */
+function yLine(y) {
+  if (!y) return '';
+  const reg = (y.regular != null) ? num(y.regular, y.regular < 1 ? 3 : 2) : null;
+  const full = (y.fullday != null) ? num(y.fullday, y.fullday < 1 ? 3 : 2) : null;
+  const g = y.gotAt ? kstHHMM(y.gotAt) : '';
+  let s2 = reg ? '정규장 종가 <b>' + reg + '</b>' : '정규장 종가 —';
+  if (full) s2 += ' · 오버나이트 <b>' + full + '</b>';
+  if (g) s2 += ' · 갱신 ' + g;
+  if (y.delayed) s2 += ' · <span class="old">지연</span>';
+  return s2;
+}
+
 function sessOf(date) {
   const h = date.getHours(), m = date.getMinutes();
   const t = h * 60 + m;
@@ -1112,15 +1126,11 @@ function paint() {
       } else if (q.at) {
         line += '<br>자동 ' + q.at + ' 갱신';
       }
+      const yq = S.quotes[k];
+      if (yq && yq.yahoo) line += '<br>' + yLine(yq);
       $('sub').innerHTML = line;
     } else if (q.yahoo) {
-      const reg = (q.regular != null) ? num(q.regular, q.regular < 1 ? 3 : 2) : null;
-      const full = (q.fullday != null) ? num(q.fullday, q.fullday < 1 ? 3 : 2) : null;
-      const g = q.gotAt ? kstHHMM(q.gotAt) : hhmm;
-      let line = reg ? '정규장 종가 <b>' + reg + '</b>' : '정규장 종가 —';
-      if (full) line += ' · 오버나이트 <b>' + full + '</b>';
-      line += '<br>갱신 ' + g + (q.delayed ? ' · <span class="old">지연</span>' : '');
-      $('sub').innerHTML = line;
+      $('sub').innerHTML = yLine(q);
       $('price').classList.toggle('stale', !!q.delayed);
     } else {
       $('sub').textContent = q.src === 'manual'
