@@ -9,9 +9,9 @@
   "client_id": "lanxgfAZf8Io5gTcE2BB",
   "authorize": "https://nid.naver.com/oauth2.0/authorize",
   "scopes": [
-   "name",
-   "email"
-  ]
+   "name"
+  ],
+  "note": "네이버 제공 정보는 회원이름만(2026-11-30 검수 요청 전 정리). 프로필 이메일은 네이버가 확인해 주지 않아 신원에 쓰지 않으므로 받지 않는다."
  },
  "kakao": {
   "on": true,
