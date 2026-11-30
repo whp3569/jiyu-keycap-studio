@@ -1632,7 +1632,11 @@ function paint() {
     $('price').classList.toggle('live', liveSrc && ageMin2 <= 1);
     const fresh2 = !!srcAt && (Date.now() - srcAt) <= 120000;   /* 2분 안 = 지금 값 */
     $('price').classList.toggle('fresh', fresh2);
-    $('price').classList.toggle('stale', q.src === 'live' && stale);
+    /* 회색은 값이 낡았을 때만. 호가 시각이 낡았다고 큰 숫자까지 회색으로 칠하지 않는다(2026-12-01 사장님 지시).
+       서버 기록 시각(q.iso)이 2분 안이면 방금 온 값이므로 검은색. */
+    const arrivedAt = q.src === 'live' ? (q.iso ? new Date(q.iso).getTime() : 0) : (q.lastAt || q.gotAt || 0);
+    const valueFresh = !!arrivedAt && (Date.now() - arrivedAt) <= 2 * 60 * 1000;
+    $('price').classList.toggle('stale', q.src === 'live' && stale && !valueFresh);
     if (q.src === 'live') {
       /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
       /* 어디서 받은 호가인지 줄 앞에 밝힌다 — 나스닥 / 야후 (2026-11-30 사장님 지시) */
@@ -1961,7 +1965,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201015232';
+  const BUILD = '20261201015649';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
