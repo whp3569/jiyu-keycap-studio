@@ -489,7 +489,7 @@ function paintTabs() {
 function tabDev(k) {
   const sg = sigOf(k, cur(k), (S.pubs[k] || {}).ref || null);
   if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 표시하지 않는다 */
-  return sg.dev;                               /* 0~100 축 그대로 — 작을수록 매수, 클수록 매도 */
+  return sg.raw;                               /* 중립 폭에 뭉개기 전 원값 — 순서가 멈추지 않게 */
 }
 /* 정렬용: 0~100 축 그대로 (작을수록 매수라 왼쪽) */
 function tabBuy(k) { return tabDev(k); }
@@ -1146,9 +1146,10 @@ function sigOf(k, q, ref) {
   if (stale) g = g / 2;
   /* 중립으로 뭉개지 않는다: 계산값을 그대로 보여 준다(51이면 매도 우위 51).
      50 으로 떨어지는 건 g 가 0.5 미만으로 반올림될 때뿐이다. */
-  let dev = Math.round((50 + Math.sign(d) * g) * 10) / 10;   /* 소수 한 자리까지 보여 준다 */
+  const raw = 50 + Math.sign(d) * g;                          /* 중립으로 뭉개기 전 원값 — 탭 순서는 이걸 쓴다 */
+  let dev = Math.round(raw * 100) / 100;                      /* 소수 둘째 자리까지 보여 준다 */
   return { bid, ask, mid, bs: q.bs || 0, as: q.as || 0, T, T0, d, spread, f, E,
-           costFrac, g, dev, stale, ageMin,
+           costFrac, g, dev, raw, stale, ageMin,
            side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
 }
 
