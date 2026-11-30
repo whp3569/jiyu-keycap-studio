@@ -264,6 +264,7 @@
               : (why === 'too_many' ? '시도가 너무 잦아요. 잠시 뒤 다시 눌러 주세요.'
                 : '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'))), why === 'not_configured');
           log('server ' + why);
+          setBusy(false);   /* 서버가 거절해도 단추를 다시 누를 수 있게 */
           try { mount(); } catch (e) {}
           return;
         }
@@ -284,6 +285,7 @@
       })
       .catch(function (e) {
         cleanURL();
+        setBusy(false);
         msg('로그인을 마치지 못했어요(' + ((e && e.message) || '연결 문제') + '). 잠시 뒤 다시 눌러 주세요.');
       });
   }
