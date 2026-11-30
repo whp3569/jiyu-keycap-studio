@@ -24,6 +24,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i{display:block;height:100%;width:0;background:var(--down);transition:width .4s}
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
+.spare{font-size:10px;color:#98A1AE;letter-spacing:0}
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1}
@@ -359,7 +360,7 @@ const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
-  localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
+  localPos: {}, spareProxy: '', spare: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
   priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec' };   /* 시세 프록시 기본값 — data/pos.config.json 의 price.proxy 가 있으면 그것을 쓴다 */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
@@ -434,6 +435,7 @@ function setSel(t, push) {
   try {
     const c = await fetch('../data/pos.config.json?v=2', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
+    if (c && (c.spareProxy || c.spare_proxy)) S.spareProxy = String(c.spareProxy || c.spare_proxy);
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
@@ -792,6 +794,29 @@ function kickQuotes() {
   return quotesP;
 }
 /* 방금 받았으면 다시 부르지 않는다(열 때 두 번 부르던 것 방지) */
+/* 예비 우회 서버 값 — 지금 쓰는 프록시와 나란히 놓고 비교하려고 받아 둔다.
+   실패·미설정이면 아무것도 안 그리고, 값을 지어내지 않는다. */
+let spareP = null, spareAt = 0;
+function spareSoon() {
+  if (!S.spareProxy) return Promise.resolve();
+  if (spareP) return spareP;
+  if (spareAt && Date.now() - spareAt < 15000) return Promise.resolve();
+  const base = S.spareProxy;
+  const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&syms=' + encodeURIComponent(sel ? T[sel].sym : '');
+  spareP = fetch(u, { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const it = j && j.ok && j.list ? j.list[T[sel].sym] : null;
+      if (it && it.ok && it.last != null && isFinite(Number(it.last))) {
+        S.spare[sel] = { last: Number(it.last), at: it.lastAt ? Date.parse(it.lastAt) : null,
+          stale: !!it.stale, src: it.src || '' };
+      } else { delete S.spare[sel]; }
+    })
+    .catch(() => {})
+    .then(() => { spareP = null; spareAt = Date.now(); });
+  return spareP;
+}
+
 function quotesSoon() {
   if (!quotesP && quotesAt && Date.now() - quotesAt < 15000) return Promise.resolve();
   return quotesP || kickQuotes();
@@ -799,7 +824,7 @@ function quotesSoon() {
 
 async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
-  const work = Promise.all([quotesSoon(), credit(),
+  const work = Promise.all([quotesSoon(), spareSoon(), credit(),
     ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   let okNet = false;
   try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
@@ -1298,6 +1323,14 @@ function paint() {
       }
       const yq = S.quotes[k];
       if (yq && yq.yahoo) line += '<br>' + yLine(yq);
+      const sp = S.spare[k];
+      if (sp) {
+        const dq = q.price ? (sp.last / q.price - 1) * 100 : 0;
+        line += '<br><span class="spare">우회 ' + num(sp.last, decOf(sp.last))
+          + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
+          + (Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
+          + (sp.stale ? ' · 이전 값' : '') + '</span>';
+      }
       $('sub').innerHTML = line;
     } else if (q.yahoo) {
       $('sub').innerHTML = yLine(q);
