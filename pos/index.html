@@ -1423,7 +1423,8 @@ function cur(k) {
     const lastAt = pa.lastiso ? new Date(pa.lastiso).getTime() : 0;
     const freshLast = pa.last && lastAt && (Date.now() - lastAt) <= 10 * 60 * 1000;
     const yLive = (q && q.yahoo && q.price) ? q.price : null;
-    const main = yLive != null ? yLive : (freshLast ? pa.last : pa.bid);
+    /* 나스닥 마지막 체결이 신선하면 그 값을 쓴다 — 큰 숫자와 '체결' 줄이 어긋나던 문제(2026-11-30) */
+    const main = freshLast ? pa.last : (yLive != null ? yLive : pa.bid);
     return { price: main, bid: pa.bid, last: (yLive != null || freshLast) ? main : null,
              ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
