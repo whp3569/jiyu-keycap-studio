@@ -1218,7 +1218,7 @@ function loadTabLogs() {
     /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘 표지는 뚫을 쪽 값에 붙는다. */
     const mk = r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
     return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${ssTxt}</td>`
-      + `<td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
+      + `<td class="p">${dec4(r.p)}</td>`
       + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td>`
       + `<td class="s">${upTxt}${mk}</td><td class="b">${dnTxt}</td></tr>`;
   }).join('');
@@ -1636,7 +1636,7 @@ function paint() {
   const levels = pub.levels || [];
   const up = q ? levels.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0] : null;
   const dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
-  const dec = (v) => num(v, 2);   /* 뚫을자리·지킬자리 모두 소수 둘째 자리까지 */
+  const dec = (v) => dec4(v);   /* 뚫을자리·지킬자리도 현재가와 같은 자리수(1달러 미만 4자리) */
   $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
   /* '10일선' 자리가 보이는 칸에 마지막 자동 계산 시각을 아주 작게 붙인다(PosLevels.gs).
      뚫을자리면 라벨에 '10일선'이 이미 있으니 시각만, 지킬자리면 어느 값인지 함께 적는다. */
