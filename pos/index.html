@@ -1498,7 +1498,7 @@ function cur(k) {
        없을 때만 자동으로 적어 둔 체결가, 그것도 없으면 매수호가. */
     const lastAt = pa.lastiso ? new Date(pa.lastiso).getTime() : 0;
     const freshLast = pa.last && lastAt && (Date.now() - lastAt) <= 10 * 60 * 1000;
-    const yLive = (q && q.yahoo && q.price) ? q.price : null;
+    const yLive = (q && q.price && (q.yahoo || q.nasdaq)) ? q.price : null;   /* 나스닥 값도 최신가로 인정(2026-12-01) */
     /* 나스닥 마지막 체결이 신선하면 그 값을 쓴다 — 큰 숫자와 '체결' 줄이 어긋나던 문제(2026-11-30) */
     const main = freshLast ? pa.last : (yLive != null ? yLive : pa.bid);
     return { price: main, bid: pa.bid, last: (yLive != null || freshLast) ? main : null,
@@ -1634,7 +1634,10 @@ function paint() {
     $('price').classList.toggle('fresh', fresh2);
     /* 회색은 값이 낡았을 때만. 호가 시각이 낡았다고 큰 숫자까지 회색으로 칠하지 않는다(2026-12-01 사장님 지시).
        서버 기록 시각(q.iso)이 2분 안이면 방금 온 값이므로 검은색. */
-    const arrivedAt = q.src === 'live' ? qTime(q.iso) : (q.lastAt || q.gotAt || 0);
+    const yq0 = S.quotes[k] || {};
+    const arrivedAt = q.src === 'live'
+      ? Math.max(qTime(q.iso), yq0.lastAt || 0)
+      : (q.lastAt || q.gotAt || 0);
     /* 검은색/회색은 이것 하나로 정한다 — 서버가 기록한 시각과 지금의 차이(2026-12-01 사장님 지시).
        3분 안이면 지금 값이라 검은색, 넘으면 회색. */
     const valueFresh = !!arrivedAt && (Date.now() - arrivedAt) <= AUTO_FRESH_MS;
@@ -1967,7 +1970,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201015917';
+  const BUILD = '20261201020144';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
