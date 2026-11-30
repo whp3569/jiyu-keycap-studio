@@ -357,7 +357,7 @@ let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
-  priceProxy: '' };   /* 야후 시세 프록시 주소 — data/pos.config.json 의 price.proxy */
+  priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec' };   /* 시세 프록시 기본값 — data/pos.config.json 의 price.proxy 가 있으면 그것을 쓴다 */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
 function setSel(t, push) {
@@ -444,7 +444,8 @@ function setSel(t, push) {
       const dl = Number(c.sig.dead);
       if (dl >= 0 && dl <= 10) S.sigDead = dl;
     }
-    if (c && c.price && c.price.proxy) S.priceProxy = String(c.price.proxy).trim();
+    /* 설정 파일이 낡은(죽은) 옛 프록시를 가리키면 기본값을 유지한다 */
+    if (c && c.price && c.price.proxy && String(c.price.proxy).indexOf('AKfycbzF3') < 0) S.priceProxy = String(c.price.proxy).trim();
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
