@@ -16,8 +16,9 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:10.5px;color:#79838F}
-.cbar{flex:1;height:5px;border-radius:3px;background:#1B212B;overflow:hidden}
+.credit{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:10.5px;color:#79838F;line-height:1.45;min-height:15px}
+.credit #ctext{flex:0 1 auto}
+.cbar{flex:0 0 76px;height:5px;border-radius:3px;background:#1B212B;overflow:hidden}
 .cbar i{display:block;height:100%;width:0;background:#4C8DFF;transition:width .4s}
 .cbar i.warn{background:#FF5A5F}
 .credit b{color:#C9D1DC;font-weight:700}
@@ -93,7 +94,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 
   <section id="gate" class="gate hide">
     <h1>비공개 화면</h1>
-    <p>내 구글 계정으로만 열립니다.</p>
+    <p>구글 로그인 또는 비밀번호로 열립니다.</p>
     <button id="gbtn" class="gbtn" type="button">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.9l-7.6-5.9c-2 1.4-4.8 2.5-8.3 2.5-6.4 0-11.7-3.7-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
       <span>구글 로그인</span>
@@ -108,8 +109,8 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 
   <section id="view" class="hide">
     <div class="credit" title="실행 수 기준 추정">
-      <div class="cbar"><i id="cfill"></i></div>
       <span id="ctext">—</span>
+      <div class="cbar"><i id="cfill"></i></div>
     </div>
 
     <div class="top">
