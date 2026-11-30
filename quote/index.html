@@ -307,25 +307,12 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   function posUrl() {
     return location.origin + location.pathname.replace(/quote\/[^/]*$/, 'pos/');
   }
-  function kakaoshare(url) {
-    if (!window.Kakao || !Kakao.isInitialized || !Kakao.isInitialized() || !Kakao.Share) return false;
-    try {
-      Kakao.Share.sendDefault({
-        objectType: 'text',
-        text: shareText(url),
-        link: { mobileWebUrl: url, webUrl: url },
-        buttons: [{ title: '견적서 열기', link: { mobileWebUrl: url, webUrl: url } }]
-      });
-      return true;
-    } catch (e) { return false; }
-  }
   $('kshare').addEventListener('click', async function () {
     var url = docUrl();
     var msg = shareText(url) + '\n' + url;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(url), url: url });
-        $('copied').textContent = '';
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;
