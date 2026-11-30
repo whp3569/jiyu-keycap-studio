@@ -350,8 +350,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
       var cw = Math.ceil(clone.getBoundingClientRect().width) || W;
       var chh = Math.ceil(clone.scrollHeight) || 1;
+      /* 아이폰 캔버스 한도(한 변 4096px, 총 1600만 화소) 안에서 가장 높은 배율을 쓴다 */
+      var maxSide = 4000, maxArea = 15000000;
+      var sc = Math.min(6, maxSide / Math.max(cw, chh), Math.sqrt(maxArea / (cw * chh)));
+      sc = Math.max(3, Math.floor(sc * 10) / 10);
       var canvas = await window.html2canvas(clone, {
-        scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false,
         width: cw, height: chh, windowWidth: W + 40, windowHeight: chh + 40,
         scrollX: 0, scrollY: 0, x: 0, y: 0
       });
