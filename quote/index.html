@@ -91,7 +91,8 @@ textarea{min-height:56px;resize:vertical}
   </section>
 
   <div class="acts">
-    <button class="main" id="share" type="button">링크로 보내기</button>
+    <button class="main" id="kshare" type="button">카카오톡으로 보내기</button>
+    <button class="sub" id="share" type="button">링크 복사</button>
     <button class="sub" id="print" type="button">인쇄 · PDF</button>
   </div>
   <p class="copied" id="copied"></p>
@@ -176,24 +177,71 @@ textarea{min-height:56px;resize:vertical}
   $('who').addEventListener('input', function () { render(); sync(); });
   $('memo').addEventListener('input', function () { render(); sync(); });
 
+  function docUrl() {
+    sync();
+    return location.origin + location.pathname + (location.search || '');
+  }
+  function shareText() {
+    var who = $('who').value.trim();
+    var names = ITEMS.filter(function (x) { return picked[x.id]; }).map(function (x) { return x.name; }).join(', ');
+    var sum = $('sum').textContent;
+    return (who ? who + '님, ' : '') + '요청하신 견적서입니다.\n'
+      + (names ? '품목: ' + names + '\n' : '')
+      + (sum && sum !== '—' ? '합계: ' + sum + '\n' : '')
+      + '아래 링크에서 바로 확인하실 수 있습니다.';
+  }
+  function kakaoshare(url) {
+    if (!window.Kakao || !Kakao.isInitialized || !Kakao.isInitialized() || !Kakao.Share) return false;
+    try {
+      Kakao.Share.sendDefault({
+        objectType: 'text',
+        text: shareText(),
+        link: { mobileWebUrl: url, webUrl: url },
+        buttons: [{ title: '견적서 열기', link: { mobileWebUrl: url, webUrl: url } }]
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  $('kshare').addEventListener('click', async function () {
+    var url = docUrl();
+    if (kakaoshare(url)) { $('copied').textContent = '카카오톡으로 견적서를 보냅니다.'; return; }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(), url: url });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); } catch (e) {}
+    $('copied').textContent = '이 브라우저에서는 카톡 공유가 안 돼서 주소를 복사했어요. 카톡에 붙여 넣어 주세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 4000);
+  });
+
   $('share').addEventListener('click', async function () {
     var b = $('share');
-    var url = location.href;
-    try {
-      if (navigator.share) { await navigator.share({ title: 'PARIS STUDIO 견적서', text: '요청하신 견적서입니다.', url: url }); return; }
-      await navigator.clipboard.writeText(url);
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      try { await navigator.clipboard.writeText(url); } catch (e2) {}
+    var url = docUrl();
+    try { await navigator.clipboard.writeText(url); } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
     }
     $('copied').textContent = '견적서 주소를 복사했어요.';
     b.textContent = '복사됨';
-    setTimeout(function () { $('copied').textContent = ''; b.textContent = '링크로 보내기'; }, 1800);
+    setTimeout(function () { $('copied').textContent = ''; b.textContent = '링크 복사'; }, 1800);
   });
 
   $('print').addEventListener('click', function () { window.print(); });
 
   load(); renderChips(); render();
+  (function () {
+    var k = document.createElement('script');
+    k.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+    k.onload = function () {
+      try { if (window.Kakao && !Kakao.isInitialized()) Kakao.init('44690e699bc89fb784b41b60d02aeb84'); } catch (e) {}
+    };
+    document.head.appendChild(k);
+  })();
 })();
 </script>
 </body>
