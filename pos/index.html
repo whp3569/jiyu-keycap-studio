@@ -148,6 +148,7 @@ tr.rejrow td{background:#FFF8F7}
         <button data-t="brai" class="on">BRAI</button>
         <button data-t="sls">SLS</button>
         <button data-t="crmn">CRMN</button>
+        <button data-t="aixi">AIXI</button>
         <button data-t="eng">영어</button>
       </div>
       <button id="out" class="out" type="button">로그아웃</button>
@@ -221,7 +222,7 @@ const OWNER_HASH = 'ed05aa360a0e7c14c5b1cbb4f4cf2c9f0b76f0ba0d5c40ee08f2f1d7f6e8
 const PROJECT = 'paris-studio-points';
 const VIEWER_UID = 'lQojZECrOcgP8aX7njOXKml2zkJ3';
 const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
-const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' } };
+const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' } };
 
 const $ = (id) => document.getElementById(id);
 const hex = (b) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -263,7 +264,7 @@ function setSel(t, push) {
 })();
 
 function show(which) { for (const id of ['bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
-const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', eng: '\uC601\uC5B4' };
+const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', eng: '\uC601\uC5B4' };
 function paintTabs() { [...document.querySelectorAll('#tabs button')].forEach(b => b.textContent = LBL[b.dataset.t] || b.dataset.t); }
 
 async function loadAuth() {
