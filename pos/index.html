@@ -399,7 +399,7 @@ function setSel(t, push) {
   /* 조회수는 로그인·게이트를 기다리지 않는다: 저장해 둔 값으로 즉시 그리고, 서버 값은 오는 대로 덮는다 */
   hitPaintFromCache();
   hitFromFs();     /* Firestore 사본이 있으면 앱스크립트를 기다리지 않고 바로 그린다 */
-  hitCount();
+  hitCount(true);  /* 열 때 한 번은 '센다' — 인자를 빼면 ro=1(읽기만)이라 조회수가 안 올라간다 */
   const k = new URLSearchParams(location.search).get('k') || '';
   const keyOk = !!k && (await sha256(k)) === HASH;
   /* 잠금 키가 없어도 비밀번호로 들어올 수 있다. 키가 새어 나가지 않게 공유 링크에는 키를 넣지 않는다. */
