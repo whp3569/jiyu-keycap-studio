@@ -1212,7 +1212,7 @@ function paintHits() {
      사장님이 그만큼 줄여 잡아 81회를 시작점으로 정했다 — 이 날만 더하고, 다음 날부터는 실제 값만. */
   const BASE = { '2026-11-30': 81 };
   const shown = HIT.today + (BASE[HIT.day] || 0);
-  el.innerHTML = '오늘 조회 <b>' + shown + '</b>회';
+  el.innerHTML = '오늘 조회수 <b>' + shown + '</b>회';
   el.classList.remove('hide');
 }
 
@@ -1886,7 +1886,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261130234054';
+  const BUILD = '20261130234119';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
