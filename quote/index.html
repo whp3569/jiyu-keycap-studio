@@ -464,10 +464,21 @@ body.view .kbtn.main { display: none; }
     if (!window.html2canvas) {
       await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
     }
-    var el = $('doc');
+    // 휴대폰 화면이 아니라 A4 문서 폭(794px)으로 그린다
+    var host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1';
+    var el = $('doc').cloneNode(true);
+    el.style.width = '794px';
+    el.style.maxWidth = '794px';
+    el.style.margin = '0';
+    el.style.boxShadow = 'none';
+    host.appendChild(el);
+    document.body.appendChild(host);
+    await new Promise(function (r) { setTimeout(r, 250); });
     // 카톡은 긴 변 1440px까지만 원본으로 보낸다 → 그보다 크면 다시 줄인다
     var scale = Math.min(2, 1440 / el.offsetHeight);
     var cv = await window.html2canvas(el, { scale: scale, backgroundColor: '#ffffff', useCORS: true });
+    host.remove();
     return await new Promise(function (res) {
       cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
     });
