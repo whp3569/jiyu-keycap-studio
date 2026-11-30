@@ -347,6 +347,9 @@ const $ = (id) => document.getElementById(id);
 const hex = (b) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha256 = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex);
 const num = (v, n = 2) => Number(v).toFixed(n);
+/* 끝의 0을 떼고 보여 준다 — 1.5484는 그대로, 1.5500은 1.55로. 소수 자리는 값이 작을수록 늘린다. */
+const numt = (v, n = 2) => { const s = Number(v).toFixed(n); return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
+const decOf = (v) => (Math.abs(Number(v) || 0) < 10 ? 4 : 2);
 const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${p}`;
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
@@ -711,8 +714,12 @@ async function quotesYahoo() {
     const full = (j.fullday != null && isFinite(Number(j.fullday))) ? Number(j.fullday) : null;
     const price = (full != null ? full : reg);
     if (price == null) { if (prev) prev.delayed = true; return; }
+    /* 마지막 봉의 실제 체결가가 있으면 그 값을 쓴다(반올림 없는 4자리) */
+    const lastN = (j.last != null && isFinite(Number(j.last))) ? Number(j.last) : null;
     S.quotes[k] = {
-      price: price, regular: reg, fullday: full,
+      price: (lastN != null ? lastN : price), regular: reg, fullday: full,
+      last: (j.last != null && isFinite(Number(j.last))) ? Number(j.last) : null,
+      lastAt: j.lastAt ? Date.parse(j.lastAt) : null,
       sess: (full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장',
       date: '', high: prev ? prev.high : null, low: prev ? prev.low : null,
       at: new Date().toISOString(), gotAt: Date.now(), yahoo: true, delayed: false
@@ -993,11 +1000,14 @@ function loadTabLogs() {
    시각은 체결 시각이 아니라 조회(갱신) 시각이다 — 야후는 체결 시각을 주지 않는다. */
 function yLine(y) {
   if (!y) return '';
-  const reg = (y.regular != null) ? num(y.regular, y.regular < 1 ? 3 : 2) : null;
-  const full = (y.fullday != null) ? num(y.fullday, y.fullday < 1 ? 3 : 2) : null;
+  const reg = (y.regular != null) ? numt(y.regular, decOf(y.regular)) : null;
+  const full = (y.fullday != null) ? numt(y.fullday, decOf(y.fullday)) : null;
+  const last = (y.last != null) ? numt(y.last, decOf(y.last)) : null;
   const g = y.gotAt ? kstHHMM(y.gotAt) : '';
   let s2 = reg ? '정규장 종가 <b>' + reg + '</b>' : '정규장 종가 —';
   if (full) s2 += ' · 오버나이트 <b>' + full + '</b>';
+  /* 마지막 체결가와 그 체결 시각 — 소수 둘째 자리 반올림으로 '늦은 값'처럼 보이던 문제를 없앤다 */
+  if (last) s2 += '<br>마지막 체결 <b>' + last + '</b>' + (y.lastAt ? ' · ' + kstHHMM(y.lastAt) + ' 체결' : '');
   if (g) s2 += ' · 갱신 ' + g;
   if (y.delayed) s2 += ' · <span class="old">지연</span>';
   return s2;
@@ -1250,11 +1260,11 @@ function paint() {
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    const dec = q.price < 1 ? 3 : 2;
+    const dec = decOf(q.price);
     /* 원본 호가 시각(auto.q)이 3분 넘게 낡았는지 — 서버가 쓴 시각(iso)이 아니라 호가 자체의 나이 */
     const qt = q.src === 'live' ? qTime(q.q) : 0;
     const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
-    $('price').innerHTML = '<small>$</small>' + num(q.price, dec);
+    $('price').innerHTML = '<small>$</small>' + numt(q.price, dec);
     $('price').classList.toggle('live', q.src === 'live');
     $('price').classList.toggle('stale', q.src === 'live' && stale);
     if (q.src === 'live') {
