@@ -366,9 +366,9 @@ const sha256 = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s
 const num = (v, n = 2) => Number(v).toFixed(n);
 /* 끝의 0을 떼고 보여 준다 — 1.5484는 그대로, 1.5500은 1.55로. 소수 자리는 값이 작을수록 늘린다. */
 const numt = (v, n = 2) => { const s = Number(v).toFixed(n); return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
-const decOf = (v) => (Math.abs(Number(v) || 0) < 10 ? 4 : 2);
+const decOf = (v) => 4;   /* 종목 상관없이 소수 넷째 자리로 통일(사장님 지시) */
 /* 자리만 채운다 — 반올림도, 끝자리 0 떼기도 하지 않는다(0.9 → 0.9000) */
-const dec4 = (v) => { const n = Math.abs(Number(v) || 0); const d = n < 10 ? 4 : 2;
+const dec4 = (v) => { const d = 4;
   const t = Number(v).toFixed(d + 2); const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + d + 1); };
 const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${p}`;
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
