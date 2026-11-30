@@ -16,8 +16,10 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:10.5px;color:#79838F;line-height:1.45;min-height:15px}
-.credit #ctext{flex:0 1 auto}
+.credit{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
+.credit .me{flex:0 0 auto;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 22%;
+  border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
+.credit #ctext{flex:0 1 auto;min-width:0}
 .cbar{flex:0 0 76px;height:5px;border-radius:3px;background:#EAECF0;overflow:hidden}
 .cbar i{display:block;height:100%;width:0;background:var(--down);transition:width .4s}
 .cbar i.warn{background:var(--up)}
@@ -32,7 +34,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
-.prow .price{flex:1 1 auto;min-width:0}
+.prow .price{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip}
 .price.live{color:var(--up)}
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
@@ -40,9 +42,17 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .sub .aq{color:var(--down);font-weight:800}
 .sub .old{color:#B54708;font-weight:800}
 .sub .srv{color:#98A2B3}
-.rf{flex:0 0 auto;margin-top:7px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:10px;
-  background:#F2F4F7;color:#333B47;font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px}
-.rf:disabled{opacity:.6}
+.rfwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:2px}
+.rfl{font-size:10px;color:var(--dim);font-weight:700;letter-spacing:-.2px}
+.rf{position:relative;flex:0 0 auto;margin-top:0;width:65px;height:65px;padding:0;border:2px solid #fff;
+  border-radius:50%;overflow:hidden;background:#EAECF0;box-shadow:0 2px 8px rgba(20,24,31,.14);cursor:pointer}
+.rf img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#fff}
+.rf .spin-ico{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
+  background:#fff;color:#333B47;font-size:13px;font-style:normal;font-weight:800;line-height:22px;
+  text-align:center;box-shadow:0 1px 3px rgba(20,24,31,.2)}
+.rf:disabled{opacity:.75}
+.rf.busy img{animation:rfspin .9s linear infinite}
+@keyframes rfspin{to{transform:rotate(360deg)}}
 .sub{font-size:12px;color:var(--dim);margin:0 0 10px}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
 .sig.buy{border-color:#C7D9F5;background:#F1F6FE}
@@ -184,6 +194,7 @@ tr.rejrow td{background:#FFF8F7}
 
   <section id="view" class="hide">
     <div class="credit" title="실행 수 기준 추정">
+      <img class="me" src="../assets/people/ceo-fun-192.jpg" alt="박현욱" width="40" height="40">
       <span id="ctext">—</span>
       <div class="cbar"><i id="cfill"></i></div>
     </div>
@@ -202,7 +213,13 @@ tr.rejrow td{background:#FFF8F7}
 
     <div class="prow">
       <div class="price" id="price"><small>$</small>—</div>
-      <button id="refresh" class="rf" type="button" aria-label="새로고침">새로고침</button>
+      <div class="rfwrap">
+        <button id="refresh" class="rf" type="button" aria-label="새로고침" title="새로고침">
+          <img src="../assets/mark-hp-200.jpg" alt="" width="65" height="65">
+          <i class="spin-ico" aria-hidden="true">↻</i>
+        </button>
+        <span class="rfl">새로고침</span>
+      </div>
     </div>
     <p class="sub" id="sub">불러오는 중</p>
 
@@ -513,10 +530,9 @@ async function serverTick() {
 async function hardRefresh() {
   const b = $('refresh');
   if (!b || b.disabled) return;
-  const label = b.textContent;
-  b.disabled = true; b.textContent = '갱신 중';
+  b.disabled = true; b.classList.add('busy');
   try { await tick(); } catch (e) {}
-  b.disabled = false; b.textContent = label;
+  b.disabled = false; b.classList.remove('busy');
   const d = new Date();
   const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const note = $('mnote');
