@@ -94,6 +94,10 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .gbtn svg{width:20px;height:20px;flex:0 0 20px}
 .gbtn:disabled{opacity:.7}
 .msg{font-size:12.5px;color:var(--up);min-height:16px;margin:0}
+.legend{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;
+  background:#11151B;border-top:1px solid var(--line);padding:7px 14px calc(7px + env(safe-area-inset-bottom));
+  font-size:10px;line-height:1.5;color:#8B95A3;text-align:center;z-index:5}
+.legend p{margin:0}
 .bad{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
 </style>
 </head>
@@ -146,8 +150,8 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </div>
 
     <div class="lv">
-      <div class="up"><span>뚫을 자리</span><b id="upv">—</b><span id="uppct"></span></div>
-      <div class="dn"><span>지킬 자리</span><b id="dnv">—</b><span id="dnpct"></span></div>
+      <div class="up"><span>뚫을자리</span><b id="upv">—</b><span id="uppct"></span></div>
+      <div class="dn"><span>지킬자리</span><b id="dnv">—</b><span id="dnpct"></span></div>
     </div>
 
     <p class="note" id="hi">—</p>
@@ -178,6 +182,12 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </details>
   </section>
 </main>
+
+<div class="legend">
+  <p>뚫을자리 - 리지스턴스 - 레스</p>
+  <p>기준가 - 레퍼런스 프라이스 - 레프 (MA10)</p>
+  <p>지킬자리 - 써포트 - 섭</p>
+</div>
 
 <script type="module">
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
