@@ -1117,13 +1117,9 @@ function cur(k) {
   const autoAt = tOf(pa);
   if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
     /* 큰 숫자는 마지막 체결가(auto.last) — 10분 안에 적힌 것만 믿고, 없으면 매수호가. */
-    /* 큰 숫자는 사용자가 보는 그 값 — 야후 최신가(q.price, 오버나이트 포함)를 먼저 쓰고,
-       없으면 자동으로 적어 둔 체결가(auto.last), 그것도 없으면 매수호가. */
     const lastAt = pa.lastiso ? new Date(pa.lastiso).getTime() : 0;
     const freshLast = pa.last && lastAt && (Date.now() - lastAt) <= 10 * 60 * 1000;
-    const yLive = (q && q.yahoo && q.price) ? q.price : null;
-    const main = yLive != null ? yLive : (freshLast ? pa.last : pa.bid);
-    return { price: main, bid: pa.bid, last: (yLive != null || freshLast) ? main : null,
+    return { price: freshLast ? pa.last : pa.bid, bid: pa.bid, last: freshLast ? pa.last : null,
              ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
              src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
