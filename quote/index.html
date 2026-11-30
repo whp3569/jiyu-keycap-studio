@@ -308,25 +308,31 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
     return location.origin + location.pathname.replace(/quote\/[^/]*$/, 'pos/');
   }
   $('kshare').addEventListener('click', async function () {
-    var url = docUrl();
-    var msg = shareText(url) + '\n' + url;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(url), url: url });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
+    var name = '견적서-주식매매현황판.pdf';
+    var blob = null;
+    try {
+      var res = await fetch('quote.pdf', { cache: 'no-store' });
+      if (res.ok) blob = await res.blob();
+    } catch (e) {}
+    if (blob) {
+      var f = null;
+      try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        try {
+          await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
       }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      $('copied').textContent = '견적서 PDF를 저장했어요. 카톡에서 파일 첨부로 보내 주세요.';
+      setTimeout(function () { $('copied').textContent = ''; }, 6000);
+      return;
     }
-    try { await navigator.clipboard.writeText(msg); } catch (e) {
-      var ta = document.createElement('textarea');
-      ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e2) {}
-      ta.remove();
-    }
-    $('copied').textContent = '공유 창이 안 열려서 내용을 복사했어요. 카톡에 붙여 넣어 주세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 5000);
+    $('copied').textContent = 'PDF를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.';
   });
 
   $('share').addEventListener('click', async function () {
