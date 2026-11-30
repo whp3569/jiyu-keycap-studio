@@ -366,7 +366,7 @@ const PROJECT = 'paris-studio-points';
    화면은 그 값을 먼저 쓰고, 3분 넘게 새로 안 바뀌었으면 자동값을 쓰지 않는다.
    ※ 화면은 서버(앱스크립트)를 부르지 않는다 — 1분 트리거가 적어 둔 값만 읽는다.
      보는 사람 수만큼 실행이 늘던 ?pq=tick 호출은 2026-11-30에 없앴다. */
-const AUTO_FRESH_MS = 3 * 60 * 1000;
+const AUTO_FRESH_MS = 2 * 60 * 1000;   /* 2분 — 값이 온 시각과 지금 차이(2026-12-01 사장님 지시) */
 const VIEWER_UID = 'lQojZECrOcgP8aX7njOXKml2zkJ3';
 const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
 /* 신호 임계값 T(%) — research/threshold-2026-11-30.md 권고값.
@@ -1633,7 +1633,7 @@ function paint() {
     const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
     const liveSrc = q.src === 'live' || q.srcTag === 'nasdaq';
     $('price').classList.toggle('live', liveSrc && ageMin2 <= 1);
-    const fresh2 = ageMin2 <= 3;              /* 3분 안 = 지금 값 → 검정 */
+    const fresh2 = ageMin2 <= 2;              /* 2분 안 = 지금 값 → 검정 */
     $('price').classList.toggle('fresh', fresh2);
     /* 회색은 값이 낡았을 때만. 호가 시각이 낡았다고 큰 숫자까지 회색으로 칠하지 않는다(2026-12-01 사장님 지시).
        서버 기록 시각(q.iso)이 2분 안이면 방금 온 값이므로 검은색. */
@@ -1970,7 +1970,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201020424';
+  const BUILD = '20261201020656';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
