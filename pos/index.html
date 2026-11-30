@@ -254,6 +254,15 @@ tr.rejrow td{background:#FFF8F7}
       <div class="calc" id="calc"></div>
     </div>
 
+    <div id="logbox">
+      <p id="logsum" class="loghead">기록 · 불러준 값</p>
+      <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
+        <tbody id="logbody"></tbody></table>
+      <button id="more" class="auto hide" type="button">더 보기</button>
+      <p class="note" id="logstats" style="margin:8px 0 0"></p>
+      <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
+    </div>
+
     <div class="rows">
       <div class="cell"><p class="k">기준가</p><p class="v" id="refv">—</p></div>
       <div class="cell"><p class="k" id="buyk">매수단가</p><p class="v" id="buyv">—</p></div>
@@ -299,15 +308,6 @@ tr.rejrow td{background:#FFF8F7}
       <p class="wnote" id="wupd">불러오는 중</p>
       <div id="wbody"></div>
     </section>
-    <div id="logbox">
-      <p id="logsum" class="loghead">기록 · 불러준 값</p>
-      <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
-        <tbody id="logbody"></tbody></table>
-      <button id="more" class="auto hide" type="button">더 보기</button>
-      <p class="note" id="logstats" style="margin:8px 0 0"></p>
-      <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
-    </div>
-
     <footer class="foot">
       <div class="fbrand"><img src="../assets/mark-hp-200.jpg" alt="" width="18" height="18"><span>PARIS STUDIO</span></div>
       <p class="fmeta">
