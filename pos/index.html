@@ -1037,8 +1037,9 @@ function sigOf(k, q, ref) {
   const ageMin = qt ? (Date.now() - qt) / 60000 : 0;
   const stale = !!qt && ageMin > 10;            /* 10분 넘게 안 바뀐 호가 */
   if (stale) g = g / 2;
+  /* 중립으로 뭉개지 않는다: 계산값을 그대로 보여 준다(51이면 매도 우위 51).
+     50 으로 떨어지는 건 g 가 0.5 미만으로 반올림될 때뿐이다. */
   let dev = Math.round(50 + Math.sign(d) * g);
-  if (Math.abs(dev - 50) < S.sigDead) dev = 50; /* 중립 폭 안이면 중립 */
   return { bid, ask, mid, bs: q.bs || 0, as: q.as || 0, T, T0, d, spread, f, E,
            costFrac, g, dev, stale, ageMin,
            side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
