@@ -38,7 +38,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .spareline b.old{color:#98A2B3}    /* 2분 넘으면 회색 */
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.tabs{display:flex;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;gap:5px;flex:1;min-width:0;padding:2px 4px 6px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{position:relative;flex:0 0 auto;min-width:56px;padding:0 10px;height:36px;border:1px solid var(--line);border-radius:11px;background:#F2F4F7;color:#5A6472;
   font:inherit;font-size:13px;font-weight:800;letter-spacing:.3px}
@@ -50,7 +50,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 /* 선택 = 흰 바탕 + 굵은 색 테두리 + 밑줄 (색은 매수/매도 그대로 유지) */
 .tabs button.on.on{background:#fff;box-shadow:inset 0 0 0 3px currentColor;font-weight:900}
 .tabs button.on.on::after{content:'';position:absolute;left:5px;right:5px;bottom:-5px;height:4px;border-radius:2px;background:currentColor}
-.top .out{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
+.top .out{flex:0 0 auto;white-space:nowrap;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
 .price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:#98A2B3}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
@@ -411,10 +411,20 @@ const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) 
 /* 종목별 마지막으로 계산된 우위 — 시세가 한 번 비어도 빈칸 대신 '이전 값'으로 보여 준다(2026-12-01) */
 S.lastSig = {};
 
+function ensureTabVisible() {
+  const box = $('tabs');
+  const on = box && box.querySelector('button.on');
+  if (!box || !on) return;
+  const bl = on.offsetLeft, br = bl + on.offsetWidth;
+  const vl = box.scrollLeft, vr = vl + box.clientWidth;
+  if (bl < vl) box.scrollLeft = Math.max(0, bl - 4);
+  else if (br > vr) box.scrollLeft = br - box.clientWidth + 6;
+}
 function setSel(t, push) {
   sel = (t === 'eng' || T[t]) ? t : 'brai';
   [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === sel));
   paintTabs();
+  ensureTabVisible();
   const isEn = sel === 'eng';
   const sv = $('stockview'), ev = $('engview');
   if (sv) sv.classList.toggle('hide', isEn);
@@ -515,6 +525,7 @@ function setSel(t, push) {
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
+  if (location.hash && location.hash.length > 1) userPicked = true;
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
@@ -573,6 +584,7 @@ function sortTabs() {
   const now0 = [...box.querySelectorAll('button')];
   if (now0.length === want.length && want.every((b, i) => b === now0[i])) return;   /* 이미 맞음 */
   for (const b of want) box.appendChild(b);       /* 요소를 옮기기만 한다 — 선택·리스너 그대로 */
+  ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
   if (!userPicked) {
     const first = want.filter(b => b.dataset.t !== 'eng')[0];
@@ -2110,7 +2122,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201043000';
+  const BUILD = '20261201044000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
