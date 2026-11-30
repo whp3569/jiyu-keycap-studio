@@ -328,17 +328,28 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
     }
     var src = $('doc');
+    var W = 794;                       /* A4 폭(96dpi) */
     var box = document.createElement('div');
-    box.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;background:#fff;padding:24px;';
+    box.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + W + 'px;background:#fff;padding:0;';
     var clone = src.cloneNode(true);
+    clone.style.width = W + 'px';
+    clone.style.maxWidth = 'none';
+    clone.style.margin = '0';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
     box.appendChild(clone);
     document.body.appendChild(box);
     try {
+      var H = clone.scrollHeight;
       var blob = await window.html2pdf().set({
-        margin: [8, 8, 8, 8],
+        margin: [10, 10, 10, 10],
         filename: '견적서-주식매매현황판.pdf',
         image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 808 },
+        html2canvas: {
+          scale: 2, backgroundColor: '#ffffff', useCORS: true,
+          width: W, height: H, windowWidth: W, windowHeight: H,
+          scrollX: 0, scrollY: 0, x: 0, y: 0
+        },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'] }
       }).from(clone).outputPdf('blob');
