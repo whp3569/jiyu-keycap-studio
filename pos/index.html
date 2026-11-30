@@ -469,11 +469,11 @@ function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).c
 const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', eng: '\uC601\uC5B4' };
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
-    const t = b.dataset.t, s = t === 'eng' ? null : tabBuy(t);
+    const t = b.dataset.t, s = t === 'eng' ? null : tabDev(t);
     b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + s.toFixed(2));
     b.classList.remove('buyt', 'sellt', 'engt');
-    if (t === 'eng' || s === null) b.classList.add('engt');
-    else b.classList.add(s >= 50 ? 'buyt' : 'sellt');
+    if (t === 'eng' || s === null || s === 50) b.classList.add('engt');
+    else b.classList.add(s < 50 ? 'buyt' : 'sellt');
   });
 }
 
@@ -486,11 +486,13 @@ function paintTabs() {
    · 선택된 탭(class="on")과 화면 내용은 그대로 — 버튼 요소만 옮기고 상태는 건드리지 않는다
    · 점수가 같은·모르는 종목은 지금 순서 유지(안정 정렬), 값이 하나도 없으면(로그인 전·기준가 없음) 손대지 않는다
    · 순서가 실제로 달라졌을 때만 DOM 을 만진다(같은 순서로 다시 붙이면 깜빡임) */
-function tabBuy(k) {
+function tabDev(k) {
   const sg = sigOf(k, cur(k), (S.pubs[k] || {}).ref || null);
-  if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 50 으로 본다 */
-  return 50 - Math.sign(sg.d) * sg.g;          /* 원점수(50±g) — 반올림·중립 클리핑 전 */
+  if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 표시하지 않는다 */
+  return sg.dev;                               /* 0~100 축 그대로 — 작을수록 매수, 클수록 매도 */
 }
+/* 정렬용: 0~100 축 그대로 (작을수록 매수라 왼쪽) */
+function tabBuy(k) { return tabDev(k); }
 function sortTabs() {
   const box = $('tabs');
   if (!box) return;
@@ -499,7 +501,7 @@ function sortTabs() {
   const rows = btns.filter(b => b !== eng).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
   if (!rows.some(r => r.s !== null)) return;      /* 값이 없으면 기존 순서 그대로 */
   const want = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
-    .sort((a, b) => (b.s - a.s) || (a.i - b.i)).map(r => r.b);
+    .sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(r => r.b);
   if (eng) want.push(eng);                        /* '영어'는 정렬 대상 아님 · 항상 맨 오른쪽 */
   const now0 = [...box.querySelectorAll('button')];
   if (now0.length === want.length && want.every((b, i) => b === now0[i])) return;   /* 이미 맞음 */
@@ -1376,7 +1378,7 @@ function paint() {
     if (sg.side === 'sell') sig.classList.add('sell');
     else if (sg.side === 'buy') sig.classList.add('buy');
     $('call').textContent = sg.side === 'flat' ? '중립'
-      : sg.side === 'sell' ? '매도 우위 ' + sg.dev.toFixed(2) + '%' : '매수 우위 ' + (100 - sg.dev).toFixed(2) + '%';
+      : (sg.dev > 50 ? '매도 ' : '매수 ') + sg.dev.toFixed(2);
     $('pct').textContent = '';
     $('why').innerHTML = '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
       + '% · 임계값 ' + num(sg.T, 1) + '% → '
