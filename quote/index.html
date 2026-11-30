@@ -470,15 +470,23 @@ body.view .kbtn.main { display: none; }
     var pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
     var page = await pdf.getPage(1);
     var base = page.getViewport({ scale: 1 });
-    var scale = 1440 / Math.max(base.width, base.height);
-    var vp = page.getViewport({ scale: scale });
+    var big = 2880 / Math.max(base.width, base.height);
+    var vp = page.getViewport({ scale: big });
+    var src = document.createElement('canvas');
+    src.width = Math.round(vp.width); src.height = Math.round(vp.height);
+    var sctx = src.getContext('2d');
+    sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, src.width, src.height);
+    await page.render({ canvasContext: sctx, viewport: vp }).promise;
+    // 2배로 그린 뒤 고품질로 줄여야 글자가 또렷하다
+    var k = 1440 / Math.max(src.width, src.height);
     var cv = document.createElement('canvas');
-    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    cv.width = Math.round(src.width * k); cv.height = Math.round(src.height * k);
     var ctx = cv.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, cv.width, cv.height);
     return await new Promise(function (res) {
-      cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
+      cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.98);
     });
   }
 
