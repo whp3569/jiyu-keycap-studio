@@ -35,8 +35,9 @@ def bars(sym):
             out = []
             for i, t in enumerate(ts):
                 h, l = q["high"][i], q["low"][i]
+                c = (q.get("close") or [None] * len(ts))[i]
                 if h and l and h > 0:
-                    out.append({"t": t, "h": h, "l": l})
+                    out.append({"t": t, "h": h, "l": l, "c": c})
             if out:
                 return out
         except Exception:
@@ -54,7 +55,11 @@ def main():
             continue
         tail = b[-DAYS:]
         drops = [(x["l"] / x["h"] - 1) * 100 for x in tail]
+        # 기준가 = 최근 10거래일 종가 평균(오늘 봉 제외, 서버 PosLevels 와 같은 정의)
+        closes = [x["c"] for x in b[:-1] if x.get("c")]
+        ref = round(statistics.mean(closes[-DAYS:]), 4) if closes else None
         res["sym"][s] = {
+            "ref": ref,
             "avg": round(statistics.mean(drops), 2),
             "med": round(statistics.median(drops), 2),
             "n": len(drops),

@@ -549,7 +549,9 @@ function refOf(k) {
   if (pub.ref > 0) return pub.ref;
   const q = cur(k) || S.quotes[k] || null;
   const pc = q ? Number(q.prevClose) : 0;
-  return pc > 0 ? pc : null;
+  if (pc > 0) return pc;
+  const av = AVG[(T[k] && T[k].sym) || ''];      /* 마지막으로 avg.json 의 10일 종가 평균 */
+  return (av && av.ref > 0) ? av.ref : null;
 }
 function tabDev(k) {
   const sg = sigOf(k, cur(k), refOf(k));
@@ -852,6 +854,7 @@ async function quotesYahoo() {
       lastAt: j.lastAt ? Date.parse(j.lastAt) : null,
       sess: SESS_KO[j.market] || ((full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장'),
       date: '', high: prev ? prev.high : null, low: prev ? prev.low : null,
+      prevClose: (prev && prev.prevClose > 0) ? prev.prevClose : null,
       at: new Date().toISOString(), gotAt: Date.now(), yahoo: true,
       delayed: isStale, stale: isStale, staleMin: staleMinV,
       staleAt: j.staleAt ? Date.parse(j.staleAt) : null, srcTag: j.src || ''
@@ -887,6 +890,7 @@ async function quotesNasdaq() {
         sess: st.indexOf('pre') >= 0 ? '프리마켓' : st.indexOf('after') >= 0 ? '애프터마켓' : st.indexOf('closed') >= 0 ? '장 마감' : '정규장',
         date: p.lastTradeTimestamp || '', high: prev.high != null ? prev.high : null,
         low: prev.low != null ? prev.low : null,
+        prevClose: (prev.prevClose > 0) ? prev.prevClose : null,
         at: new Date().toISOString(), gotAt: Date.now(), yahoo: false, nasdaq: true, delayed: false
       };
       ok++;
@@ -2103,7 +2107,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201040500';
+  const BUILD = '20261201042000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
