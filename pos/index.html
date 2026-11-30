@@ -1457,7 +1457,8 @@ function paint() {
     }
     /* 예비 서버에서 받은 값이면 출처를 작은 글씨로 밝힌다(사장님 요청) */
     if (S.priceProxy && /ps-price-spare/.test(S.priceProxy)) {
-      $('sub').innerHTML = $('sub').innerHTML + '<br><span class="spare">예비 서버</span>';
+      /* 현재 주가 바로 밑, 다른 설명보다 먼저 작게 */
+      $('sub').innerHTML = '<span class="spare">예비 서버</span><br>' + $('sub').innerHTML;
     }
   } else {
     $('price').innerHTML = '<small>$</small>—';
