@@ -50,6 +50,17 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .lv b{display:block;color:#D7DEE8;font-size:14px;font-weight:800;letter-spacing:-.3px}
 .lv .up b{color:var(--up)}.lv .dn b{color:var(--down)}
 .note{font-size:11.5px;color:var(--dim);line-height:1.5;margin:0 0 4px}
+.man{display:flex;align-items:center;gap:7px;margin:8px 0 0}
+.man label{font-size:12px;color:var(--dim);flex:0 0 auto}
+.man input{flex:1 1 auto;min-width:0;height:38px;border:1px solid var(--line);border-radius:11px;
+  background:#11151B;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:center;
+  padding:0 8px;font-variant-numeric:tabular-nums}
+.man button{height:38px;padding:0 13px;border:0;border-radius:11px;background:#2A3140;color:var(--ink);
+  font:inherit;font-size:13px;font-weight:800}
+.badge{display:inline-block;font-size:9px;font-weight:700;color:#A9B2BF;background:#252B35;border-radius:4px;
+  padding:1px 4px;letter-spacing:-.2px;vertical-align:middle;line-height:1.4}
+td.bg,th.bg{width:34px;text-align:left}
+.mnote{font-size:11.5px;color:#2BD9C4;margin:6px 0 0}
 .refbox{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 .refbox label{font-size:12px;color:var(--dim);flex:0 0 auto}
 .refbox input{flex:1 1 auto;min-width:0;height:38px;border:1px solid var(--line);border-radius:11px;
@@ -152,10 +163,18 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </div>
     <button id="auto" class="auto hide" type="button">자동(2주 평균)으로 되돌리기</button>
 
+    <div class="man">
+      <label for="manin">현재가</label>
+      <input id="manin" type="text" inputmode="decimal" autocomplete="off" placeholder="불러준 값">
+      <button id="manok" type="button">기록</button>
+    </div>
+    <p class="mnote hide" id="mnote"></p>
+
     <details id="logbox">
       <summary id="logsum">최근 기록</summary>
-      <p class="note" id="logstat" style="margin:6px 0 0"></p>
-      <table><thead><tr><th>시각</th><th>현재가</th><th>기준가 대비</th><th>신호</th></tr></thead>
+      <p class="note" id="logstat" style="margin:6px 0 0"><span class="badge">직접</span> = 직접 입력한 값</p>
+      <p class="note" id="logstats" style="margin:3px 0 0"></p>
+      <table><thead><tr><th class="bg"></th><th>시각</th><th>현재가</th><th>기준가 대비</th><th>신호</th></tr></thead>
         <tbody id="logbody"></tbody></table>
     </details>
   </section>
@@ -177,7 +196,7 @@ const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/da
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
-const S = { quotes: {}, pubs: {}, poss: {}, refreshSec: 60 };
+const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, refreshSec: 60 };
 
 function setSel(t, push) {
   sel = T[t] ? t : 'brai';
@@ -196,6 +215,7 @@ function setSel(t, push) {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
   } catch (e) {}
+  loadManualAll();
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => setSel(b.dataset.t)));
@@ -222,6 +242,8 @@ async function loadAuth() {
   $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') signInPin(); });
   $('out').addEventListener('click', () => authM.signOut(auth));
   $('refsave').addEventListener('click', () => saveRef(false));
+  $('manok').addEventListener('click', saveManualNow);
+  $('manin').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveManualNow(); });
   $('auto').addEventListener('click', () => saveRef(true));
 }
 
@@ -323,7 +345,7 @@ async function quotes() {
     if ((st === 'PRE_MKT' || st === 'POST_MKT') && ext && Number(ext.last)) {
       price = Number(ext.last); sess = st === 'PRE_MKT' ? '프리마켓' : '애프터마켓';
     } else if (st === 'CLOSED' || st === '') { sess = '장 마감'; }
-    S.quotes[k] = { price, sess, date: q.last_timedate || '', high: q.high, low: q.low };
+    S.quotes[k] = { price, sess, date: q.last_timedate || '', high: q.high, low: q.low, at: new Date().toISOString() };
   }
 }
 
@@ -383,7 +405,7 @@ function paintCredit() {
 /* ── 기록 (탭별, 이 기기에만) ── */
 function logKey(k) { return 'pos-log-' + k.toUpperCase(); }
 function logRow(k) {
-  const q = S.quotes[k], pub = S.pubs[k];
+  const q = cur(k), pub = S.pubs[k];
   if (!q || !pub || !pub.ref) return;
   const d = new Date();
   const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -392,7 +414,7 @@ function logRow(k) {
   try { rows = JSON.parse(localStorage.getItem(logKey(k)) || '[]'); } catch (e) {}
   const last = rows[rows.length - 1];
   if (last && last.t === t && last.p === q.price) return;
-  rows.push({ t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100 });
+  rows.push({ t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100, src: q.src || 'auto' });
   if (rows.length > 240) rows = rows.slice(-240);
   try { localStorage.setItem(logKey(k), JSON.stringify(rows)); } catch (e) {}
 }
@@ -404,7 +426,8 @@ function loadTabLogs() {
   body.innerHTML = rows.slice(-60).reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
     const sig = r.pct < 0 ? '사야' : r.pct > 0 ? '팔아야' : '지켜봐';
-    return `<tr><td>${r.t}</td><td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
+    const dot = r.src === 'manual' ? '<span class="badge">직접</span>' : '';
+    return `<tr><td class="bg">${dot}</td><td>${r.t}</td><td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
       + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td><td class="${c}">${sig}</td></tr>`;
   }).join('');
   const today = new Date().toISOString().slice(0, 10);
@@ -412,20 +435,84 @@ function loadTabLogs() {
   if (stats.length) {
     const hi = stats.reduce((a, b) => b.pct > a.pct ? b : a);
     const lo = stats.reduce((a, b) => b.pct < a.pct ? b : a);
-    $('logstat').textContent = `오늘(이 기기 기록 ${stats.length}줄) 기준가 대비 최고 ${num(hi.pct)}% ${hi.t} · 최저 ${num(lo.pct)}% ${lo.t}`;
-  } else { $('logstat').textContent = '이 기기에 기록이 아직 없어요.'; }
+    $('logstats').textContent = `오늘(이 기기 기록 ${stats.length}줄) 기준가 대비 최고 ${num(hi.pct)}% ${hi.t} · 최저 ${num(lo.pct)}% ${lo.t}`;
+  } else { $('logstats').textContent = '이 기기에 기록이 아직 없어요.'; }
   $('logsum').textContent = '최근 기록 ' + Math.min(rows.length, 60) + '줄 (탭별)';
 }
 
+
+/* ── 지금 화면에 쓸 값: 자동 조회 · 내가 불러준 값(수동) ── */
+function manKey(k) { return 'pos-man-' + k.toUpperCase(); }
+function loadManual() {
+  for (const k of Object.keys(T)) {
+    try { S.manual[k] = JSON.parse(localStorage.getItem(manKey(k)) || 'null'); } catch (e) { S.manual[k] = null; }
+  }
+}
+function cur(k) {
+  const q = S.quotes[k], m = S.manual[k];
+  if (!m) return q ? Object.assign({ src: 'auto' }, q) : null;
+  const manualAt = m.iso ? new Date(m.iso).getTime() : 0;
+  if (!q) return { price: m.p, sess: '직접 입력', date: '', src: 'manual', at: m.at, iso: m.iso };
+  const stale = q.sess === '장 마감';
+  if (stale || manualAt > new Date(q.at || 0).getTime()) {
+    return { price: m.p, sess: '직접 입력', date: '', high: q.high, low: q.low,
+             src: 'manual', at: m.at, iso: m.iso };
+  }
+  return Object.assign({ src: 'auto' }, q);
+}
+
+function saveManual(k, value) {
+  const d = new Date();
+  const at = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const m = { p: value, at: at, iso: d.toISOString() };
+  S.manual[k] = m;
+  try { localStorage.setItem(manKey(k), JSON.stringify(m)); } catch (e) {}
+  return m;
+}
+
+function crossText(k, prevP, p) {
+  const pub = S.pubs[k] || {}, levels = pub.levels || [];
+  if (!prevP || !p || prevP === p) return '';
+  const hits = [];
+  for (const l of levels) {
+    if (prevP < l.p && p >= l.p) hits.push('[' + T[k].sym + '] ' + num(p, p < 1 ? 3 : 2) + ' · ' + num(l.p, l.p < 1 ? 3 : 2) + ' 돌파');
+    else if (prevP >= l.p && p < l.p) hits.push('[' + T[k].sym + '] ' + num(p, p < 1 ? 3 : 2) + ' · ' + num(l.p, l.p < 1 ? 3 : 2) + ' 깨짐');
+  }
+  return hits.slice(0, 2).join(' / ');
+}
+
+
+function loadManualAll() { loadManual(); }
+
+function saveManualNow() {
+  const el = $('manin');
+  const v = Number(String(el.value).replace(/[^0-9.]/g, ''));
+  if (!v || v <= 0) { el.value = ''; return; }
+  const prev = cur(sel);
+  const before = prev ? prev.price : null;
+  const m = saveManual(sel, v);
+  el.value = '';
+  const msg = crossText(sel, before, v);
+  const note = $('mnote');
+  note.textContent = msg || ('[' + T[sel].sym + '] ' + num(v, v < 1 ? 3 : 2) + ' · ' + m.at + ' 기록');
+  note.classList.remove('hide');
+  logRow(sel);
+  paint();
+  loadTabLogs();
+}
+
 function paint() {
-  const k = sel, q = S.quotes[k], pub = S.pubs[k] || {}, pos = S.poss[k] || {};
+  const k = sel, q = cur(k), pub = S.pubs[k] || {}, pos = S.poss[k] || {};
   const ref = pub.ref || null;
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     const dec = q.price < 1 ? 3 : 2;
-    $('price').innerHTML = '<small>$</small>' + num(q.price, dec);
-    $('sub').textContent = q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
+    $('price').innerHTML = '<small>$</small>' + num(q.price, dec)
+      + (q.src === 'manual' ? ' <span class="badge">직접</span>' : '');
+    $('sub').textContent = q.src === 'manual'
+      ? '직접 넣은 값 · ' + q.at + ' 기록'
+      : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
   } else {
     $('price').innerHTML = '<small>$</small>—';
     $('sub').textContent = '시세를 못 받았어요';
