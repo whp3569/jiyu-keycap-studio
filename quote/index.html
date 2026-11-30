@@ -86,6 +86,8 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   box-shadow:0 2px 10px rgba(17,24,39,.16)}
 .kbtn:active{transform:translateY(1px)}
 @media (max-width:520px){.kbtn{position:static;width:100%;margin:0 0 var(--s1)}}
+/* iOS가 입력할 때 화면을 확대하지 않도록 16px 이상 유지 */
+@media (max-width:520px){input,select,textarea{font-size:16px;line-height:1.6}}
 .acts .main{background:var(--ink);color:#fff;border:0}
 .acts .sub,.acts a.sub{background:#fff;color:var(--ink2);border:1px solid var(--line2)}
 .acts .sub:active,.acts .main:active{transform:translateY(1px)}
