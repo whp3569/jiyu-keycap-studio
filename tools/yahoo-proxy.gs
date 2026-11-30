@@ -25,16 +25,33 @@
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.pq || '') !== 'price') {
-    return out({ ok: true, service: 'paris-yahoo-proxy', hint: 'pq=price&sym=SLS' });
+    return out({ ok: true, service: 'paris-yahoo-proxy', hint: 'pq=price&sym=SLS 또는 pq=price&syms=SLS,BRAI' });
   }
-  var sym = String(p.sym || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
-  if (!sym) return out({ ok: false, err: 'no symbol' });
+  var raw = String(p.syms || p.sym || '').toUpperCase().split(',');
+  var syms = [];
+  for (var i = 0; i < raw.length; i++) {
+    var s = raw[i].replace(/[^A-Z0-9.\-]/g, '');
+    if (s && syms.indexOf(s) < 0) syms.push(s);
+  }
+  if (!syms.length) return out({ ok: false, err: 'no symbol' });
 
-  /* 1분에 한 번 부르므로 종목별 50초 캐시 — 야후에 4종목을 그대로 쏘지 않는다 */
+  if (syms.length === 1) return out(priceFor(syms[0]));
+
+  /* 여러 종목은 한 번에 — 화면이 4번 부르지 않게(앱스크립트 동시 실행 한도·속도) */
+  var list = {}, okAny = false;
+  for (var j = 0; j < syms.length; j++) {
+    var b = priceFor(syms[j]);
+    list[syms[j]] = b;
+    if (b && b.ok) okAny = true;
+  }
+  return out({ ok: okAny, list: list, at: new Date().toISOString() });
+}
+
+function priceFor(sym) {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('q:' + sym);
   if (hit) {
-    try { return out(JSON.parse(hit)); } catch (err) {}
+    try { return JSON.parse(hit); } catch (err) {}
   }
 
   var body;
@@ -72,7 +89,7 @@ function doGet(e) {
   if (body.ok) {
     try { cache.put('q:' + sym, JSON.stringify(body), 50); } catch (err) {}
   }
-  return out(body);
+  return body;
 }
 
 function out(o) {
