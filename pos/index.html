@@ -97,7 +97,9 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .legend{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;
   background:#11151B;border-top:1px solid var(--line);padding:7px 14px calc(7px + env(safe-area-inset-bottom));
   font-size:10px;line-height:1.5;color:#8B95A3;text-align:center;z-index:5}
-.legend p{margin:0}
+.legend p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend em{font-style:normal;color:#6B7583;font-size:9px;letter-spacing:-.2px}
+.lv .u2{font-style:normal;color:#6B7583;font-size:9.5px;margin-left:3px}
 .bad{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
 </style>
 </head>
@@ -150,8 +152,8 @@ td.b{color:var(--down)}td.s{color:var(--up)}
     </div>
 
     <div class="lv">
-      <div class="up"><span>뚫을자리</span><b id="upv">—</b><span id="uppct"></span></div>
-      <div class="dn"><span>지킬자리</span><b id="dnv">—</b><span id="dnpct"></span></div>
+      <div class="up"><span>뚫을자리<i class="u2">res</i></span><b id="upv">—</b><span id="uppct"></span></div>
+      <div class="dn"><span>지킬자리<i class="u2">sup</i></span><b id="dnv">—</b><span id="dnpct"></span></div>
     </div>
 
     <p class="note" id="hi">—</p>
@@ -184,9 +186,9 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 </main>
 
 <div class="legend">
-  <p>뚫을자리 - 리지스턴스 - 레스</p>
-  <p>기준가 - 레퍼런스 프라이스 - 레프 (MA10)</p>
-  <p>지킬자리 - 써포트 - 섭</p>
+  <p>뚫을자리 - 리지스턴스 <em>(resistance)</em> - 레스 <em>(res)</em></p>
+  <p>기준가 - 레퍼런스 프라이스 <em>(reference price)</em> - 레프 <em>(MA10)</em></p>
+  <p>지킬자리 - 써포트 <em>(support)</em> - 섭 <em>(sup)</em></p>
 </div>
 
 <script type="module">
