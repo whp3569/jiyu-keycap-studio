@@ -19,8 +19,9 @@
     "dead": 2
   },
   "price": {
-    "note": "현재가 출처는 프록시 한 곳(Netlify 예비 서버). 프록시가 세션을 판정해 데이마켓(오버나이트)=야후, 그 외(프리·정규·애프터·마감)=나스닥 값을 준다. 값을 못 받으면 화면에 이전 값으로 표시한다. 되돌리려면 proxy 를 앱스크립트 주소로 바꾸면 된다.",
+    "note": "현재가 출처는 프록시 한 곳(Netlify 예비 서버). 프록시가 세션을 판정해 데이마켓(오버나이트)=야후, 그 외(프리·정규·애프터·마감)=나스닥 값을 준다. 값을 못 받으면 화면에 이전 값으로 표시한다. spareProxy 는 앱스크립트 경로 — 현재가 아래에 '우회' 값으로 같이 띄워 둘이 맞는지 눈으로 비교한다.",
     "proxy": "https://ps-price-spare.netlify.app/api/price",
-    "fallback": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
+    "fallback": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec",
+    "spareProxy": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
   }
 }
