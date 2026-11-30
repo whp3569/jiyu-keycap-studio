@@ -55,6 +55,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .pw{display:inline-flex;flex-direction:column;align-items:flex-end;max-width:100%}
 .prow .price{min-width:0}
 .price.live{color:var(--up)}
+/* 2분 안에 갱신된 값은 검정 — 경계에서 색이 흔들리지 않게(2026-12-01 사장님 결정) */
+.price.fresh{color:var(--ink)}
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
 .sub .bq{color:var(--up);font-weight:800}
@@ -1586,6 +1588,8 @@ function paint() {
     const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
     const liveSrc = q.src === 'live' || q.srcTag === 'nasdaq';
     $('price').classList.toggle('live', liveSrc && ageMin2 <= 1);
+    const fresh2 = !!srcAt && (Date.now() - srcAt) <= 120000;   /* 2분 안 = 지금 값 */
+    $('price').classList.toggle('fresh', fresh2);
     $('price').classList.toggle('stale', q.src === 'live' && stale);
     if (q.src === 'live') {
       /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
@@ -1915,7 +1919,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201012503';
+  const BUILD = '20261201013127';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
