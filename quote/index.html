@@ -32,7 +32,7 @@ input,select,textarea{width:100%;border:1px solid var(--line2);border-radius:10p
   transition:border-color .15s, box-shadow .15s}
 input::placeholder,textarea::placeholder{color:#AEB6C2}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(20,96,159,.10)}
-textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
+textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.5px;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:8px 13px;
   font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;color:var(--dim);cursor:pointer}
@@ -286,7 +286,8 @@ textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padd
 
   $('who').addEventListener('input', function () { render(); sync(); });
   if ($('from')) $('from').addEventListener('input', function () { render(); });
-  $('memo').addEventListener('input', function () { render(); sync(); });
+  function grow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+  $('memo').addEventListener('input', function () { grow(this); render(); sync(); });
 
   function docUrl() {
     sync();
@@ -357,7 +358,7 @@ textarea{min-height:104px;resize:vertical;line-height:1.75;font-size:12.5px;padd
     var el = $('qdate');
     if (el) el.textContent = 'QUOTATION · ' + t.getFullYear() + '. ' + (t.getMonth() + 1) + '. ' + t.getDate() + '.';
   })();
-  load(); renderChips(); render();
+  load(); renderChips(); render(); grow($('memo'));
   (function () {
     var k = document.createElement('script');
     k.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
