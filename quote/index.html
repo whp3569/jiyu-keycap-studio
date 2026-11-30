@@ -593,18 +593,33 @@ body.view .kbtn.main { display: none; }
     try { blob = await buildPdf(); } catch (e) { blob = null; }
     a.textContent = old;
     if (!blob) { location.href = 'quote.pdf'; return; }
+    // 아이폰·카톡 인앱에서는 a[download]가 아무 일도 안 한다
+    // → 공유 시트를 띄워 '파일에 저장'을 고르게 하고, 안 되면 새 탭에서 PDF를 연다
+    var f = null;
+    try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
+        $('copied').textContent = '공유 화면에서 파일에 저장을 고르세요.';
+        setTimeout(function () { $('copied').textContent = ''; }, 5000);
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
     var u = URL.createObjectURL(blob);
-    var t = document.createElement('a');
-    t.href = u; t.download = name;
-    document.body.appendChild(t); t.click(); t.remove();
-    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    var w = window.open(u, '_blank');
+    if (!w) {
+      var t = document.createElement('a');
+      t.href = u; t.download = name;
+      document.body.appendChild(t); t.click(); t.remove();
+    }
+    $('copied').textContent = 'PDF를 열었어요. 오른쪽 위 공유에서 파일에 저장하세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 6000);
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   });
 
   $('print').addEventListener('click', function () { window.print(); });
-  $('pdfsave').addEventListener('click', function () {
-    $('copied').textContent = '견적서 PDF를 내려받아요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 2500);
-  });
 
   (function () {
     var t = new Date();
