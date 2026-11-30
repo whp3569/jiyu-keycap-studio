@@ -9,5 +9,9 @@
   "t": { "brai": 2.0, "sls": 2.5, "aixi": 8.0, "crmn": 8.5 },
   "edge": { "sell": 4.0, "buy": 4.0 },
   "dead": 2
+ },
+ "price": {
+  "note": "현재가 출처. proxy 가 비어 있으면 예전처럼 CNBC 를 쓴다. 채우면 야후(정규장 종가 + 오버나이트)를 그 주소에서 받는다 — 프록시 소스는 tools/yahoo-proxy.gs.",
+  "proxy": ""
  }
 }

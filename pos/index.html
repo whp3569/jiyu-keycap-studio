@@ -343,7 +343,8 @@ const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
-  localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false };
+  localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
+  priceProxy: '' };   /* 야후 시세 프록시 주소 — data/pos.config.json 의 price.proxy */
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 
 function setSel(t, push) {
@@ -419,6 +420,7 @@ function setSel(t, push) {
       const dl = Number(c.sig.dead);
       if (dl >= 0 && dl <= 10) S.sigDead = dl;
     }
+    if (c && c.price && c.price.proxy) S.priceProxy = String(c.price.proxy).trim();
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
@@ -603,14 +605,60 @@ async function quotes() {
     if ((st === 'PRE_MKT' || st === 'POST_MKT') && ext && Number(ext.last)) {
       price = Number(ext.last); sess = st === 'PRE_MKT' ? '프리마켓' : '애프터마켓';
     } else if (st === 'CLOSED' || st === '') { sess = '장 마감'; }
-    S.quotes[k] = { price, sess, date: q.last_timedate || '', high: q.high, low: q.low, at: new Date().toISOString() };
+    S.quotes[k] = { price, sess, date: q.last_timedate || '', high: q.high, low: q.low,
+      at: new Date().toISOString(), gotAt: Date.now(), regular: null, fullday: null, delayed: false };
   }
+}
+
+/* ── 야후 시세 — 프록시(Apps Script)가 있으면 그쪽에서 받는다.
+   · regular = 정규장 종가, fullday = 오버나이트 포함 최신가 (없으면 정규장 값)
+   · 실패(403·429·시간 초과)하면 직전 값을 그대로 두고 '지연'만 표시한다. 값을 지어내지 않는다.
+   · 시각은 '갱신(조회) 시각'이다 — 야후는 체결 시각을 주지 않는다. */
+async function quotesYahoo() {
+  const base = S.priceProxy;
+  if (!base) return false;
+  const ks = Object.keys(T);
+  const got = await Promise.all(ks.map(async (k) => {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&sym=' + encodeURIComponent(T[k].sym);
+      const r = await fetch(u, { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(timer);
+      if (!r.ok) return null;
+      const j = await r.json();
+      return (j && j.ok) ? j : null;
+    } catch (e) { return null; }
+  }));
+  let ok = 0;
+  ks.forEach((k, i) => {
+    const j = got[i], prev = S.quotes[k];
+    if (!j) { if (prev) prev.delayed = true; return; }        /* 실패 → 직전 값 유지 + 지연 */
+    const reg = (j.regular != null && isFinite(Number(j.regular))) ? Number(j.regular) : null;
+    const full = (j.fullday != null && isFinite(Number(j.fullday))) ? Number(j.fullday) : null;
+    const price = (full != null ? full : reg);
+    if (price == null) { if (prev) prev.delayed = true; return; }
+    S.quotes[k] = {
+      price: price, regular: reg, fullday: full,
+      sess: (full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장',
+      date: '', high: prev ? prev.high : null, low: prev ? prev.low : null,
+      at: new Date().toISOString(), gotAt: Date.now(), yahoo: true, delayed: false
+    };
+    ok++;
+  });
+  return ok > 0;
+}
+
+/* 시세 한 바퀴 — 프록시가 있으면 야후만 쓴다(프록시가 죽어도 CNBC 로 갈아타 값이 바뀌지 않게). */
+async function prices() {
+  if (S.priceProxy) { await quotesYahoo(); return; }
+  await quotes();
 }
 
 async function tick() {
   serverTick();   /* 서버 시세 갱신은 뒤에서 돌린다 — 화면을 기다리게 하지 않는다 */
   try {
-    await Promise.all([quotes(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
+    await Promise.all([prices(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   } catch (e) {}
   for (const k of Object.keys(T)) logRow(k);
   paint();
@@ -1044,6 +1092,15 @@ function paint() {
         line += '<br>자동 ' + q.at + ' 갱신';
       }
       $('sub').innerHTML = line;
+    } else if (q.yahoo) {
+      const reg = (q.regular != null) ? num(q.regular, q.regular < 1 ? 3 : 2) : null;
+      const full = (q.fullday != null) ? num(q.fullday, q.fullday < 1 ? 3 : 2) : null;
+      const g = q.gotAt ? kstHHMM(q.gotAt) : hhmm;
+      let line = reg ? '정규장 종가 <b>' + reg + '</b>' : '정규장 종가 —';
+      if (full) line += ' · 오버나이트 <b>' + full + '</b>';
+      line += '<br>갱신 ' + g + (q.delayed ? ' · <span class="old">지연</span>' : '');
+      $('sub').innerHTML = line;
+      $('price').classList.toggle('stale', !!q.delayed);
     } else {
       $('sub').textContent = q.src === 'manual'
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
