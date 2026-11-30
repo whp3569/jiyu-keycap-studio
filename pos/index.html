@@ -384,11 +384,16 @@ function setSel(t, push) {
     setTimeout(() => { kc.textContent = '복사'; }, 1500);
   });
   }
-  /* 이미 로그인한 기기면 로그인 화면을 보여 주지 않는다: 인증 결과를 기다렸다가 필요할 때만 게이트를 띄운다. */
-  show('load'); /* 잠깐 뒤 위에서 게이트 또는 화면으로 바뀐다 */
-  var okFlag = false; try { okFlag = sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1'; } catch (e) {}
-  /* 이 세션에서 이미 들어온 기기면 게이트를 건너뛰고, 처음이면 게이트를 바로 띄운다. */
-  if (!okFlag) show('gate');
+  /* 게이트 화면 처리: "이 기기에서 이미 들어왔는가" 하나로만 결정한다.
+     - 처음이면 바로 게이트
+     - 들어온 적이 있으면 '불러오는 중'을 보여 주고, 20초 안에 인증이 살아나면 그대로 화면
+     - 그 안에 안 되면 게이트  (인증 복원이 늦으면 로그인한 사람까지 튕겨내던 문제 수정) */
+  const seenBefore = (function () {
+    try { return sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1'; }
+    catch (e) { return false; }
+  })();
+  show('load');
+  if (!seenBefore) show('gate');
   else setTimeout(function () { if (!S.isOwner && !S.isViewer) show('gate'); }, 20000);
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
@@ -798,25 +803,30 @@ function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)
    호가가 3분 넘게 낡았으면 g 를 절반으로 줄인다.
    돌려주는 dev 는 0~100 의 '매도 우위' 값이다(50=중립, 46=매수 우위 54%).
    값은 규칙 점수이지 과거 승률이 아니다 — 실측은 research/signal-accuracy-2026-11-30.md. */
+/* 신호 점수: 50이 중립, 높으면 매도 우위·낮으면 매수 우위.
+   한 단계씩 계산해 두고 값을 그대로 돌려준다(화면 계산식 표시에 쓴다).
+   1) 중간가와 기준가의 거리 d(%), 2) 임계값 T = max(기본값, 호가벌어짐×1.5)
+   3) 거리 비율 f = |d|/T (최대 1), 4) 호가 비용 감점, 5) 10분 이상 안 바뀐 호가는 반감,
+   6) 50 기준으로 옮기고 중립 폭 안이면 50 */
 function sigOf(k, q, ref) {
   if (!q || !ref || !q.price || !q.ask || q.ask <= 0) return null;
   const bid = Number(q.price), ask = Number(q.ask);
   const mid = (bid + ask) / 2;
   if (!mid) return null;
   const T0 = S.sigT[k] || SIG_T[k] || 2.0;
-  const spread = (ask - bid) / mid * 100;
-  const T = Math.max(T0, 1.5 * spread);
-  const d = (mid / ref - 1) * 100;
-  const f = Math.min(1, Math.abs(d) / T);
+  const spread = (ask - bid) / mid * 100;       /* 호가 벌어짐(%) */
+  const T = Math.max(T0, 1.5 * spread);         /* 이 정도 움직여야 신호로 본다 */
+  const d = (mid / ref - 1) * 100;              /* 기준가 대비(%) — 음수면 매수 쪽 */
+  const f = Math.min(1, Math.abs(d) / T);       /* 임계값 대비 얼마나 왔는가 */
   const E = d >= 0 ? S.sigEdge.sell : S.sigEdge.buy;
-  const costFrac = Math.min(0.5, spread / T);
+  const costFrac = Math.min(0.5, spread / T);   /* 벌어진 호가만큼 점수 깎기 */
   let g = E * f * (1 - costFrac);
   const qt = q.q ? qTime(q.q) : 0;
   const ageMin = qt ? (Date.now() - qt) / 60000 : 0;
-  const stale = !!qt && ageMin > 10;   /* 10분 넘게 안 바뀐 호가는 점수를 절반으로 */
+  const stale = !!qt && ageMin > 10;            /* 10분 넘게 안 바뀐 호가 */
   if (stale) g = g / 2;
   let dev = Math.round(50 + Math.sign(d) * g);
-  if (Math.abs(dev - 50) < S.sigDead) dev = 50;
+  if (Math.abs(dev - 50) < S.sigDead) dev = 50; /* 중립 폭 안이면 중립 */
   return { bid, ask, mid, bs: q.bs || 0, as: q.as || 0, T, T0, d, spread, f, E,
            costFrac, g, dev, stale, ageMin,
            side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
