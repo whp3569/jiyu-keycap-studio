@@ -99,9 +99,21 @@
 
 | 명령 | 보는 것 |
 |---|---|
+| `sh tools/predeploy.sh` | **배포 전 필수.** 아래 id 검사 + 내부 링크를 한 번에. 문제가 있으면 1로 끝난다 |
+| `python3 tools/check-ids.py` | 페이지가 부르는 id가 HTML에 실제로 있는지 · 한 페이지 안 중복 id. 없는 id를 부르면 그 자리에서 null 오류가 나 같은 스크립트 뒤쪽 핸들러가 통째로 죽는다(2026-11-30 `/pos/` 새로고침 버튼 사고) |
 | `python3 tools/crawl_links.py` | 내부 링크 404·500 |
 | `python3 tools/check_images.py` | 이미지 비율 틀어짐 |
 | `python3 tools/check_overlap.py` | 360/390/414 하단 고정 바 겹침 · 가로 넘침 · 설정 시트 넘침 (`tools/overlap-result.json`) |
+
+## 배포 절차 (지켜 주세요)
+
+1. 고치기 전에 `python3 tools/check-ids.py` 로 현재 상태를 본다. (기준선)
+2. 고친 뒤 `sh tools/predeploy.sh` 가 통과하는지 본다. 실패하면 고치고 다시. 하나의 변경만 한 커밋으로 올린다.
+3. `git push origin gh-pages` → GitHub Pages 빌드에 1분 안팎 걸린다.
+4. 실제 주소를 캐시 우회로 열어 확인한다: `https://whp3569.github.io/jiyu-keycap-studio/<경로>/?v=<아무값>`
+   - 핵심 버튼을 직접 눌러 본다(예: `/pos/` 새로고침, `/board/` 후기 남기기, `/shop/` 장바구니).
+   - 문제가 보이면 그 커밋만 `git revert <해시>` 로 되돌려 다시 푸시한다.
+5. 공용 스크립트(`assets/*.js`)를 고쳤으면 그 파일을 쓰는 페이지를 모두 열어 본다 — `docs/code-map.md` 에 목록이 있다.
 
 ## v7.4 과제 (다음 판)
 
@@ -120,6 +132,12 @@ board/index.html      게시판 단독
 shop/index.html       쇼핑몰 단독 (+ images/)
 cafe/index.html       통합 홈페이지 (+ game.html, images/)
 academy/index.html    아카데미 샘플
+assets/*.js           여러 페이지가 함께 쓰는 스크립트 (한 곳만 고치면 모두 반영)
+tools/                점검이·배포 전 검사
+docs/code-map.md      페이지 ↔ 스크립트 지도 (무엇이 어디에 있는지)
 ```
+
+`board/` · `shop/` · `cafe/` 는 처음에 `work/keycap/build_site.py` 로 만들어졌지만,
+지금은 **저장소의 HTML을 직접 고쳐 관리**한다. 빌드 스크립트를 다시 돌리면 그 뒤에 고친 것이 사라지니 돌리지 않는다.
 
 빌드 원본은 `work/keycap/`(데모 소스) → `work/keycap/build_site.py` 로 생성됩니다.

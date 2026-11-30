@@ -566,40 +566,6 @@ body.view .kbtn.main { display: none; }
     setTimeout(function () { $('copied').textContent = ''; }, 6000);
   });
 
-  $('kshareOld') && $('kshareOld').addEventListener('click', async function () {
-    var btn = $('kshareOld');
-    var name = '견적서-주식매매현황판.pdf';
-    btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
-    var blob = null;
-    try { blob = await buildPdf(); } catch (e) { blob = null; }
-    btn.disabled = false; btn.textContent = '카카오톡 보내기';
-    if (!blob) {
-      try {
-        var res = await fetch('quote.pdf', { cache: 'no-store' });
-        if (res.ok) blob = await res.blob();
-      } catch (e) {}
-    }
-    if (!blob) {
-      $('copied').textContent = 'PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      return;
-    }
-    var f = null;
-    try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try {
-        await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    $('copied').textContent = '견적서 PDF를 저장했어요. 카톡에서 파일 첨부로 보내 주세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 6000);
-  });
-
   $('pdfsave').addEventListener('click', async function (ev) {
     ev.preventDefault();
     var a = this, name = '견적서-주식매매현황판.pdf';
