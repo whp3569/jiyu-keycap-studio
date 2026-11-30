@@ -240,8 +240,8 @@ tr.rejrow td{background:#FFF8F7}
 
     <div class="top">
       <div class="tabs" id="tabs">
-        <button data-t="aixi">AIXI</button>
-        <button data-t="brai" class="on">BRAI</button>
+        <button data-t="aixi" class="on">AIXI</button>
+        <button data-t="brai">BRAI</button>
         <button data-t="sls">SLS</button>
         <button data-t="crmn">CRMN</button>
         <button data-t="eng">영어</button>
@@ -368,6 +368,7 @@ const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/da
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
+let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
   localPos: {}, spareProxy: '', spare: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
@@ -469,7 +470,7 @@ function setSel(t, push) {
   loadLocalPos();
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
-  [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => setSel(b.dataset.t)));
+  [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
   kickQuotes();                 /* 시세도 로그인과 무관하게 미리 받아 둔다 */
   await authP;
 })();
@@ -504,7 +505,7 @@ function tabDev(k) {
 function tabBuy(k) { return tabDev(k); }
 function sortTabs() {
   const box = $('tabs');
-  if (!box) return;
+  if (!box || sorting) return;
   const btns = [...box.querySelectorAll('button')];
   const eng = btns.filter(b => b.dataset.t === 'eng')[0] || null;
   const rows = btns.filter(b => b !== eng).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
@@ -515,6 +516,14 @@ function sortTabs() {
   const now0 = [...box.querySelectorAll('button')];
   if (now0.length === want.length && want.every((b, i) => b === now0[i])) return;   /* 이미 맞음 */
   for (const b of want) box.appendChild(b);       /* 요소를 옮기기만 한다 — 선택·리스너 그대로 */
+  /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
+  if (!userPicked) {
+    const first = want.filter(b => b.dataset.t !== 'eng')[0];
+    if (first && sel !== first.dataset.t) {
+      sorting = true;
+      try { setSel(first.dataset.t, false); } finally { sorting = false; }
+    }
+  }
 }
 
 async function loadAuth() {
