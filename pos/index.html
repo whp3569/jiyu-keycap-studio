@@ -82,6 +82,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .lv div{background:#F7F8FA;border:1px solid var(--line);border-radius:13px;padding:9px 11px;font-size:11.5px;color:var(--dim);line-height:1.5}
 .lv b{display:block;color:#14181F;font-size:14px;font-weight:800;letter-spacing:-.3px}
 .lv .up b{color:var(--up)}.lv .dn b{color:var(--down)}
+/* '10일선'만 매일 자동으로 다시 계산된다 — 마지막 계산 시각을 아주 작게 붙인다(AppPs Script PosLevels). */
+.lv .lvt{display:block;font-size:9.5px;font-weight:700;color:#98A2B3;letter-spacing:-.2px;margin-top:1px}
 .note{font-size:11.5px;color:var(--dim);line-height:1.5;margin:0 0 4px}
 .man{display:flex;align-items:center;gap:7px;margin:8px 0 0}
 .man label{font-size:12px;color:var(--dim);flex:0 0 auto}
@@ -247,7 +249,7 @@ tr.rejrow td{background:#FFF8F7}
     <p class="note hide" id="posmsg"></p>
 
     <div class="lv">
-      <div class="up"><span>뚫을자리<i class="u2">res</i></span><b id="upv">—</b><span id="uppct"></span></div>
+      <div class="up"><span>뚫을자리<i class="u2">res</i></span><b id="upv">—</b><span id="uppct"></span><i class="lvt" id="l10"></i></div>
       <div class="dn"><span>지킬자리<i class="u2">sup</i></span><b id="dnv">—</b><span id="dnpct"></span></div>
     </div>
 
@@ -382,7 +384,11 @@ async function loadAuth() {
     const b = $('sharebtn');
     /* 받는 사람이 열 수 있도록 잠금 키(?k=)는 그대로 붙여 보낸다. 비밀번호는 따로 전한다. */
     const url = location.origin + location.pathname + (location.search || '');
-    const data = { title: '주식 매매 현황판', text: '실시간 매매 신호 현황판', url };
+    const k = new URLSearchParams(location.search).get('k') || '';
+    const text = k
+      ? '실시간 매매 신호 현황판\n' + url + '\n잠금 키: ' + k + '\n(비밀번호는 따로 알려 드립니다)'
+      : '실시간 매매 신호 현황판\n' + url;
+    const data = { title: '주식 매매 현황판', text: text, url: url };
     try {
       if (navigator.share) { await navigator.share(data); return; }
     } catch (e) {
@@ -505,7 +511,8 @@ async function readDoc(path, tok) {
       at: (af.at || {}).stringValue || '', iso: (af.iso || {}).stringValue || '',
       q: (af.q || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
-      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto };
+      buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto,
+      lv10at: (f.lv10at || {}).stringValue || '' };
   } catch (e) { return null; }
 }
 
@@ -941,6 +948,8 @@ function paint() {
   const dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
   const dec = (v) => num(v, v < 1 ? 3 : 2);
   $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
+  /* '10일선' 자리가 뚫을자리로 보일 때만, 마지막 자동 계산 시각을 한 줄 더 붙인다. */
+  $('l10').textContent = (up && /^10\s*일/.test(up.l || '') && pub.lv10at) ? pub.lv10at + ' 갱신' : '';
   $('uppct').textContent = up && q ? '+' + num((up.p / q.price - 1) * 100) + '%' : '';
   $('dnv').textContent = dns.length ? dns.map(x => dec(x.p)).join(' / ') : '—';
   $('dnpct').textContent = dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '%' : '';
