@@ -63,7 +63,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
 /* 오늘 고점 대비 눌림 — 1분마다 갱신되는 값으로 바로 보여 준다(2026-12-01) */
-.pbline{margin:0 0 6px;font-size:13px;font-weight:600;color:#6B7583;letter-spacing:-.2px}
+.pbline{margin:0 0 6px;font-size:15px;line-height:1.3;font-weight:600;color:#6B7583;letter-spacing:-.2px}
 .pbline b{font-weight:800;color:#1D4ED8}
 .pbline.hit{color:#14181F}
 .pbline.hit b{color:#1D4ED8}
@@ -83,7 +83,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .rf:disabled{opacity:.75}
 .rf.busy img{animation:rfspin .9s linear infinite}
 @keyframes rfspin{to{transform:rotate(360deg)}}
-.sub{font-size:12px;color:var(--ink);margin:0 0 10px}
+.sub{font-size:15px;line-height:1.35;color:var(--ink);margin:0 0 10px}   /* 우회 글씨와 같은 크기로 통일(2026-12-01 사장님 지시) */
 #refnote{line-height:1.35}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
 .sig.buy{border-color:#F5C9C5;background:#FEF3F2}
@@ -1981,7 +1981,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201021333';
+  const BUILD = '20261201021457';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
