@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>카톡 사진 화질 설정 · PARIS STUDIO</title>
+<link rel="icon" href="../../icons/favicon-32.png">
+<style>
+:root{
+  --ink:#11161D; --ink2:#333B47; --dim:#6B7583; --faint:#98A2B3;
+  --bg:#FFFFFF; --wash:#F6F8FA; --line:#E6E9EE; --line2:#C9D0DA;
+  --acc:#14609F; --r:14px;
+  --s1:8px; --s2:12px; --s3:16px; --s4:24px; --s5:32px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:var(--s4) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom))}
+
+h1{font-size:20px;line-height:1.3;letter-spacing:-.5px;font-weight:800;margin:0 0 6px}
+.lead{font-size:12px;line-height:1.7;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s4);word-break:keep-all}
+
+.card{border:1px solid var(--line);border-radius:var(--r);background:#fff;
+  padding:var(--s3);margin:0 0 var(--s3);box-shadow:0 1px 2px rgba(17,22,29,.04)}
+.card>b.t{display:block;font-size:13px;font-weight:800;letter-spacing:-.3px;margin:0 0 4px}
+.card>p.s{font-size:11px;line-height:1.7;letter-spacing:-.1px;color:var(--dim);margin:0 0 var(--s2);word-break:keep-all}
+
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 var(--s2) 30px;
+  font-size:12.5px;line-height:1.65;letter-spacing:-.2px;color:var(--ink2);word-break:keep-all}
+ol.steps li:last-child{padding-bottom:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;
+  width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;
+  font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+ol.steps li b{color:var(--ink);font-weight:800}
+
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2px;color:#fff;
+  background:var(--ink);border-radius:999px;padding:3px 9px;margin:0 0 var(--s2)}
+.tag.alt{background:var(--wash);color:var(--dim);border:1px solid var(--line)}
+
+.why{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;
+  background:var(--wash);padding:var(--s2) var(--s3);margin:0 0 var(--s3)}
+.why b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.1px;margin:0 0 4px}
+.why p{font-size:11px;line-height:1.8;letter-spacing:-.1px;color:var(--dim);margin:0;word-break:keep-all}
+
+.note{font-size:10.5px;line-height:1.8;letter-spacing:-.1px;color:var(--faint);margin:var(--s3) 0 0;word-break:keep-all}
+
+.acts{display:grid;grid-template-columns:1fr;gap:var(--s1);margin:var(--s4) 0 0}
+.acts a{display:flex;align-items:center;justify-content:center;height:46px;border-radius:11px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.2px;text-decoration:none}
+.acts a.main{background:var(--ink);color:#fff}
+.acts a.sub{background:#fff;color:var(--ink2);border:1px solid var(--line2)}
+.acts a:active{transform:translateY(1px)}
+
+.foot{border-top:1px solid var(--line);margin:var(--s4) 0 0;padding:var(--s3) 0 0;text-align:center}
+.foot .b{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ink2);margin:0}
+.foot .m{font-size:10.5px;letter-spacing:-.1px;color:var(--faint);line-height:1.8;margin:5px 0 0}
+.foot a{color:var(--dim);font-weight:700;text-decoration:none}
+
+@media (min-width:480px){ main{padding-top:var(--s5)} }
+</style>
+</head>
+<body>
+<main>
+  <h1>카톡 사진 화질 설정</h1>
+  <p class="lead">견적서를 카톡으로 보낼 때 글씨가 뭉개지지 않게 하는 설정입니다. 보내는 사람 폰에서 한 번만 바꿔 두면 됩니다.</p>
+
+  <div class="why">
+    <b>왜 흐려지나요</b>
+    <p>카카오톡은 기본값이 '일반화질'이라 사진을 긴 변 1440픽셀로 줄여서 보냅니다. 견적서는 글씨가 많아서 줄이면 바로 흐려 보입니다. '원본'으로 바꾸면 이 줄이기가 없어져 그대로 갑니다.</p>
+  </div>
+
+  <div class="card">
+    <span class="tag">아이폰 · 갤럭시 공통</span>
+    <b class="t">한 번만 바꾸는 방법 (추천)</b>
+    <p class="s">이후로 보내는 사진은 계속 원본으로 나갑니다.</p>
+    <ol class="steps">
+      <li>카카오톡 오른쪽 아래 <b>더보기(…)</b> → 톱니바퀴 <b>설정</b></li>
+      <li><b>채팅</b> 안의 <b>사진 화질</b>을 누릅니다.<br>(안 보이면 <b>데이터 및 저장공간</b> → <b>미디어 전송 관리</b> → 사진 화질)</li>
+      <li><b>원본</b>을 선택합니다. (일반화질 · 저용량이 아닌 원본)</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="tag alt">설정을 안 바꾸고 한 번만</span>
+    <b class="t">그때만 원본으로 보내기</b>
+    <p class="s">다른 사진은 가볍게 보내고 싶을 때 씁니다.</p>
+    <ol class="steps">
+      <li>채팅방에서 <b>+</b> → <b>앨범</b>을 엽니다.</li>
+      <li>사진을 고르고 오른쪽 위(또는 아래)의 <b>일반화질</b> 글자를 누릅니다.</li>
+      <li><b>원본</b>으로 바꾼 뒤 보냅니다.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <b class="t">받는 사람은 상관없습니다</b>
+    <p class="s">줄이는 건 보내는 쪽 폰입니다. 받는 분이 어떤 설정이든, 원본으로 보내면 그대로 선명하게 도착합니다.</p>
+  </div>
+
+  <div class="card">
+    <b class="t">PC 카카오톡은 그냥 원본</b>
+    <p class="s">PC 카톡은 사진을 항상 원본으로 보냅니다. 설정할 것이 없습니다. 급할 때는 PC로 보내는 게 가장 확실합니다.</p>
+  </div>
+
+  <p class="note">사진 대신 '파일'로 보내면 무조건 원본 그대로 갑니다. 다만 채팅창에 미리보기가 뜨지 않고 내려받아야 보여서, 견적서는 사진으로 보내는 쪽이 낫습니다.</p>
+
+  <div class="acts">
+    <a class="main" href="../">견적서로 돌아가기</a>
+  </div>
+
+  <footer class="foot">
+    <p class="b">PARIS STUDIO</p>
+    <p class="m"><a href="tel:01055951463">손문희 이사 010-5595-1463</a> · <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></p>
+  </footer>
+</main>
+</body>
+</html>

@@ -181,7 +181,7 @@ body.view .kbtn.main { display: none; }
   </div>
 
   <div class="acts">
-    <button class="sub" id="share" type="button">링크 복사</button>
+    <a class="sub" id="hqhelp" href="hq/">카톡 화질 설정</a>
     <button class="sub" id="print" type="button">PDF 인쇄</button>
     <a class="sub" id="pdfsave" href="quote.pdf" download="견적서-주식매매현황판.pdf">PDF 저장</a>
   </div>
@@ -597,21 +597,6 @@ body.view .kbtn.main { display: none; }
     t.href = u; t.download = name;
     document.body.appendChild(t); t.click(); t.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
-  });
-
-  $('share').addEventListener('click', async function () {
-    var b = $('share');
-    var url = docUrl();
-    try { await navigator.clipboard.writeText(url); } catch (e) {
-      var ta = document.createElement('textarea');
-      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e2) {}
-      ta.remove();
-    }
-    $('copied').textContent = '견적서 주소를 복사했어요.';
-    b.textContent = '복사됨';
-    setTimeout(function () { $('copied').textContent = ''; b.textContent = '링크 복사'; }, 1800);
   });
 
   $('print').addEventListener('click', function () { window.print(); });
