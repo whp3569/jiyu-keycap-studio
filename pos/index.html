@@ -27,7 +27,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i{display:block;height:100%;width:0;background:var(--down);transition:width .4s}
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
-.spare{font-size:10px;color:var(--ink);letter-spacing:0}
+.spare{font-size:10px;color:inherit;letter-spacing:0}
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1}
@@ -1460,6 +1460,9 @@ function paint() {
       /* 현재 주가 바로 밑, 다른 설명보다 먼저 작게 */
       $('sub').innerHTML = '<span class="spare">예비 서버</span><br>' + $('sub').innerHTML;
     }
+    /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
+    const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
+    $('sub').style.color = freshAge <= 60 * 1000 ? 'var(--ink)' : 'var(--dim)';
   } else {
     $('price').innerHTML = '<small>$</small>—';
     $('price').classList.remove('live', 'stale');
