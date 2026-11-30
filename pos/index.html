@@ -71,7 +71,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .sub .bq{color:var(--up);font-weight:700}
 .sub .aq{color:var(--down);font-weight:700}
 .sub .old{color:#B54708;font-weight:700}
-.sub .srv{color:#98A2B3}
+.sub .srv{color:#14181F;font-weight:700}   /* 서버 기록 시각은 중요한 값 — 진하게(2026-12-01) */
 .rfwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:2px}
 .rfl{font-size:10px;color:var(--dim);font-weight:700;letter-spacing:-.2px}
 .rf{position:relative;flex:0 0 auto;margin-top:0;width:65px;height:65px;padding:0;border:2px solid #fff;
@@ -1981,7 +1981,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201021535';
+  const BUILD = '20261201021706';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
