@@ -501,6 +501,7 @@ async function signInPin() {
   gateMsg(''); btn.disabled = true; el.disabled = true;
   try {
     await fb.authM.signInWithEmailAndPassword(fb.auth, VIEWER_EMAIL, 'psx-' + pin + '-v');
+    try { localStorage.setItem('ps_pin', pin); } catch (e) {}
   } catch (e) {
     const code = (e && e.code) || '';
     gateMsg(code === 'auth/too-many-requests' ? '시도가 많았어요. 잠시(10분쯤) 뒤에 다시 해 주세요.' : '비밀번호가 맞지 않습니다.');
@@ -530,8 +531,19 @@ async function signIn() {
 }
 
 async function onUser() {
-  if (!user) { try { if (sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1') return; } catch (e) {}
-    show('gate'); try { sessionStorage.removeItem('ps_ok'); } catch (e) {} return; }
+  if (!user) {
+    let ok = false, pin = '';
+    try { ok = sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1'; pin = localStorage.getItem('ps_pin') || ''; } catch (e) {}
+    /* 이 기기에서 한 번 들어왔고 비밀번호를 저장해 두었으면, 세션이 끊겨도 조용히 다시 연다 */
+    if (ok && pin && pin.length === 4 && fb) {
+      try {
+        await fb.authM.signInWithEmailAndPassword(fb.auth, VIEWER_EMAIL, 'psx-' + pin + '-v');
+        return;
+      } catch (e) {}
+    }
+    if (ok) return;
+    show('gate'); try { sessionStorage.removeItem('ps_ok'); } catch (e) {} return;
+  }
   try { sessionStorage.setItem('ps_ok', '1'); localStorage.setItem('ps_ok', '1'); } catch (e) {}
   const isOwner = (await sha256(String(user.email || '').toLowerCase())) === OWNER_HASH;
   const isViewer = user.uid === VIEWER_UID;
