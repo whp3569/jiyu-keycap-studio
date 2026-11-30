@@ -290,6 +290,8 @@ tr.rejrow td{background:#FFF8F7}
       <p class="fmeta">
         <a href="tel:01055951463">손문희 이사 010-5595-1463</a><span class="dot">·</span><a href="mailto:whp3569@gmail.com?subject=%EA%B5%AC%EB%A7%A4%C2%B7%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">whp3569@gmail.com</a><span class="dot">·</span><button id="sharebtn" type="button">공유</button>
       </p>
+      <p class="fmeta"><a href="../quote/">견적서 공유</a><span class="dot">·</span><a href="../price/">가격 안내</a>
+      </p>
     </footer>
   </section>
 </main>
@@ -378,17 +380,25 @@ async function loadAuth() {
   $('out').addEventListener('click', () => authM.signOut(auth));
   $('sharebtn').addEventListener('click', async () => {
     const b = $('sharebtn');
-    const url = location.origin + location.pathname;   /* 키(?k=)는 빼고 보낸다 */
+    /* 받는 사람이 열 수 있도록 잠금 키(?k=)는 그대로 붙여 보낸다. 비밀번호는 따로 전한다. */
+    const url = location.origin + location.pathname + (location.search || '');
     const data = { title: '주식 매매 현황판', text: '실시간 매매 신호 현황판', url };
     try {
       if (navigator.share) { await navigator.share(data); return; }
-      await navigator.clipboard.writeText(url);
     } catch (e) {
       if (e && e.name === 'AbortError') return;
-      try { await navigator.clipboard.writeText(url); } catch (e2) {}
     }
-    b.textContent = '주소를 복사했어요';
-    setTimeout(() => { b.textContent = '공유'; }, 1600);
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    b.textContent = ok ? '주소를 복사했어요' : '주소를 길게 눌러 복사';
+    setTimeout(() => { b.textContent = '공유'; }, 2000);
   });
   $('refsave').addEventListener('click', () => saveRef(false));
   $('possave').addEventListener('click', savePos);

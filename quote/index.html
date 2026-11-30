@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>견적서 공유 · PARIS STUDIO</title>
+<link rel="icon" href="../icons/favicon-32.png">
+<style>
+:root{--ink:#14181F;--dim:#6B7583;--bg:#FFFFFF;--card:#F7F8FA;--line:#E4E7EC;--acc:#1660B6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{display:flex;justify-content:center}
+main{width:100%;max-width:430px;padding:14px 16px calc(22px + env(safe-area-inset-bottom))}
+h1{font-size:17px;letter-spacing:-.4px;margin:2px 0 4px}
+.lead{font-size:11.5px;color:var(--dim);margin:0 0 16px;line-height:1.6}
+.sec{margin:0 0 14px}
+.sec>p.k{font-size:10.5px;font-weight:800;color:#6B7583;letter-spacing:-.2px;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;
+  font:inherit;font-size:13px;padding:10px 12px;color:var(--ink)}
+textarea{min-height:56px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#F2F4F7;border-radius:10px;padding:8px 10px;
+  font:inherit;font-size:12px;font-weight:700;color:#5A6472}
+.chip.on{background:#E7EBF1;color:#14181F;border-color:#C3CBD7}
+.doc{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 12px;background:#fff}
+.doc .brand{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.doc .brand b{font-size:13px;letter-spacing:.4px}
+.doc .brand span{font-size:9.5px;color:var(--dim);letter-spacing:.4px}
+.doc .who{font-size:11px;color:var(--dim);line-height:1.7;margin:0 0 12px}
+.doc .who b{color:#333B47}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{font-size:10px;color:var(--dim);font-weight:700;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+.tbl th.r,.tbl td.r{text-align:right}
+.tbl td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.tbl td .n{font-weight:700;display:block}
+.tbl td .d{font-size:10px;color:var(--dim);display:block;margin-top:2px}
+.total{display:flex;align-items:baseline;justify-content:space-between;margin:12px 0 0}
+.total span{font-size:10.5px;font-weight:800;color:var(--dim)}
+.total b{font-size:19px;letter-spacing:-.6px;color:var(--acc)}
+.note{font-size:10px;color:var(--dim);line-height:1.7;margin:10px 0 0}
+.acts{display:flex;gap:8px;margin:0 0 10px}
+.acts button{flex:1;height:42px;border-radius:12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.acts .main{background:#14181F;color:#fff;border:0}
+.acts .sub{background:#fff;color:#333B47;border:1px solid #C3CBD7}
+.copied{font-size:11px;color:var(--acc);min-height:16px;margin:0 0 12px;text-align:center}
+.foot{border-top:1px solid var(--line);margin:6px 0 0;padding:12px 0 0;text-align:center}
+.foot .b{font-size:11px;font-weight:800;letter-spacing:.5px;color:#333B47}
+.foot .m{font-size:10.5px;color:#98A2B3;line-height:1.7;margin:4px 0 0}
+.foot a{color:#5A6472;font-weight:700;text-decoration:none}
+@media print{
+  body{display:block}
+  main{max-width:none;padding:0}
+  .sec,.acts,.copied,h1,.lead,select{display:none}
+  .doc{border:0;border-radius:0;padding:0}
+  .foot{border-top:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>견적서 공유</h1>
+  <p class="lead">고객과 품목을 고르면 견적서가 만들어집니다. 링크로 보내거나, 인쇄해서 PDF로 저장할 수 있어요.</p>
+
+  <div class="sec">
+    <p class="k">받는 분</p>
+    <input id="who" type="text" placeholder="예: 손문희 이사" autocomplete="off">
+  </div>
+
+  <div class="sec">
+    <p class="k">품목</p>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="sec">
+    <p class="k">메모 (선택)</p>
+    <textarea id="memo" placeholder="예: 첫 고객 기준가로 적용합니다."></textarea>
+  </div>
+
+  <section class="doc" id="doc">
+    <div class="brand"><b>PARIS STUDIO</b><span>QUOTATION · 2026. 11. 30.</span></div>
+    <p class="who" id="whoout">수신 <b>손문희 이사</b><br>공급자 <b>파리(PARIS) · 박현욱 본부장</b><br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+    <table class="tbl">
+      <thead><tr><th>품목</th><th class="r">금액</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="total"><span>합계 (공급가액)</span><b id="sum">—</b></div>
+    <p class="note" id="noteout"></p>
+    <p class="note">부가세·결제 조건은 계약 시 협의합니다. 견적 유효 기간은 발행일로부터 30일입니다.</p>
+  </section>
+
+  <div class="acts">
+    <button class="main" id="share" type="button">링크로 보내기</button>
+    <button class="sub" id="print" type="button">인쇄 · PDF</button>
+  </div>
+  <p class="copied" id="copied"></p>
+
+  <footer class="foot">
+    <p class="b">PARIS STUDIO</p>
+    <p class="m"><a href="tel:01055951463">손문희 이사 010-5595-1463</a> · <a href="mailto:pariscafelive@gmail.com">pariscafelive@gmail.com</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var ITEMS = [
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: 990000 },
+    { id: 'pos-lite', name: '주식 매매 현황판 (화면 전용)', desc: '시세 연동 없이 화면만 · 1식', price: 590000 },
+    { id: 'care', name: '유지·관리 (월)', desc: '시세 점검 · 문구·화면 수정', price: 50000 }
+  ];
+  var picked = { pos: 1 };
+  var $ = function (id) { return document.getElementById(id); };
+  var won = function (n) { return n.toLocaleString('ko-KR') + ' 원'; };
+
+  function renderChips() {
+    var box = $('chips');
+    box.textContent = '';
+    ITEMS.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (picked[it.id] ? ' on' : '');
+      b.textContent = it.name;
+      b.addEventListener('click', function () {
+        if (picked[it.id]) delete picked[it.id]; else picked[it.id] = 1;
+        renderChips(); render(); sync();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function render() {
+    var rows = $('rows');
+    rows.textContent = '';
+    var sum = 0;
+    ITEMS.forEach(function (it) {
+      if (!picked[it.id]) return;
+      sum += it.price;
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td');
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = it.name;
+      var d = document.createElement('span'); d.className = 'd'; d.textContent = it.desc;
+      td1.appendChild(n); td1.appendChild(d);
+      var td2 = document.createElement('td'); td2.className = 'r'; td2.textContent = won(it.price);
+      tr.appendChild(td1); tr.appendChild(td2);
+      rows.appendChild(tr);
+    });
+    $('sum').textContent = sum ? won(sum) : '—';
+    var who = $('who').value.trim() || '손문희 이사';
+    $('whoout').innerHTML = '수신 <b></b><br>공급자 <b>파리(PARIS) · 박현욱 본부장</b><br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
+    $('whoout').querySelector('b').textContent = who;
+    $('noteout').textContent = $('memo').value.trim();
+  }
+
+  function sync() {
+    var q = [];
+    if (Object.keys(picked).length) q.push('i=' + Object.keys(picked).join(','));
+    var w = $('who').value.trim();
+    if (w) q.push('c=' + encodeURIComponent(w));
+    var m = $('memo').value.trim();
+    if (m) q.push('m=' + encodeURIComponent(m));
+    var url = location.origin + location.pathname + (q.length ? '?' + q.join('&') : '');
+    history.replaceState(null, '', url);
+  }
+
+  function load() {
+    var p = new URLSearchParams(location.search);
+    if (p.get('i')) {
+      picked = {};
+      p.get('i').split(',').forEach(function (id) { if (ITEMS.some(function (x) { return x.id === id; })) picked[id] = 1; });
+    }
+    if (p.get('c')) $('who').value = p.get('c');
+    if (p.get('m')) $('memo').value = p.get('m');
+  }
+
+  $('who').addEventListener('input', function () { render(); sync(); });
+  $('memo').addEventListener('input', function () { render(); sync(); });
+
+  $('share').addEventListener('click', async function () {
+    var b = $('share');
+    var url = location.href;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'PARIS STUDIO 견적서', text: '요청하신 견적서입니다.', url: url }); return; }
+      await navigator.clipboard.writeText(url);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      try { await navigator.clipboard.writeText(url); } catch (e2) {}
+    }
+    $('copied').textContent = '견적서 주소를 복사했어요.';
+    b.textContent = '복사됨';
+    setTimeout(function () { $('copied').textContent = ''; b.textContent = '링크로 보내기'; }, 1800);
+  });
+
+  $('print').addEventListener('click', function () { window.print(); });
+
+  load(); renderChips(); render();
+})();
+</script>
+</body>
+</html>
