@@ -2016,14 +2016,21 @@ function posMsg(t, bad) {
     }catch(e){}
   }
   kLoad();
+  var IMG='https://whp3569.github.io/jiyu-keycap-studio/assets/og/cafe.jpg';
   function kShare(){
     if(!kReady()) return false;
     var link={mobileWebUrl:url,webUrl:url};
     try{
       window.Kakao.Share.sendDefault({
-        objectType:'text',
-        text:txt,
-        link:link,
+        objectType:'feed',
+        content:{
+          title:'PARIS STUDIO 현황판',
+          description:'비밀번호 '+(pw||'-')+' · 영업 문의 손문희 이사 010-5595-1463',
+          imageUrl:IMG,
+          imageWidth:1200,
+          imageHeight:630,
+          link:link
+        },
         buttons:[{title:'현황판 열기',link:link}]
       });
       return true;
@@ -2049,7 +2056,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201023830';
+  const BUILD = '20261201024340';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
