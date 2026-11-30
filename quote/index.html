@@ -469,12 +469,12 @@ body.view .kbtn.main { display: none; }
     var scale = Math.min(2, 1440 / el.offsetHeight);
     var cv = await window.html2canvas(el, { scale: scale, backgroundColor: '#ffffff', useCORS: true });
     return await new Promise(function (res) {
-      cv.toBlob(function (b) { res(b); }, 'image/png');
+      cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
     });
   }
   $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
-    var name = '견적서-주식매매현황판.png';
+    var name = '견적서-주식매매현황판.jpg';
     btn.disabled = true; btn.textContent = '이미지 만드는 중…';
     var blob = null;
     try { blob = await buildImage(); } catch (e) { blob = null; }
@@ -484,7 +484,7 @@ body.view .kbtn.main { display: none; }
       return;
     }
     var f = null;
-    try { f = new File([blob], name, { type: 'image/png' }); } catch (e) { f = null; }
+    try { f = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
       try {
         await navigator.share({ files: [f] });
