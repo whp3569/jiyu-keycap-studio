@@ -105,7 +105,7 @@ Firebase Auth 에는 네이버·카카오 provider 가 없다. 표준 경로는 
 
 | 이름 | 값 |
 |---|---|
-| `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` | 네이버 개발자센터 '파리 스튜디오' |
+| `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` | 네이버 개발자센터 '파리 스튜디오' — 제공 정보는 **회원이름만**(이메일 해제, 2026-11-30) |
 | `KAKAO_REST_KEY` / `KAKAO_CLIENT_SECRET` | 카카오 앱 1670934 REST API 키 + 클라이언트 시크릿 |
 | `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | 서비스 계정 JSON 값 |
 | `SOCIAL_STATE_KEY` | state 서명 열쇠(32자 이상 난수) |
@@ -119,3 +119,15 @@ Firebase Auth 에는 네이버·카카오 provider 가 없다. 표준 경로는 
   신뢰한다는 전제다(각 서비스가 이메일 소유를 확인해 준다).
 - 카카오 이메일은 비즈 앱 + 동의항목 설정이 있어야 온다. 없으면 `email_required` 로 막힌다.
 - 탈퇴(`reauth`)는 아직 구글 팝업 전용 — 위 3절 참고.
+
+## 8. 배포 기록 (2026-11-30)
+
+| 항목 | 내용 |
+|---|---|
+| 창구 배포 | Apps Script `social_deploy_all.py` → v25 운영 코드(부트스트랩 제거). `GET /exec` = `{social:{naver:true,kakao:true,stateKey:true,serviceAccount:true}}`, 버전 5 |
+| 속성 설치 | `scripts.run` 이 `NOT_FOUND(저장소 읽기 실패)`로 두 번 거절 → 일회용 부트스트랩 빌드에 웹앱 훅(`doPost adminbootstrap`·`doGet bootkeys`, boot-pass 필요)을 넣어 8개 속성 설치 후 훅 없는 코드로 재배포(`bootstrap_build.py`) |
+| 거절 시험 | `social_test.py` 12종 통과(코드·state·provider·bucket·redirect 위조, 지어낸 코드 → 네이버 invalid_request / 카카오 KOE320), state 발급 한도 429 |
+| 라이브 | 사이트 v8.16~v8.23 — endpoint 연결, 캐시 버전 8.16~8.21, 소셜 세션 기억(네이버 미확인 주소는 contact 로만), 로그아웃·실패 뒤 단추 유지, 로그인 거절 뒤 잠김 해제, 기기 state 가 빈 경우 창구 검증으로 대체 |
+| 실로그인 | 네이버(이름 '박현욱', 이메일 미보관) · 카카오(이름 + 확인된 이메일 wh9855@gmail.com → 기존 계정 연결) 성공 |
+| 네이버 검수 | 2026-11-30 검수 요청 제출 완료(검수 상태: 검수요청). 제출물 `reports/naver-login-review-2026-11-30/` — ① 마이페이지 단추·동의·완료 3단계 PDF ② 회원이름 활용 화면(마이페이지) |
+| 네이버 제공 정보 | '이메일 주소' 해제 → `회원이름`만. 창구는 네이버에서 이메일을 요구하지 않는다(카카오만 `email_required`) |
