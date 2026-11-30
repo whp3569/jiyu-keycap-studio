@@ -123,7 +123,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
   <div class="sec">
     <p class="k">메모 (선택)</p>
-    <textarea id="memo" placeholder="예: 첫 고객 기준가로 적용합니다.">정상가 990,000원(부가세 포함)에 손문희 이사 코드 SMHEE 25% 할인이 적용된 금액입니다. 표시 금액은 모두 부가세를 포함한 금액입니다.</textarea>
+    <textarea id="memo" placeholder="예: 첫 고객 기준가로 적용합니다.">정상가 440,000원(부가세 포함)에 손문희 이사 코드 SMHEE 25% 할인이 적용된 금액입니다. 표시 금액은 모두 부가세를 포함한 금액입니다. 첫해 유지·관리는 포함입니다.</textarea>
   </div>
 
   <section class="doc" id="doc">
@@ -169,7 +169,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 (function () {
   var CODE = 'SMHEE';        // 손문희 이사님 가족·직원·지인 코드
   var RATE = 0.25;           // 이사 등급 할인율 25%
-  var LIST = 990000;         // 정상가 (부가세 포함)
+  var LIST = 440000;         // 정상가 (부가세 포함)
   var FINAL = Math.round(LIST * (1 - RATE));
   var SUPPLY = Math.round(FINAL / 1.1);
   var ITEMS = [
@@ -217,7 +217,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
     }
 
     if (on) {
-      row('주식 매매 현황판 제작', '1년 유지·관리 포함 · 정상가 (부가세 포함)', won(LIST));
+      row('주식 매매 현황판 제작', '첫해 유지·관리 포함 · 정상가 (부가세 포함)', won(LIST));
       row('코드 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
           '손문희 이사 가족·직원·지인', '-' + won(LIST - FINAL), 'disc-row');
     }
