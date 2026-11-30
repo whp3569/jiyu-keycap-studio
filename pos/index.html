@@ -445,52 +445,28 @@ async function loadAuth() {
   fb = { auth, authM };
   authM.getRedirectResult(auth).catch(() => {});
   authM.onAuthStateChanged(auth, (u) => { user = u; onUser(); });
-  $('gbtn').addEventListener('click', signIn);
-  $('pinbtn').addEventListener('click', signInPin);
-  $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') signInPin(); });
-  $('out').addEventListener('click', () => authM.signOut(auth));
-  $('sharebtn').addEventListener('click', async () => {
-    const b = $('sharebtn');
-    /* 받는 사람이 열 수 있도록 잠금 키(?k=)는 그대로 붙여 보낸다. 비밀번호는 따로 전한다. */
-    /* 잠금 키는 넣지 않는다: 비밀번호는 따로 전한다. */
-    const url = location.origin + location.pathname;
-    const quoteUrl = location.origin + location.pathname.replace(/pos\/[^/]*$/, 'quote/')
-      + '?i=pos,care';
-    const text = '실시간 매매 신호 현황판\n' + url + '\n(비밀번호는 따로 알려 드립니다)'
-      + '\n\n견적서\n' + quoteUrl;
-    const data = { title: '주식 매매 현황판', text: text, url: url };
-    try {
-      if (navigator.share) { await navigator.share(data); return; }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-    }
-    let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
-    if (!ok) {
-      const ta = document.createElement('textarea');
-      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { ok = document.execCommand('copy'); } catch (e2) {}
-      ta.remove();
-    }
-    b.textContent = ok ? '주소를 복사했어요' : '주소를 길게 눌러 복사';
-    setTimeout(() => { b.textContent = '공유'; }, 2000);
-  });
-  $('refsave').addEventListener('click', () => saveRef(false));
-  $('possave').addEventListener('click', savePos);
-  $('sig').addEventListener('click', (e) => {
+  on('gbtn', 'click', signIn);
+  on('pinbtn', 'click', signInPin);
+  on('pin', 'keydown', (e) => { if (e.key === 'Enter') signInPin(); });
+  on('out', 'click', () => authM.signOut(auth));
+  /* '사이트 공유'(id=siteshare)는 아래 별도 스크립트에서 처리한다. 여기 있던 옛 sharebtn 처리는 id가 바뀌어 null 참조로 아래 버튼 연결까지 끊고 있어 제거했다. */
+  on('refsave', 'click', () => saveRef(false));
+  on('possave', 'click', savePos);
+  on('sig', 'click', (e) => {
     const t = e.target;
     if (t && t.closest && t.closest('.qbtn')) {
       S.calcOpen = !S.calcOpen;
       $('calc').classList.toggle('on', S.calcOpen);
     }
   });
-  $('refresh').addEventListener('click', hardRefresh);
-  $('manok').addEventListener('click', saveManualNow);
-  $('more').addEventListener('click', () => { S.logAll = !S.logAll; loadTabLogs(); });
-  $('manin').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveManualNow(); });
-  $('auto').addEventListener('click', () => saveRef(true));
+  on('refresh', 'click', hardRefresh);
+  on('manok', 'click', saveManualNow);
+  on('more', 'click', () => { S.logAll = !S.logAll; loadTabLogs(); });
+  on('manin', 'keydown', (e) => { if (e.key === 'Enter') saveManualNow(); });
+  on('auto', 'click', () => saveRef(true));
 }
+
+function on(id, ev, fn) { const el = $(id); if (el) el.addEventListener(ev, fn); }
 
 function gateMsg(t) { show('gate'); $('gmsg').textContent = t || ''; }
 
