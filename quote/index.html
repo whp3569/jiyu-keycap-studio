@@ -162,7 +162,9 @@ textarea{min-height:56px;resize:vertical}
       $('sum').textContent = '—';
     }
     var who = $('who').value.trim() || '손문희 이사';
-    $('whoout').innerHTML = '수신 <b></b><br>공급자 <b>파리(PARIS) · 박현욱 본부장</b><br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
+    $('whoout').innerHTML = '받는 분 <b></b><br>보내는 분 <b>파리(PARIS) · 박현욱 본부장</b><br>'
+      + '연락처 010-8182-3375 · pariscafelive@gmail.com<br>'
+      + '사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
     $('whoout').querySelector('b').textContent = who;
     $('noteout').textContent = $('memo').value.trim();
   }
