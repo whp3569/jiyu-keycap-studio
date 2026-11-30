@@ -181,21 +181,25 @@ textarea{min-height:56px;resize:vertical}
     sync();
     return location.origin + location.pathname + (location.search || '');
   }
-  function shareText() {
+  function shareText(url) {
     var who = $('who').value.trim();
     var names = ITEMS.filter(function (x) { return picked[x.id]; }).map(function (x) { return x.name; }).join(', ');
     var sum = $('sum').textContent;
     return (who ? who + '님, ' : '') + '요청하신 견적서입니다.\n'
       + (names ? '품목: ' + names + '\n' : '')
       + (sum && sum !== '—' ? '합계: ' + sum + '\n' : '')
-      + '아래 링크에서 바로 확인하실 수 있습니다.';
+      + '아래 링크에서 바로 확인하실 수 있습니다.\n' + url
+      + '\n\n현황판 미리보기\n' + posUrl() + '\n(비밀번호는 따로 알려 드립니다)';
+  }
+  function posUrl() {
+    return location.origin + location.pathname.replace(/quote\/[^/]*$/, 'pos/');
   }
   function kakaoshare(url) {
     if (!window.Kakao || !Kakao.isInitialized || !Kakao.isInitialized() || !Kakao.Share) return false;
     try {
       Kakao.Share.sendDefault({
         objectType: 'text',
-        text: shareText(),
+        text: shareText(url),
         link: { mobileWebUrl: url, webUrl: url },
         buttons: [{ title: '견적서 열기', link: { mobileWebUrl: url, webUrl: url } }]
       });
@@ -207,7 +211,7 @@ textarea{min-height:56px;resize:vertical}
     if (kakaoshare(url)) { $('copied').textContent = '카카오톡으로 견적서를 보냅니다.'; return; }
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(), url: url });
+        await navigator.share({ title: 'PARIS STUDIO 견적서', text: shareText(url), url: url });
         return;
       }
     } catch (e) { if (e && e.name === 'AbortError') return; }
