@@ -1531,14 +1531,6 @@ function paint() {
       }
       const yq = S.quotes[k];
       if (yq && yq.yahoo) line += '<br>' + yLine(yq);
-      const sp = S.spare[k];
-      if (sp) {
-        const dq = q.price ? (sp.last / q.price - 1) * 100 : 0;
-        line += '<br><span class="spare">우회 ' + num(sp.last, decOf(sp.last))
-          + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
-          + (Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
-          + (sp.stale ? ' · 이전 값' : '') + '</span>';
-      }
       $('sub').innerHTML = line;
     } else if (q.yahoo) {
       $('sub').innerHTML = yLine(q);
@@ -1547,6 +1539,15 @@ function paint() {
       $('sub').textContent = q.src === 'manual'
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
         : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
+    }
+    /* 우회(앱스크립트) 값 — 어느 경로에서 받아 왔든 현재가 바로 아래에 작게 붙여 비교한다 */
+    const sp2 = S.spare[k];
+    if (sp2 && q.price) {
+      const dq2 = (sp2.last / q.price - 1) * 100;
+      $('sub').innerHTML += '<br><span class="spare">우회 ' + num(sp2.last, decOf(sp2.last))
+        + (sp2.at ? ' · ' + kstHHMM(sp2.at) : '')
+        + (Math.abs(dq2) >= 0.01 ? ' · ' + sgn(dq2) + '%' : ' · 같음')
+        + (sp2.stale ? ' · 이전 값' : '') + '</span>';
     }
     /* 예비 서버에서 받은 값이면 출처를 작은 글씨로 밝힌다(사장님 요청) */
     if (S.priceProxy && /ps-price-spare/.test(S.priceProxy)) {
