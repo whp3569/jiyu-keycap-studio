@@ -1952,7 +1952,10 @@ function posMsg(t, bad) {
   var LABEL='사이트 공유';
   function setLabel(t){ if(elL) elL.textContent=t; else b.textContent=t; }
   /* 공유 문구 — 현황판 주소와 비밀번호를 함께 보낸다. 소스에 평문으로 남기지 않게 감싼다(데모 페이지). */
-  var url='https://whp3569.github.io/jiyu-keycap-studio/pos/';
+  /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여준다.
+     공유 주소에 판 번호를 붙여 두면 판이 바뀔 때마다 카톡이 새로 읽는다(2026-12-01). */
+  var SHARE_VER='d1';
+  var url='https://whp3569.github.io/jiyu-keycap-studio/pos/?s='+SHARE_VER;
   var pw='';
   try{ pw=atob('NTkwMg=='); }catch(e){ pw=''; }
   var txt='PARIS STUDIO 현황판'+(pw?(' · 비밀번호 '+pw):'')+' · 영업 문의 손문희 이사 010-5595-1463';
@@ -2056,7 +2059,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201024739';
+  const BUILD = '20261201025049';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
