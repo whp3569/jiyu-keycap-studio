@@ -147,7 +147,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
   <div class="docwrap">
   <div class="kbtns">
-    <button class="kbtn ghost" id="kclose" type="button">닫기</button>
+    <button class="kbtn ghost" id="kclose" type="button">이전 화면</button>
     <button class="kbtn main" id="kshare" type="button">카카오톡 보내기</button>
   </div>
   <section class="doc" id="doc">
@@ -348,11 +348,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     }
   }
   $('kclose').addEventListener('click', function () {
-    window.close();
-    setTimeout(function () {
-      if (history.length > 1) history.back();
-      else $('copied').textContent = '이 탭을 직접 닫아 주세요.';
-    }, 120);
+    if (history.length > 1) { history.back(); return; }
+    $('copied').textContent = '돌아갈 화면이 없어요. 브라우저 뒤로 가기를 눌러 주세요.';
   });
 
   $('kshare').addEventListener('click', async function () {
