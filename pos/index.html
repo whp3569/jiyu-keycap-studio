@@ -543,8 +543,16 @@ function paintTabs() {
    · 선택된 탭(class="on")과 화면 내용은 그대로 — 버튼 요소만 옮기고 상태는 건드리지 않는다
    · 점수가 같은·모르는 종목은 지금 순서 유지(안정 정렬), 값이 하나도 없으면(로그인 전·기준가 없음) 손대지 않는다
    · 순서가 실제로 달라졌을 때만 DOM 을 만진다(같은 순서로 다시 붙이면 깜빡임) */
+/* 기준가: 서버 기록 → 없으면 그 종목 시세의 전일 종가(신규 종목용, 2026-12-01) */
+function refOf(k) {
+  const pub = S.pubs[k] || {};
+  if (pub.ref > 0) return pub.ref;
+  const q = cur(k) || S.quotes[k] || null;
+  const pc = q ? Number(q.prevClose) : 0;
+  return pc > 0 ? pc : null;
+}
 function tabDev(k) {
-  const sg = sigOf(k, cur(k), (S.pubs[k] || {}).ref || null);
+  const sg = sigOf(k, cur(k), refOf(k));
   if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 표시하지 않는다 */
   return sg.raw;                               /* 중립 폭에 뭉개기 전 원값 — 순서가 멈추지 않게 */
 }
@@ -1653,7 +1661,7 @@ function paint() {
   try { paintTabs(); } catch (e) {}
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
-  const ref = pub.ref || null;
+  const ref = pub.ref > 0 ? pub.ref : refOf(k);   /* 서버 기록 없는 신규 종목은 전일 종가 기준 */
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -2095,7 +2103,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201035300';
+  const BUILD = '20261201040500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
