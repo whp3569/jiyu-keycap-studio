@@ -16,10 +16,12 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
+.credit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
-.credit #ctext{flex:0 1 auto;min-width:0}
+.credit #ctext{flex:0 1 auto;min-width:0;margin-left:auto;text-align:right}
+.credit .chits{flex:0 0 auto;white-space:nowrap;color:#98A1AE;font-size:11px}
+.credit .chits b{color:#333B47;font-weight:700}
 .cbar{flex:0 0 76px;height:5px;border-radius:3px;background:#EAECF0;overflow:hidden}
 .cbar i{display:block;height:100%;width:0;background:var(--down);transition:width .4s}
 .cbar i.warn{background:var(--up)}
@@ -228,6 +230,7 @@ tr.rejrow td{background:#FFF8F7}
   <section id="view" class="hide">
     <div class="credit" title="오늘 시세가 갱신된 횟수 · 막대는 지금까지의 진행률">
       <img class="me" src="../assets/people/ceo-fun-192.jpg" alt="박현욱" width="40" height="40">
+      <span id="chits" class="chits hide"></span>
       <span id="ctext">—</span>
       <div class="cbar"><i id="cfill"></i></div>
     </div>
@@ -625,6 +628,7 @@ async function onUser() {
     return;
   }
   show('view');
+  hitCount();   /* 오늘 조회수 — 들어온 화면에서만 센다 */
   if (loadCache()) {
     paint();
     const n = $('mnote');
@@ -835,6 +839,12 @@ async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
   const work = Promise.all([quotesSoon(), spareSoon(), credit(),
     ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
+  const lr = lastRefs();
+  for (const k of Object.keys(T)) {
+    const pub = S.pubs[k] || {};
+    if (pub.ref > 0) { keepRef(k, pub.ref); if (pub.refPrev) delete pub.refPrev; }
+    else if (lr[k] > 0) S.pubs[k] = Object.assign({}, pub, { ref: lr[k], refPrev: true });
+  }
   let okNet = false;
   try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
   work.catch(() => {}); work.then(() => { try { for (const k of Object.keys(T)) logRow(k); paint(); saveCache(); } catch (e) {} });
@@ -847,11 +857,21 @@ async function tick() {
   } else if (n && okNet && /불러오는 중/.test(n.textContent || '')) {
     n.classList.add('hide');
   }
+  hitCountSoon();
 }
 
 /* 지난번에 본 값을 기기에 저장해 두었다가, 열자마자 그걸로 먼저 그린다.
    네트워크(로그인·시세)를 기다리느라 흰 화면이 길어지던 문제를 줄인다. */
 const CACHE_KEY = 'ps_snap_v1';
+
+/* 직전에 받은 기준가를 기기에 남긴다 — 서버 문서 읽기가 잠깐 실패해도 '기준가가 없어요'로
+   튀지 않고, 마지막으로 확인된 값을 '이전 기준가'라고 밝혀서 계속 쓴다. */
+const REF_KEY = 'ps_ref_v1';
+function lastRefs() { try { return JSON.parse(localStorage.getItem(REF_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function keepRef(k, r) {
+  if (!(r > 0)) return;
+  try { const m = lastRefs(); m[k] = r; localStorage.setItem(REF_KEY, JSON.stringify(m)); } catch (e) {}
+}
 
 function saveCache() {
   try {
@@ -973,6 +993,43 @@ function paintCredit() {
     fill.style.width = '0%'; fill.className = '';
   }
   el.innerHTML = txt;
+}
+
+/* ── 오늘 조회수 — 프록시(?pq=hit)가 센 값만 보여 준다 ──
+   화면을 열 때 한 번 세고, 같은 브라우저에서 30분 안에 다시 열면 세지 않고 값만 다시 읽는다
+   (새로고침할 때마다 부풀지 않게). 값을 못 받으면 항목 자체를 숨긴다 — 0이나 추정값을 만들지 않는다. */
+let HIT = null, hitAt = 0;
+const PV_KEY = 'pos-pv-at';
+async function hitCount() {
+  let skip = false;
+  try {
+    const at = Number(localStorage.getItem(PV_KEY) || 0);
+    skip = at > 0 && (Date.now() - at) < 30 * 60 * 1000;
+  } catch (e) {}
+  try {
+    const sep = S.priceProxy.indexOf('?') < 0 ? '?' : '&';
+    const u = S.priceProxy + sep + 'pq=hit' + (skip ? '&ro=1' : '') + '&_=' + Date.now();
+    const j = await fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    hitAt = Date.now();
+    if (!j || !j.ok || !j.day || j.day !== todayKst()) HIT = null;
+    else {
+      HIT = { day: j.day, today: Number(j.today) || 0, total: Number(j.total) || 0 };
+      if (!skip) { try { localStorage.setItem(PV_KEY, String(Date.now())); } catch (e) {} }
+    }
+  } catch (e) { HIT = null; }
+  paintHits();
+}
+/* 5분에 한 번만 다시 읽는다(세는 규칙은 위의 30분) */
+function hitCountSoon() {
+  if (hitAt && Date.now() - hitAt < 5 * 60 * 1000) return;
+  hitCount();
+}
+function paintHits() {
+  const el = $('chits');
+  if (!el) return;
+  if (!HIT || HIT.day !== todayKst()) { el.classList.add('hide'); el.textContent = ''; return; }
+  el.innerHTML = '오늘 조회 <b>' + HIT.today + '</b>회';
+  el.classList.remove('hide');
 }
 
 /* ── 기록 (탭별, 이 기기에만) ── */
@@ -1365,6 +1422,7 @@ function paint() {
   if (document.activeElement !== $('refin')) $('refin').value = ref ? num(ref, ref < 1 ? 3 : 2) : '';
   $('auto').classList.toggle('hide', pub.mode !== 'manual');
   $('refnote').textContent = !ref ? '기준가를 넣어 주세요.'
+    : pub.refPrev ? '이전 기준가 · 새 값 못 받음'
     : pub.mode === 'manual' ? '직접 넣은 기준가 · 자동 재계산 멈춤'
     : (pub.at ? '2주 평균 · ' + pub.at + ' 계산' : '2주 평균 기준가');
 
