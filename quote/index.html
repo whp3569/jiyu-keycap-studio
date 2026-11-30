@@ -51,11 +51,14 @@ textarea{min-height:56px;resize:vertical}
 .foot .b{font-size:11px;font-weight:800;letter-spacing:.5px;color:#333B47}
 .foot .m{font-size:10.5px;color:#98A2B3;line-height:1.7;margin:4px 0 0}
 .foot a{color:#5A6472;font-weight:700;text-decoration:none}
+.disc{border:1px solid #E3E8EF;background:#F7F9FC;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-size:10px;line-height:1.75;color:#5A6472}
+.disc b{display:block;font-size:10.5px;color:#333B47;margin:0 0 3px}
 @media print{
   body{display:block}
   main{max-width:none;padding:0}
   .sec,.acts,.copied,h1,.lead,select{display:none}
   .doc{border:0;border-radius:0;padding:0}
+  .disc{border:1px solid #ddd;background:#fff;page-break-inside:avoid}
   .foot{border-top:1px solid #ddd}
 }
 </style>
@@ -90,6 +93,12 @@ textarea{min-height:56px;resize:vertical}
     <div class="total"><span>합계 (부가세 포함)</span><b id="sum">—</b></div>
     <p class="note" id="noteout"></p>
     <p class="note">부가세 포함 금액입니다. 결제 조건은 계약 시 협의하며, 견적 유효 기간은 발행일로부터 30일입니다.</p>
+    <div class="disc">
+      <b>책임 한계 안내</b>
+      본 현황판은 시세와 호가를 보여 주는 정보 제공 도구이며, 매매 신호는 참고 자료입니다.
+      매매 여부와 시점, 수량 등 모든 투자 판단은 이용자 본인이 직접 하시고, 그 결과에 대해 제작사는 책임지지 않습니다.
+      화면에 표시되는 시세는 거래소·데이터 제공처 사정에 따라 지연되거나 중단될 수 있습니다.
+    </div>
   </section>
 
   <div class="acts">
