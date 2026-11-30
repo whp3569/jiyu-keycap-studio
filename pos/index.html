@@ -30,7 +30,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
 .spare{font-size:10px;color:inherit;letter-spacing:0}
-.spareline{margin:2px 0 6px;font-size:15px;line-height:1.2;color:#33415c;font-weight:600}
+.spareline{margin:0;font-size:15px;line-height:1.2;color:#33415c;font-weight:600;white-space:nowrap;align-self:flex-end;padding-bottom:4px}
 .spareline b{font-weight:700;color:#111827}
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
@@ -49,7 +49,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
-.prow .price{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:clip}
+.plock{flex:1 1 auto;min-width:0;display:flex;align-items:flex-end;gap:8px}
+.prow .price{flex:0 0 auto;min-width:0}
 .price.live{color:var(--up)}
 /* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
 .price.stale{color:#98A2B3}
@@ -256,7 +257,10 @@ tr.rejrow td{background:#FFF8F7}
     <div id="stockview">
 
     <div class="prow">
-      <div class="price" id="price"><small>$</small>—</div>
+      <div class="plock">
+        <div class="price" id="price"><small>$</small>—</div>
+        <p class="spareline" id="spareline">우회 <b id="spareval">값 없음</b></p>
+      </div>
       <div class="rfwrap">
         <button id="refresh" class="rf" type="button" aria-label="새로고침" title="새로고침">
           <img src="../assets/mark-hp-200.jpg" alt="" width="65" height="65">
@@ -265,7 +269,6 @@ tr.rejrow td{background:#FFF8F7}
         <span class="rfl">새로고침</span>
       </div>
     </div>
-    <p class="spareline" id="spareline">우회 <b id="spareval">값 없음</b></p>
     <p class="sub" id="sub">불러오는 중</p>
 
     <div class="sig" id="sig">
