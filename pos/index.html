@@ -101,6 +101,15 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .legend em{font-style:normal;color:#6B7583;font-size:9px;letter-spacing:-.2px}
 .lv .u2{font-style:normal;color:#6B7583;font-size:9.5px;margin-left:3px}
 .bad{min-height:70vh;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
+.wtitle{font-size:15px;margin:6px 0 2px;letter-spacing:-.3px}
+.wnote{font-size:10.5px;color:var(--dim);margin:0 0 10px}
+.wday{margin:0 0 12px}
+.wday>p{font-size:11px;font-weight:800;color:#6B7583;margin:0 0 5px;letter-spacing:-.2px}
+.wtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.wtbl th{font-size:10px;color:var(--dim);font-weight:700;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.wtbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.wtbl td.en{font-weight:700;letter-spacing:-.2px}
+.wtbl td.say{color:#6B7583;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -133,9 +142,11 @@ td.b{color:var(--down)}td.s{color:var(--up)}
         <button data-t="brai" class="on">BRAI</button>
         <button data-t="sls">SLS</button>
         <button data-t="crmn">CRMN</button>
+        <button data-t="eng">영어</button>
       </div>
       <button id="out" class="out" type="button">로그아웃</button>
     </div>
+    <div id="stockview">
 
     <div class="price" id="price"><small>$</small>—</div>
     <p class="sub" id="sub">불러오는 중</p>
@@ -182,6 +193,13 @@ td.b{color:var(--down)}td.s{color:var(--up)}
         <tbody id="logbody"></tbody></table>
       <button id="more" class="auto hide" type="button">더 보기</button>
     </details>
+    </div><!-- /stockview -->
+
+    <section id="engview" class="hide" aria-label="영어 단어장">
+      <h2 class="wtitle">영어 단어장</h2>
+      <p class="wnote" id="wupd">불러오는 중</p>
+      <div id="wbody"></div>
+    </section>
   </section>
 </main>
 
@@ -210,9 +228,14 @@ let fb = null, user = null, token = '', sel = 'brai', timer = null;
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, refreshSec: 60, logAll: false };
 
 function setSel(t, push) {
-  sel = T[t] ? t : 'brai';
+  sel = (t === 'eng' || T[t]) ? t : 'brai';
   [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === sel));
   paintTabs();
+  const isEn = sel === 'eng';
+  const sv = $('stockview'), ev = $('engview');
+  if (sv) sv.classList.toggle('hide', isEn);
+  if (ev) ev.classList.toggle('hide', !isEn);
+  if (isEn) renderWords();
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
   paint();
@@ -234,7 +257,8 @@ function setSel(t, push) {
 })();
 
 function show(which) { for (const id of ['bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
-function paintTabs() { [...document.querySelectorAll('#tabs button')].forEach(b => b.textContent = T[b.dataset.t].sym); }
+const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', eng: '\uC601\uC5B4' };
+function paintTabs() { [...document.querySelectorAll('#tabs button')].forEach(b => b.textContent = LBL[b.dataset.t] || b.dataset.t); }
 
 async function loadAuth() {
   const cfg = await fetch('../data/account.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -437,6 +461,7 @@ function logRow(k) {
 }
 
 function loadTabLogs() {
+  if (sel === 'eng') return;
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(sel)) || '[]'); } catch (e) {}
   const body = $('logbody');
@@ -517,6 +542,24 @@ function crossText(k, prevP, p) {
 
 function loadManualAll() { loadManual(); }
 
+/* ── 영어 단어장 (data/words.json) ── */
+let WORDS = null;
+async function renderWords() {
+  const box = $('wbody');
+  if (!box) return;
+  if (!WORDS) {
+    box.innerHTML = '<p class="wnote">불러오는 중</p>';
+    try { WORDS = await fetch('../data/words.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null); } catch (e) { WORDS = null; }
+  }
+  if (!WORDS || !WORDS.days || !WORDS.days.length) { box.innerHTML = '<p class="wnote">단어장을 읽지 못했어요.</p>'; return; }
+  $('wupd').textContent = '최근 갱신 ' + (WORDS.updated || '') + ' · ' + WORDS.days.reduce((n, d) => n + (d.rows || []).length, 0) + '개';
+  box.innerHTML = WORDS.days.slice().reverse().map(d =>
+    '<div class="wday"><p>' + d.date + (d.title ? ' · ' + d.title : '') + '</p>'
+    + '<table class="wtbl"><thead><tr><th>영어</th><th>발음</th><th>뜻</th></tr></thead><tbody>'
+    + (d.rows || []).map(r => '<tr><td class="en">' + r.en + '</td><td class="say">' + (r.say || '') + '</td><td>' + (r.ko || '') + '</td></tr>').join('')
+    + '</tbody></table></div>').join('');
+}
+
 function saveManualNow() {
   const el = $('manin');
   const v = Number(String(el.value).replace(/[^0-9.]/g, ''));
@@ -535,6 +578,7 @@ function saveManualNow() {
 }
 
 function paint() {
+  if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {}, pos = S.poss[k] || {};
   const ref = pub.ref || null;
   if (q) {
