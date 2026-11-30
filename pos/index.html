@@ -408,12 +408,13 @@ function setSel(t, push) {
   })();
   /* 들어온 적이 있으면 빈 '불러오는 중' 대신 저장된 값을 먼저 띄운다(새로고침·당겨서 새로고침 때 흰 화면 대기 제거).
      인증이 늦어도 보던 화면이 그대로 있고, 값은 곧 새로 받은 값으로 덮인다. */
-  let cachedShown = false;
   if (seenBefore) {
-    try { if (loadCache()) { show('view'); paint(); cachedShown = true; } } catch (e) {}
+    /* 들어온 적이 있으면 대기 화면을 아예 거치지 않는다: 저장된 값이 있으면 그대로 그리고, 없으면 빈 값으로 띄운 뒤 채운다 */
+    show('view');
+    try { if (loadCache()) paint(); } catch (e) {}
+  } else {
+    show('gate');
   }
-  if (!cachedShown) show('load');
-  if (!seenBefore) show('gate');
   else {
     /* 20초 한 번으로 튕기지 않고, 인증이 살아나기를 조금 더 기다린다 */
     let tries = 0;
@@ -701,12 +702,21 @@ function quotesSoon() {
 
 async function tick() {
   serverTick();   /* 서버 시세 갱신은 뒤에서 돌린다 — 화면을 기다리게 하지 않는다 */
-  try {
-    await Promise.all([quotesSoon(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
-  } catch (e) {}
+  /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
+  const work = Promise.all([quotesSoon(), credit(),
+    ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
+  let okNet = false;
+  try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
+  work.catch(() => {}); work.then(() => { try { for (const k of Object.keys(T)) logRow(k); paint(); saveCache(); } catch (e) {} });
   for (const k of Object.keys(T)) logRow(k);
   paint();
   saveCache();
+  const n = $('mnote');
+  if (n && !okNet && /불러오는 중/.test(n.textContent || '')) {
+    n.textContent = '연결이 느려요 · 지금 값은 저장된 값';
+  } else if (n && okNet && /불러오는 중/.test(n.textContent || '')) {
+    n.classList.add('hide');
+  }
 }
 
 /* 지난번에 본 값을 기기에 저장해 두었다가, 열자마자 그걸로 먼저 그린다.
