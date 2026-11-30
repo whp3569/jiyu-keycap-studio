@@ -118,6 +118,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
   .disc{page-break-inside:avoid}
   .foot{border-top:1px solid #ccc;margin-top:16px}
 }
+
+body.view h1, body.view .lead, body.view .sec { display: none; }
+body.view .kbtns { margin-bottom: 8px; }
+body.view .kbtn.main { display: none; }
 </style>
 </head>
 <body>
@@ -287,6 +291,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
   function load() {
     var p = new URLSearchParams(location.search);
+    if (p.get('v') === '1') document.body.classList.add('view');
     if (p.get('i')) {
       picked = {};
       p.get('i').split(',').forEach(function (id) { if (ITEMS.some(function (x) { return x.id === id; })) picked[id] = 1; });
@@ -461,8 +466,42 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     $('copied').textContent = '돌아갈 화면이 없어요.';
   });
 
+  function linkUrl() {
+    var u = docUrl();
+    return u + (u.indexOf('?') > -1 ? '&' : '?') + 'v=1';
+  }
+  function linkMsg(url) {
+    var who = $('who').value.trim();
+    var sum = $('sum').textContent;
+    return (who ? who + '님, ' : '') + '요청하신 견적서입니다.\n'
+      + (sum && sum !== '—' ? '합계 ' + sum + ' (부가세 포함)\n' : '')
+      + '아래 링크를 누르면 바로 보입니다.\n' + url;
+  }
   $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
+    var url = linkUrl();
+    var msg = linkMsg(url);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'PARIS STUDIO 견적서', text: msg });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    try { await navigator.clipboard.writeText(msg); } catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    $('copied').textContent = '링크와 안내 문구를 복사했어요. 카톡에 붙여 넣어 주세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 6000);
+  });
+
+  $('kshareOld') && $('kshareOld').addEventListener('click', async function () {
+    var btn = $('kshareOld');
     var name = '견적서-주식매매현황판.pdf';
     btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
     var blob = null;
@@ -493,6 +532,21 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
     document.body.appendChild(a); a.click(); a.remove();
     $('copied').textContent = '견적서 PDF를 저장했어요. 카톡에서 파일 첨부로 보내 주세요.';
     setTimeout(function () { $('copied').textContent = ''; }, 6000);
+  });
+
+  $('pdfsave').addEventListener('click', async function (ev) {
+    ev.preventDefault();
+    var a = this, name = '견적서-주식매매현황판.pdf';
+    var old = a.textContent; a.textContent = 'PDF 만드는 중…';
+    var blob = null;
+    try { blob = await buildPdf(); } catch (e) { blob = null; }
+    a.textContent = old;
+    if (!blob) { location.href = 'quote.pdf'; return; }
+    var u = URL.createObjectURL(blob);
+    var t = document.createElement('a');
+    t.href = u; t.download = name;
+    document.body.appendChild(t); t.click(); t.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   });
 
   $('share').addEventListener('click', async function () {
