@@ -451,7 +451,9 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
   var $ = function (id) { return document.getElementById(id); };
   function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
   function view(logged) { $('gate').hidden = !!logged; $('hub').hidden = !logged;
-    document.body.classList.toggle('gated', !logged); }
+    document.body.classList.toggle('gated', !logged);
+    /* 게이트가 다시 열릴 때 네이버·카카오 단추가 없으면 다시 붙인다(로그아웃 뒤 사라지던 문제) */
+    if (!logged && window.ParisSocial && window.ParisSocial.mount) { try { window.ParisSocial.mount(); } catch (e) {} } }
 
   /* ---------- ① 내 정보 ---------- */
   /* 방금 가입한 이름 — 세션에 이름이 붙기 전(1초 남짓) 첫 화면이 이메일 앞부분으로 보이지 않게 */
@@ -756,6 +758,10 @@ input[type=email]{width:100%;height:48px;border:1px solid var(--line2);border-ra
     if (!row) return;
     clearTimeout(paintVerify._t);
     if (!u || !u.uid || PC.auth.verified()) { row.hidden = true; return; }
+    /* 네이버·카카오로 들어온 계정은 Firebase 사용자에 이메일이 없어 확인 메일을 보낼 수 없다.
+       확인 메일 줄을 띄우면 눌러도 실패하므로 감춘다 — 계약서 연결은 위 '이름·핸드폰 번호' 카드가 맡는다. */
+    var viaSocial = String(u.via || '');
+    if (viaSocial === 'naver' || viaSocial === 'kakao') { row.hidden = true; return; }
     row.hidden = false;
     var st = $('verifyState'), b = $('verifyBtn');
     if (st) st.textContent = '이메일 확인이 아직이에요 — 확인하면 계약서가 자동으로 연결돼요';
