@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_at": "2026-11-29",
+ "updated_at": "2026-11-30",
  "note": "네이버·카카오 로그인 설정. 여기 값은 모두 브라우저에 그대로 내려가는 공개 값이다(Client ID·REST API 키는 공개 키). Client Secret·서비스 계정 키는 절대 여기 두지 않는다 — Apps Script 스크립트 속성에만 둔다. endpoint(커스텀 토큰 창구)가 비어 있으면 assets/social-login.js 는 단추를 그리지 않는다.",
  "on": true,
  "sdk": "10.12.2",
@@ -8,15 +8,21 @@
   "on": true,
   "client_id": "lanxgfAZf8Io5gTcE2BB",
   "authorize": "https://nid.naver.com/oauth2.0/authorize",
-  "scopes": ["name", "email"]
+  "scopes": [
+   "name",
+   "email"
+  ]
  },
  "kakao": {
   "on": true,
   "rest_key": "e1e7b42ca3eaa55474f8129b8579f985",
   "authorize": "https://kauth.kakao.com/oauth/authorize",
-  "scopes": ["profile_nickname", "account_email"]
+  "scopes": [
+   "profile_nickname",
+   "account_email"
+  ]
  },
- "endpoint": "",
+ "endpoint": "https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec",
  "callback_path": "contract/my/",
  "ready_note": "endpoint 에 Apps Script 웹앱 주소(https://script.google.com/macros/s/.../exec)를 넣으면 단추가 켜진다. 창구는 provider·code·redirectUri 를 받아 서비스에서 프로필을 확인한 뒤 커스텀 토큰을 돌려준다."
 }
