@@ -33,6 +33,13 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
 .prow .price{flex:1 1 auto;min-width:0}
+.price.live{color:var(--up)}
+/* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
+.price.stale{color:#98A2B3}
+.sub .bq{color:var(--up);font-weight:800}
+.sub .aq{color:var(--down);font-weight:800}
+.sub .old{color:#B54708;font-weight:800}
+.sub .srv{color:#98A2B3}
 .rf{flex:0 0 auto;margin-top:7px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:10px;
   background:#F2F4F7;color:#333B47;font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px}
 .rf:disabled{opacity:.6}
@@ -44,7 +51,18 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .sig.buy .call,.sig.buy .pct{color:var(--down)}
 .sig.sell .call,.sig.sell .pct{color:var(--up)}
 .sig .pct{font-size:17px;font-weight:700;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.sig .pct:empty{display:none}
 .sig .step{font-size:12px;color:var(--dim);margin:4px 0 0}
+.sig .why{font-size:11.5px;color:#5A6472;margin:5px 0 0;line-height:1.5;font-variant-numeric:tabular-nums}
+.qbtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 0 0 3px;
+  border:1px solid var(--line);border-radius:50%;background:#fff;color:#5A6472;font:inherit;
+  font-size:12px;font-weight:800;padding:0;vertical-align:-6px}
+.sig .calc{display:none;font-size:11.5px;color:#5A6472;line-height:1.65;margin:7px 0 0;
+  padding-top:7px;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.sig .calc.on{display:block}
+.sig .calc div{white-space:pre-line}
+.sig .calc .rule{color:#14181F;font-weight:800}
+.sig .calc .dim2{color:#98A2B3}
 .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .cell .k{font-size:11px;color:var(--dim);margin:0 0 3px}
@@ -62,7 +80,29 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
   padding:0 8px;font-variant-numeric:tabular-nums}
 .man button{height:38px;padding:0 13px;border:0;border-radius:11px;background:#EAECF0;color:#14181F;
   font:inherit;font-size:13px;font-weight:800}
-td.ss,th.ss{width:38px;text-align:left;color:#6B7583}
+/* 기록 표 — 폰 폭(390px 안팎)에 6열이 다 들어오게 고른 폭·가운데 정렬. 첫 열(시각)만 왼쪽. */
+#logbox table{table-layout:fixed}
+#logbox th,#logbox td{text-align:center;padding:3px 1px;line-height:1.45;overflow-wrap:anywhere}
+#logbox th{font-size:9.5px;font-weight:700;padding-bottom:4px;letter-spacing:-.2px}
+#logbox td{font-size:10.5px}
+#logbox th:first-child,#logbox td:first-child{text-align:left}
+#logbox th:nth-child(1){width:16%}
+#logbox th:nth-child(2){width:14%}
+#logbox th:nth-child(3){width:18%}
+#logbox th:nth-child(4){width:20%}
+#logbox th:nth-child(5){width:16%}
+#logbox th:nth-child(6){width:16%}
+#logbox .rj,#logbox .nr{margin:2px 0 0;display:block;padding:1px 0;font-size:8.5px}
+.posbox{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.posbox label{font-size:11.5px;color:var(--dim);flex:0 0 auto}
+.posbox input{min-width:0;flex:1 1 0;height:36px;border:1px solid var(--line);border-radius:10px;
+  background:#F7F8FA;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center;
+  padding:0 6px;font-variant-numeric:tabular-nums}
+.posbox #shin{flex:0 1 62px}
+.posbox button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:10px;background:#EAECF0;
+  color:#14181F;font:inherit;font-size:12.5px;font-weight:800}
+.posbox button:disabled{opacity:.55}
+#pnl.up{color:var(--up)}#pnl.dn{color:var(--down)}#pnl:empty{display:none}
 .mnote{font-size:11.5px;color:#0E9384;margin:6px 0 0}
 .refbox{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 .refbox label{font-size:12px;color:var(--dim);flex:0 0 auto}
@@ -169,13 +209,23 @@ tr.rejrow td{background:#FFF8F7}
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
       <p class="pct" id="pct"></p>
-      <p class="step" id="step"></p>
+      <p class="why" id="why"></p>
+      <div class="calc" id="calc"></div>
     </div>
 
     <div class="rows">
       <div class="cell"><p class="k">기준가</p><p class="v" id="refv">—</p></div>
       <div class="cell"><p class="k" id="buyk">매수단가</p><p class="v" id="buyv">—</p></div>
     </div>
+
+    <div class="posbox">
+      <label for="buyin">매수단가</label>
+      <input id="buyin" type="text" inputmode="decimal" autocomplete="off" placeholder="단가">
+      <label for="shin">수량</label>
+      <input id="shin" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      <button id="possave" type="button">저장</button>
+    </div>
+    <p class="note hide" id="posmsg"></p>
 
     <div class="lv">
       <div class="up"><span>뚫을자리<i class="u2">res</i></span><b id="upv">—</b><span id="uppct"></span></div>
@@ -191,6 +241,7 @@ tr.rejrow td{background:#FFF8F7}
       <input id="refin" type="text" inputmode="decimal" autocomplete="off" placeholder="1.59">
       <button id="refsave" type="button">저장</button>
     </div>
+    <p class="note hide" id="refmsg"></p>
     <button id="auto" class="auto hide" type="button">자동(2주 평균)으로 되돌리기</button>
 
     <div class="man">
@@ -202,7 +253,7 @@ tr.rejrow td{background:#FFF8F7}
 
     <div id="logbox">
       <p id="logsum" class="loghead">기록 · 불러준 값</p>
-      <table><thead><tr><th>시각</th><th class="ss">세션</th><th>현재가</th><th>기준가 대비</th><th class="ss">뚫을/지킬</th></tr></thead>
+      <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
         <tbody id="logbody"></tbody></table>
       <button id="more" class="auto hide" type="button">더 보기</button>
       <p class="note" id="logstats" style="margin:8px 0 0"></p>
@@ -226,7 +277,7 @@ tr.rejrow td{background:#FFF8F7}
 
 <script type="module">
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
-const OWNER_HASH = 'ed05aa360a0e7c14c5b1cbb4f4cf2c9f0b76f0ba0d5c40ee08f2f1d7f6e8ba11';
+const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
 const PROJECT = 'paris-studio-points';
 /* 자동 시세: Apps Script 1분 트리거가 Firestore pospub/{ticker}.auto 에 매수호가를 쓴다.
    화면은 그 값을 먼저 쓰고, 3분 넘게 새로 안 바뀌었으면 자동값을 쓰지 않는다. */
@@ -234,6 +285,10 @@ const TICK_URL = 'https://script.google.com/macros/s/AKfycbxIskU0qcD8dzXj0xYHxIZ
 const AUTO_FRESH_MS = 3 * 60 * 1000;
 const VIEWER_UID = 'lQojZECrOcgP8aX7njOXKml2zkJ3';
 const VIEWER_EMAIL = 'share-viewer@paris-studio-points.firebaseapp.com';
+/* 신호 임계값 T(%) — research/threshold-2026-11-30.md 권고값.
+   T = max(1.5×스프레드%, 0.2×최근10일 일중범위 중앙값%, 1%).
+   data/pos.config.json 의 sig.t 로 덮어쓸 수 있다(배포 없이 값을 바꾸려면 그 파일). */
+const SIG_T = { brai: 2.0, sls: 2.5, aixi: 8.0, crmn: 8.5 };
 const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, aixi: { sym: 'AIXI' } };
 
 const $ = (id) => document.getElementById(id);
@@ -244,7 +299,8 @@ const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/da
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
-const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, refreshSec: 60, logAll: false };
+const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
+  localPos: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false };
 
 function setSel(t, push) {
   sel = (t === 'eng' || T[t]) ? t : 'brai';
@@ -267,8 +323,13 @@ function setSel(t, push) {
   try {
     const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
+    if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
+      const v = Number(c.sig.t[k]);
+      if (T[k] && v > 0) S.sigT[k] = v;
+    }
   } catch (e) {}
   loadManualAll();
+  loadLocalPos();
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => setSel(b.dataset.t)));
@@ -296,6 +357,14 @@ async function loadAuth() {
   $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') signInPin(); });
   $('out').addEventListener('click', () => authM.signOut(auth));
   $('refsave').addEventListener('click', () => saveRef(false));
+  $('possave').addEventListener('click', savePos);
+  $('sig').addEventListener('click', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('.qbtn')) {
+      S.calcOpen = !S.calcOpen;
+      $('calc').classList.toggle('on', S.calcOpen);
+    }
+  });
   $('refresh').addEventListener('click', hardRefresh);
   $('manok').addEventListener('click', saveManualNow);
   $('more').addEventListener('click', () => { S.logAll = !S.logAll; loadTabLogs(); });
@@ -344,6 +413,7 @@ async function onUser() {
   if (!user) { show('gate'); return; }
   const isOwner = (await sha256(String(user.email || '').toLowerCase())) === OWNER_HASH;
   const isViewer = user.uid === VIEWER_UID;
+  S.isOwner = isOwner;
   if (!isOwner && !isViewer) {
     show('gate');
     $('gbtn').classList.add('hide');
@@ -542,11 +612,14 @@ function loadTabLogs() {
   $('more').textContent = S.logAll ? '접기' : '이전 기록 더 보기 (' + rows.length + '줄)';
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
-    const sig = (r.up ? num(r.up, r.up < 1 ? 3 : 2) : '—') + ' / ' + ((r.dn || []).map(x => num(x, x < 1 ? 3 : 2)).join(' ') || '—');
-    const mk = r.rej ? `<i class="rj">${num(r.rej, r.rej < 1 ? 3 : 2)} \ub9c9\ud798</i>`
-      : r.near ? `<i class="nr">${num(r.near, r.near < 1 ? 3 : 2)} \uadfc\uc811</i>` : '';
-    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td class="ss">${r.ss || sessLabel(r)}</td><td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
-      + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td><td class="${c}">${sig}${mk}</td></tr>`;
+    const upTxt = r.up ? num(r.up, r.up < 1 ? 3 : 2) : '—';
+    const dnTxt = (r.dn || []).map(x => num(x, x < 1 ? 3 : 2)).join(' ') || '—';
+    /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘 표지는 뚫을 쪽 값에 붙는다. */
+    const mk = r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
+    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${r.ss || sessLabel(r)}</td>`
+      + `<td class="p">${num(r.p, r.p < 1 ? 3 : 2)}</td>`
+      + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td>`
+      + `<td class="s">${upTxt}${mk}</td><td class="b">${dnTxt}</td></tr>`;
   }).join('');
   const today = new Date().toISOString().slice(0, 10);
   const stats = rows.filter(r => r.t);
@@ -575,8 +648,76 @@ function autoSess(s) { return s === '프리마켓' ? '프리' : s === '정규장
 /* 호가 자체가 10분 넘게 안 움직였는지(장이 쉬는 시간 등) — 값이 멈춘 상태를 화면에 밝힌다. */
 function quoteStale(q) {
   if (!q || !q.q) return false;
-  const t = new Date(q.q).getTime();
+  const t = qTime(q.q);
   return !!t && (Date.now() - t) > 10 * 60 * 1000;
+}
+
+/* ── 호가 시각: 알파카 원본 호가 시각(auto.q, ISO) → KST 'HH:mm' · 'n분 전' ──
+   ISO의 나노초 소수점은 밀리초 3자리로 줄여야 사파리에서도 해석된다. */
+function qTime(iso) {
+  if (!iso) return 0;
+  const t = new Date(String(iso).replace(/(\.\d{3})\d+/, '$1')).getTime();
+  return isNaN(t) ? 0 : t;
+}
+function kstHHMM(t) {
+  if (!t) return '';
+  try {
+    const s = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit',
+      hourCycle: 'h23', timeZone: 'Asia/Seoul' }).format(new Date(t));
+    if (s && /\d/.test(s)) return s;
+  } catch (e) {}
+  /* Intl 시간대를 못 쓰는 환경 대비 — 한국은 서머타임이 없어 UTC+9 고정. */
+  const d = new Date(t + 9 * 3600 * 1000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
+function agoText(t) {
+  if (!t) return '';
+  const m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? '방금' : m + '분 전';
+}
+/* 부호 붙인 숫자: sgn(6.60) → '+6.6', sgn(-9.9) → '−9.9' */
+function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), n === undefined ? 1 : n); }
+
+/* ── 신호: 기준가 대비 중간가 괴리 + 스프레드 감점 → 매도 우위 % ──
+   d = (중간가/기준가 − 1)×100,  점수 p = 50×d/(2T) (−50~+50),
+   감점 = min(20, 3×스프레드%),  매도 우위 = 50 + sign(d)×max(0, |p| − 감점)
+   돌려주는 dev 는 0~100 의 '매도 우위' 값이다(50=중립, 35=매수 우위 65%).
+   값은 규칙 점수이지 과거 승률이 아니다(research/threshold-2026-11-30.md). */
+function sigOf(k, q, ref) {
+  if (!q || !ref || !q.price || !q.ask || q.ask <= 0) return null;
+  const bid = Number(q.price), ask = Number(q.ask);
+  const mid = (bid + ask) / 2;
+  if (!mid) return null;
+  const T = S.sigT[k] || SIG_T[k] || 2.0;
+  const d = (mid / ref - 1) * 100;
+  const spread = (ask - bid) / mid * 100;
+  const rawP = 50 * d / (2 * T);
+  const p = Math.max(-50, Math.min(50, rawP));
+  const cut = Math.min(20, 3 * spread);
+  const dev = Math.round(50 + Math.sign(d) * Math.max(0, Math.abs(p) - cut));
+  return { bid, ask, mid, T, d, spread, rawP, p, cut, dev,
+           side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
+}
+
+/* ── 매수단가·수량: 이 기기에 저장하고, 운영자 로그인일 때만 Firestore pos/{ticker} 에도 ──
+   pospub 는 누구나 읽는 칸(get 공개)이라 매수단가·수량은 두지 않는다. */
+function posKey(k) { return 'pos-buy-' + k.toUpperCase(); }
+function loadLocalPos() {
+  for (const k of Object.keys(T)) {
+    try {
+      const v = JSON.parse(localStorage.getItem(posKey(k)) || 'null');
+      if (v && v.set) S.localPos[k] = v;
+    } catch (e) {}
+  }
+}
+function posVals(k) {
+  const lp = S.localPos[k], fp = S.poss[k] || {};
+  if (lp && lp.set) return { buy: lp.buy || null, shares: Number(lp.shares) || 0, src: 'local' };
+  return { buy: fp.buy || null, shares: Number(fp.shares) || 0, src: 'fs' };
+}
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
 /* ── 지금 화면에 쓸 값: 자동 조회 · 내가 불러준 값(수동) ── */
@@ -668,22 +809,38 @@ function saveManualNow() {
 
 function paint() {
   if (sel === 'eng') return;
-  const k = sel, q = cur(k), pub = S.pubs[k] || {}, pos = S.poss[k] || {};
+  const k = sel, q = cur(k), pub = S.pubs[k] || {};
   const ref = pub.ref || null;
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     const dec = q.price < 1 ? 3 : 2;
+    /* 원본 호가 시각(auto.q)이 3분 넘게 낡았는지 — 서버가 쓴 시각(iso)이 아니라 호가 자체의 나이 */
+    const qt = q.src === 'live' ? qTime(q.q) : 0;
+    const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
     $('price').innerHTML = '<small>$</small>' + num(q.price, dec);
-    $('sub').textContent = q.src === 'manual'
-      ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
-      : q.src === 'live'
-        ? '매수호가 · 자동 1분 갱신 · ' + (q.at || '') + ' 갱신'
-          + (q.ask ? ' · 매도 $' + num(q.ask, q.ask < 1 ? 3 : 2) : '')
-          + (quoteStale(q) ? ' · 호가 멈춤' : '')
+    $('price').classList.toggle('live', q.src === 'live');
+    $('price').classList.toggle('stale', q.src === 'live' && stale);
+    if (q.src === 'live') {
+      /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
+      let line = '매수호가 <b class="bq">' + num(q.price, dec) + '</b>'
+        + (q.ask ? ' · 매도 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>' : '');
+      if (qt) {
+        line += '<br>호가 ' + kstHHMM(qt) + ' · ' + agoText(qt)
+          + (stale ? ' · <span class="old">낡음</span>' : '');
+        if (stale && q.at) line += '<br><span class="srv">서버는 ' + q.at + '에 기록했어요</span>';
+      } else if (q.at) {
+        line += '<br>자동 ' + q.at + ' 갱신';
+      }
+      $('sub').innerHTML = line;
+    } else {
+      $('sub').textContent = q.src === 'manual'
+        ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
         : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + hhmm + ' 갱신 · 몇 분 늦을 수 있어요';
+    }
   } else {
     $('price').innerHTML = '<small>$</small>—';
+    $('price').classList.remove('live', 'stale');
     $('sub').textContent = '시세를 못 받았어요';
   }
   $('refv').textContent = ref ? num(ref, ref < 1 ? 3 : 2) : '미정';
@@ -695,19 +852,45 @@ function paint() {
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
+  const sg = (q && ref) ? sigOf(k, q, ref) : null;
   if (!q || !ref) {
     $('call').textContent = !ref ? '기준가가 없어요' : '—';
-    $('pct').textContent = ''; $('step').textContent = '';
+    $('pct').textContent = ''; $('why').innerHTML = '';
+    $('calc').innerHTML = ''; $('calc').classList.remove('on');
+  } else if (!sg) {
+    /* 매도호가가 없으면 스프레드를 모르므로 확률을 내지 않는다(지어내지 않음). */
+    const dd = (q.price / ref - 1) * 100;
+    if (dd < 0) { sig.classList.add('buy'); $('call').textContent = '기준가보다 ' + num(-dd) + '% 아래'; }
+    else if (dd > 0) { sig.classList.add('sell'); $('call').textContent = '기준가보다 ' + num(dd) + '% 위'; }
+    else { $('call').textContent = '기준가 자리예요'; }
+    $('pct').textContent = '';
+    $('why').textContent = '매도호가가 없어 확률은 내지 않아요 · 기준가 ' + sgn(dd) + '%';
+    $('calc').innerHTML = ''; $('calc').classList.remove('on');
   } else {
-    const pct = (q.price / ref - 1) * 100;
-    if (pct < 0) { sig.classList.add('buy'); $('call').textContent = '지금 사야 됩니다'; $('pct').textContent = '기준가보다 ' + num(-pct) + '% 아래'; }
-    else if (pct > 0) { sig.classList.add('sell'); $('call').textContent = '지금 팔아야 됩니다'; $('pct').textContent = '기준가보다 ' + num(pct) + '% 위'; }
-    else { $('call').textContent = '기준가 자리예요'; $('pct').textContent = ''; }
-    const lvl = Math.trunc(pct / 3) * 3;
-    const next = pct >= 0 ? lvl + 3 : lvl - 3;
-    const here = lvl === 0 ? '0% 단계' : (lvl > 0 ? '+' + lvl + '% 단계' : '−' + Math.abs(lvl) + '% 단계');
-    $('step').textContent = here + ' · 다음 ' + (next > 0 ? '+' : '−') + Math.abs(next) + '%는 '
-      + num(ref * (1 + next / 100), ref < 1 ? 4 : ref < 5 ? 3 : 2);
+    if (sg.side === 'sell') sig.classList.add('sell');
+    else if (sg.side === 'buy') sig.classList.add('buy');
+    $('call').textContent = sg.side === 'flat' ? '중립'
+      : sg.side === 'sell' ? '매도 우위 ' + sg.dev + '%' : '매수 우위 ' + (100 - sg.dev) + '%';
+    $('pct').textContent = '';
+    $('why').innerHTML = '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
+      + '% · 임계값 ' + num(sg.T, 1) + '% → ' + sg.dev + '%'
+      + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>';
+    const ap = num(Math.abs(sg.p), 1), ct = num(sg.cut, 1);
+    const over = Math.abs(sg.p) > sg.cut;
+    const calcLine = over
+      ? (sg.d >= 0 ? '50 + (' + ap + ' − ' + ct + ')' : '50 − (' + ap + ' − ' + ct + ')')
+      : '50 + 0';
+    $('calc').innerHTML = '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
+      + ' → 괴리 ' + sgn(sg.d) + '%'
+      + '\n점수 = 50 × ' + sgn(sg.d) + '% ÷ (2 × ' + num(sg.T, 1) + '%) = ' + num(sg.rawP, 1)
+      + (Math.abs(sg.rawP) > 50 ? ' → ' + num(sg.p, 1) + ' (상한 ±50)' : '')
+      + '\n감점 = min(20, 3 × ' + num(sg.spread, 1) + '%) = ' + ct
+      + '\n매도 우위 = ' + calcLine + ' = ' + sg.dev + '%'
+      + (over ? '' : ' (점수 ' + ap + ' < 감점 ' + ct + ', 신호 없음)')
+      + (sg.side === 'buy' ? ' (매수 우위 ' + (100 - sg.dev) + '%)' : '')
+      + (sg.dev === 50 ? '\n기준가에서 움직인 폭이 임계값 안이거나, 스프레드를 빼면 남는 신호가 없어요.' : '')
+      + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b></div>';
+    $('calc').classList.toggle('on', S.calcOpen);
   }
 
   const levels = pub.levels || [];
@@ -722,19 +905,30 @@ function paint() {
   $('hi').textContent = q && (q.high || q.low)
     ? '오늘 고 ' + num(q.high, q.price < 1 ? 3 : 2) + ' · 저 ' + num(q.low, q.price < 1 ? 3 : 2) : '';
 
-  if (pos && pos.buy) {
+  const pv = posVals(k);
+  if (pv.buy) {
     $('buyk').textContent = '매수단가';
-    $('buyv').textContent = num(pos.buy, pos.buy < 1 ? 3 : 2) + (pos.shares ? ' × ' + pos.shares : '');
-    const pct2 = q ? (q.price / pos.buy - 1) * 100 : null;
-    $('pnl').textContent = q ? '매수단가 대비 ' + (pct2 > 0 ? '+' : '') + num(pct2) + '%'
-      + (pos.shares ? ' · 평가손익 ' + ((q.price - pos.buy) * pos.shares >= 0 ? '+' : '−')
-        + '$' + Math.abs((q.price - pos.buy) * pos.shares).toFixed(2) : '') : '';
+    $('buyv').textContent = num(pv.buy, pv.buy < 1 ? 3 : 2) + (pv.shares ? ' × ' + pv.shares : '');
+    $('buyv').className = 'v';
   } else {
     $('buyk').textContent = '보유';
     $('buyv').textContent = '없음';
     $('buyv').className = 'v';
-    $('pnl').textContent = '';
   }
+  /* 평가손익 — 수량이 0이면 칸을 숨긴다. */
+  if (pv.buy && pv.shares > 0 && q) {
+    const amount = q.price * pv.shares;
+    const gain = (q.price - pv.buy) * pv.shares;
+    const gpct = (q.price / pv.buy - 1) * 100;
+    $('pnl').className = 'note ' + (gain >= 0 ? 'up' : 'dn');
+    $('pnl').textContent = '평가금액 $' + amount.toFixed(2)
+      + ' · 평가손익 ' + (gain >= 0 ? '+' : '−') + '$' + Math.abs(gain).toFixed(2)
+      + ' (' + sgn(gpct, 2) + '%)';
+  } else {
+    $('pnl').className = 'note'; $('pnl').textContent = '';
+  }
+  if (document.activeElement !== $('buyin')) $('buyin').value = pv.buy ? num(pv.buy, pv.buy < 1 ? 3 : 2) : '';
+  if (document.activeElement !== $('shin')) $('shin').value = pv.shares > 0 ? String(pv.shares) : '';
 }
 
 /* ── 기준가 직접 입력 ── */
@@ -765,20 +959,81 @@ async function saveRef(toAuto) {
   if (!toAuto) hist.unshift({ at, ref: v });
   const doc = { ref: v, mode: toAuto ? 'auto' : 'manual', at, history: hist.slice(0, 5), levels: pub.levels || [] };
   const btn = $('refsave'); btn.disabled = true;
-  let ok = false;
+  refMsg('');
+  let ok = false, code = 0;
   try {
-    const r = await fetch(fsUrl('pospub/' + sel), {
+    /* updateMask 필수 — 없으면 문서를 통째로 바꿔 man·log·auto 를 지운다. */
+    const mask = ['ref', 'mode', 'at', 'history', 'levels']
+      .map(f => 'updateMask.fieldPaths=' + f).join('&');
+    const r = await fetch(fsUrl('pospub/' + sel) + '?' + mask, {
       method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(toVal(doc))
     });
-    ok = r.ok;
+    ok = r.ok; code = r.status;
   } catch (e) {}
   btn.disabled = false;
   if (ok) S.pubs[sel] = Object.assign({}, pub, doc);
   $('refsave').textContent = ok ? '저장됨' : '실패';
   setTimeout(() => { $('refsave').textContent = '저장'; }, 1300);
+  if (!ok) {
+    refMsg(code === 403
+      ? '공유 비밀번호 입구로는 저장할 수 없어요. 구글 로그인(운영자)으로 들어오면 저장돼요.'
+      : '저장 실패' + (code ? ' (' + code + ')' : '') + ' · 잠시 뒤 다시 해 주세요.');
+  }
   paint();
   loadTabLogs();
+}
+
+function refMsg(t) {
+  const el = $('refmsg');
+  if (!el) return;
+  el.textContent = t || '';
+  el.classList.toggle('hide', !t);
+}
+
+/* ── 매수단가·수량 저장: 이 기기(localStorage) + 운영자 로그인일 때 Firestore pos/{ticker} ── */
+async function savePos() {
+  const buy = Number(String($('buyin').value).replace(/[^0-9.]/g, '')) || 0;
+  const shares = Math.round(Number(String($('shin').value).replace(/[^0-9]/g, '')) || 0);
+  if (buy < 0 || shares < 0 || (buy && buy > 100000) || shares > 10000000) {
+    posMsg('값이 너무 커요. 다시 확인해 주세요.', true); return;
+  }
+  const rec = { set: 1, buy: buy > 0 ? buy : null, shares: shares, iso: new Date().toISOString() };
+  S.localPos[sel] = rec;
+  try { localStorage.setItem(posKey(sel), JSON.stringify(rec)); } catch (e) {}
+  paint();
+  const btn = $('possave'); btn.disabled = true;
+  let note = '이 기기에 저장했어요.';
+  if (S.isOwner) {
+    /* 없는 칸(기존 기록 없음)에도 만들 수 있게 schema 를 함께 보낸다.
+       값이 없으면 mask 에만 넣어 그 필드를 지운다(규칙: shares 는 0을 둘 수 없다). */
+    const fields = { schema: { integerValue: '1' }, updated_at: { stringValue: todayStr() } };
+    const paths = ['schema', 'updated_at'];
+    if (buy > 0) { fields.buy = { doubleValue: buy }; paths.push('buy'); }
+    else paths.push('buy');
+    if (shares > 0) { fields.shares = { integerValue: String(shares) }; paths.push('shares'); }
+    else paths.push('shares');
+    try {
+      const r = await fetch(fsUrl('pos/' + sel) + '?' + paths.map(p => 'updateMask.fieldPaths=' + p).join('&'), {
+        method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: fields })
+      });
+      note = r.ok ? '저장했어요.' : (r.status === 403 ? '이 기기에만 저장했어요(서버 권한 없음).' : '이 기기에만 저장했어요(서버 ' + r.status + ').');
+    } catch (e) { note = '이 기기에만 저장했어요(연결 오류).'; }
+  } else {
+    note = '이 기기에 저장했어요. (서버 저장은 구글 로그인에서)';
+  }
+  btn.disabled = false;
+  posMsg(note, false);
+  setTimeout(() => posMsg('', false), 4000);
+}
+
+function posMsg(t, bad) {
+  const el = $('posmsg');
+  if (!el) return;
+  el.textContent = t || '';
+  el.style.color = bad ? 'var(--up)' : '#0E9384';
+  el.classList.toggle('hide', !t);
 }
 </script>
 </body>
