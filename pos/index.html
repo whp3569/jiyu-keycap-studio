@@ -1760,7 +1760,7 @@ async function savePos() {
         method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: fields })
       });
-      note = r.ok ? '저장했어요.' : (r.status === 403 ? '이 기기에만 저장했어요(서버 권한 없음).' : '이 기기에만 저장했어요(서버 ' + r.status + ').');
+      note = r.ok ? '구글에도 저장했어요.' : (r.status === 403 ? '이 기기에만 저장했어요(서버 권한 없음).' : '이 기기에만 저장했어요(서버 ' + r.status + ').');
     } catch (e) { note = '이 기기에만 저장했어요(연결 오류).'; }
   } else {
     note = '이 기기에 저장했어요. (서버 저장은 구글 로그인에서)';
