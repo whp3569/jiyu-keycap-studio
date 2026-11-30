@@ -429,7 +429,7 @@ function setSel(t, push) {
   }, 18000);
 
   try {
-    const c = await fetch('../data/pos.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    const c = await fetch('../data/pos.config.json?v=1469f91', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
