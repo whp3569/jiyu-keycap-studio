@@ -951,13 +951,19 @@ function loadFx() {
   return fxP;
 }
 
+function spinOn() { try { const b = document.getElementById('refresh'); if (b) b.classList.add('busy'); } catch (e) {} }
+function spinOff() { try { const b = document.getElementById('refresh'); if (b) b.classList.remove('busy'); } catch (e) {} }
 function quotesSoon() {
   if (!quotesP && quotesAt && Date.now() - quotesAt < 15000) return Promise.resolve();
-  return quotesP || kickQuotes();
+  if (quotesP) return quotesP;
+  spinOn();
+  const pr = kickQuotes();
+  return pr.finally(() => spinOff());
 }
 
 async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
+  spinOn();
   const work = Promise.all([quotesSoon(), spareSoon(), credit(),
     ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   const lr = lastRefs();
@@ -978,6 +984,7 @@ async function tick() {
   } else if (n && okNet && /불러오는 중/.test(n.textContent || '')) {
     n.classList.add('hide');
   }
+  spinOff();
   hitFsSoon();     /* 사본이 있으면 30초마다 다시 읽어 다른 사람 조회를 반영 */
   hitCountSoon();
 }
