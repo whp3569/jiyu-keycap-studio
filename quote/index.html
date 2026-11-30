@@ -169,10 +169,9 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   var FINAL = Math.round(NET * (1 - RATE));
   var SUPPLY = Math.round(FINAL / 1.1);
   var ITEMS = [
-    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 잠금 접근', price: FINAL },
-    { id: 'care', name: '유지·관리 (1년 포함)', desc: '시세 점검 · 문구·화면 수정 · 제작비에 포함', price: 0 }
+    { id: 'pos', name: '주식 매매 현황판 제작', desc: '실시간 시세·매매 신호 · 휴대폰 최적화 · 1년 유지·관리 포함', price: FINAL }
   ];
-  var picked = { pos: 1, care: 1 };
+  var picked = { pos: 1 };
   var $ = function (id) { return document.getElementById(id); };
   var won = function (n) { return n.toLocaleString('ko-KR') + ' 원'; };
 
@@ -218,9 +217,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
       row('파트너가', '첫 고객 기준 (부가세 포함)', won(NET));
       row('코드 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%',
           '손문희 이사님 가족·직원·지인', '-' + won(NET - FINAL), 'disc-row');
-    }
-    if (picked.care) {
-      row('유지·관리 (1년 포함)', '시세 점검 · 문구·화면 수정 · 제작비에 포함', '포함');
+      row('└ 유지·관리 (1년 포함)', '시세 점검 · 문구·화면 수정 · 제작비에 포함', '포함');
     }
 
     $('sum').textContent = on ? won(FINAL) : '—';
