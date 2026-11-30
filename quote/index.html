@@ -112,6 +112,11 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   </div>
 
   <div class="sec">
+    <p class="k">보내는 분</p>
+    <input id="from" type="text" value="손문희 이사" autocomplete="off">
+  </div>
+
+  <div class="sec">
     <p class="k">품목</p>
     <div class="chips" id="chips"></div>
   </div>
@@ -123,7 +128,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
 
   <section class="doc" id="doc">
     <div class="brand"><b>PARIS STUDIO</b><span id="qdate">QUOTATION</span></div>
-    <p class="who" id="whoout">받는 분 <b class="ph">받는 분 성함</b><br>보내는 분 <b>파리(PARIS) · 박현욱 본부장</b><br>연락처 010-8182-3375 · pariscafelive@gmail.com<br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
+    <p class="who" id="whoout">받는 분 <b class="ph">받는 분 성함</b><br>보내는 분 <b>손문희 이사</b><br>제작 담당 <b>박현욱 본부장</b> · 010-8182-3375<br>사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호</p>
     <table class="tbl">
       <thead><tr><th>품목</th><th class="r">금액</th></tr></thead>
       <tbody id="rows"></tbody>
@@ -225,6 +230,19 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
       ? '공급가액 ' + won(SUPPLY) + ' + 부가세 ' + won(FINAL - SUPPLY) + ' (부가세 포함)'
       : '';
     $('codeout').textContent = on ? '할인 코드 ' + CODE + ' 자동 적용' : '';
+
+    var who = $('who').value.trim();
+    var from = $('from').value.trim() || '손문희 이사';
+    $('whoout').innerHTML = '받는 분 <b></b><br>보내는 분 <b></b><br>'
+      + '제작 담당 <b>박현욱 본부장</b> · 010-8182-3375<br>'
+      + '사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
+    var bs = $('whoout').querySelectorAll('b');
+    if (who) { bs[0].textContent = who; }
+    else { bs[0].textContent = '받는 분 성함'; bs[0].className = 'ph'; }
+    bs[1].textContent = from;
+    $('noteout').textContent = $('memo').value.trim();
+  }
+
   function sync() {
     var q = [];
     if (Object.keys(picked).length) q.push('i=' + Object.keys(picked).join(','));
@@ -247,6 +265,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.7;font-size:12.5px}
   }
 
   $('who').addEventListener('input', function () { render(); sync(); });
+  if ($('from')) $('from').addEventListener('input', function () { render(); });
   $('memo').addEventListener('input', function () { render(); sync(); });
 
   function docUrl() {
