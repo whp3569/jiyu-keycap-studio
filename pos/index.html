@@ -428,6 +428,7 @@ function setSel(t, push) {
 (async function boot() {
   /* 조회수는 로그인·게이트를 기다리지 않는다: 저장해 둔 값으로 즉시 그리고, 서버 값은 오는 대로 덮는다 */
   hitPaintFromCache();
+  try { loadAvg(); setInterval(loadAvg, 300000); } catch (e) {}
   hitFromFs();     /* Firestore 사본이 있으면 앱스크립트를 기다리지 않고 바로 그린다 */
   hitCount(true);  /* 열 때 한 번은 '센다' — 인자를 빼면 ro=1(읽기만)이라 조회수가 안 올라간다 */
   const k = new URLSearchParams(location.search).get('k') || '';
@@ -1591,6 +1592,15 @@ function saveManualNow() {
 /* 오늘 고점 대비 얼마나 내려왔는지 — 화면이 1분마다 값을 받으므로 그 값으로 바로 보여 준다.
    고점은 이 기기가 본 값으로만 센다(장중에 쌓인다). 3% 넘게 빠지면 '눌림'으로 굵게. */
 const HI_KEY = 'ps_hi_v1';
+/* 눌림 평균 — 서버가 하루 여러 번 다시 계산해 pos/avg.json 에 둔다(고정값 아님).
+   화면은 그 값을 5분마다 다시 읽어 와서 보여 준다(2026-12-01). */
+let AVG = {};
+async function loadAvg() {
+  try {
+    const a = await fetch('avg.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    if (a && a.sym) { AVG = a.sym; try { paint(); } catch (e) {} }
+  } catch (e) {}
+}
 function paintPullback(k, p) {
   const el = $('pbline');
   if (!el || !(p > 0)) return;
@@ -1613,8 +1623,11 @@ function paintPullback(k, p) {
   } else {
     const hit = drop <= -5;   /* 눌림 기준 5% — 7일치 1분봉 실측(3%는 매일, 평균 13.9%) 뒤 정함(2026-12-01) */
     el.classList.toggle('hit', hit);
+    const sym = (T[k] && T[k].sym) || '';
+    const av = AVG[sym];
+    const avgTxt = (av && av.avg) ? ' · 눌림 평균 ' + Math.abs(av.avg).toFixed(1) + '%' : '';
     el.innerHTML = (hit ? '눌림 5% · ' : '고점 대비 ') + '<b>' + drop.toFixed(1) + '%</b>'
-      + (hit ? ' (' + dec4(h) + ' → ' + dec4(p) + ')' : ' · 고점 ' + dec4(h));
+      + (hit ? ' (' + dec4(h) + ' → ' + dec4(p) + ')' : avgTxt + ' · 고점 ' + dec4(h));
   }
 }
 
@@ -1954,7 +1967,7 @@ function posMsg(t, bad) {
   /* 공유 문구 — 현황판 주소와 비밀번호를 함께 보낸다. 소스에 평문으로 남기지 않게 감싼다(데모 페이지). */
   /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여준다.
      공유 주소에 판 번호를 붙여 두면 판이 바뀔 때마다 카톡이 새로 읽는다(2026-12-01). */
-  var SHARE_VER='d3';
+  var SHARE_VER='d4';
   var url='https://whp3569.github.io/jiyu-keycap-studio/pos/?s='+SHARE_VER;
   var pw='';
   try{ pw=atob('NTkwMg=='); }catch(e){ pw=''; }
@@ -2059,7 +2072,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201025437';
+  const BUILD = '20261201030511';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
