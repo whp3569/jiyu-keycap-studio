@@ -1825,8 +1825,8 @@ function paint() {
   /* 자리 목록도, 표에 남은 값도 없으면 시세에서 기본 자리를 잡는다 — 오늘 새로 넣은 종목(2026-12-01) */
   if (!up && !dns.length && q) {
     const qh2 = Number(q.high), pc2 = Number(q.prevClose);
-    if (qh2 > q.price) up = { p: qh2, l: '오늘 고가' };
-    if (pc2 > 0 && pc2 < q.price) dns = [{ p: pc2, l: '전일 종가' }];
+    if (qh2 > q.price) up = { p: qh2, l: '' };
+    if (pc2 > 0 && pc2 < q.price) dns = [{ p: pc2, l: '' }];
   }
   const dec = (v) => dec4(v);   /* 뚫을자리·지킬자리도 현재가와 같은 자리수(1달러 미만 4자리) */
   $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
@@ -2095,7 +2095,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201033420';
+  const BUILD = '20261201033900';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
