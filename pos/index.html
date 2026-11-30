@@ -1602,6 +1602,12 @@ function paint() {
     /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
     const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
     $('sub').style.color = freshAge <= 60 * 1000 ? 'var(--ink)' : 'var(--dim)';
+    /* 10분 넘은 값은 지금 값처럼 보이지 않게 '이전 값'이라고 밝힌다 */
+    const shownAt = q.gotAt || q.lastAt || (q.iso ? new Date(q.iso).getTime() : 0) || 0;
+    if (shownAt && (Date.now() - shownAt) > 10 * 60 * 1000) {
+      $('price').classList.add('stale');
+      $('sub').innerHTML = '<span class="old">이전 값</span> · ' + $('sub').innerHTML;
+    }
   } else {
     $('price').innerHTML = '<small>$</small>—';
     $('price').classList.remove('live', 'stale');
