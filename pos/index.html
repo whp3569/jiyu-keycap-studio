@@ -1667,7 +1667,7 @@ function paintPullback(k, p) {
     el.classList.toggle('hit', hit);
     const sym = (T[k] && T[k].sym) || '';
     const av = (AVG && AVG[sym]) || null;
-    const avgTxt = (!hit && av && av.avg) ? ' · 눌림 평균 <b>' + av.avg.toFixed(1) + '%</b>' : '';   /* 눌림 기준을 넘으면 평균은 뺀다(2026-12-01) */
+    const avgTxt = (av && av.avg) ? ' · 눌림 평균 <b>' + av.avg.toFixed(1) + '%</b>' : '';   /* 기준 초과 여부와 무관하게 눌림 평균을 항상 표시(2026-12-01) */
     /* 기준을 넘어도 문구 형태는 모든 종목이 같게 — 굵기만 '눌림'으로 바뀐다(2026-12-01) */
     el.innerHTML = '고점 대비 <b>' + drop.toFixed(1) + '%</b>' + avgTxt + ' · 고점 ' + dec4(h)
   }
@@ -2122,7 +2122,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201044000';
+  const BUILD = '20261201045000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
