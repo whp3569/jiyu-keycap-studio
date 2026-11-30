@@ -471,7 +471,13 @@ async function loadAuth() {
   on('gbtn', 'click', signIn);
   on('pinbtn', 'click', signInPin);
   on('pin', 'keydown', (e) => { if (e.key === 'Enter') signInPin(); });
-  on('out', 'click', () => authM.signOut(auth));
+  /* 로그아웃: 이 기기의 '들어온 적 있음' 표시까지 지운다.
+     표시만 남으면 다시 열 때 저장된 비밀번호로 조용히 재입장해 버려 로그아웃이 안 된 것처럼 보였다. */
+  on('out', 'click', () => {
+    try { sessionStorage.removeItem('ps_ok'); localStorage.removeItem('ps_ok'); localStorage.removeItem('ps_pin'); } catch (e) {}
+    gateMsg('');
+    try { Promise.resolve(authM.signOut(auth)).catch(() => {}); } catch (e) {}
+  });
   /* '사이트 공유'(id=siteshare)는 아래 별도 스크립트에서 처리한다. 여기 있던 옛 sharebtn 처리는 id가 바뀌어 null 참조로 아래 버튼 연결까지 끊고 있어 제거했다. */
   on('refsave', 'click', () => saveRef(false));
   on('possave', 'click', savePos);
@@ -540,7 +546,13 @@ async function onUser() {
         return;
       } catch (e) {}
     }
-    if (ok) return;
+    /* 들어온 적은 있지만 자동 재입장이 안 됐다(세션 만료, 비밀번호를 저장하지 않은 기기 등).
+       예전에는 여기서 그냥 return 해서 값이 빈 현황판에 갇혔다(자동 갱신도 안 되고 게이트로도 못 감).
+       빈 화면 대신 게이트로 보낸다 — 비밀번호를 넣으면 바로 열린다. */
+    if (ok) {
+      gateMsg(fb ? '다시 들어와 주세요. 비밀번호를 넣으면 바로 열립니다.' : '연결이 늦어요. 화면을 다시 열어 주세요.');
+      return;
+    }
     show('gate'); try { sessionStorage.removeItem('ps_ok'); } catch (e) {} return;
   }
   try { sessionStorage.setItem('ps_ok', '1'); localStorage.setItem('ps_ok', '1'); } catch (e) {}
