@@ -792,7 +792,9 @@ async function quotes() {
     if ((st === 'PRE_MKT' || st === 'POST_MKT') && ext && Number(ext.last)) {
       price = Number(ext.last); sess = st === 'PRE_MKT' ? '프리마켓' : '애프터마켓';
     } else if (st === 'CLOSED' || st === '') { sess = '장 마감'; }
+    const pc = Number(q.previous_day_closing);
     S.quotes[k] = { price, sess, date: q.last_timedate || '', high: q.high, low: q.low,
+      prevClose: pc > 0 ? pc : null,
       at: new Date().toISOString(), gotAt: Date.now(), regular: null, fullday: null, delayed: false };
   }
 }
@@ -1004,8 +1006,17 @@ async function tick() {
   const lr = lastRefs();
   for (const k of Object.keys(T)) {
     const pub = S.pubs[k] || {};
-    if (pub.ref > 0) { keepRef(k, pub.ref); if (pub.refPrev) delete pub.refPrev; }
+    if (pub.ref > 0 && !pub.refAuto) { keepRef(k, pub.ref); if (pub.refPrev) delete pub.refPrev; }
     else if (lr[k] > 0) S.pubs[k] = Object.assign({}, pub, { ref: lr[k], refPrev: true });
+  }
+  /* 예외: 서버에 기준가 기록이 없는 종목(오늘 새로 넣은 RETO 등)은 시세의 전일 종가를 기준가로 쓴다.
+     기존 종목은 ref 가 이미 있어 그대로 — 이 규칙은 ref 가 빈 종목만 건드린다(2026-12-01). */
+  for (const k of Object.keys(T)) {
+    const pub = S.pubs[k] || {};
+    const pc = S.quotes[k] && S.quotes[k].prevClose;
+    if (!(pc > 0)) continue;
+    if (pub.refAuto) { if (pub.ref !== pc || !pub.refPrev) S.pubs[k] = Object.assign({}, pub, { ref: pc, refPrev: true, refAuto: true }); }
+    else if (!(pub.ref > 0)) S.pubs[k] = Object.assign({}, pub, { ref: pc, refPrev: true, refAuto: true });
   }
   let okNet = false;
   try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
@@ -1407,8 +1418,9 @@ function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)
    3) 거리 비율 f = |d|/T (최대 1), 4) 호가 비용 감점, 5) 10분 이상 안 바뀐 호가는 반감,
    6) 50 기준으로 옮기고 중립 폭 안이면 50 */
 function sigOf(k, q, ref) {
-  if (!q || !ref || !q.price || !q.ask || q.ask <= 0) return null;
-  const bid = Number(q.price), ask = Number(q.ask);
+  if (!q || !ref || !q.price) return null;
+  /* 매도호가 기록이 없으면 마지막 체결가로 계산한다(스프레드 0). 신규 종목이 숫자를 못 내던 문제(2026-12-01) */
+  const bid = Number(q.price), ask = Number(q.ask) > 0 ? Number(q.ask) : Number(q.price);
   const mid = (bid + ask) / 2;
   if (!mid) return null;
   const T0 = S.sigT[k] || SIG_T[k] || 2.0;
@@ -2074,7 +2086,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201032000';
+  const BUILD = '20261201032330';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
