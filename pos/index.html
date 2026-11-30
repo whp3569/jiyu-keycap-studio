@@ -417,7 +417,7 @@ async function loadAuth() {
     /* 잠금 키는 넣지 않는다: 비밀번호는 따로 전한다. */
     const url = location.origin + location.pathname;
     const quoteUrl = location.origin + location.pathname.replace(/pos\/[^/]*$/, 'quote/')
-      + '?c=' + encodeURIComponent('손문희 이사') + '&i=pos,care';
+      + '?i=pos,care';
     const text = '실시간 매매 신호 현황판\n' + url + '\n(비밀번호는 따로 알려 드립니다)'
       + '\n\n견적서\n' + quoteUrl;
     const data = { title: '주식 매매 현황판', text: text, url: url };

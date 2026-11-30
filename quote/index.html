@@ -29,6 +29,7 @@ textarea{min-height:56px;resize:vertical}
 .doc .brand b{font-size:13px;letter-spacing:.4px}
 .doc .brand span{font-size:9.5px;color:var(--dim);letter-spacing:.4px}
 .doc .who{font-size:11px;color:var(--dim);line-height:1.7;margin:0 0 12px}
+.doc .who b.ph{color:#B9C1CC;font-weight:600}
 .doc .who b{color:#333B47}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th{font-size:10px;color:var(--dim);font-weight:700;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -65,7 +66,7 @@ textarea{min-height:56px;resize:vertical}
 
   <div class="sec">
     <p class="k">받는 분</p>
-    <input id="who" type="text" placeholder="예: 손문희 이사" autocomplete="off" value="손문희 이사">
+    <input id="who" type="text" placeholder="예: 손문희 이사" autocomplete="off">
   </div>
 
   <div class="sec">
@@ -161,11 +162,13 @@ textarea{min-height:56px;resize:vertical}
     } else {
       $('sum').textContent = '—';
     }
-    var who = $('who').value.trim() || '손문희 이사';
+    var who = $('who').value.trim();
     $('whoout').innerHTML = '받는 분 <b></b><br>보내는 분 <b>파리(PARIS) · 박현욱 본부장</b><br>'
       + '연락처 010-8182-3375 · pariscafelive@gmail.com<br>'
       + '사업자등록번호 339-67-00629<br>서울 양천구 목동중앙북로 33-20, 1층 2호';
-    $('whoout').querySelector('b').textContent = who;
+    var bw = $('whoout').querySelector('b');
+    if (who) { bw.textContent = who; }
+    else { bw.textContent = '받는 분 성함'; bw.className = 'ph'; }
     $('noteout').textContent = $('memo').value.trim();
   }
 
