@@ -307,32 +307,69 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   function posUrl() {
     return location.origin + location.pathname.replace(/quote\/[^/]*$/, 'pos/');
   }
-  $('kshare').addEventListener('click', async function () {
-    var name = '견적서-주식매매현황판.pdf';
-    var blob = null;
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var t = document.createElement('script');
+      t.src = src; t.onload = res; t.onerror = rej;
+      document.head.appendChild(t);
+    });
+  }
+  async function buildPdf() {
+    if (!window.html2pdf) {
+      await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
+    }
+    var src = $('doc');
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;background:#fff;padding:24px;';
+    var clone = src.cloneNode(true);
+    box.appendChild(clone);
+    document.body.appendChild(box);
     try {
-      var res = await fetch('quote.pdf', { cache: 'no-store' });
-      if (res.ok) blob = await res.blob();
-    } catch (e) {}
-    if (blob) {
-      var f = null;
-      try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        try {
-          await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
-          return;
-        } catch (e) {
-          if (e && e.name === 'AbortError') return;
-        }
-      }
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      $('copied').textContent = '견적서 PDF를 저장했어요. 카톡에서 파일 첨부로 보내 주세요.';
-      setTimeout(function () { $('copied').textContent = ''; }, 6000);
+      var blob = await window.html2pdf().set({
+        margin: [8, 8, 8, 8],
+        filename: '견적서-주식매매현황판.pdf',
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 808 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      }).from(clone).outputPdf('blob');
+      return blob;
+    } finally {
+      box.remove();
+    }
+  }
+  $('kshare').addEventListener('click', async function () {
+    var btn = $('kshare');
+    var name = '견적서-주식매매현황판.pdf';
+    btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
+    var blob = null;
+    try { blob = await buildPdf(); } catch (e) { blob = null; }
+    btn.disabled = false; btn.textContent = '카카오톡 보내기';
+    if (!blob) {
+      try {
+        var res = await fetch('quote.pdf', { cache: 'no-store' });
+        if (res.ok) blob = await res.blob();
+      } catch (e) {}
+    }
+    if (!blob) {
+      $('copied').textContent = 'PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
       return;
     }
-    $('copied').textContent = 'PDF를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+    var f = null;
+    try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    $('copied').textContent = '견적서 PDF를 저장했어요. 카톡에서 파일 첨부로 보내 주세요.';
+    setTimeout(function () { $('copied').textContent = ''; }, 6000);
   });
 
   $('share').addEventListener('click', async function () {
