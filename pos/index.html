@@ -30,6 +30,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
 .spare{font-size:10px;color:inherit;letter-spacing:0}
+#spareline{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:6px 10px;border:1px solid #d8dee8;border-radius:10px;background:#f4f7fb;font-size:12px;color:#33415c;font-weight:600}
+#spareline b{font-size:11px;font-weight:600;color:#5b6b86}
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1}
@@ -265,7 +267,7 @@ tr.rejrow td{background:#FFF8F7}
     </div>
     <p class="sub" id="sub">불러오는 중</p>
     <!-- 우회 서버 값 전용 줄: 다른 그리기가 덮어써도 지워지지 않게 따로 둔다 -->
-    <p class="sub spare" id="spareline">우회</p>
+    <p class="sub" id="spareline"><b>우회 서버</b><span id="spareval">값 없음</span></p>
 
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
@@ -897,12 +899,12 @@ function spareSoon() {
           stale: !!it.stale, src: it.src || '' };
         /* 전용 줄에 바로 쓴다 — 다른 그리기와 상관없이 남는다 */
         try {
-          const el = document.getElementById('spareline');
+          const el = document.getElementById('spareval');
           if (el) {
             const q0 = S.quotes[sel] || {};
             const base = (q0.last != null && q0.last > 0) ? q0.last : q0.price;
             const dq = base ? (Number(it.last) / base - 1) * 100 : 0;
-            el.textContent = '우회 ' + num(it.last, decOf(Number(it.last)))
+            el.textContent = num(it.last, decOf(Number(it.last)))
               + (it.lastAt ? ' · ' + kstHHMM(Date.parse(it.lastAt)) : '')
               + (base && Math.abs(dq) >= 0.01 ? ' · ' + sgn(dq) + '%' : ' · 같음')
               + (it.stale ? ' · 이전 값' : '');
