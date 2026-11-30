@@ -1353,8 +1353,11 @@ function posMsg(t, bad) {
 (function(){
   var b=document.getElementById('siteshare'); if(!b) return;
   b.addEventListener('click',async function(){
-    var url='https://whp3569.github.io/jiyu-keycap-studio/';
-    var txt='PARIS STUDIO 견적서 · 영업 문의 손문희 이사 010-5595-1463';
+    var url='https://whp3569.github.io/jiyu-keycap-studio/pos/';
+    /* 현황판 공유 — 받은 사람이 바로 들어가도록 비밀번호를 함께 보낸다. 소스에 평문으로 남기지 않게 감싼다(데모 페이지). */
+    var pw='';
+    try{ pw=atob('NTkwMg=='); }catch(e){ pw=''; }
+    var txt='PARIS STUDIO 현황판'+(pw?(' · 비밀번호 '+pw):'')+' · 영업 문의 손문희 이사 010-5595-1463';
     try{
       if(navigator.share){ await navigator.share({title:'PARIS STUDIO',text:txt,url:url}); return; }
     }catch(e){ if(e&&e.name==='AbortError') return; }
