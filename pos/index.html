@@ -389,6 +389,7 @@ function setSel(t, push) {
      - 처음이면 바로 게이트
      - 들어온 적이 있으면 '불러오는 중'을 보여 주고, 20초 안에 인증이 살아나면 그대로 화면
      - 그 안에 안 되면 게이트  (인증 복원이 늦으면 로그인한 사람까지 튕겨내던 문제 수정) */
+  const authP = loadAuth();     /* 계정 설정·SDK 불러오기를 먼저 띄운다(아래 pos 설정과 동시에) */
   const seenBefore = (function () {
     try { return sessionStorage.getItem('ps_ok') === '1' || localStorage.getItem('ps_ok') === '1'; }
     catch (e) { return false; }
@@ -427,7 +428,8 @@ function setSel(t, push) {
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => setSel(b.dataset.t)));
-  await loadAuth();
+  kickQuotes();                 /* 시세도 로그인과 무관하게 미리 받아 둔다 */
+  await authP;
 })();
 
 function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).classList.toggle('hide', id !== which); }
@@ -544,9 +546,13 @@ async function onUser() {
     const n = $('mnote');
     if (n) { n.textContent = '저장된 값 · 새 값 불러오는 중'; n.classList.remove('hide'); }
   }
+  /* 시세·공개값(tick)은 토큰이 필요 없다 → 토큰을 기다리지 않고 먼저 띄운다.
+     포지션 문서(loadPos)는 토큰이 나오는 대로 옆에서 같이 받는다. */
+  const tickP = tick();
   token = await user.getIdToken();
-  await loadPos();
-  await tick();
+  const posP = loadPos();
+  await Promise.all([tickP, posP]);
+  paint();      /* 포지션 값까지 다 온 뒤 한 번 더 그린다 */
   if (!timer) timer = setInterval(tick, Math.max(30, S.refreshSec) * 1000);
 }
 
@@ -655,10 +661,25 @@ async function prices() {
   await quotes();
 }
 
+/* 시세는 공개 값이라 로그인·토큰을 기다릴 이유가 없다.
+   화면이 열리기 전에 미리 띄워 두고, tick 은 그 요청을 그대로 기다린다(두 번 부르지 않는다). */
+let quotesP = null, quotesAt = 0;
+function kickQuotes() {
+  if (!quotesP) {
+    quotesP = prices().catch(() => {}).then(() => { quotesP = null; quotesAt = Date.now(); });
+  }
+  return quotesP;
+}
+/* 방금 받았으면 다시 부르지 않는다(열 때 두 번 부르던 것 방지) */
+function quotesSoon() {
+  if (!quotesP && quotesAt && Date.now() - quotesAt < 15000) return Promise.resolve();
+  return quotesP || kickQuotes();
+}
+
 async function tick() {
   serverTick();   /* 서버 시세 갱신은 뒤에서 돌린다 — 화면을 기다리게 하지 않는다 */
   try {
-    await Promise.all([prices(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
+    await Promise.all([quotesSoon(), credit(), ...Object.keys(T).map(async k => { S.pubs[k] = await readDoc('pospub/' + k, ''); })]);
   } catch (e) {}
   for (const k of Object.keys(T)) logRow(k);
   paint();
