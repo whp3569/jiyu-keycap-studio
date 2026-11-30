@@ -18,11 +18,11 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
 body{display:flex;justify-content:center}
 main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.credit{display:flex;align-items:center;flex-wrap:nowrap;gap:4px 8px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
+.credit{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 0 10px;font-size:11px;color:#79838F;line-height:1.45;min-height:44px}
 .credit .me{flex:0 0 auto;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 22%;
   border:2px solid #fff;box-shadow:0 1px 5px rgba(20,24,31,.18)}
-.credit #ctext{flex:0 1 auto;min-width:0;text-align:right;white-space:nowrap;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}
-.credit .crun{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.credit #ctext{flex:0 1 auto;min-width:0;text-align:right;white-space:nowrap;font-size:10.5px}
+.credit .crun{flex:0 1 auto;margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;justify-content:flex-end}
 .credit .chits{flex:0 0 auto;white-space:nowrap;color:#98A1AE;font-size:11px}
 .credit .chits b{color:#333B47;font-weight:700}
 .cbar{flex:0 0 60px;height:4px;border-radius:2px;background:#EAECF0;overflow:hidden;margin-right:10px}
@@ -1117,7 +1117,8 @@ function paintCredit() {
     const pct = Math.min(100, Math.round(min / lim * 1000) / 10);
     fill.style.width = pct + '%';
     fill.className = pct > 80 ? 'warn' : '';
-    if (pct > 80) txt += ' · <span class="tmp">임박</span>';
+    txt += ' · <b>' + min.toFixed(1) + '</b>/' + lim + '분'
+      + (pct > 80 ? ' <span class="tmp">임박</span>' : '');
   } else {
     fill.style.width = '0%'; fill.className = '';
   }
@@ -1885,7 +1886,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261130233638';
+  const BUILD = '20261130233659';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
