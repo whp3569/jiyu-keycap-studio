@@ -323,73 +323,133 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
       document.head.appendChild(t);
     });
   }
+  function loadPdfKit() {
+    if (window.PDFDocument) return Promise.resolve();
+    return loadScript('https://cdn.jsdelivr.net/npm/pdfkit@0.15.0/js/pdfkit.standalone.js');
+  }
+  var FONT_CACHE = null;
+  async function fonts() {
+    if (FONT_CACHE) return FONT_CACHE;
+    var r1 = await fetch('fonts/Pretendard-Reg.woff', { cache: 'force-cache' });
+    var r2 = await fetch('fonts/Pretendard-Semi.woff', { cache: 'force-cache' });
+    FONT_CACHE = { reg: await r1.arrayBuffer(), semi: await r2.arrayBuffer() };
+    return FONT_CACHE;
+  }
+  function wonPlain(n) { return n.toLocaleString('ko-KR') + ' 원'; }
+
+  /* 벡터 PDF: 글자를 그림이 아니라 글자로 박아 어느 배율로 봐도 선명하다 */
   async function buildPdf() {
-    if (!window.html2canvas || !window.jspdf) {
-      await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
+    await loadPdfKit();
+    var F = await fonts();
+    var doc = new window.PDFDocument({
+      size: 'A4', margin: 0,
+      info: { Title: '견적서 · 주식 매매 현황판', Author: 'PARIS STUDIO' }
+    });
+    doc.registerFont('r', F.reg);
+    doc.registerFont('b', F.semi);
+
+    var K = 2.83465;                            /* mm → pt */
+    var mm = function (v) { return v * K; };
+    var M = 18, PW = 210, CW = PW - M * 2;      /* mm */
+    var INK = '#14181f', DIM = '#6b7280', LINE = '#dfe3ea', ACC = '#1659b8', SOFT = '#f4f7fb';
+    var y = 20;                                 /* mm 커서 */
+
+    var who = $('who').value.trim();
+    var from = ($('from').value.trim() || '손문희 이사');
+    var memo = $('memo').value.trim();
+
+    function set(o) { doc.font(o.b ? 'b' : 'r').fontSize(o.size || 9).fillColor(o.color || INK); }
+    function T(s, x, yy, o) { o = o || {}; set(o); doc.text(s, mm(x), mm(yy), { lineGap: o.lineGap || 1.4, width: o.width ? mm(o.width) : undefined, align: o.align || 'left' }); }
+    function RT(s, xr, yy, o) { o = o || {}; set(o); doc.text(s, mm(xr - doc.widthOfString(s)), mm(yy), { lineGap: 1.4 }); }
+    function HR(yy, lw, color) { doc.moveTo(mm(M), mm(yy)).lineTo(mm(PW - M), mm(yy)).lineWidth(lw || 0.6).strokeColor(color || LINE).stroke(); }
+    function after(yy) { return doc.y / K; }   /* 글 흐름 뒤 커서(mm) */
+
+    /* ── 머리 */
+    T('PARIS STUDIO', M, y - 4, { b: true, size: 15 });
+    T('홈페이지·실시간 페이지 제작', M, y + 2.5, { size: 7.6, color: DIM });
+    RT('QUOTATION', PW - M, y - 4, { b: true, size: 8.4, color: DIM });
+    var dstr = '발행일 ' + new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\.$/, '');
+    RT(dstr, PW - M, y + 1.6, { size: 7.6, color: DIM });
+    y = 33; HR(y, 1.4, INK);
+
+    /* ── 받는 분 / 보내는 분 */
+    y = 41;
+    T('받는 분', M, y, { size: 7.6, color: DIM });
+    T(who || '받는 분 성함', M + 21, y - 0.6, { b: true, size: 11.5 });
+    y += 6;
+    [['보내는 분', from + ' · 010-5595-1463'],
+     ['제작 담당', '박현욱 본부장 · 010-8182-3375'],
+     ['사업자', '339-67-00629'],
+     ['주소', '서울 양천구 목동중앙북로 33-20, 1층 2호'],
+     ['계좌', '카카오뱅크 3333-32-6329804 · 박현욱']].forEach(function (r) {
+      T(r[0], M, y, { size: 7.6, color: DIM });
+      T(r[1], M + 21, y, { size: 8.6 });
+      y += 4.8;
+    });
+
+    /* ── 표제 */
+    y += 6;
+    T('주식 매매 현황판 제작 견적서', M, y, { b: true, size: 16.5 });
+    y += 7.6;
+    T('휴대폰에서 바로 보는 실시간 시세·매매 신호 현황판 (1식)', M, y, { size: 8.2, color: DIM });
+
+    /* ── 품목 표 */
+    y += 7.5;
+    doc.rect(mm(M), mm(y), mm(CW), mm(7.5)).fill(SOFT);
+    T('품목', M + 2.5, y + 2.3, { b: true, size: 7.8, color: DIM });
+    RT('금액', PW - M - 2.5, y + 2.3, { b: true, size: 7.8, color: DIM });
+    y += 7.5;
+    T('주식 매매 현황판 제작', M + 2.5, y + 2.6, { b: true, size: 9.6 });
+    T('실시간 시세·매수·매도 호가 · 스프레드 우위 확률 · 휴대폰 최적화(설치형 웹앱) · 1년 유지·관리 포함',
+      M + 2.5, y + 7.8, { size: 7.6, color: DIM, width: 118 });
+    RT(wonPlain(FINAL), PW - M - 2.5, y + 2.6, { b: true, size: 9.6 });
+    y += 16; HR(y);
+
+    /* ── 합계 */
+    y += 6;
+    T('합계 (부가세 포함)', PW - M - 100, y, { size: 8, color: DIM });
+    RT(wonPlain(FINAL), PW - M, y - 1.4, { b: true, size: 14, color: ACC });
+    y += 5.4;
+    T('공급가액 ' + wonPlain(SUPPLY) + ' + 부가세 ' + wonPlain(FINAL - SUPPLY) + ' / 부가세 포함 금액', PW - M - 100, y, { size: 7.6, color: DIM });
+    y += 4.4;
+    T('손문희 이사 가족·지인 코드 ' + CODE + ' ' + Math.round(RATE * 100) + '% 적용 · 첫해 유지·관리 포함', PW - M - 100, y, { size: 7.6, color: DIM });
+
+    /* ── 안내 */
+    if (memo) {
+      y += 8;
+      T('안내', M, y, { b: true, size: 8.6 });
+      y += 5;
+      T(memo, M, y, { size: 8.4, color: '#3c4350', width: CW, lineGap: 1.7 });
+      y = after(y);
     }
-    var src = $('doc');
-    var W = 794;                                  /* A4 폭 96dpi */
-    var ov = document.createElement('div');       /* 만드는 동안 화면을 가린다 */
-    ov.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99999';
-    document.body.appendChild(ov);
 
-    var box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;z-index:99998;background:#fff;';
-    var clone = src.cloneNode(true);
-    clone.style.width = W + 'px';
-    clone.style.maxWidth = 'none';
-    clone.style.margin = '0';
-    clone.style.borderRadius = '0';
-    clone.style.boxShadow = 'none';
-    box.appendChild(clone);
-    document.body.appendChild(box);
+    /* ── 유의 */
+    y += 4;
+    HR(y);
+    y += 5.5;
+    T('책임 한계 안내', M, y, { b: true, size: 8.2 });
+    y += 4.6;
+    T('본 현황판은 시세와 호가를 보여 주는 정보 제공 도구이며, 매매 신호는 참고 자료입니다. 매매 여부와 시점·수량 등 모든 투자 판단은 이용자 본인이 직접 하시고, 그 결과에 대해 제작사는 책임지지 않습니다. 화면에 표시되는 시세는 거래소·데이터 제공처 사정에 따라 지연되거나 중단될 수 있습니다.',
+      M, y, { size: 7.4, color: '#5b6270', width: CW, lineGap: 1.5 });
+    y = after(y) + 4;
+    T('영업·판매 권한 안내', M, y, { b: true, size: 8.2 });
+    y += 4.6;
+    T('본 제품의 제작과 판매, 대금 수령은 PARIS STUDIO가 직접 합니다. 영업 권한은 서면으로 위임받은 파트너에게만 있으며, 위임받지 않은 제3자의 재판매·복제·링크 유포는 허용되지 않습니다.',
+      M, y, { size: 7.4, color: '#5b6270', width: CW, lineGap: 1.5 });
 
-    try {
-      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
-      await new Promise(function (r) { setTimeout(r, 250); });
+    /* ── 꼬리 */
+    HR(272);
+    T('PARIS STUDIO', M, 277.5, { b: true, size: 8.6 });
+    T('박현욱 본부장 · 010-8182-3375 · pariscafelive@gmail.com', M, 283, { size: 7.6, color: DIM });
+    RT('영업 문의 손문희 이사', PW - M, 277.5, { size: 7.6 });
+    RT('010-5595-1463', PW - M, 283, { size: 7.6, color: DIM });
 
-      var cw = Math.ceil(clone.getBoundingClientRect().width) || W;
-      var chh = Math.ceil(clone.scrollHeight) || 1;
-      /* 아이폰 캔버스 한도(한 변 4096px, 총 1600만 화소) 안에서 가장 높은 배율을 쓴다 */
-      var maxSide = 4000, maxArea = 15000000;
-      var sc = Math.min(6, maxSide / Math.max(cw, chh), Math.sqrt(maxArea / (cw * chh)));
-      sc = Math.max(3, Math.floor(sc * 10) / 10);
-      var canvas = await window.html2canvas(clone, {
-        scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false,
-        width: cw, height: chh, windowWidth: W + 40, windowHeight: chh + 40,
-        scrollX: 0, scrollY: 0, x: 0, y: 0
-      });
-
-      var J = window.jspdf.jsPDF;
-      var pdf = new J({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-      var pw = 210, ph = 297, m = 10;
-      var iw = pw - m * 2;
-      var ihp = ph - m * 2;
-      var mmPerPx = iw / canvas.width;
-      var totalH = canvas.height * mmPerPx;
-      var png = canvas.toDataURL('image/png');
-
-      if (totalH <= ihp) {
-        pdf.addImage(png, 'PNG', m, m, iw, totalH);
-      } else {
-        var pageHpx = Math.floor(ihp / mmPerPx);
-        var pages = Math.ceil(canvas.height / pageHpx);
-        for (var i = 0; i < pages; i++) {
-          var hh = Math.min(pageHpx, canvas.height - i * pageHpx);
-          var c = document.createElement('canvas');
-          c.width = canvas.width; c.height = hh;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(canvas, 0, i * pageHpx, canvas.width, hh, 0, 0, canvas.width, hh);
-          if (i > 0) pdf.addPage();
-          pdf.addImage(c.toDataURL('image/png'), 'PNG', m, m, iw, hh * mmPerPx);
-        }
-      }
-      return pdf.output('blob');
-    } finally {
-      box.remove();
-      ov.remove();
-    }
+    var chunks = [];
+    return await new Promise(function (res) {
+      doc.on('data', function (c) { chunks.push(c); });
+      doc.on('end', function () { res(new Blob(chunks, { type: 'application/pdf' })); });
+      doc.end();
+    });
   }
 
   window.__buildPdf = buildPdf;
