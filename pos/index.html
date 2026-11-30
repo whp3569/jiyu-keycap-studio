@@ -34,6 +34,8 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .spare{font-size:10px;color:inherit;letter-spacing:0}
 .spareline{margin:-4px 0 2px;font-size:15px;line-height:1.3;color:#33415c;font-weight:600;text-align:right}
 .spareline b{font-weight:700;color:#111827}
+.spareline b.mid{color:#0E9F6E}    /* 우회 값 1~2분 = 초록 */
+.spareline b.old{color:#98A2B3}    /* 2분 넘으면 회색 */
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1}
@@ -921,6 +923,13 @@ function paintSpare() {
   try { t = spareText(sel); } catch (e) {}
   if (!t) { try { t = localStorage.getItem('ps_spare_' + sel) || ''; } catch (e) {} }
   el.textContent = t || '…';
+  /* 큰 숫자와 같은 색 규칙 — 1분 안 검정, 1~2분 초록, 넘으면 회색(2026-12-01 사장님 지시) */
+  try {
+    const sp = S.spare[sel];
+    const age = (sp && sp.at) ? (Date.now() - sp.at) / 60000 : 999;
+    el.classList.toggle('mid', age > 1 && age <= 2);
+    el.classList.toggle('old', age > 2);
+  } catch (e) {}
 }
 
 function spareSoon() {
@@ -1972,7 +1981,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201021148';
+  const BUILD = '20261201021333';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
