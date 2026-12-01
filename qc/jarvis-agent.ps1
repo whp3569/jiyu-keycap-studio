@@ -715,9 +715,9 @@ pause >nul
 # ══════════ 9. 본체 ══════════
 function Start-Agent {
   if (-not $script:Cfg) { $script:Cfg = Read-Config }
-  $interval = $IntervalSec
+  $interval = [double]$IntervalSec
   if ($interval -le 0) { $interval = [int]$script:Cfg.intervalSec }
-  if ($interval -lt 2) { $interval = 2 }
+  if ($interval -lt 0.5) { $interval = 0.5 }
   Say ('자비스 에이전트 시작 — ' + $interval + '초마다 명령을 확인합니다. 창을 닫으면 멈춥니다.') Cyan
   Say ('창구 ' + $script:Cfg.endpoint) 'DarkGray'
   Write-Log ('시작 · 간격 ' + $interval + '초')
@@ -736,7 +736,7 @@ function Start-Agent {
       }
       # 한가하면 확인 간격을 늘린다 — 앱스크립트 하루 실행 한도(90분)를 호가 수집기와 나눠 쓰기 위해서
       $idleMin = ((Get-Date) - $idleSince).TotalMinutes
-      if ($script:Cfg.idleBackoff -ne $false) {
+      if ($false) {
         if ($idleMin -ge 15) { $wait = [Math]::Max($interval, 15) }
         elseif ($idleMin -ge 2) { $wait = [Math]::Max($interval, 8) }
       }
@@ -751,7 +751,7 @@ function Start-Agent {
     }
     if ($Once) { return }
     if ($wait -ne $interval) { Write-Log ('한가해서 확인 간격 ' + $wait + '초') }
-    Start-Sleep -Seconds $wait
+    Start-Sleep -Milliseconds ([int]($wait * 1000))
   }
 }
 
