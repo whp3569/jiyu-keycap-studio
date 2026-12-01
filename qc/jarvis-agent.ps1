@@ -1492,11 +1492,10 @@ function Install-Resident {
   $action = New-ScheduledTaskAction -Execute $psExe -Argument $argLine -WorkingDirectory $script:AgentDir
   $trigger = New-ScheduledTaskTrigger -AtLogOn
   $rep = $null
+  # 기간을 주지 않으면 "계속 반복"(끝 없음)이 된다. 기간(MaxValue)을 주면 XML 범위를 넘어 등록이 거절된다.
   try {
-    $rep = New-ScheduledTaskTrigger -Once -At ((Get-Date).Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration ([TimeSpan]::MaxValue)
-  } catch {
-    try { $rep = New-ScheduledTaskTrigger -Once -At ((Get-Date).Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650) } catch { $rep = $null }
-  }
+    $rep = New-ScheduledTaskTrigger -Once -At ((Get-Date).Date) -RepetitionInterval (New-TimeSpan -Minutes 5)
+  } catch { $rep = $null }
   if ($rep) { $trigger.Repetition = $rep.Repetition }
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
     -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
