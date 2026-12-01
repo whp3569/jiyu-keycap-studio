@@ -653,8 +653,8 @@
     g.textAlign = 'right'; setFont(g, 10, 400, DIM);
     g.fillText(cut(g, d.contactRight || '', CW / 2), right, fy + 22); g.textAlign = 'left';
 
-    /* 발행자 명함 — 있으면 문서 아래에 한 장 (PDF 두 번째 장과 같은 역할) */
-    if (d.badge) {
+    /* 발행자 명함 — 따로 보내는 경우가 많아 기본은 넣지 않는다(badgeInA4:true 로만) */
+    if (d.badge && d.badgeInA4) {
       var bc = badgeCanvas(d.badge, 900, 470);
       var biw = CW, bih = biw * (470 / 900);
       if (fy - 40 - bih > y + 10) {
