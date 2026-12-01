@@ -39,6 +39,14 @@
 - **아래(기본·저장)**: `pospub/{ticker}.ref` 저장값 그대로. 계산하지 않는다. 위와 화면 숫자가 다를 때만 위쪽에 작은 회색 `저장 x`로 붙는다.
 - 저장값은 사용자가 '저장'을 누를 때만 바뀐다(자동 덮어쓰기 없음).
 
+## 4-1. 트리거·한도
+
+- 창구 앱스크립트(`PARIS 계약·견적` 프로젝트, `PosQuote.gs`)의 `posQuoteTick` 이 1분마다 돈다.
+  웹앱 `?pq=install` 로 트리거를 다시 설치하고, `?pq=status` 로 마지막 실행·오늘 실행 수를 본다.
+- 한 바퀴 약 0.9초(알파카 스냅샷 0.18s · Firestore 읽기 0.3s · 쓰기 0.35s).
+  종목별 PATCH 대신 `documents:commit` 한 번으로 묶어 쓴다 — 하루 실행 시간 22~36분으로 90분 한도에 여유.
+- 웹앱 주소(같은 URL 유지): https://script.google.com/macros/s/AKfycbyW19suz…/exec
+
 ## 5. 새로고침
 
 `hardRefresh()` — 15초 시세 캐시·시그널 메모(`SIG_MEMO`)·자리 기억(`S.lastRows`)·우회 값(`S.spare`)을 비우고,
