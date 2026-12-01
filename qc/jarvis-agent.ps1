@@ -27,7 +27,10 @@ param(
   [switch]$Once,
   [switch]$Install,
   [switch]$ShowLog,
-  [string]$ConfigPath = ''
+  [string]$ConfigPath = '',
+  [string]$Cmd = '',
+  [string]$ArgsJson = '',
+  [string]$ArgsFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,6 +65,555 @@ Add-Type -Namespace Jv -Name Win -MemberDefinition @'
 '@
 [Jv.Win]::SetProcessDPIAware() | Out-Null
 
+# ══════════ 2-1. 창·컨트롤 찾기 / 누르기 / 클릭 안전장치 ══════════
+#   find·press 명령과 click·move 의 안전장치가 여기 있다.
+#   좌표계: find/press 의 사각형은 실제 화면 좌표 — click/move 의 SetCursorPos 와 같은 좌표계라 보정이 필요 없다.
+#           배율(scale)은 캡처 그림에만 붙는다(그림은 용량 때문에 줄어 온다).
+#   쓰는 법: 스크립트 맨 위에서  . C:\Users\admin\jvtools\jvlib.ps1
+#
+#   좌표계 주의
+#     find/press 가 돌려주는 사각형은 창 API 의 실제 화면 좌표다. click/move 가 쓰는
+#     SetCursorPos 와 같은 좌표계라서 배율 보정이 필요 없다.
+#     배율(scale)은 오직 '캡처 그림'에만 붙는다 — 캡처는 용량 때문에 줄여 오므로
+#     그림 좌표 → 화면 좌표로 옮길 때 scale 을 곱해야 한다(shot 이 scale·ox·oy 를 같이 준다).
+
+
+if (-not ('Jv.Ctl' -as [type])) {
+Add-Type -Namespace Jv -Name Ctl -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+[StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+public delegate bool EnumProc(IntPtr h, IntPtr p);
+[DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr p);
+[DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr parent, EnumProc cb, IntPtr p);
+[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextLength(IntPtr h);
+[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+[DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint c);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, System.UIntPtr e);
+[DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+'@
+}
+
+$script:WM_CLICK = 0x00F5
+$script:JvBasePath = 'C:\Users\admin\자비스에이전트\winbase.json'
+$script:JvMainTitle = '미래에셋증권'
+$script:JvDangerWords = @('업데이트', '종목 업데이트', '알림', '공지', '재시작', '다시 시작', '로그인', '인증', '만료')
+$script:JvKnownTitles = @('자비스 에이전트', 'Windows PowerShell', 'Windows 입력 환경', 'Gmail', 'Chrome',
+                         '미래에셋증권', '설정', 'Radeon', 'AnyDesk', 'OneDrive', 'Logi', 'Program Manager')
+
+# ── 기본 ─────────────────────────────────────────────────
+function JvText([IntPtr]$h) {
+  $n = [Jv.Ctl]::GetWindowTextLength($h)
+  if ($n -le 0) { return '' }
+  $sb = New-Object System.Text.StringBuilder ($n + 2)
+  [void][Jv.Ctl]::GetWindowText($h, $sb, $n + 2)
+  return $sb.ToString()
+}
+
+function JvClass([IntPtr]$h) {
+  $sb = New-Object System.Text.StringBuilder 256
+  [void][Jv.Ctl]::GetClassName($h, $sb, 256)
+  return $sb.ToString()
+}
+
+function JvRect([IntPtr]$h) {
+  $r = New-Object Jv.Ctl+RECT
+  [void][Jv.Ctl]::GetWindowRect($h, [ref]$r)
+  return @{ x = $r.Left; y = $r.Top; w = ($r.Right - $r.Left); h = ($r.Bottom - $r.Top) }
+}
+
+function JvKind([string]$cls) {
+  switch -regex ($cls) {
+    '^Button$' { return 'Button' }
+    '^Edit$|^RichEdit' { return 'Edit' }
+    '^Static$' { return 'Text' }
+    '^ComboBox' { return 'ComboBox' }
+    '^SysListView32$' { return 'List' }
+    '^SysTreeView32$' { return 'Tree' }
+    '^SysTabControl32' { return 'Tab' }
+    '^#32770$' { return 'Dialog' }
+    default { return 'Other' }
+  }
+}
+
+# ── 창 열거 ───────────────────────────────────────────────
+function JvTopWindows {
+  $list = New-Object System.Collections.Generic.List[object]
+  $cb = [Jv.Ctl+EnumProc]{
+    param($h, $p)
+    try {
+      $t = JvText $h
+      $r = JvRect $h
+      if (-not $t -and ($r.w -le 0 -or $r.h -le 0)) { return $true }
+      $pid2 = 0
+      [void][Jv.Ctl]::GetWindowThreadProcessId($h, [ref]$pid2)
+      $list.Add([pscustomobject]@{ h = $h; cls = (JvClass $h); text = $t; pid = [int]$pid2; rect = $r
+                                   vis = [Jv.Ctl]::IsWindowVisible($h); en = [Jv.Ctl]::IsWindowEnabled($h) })
+    } catch { }
+    return $true
+  }
+  [void][Jv.Ctl]::EnumWindows($cb, [IntPtr]::Zero)
+  return $list
+}
+
+function JvDirectChildren([IntPtr]$parent) {
+  $out = New-Object System.Collections.Generic.List[object]
+  $h = [Jv.Ctl]::GetWindow($parent, 5)      # GW_CHILD
+  while ($h -ne [IntPtr]::Zero) {
+    try {
+      $out.Add([pscustomobject]@{ h = $h; cls = (JvClass $h); text = (JvText $h); rect = (JvRect $h)
+                                  vis = [Jv.Ctl]::IsWindowVisible($h); en = [Jv.Ctl]::IsWindowEnabled($h) })
+    } catch { }
+    $h = [Jv.Ctl]::GetWindow($h, 2)          # GW_HWNDNEXT
+  }
+  return $out
+}
+
+# 자손 재귀(깊이 제한) — 형제 걷기 기반. EnumChildWindows+재귀는 3만 개에서 30초 걸린다.
+function JvDescendants([IntPtr]$parent, [int]$maxDepth = 3) {
+  $out = New-Object System.Collections.Generic.List[object]
+  function _walk([IntPtr]$p, [int]$d) {
+    foreach ($c in (JvDirectChildren $p)) {
+      $c | Add-Member -NotePropertyName depth -NotePropertyValue $d -Force
+      $out.Add($c)
+      if ($d -lt $maxDepth) { _walk $c.h ($d + 1) }
+    }
+  }
+  if ($maxDepth -ge 1) { _walk $parent 1 }
+  return $out
+}
+
+# 글자 포함 여부 — -like 는 '[' ']' 를 와일드카드로 먹어서 제목에 대괄호가 있으면 엉뚱한 창이 잡힌다(2026-12-01 실측).
+function JvHas([string]$hay, [string]$needle) {
+  if (-not $needle) { return $false }
+  if (-not $hay) { return $false }
+  return ($hay.IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0)
+}
+
+function JvFindWin([string]$like) {
+  if (-not $like) { return $null }
+  $all = @(JvTopWindows)
+  $hit = $all | Where-Object { $_.vis -and (JvHas $_.text $like) } | Select-Object -First 1
+  if (-not $hit) { $hit = $all | Where-Object { JvHas $_.text $like } | Select-Object -First 1 }
+  return $hit
+}
+
+# 글자로 창을 못 찾으면 자식 창(대화상자)에서도 찾는다 — 카이로스의 주문/확인 창은 MDI 자식이다
+function JvFindWinDeep([string]$like) {
+  $w = JvFindWin $like
+  if ($w) { return $w }
+  $main = JvFindWin $script:JvMainTitle
+  if (-not $main) { return $null }
+  foreach ($c in (JvDescendants $main.h 3)) {
+    if ($c.vis -and (JvHas $c.text $like)) {
+      return [pscustomobject]@{ h = $c.h; cls = $c.cls; text = $c.text; pid = $main.pid; rect = $c.rect; vis = $true; en = $c.en }
+    }
+  }
+  return $null
+}
+
+# ── 화면 ─────────────────────────────────────────────────
+function JvScreenRect {
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  return @{ x = $b.X; y = $b.Y; w = $b.Width; h = $b.Height }
+}
+
+function JvGrab([int]$x, [int]$y, [int]$w, [int]$h) {
+  $bmp = New-Object System.Drawing.Bitmap($w, $h)
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($x, $y, 0, 0, (New-Object System.Drawing.Size($w, $h)))
+  $g.Dispose()
+  return $bmp
+}
+
+function JvDiffPct($a, $b) {
+  if ($null -eq $a -or $null -eq $b) { return 0 }
+  if ($a.Width -ne $b.Width -or $a.Height -ne $b.Height) { return 100 }
+  $n = 0; $ch = 0
+  for ($yy = 0; $yy -lt $a.Height; $yy += 4) {
+    for ($xx = 0; $xx -lt $a.Width; $xx += 4) {
+      $c1 = $a.GetPixel($xx, $yy); $c2 = $b.GetPixel($xx, $yy)
+      $dd = [Math]::Abs($c1.R - $c2.R) + [Math]::Abs($c1.G - $c2.G) + [Math]::Abs($c1.B - $c2.B)
+      $n++
+      if ($dd -gt 90) { $ch++ }
+    }
+  }
+  if ($n -eq 0) { return 0 }
+  return [Math]::Round(100.0 * $ch / $n, 1)
+}
+
+# ── 기본 창 목록(안전 기준선) ─────────────────────────────
+function JvSig($w) {
+  $t = ([string]$w.text -replace '\s+', ' ').Trim()
+  return ([string]$w.cls + '|' + $t)
+}
+
+function JvSnapshot {
+  $rows = New-Object System.Collections.Generic.List[object]
+  foreach ($w in (JvTopWindows)) {
+    if (-not $w.vis) { continue }
+    $rows.Add([pscustomobject]@{ cls = $w.cls; text = $w.text; rect = $w.rect; h = $w.h; level = 'top' })
+  }
+  $main = JvFindWin $script:JvMainTitle
+  if ($main) {
+    foreach ($c in (JvDescendants $main.h 2)) {
+      if (-not $c.vis) { continue }
+      $rows.Add([pscustomobject]@{ cls = $c.cls; text = $c.text; rect = $c.rect; h = $c.h; level = 'child' })
+    }
+  }
+  return $rows
+}
+
+function JvLearnBaseline {
+  $rows = @(JvSnapshot)
+  $sigs = @($rows | ForEach-Object { JvSig $_ } | Sort-Object -Unique)
+  $obj = [pscustomobject]@{ at = (Get-Date).ToString('o'); count = $sigs.Count; sigs = $sigs }
+  $dir = Split-Path -Parent $script:JvBasePath
+  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+  [System.IO.File]::WriteAllText($script:JvBasePath, ($obj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+  return $obj
+}
+
+function JvLoadBaseline {
+  if (Test-Path $script:JvBasePath) {
+    try { return (Get-Content -Raw -Encoding UTF8 $script:JvBasePath | ConvertFrom-Json) } catch { }
+  }
+  return (JvLearnBaseline)
+}
+
+# ── 팝업 감시 (누르기 전) ─────────────────────────────────
+function JvPopupCheck {
+  $base = JvLoadBaseline
+  $known = @{}
+  foreach ($s in @($base.sigs)) { $known[[string]$s] = $true }
+  $scr = JvScreenRect
+  $qx = $scr.x + [int]($scr.w * 0.75)
+  $qy = $scr.y + [int]($scr.h * 0.5)
+  $found = New-Object System.Collections.Generic.List[object]
+  foreach ($w in (JvSnapshot)) {
+    if ($known.ContainsKey((JvSig $w))) { continue }
+    $t = [string]$w.text
+    $isDanger = $false; $why = ''
+    foreach ($dw in $script:JvDangerWords) {
+      if ($t -and $t.Contains($dw)) { $isDanger = $true; $why = '단어:' + $dw; break }
+    }
+    if (-not $isDanger) {
+      $inQuad = ($w.rect.x -ge $qx) -and ($w.rect.y -ge $qy)
+      if ($inQuad) {
+        $kn = $false
+        foreach ($k in $script:JvKnownTitles) { if ($t -and $t.Contains($k)) { $kn = $true; break } }
+        if (-not $kn) { $isDanger = $true; $why = '오른쪽 아래 새 창' }
+      }
+    }
+    if (-not $isDanger) { continue }
+    $found.Add([pscustomobject]@{ h = [string]$w.h; cls = $w.cls; text = $t; why = $why; level = $w.level
+                                  rect = @($w.rect.x, $w.rect.y, $w.rect.w, $w.rect.h) })
+    if ($found.Count -ge 8) { break }
+  }
+  # 주의: @($genericList) 는 이 PowerShell(5.1.26100)에서 ArgumentException 을 던진다. ToArray() 를 쓴다.
+  return @{ ok = ($found.Count -eq 0); popups = $found.ToArray() }
+}
+
+# ── 위험 구역 (오른쪽 아래 15%×15%) ───────────────────────
+function JvCornerCheck([int]$x, [int]$y) {
+  $mon = $null
+  foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
+    $b = $s.Bounds
+    if ($x -ge $b.X -and $x -lt ($b.X + $b.Width) -and $y -ge $b.Y -and $y -lt ($b.Y + $b.Height)) { $mon = $b; break }
+  }
+  if (-not $mon) { $mon = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds }
+  $cx = $mon.X + [int]($mon.Width * 0.85)
+  $cy = $mon.Y + [int]($mon.Height * 0.85)
+  return @{ hit = (($x -ge $cx) -and ($y -ge $cy)); x1 = $cx; y1 = $cy }
+}
+
+# ── 누른 뒤 감시 ──────────────────────────────────────────
+function JvSpot([int]$x, [int]$y, [int]$w = 240, [int]$h = 120) {
+  $scr = JvScreenRect
+  $bx = [Math]::Max($scr.x, $x - [int]($w / 2))
+  $by = [Math]::Max($scr.y, $y - [int]($h / 2))
+  $bw = [Math]::Min($w, $scr.x + $scr.w - $bx)
+  $bh = [Math]::Min($h, $scr.y + $scr.h - $by)
+  if ($bw -lt 8 -or $bh -lt 8) { return $null }
+  return (JvGrab $bx $by $bw $bh)
+}
+
+function JvAfterCheck($before, [int]$x, [int]$y, $popBefore) {
+  Start-Sleep -Milliseconds 450
+  $after = JvSpot $x $y
+  $diff = JvDiffPct $before $after
+  if ($after) { $after.Dispose() }
+  $reasons = New-Object System.Collections.Generic.List[string]
+  if ($diff -ge 20) { $reasons.Add('화면크게바뀜 ' + $diff + '%') }
+  if (-not (JvFindWin $script:JvMainTitle)) { $reasons.Add('미래에셋증권 창 사라짐') }
+  $newOnes = @()
+  $pc = JvPopupCheck
+  if (-not $pc.ok) {
+    $beforeSigs = @()
+    if ($popBefore -and $popBefore.popups) { $beforeSigs = @($popBefore.popups | ForEach-Object { ([string]$_.cls + '|' + ([string]$_.text -replace '\s+', ' ').Trim()) }) }
+    foreach ($p in $pc.popups) {
+      $sig = ([string]$p.cls + '|' + ([string]$p.text -replace '\s+', ' ').Trim())
+      if ($beforeSigs -notcontains $sig) { $newOnes += $p; $reasons.Add('새 창:' + $p.text) }
+    }
+  }
+  return @{ afterDanger = ($reasons.Count -gt 0); diffPct = $diff; why = @($reasons); popups = @($newOnes) }
+}
+
+# ── 찾기 ─────────────────────────────────────────────────
+function JvUiaFind([IntPtr]$hwnd, [string]$text, [int]$max = 40) {
+  $out = New-Object System.Collections.Generic.List[object]
+  try { Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction Stop } catch { return $out }
+  try {
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+    if (-not $root) { return $out }
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    foreach ($e in $all) {
+      $nm = ''
+      try { $nm = $e.Current.Name } catch { }
+      if (-not $nm) { continue }
+      if ($text -and ($nm.IndexOf($text, [StringComparison]::OrdinalIgnoreCase) -lt 0)) { continue }
+      $r = $null
+      try { $r = $e.Current.BoundingRectangle } catch { }
+      if (-not $r -or $r.Width -le 0) { continue }
+      $pats = @()
+      try { foreach ($p in $e.GetSupportedPatterns()) { $pats += ($p.ProgrammaticName -replace 'PatternIdentifiers\.', '' -replace 'Pattern$', '') } } catch { }
+      $out.Add([pscustomobject]@{
+        src = 'uia'; text = $nm; cls = $e.Current.ClassName
+        type = ($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.', '')
+        hwnd = [string]$e.Current.NativeWindowHandle
+        rect = @([int]$r.X, [int]$r.Y, [int]$r.Width, [int]$r.Height)
+        center = @([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+        patterns = @($pats); el = $e
+      })
+      if ($out.Count -ge $max) { break }
+    }
+  } catch { }
+  return $out
+}
+
+function JvChildFind([IntPtr]$main, [string]$text, [int]$depth = 4, [int]$max = 60) {
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($c in (JvDescendants $main $depth)) {
+    if (-not $c.vis) { continue }
+    $t = [string]$c.text
+    if ($text -and ($t.IndexOf($text, [StringComparison]::OrdinalIgnoreCase) -lt 0)) { continue }
+    $out.Add([pscustomobject]@{
+      src = 'child'; text = $t; cls = $c.cls; type = (JvKind $c.cls); hwnd = [string]$c.h
+      rect = @($c.rect.x, $c.rect.y, $c.rect.w, $c.rect.h)
+      center = @([int]($c.rect.x + $c.rect.w / 2), [int]($c.rect.y + $c.rect.h / 2))
+      patterns = @(); el = $null
+    })
+    if ($out.Count -ge $max) { break }
+  }
+  return $out
+}
+
+# 글자 없는 버튼(카이로스는 전부 owner-draw 라 글자가 없다) — 모양으로 후보를 모은다
+function JvButtonCandidates([IntPtr]$win, [int]$max = 60) {
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($c in (JvDescendants $win 5)) {
+    if (-not $c.vis -or -not $c.en) { continue }
+    if ($c.text) { continue }
+    if ($c.cls -notmatch 'AfxWnd110|Button') { continue }
+    if ($c.rect.w -lt 26 -or $c.rect.w -gt 200) { continue }
+    if ($c.rect.h -lt 16 -or $c.rect.h -gt 60) { continue }
+    $out.Add([pscustomobject]@{
+      src = 'shape'; text = ''; cls = $c.cls; type = (JvKind $c.cls); hwnd = [string]$c.h
+      rect = @($c.rect.x, $c.rect.y, $c.rect.w, $c.rect.h)
+      center = @([int]($c.rect.x + $c.rect.w / 2), [int]($c.rect.y + $c.rect.h / 2))
+      patterns = @(); el = $null
+    })
+    if ($out.Count -ge $max) { break }
+  }
+  return $out
+}
+
+function JvFind($a) {
+  $title = ''
+  if ($a -and $a.title) { $title = [string]$a.title }
+  $text = ''
+  if ($a -and $a.text) { $text = [string]$a.text }
+  $max = 40
+  if ($a -and $a.max) { $max = [int]$a.max }
+  $withButtons = ($a -and $a.buttons)
+  $win = JvFindWinDeep $title
+  $pc = JvPopupCheck
+  if (-not $win) {
+    return @{ ok = $false; why = ("'{0}' 가 들어간 창을 못 찾았습니다." -f $title); count = 0; controls = @(); popups = @($pc.popups) }
+  }
+  $items = @()
+  if ($text) {
+    $items = @(JvUiaFind $win.h $text $max) + @(JvChildFind $win.h $text 4 $max)
+  } else {
+    $items = @(JvUiaFind $win.h '' $max)
+    if ($withButtons) { $items += @(JvButtonCandidates $win.h $max) }
+  }
+  $clean = @()
+  $i = 0
+  foreach ($it in $items) {
+    $i++
+    $clean += @{ i = $i; src = $it.src; type = $it.type; text = $it.text; cls = $it.cls; hwnd = $it.hwnd
+                 rect = $it.rect; center = $it.center; patterns = @($it.patterns) }
+  }
+  return @{ ok = $true; window = @{ title = $win.text; hwnd = [string]$win.h; cls = $win.cls
+                                   rect = @($win.rect.x, $win.rect.y, $win.rect.w, $win.rect.h) }
+           count = $clean.Count; controls = $clean; popups = @($pc.popups) }
+}
+
+# ── 누르기 ───────────────────────────────────────────────
+function JvPress($a) {
+  $title = ''
+  if ($a -and $a.title) { $title = [string]$a.title }
+  $want = ''
+  if ($a -and $a.text) { $want = [string]$a.text }
+  $hwndWant = ''
+  if ($a -and $a.hwnd) { $hwndWant = [string]$a.hwnd }
+  $exact = $true
+  if ($a -and $null -ne $a.exact) { $exact = [bool]$a.exact }
+  $allowCorner = ($a -and $a.allowCorner)
+  $win = JvFindWinDeep $title
+  if (-not $win) { return @{ exit = 1; ok = $false; why = ("'{0}' 창을 못 찾았습니다." -f $title) } }
+
+  # 대상 고르기
+  $target = $null
+  if ($hwndWant) {
+    $h = [IntPtr][int64]$hwndWant
+    $r = JvRect $h
+    $target = @{ src = 'hwnd'; text = (JvText $h); cls = (JvClass $h); hwnd = $hwndWant
+                 rect = @($r.x, $r.y, $r.w, $r.h); center = @([int]($r.x + $r.w / 2), [int]($r.y + $r.h / 2)); el = $null }
+    if ($want -and ($exact -and $target.text.Trim() -ne $want.Trim() -or (-not $exact) -and -not $target.text.Contains($want))) {
+      return @{ exit = 6; ok = $false; why = ('누르지 않았습니다. 핸들 {0} 의 글자가 "{1}" 인데 기대값은 "{2}" 입니다.' -f $hwndWant, $target.text, $want) }
+    }
+  } else {
+    $found = @(JvUiaFind $win.h $want 40) + @(JvChildFind $win.h $want 4 40)
+    if ($found.Count -eq 0) {
+      return @{ exit = 6; ok = $false; why = ('"{0}" 글자를 가진 컨트롤을 못 찾아 누르지 않았습니다(카이로스 버튼은 글자가 없어 모양으로 찾아야 합니다 — find 의 buttons:true).' -f $want) }
+    }
+    $pick = $found | Where-Object { $_.text.Trim() -eq $want.Trim() } | Select-Object -First 1
+    if (-not $pick) {
+      if ($exact) {
+        return @{ exit = 6; ok = $false; why = ('글자가 정확히 "{0}" 인 컨트롤이 없어 누르지 않았습니다. 비슷한 것: {1}' -f $want, (($found | ForEach-Object { '"' + $_.text + '"' }) -join ', ')) }
+      }
+      $pick = $found[0]
+    }
+    $target = $pick
+  }
+
+  $x = [int]$target.center[0]; $y = [int]$target.center[1]
+  $c = JvCornerCheck $x $y
+  if ($c.hit -and -not $allowCorner) {
+    return @{ exit = 8; ok = $false; x = $x; y = $y; why = ('대상이 오른쪽 아래 모서리 구역({0},{1} 부터)이라 누르지 않았습니다. 필요하면 allowCorner:true.' -f $c.x1, $c.y1) }
+  }
+  $pc = JvPopupCheck
+  if (-not $pc.ok) {
+    return @{ exit = 7; ok = $false; x = $x; y = $y; why = '팝업이 떠 있어 누르지 않았습니다.'; popups = @($pc.popups) }
+  }
+
+  $before = JvSpot $x $y
+  $method = ''
+  if ($target.el) {
+    try {
+      $ip = $target.el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+      if ($ip) { $ip.Invoke(); $method = 'uia-invoke' }
+    } catch { }
+  }
+  # BM_CLICK 은 진짜 Button 클래스에만 — 카이로스의 AfxWnd110(owner-draw)에는 먹지 않아서
+  # 보냈다고 성공으로 착각하게 된다. 그런 컨트롤은 실제 마우스 클릭으로 간다.
+  if (-not $method -and $target.hwnd -and $target.hwnd -ne '0' -and ([string]$target.cls -match '^Button$')) {
+    try {
+      [void][Jv.Ctl]::SendMessage([IntPtr][int64]$target.hwnd, $script:WM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero)
+      $method = 'bm-click'
+    } catch { }
+  }
+  if (-not $method) {
+    [void][Jv.Ctl]::SetCursorPos($x, $y)
+    Start-Sleep -Milliseconds 150
+    [Jv.Ctl]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 50
+    [Jv.Ctl]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    $method = 'mouse'
+  }
+  $after = JvAfterCheck $before $x $y $pc
+  if ($before) { $before.Dispose() }
+  return @{ exit = 0; ok = $true; method = $method; x = $x; y = $y
+            target = @{ text = $target.text; cls = $target.cls; hwnd = $target.hwnd; rect = $target.rect }
+            afterDanger = $after.afterDanger; diffPct = $after.diffPct; why = @($after.why); popups = @($after.popups) }
+}
+
+# 캡처 그림 좌표 → 화면 좌표 (배율 보정)
+#   srcW        캡처 그림의 가로 픽셀 수 (보통 2924 처럼 줄어든 값)
+#   srcScreenW  그 그림이 담고 있는 화면 폭(화면 좌표계). 생략하면 주화면 폭(SM_CXSCREEN)
+#   srcH, srcScreenH  세로도 같은 방식(생략하면 가로 배율을 그대로 쓴다)
+#   ox, oy      그림이 시작하는 화면 좌표(창 캡처면 그 창의 왼쪽 위). 생략하면 0
+#   srcW 가 없으면 보정 없이 1:1 (하위 호환)
+function JvSrcToScreen($a) {
+  $x = [int]$a.x; $y = [int]$a.y
+  if (-not ($a -and $a.srcW)) { return @{ x = $x; y = $y; scale = 1.0; scaled = $false } }
+  $srcW = [double]$a.srcW
+  if ($srcW -le 0) { return @{ x = $x; y = $y; scale = 1.0; scaled = $false } }
+  $screenW = [double][Jv.Ctl]::GetSystemMetrics(0)
+  if ($a.srcScreenW) { $screenW = [double]$a.srcScreenW }
+  $f = $screenW / $srcW
+  if ($a.srcH) {
+    $screenH = [double][Jv.Ctl]::GetSystemMetrics(1)
+    if ($a.srcScreenH) { $screenH = [double]$a.srcScreenH }
+    $fy = $screenH / [double]$a.srcH
+  } else { $fy = $f }
+  $ox = 0; $oy = 0
+  if ($null -ne $a.ox) { $ox = [double]$a.ox }
+  if ($null -ne $a.oy) { $oy = [double]$a.oy }
+  return @{ x = [int][Math]::Round($ox + $x * $f); y = [int][Math]::Round($oy + $y * $fy); scale = [Math]::Round($f, 4); scaled = $true }
+}
+
+# ── 좌표 클릭 (안전장치 포함) ─────────────────────────────
+function JvClick($a) {
+  $sc = JvSrcToScreen $a
+  $x = [int]$sc.x; $y = [int]$sc.y
+  $allowCorner = ($a -and $a.allowCorner)
+  $noGuard = ($a -and $a.noGuard)
+  $double = ($a -and $a.double)
+  $c = JvCornerCheck $x $y
+  if ($c.hit -and -not $allowCorner) {
+    return @{ exit = 8; ok = $false; x = $x; y = $y; why = ('오른쪽 아래 모서리 구역({0},{1} 부터)이라 누르지 않았습니다. 필요하면 allowCorner:true.' -f $c.x1, $c.y1) }
+  }
+  $pc = @{ ok = $true; popups = @() }
+  if (-not $noGuard) {
+    $pc = JvPopupCheck
+    if (-not $pc.ok) {
+      return @{ exit = 7; ok = $false; x = $x; y = $y; why = '팝업이 떠 있어 누르지 않았습니다.'; popups = @($pc.popups) }
+    }
+  }
+  $before = JvSpot $x $y
+  [void][Jv.Ctl]::SetCursorPos($x, $y)
+  Start-Sleep -Milliseconds 150
+  [Jv.Ctl]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+  Start-Sleep -Milliseconds 50
+  [Jv.Ctl]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+  $n = 1
+  if ($double) {
+    Start-Sleep -Milliseconds 90
+    [Jv.Ctl]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 50
+    [Jv.Ctl]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+    $n = 2
+  }
+  $after = JvAfterCheck $before $x $y $pc
+  if ($before) { $before.Dispose() }
+  return @{ exit = 0; ok = $true; x = $x; y = $y; clicks = $n
+            afterDanger = $after.afterDanger; diffPct = $after.diffPct; why = @($after.why); popups = @($after.popups) }
+}
+
+
 function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
 function Step($n, $msg) { Write-Host ("[{0}] {1}" -f $n, $msg) -ForegroundColor Cyan }
 
@@ -83,6 +635,15 @@ function J-Esc([string]$s) {
 }
 
 # JSON 문자열 하나 — 따옴표·역슬래시·줄바꿈·제어문자를 안전하게
+# afterDanger 결과를 한 줄 JSON 으로 — 메인이 이 줄을 보고 즉시 멈출지 판단한다
+function New-AfterJson($af) {
+  $why = @()
+  foreach ($w in @($af.why)) { $why += (J-Str ([string]$w)) }
+  $pp = @()
+  foreach ($p in @($af.popups)) { $pp += ('{"text":' + (J-Str ([string]$p.text)) + ',"cls":' + (J-Str ([string]$p.cls)) + ',"why":' + (J-Str ([string]$p.why)) + '}') }
+  return ('{"afterDanger":' + $(if ($af.afterDanger) { 'true' } else { 'false' }) + ',"diffPct":' + $af.diffPct + ',"why":[' + ($why -join ',') + '],"popups":[' + ($pp -join ',') + ']}')
+}
+
 function J-Str([string]$s) {
   if ($null -eq $s) { return '""' }
   $sb = New-Object System.Text.StringBuilder
@@ -217,10 +778,11 @@ function ConvertTo-Jpeg($bmp, [int]$maxEdge, [int]$quality) {
 
 function Find-Window([string]$like) {
   if (-not $like) { return $null }
-  $all = @(Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle } | Sort-Object -Property MainWindowTitle -Unique)
-  $hit = $all | Where-Object { $_.MainWindowTitle -like "*$like*" } | Select-Object -First 1
-  if (-not $hit) { return $null }
-  return @{ h = $hit.MainWindowHandle; title = $hit.MainWindowTitle; pid = $hit.Id }
+  # EnumWindows 로 찾는다 — Get-Process 의 MainWindowTitle 은 카이로스에서 숨은 대화상자를 주 창으로 잡아
+  # '미래에셋증권' 창을 아예 못 찾았다(2026-12-01 실측). 자식 창(주문·확인 창)도 이어서 본다.
+  $w = JvFindWinDeep $like
+  if (-not $w) { return $null }
+  return @{ h = $w.h; title = $w.text; pid = $w.pid }
 }
 
 function Get-WindowRect($h) {
@@ -259,6 +821,9 @@ function New-ShotFromRect($rect, [string]$tag, [int]$max, [int]$quality, [int]$m
     $jpg = ConvertTo-Jpeg $bmp $me $q
   }
   $bmp.Dispose()
+  # scale = 이 그림 1픽셀이 화면 몇 픽셀인가(화면 폭 / 그림 폭). 용량 때문에 줄여 왔으면 1 보다 크다.
+  $scale = 1.0
+  if ($jpg.w -gt 0) { $scale = [Math]::Round([double]$rect.w / [double]$jpg.w, 5) }
   return @{
     tag      = $tag
     notFound = $false
@@ -268,6 +833,11 @@ function New-ShotFromRect($rect, [string]$tag, [int]$max, [int]$quality, [int]$m
     bytes    = $jpg.bytes.Length
     quality  = $q
     black    = $black
+    ox       = [int]$rect.x
+    oy       = [int]$rect.y
+    srcW     = [int]$rect.w
+    srcH     = [int]$rect.h
+    scale    = $scale
     note     = $(if ($black) { '화면이 거의 검게 나왔습니다(관리자 권한 창·보호된 창·GPU 화면).' } else { '' })
   }
 }
@@ -443,7 +1013,7 @@ function Send-Result([string]$id, [string]$kind, $res, $shots, [string]$note) {
       continue
     }
     [void](Send-B64Parts $id ('s' + $idx) ([string]$s.b64))
-    $items += ('{"tag":"' + (J-Esc $s.tag) + '","w":' + $s.w + ',"h":' + $s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false}')
+    $items += ('{"tag":"' + (J-Esc $s.tag) + '","w":' + $s.w + ',"h":' + $s.h + ',"len":' + ([string]$s.b64).Length + ',"scale":' + [string]$s.scale + ',"notFound":false}')
   }
   $q = @{ id = $id; shots = ('[' + ($items -join ',') + ']') }
   if ($note) { $q.note = $note }
@@ -463,7 +1033,8 @@ function Send-Put([string]$id, [string]$kind, $res, $shots, [string]$note) {
       $items += ('{"tag":' + (J-Str $s.tag) + ',"w":0,"h":0,"notFound":true}')
       continue
     }
-    $items += ('{"tag":' + (J-Str $s.tag) + ',"w":' + $s.w + ',"h":' + $s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false,"b64":"' + $s.b64 + '"}')
+    $extra = ',"ox":' + [int]$s.ox + ',"oy":' + [int]$s.oy + ',"srcW":' + [int]$s.srcW + ',"srcH":' + [int]$s.srcH + ',"scale":' + [string]$s.scale
+    $items += ('{"tag":' + (J-Str $s.tag) + ',"w":' + $s.w + ',"h":' + $s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false' + $extra + ',"b64":"' + $s.b64 + '"}')
   }
   $body = '{"id":' + (J-Str $id) + ',"kind":' + (J-Str $kind) + ',"exit":' + [int]$res.exit + ',"dur":' + [int]$res.sec + ',"at":' + (J-Str (Get-Date).ToString('o')) + ',"out":' + (J-Str $out) + ',"err":' + (J-Str $err) + ',"note":' + (J-Str $note) + ',"shots":[' + ($items -join ',') + ']}'
   $base = [string]$script:Cfg.endpoint
@@ -563,8 +1134,8 @@ function Invoke-CmdCore([string]$kind, $a) {
       Write-Log ('창 앞으로: ' + $win.title)
     }
     'move' {
-      $x = 0; $y = 0
-      if ($a) { $x = [int]$a.x; $y = [int]$a.y }
+      $sc = JvSrcToScreen $a
+      $x = [int]$sc.x; $y = [int]$sc.y
       $r = Get-ScreenRect 0
       if ($x -lt $r.x -or $x -ge ($r.x + $r.w) -or $y -lt $r.y -or $y -ge ($r.y + $r.h)) {
         $res.exit = 4
@@ -579,8 +1150,8 @@ function Invoke-CmdCore([string]$kind, $a) {
     }
     'click' {
       if (-not $script:Cfg.mouse.enabled) { $res.exit = 5; $res.out = 'config.json 에서 마우스 제어를 꺼 두었습니다(mouse.enabled=false).'; break }
-      $x = 0; $y = 0
-      if ($a) { $x = [int]$a.x; $y = [int]$a.y }
+      $sc = JvSrcToScreen $a
+      $x = [int]$sc.x; $y = [int]$sc.y
       $r = Get-ScreenRect 0
       if ($x -lt $r.x -or $x -ge ($r.x + $r.w) -or $y -lt $r.y -or $y -ge ($r.y + $r.h)) {
         $res.exit = 4; $res.out = ("화면 밖 좌표입니다: {0},{1}" -f $x, $y); break
@@ -594,6 +1165,26 @@ function Invoke-CmdCore([string]$kind, $a) {
         Write-Log ("클릭 보류(창 불일치): {0},{1} / {2}" -f $x, $y, $atTitle)
         break
       }
+      # ── 안전장치 (2026-12-01 사장님 지시) ──
+      # ① 오른쪽 아래 모서리 15%×15% 는 기본 거부(allowCorner:true 로만 허용)
+      $cg = JvCornerCheck $x $y
+      if ($cg.hit -and -not ($a -and $a.allowCorner)) {
+        $res.exit = 8
+        $res.out = ("오른쪽 아래 모서리 구역({0},{1} 부터)이라 누르지 않았습니다. 정말 필요하면 allowCorner:true." -f $cg.x1, $cg.y1)
+        Write-Log ("클릭 보류(모서리): {0},{1}" -f $x, $y)
+        break
+      }
+      # ② 위험한 새 창(업데이트·종목·알림…)이 떠 있으면 거부
+      $pc = JvPopupCheck
+      if ((-not ($a -and $a.noGuard)) -and (-not $pc.ok)) {
+        $res.exit = 7
+        $lines = @('팝업이 떠 있어 누르지 않았습니다(창이 닫힌 뒤 다시 시도하세요):')
+        foreach ($p in $pc.popups) { $lines += (' · [' + $p.cls + '] "' + $p.text + '" ' + ($p.rect -join ',') + ' — ' + $p.why) }
+        $res.out = ($lines -join "`r`n")
+        Write-Log ('클릭 보류(팝업): ' + (($pc.popups | ForEach-Object { $_.text }) -join ' / '))
+        break
+      }
+      $before = JvSpot $x $y
       [void][Jv.Win]::SetCursorPos($x, $y)
       Start-Sleep -Milliseconds 150
       [Jv.Win]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
@@ -607,12 +1198,45 @@ function Invoke-CmdCore([string]$kind, $a) {
         [Jv.Win]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
         $clicks = 2
       }
-      Start-Sleep -Milliseconds 350
+      # ③ 누른 뒤 같은 자리 240x120 을 다시 찍어 비교 — 크게 바뀌었거나 카이로스 창이 사라졌으면 afterDanger
+      $af = JvAfterCheck $before $x $y $pc
+      if ($before) { $before.Dispose() }
       $cp = Get-CursorPoint
-      $res.out = ("{0},{1} 를 {2}번 눌렀습니다. 누른 지점 창: '{3}'. 커서 지금: {4},{5}" -f $x, $y, $clicks, $atTitle, $cp.x, $cp.y)
-      Write-Log ("클릭 {0}회: {1},{2} / 창 '{3}'" -f $clicks, $x, $y, $atTitle)
+      $scNote = ''
+      if ($sc.scaled) { $scNote = (' (그림 {0},{1} × 배율 {2} = 화면 {3},{4})' -f [int]$a.x, [int]$a.y, $sc.scale, $x, $y) }
+      $res.out = ("{0},{1} 를 {2}번 눌렀습니다{3}. 누른 지점 창: '{4}'. 커서 지금: {5},{6}" -f $x, $y, $clicks, $scNote, $atTitle, $cp.x, $cp.y)
+      $res.out = $res.out + "`r`n" + (New-AfterJson $af)
+      Write-Log ("클릭 {0}회: {1},{2} / 창 '{5}' / afterDanger {3} {4}%" -f $clicks, $x, $y, $af.afterDanger, $af.diffPct, $atTitle)
       if ($script:Cfg.mouse.shotBefore) { $shots += (Get-FullShot $a) }
       if ($script:Cfg.mouse.shotAfter) { $shots += (Get-FullShot $a) }
+    }
+    'find' {
+      # 글자로 컨트롤 찾기 — 창 제목(부분) + 컨트롤 글자(부분). 원래 화면 좌표를 돌려준다(보정 불필요).
+      $j = JvFind $a
+      $res.out = ($j | ConvertTo-Json -Depth 6 -Compress)
+      if (-not $j.ok) { $res.exit = 1 }
+      Write-Log ('find ' + $(if ($a) { [string]$a.title } else { '' }) + ' / ' + $(if ($a) { [string]$a.text } else { '' }) + ' → ' + [int]$j.count)
+    }
+    'press' {
+      # 찾은 컨트롤을 InvokePattern → BM_CLICK → 사각형 중앙 클릭 순으로 누른다. 글자가 다르면 exit 6.
+      $pr = JvPress $a
+      $res.exit = [int]$pr.exit
+      $res.out = ($pr | ConvertTo-Json -Depth 6 -Compress)
+      Write-Log ('press ' + $(if ($a) { [string]$a.title } else { '' }) + ' / ' + $(if ($a) { [string]$a.text } else { '' }) + ' → exit ' + [int]$pr.exit + ' ' + [string]$pr.method)
+    }
+    'winbase' {
+      # 기본 창 목록(안전 기준선) — 팝업 감시가 이것과 비교한다
+      $act = ''
+      if ($a -and $a.action) { $act = [string]$a.action }
+      if ($act -eq 'show') {
+        $bs = JvLoadBaseline
+        $res.out = ('기본 창 목록 ' + @($bs.sigs).Count + '개 (학습 ' + $bs.at + ')')
+        foreach ($sg in @($bs.sigs)) { $res.out = $res.out + "`r`n· " + $sg }
+      } else {
+        $bs = JvLearnBaseline
+        $res.out = ('기본 창 목록을 새로 기억했습니다 — ' + @($bs.sigs).Count + '개 · ' + $script:JvBasePath)
+        Write-Log ('winbase 학습 ' + @($bs.sigs).Count + '개')
+      }
     }
     'info' {
       $res.out = Get-InfoText
@@ -920,7 +1544,7 @@ function New-ResultJson([string]$id, [string]$kind, $res, $shots, [string]$note,
       $items.Add('{"tag":' + (J-Str $s.tag) + ',"w":0,"h":0,"notFound":true,"note":' + (J-Str $s.note) + '}')
       continue
     }
-    $items.Add('{"tag":' + (J-Str $s.tag) + ',"w":' + [int]$s.w + ',"h":' + [int]$s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false,"black":' + $(if ($s.black) { 'true' } else { 'false' }) + ',"note":' + (J-Str $s.note) + ',"b64":"' + $s.b64 + '"}')
+    $items.Add('{"tag":' + (J-Str $s.tag) + ',"w":' + [int]$s.w + ',"h":' + [int]$s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false,"black":' + $(if ($s.black) { 'true' } else { 'false' }) + ',"ox":' + [int]$s.ox + ',"oy":' + [int]$s.oy + ',"srcW":' + [int]$s.srcW + ',"srcH":' + [int]$s.srcH + ',"scale":' + [string]$s.scale + ',"note":' + (J-Str $s.note) + ',"b64":"' + $s.b64 + '"}')
   }
   return '{"ok":true,"id":' + (J-Str $id) + ',"kind":' + (J-Str $kind) + ',"exit":' + [int]$res.exit + ',"dur":' + [int]$res.sec + ',"ms":' + $ms + ',"at":' + (J-Str (Get-Date).ToString('o')) + ',"out":' + (J-Str $out) + ',"err":' + (J-Str $err) + ',"note":' + (J-Str $note) + ',"shots":[' + ($items -join ',') + ']}'
 }
@@ -1248,6 +1872,24 @@ function Start-Agent {
     if ($ctxTask) { Start-Sleep -Milliseconds 50 }
     else { Start-Sleep -Milliseconds ([int]($interval * 1000)) }
   }
+}
+
+# 시험 모드 — 명령 하나만 처리하고 결과를 표준출력으로 낸다(사람이 확인할 때·배선 시험용)
+if ($Cmd) {
+  $script:Cfg = Read-Config
+  $aa = $null
+  if ($ArgsFile) { try { $aa = (Get-Content -Raw -Encoding UTF8 $ArgsFile) | ConvertFrom-Json } catch { $aa = $null } }
+  elseif ($ArgsJson) { try { $aa = $ArgsJson | ConvertFrom-Json } catch { $aa = $null } }
+  $r = Invoke-CmdCore $Cmd $aa
+  $meta = @()
+  foreach ($sh in @($r.shots)) {
+    if (-not $sh) { continue }
+    if ($sh.notFound) { $meta += @{ tag = $sh.tag; notFound = $true; note = $sh.note }; continue }
+    $meta += @{ tag = $sh.tag; w = $sh.w; h = $sh.h; scale = $sh.scale; ox = $sh.ox; oy = $sh.oy; srcW = $sh.srcW; srcH = $sh.srcH; bytes = $sh.bytes; quality = $sh.quality }
+  }
+  $o = @{ exit = $r.res.exit; out = $r.res.out; err = $r.res.err; shots = $meta } | ConvertTo-Json -Depth 6 -Compress
+  [Console]::Out.Write($o)
+  return
 }
 
 if ($Install) { $b = Install-Bat; Say ('bat: ' + $b) Green; return }
