@@ -667,6 +667,55 @@ body.view .kbtn.main { display: none; }
       buttons: [{ title: '견적서 보기', link: link }]
     });
   }
+  /* 견적서 그림을 카카오 서버에 올려 주소를 받는다(uploadImage).
+     그러면 그림 파일이 그대로 카톡 안에 뜨는 카드로 갈 수 있다 — 글+링크가 아니라. */
+  function kakaoUpload(blob) {
+    if (!(window.Kakao && window.Kakao.Share && window.Kakao.Share.uploadImage)) {
+      return Promise.reject(new Error('no uploadImage'));
+    }
+    var f;
+    try { f = new File([blob], quoteName() + '.jpg', { type: 'image/jpeg' }); } catch (e) { return Promise.reject(e); }
+    return window.Kakao.Share.uploadImage({ file: f }).then(function (res) {
+      var o = res && res.infos && res.infos.original ? res.infos.original : null;
+      if (!o || !o.url) throw new Error('no url');
+      return o;
+    });
+  }
+  /* 올린 그림 주소로 그림 카드를 보낸다. 받는 사람은 카톡 안에서 견적서 그림을 그대로 본다. */
+  function kakaoQuoteImage(o) {
+    var url = docUrl();
+    var link = { mobileWebUrl: url, webUrl: url };
+    var who = $('who').value.trim();
+    if (who && !/님$/.test(who)) who += '님';
+    var sum = $('sum').textContent;
+    window.Kakao.Share.sendDefault({
+      objectType: 'feed',
+      content: {
+        title: '견적서 · PARIS STUDIO',
+        description: (who ? who + ' 요청하신 견적서입니다.' : '요청하신 견적서입니다.')
+          + (sum && sum !== '—' ? ' 합계 ' + sum : ''),
+        imageUrl: o.url,
+        imageWidth: o.width || 1753,
+        imageHeight: o.height || 2480,
+        link: link
+      },
+      buttons: [{ title: '견적서 보기', link: link }]
+    });
+  }
+  /* 그림 카톡으로 보내기 — 되는 길을 차례로 시도한다(올려서 그림 카드 → 글+링크) */
+  function sendToKakao(blob) {
+    function textFallback() {
+      try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return true; } catch (e) {}
+      return false;
+    }
+    kakaoUpload(blob).then(function (o) {
+      window.__lastKakaoImg = o;
+      kakaoQuoteImage(o);
+      msg('견적서 그림을 카카오톡으로 보냅니다. 보낼 분을 고르세요.');
+    })["catch"](function () {
+      if (!textFallback()) showImage(blob);
+    });
+  }
   function copyLink() {
     var u = docUrl();
     function fallback() {
@@ -686,6 +735,15 @@ body.view .kbtn.main { display: none; }
     }
     fallback();
   }
+  /* 견적서 그림 만들기 — PDF→JPG(고화질), 안 되면 직접 그린 PNG */
+  async function withBlob() {
+    var pdf = null, blob = null;
+    try { pdf = await buildPdf(); } catch (e) { pdf = null; }
+    if (pdf) { try { blob = await pdfToJpeg(pdf); } catch (e) { blob = null; } }
+    if (!blob) { try { blob = await buildImage(); } catch (e) { blob = null; } }
+    return blob;
+  }
+  window.__withBlob = withBlob;
   function showImage(blob, note) {
     var pic = $('vpic');
     try { pic.src = URL.createObjectURL(blob); } catch (e) {
@@ -705,11 +763,17 @@ body.view .kbtn.main { display: none; }
     if (pic.src && pic.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(pic.src); } catch (e) {} pic.removeAttribute('src'); }
   });
   $('vcopy').addEventListener('click', copyLink);
+  /* 저장 화면에서 바로 그림 카드로 보내기 — 이미 만든 그림이 있으면 다시 만들지 않는다 */
   $('vkakao').addEventListener('click', function () {
-    if (kakaoReady()) { try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {} }
-    loadKakao(function (ok) {
-      if (ok) { try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {} }
-      copyLink();
+    var btn = $('vkakao');
+    btn.disabled = true;
+    withBlob().then(function (blob) {
+      btn.disabled = false;
+      if (!blob) { msg('이미지를 만들지 못했어요.'); return; }
+      if (kakaoReady()) { sendToKakao(blob); return; }
+      loadKakao(function (ok) {
+        if (ok) sendToKakao(blob); else showImage(blob, '그림을 길게 눌러 저장한 뒤 카카오톡에 보내 주세요.');
+      });
     });
   });
 
@@ -759,8 +823,10 @@ body.view .kbtn.main { display: none; }
         if (e && e.name === 'AbortError') { msg(''); return; }
       }
     }
-    /* 공유 시트가 막힌 기기(갤럭시 카톡 인앱) — 사진을 화면에 띄워 길게 눌러 저장하게 한다.
-       아래 버튼으로 카톡 글+링크도 바로 보낼 수 있다. */
+    /* 공유 시트가 막힌 기기(갤럭시 카톡 인앱) — 그림을 카카오 서버에 올려 그림 카드로 보낸다.
+       그것도 막히면 그림을 화면에 띄워 저장하게 한다. */
+    if (IS_ANDROID && kakaoReady()) { sendToKakao(blob); return; }
+    if (IS_ANDROID) { loadKakao(function (ok) { if (ok) sendToKakao(blob); else showImage(blob); }); return; }
     showImage(blob);
   });
 
