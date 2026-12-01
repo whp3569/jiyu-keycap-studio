@@ -196,6 +196,9 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
   font:inherit;font-size:11.5px;font-weight:800;padding:0 3px;font-variant-numeric:tabular-nums}
 .lots-sel select:disabled{opacity:.55;background:#F2F4F7;color:#98A2B3}
 .lots.collapsed .lots-body,.lots.collapsed .lots-note,.lots.collapsed .lots-why{display:none}
+/* 안내 문구는 접어도 남긴다 — 도구를 끈 화면에서도 같은 문장이 보여야 한다 */
+/* 법적 방어 한 줄 — 모든 페이지가 같은 문장(assets/ps/legal.js)을 쓴다. 작은 회색, 눈에 띄지 않게. */
+.lots-legal{font-size:9px;color:#B0B7C1;margin:5px 0 0;line-height:1.4;text-align:center;letter-spacing:-.2px}
 .lots-why{font-size:9.5px;color:#98A2B3;margin:0 0 3px;line-height:1.4;text-align:right;letter-spacing:-.2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 높이 고정 — 3칸(22px×3) + 기준선(19px). 직접 선택으로 줄이 늘면 안에서만 스크롤한다. */
@@ -468,6 +471,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         <div id="lotsbuy"></div>
       </div>
       <p class="lots-note" id="lotsnote"></p>
+      <p class="lots-legal" id="lotslegal"></p>
     </div>
 
     <div class="man">
@@ -504,6 +508,7 @@ import { num, decOf, dec4, sgn, isoMs, kstHHMM, agoText, todayKst, setText, setH
 import { createLevels } from '../assets/pos/levels.js';
 import { createSignal } from '../assets/pos/signal.js';
 import { createPubDocs } from '../assets/pos/pubdocs.js';
+import { DISCLAIMER } from '../assets/ps/legal.js';
 import { mount as shareMount } from '../assets/ps/share.js';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
@@ -671,6 +676,7 @@ function setSel(t, push) {
   loadManualAll();
   loadLocalPos();
   lotLoadCfg();
+  try { setText($('lotslegal'), DISCLAIMER); } catch (e) {}
   for (const kk of Object.keys(T)) { try { const v = Number(localStorage.getItem('ps_lotmin_' + kk)); if (v > 0) LOT_LAST[kk] = v; } catch (e) {} }
   on('lotson', 'change', (e) => { lotCfg.on = !!e.target.checked; lotSaveCfg(); paintLots(); });
   on('lotmode', 'change', () => {
@@ -2130,6 +2136,9 @@ function lotFeatures(k) {
     lots: rows.length, lotMax: maxs(rows), lotSum: sums(rows),
     sellN: sells.length, buyN: buys.length, sellSum: sums(sells), buySum: sums(buys),
     sellMax: maxs(sells), buyMax: maxs(buys),
+    /* 위(매도) 물량 비중 / 아래(매수) 물량 비중 — 방향을 말하지 않고 '어느 쪽에 물량이 많은지'만 남긴다 */
+    sellShare: (sums(sells) + sums(buys)) > 0 ? +(sums(sells) / (sums(sells) + sums(buys))).toFixed(4) : 0,
+    buyShare: (sums(sells) + sums(buys)) > 0 ? +(sums(buys) / (sums(sells) + sums(buys))).toFixed(4) : 0,
     mode: lotCfg.mode, min: Number(lotCfg.mode === 'direct' ? lotCfg.min : (LOT_LAST[k] || 0)) || 0,
     rt: !!(b && b.rt), session: (b && b.session) || '', srcAt: (b && b.at) || ''
   };
@@ -2522,9 +2531,9 @@ function paint() {
       + (sg.stale ? ' → 호가가 ' + Math.round(sg.ageMin) + '분 낡아 절반' : '')
       + '\n매도 우위 = 50 ' + (sg.d >= 0 ? '+' : '−') + ' ' + gTxt + ' = ' + sg.dev.toFixed(2) + '%'
       + (sg.dev === 50 ? '\n점수가 중립 폭(±' + S.sigDead + ') 안이라 중립으로 보여요.' : '')
-      + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b>'
-      + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향 적중은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
-      + (obs ? '\n이 기기 관측 ' + obs.n + '건 · 3분 뒤 적중 ' + Math.round(obs.hit / obs.n * 100) + '%' : '')
+      + '\n<b class="rule">규칙에 따른 우위 계산 · 과거 성적 아님</b>'
+      + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향으로 움직인 비율은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
+      + (obs ? '\n이 기기 관측 ' + obs.n + '건 · 3분 뒤 같은 방향 ' + Math.round(obs.hit / obs.n * 100) + '%' : '')
       + '</div>');
     $('calc').classList.toggle('on', S.calcOpen);
   }
