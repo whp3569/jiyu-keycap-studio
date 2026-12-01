@@ -1016,10 +1016,20 @@ function Start-Tunnel {
 function Read-TunnelUrl {
   $log = Join-Path $script:AgentDir 'tunnel.log'
   if (-not (Test-Path $log)) { return '' }
-  $t = ''
-  try { $t = [System.IO.File]::ReadAllText($log) } catch { return '' }
-  if (-not $t) { return '' }
-  $m = [regex]::Match($t, 'https://[a-z0-9][a-z0-9-]*\.trycloudflare\.com')
+  # cloudflared 가 그 파일을 붙들고 쓰는 중이라 File.ReadAllText 는 잠금에 걸린다(실측).
+  # 공유 읽기로 열고, 그것도 안 되면 Get-Content 로 한 번 더.
+  $text = ''
+  try {
+    $fs = New-Object System.IO.FileStream($log, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    $sr = New-Object System.IO.StreamReader($fs, [System.Text.Encoding]::UTF8)
+    $text = $sr.ReadToEnd()
+    $sr.Close()
+    $fs.Close()
+  } catch {
+    try { $text = [string](Get-Content -Raw -Encoding UTF8 $log -ErrorAction SilentlyContinue) } catch { return '' }
+  }
+  if (-not $text) { return '' }
+  $m = [regex]::Match($text, 'https://[a-z0-9][a-z0-9-]*\.trycloudflare\.com')
   if ($m.Success) { return $m.Value }
   return ''
 }
