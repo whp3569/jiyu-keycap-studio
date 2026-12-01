@@ -74,7 +74,8 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
 .disc b{display:block;font-size:10px;font-weight:800;letter-spacing:.1px;color:var(--ink2);margin:0 0 3px}
 
 /* ---- actions: four equals ---- */
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);margin:var(--s3) 0 var(--s1)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s3) 0 var(--s1)}
+.acts>*{flex:1 1 46%;min-width:0}
 .acts>button,.acts>a.sub{display:flex;align-items:center;justify-content:center;height:46px;
   border-radius:11px;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;
   white-space:nowrap;text-decoration:none;padding:0 8px}
@@ -112,6 +113,22 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .foot .b{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ink2);margin:0}
 .foot .m{font-size:10.5px;letter-spacing:-.1px;color:var(--faint);line-height:1.8;margin:5px 0 0}
 .foot a{color:var(--dim);font-weight:700;text-decoration:none}
+
+/* ---- 견적서 이미지 보기 (카톡 인앱은 파일 다운로드가 막혀 있어 화면에 띄워 길게 눌러 저장한다) ---- */
+.vimg{position:fixed;inset:0;z-index:80;background:rgba(17,22,29,.92);display:flex;align-items:flex-start;
+  justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px);overflow:auto}
+.vimg[hidden]{display:none}
+.vbox{width:100%;max-width:520px;background:#fff;border-radius:14px;padding:12px 12px 14px}
+.vbox .vt{font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--dim);margin:0 0 8px;text-align:center}
+.vbox img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;
+  -webkit-touch-callout:default;-webkit-user-select:auto}
+.vbox .vd{font-size:11.5px;line-height:1.7;color:var(--ink2);letter-spacing:-.2px;margin:10px 0 0;text-align:center;word-break:keep-all}
+.vbox .vd b{font-weight:800;color:var(--ink)}
+.vrow{display:flex;gap:8px;margin:10px 0 0}
+.vrow button{flex:1;height:44px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink2);
+  font:inherit;font-size:13px;font-weight:800;letter-spacing:-.2px;cursor:pointer}
+.vrow button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.vrow button:active{transform:translateY(1px)}
 
 @media (min-width:480px){ main{padding-top:var(--s5)} }
 
@@ -187,14 +204,27 @@ body.view .kbtn.main { display: none; }
   </div>
 
   <div class="acts">
-    <a class="sub" id="hqhelp" href="hq/">카톡 화질 설정</a>
+    <button class="sub" id="imgsave" type="button">견적서 이미지</button>
+    <button class="sub" id="pdfsave" type="button">PDF 저장</button>
     <button class="sub" id="print" type="button">PDF 인쇄</button>
-    <a class="sub" id="pdfsave" href="quote.pdf" download="견적서-주식매매현황판.pdf">PDF 저장</a>
+    <a class="sub" id="hqhelp" href="hq/">카톡 화질 설정</a>
   </div>
   <p class="copied" id="copied"></p>
+  <div class="vimg" id="vimg" hidden>
+    <div class="vbox">
+      <p class="vt">견적서 이미지</p>
+      <img id="vpic" alt="PARIS STUDIO 견적서 이미지">
+      <p class="vd" id="vdesc">사진을 <b>길게 눌러</b> ‘사진에 저장’을 고른 뒤 카카오톡에 첨부해 주세요.</p>
+      <div class="vrow">
+        <button class="main" id="vclose" type="button">닫기</button>
+        <button id="vcopy" type="button">링크 복사</button>
+      </div>
+    </div>
+  </div>
+
   <div class="howto" id="howto" hidden>
-    <b>아이폰에 저장하는 방법</b>
-    <p>공유 화면이 안 뜨면 이 순서로 하세요.</p>
+    <b>카톡 안에서 PDF로 저장하기</b>
+    <p>카톡 안에서는 파일 저장이 막혀 있어요. 아래 순서로 하면 됩니다.</p>
     <ol>
       <li>오른쪽 위 <b>···</b> 를 누르고 <b>다른 브라우저로 열기</b></li>
       <li>열린 화면에서 <b>PDF 저장</b>을 다시 누르기</li>
@@ -293,9 +323,18 @@ body.view .kbtn.main { display: none; }
     $('noteout').textContent = $('memo').value.trim();
   }
 
+  var DEFAULT_MEMO = $('memo').value;
   function sync() {
-    // 주소에 내용을 싣지 않는다 (긴 링크는 스팸처럼 보인다)
-    if (location.search) history.replaceState(null, '', location.pathname);
+    /* 받는 사람이 링크만 열어도 같은 견적서를 보게 — 지금 화면값을 주소에 싣는다(기본값은 빼서 링크를 짧게) */
+    var q = [];
+    var who = $('who').value.trim();
+    var memo = $('memo').value.trim();
+    var ids = ITEMS.filter(function (x) { return picked[x.id]; }).map(function (x) { return x.id; });
+    if (who) q.push('c=' + encodeURIComponent(who));
+    if (memo && memo !== DEFAULT_MEMO.trim()) q.push('m=' + encodeURIComponent(memo));
+    if (ids.length !== ITEMS.length) q.push('i=' + (ids.join(',') || 'none'));
+    var search = q.length ? '?' + q.join('&') : '';
+    try { history.replaceState(null, '', location.pathname + search); } catch (e) {}
   }
 
   function load() {
@@ -526,65 +565,176 @@ body.view .kbtn.main { display: none; }
       cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
     });
   }
-  $('kshare').addEventListener('click', async function () {
-    var btn = $('kshare');
+  /* ── 카톡 인앱 대원 ──────────────────────────────────────────────
+     카톡 안에서는 파일 다운로드가 막혀 있다. a[download]·window.open(blob)로 넘기면
+     '파일을 다운로드하려고 합니다' 경고 뒤 '알 수 없는 형식'으로 끊기고 화면이 닫힌다.
+     그래서 카톡 안에서는 (1) 카카오 SDK 글 템플릿(받을 사람 목록이 뜼다)으로 보내고
+     (2) 이미지는 화면에 띄워 길게 눌러 저장하게 한다. 다운로드는 시도하지 않는다. */
+  var INAPP = /KAKAOTALK|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+  var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';
+  var KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+  function kakaoReady() {
+    var K = window.Kakao;
+    return !!(K && K.Share && K.isInitialized && K.isInitialized());
+  }
+  function loadKakao(cb) {
+    cb = cb || function () {};
+    if (kakaoReady()) return cb(true);
+    if (!window.Kakao) {
+      var s = document.createElement('script');
+      s.src = KAKAO_SDK; s.async = true;
+      s.onload = function () {
+        try { if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KAKAO_KEY); } catch (e) {}
+        cb(kakaoReady());
+      };
+      s.onerror = function () { cb(false); };
+      document.head.appendChild(s);
+      setTimeout(function () { if (!kakaoReady()) { try { cb(false); } catch (e) {} } }, 7000);
+      return;
+    }
+    try { if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KAKAO_KEY); } catch (e) {}
+    cb(kakaoReady());
+  }
+  loadKakao(function () {});
+  if (INAPP) { try { $('print').style.display = 'none'; } catch (e) {} }
+
+  function msg(t, ms) {
+    $('copied').textContent = t || '';
+    clearTimeout(msg._t);
+    if (t) msg._t = setTimeout(function () { $('copied').textContent = ''; }, ms || 6000);
+  }
+  function quoteName() {
     var who = $('who').value.trim().replace(/[\\/:*?"<>|]/g, '');
     var d = new Date();
     var ymd = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
-    var name = '견적서' + (who ? '_' + who : '') + '_' + ymd + '.jpg';
-    btn.disabled = true; btn.textContent = '이미지 만드는 중…';
-    var blob = null;
-    var pdf = null;
+    return '견적서' + (who ? '_' + who : '') + '_' + ymd;
+  }
+  function quoteLine() {
+    var who = $('who').value.trim();
+    if (who && !/님$/.test(who) && !/님\s/.test(who)) who += '님';
+    var sum = $('sum').textContent;
+    return (who ? who + ', ' : '') + '요청하신 견적서입니다.\n'
+      + 'PARIS STUDIO · 주식 매매 현황판 제작'
+      + (sum && sum !== '—' ? ' · 합계 ' + sum : '') + '\n'
+      + '영업 문의 손문희 이사 010-5595-1463';
+  }
+  function canShareFiles(f) {
+    return !!(f && navigator.canShare && navigator.canShare({ files: [f] }));
+  }
+  function kakaoQuote() {
+    var url = docUrl();
+    var link = { mobileWebUrl: url, webUrl: url };
+    window.Kakao.Share.sendDefault({
+      objectType: 'text',
+      text: quoteLine(),
+      link: link,
+      buttons: [{ title: '견적서 보기', link: link }]
+    });
+  }
+  function copyLink() {
+    var u = docUrl();
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = u; t.style.position = 'fixed'; t.style.left = '-9999px';
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove();
+      msg(ok ? '링크를 복사했어요. 카톡에 붙여넣으면 됩니다.' : '길게 눌러 링크를 복사해 주세요.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(u).then(function () {
+        msg('링크를 복사했어요. 카톡에 붙여넣으면 됩니다.');
+      })['catch'](fallback);
+      return;
+    }
+    fallback();
+  }
+  function showImage(blob, note) {
+    var pic = $('vpic');
+    try { pic.src = URL.createObjectURL(blob); } catch (e) {
+      var fr = new FileReader();
+      fr.onload = function () { pic.src = String(fr.result); };
+      fr.readAsDataURL(blob);
+    }
+    $('vdesc').textContent = note || '사진을 길게 눌러 ‘사진에 저장’을 고른 뒤 카카오톡에 보내 주세요.';
+    $('vimg').hidden = false;
+    document.body.style.overflow = 'hidden';
+    msg('');
+  }
+  $('vclose').addEventListener('click', function () {
+    $('vimg').hidden = true;
+    document.body.style.overflow = '';
+    var pic = $('vpic');
+    if (pic.src && pic.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(pic.src); } catch (e) {} pic.removeAttribute('src'); }
+  });
+  $('vcopy').addEventListener('click', copyLink);
+
+  async function openImage(note) {
+    msg('견적서를 만드는 중이에요…', 20000);
+    var blob = null, pdf = null;
     try { pdf = await buildPdf(); } catch (e) { pdf = null; }
     if (pdf) { try { blob = await pdfToJpeg(pdf); } catch (e) { blob = null; } }
     if (!blob) { try { blob = await buildImage(); } catch (e) { blob = null; } }
-    btn.disabled = false; btn.textContent = '카카오톡 보내기';
-    if (!blob) {
-      $('copied').textContent = '이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
-      return;
-    }
+    if (!blob) { msg('이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return null; }
     var f = null;
-    try { f = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { f = null; }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { f = new File([blob], quoteName() + '.jpg', { type: 'image/jpeg' }); } catch (e) { f = null; }
+    if (!INAPP && canShareFiles(f)) {
       try {
-        await navigator.share({
-          files: [f],
-          text: 'PARIS STUDIO 견적서 · 영업 문의 손문희 이사 010-5595-1463'
-        });
-        return;
+        await navigator.share({ files: [f], text: quoteLine() });
+        msg('');
+        return blob;
       } catch (e) {
-        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'AbortError') return blob;
       }
     }
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    $('copied').textContent = '견적서 이미지를 저장했어요. 카톡에 사진으로 첨부해 주세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 6000);
+    showImage(blob, note);
+    return blob;
+  }
+
+  $('kshare').addEventListener('click', function () {
+    var btn = $('kshare');
+    if (kakaoReady()) {
+      try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {}
+    }
+    btn.disabled = true; btn.textContent = '카카오톡에 연결 중…';
+    loadKakao(function (ok) {
+      btn.disabled = false; btn.textContent = '카카오톡 보내기';
+      if (ok) {
+        try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {}
+      }
+      openImage();
+    });
   });
 
-  $('pdfsave').addEventListener('click', async function (ev) {
-    ev.preventDefault();
+  $('imgsave').addEventListener('click', function () { openImage(); });
+
+  $('pdfsave').addEventListener('click', async function () {
     var a = this, name = '견적서-주식매매현황판.pdf';
-    var old = a.textContent; a.textContent = 'PDF 만드는 중…';
+    var old = a.textContent; a.textContent = 'PDF 만드는 중…'; a.disabled = true;
     var blob = null;
     try { blob = await buildPdf(); } catch (e) { blob = null; }
-    a.textContent = old;
-    if (!blob) { location.href = 'quote.pdf'; return; }
-    // 아이폰·카톡 인앱에서는 a[download]가 아무 일도 안 한다
-    // → 공유 시트를 띄워 '파일에 저장'을 고르게 하고, 안 되면 새 탭에서 PDF를 연다
+    a.textContent = old; a.disabled = false;
+    if (!blob) { msg('PDF를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    /* 카카오톡·아이폰 인앱에는 '공유 화면 → 파일에 저장'이 가장 안전하다 */
     var f = null;
     try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+    if (canShareFiles(f)) {
       try {
         await navigator.share({ files: [f], title: 'PARIS STUDIO 견적서' });
-        $('copied').textContent = '공유 화면에서 파일에 저장을 고르세요.';
-        setTimeout(function () { $('copied').textContent = ''; }, 5000);
+        msg('공유 화면에서 파일에 저장을 고르세요.');
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
     }
+    if (INAPP) {
+      /* 카톡 인앱과는 파일 저장이 막혀 있다 — 다운로드를 시도하면 '알 수 없는 형식'으로 끝난다 */
+      $('howto').hidden = false;
+      msg('카톡 안에서는 PDF 저장이 막혀 있어요. 아래 순서대로 해 주세요.', 12000);
+      return;
+    }
+    /* 일반 브라우저: 새 탭에서 열고, 막히면 바로 내려받기 */
     var u = URL.createObjectURL(blob);
     var w = window.open(u, '_blank');
     if (!w) {
@@ -593,8 +743,7 @@ body.view .kbtn.main { display: none; }
       document.body.appendChild(t); t.click(); t.remove();
     }
     $('howto').hidden = false;
-    $('copied').textContent = 'PDF를 열었어요. 아래 순서대로 저장하세요.';
-    setTimeout(function () { $('copied').textContent = ''; }, 8000);
+    msg('PDF를 열었어요. 저장이 안 되면 아래 순서대로 하세요.', 8000);
     setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
   });
 
