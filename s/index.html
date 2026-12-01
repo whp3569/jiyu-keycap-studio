@@ -32,6 +32,10 @@
 .bd-note-in{margin-top:10px;font-size:11px;color:var(--bd-dim);line-height:1.65}
 .emp{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--bd-dim)}
 .emp b{font-family:var(--bd-serif);font-weight:400;font-size:15px;color:var(--bd-deep)}
+/* 엠블럼 — 이름·로고 앞에 조용히 한 컷 */
+.bd-mark{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #E7E1D8;background:#fff;object-fit:cover}
+.bd-mark-sm{width:24px;height:24px}
+.bd-id-head{gap:9px}
 /* 2026-12-01 다듬기 — 흰 바탕·헤어라인·타이포 위계 (네이버·카카오 사원증 참고, 장식은 로즈 한 색만) */
 .bd-body{background:#F7F4EF;background-image:none}
 .bd-id{background:#FFFFFF;border:1px solid #E7E1D8;border-radius:16px;box-shadow:0 18px 36px -30px rgba(42,32,39,.45)}
@@ -65,6 +69,7 @@
     <div class="bd-stage">
       <article class="bd-id" aria-label="사원증" id="idcard">
         <div class="bd-id-head">
+          <img class="bd-mark" data-bd="mark" alt="" hidden width="34" height="34">
           <img class="bd-id-logo" data-bd="id-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
           <span class="bd-id-kind">EMPLOYEE ID</span>
         </div>
@@ -87,6 +92,7 @@
       <div class="bd-bcwrap">
         <article class="bd-bc" aria-label="명함">
           <div class="bd-bc-l">
+            <img class="bd-mark bd-mark-sm" data-bd="mark" alt="" hidden width="24" height="24">
             <img class="bd-bc-logo" data-bd="bc-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="83" height="19">
             <div>
               <div class="bd-bc-name" data-bd="bc-name"></div>
@@ -210,6 +216,17 @@
     var art = $('idcard');
     if (art) art.classList.toggle('noph', !s.photo);
     window.Badge.render(cfg, document);
+
+    /* 직원별 엠블럼 — 손문희 이사(SMHEE)는 선화 초상 SH, 대표는 HP, 그 외는 없음 */
+    var mk = (function (c) {
+      c = String(c || '').toUpperCase();
+      if (c === 'SMHEE') return '../assets/mark-sh-200.jpg';
+      if (c === 'HP' || c === 'P3375') return '../assets/mark-hp-200.jpg';
+      return '';
+    })(s.code);
+    [].forEach.call(document.querySelectorAll('[data-bd="mark"]'), function (im) {
+      if (mk) { im.src = mk; im.hidden = false; } else { im.hidden = true; im.removeAttribute('src'); }
+    });
 
     $('h1').innerHTML = '';
     $('h1').appendChild(document.createTextNode(s.name || '사원'));

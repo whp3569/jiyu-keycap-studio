@@ -281,6 +281,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       })['catch'](function () { return null; });
   }
+  /* 직원별 엠블럼 — SMHEE 는 선화 초상(SH), 대표(HP·P3375)는 HP, 그 외는 없음(로고 글자만) */
+  function markOf(code) {
+    var c = String(code || '').toUpperCase();
+    if (c === 'SMHEE') return '../assets/mark-sh-200.jpg';
+    if (c === 'HP' || c === 'P3375') return '../assets/mark-hp-200.jpg';
+    return '';
+  }
   function loadImg(src) {
     return new Promise(function (res) {
       if (!src) return res(null);
@@ -770,8 +777,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if ($('empInput')) $('empInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('empSave').click(); } });
 
   function applyStaff(s) {
-    return loadImg(s.photo).then(function (img) {
-      s._img = img;
+    return Promise.all([loadImg(s.photo), loadImg(markOf(s.code))]).then(function (imgs) {
+      s._img = imgs[0];
+      s._mark = imgs[1];
       s._card = ''; s._strip = '';
       STAFF = s;
       paintEmp();

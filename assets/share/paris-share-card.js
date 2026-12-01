@@ -252,17 +252,31 @@
 
     var right = W - M;
     var hasPhoto = !!(s && s._img);
+    /* 엠블럼 — 직원별 선화 초상(SH·HP). 없으면 로고 글자만. */
+    var markD = (s && s._mark) ? Math.round(78 * K) : 0;
     var photoW = hasPhoto ? Math.round(178 * K) : 0;
     var contentRight = hasPhoto ? right - photoW - Math.round(34 * K) : right;
 
     /* 워드마크 — 로고(assets/logo-paris-serif.svg)와 같은 세리프 조판을 캔버스로 */
+    var wmX = M;
+    if (markD) {
+      var mr = markD / 2, mcx = M + mr, mcy = M - 2 * K + mr;
+      g.save();
+      g.beginPath(); g.arc(mcx, mcy, mr, 0, Math.PI * 2); g.clip();
+      g.fillStyle = '#FFFFFF'; g.fillRect(M, mcy - mr, markD, markD);
+      g.drawImage(s._mark, M, mcy - mr, markD, markD);
+      g.restore();
+      g.beginPath(); g.arc(mcx, mcy, mr, 0, Math.PI * 2);
+      g.strokeStyle = '#E2D8CE'; g.lineWidth = Math.max(1, 1.1 * K); g.stroke();
+      wmX = M + markD + Math.round(18 * K);
+    }
     var wmF = Math.max(13, Math.round(27 * K));
     g.fillStyle = '#2A2027';
     g.font = '700 ' + wmF + 'px Georgia, "Times New Roman", serif';
-    var wmW = spaced(g, 'PARIS STUDIO', M, M + wmF, Math.max(2, 6.5 * K));
-    g.fillStyle = '#B4577A'; g.fillRect(M + 1, M + wmF + 7 * K, Math.max(18, 58 * K), Math.max(1, 1.2 * K));
+    var wmW = spaced(g, 'PARIS STUDIO', wmX, M + wmF, Math.max(2, 6.5 * K));
+    g.fillStyle = '#B4577A'; g.fillRect(wmX + 1, M + wmF + 7 * K, Math.max(18, 58 * K), Math.max(1, 1.2 * K));
     g.fillStyle = '#8F4162'; g.font = 'italic 400 ' + Math.max(9, Math.round(14 * K)) + 'px Georgia, serif';
-    g.fillText('maison de café', M + wmW + 10 * K, M + wmF + 6 * K);
+    g.fillText('maison de café', wmX + wmW + 10 * K, M + wmF + 6 * K);
 
     /* 오른쪽 위 — 사번 배지 */
     var pillF = Math.max(9, Math.round(15 * K));
@@ -685,6 +699,7 @@
     if (d.badge) {
       var b = Object.assign({}, d.badge);
       if (b.photo && !b._img) b._img = await loadImage(b.photo, true);
+      if (b.mark && !b._mark) b._mark = await loadImage(b.mark, false);
       d.badge = b;
     }
     return d;
@@ -724,6 +739,7 @@
     badge: async function (staff) {
       var s = Object.assign({}, staff || {});
       if (s.photo && !s._img) s._img = await loadImage(s.photo, true);
+      if (s.mark && !s._mark) s._mark = await loadImage(s.mark, false);
       return blobOf(badgeCanvas(s, BADGE_W, BADGE_H), 'image/jpeg', 0.94);
     },
     badgeDataUrl: function (staff, w, h) {
