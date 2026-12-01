@@ -296,9 +296,6 @@ function JvPopupCheck {
   $base = JvLoadBaseline
   $known = @{}
   foreach ($s in @($base.sigs)) { $known[[string]$s] = $true }
-  $scr = JvScreenRect
-  $qx = $scr.x + [int]($scr.w * 0.75)
-  $qy = $scr.y + [int]($scr.h * 0.5)
   $found = New-Object System.Collections.Generic.List[object]
   foreach ($w in (JvSnapshot)) {
     if ($known.ContainsKey((JvSig $w))) { continue }
@@ -308,6 +305,11 @@ function JvPopupCheck {
       if ($t -and $t.Contains($dw)) { $isDanger = $true; $why = '단어:' + $dw; break }
     }
     if (-not $isDanger) {
+      # 그 창이 놓인 모니터의 오른쪽 아래 1/4 — 모니터가 세 대라 '전체 화면' 기준으로 하면
+      # 카이로스가 있는 모니터의 오른쪽 아래가 사각지대가 된다(2026-12-01 실측).
+      $mm = JvMonitorOf ($w.rect.x + [int]($w.rect.w / 2)) ($w.rect.y + [int]($w.rect.h / 2))
+      $qx = $mm.X + [int]($mm.Width * 0.75)
+      $qy = $mm.Y + [int]($mm.Height * 0.5)
       $inQuad = ($w.rect.x -ge $qx) -and ($w.rect.y -ge $qy)
       if ($inQuad) {
         $kn = $false
@@ -322,6 +324,15 @@ function JvPopupCheck {
   }
   # 주의: @($genericList) 는 이 PowerShell(5.1.26100)에서 ArgumentException 을 던진다. ToArray() 를 쓴다.
   return @{ ok = ($found.Count -eq 0); popups = $found.ToArray() }
+}
+
+# 어떤 점이 속한 모니터의 사각형
+function JvMonitorOf([int]$x, [int]$y) {
+  foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
+    $b = $s.Bounds
+    if ($x -ge $b.X -and $x -lt ($b.X + $b.Width) -and $y -ge $b.Y -and $y -lt ($b.Y + $b.Height)) { return $b }
+  }
+  return [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 }
 
 # ── 위험 구역 (오른쪽 아래 15%×15%) ───────────────────────
