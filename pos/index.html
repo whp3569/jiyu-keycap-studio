@@ -2278,16 +2278,20 @@ async function saveRef(toAuto) {
     v = Number(String($('refin').value).replace(/[^0-9.]/g, ''));
     if (!v || v <= 0) { $('refin').value = pub.ref ? num(pub.ref) : ''; return; }
   }
+  /* 저장 시각은 refat 에 남긴다. 서버 시각 칸 at 은 **서버만 쓰는 칸**이라 저장이 건드리지 않는다
+     (전에는 ko-KR 로케일 문자열을 at 에 넣어 화면 파서가 못 읽고 빈칸이 됐다 — 2026-12-01) */
   const at = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const refat = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(5, 16).replace('T', ' ').replace(/^0/, '');
   const hist = (pub.history || []).slice();
   if (!toAuto) hist.unshift({ at, ref: v });
-  const doc = { ref: v, mode: toAuto ? 'auto' : 'manual', at, history: hist.slice(0, 5), levels: pub.levels || [] };
+  const doc = { ref: v, mode: toAuto ? 'auto' : 'manual', refat, history: hist.slice(0, 5), levels: pub.levels || [] };
   const btn = $('refsave'); btn.disabled = true;
   refMsg('');
   let ok = false, code = 0;
   try {
-    /* updateMask 필수 — 없으면 문서를 통째로 바꿔 man·log·auto 를 지운다. */
-    const mask = ['ref', 'mode', 'at', 'history', 'levels']
+    /* updateMask 필수 — 없으면 문서를 통째로 바꿔 man·log·auto 를 지운다.
+       at(서버 시각)은 마스크에 넣지 않는다 — 서버가 쓰는 칸이다. */
+    const mask = ['ref', 'mode', 'refat', 'history', 'levels']
       .map(f => 'updateMask.fieldPaths=' + f).join('&');
     const r = await fetch(fsUrl('pospub/' + sel) + '?' + mask, {
       method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -2393,7 +2397,7 @@ import { mount } from '../assets/ps/share.js';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201135306';
+  const BUILD = '20261201135528';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
