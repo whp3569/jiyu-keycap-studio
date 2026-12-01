@@ -252,7 +252,7 @@
 
     var right = W - M;
     var hasPhoto = !!(s && s._img);
-    var photoW = hasPhoto ? Math.min(150 * K, W * 0.24) : 0;
+    var photoW = hasPhoto ? Math.round(178 * K) : 0;
     var contentRight = hasPhoto ? right - photoW - Math.round(34 * K) : right;
 
     /* 워드마크 — 로고(assets/logo-paris-serif.svg)와 같은 세리프 조판을 캔버스로 */
@@ -276,10 +276,10 @@
     g.textAlign = 'left';
 
     /* 이름 · 직함 · 소속 */
-    var nameF = Math.max(19, Math.round(hasPhoto ? 48 * K : 56 * K));
+    var nameF = Math.max(19, Math.round(hasPhoto ? 56 * K : 62 * K));
     var roleF = Math.max(10, Math.round(19 * K));
     var coF = Math.max(9, Math.round(13.5 * K));
-    var nameY = M + wmF + Math.round(92 * K);
+    var nameY = M + wmF + Math.round(hasPhoto ? 128 * K : 96 * K);
     g.fillStyle = '#171417';
     g.font = '800 ' + nameF + 'px ' + FONT;
     g.fillText(cut(g, (s && s.name) || '', contentRight - M), M, nameY);
@@ -294,7 +294,7 @@
 
     /* 사진 — 있으면 오른쪽 위에 조용히 */
     if (hasPhoto) {
-      var ph = Math.round(150 * K), pw = Math.round(photoW), px = right - pw, py = M - 4 * K;
+      var ph = Math.round(232 * K), pw = Math.round(photoW), px = right - pw, py = Math.round(96 * K);
       rr(g, px, py, pw, ph, Math.round(8 * K)); g.save(); g.clip();
       var ir = s._img.width / s._img.height, r2 = pw / ph, sw, sh, sx, sy;
       if (ir > r2) { sh = s._img.height; sw = sh * r2; sx = (s._img.width - sw) / 2; sy = 0; }
@@ -330,7 +330,7 @@
     g.fillText(tag.join(' · '), right, y1);
     g.textAlign = 'left';
     g.fillStyle = '#7A7480'; g.font = '400 ' + smallF + 'px ' + FONT;
-    g.fillText(cut(g, (s && s.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호', W - M * 2), M, lineY + Math.round(62 * K));
+    g.fillText(cut(g, (s && s.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호', W - M * 2), M, lineY + Math.round(64 * K));
     return cv;
   }
 
