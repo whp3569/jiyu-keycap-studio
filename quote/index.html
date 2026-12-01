@@ -94,8 +94,8 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
 .kbtns{position:absolute;right:0;top:calc(var(--s4) * -1 - 30px);display:flex;gap:8px}
 .kbtns .kbtn{position:static;top:auto;right:auto}
 .kbtn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:none}
-.kbtn .dev{display:inline-flex;align-items:center;margin-right:6px}
-.kbtn .dev svg{width:15px;height:15px;display:block}
+.kbtn .dev{display:inline-flex;align-items:center;margin-right:7px}
+.kbtn .dev svg{width:19px;height:19px;display:block}
 @media (max-width:520px){.kbtn{position:static;width:100%;margin:0 0 var(--s1)}}
 @media (max-width:520px){.kbtns{position:static;display:flex;gap:8px;margin:0 0 var(--s1)}.kbtns .kbtn{flex:1;width:auto;margin:0}}
 /* iOS가 입력할 때 화면을 확대하지 않도록 16px 이상 유지 */
@@ -840,6 +840,13 @@ body.view .kbtn.main { display: none; }
       '.psc-memo p{margin:0;font-size:16.5px;line-height:25px;color:#4a5260;letter-spacing:-.2px;max-height:75px;overflow:hidden}',
       '.psc-badge{margin-top:18px;border-top:1px solid #eef1f5;padding-top:14px}',
       '.psc-badge img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e6e9ee}',
+      '.psc-foot.staff{height:196px}',
+      '.psc-foot .bdrow{display:flex;align-items:center;gap:16px;height:92px}',
+      '.psc-foot .bdrow img.bph{flex:none;width:66px;height:82px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid #dfe3ea;background:#f7f9fb}',
+      '.psc-foot .bdrow .btx{flex:1 1 auto;min-width:0}',
+      '.psc-foot .bdrow .btx b{display:block;font-size:25px;font-weight:700;letter-spacing:-.6px;line-height:1.2}',
+      '.psc-foot .bdrow .btx span{display:block;margin-top:6px;font-size:15px;color:#6b7280;letter-spacing:-.2px}',
+      '.psc-foot .bdrow .bph2{flex:none;font-size:17px;font-weight:700;color:#14181f;white-space:nowrap}',
       '.psc-foot{position:absolute;left:0;bottom:0;width:100%;height:150px;padding:20px 56px 0;border-top:1px solid #dfe3ea;background:#f7f9fb}',
       '.psc-foot .row{display:flex;align-items:baseline;justify-content:space-between}',
       '.psc-foot .row b{font-size:22px;font-weight:700;letter-spacing:1.6px}',
@@ -888,13 +895,17 @@ body.view .kbtn.main { display: none; }
       + '<div><span>입금 계좌</span>카카오뱅크 3333-32-6329804 · 예금주 박현욱</div>'
       + '<div><span>사업자</span>339-67-00629 · 서울 양천구 목동중앙북로 33-20, 1층 2호</div>'
       + '</div>'
-      + (memo ? '<div class="psc-memo"><b>안내</b><p>' + esc(memo) + '</p></div>' : '')
-      + (STAFF ? '<div class="psc-badge"><img src="' + (STAFF._strip || '') + '" alt="발행자 명함"></div>' : '')
-      + '</div>'
-      + '<div class="psc-foot">'
-      + '<div class="row"><b>PARIS STUDIO</b><span>박현욱 본부장 010-8182-3375 · ' + esc(from) + ' 010-5595-1463</span></div>'
-      + '<div class="row3">이 견적서는 발행일로부터 30일간 유효합니다.</div>'
-      + '</div>';
+      + '<div class="psc-foot' + (STAFF ? ' staff' : '') + '">' +
+        (STAFF
+          ? '<div class="bdrow">' +
+            (STAFF.photo ? '<img class="bph" src="' + STAFF.photo + '" alt="">' : '') +
+            '<div class="btx"><b>' + esc(STAFF.name || '') + ' ' + esc(STAFF.title || '') + '</b>' +
+            '<span>사번 ' + esc(STAFF.emp_no || '') + ' · ' + esc(STAFF.code || '') + '</span></div>' +
+            (STAFF.phone ? '<div class="bph2">' + esc(prettyPhone(STAFF.phone)) + '</div>' : '') +
+            '</div>'
+          : '<div class="row"><b>PARIS STUDIO</b><span>박현욱 본부장 010-8182-3375 · ' + esc(from) + ' 010-5595-1463</span></div>') +
+        '<div class="row3">이 견적서는 발행일로부터 30일간 유효합니다.</div>' +
+      '</div>';
 
     var host = document.createElement('div');
     host.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + CARD_W + 'px;height:' + CARD_H + 'px;background:#fff;z-index:-1';
@@ -972,29 +983,40 @@ body.view .kbtn.main { display: none; }
   if (INAPP) { try { $('print').style.display = 'none'; } catch (e) {} }
   (function deviceButtons() {
     var k = $('kshare'), img = $('imgsave');
-    /* 아이폰 = 노치 달린 폰, 갤럭시 = 펀치홀 달린 폰 — 버튼만 봐도 어느 쪽인지 안다 */
-    var IPHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="6.6" y="1.9" width="10.8" height="20.2" rx="3.1"/>'
-      + '<rect x="9.9" y="3.5" width="4.2" height="1.7" rx=".85" fill="currentColor" stroke="none"/>'
-      + '<path d="M6.6 5.6h-.7v2.6M17.4 5.6h.7v2.6"/>'
-      + '<path d="M6.6 17.6h-.7v2.6M17.4 17.6h.7v2.6"/>'
-      + '<path d="M10.4 19.5h3.2"/></svg>';
-    var GALAXY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="6.4" y="1.9" width="11.2" height="20.2" rx="3.4"/>'
-      + '<circle cx="12" cy="4.4" r=".95" fill="currentColor" stroke="none"/>'
-      + '<path d="M6.4 6.4h-.6v2.4M17.6 6.4h.6v2.4"/>'
-      + '<path d="M6.4 16.4h-.6v2.4M17.6 16.4h.6v2.4"/>'
-      + '<path d="M10.2 19.6h3.6"/></svg>';
-    var PC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="2.6" y="4.2" width="18.8" height="12.4" rx="1.9"/>'
-      + '<path d="M2.6 13.6h18.8"/>'
-      + '<path d="M12 16.6v3.1M8.4 20.2h7.2"/></svg>';
-    var TABLET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="4.2" y="2.2" width="15.6" height="19.6" rx="2.4"/>'
-      + '<path d="M10.6 19.4h2.8"/></svg>';
-    var LAPTOP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
-      + '<rect x="4.4" y="4.6" width="15.2" height="10.6" rx="1.6"/>'
-      + '<path d="M2.4 18.2h19.2l-1.3-2.2H3.7z"/></svg>';
+    /* 최신 기기 디테일 아이콘 — 액정 음영·하이라이트·카메라·측면 버튼까지 실루엣으로 구분 */
+    var IPHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="6.5" y="1.8" width="11" height="20.4" rx="3.2"/>'
+      + '<rect x="7.7" y="3" width="8.6" height="18" rx="2.1" fill="currentColor" fill-opacity=".12" stroke="none"/>'
+      + '<path d="M8.8 15.8l5.8-8.2" stroke-opacity=".22" stroke-width="1.2"/>'
+      + '<rect x="9.6" y="3.7" width="4.8" height="1.7" rx=".85" fill="currentColor" stroke="none"/>'
+      + '<circle cx="13.2" cy="4.55" r=".45" fill="#FEE500" stroke="none"/>'
+      + '<path d="M5.6 6.4v1.8M5.6 9.3v2.3M18.4 7.6v3.1" stroke-width="1.4"/>'
+      + '<path d="M10.1 19.6h3.8" stroke-width="1.4"/></svg>';
+    var GALAXY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="6.2" y="1.8" width="11.6" height="20.4" rx="1.4"/>'
+      + '<rect x="7.1" y="2.8" width="9.8" height="18.4" rx=".8" fill="currentColor" fill-opacity=".12" stroke="none"/>'
+      + '<path d="M8.4 16.4l6.4-9" stroke-opacity=".22" stroke-width="1.2"/>'
+      + '<path d="M10.6 2.5h2.8" stroke-width=".9" stroke-opacity=".6"/>'
+      + '<circle cx="12" cy="4.2" r=".95" fill="currentColor" stroke="none"/>'
+      + '<path d="M18.6 6.2v3.2M18.6 10.6v2.1" stroke-width="1.4"/>'
+      + '<path d="M10.2 19.8h3.6" stroke-width="1.3"/></svg>';
+    var PC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="2.2" y="3.4" width="19.6" height="13.2" rx="1.7"/>'
+      + '<rect x="3.5" y="4.7" width="17" height="9.4" rx=".7" fill="currentColor" fill-opacity=".12" stroke="none"/>'
+      + '<circle cx="12" cy="4.1" r=".5" fill="currentColor" stroke="none"/>'
+      + '<path d="M2.2 14.5h19.6" stroke-opacity=".45" stroke-width="1.1"/>'
+      + '<path d="M10.5 16.6l-.5 3.6M13.5 16.6l.5 3.6M8.2 20.4h7.6"/></svg>';
+    var TABLET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="4" y="2" width="16" height="20" rx="2.2"/>'
+      + '<rect x="5.3" y="3.3" width="13.4" height="17.4" rx="1.2" fill="currentColor" fill-opacity=".12" stroke="none"/>'
+      + '<circle cx="12" cy="2.65" r=".48" fill="currentColor" stroke="none"/>'
+      + '<path d="M10 19.4h4" stroke-width="1.3"/></svg>';
+    var LAPTOP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="4" y="4" width="16" height="11" rx="1.4"/>'
+      + '<rect x="5.1" y="5.1" width="13.8" height="8.8" rx=".6" fill="currentColor" fill-opacity=".12" stroke="none"/>'
+      + '<path d="M10.6 5.1h2.8v.8a.4.4 0 0 1-.4.4h-2a.4.4 0 0 1-.4-.4z" fill="currentColor" stroke="none"/>'
+      + '<path d="M2 18.4h20l-1.5-2.6H3.5z" fill="currentColor" fill-opacity=".1"/>'
+      + '<path d="M10.2 16.8h3.6" stroke-width="1.1"/></svg>';
     function tag(btn, svg, name) {
       if (!btn) return;
       if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; btn.setAttribute('data-label', btn.textContent.trim()); return; }
