@@ -4,8 +4,12 @@
 
    url  — 카드에 찍을 사이트 주소. 지금은 빈 값('') → 카드 화면·QR·공유 그림 어디에도 주소를 그리지 않는다.
    mail — 카드에 찍는 메일. 모든 사번 카드가 같은 대표 메일 하나를 쓴다(사번별 개인 메일을 만들지 않는다).
-          값의 출처: data/site.config.json 의 email 과 같은 주소. */
+          값의 출처: data/site.config.json 의 email 과 같은 주소.
+   home — 사이트 홈 주소(짧은 주소). 2026-12-01 무료 주소 parishome.is-a.dev 등록을 신청했다.
+          도메인이 열리기 전에는 지금 주소를 그대로 쓴다(방문자가 404를 보면 안 되므로).
+          도메인이 열리면 이 한 줄만 'https://parishome.is-a.dev/' 로 바꾸면 카드·공유 링크가 함께 넘어간다. */
 window.PARIS_CARD_ID = {
   url: '',
-  mail: 'pariscafelive@gmail.com'
+  mail: 'pariscafelive@gmail.com',
+  home: 'https://whp3569.github.io/jiyu-keycap-studio/'
 };
