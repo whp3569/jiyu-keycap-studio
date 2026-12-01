@@ -468,6 +468,7 @@
         agree: true,
         wantAccount: !!v.wantAccount,
         photo: photoData(v.photo),
+        photo_cut: cutData(v.photo_cut),
         status: 'new', interviewAt: null, memo: '',
         mailLog: [],
         createdAt: now.toISOString()
@@ -489,6 +490,12 @@
   function photoData(s) {
     var v = String(s || '');
     if (!v || v.indexOf('data:image/jpeg;base64,') !== 0) return '';
+    return v.length <= 380000 ? v : '';
+  }
+  /* 컷아웃은 투명 PNG/WebP dataURL — 원본(photo)과 따로 둔다. */
+  function cutData(s) {
+    var v = String(s || '');
+    if (!v || !/^data:image\/(png|webp);base64,/.test(v)) return '';
     return v.length <= 380000 ? v : '';
   }
 
@@ -645,7 +652,8 @@
     return '';
   }
   /* 이름 → 이니셜 (성 1자 + 이름 음절 첫자). ㅇ 으로 시작하는 음절은 모음 첫 글자를 쓴다(이→I, 안→A). */
-  var CHO = ['G', 'K', 'N', 'D', 'T', 'R', 'M', 'B', 'P', 'S', 'S', '', 'J', 'J', 'CH', 'K', 'T', 'P', 'H'];
+  /* ㄱ은 김(Kim) 관례대로 K, ㄲ은 KK 로 쓴다. */
+  var CHO = ['K', 'KK', 'N', 'D', 'TT', 'R', 'M', 'B', 'PP', 'S', 'SS', '', 'J', 'JJ', 'CH', 'K', 'T', 'P', 'H'];
   var VOW = ['A', 'E', 'YA', 'YE', 'EO', 'E', 'YEO', 'YE', 'O', 'WA', 'WAE', 'OE', 'YO', 'U', 'WEO', 'WE', 'WI', 'YU', 'EU', 'UI', 'I'];
   function hangulInitial(ch) {
     var c = ch.charCodeAt(0);
@@ -762,6 +770,7 @@
       var rec = {
         schema: 1, code: code, emp_no: code, name: name, title: title, tier: tier,
         photo: photoData((app && app.photo) || ''),
+        photo_cut: cutData((app && app.photo_cut) || ''),
         phone: phone, email: String((app && app.email) || '').toLowerCase(),
         address: cfgAddr(), intro: '',
         active: true, valid: String(now.getFullYear()),
