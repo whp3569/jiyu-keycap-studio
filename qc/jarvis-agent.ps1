@@ -634,10 +634,14 @@ function Invoke-SelfTest {
   try {
     $shots = @(Get-Shots $null)
     foreach ($s in $shots) {
-      if ($s.notFound) { Say ('   ✗ ' + $s.tag + ' — ' + $s.note) Yellow }
+      if ($s.notFound) { Say ('   – ' + $s.tag + ' — ' + $s.note) Yellow }
       else { Say ('   ✓ ' + $s.tag + ' · ' + $s.w + 'x' + $s.h + ' · ' + [int]($s.bytes / 1024) + 'KB (JPEG, 품질 ' + $s.quality + ')') Green }
     }
-    if (@($shots | Where-Object { -not $_.notFound }).Count -eq 0) { $fail += '화면 캡처' }
+    if (@($shots | Where-Object { -not $_.notFound }).Count -eq 0) {
+      Say '   – 설정한 창을 하나도 못 찾아 전체 화면 한 장으로 대신 찍습니다.' Yellow
+      $shots = @(Get-FullShot $null)
+      Say ('   ✓ 전체 화면 · ' + $shots[0].w + 'x' + $shots[0].h + ' · ' + [int]($shots[0].bytes / 1024) + 'KB') Green
+    }
   } catch {
     Say ('   ✗ ' + $_.Exception.Message) Red
     $fail += '화면 캡처'
