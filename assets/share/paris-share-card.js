@@ -645,6 +645,17 @@
       }
     }
 
+    /* 발행자 한 줄 — 명함 그림은 따로 보내므로 여기엔 글자로만 */
+    if (d.badge) {
+      var b1 = d.badge, tag = [];
+      if (b1.name) tag.push(b1.name + (b1.title ? ' ' + b1.title : ''));
+      if (b1.emp_no) tag.push('사번 ' + b1.emp_no);
+      if (b1.code) tag.push(b1.code);
+      if (b1.phone) tag.push(prettyPhone(b1.phone));
+      setFont(g, 11, 400, '#5b6270');
+      g.fillText(cut(g, '발행자  ' + tag.join(' · '), CW), M, A4_H - 118);
+    }
+
     /* 꼬리 */
     var fy = A4_H - 96;
     g.fillStyle = LINE; g.fillRect(M, fy, CW, 1);
