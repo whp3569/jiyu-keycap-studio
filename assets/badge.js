@@ -1,11 +1,17 @@
 /* PARIS STUDIO — 온라인 명함(사원증 + 명함) 공통 스크립트
    QR: assets/qr.js (QR Code Generator for JavaScript, Kazuhiko Arase, MIT) 로컬 번들 — 외부 CDN·API 없음.
-   쓰는 곳: /badge/ · /badge/<slug>/ · /join/ 미리보기 · /admin/ 미리보기
-   디자인은 한 가지. 이름·직함·연락처·사진·QR만 바뀐다. */
+   쓰는 곳: /badge/ · /badge/<slug>/ · /s/<slug>/ · /join/ 미리보기 · /admin/ 미리보기
+   디자인은 한 가지. 이름·직함·연락처·사진만 바뀐다.
+   카드에 찍히는 사이트 주소와 메일은 assets/card-id.js 한 곳에서 온다(2026-12-01). */
 (function () {
   'use strict';
   var BASE = window.BADGE_BASE || '../';
   var SITE = 'https://whp3569.github.io/jiyu-keycap-studio';
+  /* 카드에 찍히는 주소·메일 — assets/card-id.js 한 곳에서 온다.
+     url 이 비어 있으면 카드·QR·공유 그림 어디에도 사이트 주소를 그리지 않는다(2026-12-01). */
+  var CARD = window.PARIS_CARD_ID || {};
+  function cardUrl() { return String(CARD.url || '').trim(); }
+  function cardMail() { return String(CARD.mail || '').trim(); }
   var q = function (sel, root) { return (root || document).querySelector(sel); };
   var qa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var el = null;
@@ -104,7 +110,7 @@
     fitText(q('[data-bd="valid"]', root), cfg.valid || '2026');
     fitText(q('[data-bd="bc-name"]', root), cfg.name);
     fitText(q('[data-bd="bc-role"]', root), cfg.title || '');
-    fitText(q('[data-bd="bc-mail"]', root), cfg.email);
+    fitText(q('[data-bd="bc-mail"]', root), cardMail());
     fitText(q('[data-bd="bc-addr"]', root), cfg.address);
     qa('[data-bd="id-logo"],[data-bd="bc-logo"]', root).forEach(function (im) {
       if (!im.getAttribute('src') || im.getAttribute('src') === '#') im.src = BASE + 'assets/logo-paris-serif.svg';
@@ -118,14 +124,21 @@
         ph.innerHTML = '<a href="' + telHref(phone) + '">' + prettyPhone(phone) + '</a>';
       } else { ph.textContent = maskPhone(phone); }
     }
+    var CM = cardMail();
     var mail = q('[data-bd="bc-mail"]', root);
-    if (mail && cfg.email) { mail.innerHTML = '<a href="mailto:' + cfg.email + '">' + cfg.email + '</a>'; }
+    if (mail && CM) { mail.innerHTML = '<a href="mailto:' + CM + '">' + CM + '</a>'; }
+    qa('[data-bd="mail"]', root).forEach(function (n) { n.textContent = CM; });
 
     renderPhoto(cfg, root);
     var art = q('.bd-id', root);
     if (art) art.classList.toggle('noph', !!cfg.hidePhoto);
-    var m1 = drawQr(q('[data-bd="qr"]', root), url);
-    var m2 = drawQr(q('[data-bd="bc-qr"]', root), url);
+    /* QR은 사이트 주소를 담는다 — 주소를 공개하기 전에는 QR도 그리지 않는다.
+       주소를 다시 켜면 QR은 이 사번의 카드 주소(cfg.qr_url)로 열린다. */
+    var cu = cardUrl();
+    var qu = cu ? (String(cfg.qr_url || '').trim() || cu) : '';
+    var q1 = q('[data-bd="qr"]', root), q2 = q('[data-bd="bc-qr"]', root);
+    var m1 = (qu && q1) ? drawQr(q1, qu) : null;
+    var m2 = (qu && q2) ? drawQr(q2, qu) : null;
     return { url: url, matrix: m1 || m2 };
   }
 
@@ -276,10 +289,13 @@
     g.fillStyle = '#4A3A44'; g.font = '800 24px -apple-system, sans-serif';
     g.fillText(cfg.code || cfg.emp_no || '—', ix + 96, iy + ih - 102);
     g.fillText(cfg.valid || '2026', ix + 96, iy + ih - 64);
-    if (matrix) {
-      var qs = 168, qx = ix + iw - 46 - qs, qy = iy + ih - 150 - qs + 6;
-      g.fillStyle = '#fff'; roundRect(g, qx - 10, qy - 10, qs + 20, qs + 20, 14); g.fill();
-      drawQrOnCanvas(g, matrix, qx, qy, qs);
+    /* 사원증 오른쪽 — QR이 있던 자리에 대표 메일 한 줄(2026-12-01). */
+    var fm = cardMail();
+    if (fm) {
+      g.textAlign = 'right'; g.fillStyle = '#7A6470';
+      g.font = '600 17px -apple-system, sans-serif';
+      g.fillText(fm, ix + iw - 46, iy + ih - 66);
+      g.textAlign = 'left';
     }
     g.restore();
 
@@ -302,24 +318,20 @@
 
     /* 오른쪽 블록: 오른쪽 정렬, 줄 간격을 벌려 왼쪽과 같은 줄에 겹치지 않게 */
     g.textAlign = 'right';
-    var rx = bx + bw - 46;
+    var rx = bx + bw - 46, cm0 = cardMail();
     g.fillStyle = '#8F4162'; g.font = '800 26px -apple-system, sans-serif';
     if (cfg.phone) g.fillText(prettyPhone(cfg.phone), rx, by + 214);
     g.fillStyle = '#4A3A44'; g.font = '500 20px -apple-system, sans-serif';
-    if (cfg.email) g.fillText(ellipsis(g, cfg.email, 330), rx, by + 254);
+    if (cm0) g.fillText(ellipsis(g, cm0, 330), rx, by + 254);
     if (cfg.address) g.fillText(ellipsis(g, String(cfg.address).replace(/\s*,?\s*1층.*$/, ''), 340), rx, by + 284);
     g.textAlign = 'left';
-    if (matrix) {
-      var qs2 = 140, qx2 = bx + bw - 46 - qs2, qy2 = by + bh - 34 - qs2;
-      g.strokeStyle = 'rgba(180,87,122,.22)'; g.lineWidth = 1.5;
-      roundRect(g, qx2 - 8, qy2 - 8, qs2 + 16, qs2 + 16, 12); g.stroke();
-      drawQrOnCanvas(g, matrix, qx2, qy2, qs2);
+    /* 하단 — 사이트 주소 자리를 대표 메일 한 줄로(2026-12-01). */
+    if (cm0) {
+      g.fillStyle = 'rgba(122,100,112,.85)'; g.font = '600 19px -apple-system, sans-serif';
+      g.textAlign = 'center';
+      g.fillText('메일 · ' + cm0, W / 2, H - 28);
+      g.textAlign = 'left';
     }
-    // 하단 주소
-    g.fillStyle = 'rgba(122,100,112,.85)'; g.font = '600 19px -apple-system, sans-serif';
-    g.textAlign = 'center';
-    g.fillText('whp3569.github.io/jiyu-keycap-studio', W / 2, H - 28);
-    g.textAlign = 'left';
     return cv;
   }
 

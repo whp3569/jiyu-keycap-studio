@@ -12,7 +12,7 @@
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
-<link rel="stylesheet" href="../assets/badge.css">
+<link rel="stylesheet" href="../assets/badge.css?v=7.81.0">
 <style>
 .jn-grid{display:flex;flex-direction:column;gap:18px;margin-top:16px}
 @media (min-width:1000px){.jn-grid{flex-direction:row;align-items:flex-start}.jn-grid > *{flex:1 1 0}}
@@ -127,7 +127,7 @@
             <div class="bd-id-foot">
               <div class="bd-meta">사번<b data-bd="empno">대기</b></div>
               <div class="bd-meta">유효<b data-bd="valid">2026</b></div>
-              <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" aria-label="미리보기 QR"></canvas></div>
+              <div class="bd-meta bd-mail">메일<b data-bd="mail"></b></div>
             </div>
           </article>
           <div class="bd-bcwrap" style="margin-top:14px">
@@ -140,7 +140,6 @@
                 <div class="bd-bc-line em" data-bd="bc-phone"></div>
                 <div class="bd-bc-line" data-bd="bc-mail"></div>
                 <div class="bd-bc-line" data-bd="bc-addr"></div>
-                <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="56" height="56" aria-label="미리보기 QR"></canvas></div>
               </div>
             </article>
           </div>
@@ -150,7 +149,7 @@
         <li><b>지원</b> — <a href="../careers/" style="color:var(--bd-deep);font-weight:800">영업 파트너 지원</a>에서 지원서를 냅니다.</li>
         <li><b>확인</b> — 대표가 보고 연락합니다. (영업일 1~2일)</li>
         <li><b>발급</b> — 확인 뒤 <b>/s/번호/</b> 사원증과 <b>/badge/번호/</b> 명함 주소가 열립니다.</li>
-        <li><b>영업</b> — 폰으로 보여 주고, QR·카톡 이미지로 보냅니다.</li>
+        <li><b>영업</b> — 폰으로 보여 주고, 카톡 이미지로 보냅니다.</li>
       </ol>
     </section>
   </div>
@@ -158,8 +157,9 @@
   <footer class="bd-foot"><span>© 2026 PARIS STUDIO</span><a href="../partners/">담당 영업자 보기</a><a href="../badge/">내 명함</a><a href="../privacy/">개인정보처리방침</a><a href="../contact/">문의</a></footer>
 </div>
 <script src="../assets/qr.js"></script>
+<script src="../assets/card-id.js"></script>
 <script>window.BADGE_BASE = '../'; window.BADGE_NOBOOT = true;</script>
-<script src="../assets/badge.js"></script>
+<script src="../assets/badge.js?v=7.81.0"></script>
 <script>
 (function () {
   'use strict';

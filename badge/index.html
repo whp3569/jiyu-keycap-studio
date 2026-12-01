@@ -13,7 +13,7 @@
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
-<link rel="stylesheet" href="../assets/badge.css?v=7.53.3">
+<link rel="stylesheet" href="../assets/badge.css?v=7.81.0">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body class="bd-body">
@@ -25,7 +25,7 @@
   </div>
 
   <h1 class="bd-h1">온라인 명함</h1>
-  <p class="bd-lead">폰을 그대로 보여 주세요. 위는 사원증, 아래는 명함입니다. QR은 이 페이지로 열립니다.</p>
+  <p class="bd-lead">폰을 그대로 보여 주세요. 위는 사원증, 아래는 명함입니다.</p>
 
   <div class="bd-stage">
     <article class="bd-id" aria-label="사원증">
@@ -45,7 +45,7 @@
       <div class="bd-id-foot">
         <div class="bd-meta">사번<b data-bd="empno">PS-0001</b></div>
         <div class="bd-meta">유효<b data-bd="valid">2026</b></div>
-        <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" role="img" aria-label="이 명함 주소 QR 코드"></canvas></div>
+        <div class="bd-meta bd-mail">메일<b data-bd="mail"></b></div>
       </div>
     </article>
 
@@ -62,7 +62,6 @@
           <div class="bd-bc-line em" data-bd="bc-phone"></div>
           <div class="bd-bc-line" data-bd="bc-mail"></div>
           <div class="bd-bc-line" data-bd="bc-addr"></div>
-          <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="56" height="56" role="img" aria-label="이 명함 주소 QR 코드"></canvas></div>
         </div>
       </article>
       <p class="bd-note">명함 비율 90 × 50 mm · 인쇄해도 같은 배치입니다. 종이 없이 폰으로 보여 주세요.</p>
@@ -100,10 +99,11 @@
 </div>
 <span class="bd-hint">두 번 누르거나 뒤로 가면 돌아갑니다</span>
 <script src="../assets/qr.js"></script>
+<script src="../assets/card-id.js"></script>
 <script>window.BADGE_BASE = '../';</script>
 <script src="../assets/points.js?v=7.76"></script>
 <script src="../assets/badge-share.js?v=7.53.3"></script>
-<script src="../assets/badge.js?v=7.54.0"></script>
+<script src="../assets/badge.js?v=7.81.0"></script>
 <script src="../assets/site-footer.js"></script>
 <script src="../assets/page-guard.js" defer></script>
 </body>

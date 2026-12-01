@@ -58,6 +58,10 @@
 .bd-qr-box{margin-left:auto;background:#fff;border:0;border-radius:0;padding:0;
   line-height:0;box-shadow:none}
 .bd-qr{display:block;width:86px;height:86px;image-rendering:pixelated}
+/* 카드의 메일 — 사이트 주소가 있던 자리(사원증 오른쪽)에 작게 한 줄. 2026-12-01 */
+.bd-mail{margin-left:auto;text-align:right;min-width:0}
+.bd-id-foot .bd-mail b{font-size:10.5px;font-weight:600;letter-spacing:-.1px;color:#4A3A44;word-break:break-all}
+.bd-mail a{color:inherit;text-decoration:none}
 
 /* ---------- 명함 (90×50mm 비율) ---------- */
 .bd-bc{width:100%;aspect-ratio:9/5;background:#fff;border:1px solid var(--bd-line2);border-radius:12px;

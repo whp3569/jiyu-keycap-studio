@@ -142,6 +142,13 @@
       SOFT_LINE = '#eef1f5', PANEL = '#f7f9fb', ACC = '#1659b8',
       FONT = 'PSShare, Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
+  /* 카드(명함)에 찍히는 메일 — assets/card-id.js 한 곳에서 온다(2026-12-01).
+     모든 사번 카드가 같은 대표 메일 하나를 쓴다. 값이 없으면 넘겨받은 값을 그대로 쓴다. */
+  function cardMail(s) {
+    var c = (typeof window !== 'undefined' && window.PARIS_CARD_ID) || {};
+    return String(c.mail || (s && s.email) || '').trim();
+  }
+
   function el(tag, cls, css) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -317,9 +324,9 @@
     var y1 = lineY + Math.round(34 * K);
     g.fillStyle = '#2A2027'; g.font = '700 ' + Math.round(17 * K) + 'px ' + FONT;
     if (s && s.phone) g.fillText(prettyPhone(s.phone), M, y1);
-    if (s && s.email) {
+    if (cardMail(s)) {
       g.fillStyle = '#5D5763'; g.font = '400 ' + metaF + 'px ' + FONT;
-      g.fillText(cut(g, s.email, W * 0.46), M + Math.round(W * 0.30), y1);
+      g.fillText(cut(g, cardMail(s), W * 0.46), M + Math.round(W * 0.30), y1);
     }
     g.fillStyle = '#7A7480'; g.font = '400 ' + smallF + 'px ' + FONT;
     g.fillText(cut(g, (s && s.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호', W - M * 2), M, lineY + Math.round(64 * K));
