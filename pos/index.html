@@ -1220,8 +1220,17 @@ function rfLockNote() {
   n.textContent = '너무 자주 눌렀어요 · ' + rfLeftSec() + '초 뒤에';
   n.classList.remove('hide');
 }
+function rfServerCheckBase() {
+  /* 세는 일은 앱스크립트 시세 창구가 한다 — 화면이 시세를 어디서 받든(지금은 예비 서버) 이 주소는 그대로다 */
+  const cands = [S.hitProxy, S.spareProxy, S.priceProxy];
+  for (let i = 0; i < cands.length; i++) {
+    const u = cands[i];
+    if (u && String(u).indexOf('script.google.com') >= 0) return String(u);
+  }
+  return '';
+}
 function rfServerCheck() {
-  const base = S.priceProxy || S.hitProxy;
+  const base = rfServerCheckBase();
   if (!base || typeof fetch !== 'function') return;
   const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=rlimit&d=' + encodeURIComponent(rfDevId());
   const opt = { cache: 'no-store' };
@@ -2160,7 +2169,7 @@ import { mount } from '../assets/ps/share.js';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201131500';
+  const BUILD = '20261201132500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
