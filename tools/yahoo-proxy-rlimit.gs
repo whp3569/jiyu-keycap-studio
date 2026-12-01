@@ -13,12 +13,13 @@
  * (저장소의 tools/yahoo-proxy.gs 는 2026-11-30 v1 초기본이라 지금 배포본과 다르다.)
  *
  * 부르는 법: {배포URL}?pq=rlimit&d=<기기 표식 — 영숫자·-·_ 32자 이내>
- * 응답: {ok:true, locked:false, n:3}  /  {ok:true, locked:true, remain:27, n:6}
+ * 응답: {ok:true, locked:false, n:3}  /  {ok:true, locked:true, remain:10, n:6}
  * 기록: CacheService(스크립트 캐시)에만. Firestore·스크립트 속성·시트에 아무것도 쓰지 않는다.
  *       키 TTL 90초 — 최근 60초 창 값만 담기므로 1분 남짓이면 저절로 사라진다.
+ *          6번을 넘기면 10초 잠그고, 10초가 지나면 횟수를 처음부터 다시 센다.
  */
 
-var RL_WINDOW = 60000, RL_MAX = 6, RL_KEY = 'rl:', RL_TTL = 90;
+var RL_WINDOW = 60000, RL_MAX = 6, RL_KEY = 'rl:', RL_TTL = 90, RL_LOCK_MS = 10000;
 
 function rlTap_(d) {
   var dev = String(d || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
@@ -27,26 +28,43 @@ function rlTap_(d) {
   var key = RL_KEY + dev;
   var cache = CacheService.getScriptCache();
   var lock = null, got = false;
-  try { lock = LockService.getScriptLock(); got = lock.tryLock(1500); } catch (e) { got = false; }
+  try { lock = LockService.getScriptLock(); got = lock.tryLock(4000); } catch (e) { got = false; }
   try {
-    var arr = [];
-    try { var raw = cache.get(key); if (raw) { var j = JSON.parse(raw); if (j && j.length) arr = j; } } catch (e) { arr = []; }
+    var st = { t: [], until: 0 };
+    try {
+      var raw = cache.get(key);
+      if (raw) {
+        var j = JSON.parse(raw);
+        if (j && typeof j === 'object') {
+          if (j.t && j.t.length) st.t = j.t;
+          st.until = Number(j.until) || 0;
+        }
+      }
+    } catch (e) { st = { t: [], until: 0 }; }
+    if (st.until && now < st.until) {
+      /* 잠금 중 — 세지 않고, 끝나는 시각도 미루지 않는다 */
+      return json({ ok: true, locked: true, remain: Math.max(1, Math.ceil((st.until - now) / 1000)), n: RL_MAX });
+    }
+    if (st.until && now >= st.until) { st.t = []; st.until = 0; }   /* 10초가 지났다 → 처음부터 다시 센다 */
     var win = [];
-    for (var i = 0; i < arr.length; i++) { var t = Number(arr[i]); if (isFinite(t) && t > 0 && now - t < RL_WINDOW) win.push(t); }
-    win.sort(function (a, b) { return a - b; });
-    var n = win.length;
-    if (n >= RL_MAX) {
-      /* 잠금 — 이 호출은 세지 않는다. 가장 오래된 1건이 60초를 지나면 풀린다. */
-      var remain = Math.max(1, Math.ceil((win[0] + RL_WINDOW - now) / 1000));
-      return json({ ok: true, locked: true, remain: remain, n: n });
+    for (var i = 0; i < st.t.length; i++) {
+      var t = Number(st.t[i]);
+      if (isFinite(t) && t > 0 && now - t < RL_WINDOW) win.push(t);
+    }
+    win.sort(function (x, y) { return x - y; });
+    if (win.length >= RL_MAX) {
+      st.t = win;
+      st.until = now + RL_LOCK_MS;
+      try { cache.put(key, JSON.stringify(st), RL_TTL); } catch (e) {}
+      return json({ ok: true, locked: true, remain: Math.round(RL_LOCK_MS / 1000), n: win.length });
     }
     if (got) {
       win.push(now);
       if (win.length > 12) win = win.slice(win.length - 12);
-      try { cache.put(key, JSON.stringify(win), RL_TTL); } catch (e) {}
-      n = win.length;
+      st.t = win;
+      try { cache.put(key, JSON.stringify(st), RL_TTL); } catch (e) {}
     }
-    return json({ ok: true, locked: false, n: n });
+    return json({ ok: true, locked: false, n: win.length });
   } catch (e) {
     return json({ ok: true, locked: false, n: 0, note: 'pass' });
   } finally {
