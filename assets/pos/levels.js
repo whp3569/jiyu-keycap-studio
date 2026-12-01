@@ -93,6 +93,22 @@ export function createLevels(ctx) {
     return { ref: val, src: src, saved: num(p.ref) };
   }
 
+  /* ── 소수 자릿수 — 1달러 미만 4자리 · 이상 2자리 (2026-12-01 사장님 확정) ── */
+  function fmtDec(v) { const n = Math.abs(Number(v) || 0); return n > 0 && n < 1 ? 4 : 2; }
+  function fmt(v) { const n = Number(v); return isFinite(n) ? n.toFixed(fmtDec(n)) : ''; }
+
+  /* ── 빈 자리 메우기 — 받은 값만으로 무엇이든 된다. 한 종목이 실패해도 예외를 밖으로 내보내지 않는다. ── */
+  function fillMissing(k, qIn) {
+    try {
+      const r = computeLevels(k, qIn);
+      const ref = computeRef(k, qIn);
+      return { ok: r.ok, price: r.price, levels: r.levels, up: r.up, dns: r.dns,
+               ref: ref.ref, refSrc: ref.src, savedRef: ref.saved };
+    } catch (e) {
+      return { ok: false, price: 0, levels: [], up: null, dns: [], ref: 0, refSrc: '', savedRef: 0, err: String(e).slice(0, 80) };
+    }
+  }
+
   /* 예전 이름 유지 — 화면 여러 곳이 쓴다 */
   function refOf(k, qOnce) { return computeRef(k, qOnce).ref || null; }
   function synthLevels(k, q) { return computeLevels(k, q).levels; }
@@ -106,5 +122,5 @@ export function createLevels(ctx) {
     return { levels: [], up: null, dns: [] };
   }
 
-  return { refOf, synthLevels, pick, computeLevels, computeRef, symOf, avgOf };
+  return { refOf, synthLevels, pick, computeLevels, computeRef, fillMissing, fmt, fmtDec, symOf, avgOf };
 }
