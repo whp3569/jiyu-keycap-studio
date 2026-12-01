@@ -2256,7 +2256,7 @@ function paintLots() {
     if (lotCfg.mode === 'direct') setText(whyEl, '직접 고른 기준 ' + Number(lotCfg.min).toLocaleString('ko-KR') + '주');
     else if (autoMin > 0) setText(whyEl, (b && b.why) ? String(b.why)
       : (autoApprox ? '지금 물량 상위 3번째 값' : (autoPrev ? '직전 계산값 유지' : '거래량으로 계산')));
-    else setText(whyEl, '기준 계산 중');
+    else setText(whyEl, '기준을 낼 자료가 아직 없어요');
   }
   /* 기준선은 늘 있다 — 현재가를 적는다(값이 없으면 '현재가'만). */
   if (baseEl) baseEl.innerHTML = '<span>' + (nowP > 0 ? '<i>현재가</i>' + num(nowP, decOf(nowP)) : '현재가') + '</span>';
@@ -2311,7 +2311,9 @@ function paintLots() {
   if (buyEl) buyEl.innerHTML = buys.map(rowHtml).join('');
 
   if (noteEl) {
-    const parts = ['지금 물량이 몰린 위치(당일 가격대별 체결 물량)'];
+    const parts = [];
+    if (!rows.length) parts.push('체결 물량 자료가 아직 없어요 · 미국 장중(4시~20시)에 채워져요');
+    parts.push('지금 물량이 몰린 위치(당일 가격대별 체결 물량)');
     if (lotCfg.mode === 'auto' && autoApprox) parts.push('기준은 지금 물량 분포로 낸 근사값');
     if (lotCfg.mode === 'auto' && autoPrev) parts.push('직전 계산값 유지');
     const at0 = (b && b.at) ? Date.parse(b.at) : 0;
