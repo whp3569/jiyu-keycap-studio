@@ -583,16 +583,18 @@ body.view .kbtn.main { display: none; }
     });
   }
   function cardFonts() {
+    /* 글꼴도 <style> 의 @font-face 로 넣는다 — html2canvas 는 문서를 복제해 그리므로
+       JS 로 만든 FontFace 는 복제본에 따라가지 않아 글줄이 어긋난다 */
+    cardCss();
     if (window.__psCardFonts) return window.__psCardFonts;
     window.__psCardFonts = (async function () {
       try {
-        if (!window.FontFace) return;
-        var faces = [
-          new FontFace('PSCard', 'url(fonts/Pretendard-Reg.woff)', { weight: '400' }),
-          new FontFace('PSCard', 'url(fonts/Pretendard-Semi.woff)', { weight: '700' })
-        ];
-        await Promise.all(faces.map(function (f) { return f.load(); }));
-        faces.forEach(function (f) { document.fonts.add(f); });
+        if (!document.fonts) return;
+        await Promise.all([
+          document.fonts.load('700 32px PSCard'),
+          document.fonts.load('400 16px PSCard')
+        ]);
+        await document.fonts.ready;
       } catch (e) {}
     })();
     return window.__psCardFonts;
@@ -602,6 +604,8 @@ body.view .kbtn.main { display: none; }
     var s = document.createElement('style');
     s.id = 'pscardcss';
     s.textContent = [
+      '@font-face{font-family:PSCard;src:url(fonts/Pretendard-Reg.woff) format("woff");font-weight:400;font-style:normal;font-display:block}',
+      '@font-face{font-family:PSCard;src:url(fonts/Pretendard-Semi.woff) format("woff");font-weight:700;font-style:normal;font-display:block}',
       '.psc{width:' + CARD_W + 'px;height:' + CARD_H + 'px;position:relative;background:#fff;color:#14181f;overflow:hidden;',
       '  font-family:PSCard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-sizing:border-box}',
       '.psc *{box-sizing:border-box}',
