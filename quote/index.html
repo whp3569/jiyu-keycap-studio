@@ -568,6 +568,154 @@ body.view .kbtn.main { display: none; }
       cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.95);
     });
   }
+  /* ── 카톡 그림 카드 (900×1200 = 3:4) ─────────────────────────────
+     카톡 메시지의 그림 영역은 가로:세로가 2:1 ~ 3:4 사이일 때 그 비율대로 보여 주고,
+     벗어나면(비율을 안 주면 1:1) 가운데를 잘라 낸다. 세로 A4(1753×2480 = 1:1.41)를
+     그대로 넣던 때는 위아래가 잘려 견적서 윗부분만 보였다.
+     그래서 카톡에만 3:4 카드를 따로 그려 보낸다 — 카톡이 받아 주는 가장 긴 세로
+     비율이라 같은 말풍선 폭에서 가장 크게 보인다. 만에 하나 1:1로 잘려도
+     품목·금액은 남도록 위아래 가장자리에는 머리띠와 연락처만 둔다.
+     아이폰 공유 시트로 보내는 A4 원본은 그대로 둔다. */
+  var CARD_W = 900, CARD_H = 1200;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cardFonts() {
+    if (window.__psCardFonts) return window.__psCardFonts;
+    window.__psCardFonts = (async function () {
+      try {
+        if (!window.FontFace) return;
+        var faces = [
+          new FontFace('PSCard', 'url(fonts/Pretendard-Reg.woff)', { weight: '400' }),
+          new FontFace('PSCard', 'url(fonts/Pretendard-Semi.woff)', { weight: '700' })
+        ];
+        await Promise.all(faces.map(function (f) { return f.load(); }));
+        faces.forEach(function (f) { document.fonts.add(f); });
+      } catch (e) {}
+    })();
+    return window.__psCardFonts;
+  }
+  function cardCss() {
+    if (document.getElementById('pscardcss')) return;
+    var s = document.createElement('style');
+    s.id = 'pscardcss';
+    s.textContent = [
+      '.psc{width:' + CARD_W + 'px;height:' + CARD_H + 'px;position:relative;background:#fff;color:#14181f;overflow:hidden;',
+      '  font-family:PSCard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-sizing:border-box}',
+      '.psc *{box-sizing:border-box}',
+      '.psc-head{position:absolute;left:0;top:0;width:100%;height:132px;background:#11161d;color:#fff;padding:0 56px;display:flex;align-items:center;justify-content:space-between}',
+      '.psc-head .l b{display:block;font-size:31px;font-weight:700;letter-spacing:2.4px;line-height:1}',
+      '.psc-head .l span{display:block;margin-top:9px;font-size:15px;color:#98a2b3}',
+      '.psc-head .r{text-align:right}',
+      '.psc-head .r b{display:block;font-size:17px;font-weight:700;letter-spacing:3px;color:#dfe3ea;line-height:1}',
+      '.psc-head .r span{display:block;margin-top:9px;font-size:15px;color:#98a2b3}',
+      '.psc-body{position:absolute;left:0;top:132px;width:100%;height:918px;padding:0 56px;display:flex;flex-direction:column}',
+      '.psc-title{margin-top:40px;display:flex;align-items:flex-end;justify-content:space-between}',
+      '.psc-title h2{margin:0;font-size:58px;line-height:1;font-weight:700;letter-spacing:-2px}',
+      '.psc-title .tag{font-size:16px;font-weight:700;color:#1659b8;background:#f1f7fe;border:1.5px solid #d6e6fa;border-radius:999px;padding:9px 16px;line-height:1}',
+      '.psc-rule{height:2px;background:#14181f;margin-top:20px}',
+      '.psc-to{margin-top:22px;display:flex;align-items:baseline}',
+      '.psc-to span{flex:0 0 96px;width:96px;font-size:17px;color:#6b7280;font-weight:700}',
+      '.psc-to b{font-size:32px;font-weight:700;letter-spacing:-.8px}',
+      '.psc-to b.ph{font-size:26px;color:#bfc7d2}',
+      '.psc-tbl{margin-top:26px;width:100%;border-collapse:collapse;table-layout:fixed}',
+      '.psc-tbl th{width:240px;font-size:16px;font-weight:700;color:#6b7280;text-align:left;padding:0 0 10px;border-bottom:1px solid #dfe3ea}',
+      '.psc-tbl th.r,.psc-tbl td.r{text-align:right}',
+      '.psc-tbl td{padding:18px 0;vertical-align:top;border-bottom:1px solid #eef1f5}',
+      '.psc-tbl td .n{display:block;font-size:27px;font-weight:700;letter-spacing:-.6px;line-height:1.3}',
+      '.psc-tbl td .d{display:block;margin-top:7px;font-size:16.5px;color:#6b7280;line-height:1.45;letter-spacing:-.2px}',
+      '.psc-tbl tr.dc td{border-bottom:0;padding-top:16px}',
+      '.psc-tbl tr.dc td .n{font-size:22px;color:#1659b8}',
+      '.psc-tbl tr.dc td .d{font-size:15px;color:#7b8aa0;margin-top:5px}',
+      '.psc-total{margin-top:26px;border-top:2px solid #14181f;padding-top:18px;display:flex;align-items:flex-end;justify-content:space-between}',
+      '.psc-total .l b{display:block;font-size:20px;font-weight:700;letter-spacing:-.3px}',
+      '.psc-total .l span{display:block;margin-top:5px;font-size:16px;color:#6b7280}',
+      '.psc-total .r{font-size:62px;font-weight:700;letter-spacing:-2.2px;line-height:1}',
+      '.psc-vat{margin-top:12px;text-align:right;font-size:16.5px;color:#6b7280;letter-spacing:-.2px}',
+      '.psc-info{margin-top:26px;background:#f7f9fb;border:1px solid #eef1f5;border-radius:14px;padding:16px 22px}',
+      '.psc-info div{display:flex;align-items:baseline;font-size:16px;color:#333b47;line-height:1.5;letter-spacing:-.2px}',
+      '.psc-info div+div{margin-top:9px}',
+      '.psc-info div span{flex:0 0 92px;width:92px;font-size:14.5px;font-weight:700;color:#6b7280}',
+      '.psc-memo{margin-top:auto;padding-top:22px;border-top:1px solid #eef1f5}',
+      '.psc-memo b{display:block;font-size:17px;font-weight:700;margin-bottom:9px}',
+      '.psc-memo p{margin:0;font-size:16.5px;line-height:26px;color:#4a5260;letter-spacing:-.2px;max-height:104px;overflow:hidden}',
+      '.psc-foot{position:absolute;left:0;bottom:0;width:100%;height:150px;padding:20px 56px 0;border-top:1px solid #dfe3ea;background:#f7f9fb}',
+      '.psc-foot .row{display:flex;align-items:baseline;justify-content:space-between}',
+      '.psc-foot .row b{font-size:22px;font-weight:700;letter-spacing:1.6px}',
+      '.psc-foot .row span{font-size:15px;color:#4a5260}',
+      '.psc-foot .row2{margin-top:9px;font-size:14.5px;color:#6b7280;letter-spacing:-.2px}',
+      '.psc-foot .row3{margin-top:8px;font-size:14.5px;color:#98a2b3;letter-spacing:-.2px}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+  /* 카톡으로 보낼 카드 한 장 — 실패하면 null 을 돌려주고 부르는 쪽이 A4 그림으로 넘어간다 */
+  async function buildKakaoCard() {
+    if (!picked.pos) return null;                 /* 품목이 꺼져 있으면 카드 대신 원본 그림 */
+    if (!window.html2canvas) {
+      await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+    }
+    await cardFonts();
+    cardCss();
+    var who = $('who').value.trim();
+    var from = $('from').value.trim() || '손문희 이사';
+    var memo = $('memo').value.trim();
+    var d = new Date();
+    var ymd = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+    var won2 = function (n) { return n.toLocaleString('ko-KR') + '원'; };
+
+    var card = document.createElement('div');
+    card.className = 'psc';
+    card.innerHTML = ''
+      + '<div class="psc-head"><div class="l"><b>PARIS STUDIO</b><span>홈페이지·실시간 페이지 제작</span></div>'
+      + '<div class="r"><b>QUOTATION</b><span>발행일 ' + esc(ymd) + '</span></div></div>'
+      + '<div class="psc-body">'
+      + '<div class="psc-title"><h2>견적서</h2><span class="tag">부가세 포함</span></div>'
+      + '<div class="psc-rule"></div>'
+      + '<div class="psc-to"><span>받는 분</span><b' + (who ? '' : ' class="ph"') + '>' + esc(who || '받는 분 성함') + '</b></div>'
+      + '<table class="psc-tbl"><thead><tr><th>품목</th><th class="r">금액</th></tr></thead><tbody>'
+      + '<tr><td><span class="n">주식 매매 현황판 제작</span>'
+      + '<span class="d">실시간 시세·매수·매도 호가 · 휴대폰 최적화(설치형 웹앱) · 1년 유지·관리 포함</span></td>'
+      + '<td class="r"><span class="n">' + won2(LIST) + '</span></td></tr>'
+      + '<tr class="dc"><td><span class="n">가족·지인 할인 ' + CODE + ' · ' + Math.round(RATE * 100) + '%</span>'
+      + '<span class="d">' + esc(from) + '</span></td>'
+      + '<td class="r"><span class="n">-' + won2(LIST - FINAL) + '</span></td></tr>'
+      + '</tbody></table>'
+      + '<div class="psc-total"><div class="l"><b>합계</b><span>부가세 포함 금액</span></div>'
+      + '<div class="r">' + won2(FINAL) + '</div></div>'
+      + '<div class="psc-vat">공급가액 ' + won2(SUPPLY) + ' + 부가세 ' + won2(FINAL - SUPPLY) + ' · 계좌 이체(부가세 계산서 발행 가능)</div>'
+      + '<div class="psc-info">'
+      + '<div><span>입금 계좌</span>카카오뱅크 3333-32-6329804 · 예금주 박현욱</div>'
+      + '<div><span>사업자</span>339-67-00629 · 서울 양천구 목동중앙북로 33-20, 1층 2호</div>'
+      + '</div>'
+      + (memo ? '<div class="psc-memo"><b>안내</b><p>' + esc(memo) + '</p></div>' : '')
+      + '</div>'
+      + '<div class="psc-foot">'
+      + '<div class="row"><b>PARIS STUDIO</b><span>박현욱 본부장 010-8182-3375 · ' + esc(from) + ' 010-5595-1463</span></div>'
+      + '<div class="row3">이 견적서는 발행일로부터 30일간 유효합니다.</div>'
+      + '</div>';
+
+    var host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + CARD_W + 'px;height:' + CARD_H + 'px;background:#fff;z-index:-1';
+    host.appendChild(card);
+    document.body.appendChild(host);
+    await new Promise(function (r) { setTimeout(r, 180); });
+    var cv;
+    try {
+      cv = await window.html2canvas(card, {
+        scale: 1, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        /* 클론을 화면 폭(휴대폰 412px)이 아니라 카드 폭으로 그려야 글줄이 어긋나지 않는다 */
+        windowWidth: CARD_W, windowHeight: CARD_H, width: CARD_W, height: CARD_H
+      });
+    } finally {
+      host.remove();
+    }
+    var blob = await new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.94); });
+    return blob ? { blob: blob, width: cv.width, height: cv.height } : null;
+  }
+  window.__buildKakaoCard = buildKakaoCard;
+
   /* ── 카톡 인앱 대원 ──────────────────────────────────────────────
      카톡 안에서는 파일 다운로드가 막혀 있다. a[download]·window.open(blob)로 넘기면
      '파일을 다운로드하려고 합니다' 경고 뒤 '알 수 없는 형식'으로 끊기고 화면이 닫힌다.
@@ -646,11 +794,11 @@ body.view .kbtn.main { display: none; }
       btn.setAttribute('title', name);
     }
     if (IS_IPHONE) {
-      k.textContent = '아이폰 전용 · 카톡으로 사진 보내기';
+      k.textContent = '카톡 사진 공유';
       tag(k, IPHONE_ICON, '아이폰 전용');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
     } else if (IS_IPAD) {
-      k.textContent = '아이패드 전용 · 카톡으로 사진 보내기';
+      k.textContent = '카톡 사진 공유';
       tag(k, TABLET_ICON, '아이패드 전용');
       if (img) img.hidden = true;
     } else if (IS_ANDROID_TABLET) {
@@ -658,14 +806,14 @@ body.view .kbtn.main { display: none; }
       tag(k, TABLET_ICON, '안드로이드 태블릿');
       if (img) img.hidden = true;
     } else if (IS_ANDROID) {
-      k.textContent = '갤럭시 전용 · 견적서 사진 보내기';
+      k.textContent = '카톡 사진 공유';
       tag(k, GALAXY_ICON, '갤럭시 전용');
       if (img) img.hidden = true;        /* 본 버튼이 카카오 그림 카드로 보낸다 */
     } else if (IS_MAC) {
-      k.textContent = '맥 · 견적서 보내기';
+      k.textContent = '카톡 공유';
       tag(k, LAPTOP_ICON, '맥');
     } else {
-      k.textContent = 'PC · 견적서 보내기';
+      k.textContent = '카톡 공유';
       tag(k, PC_ICON, 'PC');
     }
   })();
@@ -719,7 +867,7 @@ body.view .kbtn.main { display: none; }
     });
   }
   /* 올린 그림 주소로 그림 카드를 보낸다. 받는 사람은 카톡 안에서 견적서 그림을 그대로 본다. */
-  function kakaoQuoteImage(o) {
+  function kakaoQuoteImage(o, w, h) {
     var url = docUrl();
     var link = { mobileWebUrl: url, webUrl: url };
     var who = $('who').value.trim();
@@ -732,8 +880,10 @@ body.view .kbtn.main { display: none; }
         description: (who ? who + ' 요청하신 견적서입니다.' : '요청하신 견적서입니다.')
           + (sum && sum !== '—' ? ' 합계 ' + sum : ''),
         imageUrl: o.url,
-        imageWidth: o.width || 1753,
-        imageHeight: o.height || 2480,
+        /* 그림의 실제 가로·세로를 반드시 같이 넘긴다 — 카톡은 이 값으로 카드 비율을 정하고,
+           없으면 1:1로 보고 가운데를 잘라 낸다 */
+        imageWidth: w || o.width || CARD_W,
+        imageHeight: h || o.height || CARD_H,
         link: link
       },
       buttons: [{ title: '견적서 보기', link: link }]
@@ -745,10 +895,15 @@ body.view .kbtn.main { display: none; }
       try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return true; } catch (e) {}
       return false;
     }
-    kakaoUpload(blob).then(function (o) {
-      window.__lastKakaoImg = o;
-      kakaoQuoteImage(o);
-      msg('견적서 그림을 카카오톡으로 보냅니다. 보낼 분을 고르세요.');
+    /* 카톡에는 3:4 카드 한 장으로 — 카드가 안 만들어지면 지금까지처럼 A4 그림 그대로 보낸다 */
+    buildKakaoCard()["catch"](function () { return null; }).then(function (card) {
+      var use = card || { blob: blob, width: 1753, height: 2480 };
+      return kakaoUpload(use.blob).then(function (o) {
+        var w = o.width || use.width, h = o.height || use.height;
+        window.__lastKakaoImg = { url: o.url, width: w, height: h };
+        kakaoQuoteImage(o, w, h);
+        msg('견적서 그림을 카카오톡으로 보냅니다. 보낼 분을 고르세요.');
+      });
     })["catch"](function () {
       if (!textFallback()) showImage(blob);
     });
