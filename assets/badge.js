@@ -76,6 +76,9 @@
   function renderPhoto(cfg, root) {
     var box = q('[data-bd="photo"]', root);
     if (!box) return;
+    /* 사진이 없는 명함 — 빈 상자를 남기지 않는다(2026-12-01). */
+    if (cfg.hidePhoto) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
     var name = (cfg.name || '·').slice(0, 1);
     box.innerHTML = '<span class="bd-mono">' + name + '</span>';
     if (!cfg.photo) return;
@@ -119,6 +122,8 @@
     if (mail && cfg.email) { mail.innerHTML = '<a href="mailto:' + cfg.email + '">' + cfg.email + '</a>'; }
 
     renderPhoto(cfg, root);
+    var art = q('.bd-id', root);
+    if (art) art.classList.toggle('noph', !!cfg.hidePhoto);
     var m1 = drawQr(q('[data-bd="qr"]', root), url);
     var m2 = drawQr(q('[data-bd="bc-qr"]', root), url);
     return { url: url, matrix: m1 || m2 };

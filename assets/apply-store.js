@@ -108,6 +108,7 @@
   }
   function cfgPhone() { return (STORE.cfg && STORE.cfg.phone) || '010-8182-3375'; }
   function cfgMail() { return (STORE.cfg && STORE.cfg.mail) || 'pariscafelive@gmail.com'; }
+  function cfgAddr() { return (STORE.cfg && STORE.cfg.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호'; }
   function reviewDays() { var n = Number((STORE.cfg || {}).review_days); return n > 0 ? n : 1; }
 
   /* ---------- Firestore 값 변환 ---------- */
@@ -148,18 +149,28 @@
     return o;
   }
   function putDoc(path, data) {
+    return putDocAuth(path, data, false);
+  }
+  function putDocAuth(path, data, authed) {
     var body = { fields: {} };
     Object.keys(data).forEach(function (k) { body.fields[k] = enc(data[k]); });
-    return fetch(fsURL(path), {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    }).then(function (res) {
-      if (!res.ok) {
-        return res.json().catch(function () { return null; }).then(function (j) {
-          var st = (j && j.error && j.error.status) || ('HTTP ' + res.status);
-          throw new Error(st);
-        });
-      }
-      return res.json();
+    var send = function (headers) {
+      return fetch(fsURL(path), {
+        method: 'PATCH', headers: headers, body: JSON.stringify(body)
+      }).then(function (res) {
+        if (!res.ok) {
+          return res.json().catch(function () { return null; }).then(function (j) {
+            var st = (j && j.error && j.error.status) || ('HTTP ' + res.status);
+            throw new Error(st);
+          });
+        }
+        return res.json();
+      });
+    };
+    if (!authed) return send({ 'Content-Type': 'application/json' });
+    return refresh().then(function () {
+      if (!STORE.user) throw new Error('UNAUTHENTICATED');
+      return send(Object.assign({ 'Content-Type': 'application/json' }, authHeader()));
     });
   }
   function patchDoc(path, fields, authed) {
@@ -407,6 +418,7 @@
         intro: String(v.intro || '').trim().slice(0, 60),
         agree: true,
         wantAccount: !!v.wantAccount,
+        photo: photoData(v.photo),
         status: 'new', interviewAt: null, memo: '',
         mailLog: [],
         createdAt: now.toISOString()
@@ -424,6 +436,12 @@
     });
   }
   function statusURL(token) { return location.origin + ROOT + 'careers/status/?t=' + encodeURIComponent(token); }
+  /* 사진은 줄인 JPEG dataURL 만 받는다(없으면 빈 문자열). 규칙도 같은 모양을 검사한다. */
+  function photoData(s) {
+    var v = String(s || '');
+    if (!v || v.indexOf('data:image/jpeg;base64,') !== 0) return '';
+    return v.length <= 380000 ? v : '';
+  }
 
   /* ---------- 읽기 ---------- */
   function get(token) {
@@ -526,13 +544,20 @@
     var phone = cfgPhone();
     var company = 'PARIS STUDIO';
     if (kind === 'pass') {
+      var extra = '';
+      if (app && app.staffCode) {
+        extra = '\n· 사번: ' + (app.empNo || '') + '\n' +
+          '· 영업 코드: ' + app.staffCode + '\n' +
+          '· 내 명함: ' + (location.origin + ROOT + 's/?c=' + encodeURIComponent(app.staffCode)) + '\n' +
+          '· 견적서(내 명함 자동): ' + (location.origin + ROOT + 'quote/?staff=' + encodeURIComponent(app.staffCode)) + '\n';
+      }
       return {
         subject: '[PARIS STUDIO] 영업 파트너 지원 결과 안내',
         body: name + ' 님, 안녕하세요.\n' + company + ' 영업 파트너 지원에 함께해 주셔서 감사합니다.\n\n' +
-          '검토 결과, ' + name + ' 님을 영업 파트너로 모시고자 합니다.\n' +
+          '검토 결과, ' + name + ' 님을 영업 파트너로 모시고자 합니다.\n' + extra +
           '다음 단계(계약 조건·일정 안내)는 이 메일에 회신해 주시면 담당자가 이어서 안내드리겠습니다.\n' +
-          '사진은 명함·홈페이지에 쓸 한 장만, 다음 안내 때 요청드리겠습니다.\n\n' +
-          '문의: ' + phone + '\n\n' + company
+          (app && app.staffCode ? '사진은 명함에 쓸 한 장만, 다음 안내 때 요청드리겠습니다.\n' : '사진은 명함·홈페이지에 쓸 한 장만, 다음 안내 때 요청드리겠습니다.\n') +
+          '\n문의: ' + phone + '\n\n' + company
       };
     }
     if (kind === 'interview') {
@@ -556,6 +581,101 @@
     };
   }
 
+  /* ---------- 사원 명함 (v7, 2026-12-01) ----------
+     승인 → 사번 발급 → 명함. 사번 코드는 문서 이름이기도 해서 명함 화면이
+     staff/{CODE} 한 장만읽는다(목록은 막혀 있다). 폰토·빈 값은 규칙이 막는다. */
+  function pad4(n) { return ('000' + Math.max(0, Number(n) || 0)).slice(-4); }
+  function staffCodeFrom(phone, n) {
+    var d = String(phone || '').replace(/[^0-9]/g, '');
+    if (d.length < 4) d = '0000' + d;
+    return 'P' + d.slice(-Math.max(4, Math.min(8, n || 4)));
+  }
+  function staffGet(code) {
+    return init().then(function () {
+      var c = String(code || '').trim().toUpperCase();
+      if (!STORE.fb || !/^[A-Z0-9]{4,8}$/.test(c)) return null;
+      return fetch(fsURL('staff/' + encodeURIComponent(c))).then(function (res) {
+        if (res.status === 404 || !res.ok) return null;
+        return res.json().then(docData);
+      });
+    }).catch(function () { return null; });
+  }
+  function staffNextSeq() {
+    return init().then(function () {
+      if (!STORE.fb || !isOperator()) return 1;
+      return refresh().then(function () {
+        return fetch(fsURL('staffSeq/seq'), { headers: authHeader() });
+      }).then(function (res) {
+        if (!res.ok) return 1;                 /* 아직 만든 적이 없으면 1번 */
+        return res.json().then(function (j) { return (Number((docData(j) || {}).last) || 0) + 1; });
+      });
+    }).catch(function () { return 1; });
+  }
+  /* 같은 폰토에서 이미 쓴 코드면 뒤에서 한 자리씩 늘려 버린다(P3375 → P13375). */
+  function staffFreeCode(phone) {
+    function step(n) {
+      var code = staffCodeFrom(phone, n);
+      return staffGet(code).then(function (d) {
+        return (!d || n >= 8) ? code : step(n + 1);
+      });
+    }
+    return step(4);
+  }
+  function staffURL(code) { return location.origin + ROOT + 's/?c=' + encodeURIComponent(code); }
+  function quoteURL(code) { return location.origin + ROOT + 'quote/?staff=' + encodeURIComponent(code); }
+  function staffIssue(token, app, opt) {
+    opt = opt || {};
+    if (!isOperator()) return Promise.reject(new Error('운영자만 발급할 수 있습니다.'));
+    var name = String((app && app.name) || '').trim();
+    if (!name) return Promise.reject(new Error('이름이 없는 지원서입니다.'));
+    var phone = String(opt.phone || (app && app.phone) || '').trim();
+    var title = String(opt.title || '영업사원').slice(0, 20);
+    var tier = String(opt.tier || 'staff').slice(0, 20);
+    var seqP = opt.empNo ? Promise.resolve(opt.empNo) : staffNextSeq().then(function (n) { return 'PS-' + pad4(n); });
+    return Promise.all([seqP, opt.code ? Promise.resolve(String(opt.code).toUpperCase()) : staffFreeCode(phone)]).then(function (r) {
+      var emp = r[0], code = r[1];
+      var now = new Date();
+      var rec = {
+        schema: 1, code: code, emp_no: emp, name: name, title: title, tier: tier,
+        photo: photoData((app && app.photo) || ''),
+        phone: phone, email: String((app && app.email) || '').toLowerCase(),
+        address: cfgAddr(), intro: '',
+        active: true, valid: String(now.getFullYear()),
+        atMs: now.getTime(), appToken: String(token || ''), updatedAt: now.toISOString()
+      };
+      return staffGet(code).then(function (dup) {
+        if (dup && !opt.overwrite) {
+          return { ok: true, existing: true, code: code, emp_no: dup.emp_no, staff: dup,
+            url: staffURL(code), quote: quoteURL(code) };
+        }
+        return putDocAuth('staff/' + code, rec, true).then(function () {
+          var num = Number(String(emp).replace(/[^0-9]/g, '')) || 0;
+          if (!num) return null;
+          return patchDoc('staffSeq/seq', { schema: 1, last: num, updatedAt: now.toISOString() }, true).catch(function () { return null; });
+        }).then(function () {
+          return patchDoc('applications/' + encodeURIComponent(token),
+            { status: 'pass', staffCode: code, empNo: emp, staffAt: now.toISOString() }, true);
+        }).then(function () {
+          return { ok: true, existing: false, code: code, emp_no: emp, staff: rec,
+            url: staffURL(code), quote: quoteURL(code) };
+        });
+      });
+    });
+  }
+  /* 지원자에게 보낼 합격 안내 — 사번·명함·견적서 주소까지 한 번에 */
+  function passNote(app, r) {
+    var name = String((app && app.name) || '지원자');
+    return name + ' 님, 안녕하세요. PARIS STUDIO입니다.\n\n' +
+      '함께해 주시기로 해서 기쁩니다. 사번과 명함이 바로 발급됐습니다.\n' +
+      '· 사번: ' + (r.emp_no || '') + '\n' +
+      '· 영업 코드: ' + (r.code || '') + '\n' +
+      '· 내 명함: ' + (r.url || '') + '\n' +
+      '· 견적서(내 명함 자동): ' + (r.quote || '') + '\n\n' +
+      '견적서를 보낼 때 위 주소로 열면 내 사번·명함이 그대로 들어가고, 카톡으로 보낼 때 명함도 같이 나갑니다.\n' +
+      '명함에 쓸 사진을 바꾸고 싶으시면 이 메일에 사진 한 장만 보내 주세요.\n\n' +
+      '문의: ' + cfgPhone() + '\nPARIS STUDIO';
+  }
+
   window.ParisApply = {
     init: init, get store() { return STORE; }, ROOT: ROOT,
     STATUS: STATUS, MAIL_KIND: MAIL_KIND,
@@ -563,6 +683,9 @@
     auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator, authError: authError,
       signInGoogle: signInGoogle, preload: preload, onChange: onChange },
     save: save, get: get, list: list, mine: mine,
+    staffGet: staffGet, staffNextSeq: staffNextSeq, staffFreeCode: staffFreeCode,
+    staffIssue: staffIssue, staffURL: staffURL, quoteURL: quoteURL, passNote: passNote,
+    staffCodeFrom: staffCodeFrom,
     setStatus: setStatus, setInterview: setInterview, setMemo: setMemo, logMail: logMail, remove: remove,
     mailFor: mailFor, mailToURL: mailToURL, fmtWhen: fmtWhen,
     statusURL: statusURL, reviewDays: reviewDays, cfgPhone: cfgPhone, cfgMail: cfgMail,

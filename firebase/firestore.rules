@@ -1,5 +1,16 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v6, 2026-11-30)
+/* PARIS STUDIO — Firestore 규칙 (v7, 2026-12-01)
+   v7 — 입사지원 → 승인 → 사번 → 명함 파이프라인.
+     · applications: 지원서에 photo(줄인 사진 dataURL, 선택) · staffCode · empNo 세 칸을 더한다.
+       셋 다 '있으면 검사'로 두어 v6 이전에 접수된 지원서도 상태 변경이 계속 된다.
+       photo 는 data:image/jpeg;base64, 로 시작하고 400,000자 이하만 받는다(문서 1MB 한도 보호).
+     · staff/{code}: 사원 명함. code 는 대문자 4~8자이고 문서 이름과 같다.
+       읽기는 get 만 연다(명함 주소를 아는 사람). 목록(list)은 운영자만 — 사원 전체의
+       휴대폰·사진을 한 번에 긁어 가지 못하게 한다. 쓰기는 운영자만.
+     · staffSeq/seq: 다음 사번 순번 한 칸. 읽기·쓰기 모두 운영자만.
+   ─────────────────────────────────────────────────────────────
+   (이하 v6 이하 기록)
+   v6, 2026-11-30
    v6 — 비공개 포지션 화면(/pos/)의 값 자리를 만든다. pos/{docId} 는 운영자 계정만
      읽고 쓴다. 화면에서 숨기는 것만으로는 값이 내려가므로, 읽기 자체를 규칙에서 막는다.
      로그인하지 않았거나 다른 계정이면 문서를 요청해도 403 이고 값은 전달되지 않는다.
@@ -220,8 +231,15 @@ service cloud.firestore {
       return d.keys().hasOnly([
         'schema', 'form', 'token', 'atMs', 'day', 'name', 'phone', 'email',
         'area', 'intro', 'agree', 'wantAccount', 'status', 'interviewAt',
-        'memo', 'mailLog', 'createdAt'
+        'memo', 'mailLog', 'createdAt',
+        /* v7 — 명함 파이프라인 */
+        'photo', 'staffCode', 'empNo', 'staffAt'
       ]);
+    }
+    /* v7 — 지원서 사진: 없거나(빈 문자열) 줄인 JPEG dataURL 이며 400,000자 이하. */
+    function photoOk(d) {
+      return !('photo' in d) || (d.photo is string && d.photo.size() <= 400000
+        && (d.photo == '' || d.photo.matches('data:image/jpeg;base64,.*')));
     }
     function appOk(d) {
       return appKeys(d)
@@ -240,7 +258,10 @@ service cloud.firestore {
         && d.interviewAt == null
         && d.memo is string && d.memo.size() <= 1000
         && d.mailLog is list && d.mailLog.size() == 0
-        && d.createdAt is string;
+        && d.createdAt is string
+        && photoOk(d)
+        && (!('staffCode' in d) || (d.staffCode is string && d.staffCode.size() <= 8))
+        && (!('empNo' in d) || (d.empNo is string && d.empNo.size() <= 12));
     }
     match /applications/{token} {
       allow get: if true;
@@ -248,7 +269,8 @@ service cloud.firestore {
       allow create: if appOk(request.resource.data) && request.resource.data.token == token;
       allow update: if isOperator()
         && request.resource.data.token == resource.data.token
-        && appKeys(request.resource.data);
+        && appKeys(request.resource.data)
+        && photoOk(request.resource.data);
       /* v4 — 회원 탈퇴: 지원서에 적힌 이메일과 로그인 이메일이 같으면 본인이 지울 수 있다. */
       allow delete: if isOperator()
         || (request.auth != null && resource.data.email is string
@@ -328,6 +350,51 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow create, update: if isOperator() && refOk(request.resource.data);
+      allow delete: if false;
+    }
+
+    /* ── 사원 명함 (v7, 2026-12-01) ───────────────────────────────
+       승인된 사원 한 사람 = 문서 하나. 문서 이름이 곧 사번 코드(P3375)라
+       /s/?c=P3375 명함 화면이 목록을 훑지 않고 바로 한 장만 읽는다(get).
+       목록은 운영자만 — 사원 전체를 훑어 휴대폰·사진을 모으는 길을 막는다.
+       쓰기는 운영자만(승인 화면). 공개 저장소 JSON 에는 개인정보를 적지 않는다. */
+    function staffOk(d) {
+      return d.keys().hasOnly([
+          'schema', 'code', 'emp_no', 'name', 'title', 'tier', 'photo', 'phone',
+          'email', 'address', 'intro', 'active', 'valid', 'atMs', 'appToken', 'updatedAt'
+        ])
+        && d.schema == 1
+        && d.code is string && d.code.size() >= 4 && d.code.size() <= 8
+        && d.code == d.code.upper()
+        && d.emp_no is string && d.emp_no.size() >= 4 && d.emp_no.size() <= 12
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 20
+        && d.tier is string && d.tier.size() <= 20
+        && d.active is bool
+        && d.valid is string && d.valid.size() <= 8
+        && d.atMs is int && d.atMs > 1700000000000 && d.atMs < 4102444800000
+        && photoOk(d)
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 24))
+        && (!('email' in d) || (d.email is string && d.email.size() <= 80))
+        && (!('address' in d) || (d.address is string && d.address.size() <= 60))
+        && (!('intro' in d) || (d.intro is string && d.intro.size() <= 80))
+        && (!('appToken' in d) || (d.appToken is string && d.appToken.size() <= 64))
+        && (!('updatedAt' in d) || (d.updatedAt is string && d.updatedAt.size() <= 40));
+    }
+    match /staff/{code} {
+      allow get: if true;
+      allow list: if isOperator();
+      allow create, update: if isOperator() && code == request.resource.data.code && staffOk(request.resource.data);
+      allow delete: if isOperator();
+    }
+    /* 다음 사번 순번 — 관리자 화면만 읽고 쓴다. */
+    match /staffSeq/{docId} {
+      allow get, list: if isOperator();
+      allow create, update: if isOperator()
+        && request.resource.data.keys().hasOnly(['schema', 'last', 'updatedAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.last is int && request.resource.data.last >= 0
+        && request.resource.data.last < 100000;
       allow delete: if false;
     }
 

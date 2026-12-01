@@ -56,6 +56,10 @@ p{margin:0}
 .iv{margin-top:16px;padding:16px;border:1px solid var(--ap-line2);border-radius:14px;background:#FFF7F2}
 .iv .t{font-size:11.5px;font-weight:800;color:var(--ap-deep);letter-spacing:.04em}
 .iv .when{font-family:var(--ap-disp);font-weight:400;font-size:22px;line-height:1.35;color:var(--ap-ink);margin-top:4px}
+.issued{margin-top:16px;padding:16px;border:1px solid #FFD9BF;border-radius:14px;background:#FFF9F4}
+.issued .t{font-size:11.5px;font-weight:800;color:#B4560F;letter-spacing:.04em}
+.issued .no{font-family:var(--ap-disp);font-size:26px;line-height:1.3;color:var(--ap-ink);margin-top:4px}
+.issued .no small{font-family:var(--ap-body);font-size:13px;font-weight:800;color:var(--ap-deep);margin-left:8px}
 .mailline{margin-top:16px;padding:12px;border-radius:8px;background:#FFF7F2;border:1px solid var(--ap-line2);
   font-size:12.5px;color:var(--ap-ink2);line-height:1.65}
 .mailline b{color:var(--ap-deep)}
@@ -121,6 +125,16 @@ p{margin:0}
 
     <p class="mailline">문자 안내는 연결 전이라 <b>메일과 이 화면</b>으로 알려 드립니다. 합격·면접 안내가 정해지면 담당자가 메일로 보내 드립니다.</p>
 
+    <div class="issued" id="issued" hidden>
+      <p class="t">사번이 나왔습니다</p>
+      <p class="no" id="issNo"></p>
+      <p class="sub" id="issNote" style="font-size:12px;margin-top:6px">이 사번으로 견적서를 발행하면 명함이 자동으로 들어갑니다.</p>
+      <div class="acts2" style="margin-top:10px">
+        <a class="btn pri" id="issCard" href="#" target="_blank" rel="noopener">내 명함 보기</a>
+        <a class="btn" id="issQuote" href="#" target="_blank" rel="noopener">견적서에 명함 넣기</a>
+      </div>
+    </div>
+
     <div class="acts">
       <a class="btn pri" href="../../contract/my/">마이페이지에서 로그인해 보기</a>
       <button class="btn" id="copy" type="button">이 확인 주소 복사</button>
@@ -134,7 +148,7 @@ p{margin:0}
 
   <p class="foot">PARIS STUDIO · <a href="../../privacy/">개인정보처리방침</a> · <a href="../">영업 파트너 안내</a></p>
 </div>
-<script src="../../assets/apply-store.js?v=1.3"></script>
+<script src="../../assets/apply-store.js?v=1.5"></script>
 <script>
 (function () {
   'use strict';
@@ -184,6 +198,21 @@ p{margin:0}
       $('ivWhen').textContent = AP.fmtWhen(d.interviewAt);
     } else {
       $('iv').hidden = true;
+    }
+
+    /* 합격·사번 발급까지 끝났으면 사번과 명함 주소를 보여 준다. */
+    if (d.staffCode) {
+      $('issued').hidden = false;
+      var no = $('issNo');
+      no.textContent = '';
+      no.appendChild(document.createTextNode(d.empNo || ''));
+      var sm = document.createElement('small');
+      sm.textContent = d.staffCode;
+      no.appendChild(sm);
+      $('issCard').href = '../../s/?c=' + encodeURIComponent(d.staffCode);
+      $('issQuote').href = '../../quote/?staff=' + encodeURIComponent(d.staffCode);
+    } else {
+      $('issued').hidden = true;
     }
 
     $('acctNote').textContent = d.wantAccount
