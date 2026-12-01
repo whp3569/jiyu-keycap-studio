@@ -7,6 +7,10 @@
 #   점검:  powershell -NoProfile -ExecutionPolicy Bypass -File jarvis-agent.ps1 -SelfTest
 #   한 번:  -Once  (명령 하나 처리하고 종료)
 #
+#   두 가지 길
+#     직결  127.0.0.1:8765 의 작은 HTTP 창구 + cloudflared 터널 — 자비스가 바로 부른다(빠름)
+#     큐    구글 앱스크립트 명령 큐 — 터널이 없거나 죽었을 때(느림, 폴백)
+#
 #   명령 종류(자비스가 큐에 넣는 것)
 #     run    {script}                          파워셸 명령 실행 → 출력·오류·종료코드
 #     shot   {titles?, title?, mon?, max?, q?, bring?}  화면 캡처. titles 의 창마다 한 장, 없으면 전체 화면 한 장
@@ -15,10 +19,10 @@
 #     click  {x, y, double?, expect?}          한 번 클릭(expect: 그 지점 창 제목에 이 말이 없으면 누르지 않음)
 #     info   {}                                화면·커서·창 목록
 #
-#   ⚠ 이 파일은 아직 실제 PC에서 한 번도 돌려 보지 못했다(이 작업 환경은 리눅스). -SelfTest 로 판정한다.
+#   ⚠ 이 파일은 아직 실제 PC에서 한 번도 돌려 보지 못했다(이 작업 환경은 리눅스). -SelfTest 로 판정한다(7단계에서 직결 창구·터널까지 본다).
 
 param(
-  [int]$IntervalSec = 0,
+  [double]$IntervalSec = 0,
   [switch]$SelfTest,
   [switch]$Once,
   [switch]$Install,
@@ -114,6 +118,17 @@ function Read-Config {
   if (-not $c.capture.maxBytes) { $c.capture | Add-Member -NotePropertyName maxBytes -NotePropertyValue 650000 -Force }
   if (-not $c.run) { $c | Add-Member -NotePropertyName run -NotePropertyValue ([pscustomobject]@{ timeoutSec = 120 }) -Force }
   if (-not $c.mouse) { $c | Add-Member -NotePropertyName mouse -NotePropertyValue ([pscustomobject]@{ enabled = $true; shotBefore = $false; shotAfter = $true }) -Force }
+  # 직결 창구(로컬 HTTP + cloudflared 터널) — 설정에 없으면 기본값으로 켠다
+  if (-not $c.local) {
+    $c | Add-Member -NotePropertyName local -NotePropertyValue ([pscustomobject]@{ enabled = $true; port = 8765; tunnel = $true; pollSec = 20; fallbackSec = 5; reportSec = 600 }) -Force
+  } else {
+    if ($null -eq $c.local.enabled) { $c.local | Add-Member -NotePropertyName enabled -NotePropertyValue $true -Force }
+    if (-not $c.local.port) { $c.local | Add-Member -NotePropertyName port -NotePropertyValue 8765 -Force }
+    if ($null -eq $c.local.tunnel) { $c.local | Add-Member -NotePropertyName tunnel -NotePropertyValue $true -Force }
+    if (-not $c.local.pollSec) { $c.local | Add-Member -NotePropertyName pollSec -NotePropertyValue 20 -Force }
+    if (-not $c.local.fallbackSec) { $c.local | Add-Member -NotePropertyName fallbackSec -NotePropertyValue 5 -Force }
+    if (-not $c.local.reportSec) { $c.local | Add-Member -NotePropertyName reportSec -NotePropertyValue 600 -Force }
+  }
   return $c
 }
 
@@ -478,11 +493,27 @@ function Get-InfoText {
   return ($lines -join "`r`n")
 }
 
+# 큐에서 받은 명령 하나 — 처리하고 결과를 창구에 올린다
 function Invoke-Command2($cmd) {
   $id = [string]$cmd.id
   $kind = [string]$cmd.kind
   $a = $null
   if ($cmd.args) { try { $a = $cmd.args | ConvertFrom-Json } catch { $a = $null } }
+  $r = $null
+  try { $r = Invoke-CmdCore $kind $a } catch {
+    Write-Log ('명령 처리 오류: ' + $_.Exception.Message)
+    $r = @{ res = @{ exit = -1; out = ''; err = ('명령 처리 중 오류: ' + $_.Exception.Message); sec = 0; killed = $false }; shots = @(); note = '' }
+  }
+  try {
+    $end = Send-Result $id $kind $r.res $r.shots $r.note
+    if (-not $end.ok) { Write-Log ('결과 마무리 실패: ' + ($end | ConvertTo-Json -Compress)) }
+  } catch {
+    Write-Log ('결과 올리기 실패: ' + $_.Exception.Message)
+  }
+}
+
+# 명령 하나를 실제로 처리한다 — 큐(앱스크립트)든 직결(HTTP)이든 이 함수 하나를 같이 쓴다
+function Invoke-CmdCore([string]$kind, $a) {
   $res = @{ exit = 0; out = ''; err = ''; sec = 0; killed = $false }
   $shots = @()
   $note = ''
@@ -588,12 +619,7 @@ function Invoke-Command2($cmd) {
     }
   }
 
-  try {
-    $end = Send-Result $id $kind $res $shots $note
-    if (-not $end.ok) { Write-Log ('결과 마무리 실패: ' + ($end | ConvertTo-Json -Compress)) }
-  } catch {
-    Write-Log ('결과 올리기 실패: ' + $_.Exception.Message)
-  }
+  return @{ res = $res; shots = $shots; note = $note }
 }
 
 # ══════════ 7. 자체 점검 ══════════
@@ -602,7 +628,7 @@ function Invoke-SelfTest {
   Say '=== 자비스 에이전트 점검 ===' Cyan
   $fail = @()
 
-  Step '1/6' '설정 파일'
+  Step '1/7' '설정 파일'
   try {
     $script:Cfg = Read-Config
     Say ('   창구 ' + $script:Cfg.endpoint) 'DarkGray'
@@ -616,7 +642,7 @@ function Invoke-SelfTest {
   }
   $script:IntervalSec = [int]$script:Cfg.intervalSec
 
-  Step '2/6' '창구 연결 (구글)'
+  Step '2/7' '창구 연결 (구글)'
   try {
     $p = Invoke-Api 'ping' @{}
     if (-not $p.ok) { throw ('창구가 거절했습니다: ' + $p.why) }
@@ -629,7 +655,7 @@ function Invoke-SelfTest {
     $fail += '창구 연결'
   }
 
-  Step '3/6' '화면 캡처'
+  Step '3/7' '화면 캡처'
   $shots = @()
   try {
     $shots = @(Get-Shots $null)
@@ -647,7 +673,7 @@ function Invoke-SelfTest {
     $fail += '화면 캡처'
   }
 
-  Step '4/6' '지금 열려 있는 창 제목'
+  Step '4/7' '지금 열려 있는 창 제목'
   Say '   (자비스에게 그대로 보내면 그 창만 찍게 설정합니다)' DarkGray
   $i = 0
   foreach ($p in @(Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle } | Sort-Object -Property MainWindowTitle -Unique)) {
@@ -656,7 +682,7 @@ function Invoke-SelfTest {
     Say ('     · ' + $p.MainWindowTitle) 'DarkGray'
   }
 
-  Step '5/6' '명령 실행'
+  Step '5/7' '명령 실행'
   try {
     $r = Invoke-RunScript '$PSVersionTable.PSVersion.ToString(); (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")' 30
     if ($r.exit -eq 0 -and $r.out.Trim()) {
@@ -670,7 +696,86 @@ function Invoke-SelfTest {
     $fail += '명령 실행'
   }
 
-  Step '6/6' '결과 올리기 (자비스가 볼 수 있는지)'
+  Step '6/7' '직결 창구 (구글을 거치지 않고 바로 부르기)'
+  try {
+    try { Add-Type -AssemblyName System.Net.Http -ErrorAction SilentlyContinue } catch { }
+    $script:LocalToken = Get-LocalToken
+    $ls = Start-LocalServer
+    $u = 'http://127.0.0.1:' + $script:LocalPort + '/cmd'
+    $client = New-Object System.Net.Http.HttpClient
+    $client.Timeout = [TimeSpan]::FromSeconds(30)
+    $body = '{"kind":"info","args":{}}'
+
+    # (1) 토큰을 달고 부른다 → 실행되어 결과가 와야 한다
+    $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Post, $u)
+    [void]$req.Headers.Add('x-jv-token', $script:LocalToken)
+    $req.Content = New-Object System.Net.Http.StringContent($body, [System.Text.Encoding]::UTF8, 'application/json')
+    $task = $client.SendAsync($req)
+    $ctxTask = $ls.GetContextAsync()
+    if ($ctxTask.Wait(20000)) { Handle-LocalRequest $ctxTask.Result }
+    [void]$task.Wait(20000)
+    $resp1 = $task.Result
+    $txt = [string]$resp1.Content.ReadAsStringAsync().Result
+    $json = $null
+    try { $json = $txt | ConvertFrom-Json } catch { $json = $null }
+    if ($resp1.IsSuccessStatusCode -and $json -and $json.ok) {
+      Say ('   ✓ 토큰을 달면 실행됩니다 (' + [int]$json.ms + 'ms)') Green
+    } else {
+      Say ('   ✗ 토큰을 달았는데 실행되지 않습니다 — ' + $resp1.StatusCode.ToString() + ' ' + $txt.Substring(0, [Math]::Min(120, $txt.Length))) Red
+      $fail += '직결 창구'
+    }
+
+    # (2) 토큰 없이 부른다 → 401 이어야 한다
+    $req2 = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Post, $u)
+    $req2.Content = New-Object System.Net.Http.StringContent($body, [System.Text.Encoding]::UTF8, 'application/json')
+    $task2 = $client.SendAsync($req2)
+    $ctxTask = $ls.GetContextAsync()
+    if ($ctxTask.Wait(20000)) { Handle-LocalRequest $ctxTask.Result }
+    [void]$task2.Wait(20000)
+    if ([int]$task2.Result.StatusCode -eq 401) {
+      Say '   ✓ 토큰이 없으면 401 로 막힙니다' Green
+    } else {
+      Say ('   ✗ 토큰 없이도 열립니다 — ' + [int]$task2.Result.StatusCode) Red
+      $fail += '직결 인증'
+    }
+
+    try { $client.Dispose() } catch { }
+    try { $ls.Close() } catch { }
+  } catch {
+    Say ('   ✗ ' + $_.Exception.Message) Red
+    $fail += '직결 창구'
+  }
+
+  # 터널 — cloudflared 가 있으면 30초 안에 주소가 나오는지 본다
+  if (Get-TunnelExe) {
+    try {
+      Start-Tunnel
+      $t0 = Get-Date
+      $found = ''
+      while ((((Get-Date) - $t0).TotalSeconds -lt 30) -and -not $found) {
+        Start-Sleep -Milliseconds 700
+        $found = Read-TunnelUrl
+      }
+      if ($found) {
+        Say ('   ✓ 터널 주소 ' + $found) Green
+        $script:TunnelUrl = $found
+        [void](Send-TunnelEvent)
+        Say '   ✓ 주소를 창구에 올렸습니다(자비스가 이 주소로 직접 부릅니다)' Green
+      } else {
+        Say '   – 터널 주소가 30초 안에 나오지 않았습니다. 큐로만 동작합니다(치명적이지 않음).' Yellow
+      }
+    } catch {
+      Say ('   – 터널 실패: ' + $_.Exception.Message) Yellow
+    } finally {
+      if ($script:TunnelProc) { try { $script:TunnelProc.Kill() } catch { } }
+      $script:TunnelProc = $null
+      $script:TunnelUrl = ''
+    }
+  } else {
+    Say '   – cloudflared.exe 가 없어 터널은 건너뜁니다(큐로만 동작).' Yellow
+  }
+
+  Step '7/7' '결과 올리기 (자비스가 볼 수 있는지)'
   try {
     $id = 'st' + (Get-Date).ToString('yyMMddHHmmss')
     $res = @{ exit = 0; out = ('자체 점검 성공 · ' + $env:COMPUTERNAME + ' · ' + (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + ' · 파워셸 ' + $PSVersionTable.PSVersion.ToString() + ' · 캡처 ' + $shots.Count + '장'); err = ''; sec = 0 }
@@ -686,7 +791,7 @@ function Invoke-SelfTest {
   if ($fail.Count -eq 0) {
     Say '판정: 전부 통과 — 이제 자비스가 이 PC를 부를 수 있습니다.' Green
     Say ''
-    Say '다음: 같은 폴더의 「자비스-에이전트.bat」을 더블클릭해 두면 4초마다 명령을 받습니다.' Cyan
+    Say '다음: 같은 폴더의 「자비스-에이전트.bat」을 더블클릭해 두면 명령을 받습니다.' Cyan
     Say '      (창을 닫으면 멈춥니다. 부팅 때 자동으로 켜려면 shell:startup 에 바로가기를 넣으세요.)' DarkGray
   } else {
     Say ('판정: 막힌 단계 — ' + ($fail -join ', ')) Red
@@ -712,46 +817,418 @@ pause >nul
   return $bat
 }
 
-# ══════════ 9. 본체 ══════════
+# ══════════ 9. 직결 창구(로컬 HTTP) + 터널 ══════════
+#
+#   왜: 앱스크립트 큐를 거치면 명령 하나에 15~25초가 걸린다.
+#       이 PC 안에 작은 HTTP 창구를 열고(127.0.0.1:8765) cloudflared 빠른 터널로 밖에서 닿게 하면,
+#       자비스가 큐를 거치지 않고 바로 명령을 넣고 결과를 받는다.
+#
+#   인증: X-Jv-Token 헤더(또는 Authorization: Bearer)가 local-token.txt 값과 같아야 한다.
+#         토큰이 없으면 401 — 터널 주소를 알아도 아무것도 실행되지 않는다.
+#   알림: 터널 주소와 토큰을 창구(앱스크립트)의 tunnel 동작에 올린다. 그 동작이 없으면 결과 칸(put)에 대신 올린다.
+#   폴백: 터널이 죽어도 기존 poll 큐는 그대로 돌아 명령이 들어온다.
+
+$script:LocalPort = 8765
+$script:LocalToken = ''
+$script:DirectWant = $false
+$script:DirectRetryAt = $null
+$script:TunnelUrl = ''
+$script:TunnelProc = $null
+$script:TunnelStartAt = $null
+$script:TunnelRetryAt = $null
+$script:TunnelReportAt = $null
+$script:TunnelOpOk = $true
+
+# 직결 토큰 — 처음 한 번 무작위로 만들어 파일에 두고 계속 쓴다
+function Get-LocalToken {
+  $p = Join-Path $script:AgentDir 'local-token.txt'
+  if (Test-Path $p) {
+    $t = [string](Get-Content -Raw -Encoding ASCII $p)
+    $t = $t.Trim()
+    if ($t.Length -ge 24) { return $t }
+  }
+  $bytes = New-Object byte[] 24
+  $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+  $rng.GetBytes($bytes)
+  $t = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+  [System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.ASCIIEncoding))
+  Write-Log '직결 토큰을 새로 만들었습니다(local-token.txt).'
+  return $t
+}
+
+function Test-LocalToken([string]$t) {
+  if (-not $script:LocalToken) { return $false }
+  if (-not $t) { return $false }
+  if ($t.Length -ne $script:LocalToken.Length) { return $false }
+  return ($t -ceq $script:LocalToken)
+}
+
+# 127.0.0.1:포트 로 창구를 연다. 열지 못하면 localhost 로 한 번 더.
+function Start-LocalServer {
+  $port = 8765
+  if ($script:Cfg.local -and $script:Cfg.local.port) { $port = [int]$script:Cfg.local.port }
+  if ($port -lt 1024 -or $port -gt 65535) { $port = 8765 }
+  $script:LocalPort = $port
+  $listener = New-Object System.Net.HttpListener
+  $lastErr = $null
+  foreach ($h in @('127.0.0.1', 'localhost')) {
+    try {
+      $listener.Prefixes.Clear()
+      $listener.Prefixes.Add(('http://{0}:{1}/' -f $h, $port))
+      $listener.Start()
+      Write-Log ('직결 창구 시작 · http://' + $h + ':' + $port + '/')
+      return $listener
+    } catch {
+      $lastErr = $_
+      try { $listener.Close() } catch { }
+      $listener = New-Object System.Net.HttpListener
+    }
+  }
+  throw ('직결 창구를 열지 못했습니다: ' + $lastErr.Exception.Message)
+}
+
+function Send-LocalJson($ctx, [int]$code, [string]$json) {
+  $resp = $ctx.Response
+  try {
+    $resp.StatusCode = $code
+    $resp.ContentType = 'application/json; charset=utf-8'
+    $resp.Headers['Cache-Control'] = 'no-store'
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+    $resp.ContentLength64 = $bytes.Length
+    $resp.OutputStream.Write($bytes, 0, $bytes.Length)
+    $resp.OutputStream.Flush()
+    $resp.Close()
+  } catch {
+    try { $resp.Abort() } catch { }
+  }
+}
+
+# 결과 하나를 직결 응답용 JSON 으로 — 출력·오류·캡처(base64)까지 한 번에
+function New-ResultJson([string]$id, [string]$kind, $res, $shots, [string]$note, [int]$ms) {
+  $out = [string]$res.out
+  $err = [string]$res.err
+  if ($out.Length -gt $script:MaxText) { $out = $out.Substring(0, $script:MaxText) + "`r`n…(앞 8,000자에서 잘림)" }
+  if ($err.Length -gt $script:MaxText) { $err = $err.Substring(0, $script:MaxText) + "`r`n…(앞 8,000자에서 잘림)" }
+  $items = New-Object System.Collections.Generic.List[string]
+  foreach ($s in @($shots)) {
+    if ($null -eq $s) { continue }
+    if ($s.notFound) {
+      $items.Add('{"tag":' + (J-Str $s.tag) + ',"w":0,"h":0,"notFound":true,"note":' + (J-Str $s.note) + '}')
+      continue
+    }
+    $items.Add('{"tag":' + (J-Str $s.tag) + ',"w":' + [int]$s.w + ',"h":' + [int]$s.h + ',"len":' + ([string]$s.b64).Length + ',"notFound":false,"black":' + $(if ($s.black) { 'true' } else { 'false' }) + ',"note":' + (J-Str $s.note) + ',"b64":"' + $s.b64 + '"}')
+  }
+  return '{"ok":true,"id":' + (J-Str $id) + ',"kind":' + (J-Str $kind) + ',"exit":' + [int]$res.exit + ',"dur":' + [int]$res.sec + ',"ms":' + $ms + ',"at":' + (J-Str (Get-Date).ToString('o')) + ',"out":' + (J-Str $out) + ',"err":' + (J-Str $err) + ',"note":' + (J-Str $note) + ',"shots":[' + ($items -join ',') + ']}'
+}
+
+# 요청 하나 처리 — 토큰 검사 → /health 또는 /cmd → 결과 JSON
+function Handle-LocalRequest($ctx) {
+  $req = $ctx.Request
+  $path = [string]$req.Url.AbsolutePath
+  $tok = [string]$req.Headers['x-jv-token']
+  if (-not $tok) {
+    $auth = [string]$req.Headers['authorization']
+    if ($auth -like 'Bearer *') { $tok = $auth.Substring(7).Trim() }
+  }
+  if (-not (Test-LocalToken $tok)) {
+    Send-LocalJson $ctx 401 '{"ok":false,"why":"token"}'
+    Write-Log ('직결 거절(토큰 없음): ' + $path)
+    return
+  }
+  if ($path -eq '/health' -or $path -eq '/') {
+    $h = '{"ok":true,"ver":"direct-1","pc":' + (J-Str $env:COMPUTERNAME) + ',"agent":' + (J-Str ([string]$script:Cfg.agent)) + ',"port":' + $script:LocalPort + ',"tunnel":' + (J-Str $script:TunnelUrl) + ',"at":' + (J-Str (Get-Date).ToString('o')) + '}'
+    Send-LocalJson $ctx 200 $h
+    return
+  }
+  if ($path -ne '/cmd') {
+    Send-LocalJson $ctx 404 '{"ok":false,"why":"path"}'
+    return
+  }
+  if ($req.HttpMethod -ne 'POST') {
+    Send-LocalJson $ctx 405 '{"ok":false,"why":"method"}'
+    return
+  }
+  if ($req.ContentLength64 -gt 2000000) {
+    Send-LocalJson $ctx 413 '{"ok":false,"why":"too big"}'
+    return
+  }
+  $body = ''
+  try {
+    $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+    $body = $sr.ReadToEnd()
+    $sr.Close()
+  } catch { $body = '' }
+  $o = $null
+  try { $o = $body | ConvertFrom-Json } catch { $o = $null }
+  if (-not $o) { Send-LocalJson $ctx 400 '{"ok":false,"why":"json"}'; return }
+  $kind = [string]$o.kind
+  if (-not $kind) { Send-LocalJson $ctx 400 '{"ok":false,"why":"kind"}'; return }
+  $id = [string]$o.id
+  if (-not $id) { $id = 'd' + (Get-Date).ToString('HHmmssfff') }
+  $a = $null
+  if ($o.args) { $a = $o.args }
+  Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 직결 ' + $kind + ' (' + $id + ')') Yellow
+  Write-Log ('직결 명령: ' + $kind + ' / ' + $id)
+  $sw = [System.Diagnostics.Stopwatch]::StartNew()
+  $r = $null
+  try { $r = Invoke-CmdCore $kind $a } catch {
+    Write-Log ('직결 명령 오류: ' + $_.Exception.Message)
+    $r = @{ res = @{ exit = -1; out = ''; err = ('명령 처리 중 오류: ' + $_.Exception.Message); sec = 0; killed = $false }; shots = @(); note = '' }
+  }
+  $sw.Stop()
+  $ms = [int]$sw.ElapsedMilliseconds
+  Send-LocalJson $ctx 200 (New-ResultJson $id $kind $r.res $r.shots $r.note $ms)
+  Write-Log ('직결 완료: ' + $kind + ' · ' + $ms + 'ms · 종료코드 ' + [int]$r.res.exit)
+}
+
+# ── 터널 ──
+function Get-TunnelExe {
+  foreach ($n in @('cloudflared.exe', 'cloudflared')) {
+    $p = Join-Path $script:AgentDir $n
+    if (Test-Path $p) { return $p }
+  }
+  return $null
+}
+
+function Start-Tunnel {
+  if ($script:TunnelProc -and -not $script:TunnelProc.HasExited) { return }
+  $exe = Get-TunnelExe
+  if (-not $exe) {
+    Write-Log 'cloudflared 가 없어 터널을 건너뜁니다.'
+    return
+  }
+  $log = Join-Path $script:AgentDir 'tunnel.log'
+  try { if (Test-Path $log) { Remove-Item $log -Force -ErrorAction SilentlyContinue } } catch { }
+  $hostHeader = '127.0.0.1:' + $script:LocalPort
+  $argLine = 'tunnel --url http://' + $hostHeader + ' --protocol http2 --http-host-header ' + $hostHeader + ' --logfile "' + $log + '" --loglevel info --no-autoupdate'
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = $exe
+  $psi.Arguments = $argLine
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.WorkingDirectory = $script:AgentDir
+  $script:TunnelProc = [System.Diagnostics.Process]::Start($psi)
+  $script:TunnelStartAt = Get-Date
+  $script:TunnelUrl = ''
+  Write-Log ('터널 시작 · 127.0.0.1:' + $script:LocalPort + ' · http2')
+}
+
+function Read-TunnelUrl {
+  $log = Join-Path $script:AgentDir 'tunnel.log'
+  if (-not (Test-Path $log)) { return '' }
+  $t = ''
+  try { $t = [System.IO.File]::ReadAllText($log) } catch { return '' }
+  if (-not $t) { return '' }
+  $m = [regex]::Match($t, 'https://[a-z0-9][a-z0-9-]*\.trycloudflare\.com')
+  if ($m.Success) { return $m.Value }
+  return ''
+}
+
+# 터널 주소·토큰을 창구에 올린다 — 자비스가 이걸 읽어 직접 부른다
+function Send-TunnelEvent {
+  if (-not $script:TunnelUrl) { return $false }
+  if ($script:TunnelOpOk) {
+    try {
+      $r = Invoke-Api 'tunnel' @{ url = $script:TunnelUrl; tok = $script:LocalToken; port = [string]$script:LocalPort; pc = [string]$script:Cfg.agent }
+      if ($r -and $r.ok) {
+        Write-Log '터널 주소를 창구에 올렸습니다(tunnel).'
+        return $true
+      }
+      if ($r -and $r.why -eq 'op') {
+        $script:TunnelOpOk = $false
+        Write-Log '창구에 tunnel 동작이 없습니다 — 결과 칸에 대신 올립니다.'
+      }
+    } catch { }
+  }
+  try {
+    $info = '{"url":' + (J-Str $script:TunnelUrl) + ',"tok":' + (J-Str $script:LocalToken) + ',"port":' + $script:LocalPort + ',"pc":' + (J-Str ([string]$script:Cfg.agent)) + ',"at":' + (J-Str (Get-Date).ToString('o')) + '}'
+    $body = '{"id":"tunnel","kind":"tunnel","exit":0,"dur":0,"at":' + (J-Str (Get-Date).ToString('o')) + ',"out":' + (J-Str $info) + ',"err":"","note":"터널 주소","shots":[]}'
+    $base = [string]$script:Cfg.endpoint
+    $sep = if ($base.Contains('?')) { '&' } else { '?' }
+    $url = $base + $sep + 'pq=agent&op=put&k=' + [uri]::EscapeDataString([string]$script:Cfg.key)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+    $r2 = Invoke-RestMethod -Uri $url -Method Post -Body $bytes -ContentType 'text/plain; charset=utf-8' -TimeoutSec 25
+    if ($r2 -and $r2.ok) {
+      Write-Log '터널 주소를 결과 칸에 올렸습니다(put tunnel).'
+      return $true
+    }
+  } catch {
+    Write-Log ('터널 주소 올리기 실패: ' + $_.Exception.Message)
+  }
+  return $false
+}
+
+# 시작·주소 확인·끊기면 다시 — 본체가 2초에 한 번 부른다
+function Step-Tunnel {
+  if (-not $script:DirectWant) { return }
+  if ($script:Cfg.local -and $script:Cfg.local.tunnel -eq $false) { return }
+  $now = Get-Date
+  if (-not $script:TunnelUrl) {
+    $u = Read-TunnelUrl
+    if ($u) {
+      $script:TunnelUrl = $u
+      Say ('터널 주소: ' + $u) Green
+      Write-Log ('터널 주소 ' + $u)
+      [void](Send-TunnelEvent)
+      $script:TunnelReportAt = $now
+      return
+    }
+    $dead = ($null -eq $script:TunnelProc) -or $script:TunnelProc.HasExited
+    $stale = $false
+    if ($script:TunnelStartAt -ne $null) { $stale = (((($now - $script:TunnelStartAt).TotalSeconds) -gt 150)) }
+    if ($dead -or $stale) {
+      if ($dead -and $script:TunnelProc) { Write-Log ('터널 프로세스가 끝났습니다(' + $script:TunnelProc.Id + ').') }
+      if ($script:TunnelRetryAt -eq $null -or $now -ge $script:TunnelRetryAt) {
+        if (-not $dead) { try { $script:TunnelProc.Kill() } catch { } }
+        $script:TunnelUrl = ''
+        try { Start-Tunnel } catch { Write-Log ('터널 시작 실패: ' + $_.Exception.Message) }
+        $script:TunnelRetryAt = $now.AddMinutes(2)
+      }
+    }
+    return
+  }
+  if ($script:TunnelProc -and $script:TunnelProc.HasExited) {
+    Write-Log '터널이 끊겼습니다 — 새 주소로 다시 띄웁니다.'
+    $script:TunnelUrl = ''
+    $script:TunnelReportAt = $null
+    $script:TunnelRetryAt = $now.AddMinutes(2)
+    return
+  }
+  $rep = 600
+  if ($script:Cfg.local -and $script:Cfg.local.reportSec) { $rep = [int]$script:Cfg.local.reportSec }
+  if ($script:TunnelReportAt -eq $null) { $script:TunnelReportAt = $now }
+  if ((($now - $script:TunnelReportAt).TotalSeconds -ge $rep)) {
+    [void](Send-TunnelEvent)
+    $script:TunnelReportAt = $now
+  }
+}
+
+# ══════════ 10. 본체 ══════════
 function Start-Agent {
   if (-not $script:Cfg) { $script:Cfg = Read-Config }
   $interval = [double]$IntervalSec
-  if ($interval -le 0) { $interval = [int]$script:Cfg.intervalSec }
+  if ($interval -le 0) { $interval = [double]$script:Cfg.intervalSec }
   if ($interval -lt 0.5) { $interval = 0.5 }
   Say ('자비스 에이전트 시작 — ' + $interval + '초마다 명령을 확인합니다. 창을 닫으면 멈춥니다.') Cyan
   Say ('창구 ' + $script:Cfg.endpoint) 'DarkGray'
   Write-Log ('시작 · 간격 ' + $interval + '초')
-  $lastBeat = Get-Date
-  $idleSince = Get-Date
-  while ($true) {
-    $wait = $interval
+
+  # ── 직결 창구(로컬 HTTP) + 터널 ──
+  $listener = $null
+  $script:DirectWant = ($script:Cfg.local -and $script:Cfg.local.enabled -ne $false)
+  if ($script:DirectWant) {
     try {
-      $r = Invoke-Api 'poll' @{ id = [string]$script:Cfg.agent }
-      if ($r -and $r.cmd) {
-        Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 명령 ' + $r.cmd.kind + ' (' + $r.cmd.id + ')') Yellow
-        Invoke-Command2 $r.cmd
-        $idleSince = Get-Date
-        if ($Once) { return }
-        continue
-      }
-      # 한가하면 확인 간격을 늘린다 — 앱스크립트 하루 실행 한도(90분)를 호가 수집기와 나눠 쓰기 위해서
-      $idleMin = ((Get-Date) - $idleSince).TotalMinutes
-      if ($false) {
-        if ($idleMin -ge 15) { $wait = [Math]::Max($interval, 15) }
-        elseif ($idleMin -ge 2) { $wait = [Math]::Max($interval, 8) }
-      }
-      if (((Get-Date) - $lastBeat).TotalMinutes -ge 10) {
-        Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 듣는 중… (' + $wait + '초 간격)') DarkGray
-        $lastBeat = Get-Date
-      }
+      $script:LocalToken = Get-LocalToken
+      $listener = Start-LocalServer
+      Say ('직결 창구 열림 — 127.0.0.1:' + $script:LocalPort) Green
     } catch {
-      Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 연결 실패: ' + $_.Exception.Message) Red
-      Write-Log ('poll 실패: ' + $_.Exception.Message)
-      Start-Sleep -Seconds 8
+      $listener = $null
+      Say ('직결 창구를 열지 못했습니다(큐로만 동작): ' + $_.Exception.Message) Yellow
+      Write-Log ('직결 창구 실패: ' + $_.Exception.Message)
+      $script:DirectRetryAt = (Get-Date).AddSeconds(30)
     }
+  }
+  if ($listener -and $script:Cfg.local.tunnel -ne $false) {
+    try { Start-Tunnel } catch { Write-Log ('터널 시작 실패: ' + $_.Exception.Message) }
+  }
+  $ctxTask = $null
+  if ($listener) { $ctxTask = $listener.GetContextAsync() }
+
+  $lastBeat = Get-Date
+  $lastPoll = [DateTime]::MinValue
+  $lastTunnelStep = Get-Date
+  $tunnelLastUp = Get-Date
+  $pollSec = $interval
+
+  while ($true) {
+    $now = Get-Date
+
+    # 1) 직결 요청이 왔는지 200ms 동안 본다
+    if ($ctxTask) {
+      $ready = $false
+      $taskErr = ''
+      try { $ready = $ctxTask.Wait(200) } catch { $taskErr = $_.Exception.Message }
+      if ($taskErr) {
+        Write-Log ('직결 창구 대기가 끊겼습니다 — 다시 엽니다: ' + $taskErr)
+        try { $listener.Close() } catch { }
+        $listener = $null
+        $ctxTask = $null
+        $script:DirectRetryAt = (Get-Date).AddSeconds(30)
+      } elseif ($ready) {
+        try {
+          Handle-LocalRequest $ctxTask.Result
+        } catch {
+          Write-Log ('직결 처리 오류: ' + $_.Exception.Message)
+        }
+        try {
+          $ctxTask = $listener.GetContextAsync()
+        } catch {
+          Write-Log ('직결 창구를 다시 열지 못했습니다: ' + $_.Exception.Message)
+          try { $listener.Close() } catch { }
+          $listener = $null
+          $ctxTask = $null
+          $script:DirectRetryAt = (Get-Date).AddSeconds(30)
+        }
+        $lastPoll = Get-Date
+      }
+    } elseif ($script:DirectWant) {
+      if ($script:DirectRetryAt -eq $null -or $now -ge $script:DirectRetryAt) {
+        try {
+          $listener = Start-LocalServer
+          $ctxTask = $listener.GetContextAsync()
+          Say ('직결 창구 다시 열림 — 127.0.0.1:' + $script:LocalPort) Green
+        } catch {
+          try { if ($listener) { $listener.Close() } } catch { }
+          $listener = $null
+          $ctxTask = $null
+          $script:DirectRetryAt = $now.AddSeconds(30)
+        }
+      }
+    }
+
+    # 2) 터널 주소 확인·보고 (2초에 한 번)
+    if ((($now - $lastTunnelStep).TotalSeconds -ge 2)) {
+      $lastTunnelStep = $now
+      try { Step-Tunnel } catch { Write-Log ('터널 점검 오류: ' + $_.Exception.Message) }
+    }
+
+    # 3) 큐 확인 — 직결이 살아 있으면 뜸하게, 아니면 빠르게
+    #    앱스크립트는 계정 전체 하루 실행 한도(90분)를 호가 수집기와 나눠 쓴다.
+    #    직결이 도는 동안 큐는 20초에 한 번이면 충분하고(하루 ~11분), 직결이 없으면 5초로 당긴다.
+    if ($script:TunnelUrl) {
+      $tunnelLastUp = $now
+      $pollSec = [double]$script:Cfg.local.pollSec
+      if ($pollSec -lt 2) { $pollSec = 2 }
+    } elseif ((($now - $tunnelLastUp).TotalMinutes) -lt 3) {
+      $pollSec = $interval
+    } else {
+      $pollSec = [double]$script:Cfg.local.fallbackSec
+      if ($pollSec -lt 1) { $pollSec = 1 }
+    }
+    if ((($now - $lastPoll).TotalSeconds -ge $pollSec)) {
+      $lastPoll = Get-Date
+      try {
+        $r = Invoke-Api 'poll' @{ id = [string]$script:Cfg.agent }
+        if ($r -and $r.cmd) {
+          Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 명령 ' + $r.cmd.kind + ' (' + $r.cmd.id + ')') Yellow
+          Invoke-Command2 $r.cmd
+          if ($Once) { return }
+          continue
+        }
+        if (((Get-Date) - $lastBeat).TotalMinutes -ge 10) {
+          Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 듣는 중… (직결 ' + $(if ($script:TunnelUrl) { '켜짐' } else { '없음' }) + ' · 큐 ' + $pollSec + '초 간격)') DarkGray
+          $lastBeat = Get-Date
+        }
+      } catch {
+        Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 연결 실패: ' + $_.Exception.Message) Red
+        Write-Log ('poll 실패: ' + $_.Exception.Message)
+        Start-Sleep -Seconds 8
+      }
+    }
+
     if ($Once) { return }
-    if ($wait -ne $interval) { Write-Log ('한가해서 확인 간격 ' + $wait + '초') }
-    Start-Sleep -Milliseconds ([int]($wait * 1000))
+    if ($ctxTask) { Start-Sleep -Milliseconds 50 }
+    else { Start-Sleep -Milliseconds ([int]($interval * 1000)) }
   }
 }
 
