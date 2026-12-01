@@ -638,9 +638,9 @@ body.view .kbtn.main { display: none; }
       '.psc-info div{display:flex;align-items:baseline;font-size:16px;color:#333b47;line-height:1.5;letter-spacing:-.2px}',
       '.psc-info div+div{margin-top:9px}',
       '.psc-info div span{flex:0 0 92px;width:92px;font-size:14.5px;font-weight:700;color:#6b7280}',
-      '.psc-memo{margin-top:auto;padding-top:22px;border-top:1px solid #eef1f5}',
+      '.psc-memo{margin-top:26px;padding-top:20px;border-top:1px solid #eef1f5}',
       '.psc-memo b{display:block;font-size:17px;font-weight:700;margin-bottom:9px}',
-      '.psc-memo p{margin:0;font-size:16.5px;line-height:26px;color:#4a5260;letter-spacing:-.2px;max-height:104px;overflow:hidden}',
+      '.psc-memo p{margin:0;font-size:16.5px;line-height:25px;color:#4a5260;letter-spacing:-.2px;max-height:75px;overflow:hidden}',
       '.psc-foot{position:absolute;left:0;bottom:0;width:100%;height:150px;padding:20px 56px 0;border-top:1px solid #dfe3ea;background:#f7f9fb}',
       '.psc-foot .row{display:flex;align-items:baseline;justify-content:space-between}',
       '.psc-foot .row b{font-size:22px;font-weight:700;letter-spacing:1.6px}',
@@ -794,26 +794,26 @@ body.view .kbtn.main { display: none; }
       btn.setAttribute('title', name);
     }
     if (IS_IPHONE) {
-      k.textContent = '카톡 사진 공유';
+      k.textContent = '아이폰 공유';
       tag(k, IPHONE_ICON, '아이폰 전용');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
     } else if (IS_IPAD) {
-      k.textContent = '카톡 사진 공유';
+      k.textContent = '아이패드 공유';
       tag(k, TABLET_ICON, '아이패드 전용');
       if (img) img.hidden = true;
     } else if (IS_ANDROID_TABLET) {
-      k.textContent = '안드로이드 태블릿 · 견적서 사진 보내기';
+      k.textContent = '안드로이드 공유';
       tag(k, TABLET_ICON, '안드로이드 태블릿');
       if (img) img.hidden = true;
     } else if (IS_ANDROID) {
-      k.textContent = '카톡 사진 공유';
+      k.textContent = '갤럭시 공유';
       tag(k, GALAXY_ICON, '갤럭시 전용');
       if (img) img.hidden = true;        /* 본 버튼이 카카오 그림 카드로 보낸다 */
     } else if (IS_MAC) {
-      k.textContent = '카톡 공유';
+      k.textContent = '맥 공유';
       tag(k, LAPTOP_ICON, '맥');
     } else {
-      k.textContent = '카톡 공유';
+      k.textContent = 'PC 공유';
       tag(k, PC_ICON, 'PC');
     }
   })();
