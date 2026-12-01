@@ -26,6 +26,8 @@ param(
   [switch]$SelfTest,
   [switch]$Once,
   [switch]$Install,
+  [switch]$InstallResident,
+  [switch]$RemoveResident,
   [switch]$ShowLog,
   [string]$ConfigPath = '',
   [string]$Cmd = '',
@@ -1450,6 +1452,66 @@ function Invoke-SelfTest {
 }
 
 # ══════════ 8. bat 만들기 ══════════
+# ══════════ 8-1. 한 벌만 돌기 + 상주 등록(작업 스케줄러) ══════════
+#
+#   왜: PC를 껐다 켜도 자비스가 계속 부를 수 있어야 한다(터널 포함). 창을 띄워 두는 방식은
+#       재부팅·로그오프에 끊기고, 손으로 켠 창과 자동 시작이 겹치면 같은 명령을 두 번 실행한다.
+#   방식: 로그온할 때마다 숨김 창으로 이 스크립트를 띄우는 작업(JarvisAgent)을 등록한다.
+#         이미 돌고 있으면 새 인스턴스는 스스로 물러난다(이름 있는 뮤텍스).
+#         5분마다 다시 시도하므로, 도중에 죽어도 5분 안에 다시 산다. 실패하면 1분 간격으로 재시작.
+
+function Get-SingleInstance {
+  if ($script:SingleMutex) { return $true }
+  try {
+    $m = New-Object System.Threading.Mutex($false, 'Global\JarvisAgent-mokdong')
+    $script:SingleMutex = $m
+    try { if (-not $m.WaitOne(0)) { return $false } } catch [System.Threading.AbandonedMutexException] { }
+  } catch { }
+  # 예전 버전은 뮤텍스가 없다 — 창구(8765)를 누가 잡고 있으면 그 아이가 돌고 있는 것이다
+  if (Test-PortBusy $script:LocalPort) { return $false }
+  return $true
+}
+
+function Test-PortBusy([int]$port) {
+  $c = $null
+  try {
+    $c = New-Object System.Net.Sockets.TcpClient
+    $iar = $c.BeginConnect('127.0.0.1', $port, $null, $null)
+    if (-not $iar.AsyncWaitHandle.WaitOne(500)) { return $false }
+    $c.EndConnect($iar)
+    return $true
+  } catch { return $false } finally { try { if ($c) { $c.Close() } } catch { } }
+}
+
+function Install-Resident {
+  $taskName = 'JarvisAgent'
+  $scriptPath = Join-Path $script:AgentDir 'jarvis-agent.ps1'
+  $psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+  if (-not (Test-Path $psExe)) { $psExe = 'powershell.exe' }
+  $argLine = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $scriptPath + '"'
+  $action = New-ScheduledTaskAction -Execute $psExe -Argument $argLine -WorkingDirectory $script:AgentDir
+  $trigger = New-ScheduledTaskTrigger -AtLogOn
+  $rep = $null
+  try {
+    $rep = New-ScheduledTaskTrigger -Once -At ((Get-Date).Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration ([TimeSpan]::MaxValue)
+  } catch {
+    try { $rep = New-ScheduledTaskTrigger -Once -At ((Get-Date).Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650) } catch { $rep = $null }
+  }
+  if ($rep) { $trigger.Repetition = $rep.Repetition }
+  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+    -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
+  $who = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+  $principal = New-ScheduledTaskPrincipal -UserId $who -LogonType Interactive -RunLevel Highest
+  Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
+    -Description '자비스 PC 에이전트(직결 터널) 상주 — 로그온 때 숨김 창으로 시작' -Force | Out-Null
+  return (Get-ScheduledTask -TaskName $taskName)
+}
+
+function Remove-Resident {
+  $old = Get-ScheduledTask -TaskName 'JarvisAgent' -ErrorAction SilentlyContinue
+  if ($old) { Stop-ScheduledTask -TaskName 'JarvisAgent' -ErrorAction SilentlyContinue; Unregister-ScheduledTask -TaskName 'JarvisAgent' -Confirm:$false }
+}
+
 function Install-Bat {
   $bat = Join-Path $script:AgentDir '자비스-에이전트.bat'
   if (Test-Path $bat) { return $bat }
@@ -1478,6 +1540,7 @@ pause >nul
 #   폴백: 터널이 죽어도 기존 poll 큐는 그대로 돌아 명령이 들어온다.
 
 $script:LocalPort = 8765
+$script:SingleMutex = $null
 $script:LocalToken = ''
 $script:DirectWant = $false
 $script:DirectRetryAt = $null
@@ -1914,7 +1977,25 @@ if ($Cmd) {
 }
 
 if ($Install) { $b = Install-Bat; Say ('bat: ' + $b) Green; return }
+if ($InstallResident) {
+  [void](Install-Bat)
+  try { $t = Install-Resident; Say ('상주 등록 완료 · ' + $t.TaskName + ' · 상태 ' + $t.State) Green }
+  catch { Say ('상주 등록 실패: ' + $_.Exception.Message) Red; exit 1 }
+  return
+}
+if ($RemoveResident) {
+  try { Remove-Resident; Say '상주 등록을 지웠습니다.' Green } catch { Say ('지우지 못했습니다: ' + $_.Exception.Message) Yellow }
+  return
+}
 if ($SelfTest) { [void](Install-Bat); Invoke-SelfTest; return }
 $script:Cfg = Read-Config
 [void](Install-Bat)
+# 같은 PC에서 두 벌이 돌면 명령이 두 번 실행된다 — 상주(자동 시작)와 손으로 켠 것이 겹치지 않게 한 벌만
+if (-not $Once) {
+  if (-not (Get-SingleInstance)) {
+    Say '이미 자비스 에이전트가 돌고 있습니다 — 이 창은 그냥 닫으셔도 됩니다.' Yellow
+    Write-Log '이미 실행 중(창구 8765 사용 중 또는 뮤텍스)이라 새 인스턴스를 띄우지 않았습니다.'
+    return
+  }
+}
 Start-Agent

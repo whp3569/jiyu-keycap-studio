@@ -1,5 +1,7 @@
-# 자비스 PC 에이전트 설치·갱신 (직결 터널 포함)
-#   PC 에서 관리자 권한 PowerShell 로 한 줄 실행하면 끝. 창은 닫지 않는다.
+# 자비스 PC 에이전트 설치·갱신 (직결 터널 포함 · 상주 등록)
+#   PC 에서 관리자 권한 PowerShell 로 한 줄 실행하면 끝.
+#   하는 일: 기존 에이전트 종료 → 새 파일 내려받기 → 설정 정리 → cloudflared 확보
+#            → 로그온 자동 시작(작업 스케줄러 JarvisAgent) 등록 → 지금 바로 시작
 $ErrorActionPreference = 'Stop'
 $dir = Join-Path $env:USERPROFILE '자비스에이전트'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -34,12 +36,19 @@ if (Test-Path $cfgPath) {
 }
 # 창구 주소가 예전 값으로 남아 있으면 바로잡는다
 $cfg | Add-Member -Force -NotePropertyName endpoint -NotePropertyValue 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec'
-$cfg | Add-Member -Force -NotePropertyName intervalSec -NotePropertyValue 0.5
-$cfg | Add-Member -Force -NotePropertyName idleBackoff -NotePropertyValue $false
+# 상주용 간격: 직결이 살아 있으면 큐는 20초에 한 번, 직결이 없을 때만 2초로 당긴다
+$cfg | Add-Member -Force -NotePropertyName intervalSec -NotePropertyValue 2
+$cfg | Add-Member -Force -NotePropertyName idleBackoff -NotePropertyValue $true
 if (-not $cfg.local) {
   $cfg | Add-Member -Force -NotePropertyName local -NotePropertyValue ([pscustomobject]@{
     enabled = $true; port = 8765; tunnel = $true; pollSec = 20; fallbackSec = 5; reportSec = 600
   })
+} else {
+  $cfg.local | Add-Member -Force -NotePropertyName enabled -NotePropertyValue $true
+  $cfg.local | Add-Member -Force -NotePropertyName port -NotePropertyValue 8765
+  $cfg.local | Add-Member -Force -NotePropertyName tunnel -NotePropertyValue $true
+  $cfg.local | Add-Member -Force -NotePropertyName pollSec -NotePropertyValue 20
+  $cfg.local | Add-Member -Force -NotePropertyName fallbackSec -NotePropertyValue 5
 }
 [IO.File]::WriteAllText($cfgPath, ($cfg | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
 
@@ -53,7 +62,39 @@ if (-not (Test-Path $cf)) {
   }
 }
 
-Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $agent + '"'),'-IntervalSec','0.5'
+# 1) 로그온 자동 시작 등록 — 재부팅해도 저절로 살아난다
+$resident = $false
+try {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $agent -InstallResident | Out-Null
+  $resident = $true
+} catch {
+  Write-Host ('자동 시작 등록에 실패했습니다: ' + $_.Exception.Message) -ForegroundColor Yellow
+}
+
+# 2) 지금 바로 시작 — 자동 시작이 걸렸으면 작업으로, 아니면 예전처럼 창으로
+if ($resident) {
+  try { Start-ScheduledTask -TaskName 'JarvisAgent' } catch { $resident = $false }
+}
+if (-not $resident) {
+  Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $agent + '"')
+}
+
+# 3) 살아났는지 확인
+Start-Sleep -Seconds 8
+$alive = $false
+$tokPath = Join-Path $dir 'local-token.txt'
+if (Test-Path $tokPath) {
+  try {
+    $hdr = @{ 'X-Jv-Token' = ([string](Get-Content -Raw -Encoding ASCII $tokPath)).Trim() }
+    $t = Invoke-RestMethod ('http://127.0.0.1:8765/health?_=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) -Headers $hdr -TimeoutSec 5
+    if ($t.ok) { $alive = $true }
+  } catch { $alive = $false }
+}
 Write-Host ''
-Write-Host '완료: 자비스 에이전트를 다시 띄웠습니다. 이 창은 닫지 마세요.' -ForegroundColor Green
-Write-Host '잠시 뒤 "직결 창구 열림" 과 "터널 주소: https://…trycloudflare.com" 이 보이면 정상입니다.' -ForegroundColor Green
+if ($alive) {
+  Write-Host ('완료: 자비스 에이전트가 상주로 떴습니다 (직결 창구 ' + $t.port + ' · 터널 ' + $t.tunnel + ')') -ForegroundColor Green
+  Write-Host '이 창은 닫으셔도 됩니다. 재부팅해도 알아서 다시 뜹니다.' -ForegroundColor Green
+} else {
+  Write-Host '에이전트가 아직 응답하지 않습니다. 20초 뒤 창 하나가 뜨면 그 창을 닫지 마세요.' -ForegroundColor Yellow
+  Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $agent + '"')
+}
