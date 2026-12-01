@@ -89,6 +89,8 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
 .kbtns{position:absolute;right:0;top:calc(var(--s4) * -1 - 30px);display:flex;gap:8px}
 .kbtns .kbtn{position:static;top:auto;right:auto}
 .kbtn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:none}
+.kbtn .dev{display:inline-flex;align-items:center;margin-right:6px}
+.kbtn .dev svg{width:15px;height:15px;display:block}
 @media (max-width:520px){.kbtn{position:static;width:100%;margin:0 0 var(--s1)}}
 @media (max-width:520px){.kbtns{position:static;display:flex;gap:8px;margin:0 0 var(--s1)}.kbtns .kbtn{flex:1;width:auto;margin:0}}
 /* iOS가 입력할 때 화면을 확대하지 않도록 16px 이상 유지 */
@@ -604,11 +606,30 @@ body.view .kbtn.main { display: none; }
   if (INAPP) { try { $('print').style.display = 'none'; } catch (e) {} }
   (function deviceButtons() {
     var k = $('kshare'), img = $('imgsave');
+    /* 아이폰 = 노치 달린 폰, 갤럭시 = 펀치홀 달린 폰 — 버튼만 봐도 어느 쪽인지 안다 */
+    var IPHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
+      + '<rect x="7" y="2.3" width="10" height="19.4" rx="2.8"/>'
+      + '<path d="M10.2 4.6h3.6"/><path d="M10.6 18.4h2.8"/></svg>';
+    var GALAXY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
+      + '<rect x="6.6" y="2.1" width="10.8" height="19.8" rx="3.4"/>'
+      + '<circle cx="12" cy="4.6" r=".9"/>'
+      + '<path d="M9.4 20.6h5.2"/></svg>';
+    function tag(btn, svg, name) {
+      if (!btn) return;
+      if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; return; }
+      var s = document.createElement('span');
+      s.className = 'dev'; s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = svg;
+      btn.insertBefore(s, btn.firstChild);
+      btn.setAttribute('title', name);
+    }
     if (IS_IOS) {
       k.textContent = '카톡으로 사진 보내기';
+      tag(k, IPHONE_ICON, '아이폰');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
     } else if (IS_ANDROID) {
       k.textContent = '견적서 사진 보내기';
+      tag(k, GALAXY_ICON, '갤럭시');
       if (img) img.hidden = true;        /* 본 버튼이 같은 화면을 띄운다 */
     }
   })();
