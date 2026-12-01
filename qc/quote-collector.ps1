@@ -50,7 +50,15 @@ function Read-Config {
 function Find-HtsWindow($cfg) {
   $want = [string]$cfg.hts.windowTitleLike
   $all = @(Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle })
-  $hit = $all | Where-Object { $_.MainWindowTitle -like "*$want*" } | Select-Object -First 1
+  $hit = $null
+  if ($want) { $hit = $all | Where-Object { $_.MainWindowTitle -like "*$want*" } | Select-Object -First 1 }
+  if (-not $hit) {
+    # 설정 제목이 안 맞으면 흔한 이름으로 한 번 더 찾는다(카이로스 창 제목은 판마다 다르다)
+    foreach ($t in @('카이로스','KAIROS','Kairos','해외주식','미국주식','현재가','HTS','미래에셋','mirae','xAIPlus','Xing')) {
+      $hit = $all | Where-Object { $_.MainWindowTitle -like "*$t*" -or $_.ProcessName -like "*$t*" } | Select-Object -First 1
+      if ($hit) { break }
+    }
+  }
   return @{ proc = $hit; titles = @($all | ForEach-Object { $_.MainWindowTitle }) }
 }
 
