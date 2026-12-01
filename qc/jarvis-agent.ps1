@@ -3,7 +3,10 @@
 #   목적: 자비스가 이 PC에서 명령을 실행하고, 화면을 보고, 마우스를 움직일 수 있게 한다.
 #         AnyDesk·크롬 원격 데스크톱이 막혀서, 이미 쓰는 구글 창구(앱스크립트)를 명령 큐로 쓴다.
 #
-#   실행:  자비스-에이전트.bat 더블클릭  (창을 닫으면 끝. 서비스·레지스트리 등록 없음, 관리자 권한 불필요)
+#   실행:  자비스-에이전트.bat 더블클릭  (창을 닫으면 끝)
+#   상주:  powershell -NoProfile -ExecutionPolicy Bypass -File jarvis-agent.ps1 -InstallResident
+#          로그온마다 숨김 창으로 자동 시작(작업 스케줄러 JarvisAgent). 해제는 -RemoveResident
+#          -Resident 는 그 작업이 쓰는 표시(스스로 판단용) · -Handover 는 옛 창을 닫고 상주로 바꾸는 길
 #   점검:  powershell -NoProfile -ExecutionPolicy Bypass -File jarvis-agent.ps1 -SelfTest
 #   한 번:  -Once  (명령 하나 처리하고 종료)
 #
@@ -28,6 +31,8 @@ param(
   [switch]$Install,
   [switch]$InstallResident,
   [switch]$RemoveResident,
+  [switch]$Resident,
+  [switch]$Handover,
   [switch]$ShowLog,
   [string]$ConfigPath = '',
   [string]$Cmd = '',
@@ -1488,7 +1493,7 @@ function Install-Resident {
   $scriptPath = Join-Path $script:AgentDir 'jarvis-agent.ps1'
   $psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   if (-not (Test-Path $psExe)) { $psExe = 'powershell.exe' }
-  $argLine = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $scriptPath + '"'
+  $argLine = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $scriptPath + '" -Resident'
   $action = New-ScheduledTaskAction -Execute $psExe -Argument $argLine -WorkingDirectory $script:AgentDir
   $trigger = New-ScheduledTaskTrigger -AtLogOn
   $rep = $null
@@ -1540,6 +1545,7 @@ pause >nul
 
 $script:LocalPort = 8765
 $script:SingleMutex = $null
+$script:ResidentMode = [bool]$Resident
 $script:LocalToken = ''
 $script:DirectWant = $false
 $script:DirectRetryAt = $null
@@ -1647,7 +1653,7 @@ function Handle-LocalRequest($ctx) {
     return
   }
   if ($path -eq '/health' -or $path -eq '/') {
-    $h = '{"ok":true,"ver":"direct-1","pc":' + (J-Str $env:COMPUTERNAME) + ',"agent":' + (J-Str ([string]$script:Cfg.agent)) + ',"port":' + $script:LocalPort + ',"tunnel":' + (J-Str $script:TunnelUrl) + ',"at":' + (J-Str (Get-Date).ToString('o')) + '}'
+    $h = '{"ok":true,"ver":"direct-1","pc":' + (J-Str $env:COMPUTERNAME) + ',"agent":' + (J-Str ([string]$script:Cfg.agent)) + ',"port":' + $script:LocalPort + ',"tunnel":' + (J-Str $script:TunnelUrl) + ',"res":' + $(if ($script:ResidentMode) { 'true' } else { 'false' }) + ',"pid":' + $PID + ',"at":' + (J-Str (Get-Date).ToString('o')) + '}'
     Send-LocalJson $ctx 200 $h
     return
   }
@@ -1708,6 +1714,7 @@ function Start-Tunnel {
     Write-Log 'cloudflared 가 없어 터널을 건너뜁니다.'
     return
   }
+  Clear-StaleTunnel
   $log = Join-Path $script:AgentDir 'tunnel.log'
   try { if (Test-Path $log) { Remove-Item $log -Force -ErrorAction SilentlyContinue } } catch { }
   $hostHeader = '127.0.0.1:' + $script:LocalPort
@@ -1722,6 +1729,20 @@ function Start-Tunnel {
   $script:TunnelStartAt = Get-Date
   $script:TunnelUrl = ''
   Write-Log ('터널 시작 · 127.0.0.1:' + $script:LocalPort + ' · http2')
+}
+
+function Clear-StaleTunnel {
+  # 지난번에 남은 터널 프로세스가 있으면 로그 파일을 같이 붙들고 주소 읽기를 방해한다 — 우리 폴더의 것만 정리
+  try {
+    Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" | ForEach-Object {
+      $p = [string]$_.ExecutablePath
+      if ($p -and ($p -like ('*' + $script:AgentDir + '*'))) {
+        if (-not ($script:TunnelProc -and $_.ProcessId -eq $script:TunnelProc.Id)) {
+          try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop; Write-Log ('남은 터널 프로세스 정리: ' + $_.ProcessId) } catch { }
+        }
+      }
+    }
+  } catch { }
 }
 
 function Read-TunnelUrl {
@@ -1832,7 +1853,7 @@ function Start-Agent {
   if ($interval -lt 0.5) { $interval = 0.5 }
   Say ('자비스 에이전트 시작 — ' + $interval + '초마다 명령을 확인합니다. 창을 닫으면 멈춥니다.') Cyan
   Say ('창구 ' + $script:Cfg.endpoint) 'DarkGray'
-  Write-Log ('시작 · 간격 ' + $interval + '초')
+  Write-Log ('시작' + $(if ($script:ResidentMode) { '(상주)' } else { '' }) + ' · 간격 ' + $interval + '초 · pid ' + $PID)
 
   # ── 직결 창구(로컬 HTTP) + 터널 ──
   $listener = $null
@@ -1984,6 +2005,32 @@ if ($InstallResident) {
 }
 if ($RemoveResident) {
   try { Remove-Resident; Say '상주 등록을 지웠습니다.' Green } catch { Say ('지우지 못했습니다: ' + $_.Exception.Message) Yellow }
+  return
+}
+if ($Handover) {
+  # 옛 창(비상주)으로 돈 에이전트를 닫고 상주 작업을 띄운다 — 재부팅 없이 주인을 바꾸는 길.
+  # 이 스크립트는 옛 에이전트의 자식으로 뜨지만 콘솔이 따로라 부모 창이 닫겨도 계속 돈다.
+  $me = $PID
+  $closed = @()
+  Get-Process powershell -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $me -and $_.MainWindowTitle -eq '자비스 에이전트' } | ForEach-Object {
+    try { if ($_.CloseMainWindow()) { $closed += $_.Id } } catch { }
+  }
+  Write-Log ('옛 에이전트 창 닫기 요청: ' + ($closed -join ','))
+  Start-Sleep -Seconds 8
+  try { Start-ScheduledTask -TaskName 'JarvisAgent'; Write-Log '상주 작업 시작 요청' } catch { Write-Log ('상주 작업 시작 실패: ' + $_.Exception.Message) }
+  # 20초 안에 창구가 열리지 않으면 예전처럼 창으로 띄운다 — 빈틈을 남기지 않는다
+  $ok = $false
+  for ($i = 0; $i -lt 20; $i++) {
+    Start-Sleep -Seconds 1
+    if (Test-PortBusy $script:LocalPort) { $ok = $true; break }
+  }
+  if (-not $ok) {
+    try {
+      Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + (Join-Path $script:AgentDir 'jarvis-agent.ps1') + '"')
+      Write-Log '상주가 뜨지 않아 창으로 다시 띄웠다'
+    } catch { Write-Log ('되돌림 실패: ' + $_.Exception.Message) }
+  }
+  Write-Log ('상주 전환 ' + $(if ($ok) { '완료' } else { '되돌림(창)' }))
   return
 }
 if ($SelfTest) { [void](Install-Bat); Invoke-SelfTest; return }
