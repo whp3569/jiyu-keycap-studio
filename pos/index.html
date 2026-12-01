@@ -3405,7 +3405,7 @@ import { mount } from '../assets/ps/share.js?v=202612011455';
   /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여 준다.
      공유 주소에 판 번호를 붙여 두면 판이 바뀔 때마다 카톡이 새로 읽는다(2026-12-01). */
   const SHARE_VER = 'd7';
-  const url = 'https://whp3569.github.io/jiyu-keycap-studio/pos/?s=' + SHARE_VER;
+  const url = 'https://pariskr.netlify.app/pos/?s=' + SHARE_VER;
   let pw = '';
   try { pw = atob('NTkwMg=='); } catch (e) { pw = ''; }
   const txt = 'PARIS STUDIO 현황판' + (pw ? ' · 비밀번호 ' + pw : '') + ' · 영업 문의 손문희 이사 010-5595-1463';
@@ -3415,7 +3415,7 @@ import { mount } from '../assets/ps/share.js?v=202612011455';
     objectType: 'feed',
     title: 'PARIS STUDIO 현황판',
     description: '비밀번호 ' + (pw || '-') + '\n영업 문의 손문희 이사 010-5595-1463',
-    image: 'https://whp3569.github.io/jiyu-keycap-studio/assets/og/pos-card-2.jpg',
+    image: 'https://pariskr.netlify.app/assets/og/pos-card-2.jpg',
     imageWidth: 1200,
     imageHeight: 630,
     button: '현황판 열기',

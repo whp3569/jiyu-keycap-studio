@@ -315,7 +315,10 @@
   /* 공유 */
   function share(opts) {
     opts = opts || {};
-    var url = opts.url || (location.origin + '/jiyu-keycap-studio/');
+    /* 주소 뿌리는 지금 열린 주소에서 알아낸다 — GitHub Pages 는 /jiyu-keycap-studio/ 아래,
+       넷리파이(파리스KR)는 루트에서 서빙한다(2026-12-01). */
+    var SITE_ROOT = location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/';
+    var url = opts.url || (location.origin + SITE_ROOT);
     var text = opts.text || (CFG.rewards.share && CFG.rewards.share.message) || '파리 스튜디오';
     if (navigator.share) {
       return navigator.share({ title: opts.title || '파리 스튜디오', text: text, url: url })

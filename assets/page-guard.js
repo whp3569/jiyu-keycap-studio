@@ -18,6 +18,13 @@
 
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/assets\/page-guard\.js.*$/, '') : '/jiyu-keycap-studio/';
+  /* 이 사이트의 다른 주소도 같은 사이트다 — 누르면 새 탭이 아니라 이 창에서 열린다.
+     GitHub Pages 원래 주소와 짧은 주소(파리스KR) 둘 다(2026-12-01). */
+  var SAME_SITE = ['whp3569.github.io/jiyu-keycap-studio', 'pariskr.netlify.app'];
+  function sameSite(u) {
+    for (var i = 0; i < SAME_SITE.length; i++) if (u.indexOf(SAME_SITE[i]) !== -1) return true;
+    return false;
+  }
   var ROOT = new URL(BASE, location.href).href;
   var ORIGIN = location.origin;
   /* 메인 홈 = 파리 카페 홈. 스튜디오 첫 화면(/)은 '만드는 곳' 소개 페이지다. */
@@ -322,7 +329,7 @@
       if (!u || u.indexOf(ORIGIN) === 0) continue;
       if (!/^https?:/i.test(u)) continue;
       /* 이 사이트 배포 주소(같은 사이트의 절대 주소)는 그대로 둔다 */
-      if (u.indexOf('whp3569.github.io/jiyu-keycap-studio') !== -1) continue;
+      if (sameSite(u)) continue;
       if (!a.getAttribute('target')) a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener');
     }

@@ -4,9 +4,10 @@
   "description": "파리(PARIS) 목동점 — 파리 키캡 · 마켓 · 보드 · 시네마 · 라이브",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "/jiyu-keycap-studio/cafe/",
-  "scope": "/jiyu-keycap-studio/",
-  "id": "/jiyu-keycap-studio/",
+  "_note": "주소는 모두 이 파일 기준 상대경로다 — GitHub Pages(/jiyu-keycap-studio/ 아래)와 넷리파이 파리스KR(루트) 어느 쪽에서 설치해도 같은 앱이 열린다(2026-12-01).",
+  "start_url": "./cafe/",
+  "scope": "./",
+  "id": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -22,25 +23,25 @@
   ],
   "icons": [
     {
-      "src": "/jiyu-keycap-studio/icons/icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/jiyu-keycap-studio/icons/icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/jiyu-keycap-studio/icons/icon-maskable-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/jiyu-keycap-studio/icons/icon-mono-512.png",
+      "src": "icons/icon-mono-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "monochrome"
@@ -49,10 +50,10 @@
   "shortcuts": [
     {
       "name": "피아노 게임",
-      "url": "/jiyu-keycap-studio/cafe/game.html",
+      "url": "cafe/game.html",
       "icons": [
         {
-          "src": "/jiyu-keycap-studio/icons/icon-192.png",
+          "src": "icons/icon-192.png",
           "sizes": "192x192"
         }
       ]

@@ -332,7 +332,7 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
       '\n연락처: ' + (r.phone || '-') + '\n이메일: ' + (r.email || '없음') +
       '\n지역: ' + (r.area || '-') + '\n한 줄 소개: ' + (r.intro || '-') +
       '\n1차 판정(참고): ' + (d ? d.decision + ' — ' + d.reason : '-') +
-      '\n운영자 화면: ' + location.origin + '/jiyu-keycap-studio/careers/admin/' +
+      '\n운영자 화면: ' + location.origin + (location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/') + 'careers/admin/' +
       '\n접수 시각: ' + fullWhen(r.atMs);
     var href = m.email ? 'mailto:' + encodeURIComponent(m.email) +
       '?subject=' + encodeURIComponent('[영업 파트너 지원] ' + (r.name || '')) +

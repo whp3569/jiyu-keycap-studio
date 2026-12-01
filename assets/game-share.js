@@ -24,7 +24,9 @@
 (function () {
   'use strict';
 
-  var BASE = '/jiyu-keycap-studio/';
+  /* 사이트 뿌리 — GitHub Pages 는 /jiyu-keycap-studio/ 아래, 넷리파이(파리스KR)는 루트에서 서빙한다.
+     공유 링크·OG 그림 주소가 어느 주소에서 열려도 맞게 나오도록 지금 주소에서 알아낸다(2026-12-01). */
+  var BASE = location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/';
   var KEY = 'paris-share-v2';
   var SHARE_REWARD = 1000;   /* 공유 보너스 — 한 번에 1,000P, 계정 통틀어 5번까지 */
   var INVITE_REWARD = 1000;  /* 초대받아 처음 들어와 게임을 시작한 사람 — 그 게임에서 1회 */

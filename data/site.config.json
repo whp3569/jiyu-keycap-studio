@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "version": "8.23.0",
- "version_label": "v8.24",
+ "version": "8.25.0",
+ "version_label": "v8.25",
  "updated_at": "2026-12-01",
  "name": "파리(PARIS) 목동점",
  "legal_name": "파리(PARIS)",
@@ -12,7 +12,7 @@
  "phone": "010-8182-3375",
  "email": "pariscafelive@gmail.com",
  "effective_date": "2026-11-29",
- "hosting": "GitHub Pages (https://whp3569.github.io/jiyu-keycap-studio/)",
+ "hosting": "넷리파이 파리스KR (https://pariskr.netlify.app/) — 2026-12-01 기본 주소. 원본은 GitHub Pages (https://whp3569.github.io/jiyu-keycap-studio/)",
  "note": "사이트 버전·사업자 정보의 단일 출처. 값이 없는 항목(전화·이메일)은 표기하지 않는다.",
- "versionLabel": "v8.23"
+ "versionLabel": "v8.25"
 }

@@ -9,4 +9,4 @@ Disallow: /contract/my/
 Disallow: /contract/admin/
 Disallow: /sales/
 
-Sitemap: https://whp3569.github.io/jiyu-keycap-studio/sitemap.xml
+Sitemap: https://pariskr.netlify.app/sitemap.xml

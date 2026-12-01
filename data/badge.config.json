@@ -12,7 +12,7 @@
   "emp_no": "P3375",
   "valid": "2026",
   "phone_public": true,
-  "qr_url": "https://whp3569.github.io/jiyu-keycap-studio/badge/",
+  "qr_url": "https://pariskr.netlify.app/badge/",
   "note": "대표 기본 명함 설정. 값이 비면 사이트 홈으로 QR을 만든다. 이름·직함·연락처·QR 주소는 여기서만 고친다. showPhone: 영업용 명함에 전화번호를 그대로 표시(끄면 가림).",
   "showPhone": true
 }

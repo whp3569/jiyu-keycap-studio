@@ -1,20 +1,24 @@
 /* PARIS STUDIO 서비스 워커 — 앱 껍데기 캐시 + 오프라인 마지막 화면
    · 캐시 버전(CACHE)은 사이트 판 번호(SITE_VERSION)와 따로 올린다.
-     사이트 내용만 바뀌면 CACHE 를 그대로 두고, 캐시 규칙이 바뀌면 여기만 올린다. */
+     사이트 내용만 바뀌면 CACHE 를 그대로 두고, 캐시 규칙이 바뀌면 여기만 올린다.
+   · 껍데기 경로는 이 파일이 놓인 자리에서 알아낸다 — GitHub Pages 는 /jiyu-keycap-studio/ 아래,
+     넷리파이 파리스KR 은 루트에서 서빙한다. 어느 주소에서 설치해도 같은 껍데기를 담는다(2026-12-01). */
 const CACHE = 'paris-shell-2026-11-30b';
-const OFFLINE_URL = '/jiyu-keycap-studio/cafe/';
+const CACHE = 'paris-shell-2026-12-01a';
+const BASE = new URL('./', self.location).pathname;   /* '/jiyu-keycap-studio/' 또는 '/' */
+const OFFLINE_URL = BASE + 'cafe/';
 const SHELL = [
-  '/jiyu-keycap-studio/',
-  '/jiyu-keycap-studio/cafe/',
-  '/jiyu-keycap-studio/cafe/game.html',
-  '/jiyu-keycap-studio/content.js',
-  '/jiyu-keycap-studio/rewards.css',
-  '/jiyu-keycap-studio/rewards.js',
-  '/jiyu-keycap-studio/manifest.webmanifest',
-  '/jiyu-keycap-studio/icons/icon-192.png',
-  '/jiyu-keycap-studio/icons/icon-512.png',
-  '/jiyu-keycap-studio/apple-touch-icon.png',
-  '/jiyu-keycap-studio/wait/'
+  BASE,
+  BASE + 'cafe/',
+  BASE + 'cafe/game.html',
+  BASE + 'content.js',
+  BASE + 'rewards.css',
+  BASE + 'rewards.js',
+  BASE + 'manifest.webmanifest',
+  BASE + 'icons/icon-192.png',
+  BASE + 'icons/icon-512.png',
+  BASE + 'apple-touch-icon.png',
+  BASE + 'wait/'
 ];
 
 self.addEventListener('install', (e) => {

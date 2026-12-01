@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>영업을 함께할 사람 · PARIS STUDIO</title>
 <meta name="description" content="매장과 소상공인에게 브랜드 킷·매장 모드·데이터를 제안하는 영업 파트너를 찾습니다. 조건은 대화에서 정합니다.">
-<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/careers/">
+<link rel="canonical" href="https://pariskr.netlify.app/careers/">
 <meta name="robots" content="index,follow">
 <meta property="og:title" content="영업을 함께할 사람 · PARIS STUDIO">
 <meta property="og:description" content="매장의 얼굴을 만드는 일을, 함께 팔아 줄 사람.">
-<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/assets/og/contact.jpg">
-<meta property="og:url" content="https://whp3569.github.io/jiyu-keycap-studio/careers/">
+<meta property="og:image" content="https://pariskr.netlify.app/assets/og/contact.jpg">
+<meta property="og:url" content="https://pariskr.netlify.app/careers/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icons/favicon-32.png">
@@ -694,7 +694,7 @@ a.submit{display:flex;align-items:center;justify-content:center;gap:6px;text-dec
         admin: n.admin || 'whp3569@gmail.com',
         applicant: { name: a.name, phone: a.phone, email: a.email, area: a.area, intro: a.intro },
         decision: dec ? dec.decision : '', decision_reason: dec ? dec.reason : '',
-        admin_page: location.origin + '/jiyu-keycap-studio/careers/admin/',
+        admin_page: location.origin + (location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/') + 'careers/admin/',
         status_url: a.url || ''
       };
       applySig(key, at, a.token).then(function (sig) {

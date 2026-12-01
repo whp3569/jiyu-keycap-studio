@@ -8,7 +8,7 @@
       "name": "파리 사이트",
       "status": "live",
       "capability": "browser_publish",
-      "post_url_pattern": "https://whp3569.github.io/jiyu-keycap-studio/",
+      "post_url_pattern": "https://pariskr.netlify.app/",
       "limits": {
         "text": 0
       },

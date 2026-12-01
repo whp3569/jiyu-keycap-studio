@@ -3,7 +3,7 @@
    같은 data/nav.json 을 읽으므로 세 곳의 링크가 어긋나지 않는다. */
 (function () {
   'use strict';
-  var SITE = 'https://whp3569.github.io/jiyu-keycap-studio/';
+  var SITE = 'https://pariskr.netlify.app/';
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/assets\/site-nav\.js.*$/, '') : '../';
   var DATA = null;

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var BASE = window.BADGE_BASE || '../';
-  var SITE = 'https://whp3569.github.io/jiyu-keycap-studio';
+  var SITE = 'https://pariskr.netlify.app';
   /* 카드에 찍히는 주소·메일 — assets/card-id.js 한 곳에서 온다.
      url 이 비어 있으면 카드·QR·공유 그림 어디에도 사이트 주소를 그리지 않는다(2026-12-01). */
   var CARD = window.PARIS_CARD_ID || {};

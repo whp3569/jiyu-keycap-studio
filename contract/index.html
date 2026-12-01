@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#FBF4EA">
 <title>계약서·견적서 작성 · PARIS STUDIO</title>
 <meta name="description" content="상호·연락처·서명만 하면 계약서와 견적서가 만들어집니다. 한 번 눌러 본사로 보내고 PDF로 저장하세요.">
-<link rel="canonical" href="https://whp3569.github.io/jiyu-keycap-studio/contract/">
+<link rel="canonical" href="https://pariskr.netlify.app/contract/">
 <meta name="robots" content="noindex,follow">
 <meta property="og:title" content="계약서·견적서 작성 · PARIS STUDIO">
-<meta property="og:image" content="https://whp3569.github.io/jiyu-keycap-studio/og.png">
+<meta property="og:image" content="https://pariskr.netlify.app/og.png">
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/shell.css">
@@ -2293,7 +2293,7 @@ button{transition:transform .16s ease, background-color .16s ease, border-color 
     return window.ParisContracts.save(archiveValues(v, opt)).then(function (r) {
       window.__archive = r;
       var url = (r.contract || r.quote || {}).url || '';
-      var line = (r.contract ? '계약서' : '견적서') + ' 보기: ' + url + '<br>열 때 계약서에 적으신 성함과 핸드폰 번호를 넣어 주세요.<br>마이페이지: ' + location.origin + '/jiyu-keycap-studio/contract/my/ (이름·핸드폰 번호로 찾기)';
+      var line = (r.contract ? '계약서' : '견적서') + ' 보기: ' + url + '<br>열 때 계약서에 적으신 성함과 핸드폰 번호를 넣어 주세요.<br>마이페이지: ' + location.origin + (location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/') + 'contract/my/ (이름·핸드폰 번호로 찾기)';
       var box = $('dLinks'); if (box) box.innerHTML = line;
       return r;
     }).catch(function (e) {

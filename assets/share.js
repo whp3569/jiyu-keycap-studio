@@ -74,7 +74,7 @@
   function kakaoImage() {
     var m = document.querySelector('meta[property="og:image"]');
     var src = m ? String(m.getAttribute('content') || '').trim() : '';
-    if (!src) src = '/jiyu-keycap-studio/assets/og/cafe.jpg';
+    if (!src) src = (location.pathname.indexOf('/jiyu-keycap-studio/') === 0 ? '/jiyu-keycap-studio/' : '/') + 'assets/og/cafe.jpg';
     try { return new URL(src, location.href).href; } catch (e) { return src; }
   }
   /* 카카오 기본 템플릿(feed) — 제목·설명·그림·링크, 단추 하나('보러 가기') */

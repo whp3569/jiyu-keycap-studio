@@ -200,7 +200,7 @@ input[type=text]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 3px r
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = 'https://whp3569.github.io/jiyu-keycap-studio/';
+  var SITE = 'https://pariskr.netlify.app/';
   var SALES = null, CC = null, ACCOUNT = null;
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
   function won(n) { var v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : '0원'; }

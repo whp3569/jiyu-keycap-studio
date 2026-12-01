@@ -12,11 +12,10 @@
    mail — 카드에 찍는 메일. 모든 사번 카드가 같은 대표 메일 하나를 쓴다(사번별 개인 메일을 만들지 않는다).
           값의 출처: data/site.config.json 의 email 과 같은 주소.
    home — 사이트 홈의 짧은 주소('파리 홈'). 지금은 is.gd/parishome 이 실제로 열린다(2026-12-01 확인).
-          새 홈으로 정한 parishome.is-a.dev 는 is-a.dev 등록(GitHub PR 1회)이 아직 끝나지 않아
-          아직 비어 있다 — 열리면 이 한 줄만 'https://parishome.is-a.dev/' 로 바꾸면 카드·공유 링크가
-          함께 넘어간다. */
+          어느 주소를 기본으로 쓸지는 2026-12-01 사장님이 파리스KR 로 정했다(긴 주소 site 도 파리스KR).
+          카드 QR 은 손님에게 보여 줄 짧은 주소를 그대로 쓰고, 그 짧은 주소가 가리키는 곳은 따로 관리한다. */
 window.PARIS_CARD_ID = {
-  site: 'https://whp3569.github.io/jiyu-keycap-studio',
+  site: 'https://pariskr.netlify.app',
   home: 'https://is.gd/parishome',
   homeBackup: 'https://is.gd/par_home',
   aliasBase: 'https://is.gd/',
