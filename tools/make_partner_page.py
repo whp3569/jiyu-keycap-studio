@@ -6,11 +6,92 @@
    - 두 페이지 모두 noindex. 연락처는 phone_public 이 true면 그대로, 아니면 가림(1탭 공개).
    사용: python3 tools/make_partner_page.py
 """
-import json, os, re, shutil, hashlib, html
+import json, os, re, shutil, hashlib, html, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data', 'partners.json')
+SHORTS = os.path.join(ROOT, 'data', 'short-links.json')
+CARD_ID = os.path.join(ROOT, 'assets', 'card-id.js')
 SITE = 'https://whp3569.github.io/jiyu-keycap-studio'
+
+# 사번별 짧은 주소(is.gd) — 2026-12-01 사장님 지시: 카드 QR에는 긴 주소 대신 짧은 주소.
+# 규칙 is.gd/<사번 소문자>. 이미 잡힌 이름이면 사번 뒤에 숫자를 붙여 다시, 그래도 안 되면 긴 주소로 둔다.
+ISGD = 'https://is.gd/'
+ALIAS_TRIES = 6
+
+
+def code_key(slug):
+    return re.sub(r'[^A-Z0-9]', '', str(slug or '').upper())
+
+
+def alias_of(slug, n=0):
+    base = re.sub(r'[^a-z0-9_]', '', str(slug or '').lower())
+    if not base:
+        return ''
+    return base + (str(n) if n else '')
+
+
+def load_shorts():
+    try:
+        d = json.load(open(SHORTS, encoding='utf-8'))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_shorts(d):
+    with open(SHORTS, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write('\n')
+
+
+def isgd_create(alias, target):
+    """is.gd 에 별칭을 만든다. 성공하면 짧은 주소, 실패(이미 있음·막힘)는 ''."""
+    q = urllib.parse.urlencode({'format': 'json', 'url': target, 'shorturl': alias})
+    try:
+        with urllib.request.urlopen(ISGD + 'create.php?' + q, timeout=12) as r:
+            j = json.loads(r.read().decode('utf-8', 'replace'))
+        u = str(j.get('shorturl') or '').strip()
+        return u if u.startswith('http') else ''
+    except Exception:
+        return ''
+
+
+def ensure_short(slug, target):
+    """그 사번 카드의 짧은 주소를 확보한다. 결과는 data/short-links.json 과 card-id.js 에 적는다."""
+    key = code_key(slug)
+    shorts = load_shorts()
+    have = str(shorts.get(key) or '').strip()
+    if have.startswith('http'):
+        return have
+    for i in range(ALIAS_TRIES):
+        a = alias_of(slug, i)
+        if not a:
+            return ''
+        u = isgd_create(a, target)
+        if u:
+            shorts[key] = u
+            save_shorts(shorts)
+            sync_card_id(shorts)
+            return u
+    return ''
+
+
+def sync_card_id(shorts):
+    """card-id.js 의 short 표를 data/short-links.json 과 같게 맞춘다(고치는 곳은 한 곳)."""
+    try:
+        src = open(CARD_ID, encoding='utf-8').read()
+    except Exception:
+        return
+    cur = {}
+    for k, v in re.findall(r"'([A-Z0-9_]+)'\s*:\s*'(https?://[^']+)'", src):
+        cur[k] = v
+    cur.update({k: v for k, v in shorts.items() if str(v).startswith('http')})
+    lines = ',\n'.join("    '%s': '%s'" % (k, cur[k]) for k in sorted(cur))
+    new = 'short: {\n/* AUTO:START — tools/make_partner_page.py 가 발급할 때 적는다. 손으로 고쳐도 된다. */\n' + lines + '\n    /* AUTO:END */\n  }'
+    out, n = re.subn(r"short: \{.*?\n  \}", new, src, count=1, flags=re.S)
+    if n:
+        open(CARD_ID, 'w', encoding='utf-8').write(out)
 
 
 def digits(s):
@@ -115,7 +196,8 @@ ID_CARD = """    <article class="bd-id" aria-label="사원증">
       <div class="bd-id-foot">
         <div class="bd-meta">사번<b data-bd="empno">{emp}</b></div>
         <div class="bd-meta">유효<b data-bd="valid">{valid}</b></div>
-        <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" role="img" aria-label="사원증 QR"></canvas></div>
+        <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" role="img" aria-label="사원증 QR"></canvas>
+          <b class="bd-qr-mail" data-bd="mail"></b></div>
       </div>
     </article>
 """
@@ -266,7 +348,7 @@ def s_page(p, slug):
   <footer class="bd-foot"><span>© 2026 PARIS STUDIO</span><a href="../../privacy/">개인정보처리방침</a><a href="../../partners/">담당 영업자</a><a href="../../join/">명함 신청</a></footer>
 </div>
 <script src="../../assets/qr.js"></script>
-<script>window.BADGE_BASE = '../../'; window.BADGE_CFG = {cfg_json(p, url, photo_url(p, slug), slug[:10])};</script>
+<script>window.BADGE_BASE = '../../'; window.BADGE_CFG = {cfg_json(p, p.get('_qr') or url, photo_url(p, slug), slug[:10])};</script>
 <script src="../../assets/badge.js"></script>
 <script>
 (function(){{
@@ -387,7 +469,7 @@ def badge_page(p, slug):
 </div>
 <span class="bd-hint">두 번 누르거나 뒤로 가면 돌아갑니다</span>
 <script src="../../assets/qr.js"></script>
-<script>window.BADGE_BASE = '../../'; window.BADGE_CFG = {cfg_json(p, s_url, photo_url(p, slug), slug[:10])};</script>
+<script>window.BADGE_BASE = '../../'; window.BADGE_CFG = {cfg_json(p, p.get('_qr') or s_url, photo_url(p, slug), slug[:10])};</script>
 <script src="../../assets/badge.js"></script>
 <script src="../../assets/site-footer.js"></script>
 </body>
@@ -439,6 +521,9 @@ def main():
                 shutil.rmtree(bdir)
             continue
         os.makedirs(bdir, exist_ok=True)
+        # 사번 카드 QR이 담을 짧은 주소 — 발급할 때 한 번 만들고, 실패하면 긴 주소로 둔다.
+        short = ensure_short(slug, f'{SITE}/s/{slug}/')
+        p['_qr'] = short or f'{SITE}/s/{slug}/'
         open(os.path.join(sdir, 'index.html'), 'w', encoding='utf-8').write(s_page(p, slug))
         open(os.path.join(bdir, 'index.html'), 'w', encoding='utf-8').write(badge_page(p, slug))
         made.append(slug)

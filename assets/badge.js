@@ -1,8 +1,8 @@
 /* PARIS STUDIO — 온라인 명함(사원증 + 명함) 공통 스크립트
    QR: assets/qr.js (QR Code Generator for JavaScript, Kazuhiko Arase, MIT) 로컬 번들 — 외부 CDN·API 없음.
    쓰는 곳: /badge/ · /badge/<slug>/ · /s/<slug>/ · /join/ 미리보기 · /admin/ 미리보기
-   디자인은 한 가지. 이름·직함·연락처·사진만 바뀐다.
-   카드에 찍히는 사이트 주소와 메일은 assets/card-id.js 한 곳에서 온다(2026-12-01). */
+   디자인은 한 가지. 이름·직함·연락처·사진·QR만 바뀐다.
+   카드에 찍히는 짧은 주소(QR)와 메일은 assets/card-id.js 한 곳에서 온다(2026-12-01). */
 (function () {
   'use strict';
   var BASE = window.BADGE_BASE || '../';
@@ -10,8 +10,13 @@
   /* 카드에 찍히는 주소·메일 — assets/card-id.js 한 곳에서 온다.
      url 이 비어 있으면 카드·QR·공유 그림 어디에도 사이트 주소를 그리지 않는다(2026-12-01). */
   var CARD = window.PARIS_CARD_ID || {};
-  function cardUrl() { return String(CARD.url || '').trim(); }
   function cardMail() { return String(CARD.mail || '').trim(); }
+  /* QR이 담을 주소 — 짧은 주소(is.gd) 우선. 못 찾으면 그 카드의 긴 주소, 그것도 없으면 홈.
+     글자로는 찍지 않고 QR 안에만 넣는다(2026-12-01 사장님 지시). */
+  function cardQr(code, long) {
+    if (CARD && typeof CARD.resolve === 'function') return CARD.resolve('', code, long);
+    return String(long || '').trim();
+  }
   var q = function (sel, root) { return (root || document).querySelector(sel); };
   var qa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var el = null;
@@ -134,10 +139,8 @@
     renderPhoto(cfg, root);
     var art = q('.bd-id', root);
     if (art) art.classList.toggle('noph', !!cfg.hidePhoto);
-    /* QR은 사이트 주소를 담는다 — 주소를 공개하기 전에는 QR도 그리지 않는다.
-       주소를 다시 켜면 QR은 이 사번의 카드 주소(cfg.qr_url)로 열린다. */
-    var cu = cardUrl();
-    var qu = cu ? (String(cfg.qr_url || '').trim() || cu) : '';
+    /* QR — 이 사번 카드의 짧은 주소를 담는다(주소는 QR 안에만, 글자로는 찍지 않는다). */
+    var qu = cfg.qr_short ? String(cfg.qr_short).trim() : cardQr(cfg.code || cfg.emp_no, cfg.qr_url);
     var q1 = q('[data-bd="qr"]', root), q2 = q('[data-bd="bc-qr"]', root);
     var m1 = (qu && q1) ? drawQr(q1, qu) : null;
     var m2 = (qu && q2) ? drawQr(q2, qu) : null;
@@ -291,7 +294,12 @@
     g.fillStyle = '#4A3A44'; g.font = '800 24px -apple-system, sans-serif';
     g.fillText(cfg.code || cfg.emp_no || '—', ix + 96, iy + ih - 102);
     g.fillText(cfg.valid || '2026', ix + 96, iy + ih - 64);
-    /* 사원증 오른쪽 — QR이 있던 자리에 대표 메일 한 줄(2026-12-01). */
+    /* 사원증 오른쪽 — QR(원래 자리 168px)과 그 아래 대표 메일 한 줄(2026-12-01). */
+    if (matrix) {
+      var qs = 168, qx = ix + iw - 46 - qs, qy = iy + ih - 150 - qs + 6;
+      g.fillStyle = '#fff'; roundRect(g, qx - 10, qy - 10, qs + 20, qs + 20, 14); g.fill();
+      drawQrOnCanvas(g, matrix, qx, qy, qs);
+    }
     var fm = cardMail();
     if (fm) {
       g.textAlign = 'right'; g.fillStyle = '#7A6470';
@@ -327,7 +335,14 @@
     if (cm0) g.fillText(ellipsis(g, cm0, 330), rx, by + 254);
     if (cfg.address) g.fillText(ellipsis(g, String(cfg.address).replace(/\s*,?\s*1층.*$/, ''), 340), rx, by + 284);
     g.textAlign = 'left';
-    /* 하단 — 사이트 주소 자리를 대표 메일 한 줄로(2026-12-01). */
+    /* 명함 오른쪽 아래 — QR(원래 자리 140px). 주소는 QR 안에만(2026-12-01). */
+    if (matrix) {
+      var qs2 = 140, qx2 = bx + bw - 46 - qs2, qy2 = by + bh - 34 - qs2;
+      g.strokeStyle = 'rgba(180,87,122,.22)'; g.lineWidth = 1.5;
+      roundRect(g, qx2 - 8, qy2 - 8, qs2 + 16, qs2 + 16, 12); g.stroke();
+      drawQrOnCanvas(g, matrix, qx2, qy2, qs2);
+    }
+    /* 하단 — 주소 대신 대표 메일 한 줄(2026-12-01). */
     if (cm0) {
       g.fillStyle = 'rgba(122,100,112,.85)'; g.font = '600 19px -apple-system, sans-serif';
       g.textAlign = 'center';
@@ -382,7 +397,8 @@
     if (!navigator.share || !navigator.canShare) return Promise.resolve(false);
     return loadImg(cfg.photo).then(function (img) {
       cfg._photoImg = img;
-      var cv = buildShare(cfg, null);
+      /* 보내는 그림에도 QR이 들어간다 — 화면 카드와 같은 짧은 주소(2026-12-01). */
+      var cv = buildShare(cfg, makeQr(cardQr(cfg.code || cfg.emp_no, cfg.qr_url)));
       return new Promise(function (res) {
         cv.toBlob(function (blob) {
           if (!blob) return res(false);

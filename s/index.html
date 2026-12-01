@@ -11,7 +11,7 @@
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
-<link rel="stylesheet" href="../assets/badge.css?v=7.81.0">
+<link rel="stylesheet" href="../assets/badge.css?v=7.83.0">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 /* 2026-12-01 — 사원증 다듬기: 색은 로즈 한 곳, 선은 최소, 여백으로 구역을 나눈다. */
@@ -91,7 +91,7 @@
   <div id="app" hidden>
     <div class="verify" id="verify">✓ PARIS STUDIO 소속 사원</div>
     <h1 class="bd-h1" id="h1">사원 명함</h1>
-    <p class="bd-lead" id="lead">휴대폰으로 이 화면을 보여 주세요.</p>
+    <p class="bd-lead" id="lead">휴대폰으로 이 화면을 보여 주세요. QR을 찍으면 같은 명함이 열립니다.</p>
 
     <div class="bd-stage">
       <article class="bd-id" aria-label="사원증" id="idcard">
@@ -112,7 +112,7 @@
         <div class="bd-id-foot">
           <div class="bd-meta">사번<b data-bd="code"></b></div>
           <div class="bd-meta">유효<b data-bd="valid"></b></div>
-          <div class="bd-meta bd-mail">메일<b data-bd="mail"></b></div>
+          <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="78" height="78" role="img" aria-label="사원증 QR"></canvas><b class="bd-qr-mail" data-bd="mail"></b></div>
         </div>
       </article>
 
@@ -149,10 +149,10 @@
 </div>
 
 <script src="../assets/qr.js"></script>
-<script src="../assets/card-id.js"></script>
+<script src="../assets/card-id.js?v=7.83.0"></script>
 <script src="../assets/staff-mark.js"></script>
 <script>window.BADGE_NOBOOT = true;</script>
-<script src="../assets/badge.js?v=7.82.0"></script>
+<script src="../assets/badge.js?v=7.83.0"></script>
 <script src="../assets/share/paris-share-card.js?v=1.0.2" defer></script>
 <script>
 (function () {
@@ -219,7 +219,7 @@
       phone: s.phone || '', email: s.email || '', address: s.address || '',
       photo: s.photo || '', code: s.code || '', valid: s.valid || String(new Date().getFullYear()),
       phone_public: true, showPhone: true,
-      qr_url: PAGE,
+      qr_url: (window.PARIS_CARD_ID && PARIS_CARD_ID.resolve) ? PARIS_CARD_ID.resolve(s.short, s.code, PAGE) : PAGE,
       hidePhoto: !s.photo
     };
     window.BADGE_CFG = cfg;
@@ -242,7 +242,7 @@
     t.style.cssText = 'font-size:14px;color:var(--bd-deep);font-family:var(--bd-body);font-weight:800;margin-left:8px';
     t.textContent = s.title || '';
     $('h1').appendChild(t);
-    $('lead').textContent = '휴대폰으로 이 화면을 보여 주세요.';
+    $('lead').textContent = '휴대폰으로 이 화면을 보여 주세요. QR을 찍으면 같은 명함이 열립니다.';
     $('verify').textContent = '✓ PARIS STUDIO 소속 사원' + (s.active === false ? ' (비활성)' : '');
 
     var acts = $('acts');
