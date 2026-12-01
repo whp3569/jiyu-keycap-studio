@@ -7,50 +7,74 @@
 <meta name="description" content="PARIS STUDIO 사원 온라인 명함. 사번 코드로 열리는 사원증과 명함입니다.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF4EA">
+<meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="../icons/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/dark.css">
-<link rel="stylesheet" href="../assets/badge.css?v=7.54.0">
+<link rel="stylesheet" href="../assets/badge.css?v=7.80.0">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
-/* 사진이 없으면 사진 칸을 아예 두지 않는다 — 빈 상자 대신 이름이 크게 앉는다. */
-.bd-id.noph .bd-photo{display:none}
-.bd-id.noph .bd-main{gap:0;margin-top:18px}
-.bd-id.noph .bd-name{font-size:30px;line-height:1.15}
-.bd-id.noph .bd-role{margin-top:7px;font-size:12.5px}
-.bd-lookup{margin-top:14px;padding:14px;border:1px solid var(--bd-line);border-radius:16px;background:var(--bd-paper)}
-.bd-lookup b{display:block;font-family:var(--bd-serif);font-weight:400;font-size:18px;color:var(--bd-deep)}
-.bd-lookup p{font-size:11.5px;color:var(--bd-dim);margin:4px 0 10px;line-height:1.6}
-.bd-lookup form{display:flex;gap:8px}
-.bd-lookup input{flex:1 1 auto;min-width:0;height:46px;border:1px solid var(--bd-line2);border-radius:11px;background:#FFFDF8;
-  padding:0 12px;font:inherit;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
-.bd-lookup button{flex:none;height:46px;padding:0 16px;border:0;border-radius:11px;background:linear-gradient(160deg,#C56687,#8F4162);
-  color:#fff;font:inherit;font-size:13.5px;font-weight:800}
-.bd-err{margin-top:14px;padding:13px 14px;border:1px solid #F0CDBD;border-radius:13px;background:#FFF6F2;
-  font-size:12.5px;color:#8A4A33;line-height:1.65}
-.bd-note-in{margin-top:10px;font-size:11px;color:var(--bd-dim);line-height:1.65}
-.emp{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--bd-dim)}
-.emp b{font-family:var(--bd-serif);font-weight:400;font-size:15px;color:var(--bd-deep)}
-/* 엠블럼 — 이름·로고 앞에 조용히 한 컷 */
-.bd-mark{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #E7E1D8;background:#fff;object-fit:cover}
-.bd-mark-sm{width:24px;height:24px}
-.bd-id-head{gap:9px}
-/* 2026-12-01 다듬기 — 흰 바탕·헤어라인·타이포 위계 (네이버·카카오 사원증 참고, 장식은 로즈 한 색만) */
-.bd-body{background:#F7F4EF;background-image:none}
-.bd-id{background:#FFFFFF;border:1px solid #E7E1D8;border-radius:16px;box-shadow:0 18px 36px -30px rgba(42,32,39,.45)}
+/* 2026-12-01 — 사원증 다듬기: 색은 로즈 한 곳, 선은 최소, 여백으로 구역을 나눈다. */
+.bd-body{background:#FAFAFA;background-image:none}
+:root{--bd-line:#ECECEE;--bd-line2:rgba(20,20,25,.14)}
+.bd-top{padding:10px 0 12px}
+.bd-h1{font-size:24px}
+.bd-stage{gap:20px;margin-top:14px}
+.bd-id{background:#fff;border:1px solid #ECECEE;border-radius:20px;padding:20px 20px 18px;
+  box-shadow:0 20px 44px -34px rgba(20,18,22,.45)}
 .bd-id::after{display:none}
-.bd-id-head{border-bottom-color:#EDE7DE;padding-bottom:13px}
-.bd-id-kind{color:#8F4162;border-color:#E3D6CC;background:#fff;letter-spacing:.16em}
-.bd-name{font-size:27px;letter-spacing:-.9px}
-.bd-id.noph .bd-name{font-size:32px;letter-spacing:-1.1px}
-.bd-role{color:#8F4162;font-size:12px;letter-spacing:.02em}
-.bd-co{color:#8B858F}
-.bd-id-foot{border-top-color:#EDE7DE}
-.bd-meta{color:#9A939C}
-.bd-meta b{color:#2A2027}
-.bd-qr-box{border-color:#EDE7DE;box-shadow:none}
-.bd-bc{background:#fff;border:1px solid #E7E1D8;border-radius:10px}
+.bd-id-head{display:flex;align-items:center;gap:11px;padding:0 0 18px;border-bottom:0}
+.bd-id-logo{display:block;height:20px;width:auto}
+.bd-id-kind{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--bd-deep);
+  border:0;background:none;padding:0}
+.bd-mark{flex:none;width:40px;height:40px;border-radius:0;border:0;background:none;object-fit:contain}
+.bd-mark-sm{width:26px;height:26px}
+/* 사진 — 카드 폭을 다 쓰는 큰 초상. 테두리 없이 옅은 바탕으로만 구분. */
+.bd-photo{width:100%;aspect-ratio:4/5;flex:none;border-radius:10px;overflow:hidden;background:#fff;
+  display:grid;place-items:center;border:0;margin:0}
+.bd-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.bd-photo .bd-mono{font-family:var(--bd-serif);font-size:64px;color:#D9D5D0}
+.bd-main{display:block;margin-top:18px}
+.bd-info{display:block}
+.bd-name{font-size:31px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+.bd-role{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--bd-deep);margin-top:6px}
+.bd-co{font-size:12px;color:#8A858E;margin-top:3px;line-height:1.5}
+.bd-intro{font-size:12.5px;color:var(--bd-ink2);margin:12px 0 0;line-height:1.6}
+/* 아래 — 선 없이 여백으로. 라벨은 작고 조용하게. */
+.bd-id-foot{display:flex;align-items:flex-end;gap:18px;margin-top:22px;padding-top:0;border-top:0}
+.bd-meta{font-size:9.5px;color:#A09AA2;font-weight:700;letter-spacing:.06em;line-height:1.6}
+.bd-meta b{display:block;font-size:13px;color:#2A2027;letter-spacing:0}
+.bd-qr-box{margin-left:auto;background:#fff;border:0;border-radius:0;padding:0;line-height:0;box-shadow:none}
+.bd-qr{display:block;width:78px;height:78px;image-rendering:pixelated;opacity:.92}
+/* 명함 한 장 — 사원증과 같은 톤, 선 최소 */
+.bd-bc{background:#fff;border:1px solid #ECECEE;border-radius:14px;padding:18px 18px 16px;
+  box-shadow:0 16px 34px -32px rgba(20,18,22,.5)}
+.bd-bc::before{background:#8F4162;width:3px}
+.bd-bc-name{font-size:18px}
+.bd-bc-role{font-size:10px;color:var(--bd-deep)}
+.bd-bc-line{font-size:10px;color:#6B6670}
+.bd-bc .bd-qr-box{margin:6px 0 0;padding:0}
+.bd-bc .bd-qr{width:54px;height:54px}
+.bd-bc .bd-mark{display:none}
+.bd-wrap{padding-bottom:96px}
+.bd-lookup{margin-top:14px;padding:16px;border:1px solid #ECECEE;border-radius:16px;background:#fff}
+.bd-lookup input{background:#fff;border-color:#DFDFE2}
+.bd-btn.pri{background:#1C1720;border-color:#1C1720;box-shadow:none}
+.bd-note{color:#8A858E}
+.bd-foot{border-top:1px solid #ECECEE;color:#8A858E}
+/* 공유 — 노란 카톡 버튼 하나. 모듈이 만드는 막대를 이 화면 톤으로 덮는다. */
+.bd-sharebar{max-width:430px;margin:20px auto 0}
+.bd-sharebar .ps-share-bar{width:100%}
+.bd-sharebar .ps-kbtn{width:100%;height:56px;border-radius:14px;background:#FEE500;color:#3C1E1E;
+  border:1px solid #E6CE3E;font-size:14px;font-weight:800;box-shadow:0 12px 24px -20px rgba(120,90,0,.9)}
+.bd-sharebar .ps-kbtn .dev svg{width:21px;height:21px}
+.bd-sharebar .ps-share-status{color:#6B4E00;font-size:11.5px}
+#copied{margin-top:8px}
+@media (max-width:380px){
+  .bd-id{padding:17px 17px 16px}
+  .bd-name{font-size:28px}
+  .bd-qr{width:70px;height:70px}
+}
 </style>
 </head>
 <body class="bd-body">
@@ -69,12 +93,12 @@
     <div class="bd-stage">
       <article class="bd-id" aria-label="사원증" id="idcard">
         <div class="bd-id-head">
-          <img class="bd-mark" data-bd="mark" alt="" hidden width="34" height="34">
-          <img class="bd-id-logo" data-bd="id-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="22">
+          <img class="bd-mark" data-bd="mark" alt="" hidden width="40" height="40">
+          <img class="bd-id-logo" data-bd="id-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="97" height="20">
           <span class="bd-id-kind">EMPLOYEE ID</span>
         </div>
+        <div class="bd-photo" data-bd="photo"></div>
         <div class="bd-main">
-          <div class="bd-photo" data-bd="photo"></div>
           <div class="bd-info">
             <div class="bd-name" data-bd="name"></div>
             <div class="bd-role" data-bd="role"></div>
@@ -83,17 +107,17 @@
         </div>
         <p class="bd-intro" data-bd="intro"></p>
         <div class="bd-id-foot">
-          <div class="bd-meta">사번<b data-bd="empno"></b></div>
+          <div class="bd-meta">사번<b data-bd="code"></b></div>
           <div class="bd-meta">유효<b data-bd="valid"></b></div>
-          <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="86" height="86" role="img" aria-label="이 명함 주소 QR 코드"></canvas></div>
+          <div class="bd-qr-box"><canvas class="bd-qr" data-bd="qr" width="78" height="78" role="img" aria-label="이 명함 주소 QR 코드"></canvas></div>
         </div>
       </article>
 
       <div class="bd-bcwrap">
         <article class="bd-bc" aria-label="명함">
           <div class="bd-bc-l">
-            <img class="bd-mark bd-mark-sm" data-bd="mark" alt="" hidden width="24" height="24">
-            <img class="bd-bc-logo" data-bd="bc-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="83" height="19">
+            <img class="bd-mark bd-mark-sm" data-bd="mark" alt="" hidden width="26" height="26">
+            <img class="bd-bc-logo" data-bd="bc-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="83" height="18">
             <div>
               <div class="bd-bc-name" data-bd="bc-name"></div>
               <div class="bd-bc-role" data-bd="bc-role"></div>
@@ -103,35 +127,27 @@
             <div class="bd-bc-line em" data-bd="bc-phone"></div>
             <div class="bd-bc-line" data-bd="bc-mail"></div>
             <div class="bd-bc-line" data-bd="bc-addr"></div>
-            <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="56" height="56" role="img" aria-label="명함 QR 코드"></canvas></div>
+            <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="54" height="54" role="img" aria-label="명함 QR 코드"></canvas></div>
           </div>
         </article>
       </div>
     </div>
 
-    <div class="bd-sharebar">
-      <button class="bd-kakao" id="shKakao" type="button">
-        <span class="bd-kakao-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2c-5.1 0-9.2 3.2-9.2 7.2 0 2.5 1.6 4.7 4.1 6.1l-1 3.6c-.1.4.3.7.6.5l4.2-2.5c.4.1.9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3.2 12 3.2z" fill="#FEE500"/></svg></span>
-        <span class="bd-kakao-tx"><b>카카오톡으로 명함 보내기</b><span>주소와 이름이 한 번에</span></span>
-      </button>
-      <div class="bd-share-alt">
-        <button class="bd-copy" id="shCopy" type="button">링크만 복사</button>
-      </div>
-    </div>
+    <div class="bd-sharebar" id="sharebar"></div>
+    <p class="bd-note" id="copied" role="status" aria-live="polite"></p>
 
     <div class="bd-acts" id="acts"></div>
     <p class="bd-note" id="note" style="margin-top:10px">종이 명함 대신 화면 한 장 — 인쇄도 폐기도 없이 언제나 최신입니다.</p>
-    <div class="emp" id="empLine"></div>
   </div>
 
   <div id="lookup">
     <h1 class="bd-h1">사원 명함 찾기</h1>
-    <p class="bd-lead">명함에 적힌 사번 코드를 넣으면 그 사원의 명함이 열립니다.</p>
+    <p class="bd-lead">명함에 적힌 사원 코드를 넣으면 그 사원의 명함이 열립니다.</p>
     <div class="bd-lookup">
-      <b>사번 코드로 열기</b>
+      <b>사원 코드로 열기</b>
       <p>예: P3375 — 명함 아래쪽에 작게 적혀 있습니다.</p>
       <form id="lookForm" novalidate>
-        <input id="lookCode" maxlength="8" placeholder="P3375" aria-label="사번 코드" autocomplete="off" autocapitalize="characters">
+        <input id="lookCode" maxlength="8" placeholder="P3375" aria-label="사원 코드" autocomplete="off" autocapitalize="characters">
         <button type="submit">열기</button>
       </form>
       <p class="bd-note-in" id="lookMsg"></p>
@@ -145,16 +161,17 @@
 </div>
 
 <script src="../assets/qr.js"></script>
+<script src="../assets/staff-mark.js"></script>
 <script>window.BADGE_NOBOOT = true;</script>
 <script src="../assets/badge.js"></script>
+<script src="../assets/share/paris-share-card.js" defer></script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var SITE = location.origin + location.pathname.replace(/index\.html$/, '');
   var PROJ = { id: 'paris-studio-points', key: '' };
-  var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';
-  var STAFF = null, PAGE = '';
+  var STAFF = null, PAGE = '', SHARE = null;
 
   function code() {
     try {
@@ -163,7 +180,6 @@
     } catch (e) { return ''; }
   }
   function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
-  function pad(n) { return ('0' + n).slice(-2); }
 
   /* Firestore 공개 읽기 — staff/{code} 한 장만 읽는다(목록은 운영자 전용). */
   function conf() {
@@ -202,12 +218,17 @@
   function render(s) {
     STAFF = s;
     PAGE = SITE + '?c=' + encodeURIComponent(s.code);
+    /* 표시용 사진 — 배경을 딴 컷아웃(photo_cut)이 있으면 그것부터, 없으면 원본. */
+    var cutSrc = s.photo_cut
+      ? (/^(https?:|data:|blob:)/.test(s.photo_cut) ? s.photo_cut : new URL('../' + String(s.photo_cut).replace(/^\.?\//, ''), location.href).href)
+      : '';
+    if (cutSrc) s.photo = cutSrc;
     var cfg = {
       name: s.name, title: s.title,
       company: 'PARIS STUDIO · 파리(PARIS)',
       intro: s.intro || '',
       phone: s.phone || '', email: s.email || '', address: s.address || '',
-      photo: s.photo || '', emp_no: s.emp_no || '', valid: s.valid || String(new Date().getFullYear()),
+      photo: s.photo || '', code: s.code || '', valid: s.valid || String(new Date().getFullYear()),
       phone_public: true, showPhone: true,
       qr_url: PAGE,
       hidePhoto: !s.photo
@@ -217,27 +238,22 @@
     var art = $('idcard');
     if (art) art.classList.toggle('noph', !s.photo);
     window.Badge.render(cfg, document);
+    var codeEl = document.querySelector('[data-bd="code"]');
+    if (codeEl) codeEl.textContent = s.code || '';
 
-    /* 직원별 엠블럼 — 손문희 이사(SMHEE)는 선화 초상 SH, 대표는 HP, 그 외는 없음 */
-    var mk = (function (c) {
-      c = String(c || '').toUpperCase();
-      if (c === 'SMHEE') return '../assets/mark-sh-200.jpg';
-      if (c === 'HP' || c === 'P3375') return '../assets/mark-hp-200.jpg';
-      return '';
-    })(s.code);
+    /* 사번별 마크 — 한 곳(assets/staff-mark.js + staff.emblem)에서만 정한다. */
+    var mk = (window.ParisMark ? ParisMark.file(s) : '');
+    s.mark = mk;
     [].forEach.call(document.querySelectorAll('[data-bd="mark"]'), function (im) {
       if (mk) { im.src = mk; im.hidden = false; } else { im.hidden = true; im.removeAttribute('src'); }
     });
-
     $('h1').innerHTML = '';
     $('h1').appendChild(document.createTextNode(s.name || '사원'));
     var t = document.createElement('span');
     t.style.cssText = 'font-size:14px;color:var(--bd-deep);font-family:var(--bd-body);font-weight:800;margin-left:8px';
     t.textContent = s.title || '';
     $('h1').appendChild(t);
-    $('lead').textContent = s.photo
-      ? '휴대폰으로 이 화면을 보여 주세요. QR을 찍으면 같은 명함이 열립니다.'
-      : '휴대폰으로 이 화면을 보여 주세요. QR을 찍으면 같은 명함이 열립니다.';
+    $('lead').textContent = '휴대폰으로 이 화면을 보여 주세요. QR을 찍으면 같은 명함이 열립니다.';
     $('verify').textContent = '✓ PARIS STUDIO 소속 사원' + (s.active === false ? ' (비활성)' : '');
 
     var acts = $('acts');
@@ -261,43 +277,47 @@
     b3.textContent = '명함 이미지 저장';
     acts.appendChild(b3);
     b3.addEventListener('click', function () {
-      var out = window.Badge.render(cfg, document);
-      window.Badge.shareFile(cfg, out ? out.matrix : null).then(function (cv) {
-        if (!cv) return;
-        cv.toBlob(function (blob) {
-          if (!blob) return;
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'paris-studio-' + s.code + '.png';
-          document.body.appendChild(a); a.click();
-          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-        }, 'image/png');
+      if (!SHARE) return;
+      SHARE.image('badge').then(function (blob) {
+        if (!blob) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'paris-studio-' + s.code + '.jpg';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
       });
     });
-    $('empLine').innerHTML = '<span>사번 <b>' + esc(s.emp_no || '') + '</b></span><span>·</span><span>영업 코드 ' + esc(s.code) + '</span>';
     $('app').hidden = false;
     $('lookup').hidden = true;
-
-    /* 카톡 보내기 — 글 템플릿(주소가 따로 붙지 않게). SDK 가 없으면 링크 복사. */
-    function shareLink() {
-      if (window.Kakao && window.Kakao.Share) {
-        try {
-          window.Kakao.Share.sendDefault({
-            objectType: 'text',
-            text: s.name + ' ' + (s.title || '') + '\nPARIS STUDIO · 사번 ' + (s.emp_no || '') +
-              (s.phone ? '\n전화 ' + pretty(s.phone) : ''),
-            link: { mobileWebUrl: PAGE, webUrl: PAGE },
-            buttons: [{ title: '명함 보기', link: { mobileWebUrl: PAGE, webUrl: PAGE } }]
-          });
-          return;
-        } catch (e) {}
-      }
-      copy(PAGE, '명함 주소를 복사했어요 — 카카오톡에 붙여넣어 주세요');
-    }
-    $('shKakao').addEventListener('click', shareLink);
-    $('shCopy').addEventListener('click', function () { copy(PAGE, '명함 주소를 복사했어요'); });
-    loadKakao();
+    mountShare(s);
     document.documentElement.setAttribute('data-badge-ready', '1');
+  }
+
+  /* 공유 — 카톡 인앱에서도 글만 가지 않고, 고화질 명함 이미지 카드가 간다.
+     사원증 이미지는 외부로 보내지 않는다(도용 방지). */
+  function mountShare(s) {
+    if (!window.ParisShareCard) { setTimeout(function () { mountShare(s); }, 120); return; }
+    if (SHARE) { try { SHARE.destroy(); } catch (e) {} SHARE = null; }
+    var data = {
+      docTitle: '명함',
+      badge: s,
+      link: PAGE,
+      cardTitle: (s.name || '') + ' ' + (s.title || '') + ' · PARIS STUDIO',
+      cardDesc: '연락처가 담긴 명함입니다.' + (s.phone ? ' ' + pretty(s.phone) : ''),
+      message: (s.name || '') + ' ' + (s.title || '') + '\nPARIS STUDIO' + (s.phone ? '\n전화 ' + pretty(s.phone) : '') + '\n' + PAGE,
+      buttonTitle: '명함 보기',
+      fileName: '명함_' + (s.name || s.code),
+      /* 아이폰·안드로이드 브라우저는 사진 파일 한 장(명함), 카톡 인앱은 그림 카드 한 장 */
+      a4: function () { return ParisShareCard.image.badge(s); },
+      card: function () { return ParisShareCard.image.badge(s); }
+    };
+    SHARE = ParisShareCard.mount($('sharebar'), {
+      /* 함수로 넘긴다 — 모듈이 누를 때마다 최신 값(사진·마크 포함)을 다시 읽는다 */
+      data: function () { return data; },
+      status: $('copied'),
+      float: false,
+      buttons: [{ id: 'kakao', label: '카카오톡으로 보내기', kind: 'kakao' }]
+    });
   }
 
   function pretty(p) {
@@ -307,34 +327,12 @@
     return p || '';
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
-  function copy(t, m) {
-    function ok() { toast(m); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(ok, function () { fallback(); });
-    } else fallback();
-    function fallback() {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove(); ok();
-      } catch (e) { toast('길게 눌러 복사해 주세요: ' + t); }
-    }
-  }
   function toast(m) {
     var el = document.getElementById('bdToast');
     if (!el) { el = document.createElement('div'); el.id = 'bdToast'; el.className = 'bd-toast'; document.body.appendChild(el); }
     el.textContent = m; el.classList.add('on');
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2800);
   }
-  function loadKakao() {
-    if (window.Kakao) { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_KEY); } catch (e) {} return; }
-    var s = document.createElement('script');
-    s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js'; s.async = true;
-    s.onload = function () { try { if (window.Kakao && !Kakao.isInitialized()) Kakao.init(KAKAO_KEY); } catch (e) {} };
-    document.head.appendChild(s);
-  }
-
   function bad(msg) {
     $('app').hidden = true;
     $('lookup').hidden = false;
@@ -354,7 +352,7 @@
   if (!c0) { $('lookup').hidden = false; }
   else {
     loadStaff(c0).then(function (s) {
-      if (!s) { bad('사번 코드 ' + c0 + ' 의 명함을 찾지 못했어요. 코드를 다시 확인해 주세요.'); return; }
+      if (!s) { bad('사원 코드 ' + c0 + ' 의 명함을 찾지 못했어요. 코드를 다시 확인해 주세요.'); return; }
       if (s.active === false) { bad('지금은 쓰지 않는 명함입니다. 회사로 문의해 주세요.'); return; }
       render(s);
     })['catch'](function () { bad('명함을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); });

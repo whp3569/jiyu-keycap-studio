@@ -73,10 +73,6 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   font-size:9.5px;line-height:1.85;letter-spacing:-.1px;color:var(--faint)}
 .disc b{display:block;font-size:10px;font-weight:800;letter-spacing:.1px;color:var(--ink2);margin:0 0 3px}
 
-/* 발행자 명함 — 견적서 아래에 한 장. 사진이 있으면 사진, 없으면 이름 글자로만 깔끔하게. */
-.bdstrip{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
-.bdstrip img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
-.bdstrip[hidden]{display:none}
 
 /* ---- actions: four equals ---- */
 .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s3) 0 var(--s1)}
@@ -173,7 +169,6 @@ body.view h1, body.view .lead, body.view .sec { display: none; }
     <p class="vatline" id="codeout"></p>
     <p class="note" id="noteout"></p>
     <p class="note">부가세 포함 금액입니다. 결제 조건은 계약 시 협의하며, 견적 유효 기간은 발행일로부터 30일입니다.</p>
-    <div class="bdstrip" id="bdstrip" hidden><img id="bdimg" alt="발행자 명함"></div>
     <div class="disc">
       <b>책임 한계 안내</b>
       본 현황판은 시세와 호가를 보여 주는 정보 제공 도구이며, 매매 신호는 참고 자료입니다.
@@ -217,6 +212,7 @@ body.view h1, body.view .lead, body.view .sec { display: none; }
   </footer>
 </main>
 
+<script src="../assets/staff-mark.js" defer></script>
 <script src="../assets/share/paris-share-card.js" defer></script>
 <script>
 /* ==========================================================================
@@ -281,12 +277,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       })['catch'](function () { return null; });
   }
-  /* 직원별 엠블럼 — SMHEE 는 선화 초상(SH), 대표(HP·P3375)는 HP, 그 외는 없음(로고 글자만) */
+  /* 사번별 마크 — assets/staff-mark.js 한 곳에서 정한다(사람이 늘어도 같은 규칙). */
   function markOf(code) {
-    var c = String(code || '').toUpperCase();
-    if (c === 'SMHEE') return '../assets/mark-sh-200.jpg';
-    if (c === 'HP' || c === 'P3375') return '../assets/mark-hp-200.jpg';
-    return '';
+    return window.ParisMark ? ParisMark.file({ code: code }) : '';
   }
   function loadImg(src) {
     return new Promise(function (res) {
@@ -361,30 +354,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     line('받는 분', who || '받는 분 성함', who ? '' : 'ph');
     line('보내는 분', from + ' · 010-5595-1463');
-    if (STAFF) line('발행 사번', (STAFF.emp_no || '') + (STAFF.code ? ' · ' + STAFF.code : ''));
+    if (STAFF) line('발행 코드', STAFF.code || '');
     line('제작 담당', '박현욱 본부장 · 010-8182-3375');
     line('사업자', '339-67-00629');
     line('주소', '서울 양천구 목동중앙북로 33-20, 1층 2호');
     line('계좌번호', '카카오뱅크 3333-32-6329804 · 박현욱');
     line('입금 안내', '입금 후 손문희 이사님께 문자로 알려 주세요 (010-5595-1463)');
     $('noteout').textContent = $('memo').value.trim();
-    paintBadge();
     if (shareCtrl) {
       shareCtrl.clearCache();   /* 입력이 바뀌면 다음 공유는 새 값으로 그린다 */
       if (shareCtrl.refresh) shareCtrl.refresh();
     }
-  }
-
-  /* 명함 그림 — 화면 아래 미리보기와 공유 카드가 같은 그림을 쓴다 */
-  function paintBadge() {
-    var wrap = $('bdstrip'), img = $('bdimg');
-    if (!wrap || !img) return;
-    if (!STAFF) { wrap.hidden = true; return; }
-    if (!STAFF._card) {
-      try { STAFF._card = window.ParisShareCard ? ParisShareCard.image.badgeDataUrl(STAFF, 900, 470) : ''; } catch (e) { STAFF._card = ''; }
-    }
-    wrap.hidden = false;
-    if (STAFF._card) img.src = STAFF._card;
   }
 
   var DEFAULT_MEMO = $('memo').value;
@@ -654,16 +634,6 @@ document.addEventListener('DOMContentLoaded', function () {
     RT('영업 문의 손문희 이사', PW - M, 277.5, { size: 7.6 });
     RT('010-5595-1463', PW - M, 283, { size: 7.6, color: DIM });
 
-    /* ── 발행자 명함 (있을 때만) — 두 번째 페이지에 한 장. */
-    if (STAFF) {
-      try {
-        var bcimg = shareCtrl ? ParisShareCard.image.badgeDataUrl(STAFF, 900, 540) : '';
-        doc.addPage();
-        if (bcimg) doc.image(bcimg, mm(M), mm(24), { width: mm(CW) });
-        T('발행자 명함 — 이 견적서는 사번 ' + (STAFF.emp_no || '') + '·' + (STAFF.code || '') + ' 로 발행했습니다.', M, 24 + CW * 0.6 + 8, { size: 7.6, color: DIM, width: CW });
-      } catch (e) {}
-    }
-
     var chunks = [];
     return await new Promise(function (res) {
       doc.on('data', function (c) { chunks.push(c); });
@@ -726,9 +696,9 @@ document.addEventListener('DOMContentLoaded', function () {
     el.innerHTML = '';
     if (STAFF) {
       var t = document.createElement('span');
-      t.appendChild(document.createTextNode('발행자 사번 '));
+      t.appendChild(document.createTextNode('발행 코드 '));
       var b = document.createElement('b');
-      b.textContent = (STAFF.emp_no || '') + (STAFF.code ? ' · ' + STAFF.code : '');
+      b.textContent = STAFF.code || '';
       t.appendChild(b);
       el.appendChild(t);
       var c = document.createElement('button');
@@ -777,7 +747,10 @@ document.addEventListener('DOMContentLoaded', function () {
   if ($('empInput')) $('empInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('empSave').click(); } });
 
   function applyStaff(s) {
-    return Promise.all([loadImg(s.photo), loadImg(markOf(s.code))]).then(function (imgs) {
+    var markSrc = (window.ParisMark ? ParisMark.file(s) : markOf(s.code));
+    if (s.photo_cut) s.photo = /^(https?:|data:|blob:)/.test(s.photo_cut) ? s.photo_cut : '../' + String(s.photo_cut).replace(/^\.?\//, '');
+    s.mark = markSrc;
+    return Promise.all([loadImg(s.photo), loadImg(markSrc)]).then(function (imgs) {
       s._img = imgs[0];
       s._mark = imgs[1];
       s._card = ''; s._strip = '';

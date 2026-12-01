@@ -103,7 +103,7 @@
     fitText(q('[data-bd="empno"]', root), cfg.code || cfg.emp_no || '');
     fitText(q('[data-bd="valid"]', root), cfg.valid || '2026');
     fitText(q('[data-bd="bc-name"]', root), cfg.name);
-    fitText(q('[data-bd="bc-role"]', root), (cfg.title || '') + (cfg.company ? ' · ' + cfg.company.split('·')[0].trim() : ''));
+    fitText(q('[data-bd="bc-role"]', root), cfg.title || '');
     fitText(q('[data-bd="bc-mail"]', root), cfg.email);
     fitText(q('[data-bd="bc-addr"]', root), cfg.address);
     qa('[data-bd="id-logo"],[data-bd="bc-logo"]', root).forEach(function (im) {

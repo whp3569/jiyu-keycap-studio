@@ -233,13 +233,19 @@ service cloud.firestore {
         'area', 'intro', 'agree', 'wantAccount', 'status', 'interviewAt',
         'memo', 'mailLog', 'createdAt',
         /* v7 — 명함 파이프라인 */
-        'photo', 'staffCode', 'empNo', 'staffAt'
+        'photo', 'photo_cut', 'staffCode', 'empNo', 'staffAt'
       ]);
     }
     /* v7 — 지원서 사진: 없거나(빈 문자열) 줄인 JPEG dataURL 이며 400,000자 이하. */
     function photoOk(d) {
       return !('photo' in d) || (d.photo is string && d.photo.size() <= 400000
         && (d.photo == '' || d.photo.matches('data:image/jpeg;base64,.*')));
+    }
+    /* v9 (2026-12-01) — 브라우저에서 딴 컷아웃: 투명 PNG/WebP dataURL, 원본과 따로. */
+    function cutOk(d) {
+      return !('photo_cut' in d) || (d.photo_cut is string && d.photo_cut.size() <= 400000
+        && (d.photo_cut == '' || d.photo_cut.matches('data:image/(png|webp);base64,.*')
+            || d.photo_cut.matches('assets/.*')));
     }
     function appOk(d) {
       return appKeys(d)
@@ -259,7 +265,7 @@ service cloud.firestore {
         && d.memo is string && d.memo.size() <= 1000
         && d.mailLog is list && d.mailLog.size() == 0
         && d.createdAt is string
-        && photoOk(d)
+        && photoOk(d) && cutOk(d)
         && (!('staffCode' in d) || (d.staffCode is string && d.staffCode.size() <= 8))
         && (!('empNo' in d) || (d.empNo is string && d.empNo.size() <= 12));
     }
@@ -270,7 +276,7 @@ service cloud.firestore {
       allow update: if isOperator()
         && request.resource.data.token == resource.data.token
         && appKeys(request.resource.data)
-        && photoOk(request.resource.data);
+        && photoOk(request.resource.data) && cutOk(request.resource.data);
       /* v4 — 회원 탈퇴: 지원서에 적힌 이메일과 로그인 이메일이 같으면 본인이 지울 수 있다. */
       allow delete: if isOperator()
         || (request.auth != null && resource.data.email is string
@@ -360,7 +366,7 @@ service cloud.firestore {
        쓰기는 운영자만(승인 화면). 공개 저장소 JSON 에는 개인정보를 적지 않는다. */
     function staffOk(d) {
       return d.keys().hasOnly([
-          'schema', 'code', 'emp_no', 'name', 'title', 'tier', 'photo', 'phone',
+          'schema', 'code', 'emp_no', 'name', 'title', 'tier', 'photo', 'photo_cut', 'emblem', 'phone',
           'email', 'address', 'intro', 'active', 'valid', 'atMs', 'appToken', 'updatedAt'
         ])
         && d.schema == 1
@@ -374,7 +380,9 @@ service cloud.firestore {
         && d.active is bool
         && d.valid is string && d.valid.size() <= 8
         && d.atMs is int && d.atMs > 1700000000000 && d.atMs < 4102444800000
-        && photoOk(d)
+        && photoOk(d) && cutOk(d)
+        && (!('emblem' in d) || (d.emblem is string && d.emblem.size() <= 160
+            && (d.emblem == '' || d.emblem.matches('[A-Za-z0-9_./:-]+'))))
         && (!('phone' in d) || (d.phone is string && d.phone.size() <= 24))
         && (!('email' in d) || (d.email is string && d.email.size() <= 80))
         && (!('address' in d) || (d.address is string && d.address.size() <= 60))

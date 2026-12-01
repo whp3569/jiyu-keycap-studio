@@ -321,9 +321,6 @@
       g.fillStyle = '#5D5763'; g.font = '400 ' + metaF + 'px ' + FONT;
       g.fillText(cut(g, s.email, W * 0.46), M + Math.round(W * 0.30), y1);
     }
-    g.fillStyle = '#8F4162'; g.textAlign = 'right'; g.font = '700 ' + smallF + 'px ' + FONT;
-    g.fillText((s && s.code) ? s.code : '', right, y1);
-    g.textAlign = 'left';
     g.fillStyle = '#7A7480'; g.font = '400 ' + smallF + 'px ' + FONT;
     g.fillText(cut(g, (s && s.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호', W - M * 2), M, lineY + Math.round(64 * K));
     return cv;
@@ -339,8 +336,6 @@
     g.fillStyle = '#FFFFFF'; g.fillRect(x, y, d, d);
     g.drawImage(img, x, y, d, d);
     g.restore();
-    g.beginPath(); g.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
-    g.strokeStyle = '#E2D8CE'; g.lineWidth = Math.max(1, 1.1 * (K || 1)); g.stroke();
   }
 
   function prettyPhone(s) {
@@ -1073,7 +1068,9 @@
               var w = o.width || Math.round(CARD_W * CARD_SCALE), h = o.height || Math.round(CARD_H * CARD_SCALE);
               root.__lastKakaoImg = { url: o.url, width: w, height: h };
               sendFeed(o, w, h, p);
-              msg((p.docTitle || '문서') + '를 보냅니다. 보낼 분을 고르세요.' + (p.badge && p.docTitle !== '명함' ? ' 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : ''), 9000); return;
+              var _t = p.docTitle || '문서';
+              var _j = (function (w) { var c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return '를'; return ((c - 0xAC00) % 28) ? '을' : '를'; })(_t);
+              msg(_t + _j + ' 보냅니다. 보낼 분을 고르세요.' + (p.badge && p.docTitle !== '명함' ? ' 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : ''), 9000); return;
             } catch (e) {
               try { sendText(p); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e2) {}
             }
