@@ -607,13 +607,22 @@ body.view .kbtn.main { display: none; }
   (function deviceButtons() {
     var k = $('kshare'), img = $('imgsave');
     /* 아이폰 = 노치 달린 폰, 갤럭시 = 펀치홀 달린 폰 — 버튼만 봐도 어느 쪽인지 안다 */
-    var IPHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
-      + '<rect x="7" y="2.3" width="10" height="19.4" rx="2.8"/>'
-      + '<path d="M10.2 4.6h3.6"/><path d="M10.6 18.4h2.8"/></svg>';
-    var GALAXY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'
-      + '<rect x="6.6" y="2.1" width="10.8" height="19.8" rx="3.4"/>'
-      + '<circle cx="12" cy="4.6" r=".9"/>'
-      + '<path d="M9.4 20.6h5.2"/></svg>';
+    var IPHONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="6.6" y="1.9" width="10.8" height="20.2" rx="3.1"/>'
+      + '<rect x="9.9" y="3.5" width="4.2" height="1.7" rx=".85" fill="currentColor" stroke="none"/>'
+      + '<path d="M6.6 5.6h-.7v2.6M17.4 5.6h.7v2.6"/>'
+      + '<path d="M6.6 17.6h-.7v2.6M17.4 17.6h.7v2.6"/>'
+      + '<path d="M10.4 19.5h3.2"/></svg>';
+    var GALAXY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="6.4" y="1.9" width="11.2" height="20.2" rx="3.4"/>'
+      + '<circle cx="12" cy="4.4" r=".95" fill="currentColor" stroke="none"/>'
+      + '<path d="M6.4 6.4h-.6v2.4M17.6 6.4h.6v2.4"/>'
+      + '<path d="M6.4 16.4h-.6v2.4M17.6 16.4h.6v2.4"/>'
+      + '<path d="M10.2 19.6h3.6"/></svg>';
+    var PC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="2.6" y="4.2" width="18.8" height="12.4" rx="1.9"/>'
+      + '<path d="M2.6 13.6h18.8"/>'
+      + '<path d="M12 16.6v3.1M8.4 20.2h7.2"/></svg>';
     function tag(btn, svg, name) {
       if (!btn) return;
       if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; return; }
@@ -624,13 +633,16 @@ body.view .kbtn.main { display: none; }
       btn.setAttribute('title', name);
     }
     if (IS_IOS) {
-      k.textContent = '카톡으로 사진 보내기';
-      tag(k, IPHONE_ICON, '아이폰');
+      k.textContent = '아이폰 전용 · 카톡으로 사진 보내기';
+      tag(k, IPHONE_ICON, '아이폰 전용');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
     } else if (IS_ANDROID) {
-      k.textContent = '견적서 사진 보내기';
-      tag(k, GALAXY_ICON, '갤럭시');
-      if (img) img.hidden = true;        /* 본 버튼이 같은 화면을 띄운다 */
+      k.textContent = '갤럭시 전용 · 견적서 사진 보내기';
+      tag(k, GALAXY_ICON, '갤럭시 전용');
+      if (img) img.hidden = true;        /* 본 버튼이 카카오 그림 카드로 보낸다 */
+    } else {
+      k.textContent = 'PC · 견적서 보내기';
+      tag(k, PC_ICON, 'PC');
     }
   })();
 
@@ -675,7 +687,8 @@ body.view .kbtn.main { display: none; }
     }
     var f;
     try { f = new File([blob], quoteName() + '.jpg', { type: 'image/jpeg' }); } catch (e) { return Promise.reject(e); }
-    return window.Kakao.Share.uploadImage({ file: f }).then(function (res) {
+    /* SDK 는 file 을 목록으로 받는다 — 하나만 넘기면 'there is nothing to upload' 로 거절된다 */
+    return window.Kakao.Share.uploadImage({ file: [f] }).then(function (res) {
       var o = res && res.infos && res.infos.original ? res.infos.original : null;
       if (!o || !o.url) throw new Error('no url');
       return o;
