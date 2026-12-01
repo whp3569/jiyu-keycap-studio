@@ -367,6 +367,15 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 
 
 <script type="module">
+/* ── 모듈 ── 이 페이지는 '무엇을 보여 줄지'만 정하고, 계산·통신·화면 부품은 모듈이 맡는다.
+   공통 assets/ps/core.js · 화면 부품 assets/ps/share.js · 현황판 서비스 assets/pos/*.js
+   단위를 카카오 SDK 의 '공통 모듈 + 서비스 모듈(동작/화면)' 구조에 맞춘 근거는 docs/algorithm-optimization.md */
+import { num, decOf, dec4, sgn, isoMs, kstHHMM, agoText, todayKst, setText, setHTML, loadJSON, createFrameQueue } from '../assets/ps/core.js';
+import { createLevels } from '../assets/pos/levels.js';
+import { createSignal } from '../assets/pos/signal.js';
+import { createPubDocs } from '../assets/pos/pubdocs.js';
+import { mount as shareMount } from '../assets/ps/share.js';
+
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
 const PROJECT = 'paris-studio-points';
@@ -391,13 +400,8 @@ const T = { brai: { sym: 'BRAI' }, sls: { sym: 'SLS' }, crmn: { sym: 'CRMN' }, a
 const $ = (id) => document.getElementById(id);
 const hex = (b) => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha256 = (s) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex);
-const num = (v, n = 2) => Number(v).toFixed(n);
 /* 끝의 0을 떼고 보여 준다 — 1.5484는 그대로, 1.5500은 1.55로. 소수 자리는 값이 작을수록 늘린다. */
 const numt = (v, n = 2) => { const s = Number(v).toFixed(n); return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
-const decOf = (v) => (Math.abs(Number(v) || 0) < 1 ? 4 : 2);   /* 1달러 미만은 넷째 자리, 그 이상은 둘째(시장 표기) */
-/* 자리만 채운다 — 반올림도, 끝자리 0 떼기도 하지 않는다(0.9 → 0.9000) */
-const dec4 = (v) => { const d = Math.abs(Number(v) || 0) < 1 ? 4 : 2;
-  const t = Number(v).toFixed(d + 2); const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + d + 1); };
 const fsUrl = (p) => `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${p}`;
 const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
@@ -413,6 +417,17 @@ const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, 
 const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) */
 /* 종목별 마지막으로 계산된 우위 — 시세가 한 번 비어도 빈칸 대신 '이전 값'으로 보여 준다(2026-12-01) */
 S.lastSig = {};
+
+/* ── 모듈 연결 ── 값은 페이지가, 계산은 모듈이. 모듈은 전역을 읽지 않고 여기서 받은 것만 본다. */
+const L = createLevels({ T, pubs: () => S.pubs, quotes: () => S.quotes, avg: () => AVG });
+const SIG = createSignal({ threshold: () => S.sigT, edge: () => S.sigEdge, defaultT: 2.0, staleMin: 10 });
+const PUB = createPubDocs({ project: PROJECT });
+/* 부팅 첫 읽기부터 쓰는 문서 이름·기기 저장 키 — var 로 아래에 두어 첫 요청 주소가 'undefined' 로 나가던 것을 바로잡았다. */
+const HIT_DOC = 'pospub/hits';
+const HIT_KEY = 'ps_hit_v1';
+/* 그리기는 프레임당 한 번 — 연달아 오는 시세·문서·조회수 갱신을 한 번의 그림으로 합친다.
+   (예전엔 갱신 한 번에 8번 그렸다: 문서 5개가 올 때마다 전부 다시 계산·다시 썼다) */
+const paintSoon = createFrameQueue(() => { try { paint(); } catch (e) { console.warn('paint failed', e); } });
 
 function ensureTabVisible() {
   const box = $('tabs');
@@ -500,7 +515,8 @@ function setSel(t, push) {
   }, 18000);
 
   try {
-    const c = await fetch('../data/pos.config.json?v=3', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    const cRes = await loadJSON('../data/pos.config.json', { cache: 'revalidate' });
+    const c = cRes.ok ? cRes.data : null;
     if (c && c.refresh_sec) S.refreshSec = c.refresh_sec;
     /* 설정 파일은 price 아래에 모여 있다 — 그 안의 우회 주소를 읽는다(2026-11-30) */
     const pcfg = (c && c.price) || {};
@@ -557,39 +573,13 @@ function paintTabs() {
    · 선택된 탭(class="on")과 화면 내용은 그대로 — 버튼 요소만 옮기고 상태는 건드리지 않는다
    · 점수가 같은·모르는 종목은 지금 순서 유지(안정 정렬), 값이 하나도 없으면(로그인 전·기준가 없음) 손대지 않는다
    · 순서가 실제로 달라졌을 때만 DOM 을 만진다(같은 순서로 다시 붙이면 깜빡임) */
-/* 기준가: 서버 기록 → 없으면 그 종목 시세의 전일 종가(신규 종목용, 2026-12-01) */
-function refOf(k) {
-  const pub = S.pubs[k] || {};
-  if (pub.ref > 0) return pub.ref;
-  const q = cur(k) || S.quotes[k] || null;
-  const pc = q ? Number(q.prevClose) : 0;
-  if (pc > 0) return pc;
-  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;   /* 마지막으로 avg.json 의 10일 종가 평균 */
-  return (av && av.ref > 0) ? av.ref : null;
-}
+/* 기준가: 서버 기록 → 없으면 그 종목 시세의 전일 종가(신규 종목용, 2026-12-01)
+   계산은 assets/pos/levels.js — 화면이 이미 고른 '지금 값'(cur)을 넘겨 전일 종가를 그대로 쓴다. */
+function refOf(k) { return L.refOf(k, cur(k)); }
 /* 서버 자리 목록이 없는 종목(오늘 새로 넣은 RETO 등)의 뚫을·지킬 자리를 시세와 avg.json 에서 만든다.
    위: 오늘 고가 → 10일 고가 → 오늘 고점, 아래: 전일 종가 → 10일 저가 → 10일 종가 평균.
    자리 목록이 비어 '—'로 남던 칸과 기록 표의 뚫을 칸이 같이 차게 하는 것이 목적(2026-12-01). */
-function synthLevels(k, q) {
-  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
-  const p = q ? Number(q.price) : 0;
-  if (!(p > 0)) return [];
-  const out = [];
-  const add = (v, l) => {
-    const n = Number(v);
-    if (!(n > 0) || n === p) return;
-    if (out.some(x => Math.abs(x.p - n) < Math.max(0.0001, n * 0.0005))) return;
-    out.push({ p: n, l: l || '', k: n > p ? 'up' : 'dn' });
-  };
-  add(Number(q.high), '오늘 고가');
-  add(av && av.h10, '10일 고가');
-  add(av && av.hi, '오늘 고점');
-  add(Number(q.prevClose), '전일 종가');
-  add(av && av.pc, '전일 종가');
-  add(av && av.l10, '10일 저가');
-  add(av && av.ref, '10일 평균');
-  return out;
-}
+function synthLevels(k, q) { return L.synthLevels(k, q); }
 function tabDev(k) {
   const sg = sigOf(k, cur(k), refOf(k));
   if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 표시하지 않는다 */
@@ -622,7 +612,9 @@ function sortTabs() {
 }
 
 async function loadAuth() {
-  const cfg = await fetch('../data/account.config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  /* 설정 파일은 자주 안 바뀐다 — 주소에 시각을 붙여 매번 통째로 받지 않고, 브라우저에 물어보고 안 바뀌었으면 304로 끝낸다 */
+  const cfgRes = await loadJSON('../data/account.config.json', { cache: 'revalidate' });
+  const cfg = cfgRes.ok ? cfgRes.data : null;
   if (!cfg || !cfg.firebase || !cfg.firebase.apiKey) return gateMsg('로그인 설정을 읽지 못했어요.');
   const ver = cfg.sdk || '10.12.2';
   const base = 'https://www.gstatic.com/firebasejs/' + ver + '/';
@@ -756,11 +748,10 @@ async function onUser() {
   if (!timer) timer = setInterval(tick, Math.max(30, S.refreshSec) * 1000);
 }
 
-async function readDoc(path, tok) {
+/* Firestore 문서의 fields → 화면이 쓰는 모양. 개별 GET 과 묶어 읽기(batchGet)가 같은 해석을 쓴다. */
+function parsePub(fields) {
+  const f = fields || {};
   try {
-    const r = await fetch(fsUrl(path), tok ? { headers: { Authorization: 'Bearer ' + tok } } : undefined);
-    if (!r.ok) return null;
-    const f = (await r.json()).fields || {};
     const hist = f.history && f.history.arrayValue ? (f.history.arrayValue.values || []).map(v => ({
       at: (v.mapValue.fields.at || {}).stringValue || '', ref: dbl(v.mapValue.fields.ref || {})
     })) : [];
@@ -789,6 +780,31 @@ async function readDoc(path, tok) {
       buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto,
       lv10at: (f.lv10at || {}).stringValue || '' };
   } catch (e) { return null; }
+}
+
+async function readDoc(path, tok) {
+  try {
+    const r = await fetch(fsUrl(path), tok ? { headers: { Authorization: 'Bearer ' + tok } } : undefined);
+    if (!r.ok) return null;
+    return parsePub((await r.json()).fields || {});
+  } catch (e) { return null; }
+}
+
+/* ── 공개 문서 묶어 읽기 ── 종목 자리·조회수·실행 수를 한 번의 요청으로 받는다.
+   예전에는 1분마다 종목 수(5) + 2번씩 따로 받아 폰 LTE 에서 왕복이 7번이었다.
+   묶어 읽기가 안 되면 하나씩 읽어 물러난다(값을 지어내지 않는다). */
+async function readPubs(ks) {
+  const got = await PUB.batch(ks.map(k => 'pospub/' + k).concat(['pospub/hits', 'credit/est']));
+  if (got) {
+    ks.forEach(k => { const f = got['pospub/' + k]; if (f) S.pubs[k] = parsePub(f); });
+    if (got['pospub/hits']) hitsFromFields(got['pospub/hits']);
+    if (got['credit/est']) creditFromFields(got['credit/est']);
+    return true;
+  }
+  const res = await Promise.all(ks.map(k => readDoc('pospub/' + k, '')));
+  ks.forEach((k, i) => { if (res[i]) S.pubs[k] = res[i]; });
+  await Promise.all([credit(), hitFromFs()]);
+  return false;
 }
 
 /* 로그인 직후 1회: 기기에만 저장돼 있던 값을 구글(pos/{ticker})로 올린다.
@@ -1044,16 +1060,15 @@ function quotesSoon() {
 }
 
 var tickDone = false;   /* 첫 데이터(시세·기준가)를 다 받았는지 — 그 전엔 '없어요' 대신 '불러오는 중'(2026-12-01) */
+/* 기록 표에 오늘 값을 남긴다 — 종목마다 한 번. 갱신 한 번에 여러 번 부르던 것을 한 곳으로 모았다. */
+function logAll() { for (const k of Object.keys(T)) logRow(k); }
 async function tick() {
   /* 네트워크가 안 끝나면 화면이 영영 '불러오는 중'에 멈춘다 → 15초에서 끊고 지금 가진 값으로 그린다 */
   spinOn();
-  const qsP = quotesSoon().then(() => { try { for (const k of Object.keys(T)) logRow(k); paint(); } catch (e) {} });
-  const work = Promise.all([qsP, spareSoon().then(() => { try { paint(); } catch (e) {} }), credit(),
-    ...Object.keys(T).map(async k => {
-      /* 읽기가 실패하면 null 이 온다 — 그대로 덮으면 기준가가 '미정'으로 되돌아간다(2026-12-01) */
-      const d = await readDoc('pospub/' + k, '');
-      if (d) { S.pubs[k] = d; try { paint(); } catch (e) {} }
-    })]);
+  const qsP = quotesSoon().then(() => { paintSoon(); });
+  /* 읽기가 실패하면 null/직전 값이 온다 — 그대로 덮으면 기준가가 '미정'으로 되돌아간다(2026-12-01) */
+  const pubsP = readPubs(Object.keys(T));
+  const work = Promise.all([qsP, spareSoon().then(() => { paintSoon(); }), pubsP]);
   const lr = lastRefs();
   for (const k of Object.keys(T)) {
     const pub = S.pubs[k] || {};
@@ -1071,8 +1086,8 @@ async function tick() {
   }
   let okNet = false;
   try { await Promise.race([work, new Promise(r => setTimeout(r, 15000))]); okNet = true; } catch (e) {}
-  work.catch(() => {}); work.then(() => { try { for (const k of Object.keys(T)) logRow(k); paint(); saveCache(); } catch (e) {} });
-  for (const k of Object.keys(T)) logRow(k);
+  work.catch(() => {}); work.then(() => { try { logAll(); paintSoon(); saveCache(); } catch (e) {} });
+  logAll();
   tickDone = true;
   paint();
   saveCache();
@@ -1166,30 +1181,29 @@ function credInt(f, k) {
   if (!v || (v.integerValue === undefined && v.doubleValue === undefined)) return null;
   return Number(v.integerValue !== undefined ? v.integerValue : v.doubleValue);
 }
+function creditFromFields(f0) {
+  const f = f0 || {};
+  CRED = {
+    count: credInt(f, 'count') || 0,
+    runs: credInt(f, 'runs'), ok: credInt(f, 'ok'), hits: credInt(f, 'hits'),
+    fails: credInt(f, 'fails'), runMs: credInt(f, 'run_ms'), limitMin: credInt(f, 'limit_min'),
+    day: (f.day || {}).stringValue || '',
+    updated: (f.updated_at || {}).stringValue || '',
+    lastOk: (f.last_ok_at || {}).stringValue || '',
+    resetAt: (f.reset_at || {}).stringValue || ''
+  };
+  paintCredit();
+  return true;
+}
 async function credit() {
   try {
     const r = await fetch(fsUrl('credit/est'), { cache: 'no-store' });
-    if (!r.ok) { CRED = null; paintCredit(); return; }
-    const f = (await r.json()).fields || {};
-    CRED = {
-      count: credInt(f, 'count') || 0,
-      runs: credInt(f, 'runs'), ok: credInt(f, 'ok'), hits: credInt(f, 'hits'),
-      fails: credInt(f, 'fails'), runMs: credInt(f, 'run_ms'), limitMin: credInt(f, 'limit_min'),
-      day: (f.day || {}).stringValue || '',
-      updated: (f.updated_at || {}).stringValue || '',
-      lastOk: (f.last_ok_at || {}).stringValue || '',
-      resetAt: (f.reset_at || {}).stringValue || ''
-    };
-  } catch (e) { CRED = null; }
-  paintCredit();
+    if (!r.ok) { CRED = null; paintCredit(); return false; }
+    return creditFromFields((await r.json()).fields || {});
+  } catch (e) { CRED = null; paintCredit(); return false; }
 }
 
-/* 한국 날짜(YYYY-MM-DD) — 기기 시간대와 무관하게 KST로 센다. */
-function todayKst() {
-  const d = new Date(Date.now() + 9 * 3600 * 1000);
-  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0')
-    + '-' + String(d.getUTCDate()).padStart(2, '0');
-}
+/* 한국 날짜(YYYY-MM-DD) — core.js 의 todayKst 를 그대로 쓴다(기기 시간대와 무관하게 KST). */
 
 function paintCredit() {
   const el = $('ctext'), fill = $('cfill');
@@ -1229,7 +1243,6 @@ function paintCredit() {
    Firestore 읽기가 실패하거나 날짜가 다르면 지난 값 캐시 → 프록시 응답 순서로 떨어진다.
    값을 못 받으면 항목 자체를 숨긴다 — 0이나 추정값을 만들지 않는다. */
 var HIT = null, hitAt = 0, hitBusy = false;
-var HIT_DOC = 'pospub/hits';
 function hitInt(f, k) {
   const v = f[k];
   if (!v || (v.integerValue === undefined && v.doubleValue === undefined)) return null;
@@ -1237,11 +1250,9 @@ function hitInt(f, k) {
   return isFinite(n) && n >= 0 ? n : null;
 }
 /* Firestore 사본을 읽어 그린다. 못 읽거나 날짜가 다르거나 0이면 아무것도 바꾸지 않는다 */
-async function hitFromFs() {
+function hitsFromFields(f0) {
   try {
-    const r = await fetch(fsUrl(HIT_DOC) + '?_=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return false;
-    const f = (await r.json()).fields || {};
+    const f = f0 || {};
     const day = (f.day || {}).stringValue || '';
     const today = hitInt(f, 'today');
     const total = hitInt(f, 'total');
@@ -1253,6 +1264,13 @@ async function hitFromFs() {
     return true;
   } catch (e) { return false; }
 }
+async function hitFromFs() {
+  try {
+    const r = await fetch(fsUrl(HIT_DOC) + '?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return false;
+    return hitsFromFields((await r.json()).fields || {});
+  } catch (e) { return false; }
+}
 /* 30초에 한 번만 다시 읽는다(다른 사람 조회가 늘면 곧 반영) */
 let hitFsAt = 0;
 function hitFsSoon() {
@@ -1261,7 +1279,6 @@ function hitFsSoon() {
   hitFromFs();
 }
 /* 조회수는 서버(앱스크립트) 응답을 기다려야 해서 늦게 뜬다 → 지난번 값을 기기에 남겨 두고 열자마자 그린다 */
-var HIT_KEY = 'ps_hit_v1';
 function hitCache() { try { return JSON.parse(localStorage.getItem(HIT_KEY) || 'null'); } catch (e) { return null; } }
 function hitPaintFromCache() {
   const c = hitCache();
@@ -1461,30 +1478,8 @@ function quoteStale(q) {
 }
 
 /* ── 호가 시각: 알파카 원본 호가 시각(auto.q, ISO) → KST 'HH:mm' · 'n분 전' ──
-   ISO의 나노초 소수점은 밀리초 3자리로 줄여야 사파리에서도 해석된다. */
-function qTime(iso) {
-  if (!iso) return 0;
-  const t = new Date(String(iso).replace(/(\.\d{3})\d+/, '$1')).getTime();
-  return isNaN(t) ? 0 : t;
-}
-function kstHHMM(t) {
-  if (!t) return '';
-  try {
-    const s = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit',
-      hourCycle: 'h23', timeZone: 'Asia/Seoul' }).format(new Date(t));
-    if (s && /\d/.test(s)) return s;
-  } catch (e) {}
-  /* Intl 시간대를 못 쓰는 환경 대비 — 한국은 서머타임이 없어 UTC+9 고정. */
-  const d = new Date(t + 9 * 3600 * 1000);
-  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
-}
-function agoText(t) {
-  if (!t) return '';
-  const m = Math.floor((Date.now() - t) / 60000);
-  return m < 1 ? '방금' : m + '분 전';
-}
-/* 부호 붙인 숫자: sgn(6.60) → '+6.6', sgn(-9.9) → '−9.9' */
-function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), n === undefined ? 1 : n); }
+   ISO의 나노초 소수점은 밀리초 3자리로 줄여야 사파리에서도 해석된다. (변환·시각 서식은 core.js) */
+const qTime = isoMs;
 
 /* ── 신호: 기준가 대비 중간가의 '자리'를 점수로 나타낸다 ──
    T_eff = max(T, 1.5×스프레드%)      ← 왕복 비용보다 작은 움직임에는 신호를 켜지 않는다
@@ -1496,39 +1491,20 @@ function sgn(v, n) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)
    호가가 3분 넘게 낡았으면 g 를 절반으로 줄인다.
    돌려주는 dev 는 0~100 의 '매도 우위' 값이다(50=중립, 46=매수 우위 54%).
    값은 규칙 점수이지 과거 승률이 아니다 — 실측은 research/signal-accuracy-2026-11-30.md. */
-/* 신호 점수: 50이 중립, 높으면 매도 우위·낮으면 매수 우위.
-   한 단계씩 계산해 두고 값을 그대로 돌려준다(화면 계산식 표시에 쓴다).
-   1) 중간가와 기준가의 거리 d(%), 2) 임계값 T = max(기본값, 호가벌어짐×1.5)
-   3) 거리 비율 f = |d|/T (최대 1), 4) 호가 비용 감점, 5) 10분 이상 안 바뀐 호가는 반감,
-   6) 50 기준으로 옮기고 중립 폭 안이면 50 */
+/* 신호 점수: 50이 중립, 높으면 매도 우위·낮으면 매수 우위. 계산은 assets/pos/signal.js.
+   여기서는 같은 입력을 한 번만 계산하도록 짧게 기억해 둔다 — 한 번 그릴 때 탭 정렬·탭 글자·
+   지금 종목이 같은 호가로 각각 계산하던 것을 한 번으로 줄인다(입력이 바뀌면 새로 계산). */
+const SIG_MEMO = new Map();
 function sigOf(k, q, ref) {
   if (!q || !ref || !q.price) return null;
-  /* 매도호가 기록이 없으면 마지막 체결가로 계산한다(스프레드 0). 신규 종목이 숫자를 못 내던 문제(2026-12-01) */
-  const bid = Number(q.price), ask = Number(q.ask) > 0 ? Number(q.ask) : Number(q.price);
-  const mid = (bid + ask) / 2;
-  if (!mid) return null;
-  const T0 = S.sigT[k] || SIG_T[k] || 2.0;
-  const spread = (ask - bid) / mid * 100;       /* 호가 벌어짐(%) */
-  const T = Math.max(T0, 1.5 * spread);         /* 이 정도 움직여야 신호로 본다 */
-  const d = (mid / ref - 1) * 100;              /* 기준가 대비(%) — 음수면 매수 쪽 */
-  /* 거리 판정(f)은 기본 임계값(T0)만 본다. 스프레드가 크다고 T 를 키우면
-     프리마켓·오버나이트에서 괴리가 커도 전부 중립이 된다(2026-11-30 실사용 지적).
-     스프레드는 아래 감점으로만 반영한다. */
-  const f = Math.min(1, Math.abs(d) / T0);      /* 기본 임계값 대비 얼마나 왔는가 */
-  const E = d >= 0 ? S.sigEdge.sell : S.sigEdge.buy;
-  const costFrac = Math.min(0.5, spread / T0);  /* 벌어진 호가만큼 점수 깎기 */
-  let g = E * f * (1 - costFrac);
-  const qt = q.q ? qTime(q.q) : 0;
-  const ageMin = qt ? (Date.now() - qt) / 60000 : 0;
-  const stale = !!qt && ageMin > 10;            /* 10분 넘게 안 바뀐 호가 */
-  if (stale) g = g / 2;
-  /* 중립으로 뭉개지 않는다: 계산값을 그대로 보여 준다(51이면 매도 우위 51).
-     50 으로 떨어지는 건 g 가 0.5 미만으로 반올림될 때뿐이다. */
-  const raw = 50 + Math.sign(d) * g;                          /* 중립으로 뭉개기 전 원값 — 탭 순서는 이걸 쓴다 */
-  let dev = Math.round(raw * 100) / 100;                      /* 소수 둘째 자리까지 보여 준다 */
-  return { bid, ask, mid, bs: q.bs || 0, as: q.as || 0, T, T0, d, spread, f, E,
-           costFrac, g, dev, raw, stale, ageMin,
-           side: dev > 50 ? 'sell' : dev < 50 ? 'buy' : 'flat' };
+  const key = k + '|' + q.price + '|' + (q.ask || '') + '|' + (q.bid || '') + '|' + ref + '|' + (q.q || '')
+    + '|' + S.sigT[k] + '|' + S.sigEdge.sell + '|' + S.sigEdge.buy + '|' + Math.floor(Date.now() / 60000);
+  const hit = SIG_MEMO.get(key);
+  if (hit !== undefined) return hit;
+  const v = SIG.score(k, q, ref);
+  if (SIG_MEMO.size > 240) SIG_MEMO.clear();
+  SIG_MEMO.set(key, v);
+  return v;
 }
 
 /* ── 이 기기에서 본 신호의 3분 뒤 결과(실측 적중률) ──
@@ -1659,7 +1635,7 @@ async function renderWords() {
   if (!box) return;
   if (!WORDS) {
     box.innerHTML = '<p class="wnote">불러오는 중</p>';
-    try { WORDS = await fetch('../data/words.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null); } catch (e) { WORDS = null; }
+    try { const w = await loadJSON('../data/words.json', { cache: 'revalidate' }); WORDS = w.ok ? w.data : null; } catch (e) { WORDS = null; }
   }
   if (!WORDS || !WORDS.days || !WORDS.days.length) { box.innerHTML = '<p class="wnote">단어장을 읽지 못했어요.</p>'; return; }
   $('wupd').textContent = '최근 갱신 ' + (WORDS.updated || '') + ' · ' + WORDS.days.reduce((n, d) => n + (d.rows || []).length, 0) + '개';
@@ -1695,7 +1671,8 @@ const HI_KEY = 'ps_hi_v1';
 var AVG = {};   /* var — 화면을 그리기 전에 읽을 수 있어야 한다(2026-12-01) */
 async function loadAvg() {
   try {
-    const a = await fetch('avg.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    const aRes = await loadJSON('avg.json', { cache: 'revalidate' });   /* 5분마다 — 안 바뀌었으면 304 */
+    const a = aRes.ok ? aRes.data : null;
     if (a && a.sym) { AVG = a.sym; try { paint(); } catch (e) {} }
   } catch (e) {}
 }
@@ -1748,7 +1725,7 @@ function paint() {
     const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
     /* 큰 숫자와 '체결' 줄이 같은 값을 가리키게 한다(2026-11-30) */
     const bigP = (q.last != null && q.last > 0) ? q.last : q.price;
-    $('price').innerHTML = '<small>$</small>' + dec4(bigP);
+    setHTML($('price'), '<small>$</small>' + dec4(bigP));
     try { paintPullback(k, bigP); } catch (e) {}
     /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
     /* 마지막으로 값이 온 시각 — 서버 기록(q.iso)과 나스닥 마지막 체결 중 새것. 호가 시각(q.q)은 쓰지 않는다(2026-12-01). */
@@ -1784,14 +1761,14 @@ function paint() {
       }
       const yq = S.quotes[k];
       if (yq && yq.yahoo) line += '<br>' + yLine(yq);
-      $('sub').innerHTML = line;
+      setHTML($('sub'), line);
     } else if (q.yahoo) {
-      $('sub').innerHTML = yLine(q);
+      setHTML($('sub'), yLine(q));
       $('price').classList.toggle('stale', !!q.delayed);
     } else {
-      $('sub').textContent = q.src === 'manual'
+      setText($('sub'), q.src === 'manual'
         ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
-        : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + (q.at || hhmm) + ' 갱신 · 몇 분 늦을 수 있어요';
+        : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + (q.at || hhmm) + ' 갱신 · 몇 분 늦을 수 있어요');
     }
     /* 우회 값은 큰 숫자 바로 밑 전용 칸(#spareline)에만 쓴다(2026-11-30 사장님 지시) */
     /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
@@ -1801,14 +1778,14 @@ function paint() {
     const shownAt = srcAt || q.gotAt || q.lastAt || qTime(q.iso) || 0;
     if (shownAt && (Date.now() - shownAt) > 10 * 60 * 1000) {
       $('price').classList.add('stale');
-      $('sub').innerHTML = '<span class="old">이전 값</span> · ' + $('sub').innerHTML;
+      setHTML($('sub'), '<span class="old">이전 값</span> · ' + $('sub').innerHTML);
     }
   } else {
-    $('price').innerHTML = '<small>$</small>—';
+    setHTML($('price'), '<small>$</small>—');
     $('price').classList.remove('live', 'stale', 'fresh', 'mid');
-    $('sub').textContent = tickDone ? '시세를 못 받았어요' : '시세를 불러오는 중…';
+    setText($('sub'), tickDone ? '시세를 못 받았어요' : '시세를 불러오는 중…');
   }
-  $('refv').textContent = ref ? num(ref, ref < 1 ? 3 : 2) : '미정';
+  setText($('refv'), ref ? num(ref, ref < 1 ? 3 : 2) : '미정');
   if (document.activeElement !== $('refin')) $('refin').value = ref ? num(ref, ref < 1 ? 3 : 2) : '';
   $('auto').classList.toggle('hide', pub.mode !== 'manual');
   /* 화면 문구는 쉬운 말로: '11월 30일 오전 9시 10분' (24시간 표기는 쓰지 않는다) */
@@ -1827,10 +1804,10 @@ function paint() {
     }
     return out;
   })();
-  $('refnote').textContent = !ref ? (tickDone ? '기준가를 넣어 주세요.' : '기준가를 불러오는 중…')
+  setText($('refnote'), !ref ? (tickDone ? '기준가를 넣어 주세요.' : '기준가를 불러오는 중…')
     : pub.refPrev ? '새 값을 못 받아서 예전 기준가를 쓰고 있어요'
     : pub.mode === 'manual' ? '직접 넣은 기준가예요 · 자동 계산은 멈춤'
-    : (atTxt ? '기준가는 최근 10거래일 종가 평균 · ' + atTxt : '기준가는 최근 10거래일 종가 평균이에요');
+    : (atTxt ? '기준가는 최근 10거래일 종가 평균 · ' + atTxt : '기준가는 최근 10거래일 종가 평균이에요'));
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
@@ -1839,8 +1816,8 @@ function paint() {
   if (!q || !ref) {
     $('call').textContent = !ref ? (tickDone ? '기준가가 없어요' : '불러오는 중…') : '—';
     $('call').classList.toggle('loading', !ref && !tickDone);
-    $('pct').textContent = ''; $('why').innerHTML = '';
-    $('calc').innerHTML = ''; $('calc').classList.remove('on');
+    setText($('pct'), ''); setHTML($('why'), '');
+    setHTML($('calc'), ''); $('calc').classList.remove('on');
   } else if (!sg) {
     /* 매도호가가 없으면 스프레드를 모르므로 확률을 내지 않는다(지어내지 않음).
        다만 이 종목에서 앞서 낸 값이 있으면 빈칸 대신 그 값을 '이전 값'으로 남긴다(2026-12-01). */
@@ -1849,36 +1826,36 @@ function paint() {
       if (ls.side === 'sell') sig.classList.add('sell');
       else if (ls.side === 'buy') sig.classList.add('buy');
       $('call').textContent = (ls.dev > 50 ? '매도 ' : ls.dev < 50 ? '매수 ' : '중립 ') + Number(ls.dev).toFixed(2);
-      $('pct').textContent = '이전 값';
+      setText($('pct'), '이전 값');
       const ago = Math.max(0, Math.round((Date.now() - ls.at) / 60000));
-      $('why').textContent = '시세가 비어 지금은 새로 계산하지 못했어요 · '
-        + (ago < 1 ? '방금' : ago + '분 전') + ' 값';
-      $('calc').innerHTML = ''; $('calc').classList.remove('on');
+      setText($('why'), '시세가 비어 지금은 새로 계산하지 못했어요 · '
+        + (ago < 1 ? '방금' : ago + '분 전') + ' 값');
+      setHTML($('calc'), ''); $('calc').classList.remove('on');
       return;
     }
     const dd = (q.price / ref - 1) * 100;
     if (dd < 0) { sig.classList.add('buy'); $('call').textContent = '기준가보다 ' + num(-dd) + '% 아래'; }
     else if (dd > 0) { sig.classList.add('sell'); $('call').textContent = '기준가보다 ' + num(dd) + '% 위'; }
     else { $('call').textContent = '기준가 자리예요'; }
-    $('pct').textContent = '';
-    $('why').textContent = '매도호가가 없어 확률은 내지 않아요 · 기준가 ' + sgn(dd) + '%';
-    $('calc').innerHTML = ''; $('calc').classList.remove('on');
+    setText($('pct'), '');
+    setText($('why'), '매도호가가 없어 확률은 내지 않아요 · 기준가 ' + sgn(dd) + '%');
+    setHTML($('calc'), ''); $('calc').classList.remove('on');
   } else {
     if (sg.side === 'sell') sig.classList.add('sell');
     else if (sg.side === 'buy') sig.classList.add('buy');
     $('call').textContent = sg.side === 'flat' ? '중립'
       : (sg.dev > 50 ? '매도 ' : '매수 ') + sg.dev.toFixed(2);
-    $('pct').textContent = '';
-    $('why').innerHTML = '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
+    setText($('pct'), '');
+    setHTML($('why'), '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
       + '% · 임계값 ' + num(sg.T, 1) + '% → '
       + (sg.side === 'flat' ? '중립(±' + S.sigDead + '점 안)' : sg.dev.toFixed(2) + '%')
       + (sg.stale ? ' · 호가 낡음' : '')
-      + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>';
+      + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>');
     S.lastSig[k] = { dev: sg.dev, side: sg.side, at: Date.now() };
     sigObserve(k, sg);
     const obs = sigStats(k);
     const gTxt = num(sg.g, 1), fTxt = num(sg.f, 2), cTxt = num(sg.costFrac, 2);
-    $('calc').innerHTML = '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
+    setHTML($('calc'), '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
       + ' → 괴리 ' + sgn(sg.d) + '% (임계값의 '
       + num(Math.abs(sg.d) / sg.T, 2) + '배)'
       + '\n임계값 = ' + num(sg.T0, 1) + '% (스프레드가 커도 안 키움) · 스프레드 ' + num(sg.spread, 1) + '%'
@@ -1891,32 +1868,16 @@ function paint() {
       + '\n<b class="rule">규칙 점수 · 과거 승률 아님</b>'
       + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향 적중은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
       + (obs ? '\n이 기기 관측 ' + obs.n + '건 · 3분 뒤 적중 ' + Math.round(obs.hit / obs.n * 100) + '%' : '')
-      + '</div>';
+      + '</div>');
     $('calc').classList.toggle('on', S.calcOpen);
   }
 
-  let levels = (pub.levels && pub.levels.length) ? pub.levels : synthLevels(k, q);
-  let up = q ? levels.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0] : null;
-  let dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
-  /* 자리 목록을 못 받았을 때 — 표에 남은 마지막 줄의 뚫을·지킬을 그대로 보여 준다(빈 칸 방지) */
-  if (!up && !dns.length) {
-    const lr = (S.lastRows || {})[k];
-    if (lr && q) {
-      if (lr.up && lr.up > q.price) up = { p: Number(lr.up), l: '' };
-      const dnArr = (lr.dn || []).filter(x => x && x < q.price).sort((a, b) => b - a).slice(0, 2);
-      dns = dnArr.map(x => ({ p: Number(x), l: '' }));
-    }
-  }
-  /* 자리 목록도, 표에 남은 값도 없으면 시세·avg.json 에서 기본 자리를 잡는다 — 오늘 새로 넣은 종목(2026-12-01) */
-  if (!up && !dns.length && q) {
-    const av0 = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
-    const qh2 = Number(q.high) || Number(av0 && av0.hi) || 0;
-    const pc2 = Number(q.prevClose) || Number(av0 && av0.pc) || 0;
-    if (qh2 > q.price) up = { p: qh2, l: '' };
-    if (pc2 > 0 && pc2 < q.price) dns = [{ p: pc2, l: '' }];
-  }
+  /* 자리 한 쌍 — 모듈(assets/pos/levels.js)이 서버 목록 → 표에 남은 마지막 줄 → 시세·avg.json 순으로 고른다 */
+  const picked = q ? L.pick(k, q.price, (S.lastRows || {})[k]) : { levels: [], up: null, dns: [] };
+  const levels = (pub.levels && pub.levels.length) ? pub.levels : (q ? L.synthLevels(k, q) : []);
+  const up = picked.up, dns = picked.dns;
   const dec = (v) => dec4(v);   /* 뚫을자리·지킬자리도 현재가와 같은 자리수(1달러 미만 4자리) */
-  $('upv').textContent = up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—';
+  setText($('upv'), up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—');
   /* '10일선' 자리가 보이는 칸에 마지막 자동 계산 시각을 아주 작게 붙인다(PosLevels.gs).
      뚫을자리면 라벨에 '10일선'이 이미 있으니 시각만, 지킬자리면 어느 값인지 함께 적는다. */
   const ma10 = levels.filter(l => /^10\s*일/.test(l.l || ''))[0] || null;
@@ -1924,23 +1885,23 @@ function paint() {
   const md0 = ('0' + (now0.getMonth() + 1)).slice(-2) + '-' + ('0' + now0.getDate()).slice(-2);
   const at0 = pub.lv10at || '';
   const when0 = !at0 ? '' : (at0.slice(0, 5) === md0 ? '오늘 갱신' : at0.slice(0, 5) + ' 갱신');
-  $('l10').textContent = (up && ma10 && up === ma10) ? when0 : '';
-  $('l10d').textContent = (ma10 && when0 && dns.indexOf(ma10) >= 0 && up !== ma10) ? '10일선 · ' + when0 : '';
-  $('uppct').textContent = up && q ? '+' + num((up.p / q.price - 1) * 100) + '%' : '';
-  $('dnv').textContent = dns.length ? dns.map(x => dec(x.p)).join(' / ') : '—';
-  $('dnpct').textContent = dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '%' : '';
+  setText($('l10'), (up && ma10 && up === ma10) ? when0 : '');
+  setText($('l10d'), (ma10 && when0 && dns.indexOf(ma10) >= 0 && up !== ma10) ? '10일선 · ' + when0 : '');
+  setText($('uppct'), up && q ? '+' + num((up.p / q.price - 1) * 100) + '%' : '');
+  setText($('dnv'), dns.length ? dns.map(x => dec(x.p)).join(' / ') : '—');
+  setText($('dnpct'), dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '%' : '');
 
-  $('hi').textContent = (q && Number(q.high) > 0 && Number(q.low) > 0)
-    ? '오늘 고 ' + num(q.high, q.price < 1 ? 3 : 2) + ' · 저 ' + num(q.low, q.price < 1 ? 3 : 2) : '';
+  setText($('hi'), (q && Number(q.high) > 0 && Number(q.low) > 0)
+    ? '오늘 고 ' + num(q.high, q.price < 1 ? 3 : 2) + ' · 저 ' + num(q.low, q.price < 1 ? 3 : 2) : '');
 
   const pv = posVals(k);
   if (pv.buy) {
-    $('buyk').textContent = '매수단가';
-    $('buyv').textContent = num(pv.buy, pv.buy < 1 ? 3 : 2) + (pv.shares ? ' × ' + pv.shares : '');
+    setText($('buyk'), '매수단가');
+    setText($('buyv'), num(pv.buy, pv.buy < 1 ? 3 : 2) + (pv.shares ? ' × ' + pv.shares : ''));
     $('buyv').className = 'v';
   } else {
-    $('buyk').textContent = '보유';
-    $('buyv').textContent = '없음';
+    setText($('buyk'), '보유');
+    setText($('buyv'), '없음');
     $('buyv').className = 'v';
   }
   /* 평가손익 — 수량이 0이면 칸을 숨긴다. */
@@ -2068,113 +2029,32 @@ function posMsg(t, bad) {
   el.classList.toggle('hide', !t);
 }
 </script>
-<script>
-(function(){
-  var b=document.getElementById('siteshare'); if(!b) return;
-  var elL=document.getElementById('siteshareL');
-  var LABEL='사이트 공유';
-  function setLabel(t){ if(elL) elL.textContent=t; else b.textContent=t; }
-  /* 공유 문구 — 현황판 주소와 비밀번호를 함께 보낸다. 소스에 평문으로 남기지 않게 감싼다(데모 페이지). */
-  /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여준다.
+<script type="module">
+/* 사이트 공유 부품(assets/ps/share.js) — 버튼을 만들어 화면에 끼우는 데까지 모듈이 맡는다.
+   페이지는 '무엇을 보낼지'(글·주소·카드)만 넘긴다. 보내는 순서도 모듈 안에 있다:
+   카카오 SDK 글/피드 템플릿 → 휴대폰 공유 시트 → 링크 복사 → 안내 상자. */
+import { mount } from '../assets/ps/share.js';
+(function () {
+  const b = document.getElementById('siteshare');
+  if (!b) return;
+  /* 카톡은 같은 주소의 링크 카드를 캐시해서 예전 그림을 계속 보여 준다.
      공유 주소에 판 번호를 붙여 두면 판이 바뀔 때마다 카톡이 새로 읽는다(2026-12-01). */
-  var SHARE_VER='d6';
-  var url='https://whp3569.github.io/jiyu-keycap-studio/pos/?s='+SHARE_VER;
-  var pw='';
-  try{ pw=atob('NTkwMg=='); }catch(e){ pw=''; }
-  var txt='PARIS STUDIO 현황판'+(pw?(' · 비밀번호 '+pw):'')+' · 영업 문의 손문희 이사 010-5595-1463';
-
-  /* 공유 실패 대비 — 어떤 브라우저든 뜨는 안내 상자(직접 복사) */
-  function fallbackBox(){
-    var old=document.getElementById('shfb'); if(old) old.remove();
-    var d=document.createElement('div'); d.id='shfb';
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99;background:#fff;border:1px solid #D5DCE6;border-radius:14px;box-shadow:0 10px 30px rgba(16,24,40,.18);padding:12px 13px;font-size:13px;color:#1F2937';
-    d.innerHTML='<div style="font-weight:800;margin-bottom:6px">공유할 내용 <span style="font-weight:600;color:#98A2B3">길게 눌러 복사</span></div>'
-      +'<div id="shfbx" style="font-size:13px;line-height:1.45;word-break:break-all;user-select:all;-webkit-user-select:all;background:#F6F8FB;border-radius:9px;padding:9px 10px"></div>'
-      +'<button type="button" id="shfbc" style="margin-top:8px;width:100%;min-height:38px;border:0;border-radius:10px;background:#1F2937;color:#fff;font-weight:800;font-size:13px">복사</button>'
-      +'<button type="button" id="shfbq" style="margin-top:6px;width:100%;min-height:32px;border:0;background:none;color:#98A2B3;font-weight:700;font-size:12px">닫기</button>';
-    document.body.appendChild(d);
-    var val=txt+'\n'+url;
-    d.querySelector('#shfbx').textContent=val;
-    d.querySelector('#shfbx').onclick=function(){
-      try{
-        var r=document.createRange(); r.selectNodeContents(this);
-        var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-        document.execCommand('copy');
-      }catch(e){}
-    };
-    d.querySelector('#shfbc').onclick=function(){
-      var el=this;
-      navigator.clipboard.writeText(val).then(function(){ el.textContent='복사됨'; }).catch(function(){ el.textContent='위 글을 길게 눌러 주세요'; });
-    };
-    d.querySelector('#shfbq').onclick=function(){ d.remove(); };
-  }
-  function viaCopy(){
-    try{
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(txt+'\n'+url).then(function(){
-          setLabel('링크 복사됨'); setTimeout(function(){ setLabel(LABEL); },2000);
-        }).catch(fallbackBox);
-        return;
-      }
-    }catch(e){}
-    fallbackBox();
-  }
-  /* 카카오톡은 SDK 의 '글' 템플릿으로 보낸다 — 휴대폰 공유 시트를 거치면 적은 글 밑에 주소가
-     한 줄 더 붙어 빈 줄과 미리보기 카드가 같이 생긴다. 글 템플릿은 적은 글만 그대로 나간다(2026-12-01).
-     키는 공개돼도 되는 JavaScript 키이고, 파리 스튜디오 앱(1670934)에 이 도메인이 등록돼 있다. */
-  var KAKAO_KEY='44690e699bc89fb784b41b60d02aeb84';
-  var KAKAO_SDK='https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
-  function kReady(){
-    try{ var K=window.Kakao; return !!(K&&K.Share&&K.isInitialized&&K.isInitialized()); }catch(e){ return false; }
-  }
-  /* 누른 순간에 불러오면 제스처가 끊겨 카톡이 안 열린다 — 페이지가 뜰 때 미리 준비해 둔다. */
-  function kLoad(){
-    if(kReady()) return;
-    try{
-      if(window.Kakao&&window.Kakao.init){
-        if(!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_KEY);
-        return;
-      }
-      var s=document.createElement('script');
-      s.src=KAKAO_SDK; s.async=true;
-      s.onload=function(){ try{ if(window.Kakao&&!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_KEY); }catch(e){} };
-      document.head.appendChild(s);
-    }catch(e){}
-  }
-  kLoad();
-  var IMG='https://whp3569.github.io/jiyu-keycap-studio/assets/og/pos-card-2.jpg';
-  function kShare(){
-    if(!kReady()) return false;
-    var link={mobileWebUrl:url,webUrl:url};
-    try{
-      window.Kakao.Share.sendDefault({
-        objectType:'feed',
-        content:{
-          title:'PARIS STUDIO 현황판',
-          description:'비밀번호 '+(pw||'-')+'\n영업 문의 손문희 이사 010-5595-1463',
-          imageUrl:IMG,
-          imageWidth:1200,
-          imageHeight:630,
-          link:link
-        },
-        buttons:[{title:'현황판 열기',link:link}]
-      });
-      return true;
-    }catch(e){ return false; }
-  }
-  /* SDK 가 없거나 막혔을 때만 공유 시트 → 복사 → 안내 상자 순으로 넘어간다. */
-  b.addEventListener('click',function(){
-    if(kShare()){ setLabel('카톡으로 보냈어요'); setTimeout(function(){ setLabel(LABEL); },2000); return; }
-    if(navigator.share){
-      var p;
-      try{ p=navigator.share({title:'PARIS STUDIO',text:txt,url:url}); }catch(e){ p=null; }
-      if(p&&p.then){
-        p.then(function(){ setLabel('공유했어요'); setTimeout(function(){ setLabel(LABEL); },2000); })
-         .catch(function(e){ if(e&&e.name==='AbortError') return; viaCopy(); });
-        return;
-      }
-    }
-    viaCopy();
+  const SHARE_VER = 'd7';
+  const url = 'https://whp3569.github.io/jiyu-keycap-studio/pos/?s=' + SHARE_VER;
+  let pw = '';
+  try { pw = atob('NTkwMg=='); } catch (e) { pw = ''; }
+  const txt = 'PARIS STUDIO 현황판' + (pw ? ' · 비밀번호 ' + pw : '') + ' · 영업 문의 손문희 이사 010-5595-1463';
+  mount(b, {
+    url: url,
+    text: txt,
+    objectType: 'feed',
+    title: 'PARIS STUDIO 현황판',
+    description: '비밀번호 ' + (pw || '-') + '\n영업 문의 손문희 이사 010-5595-1463',
+    image: 'https://whp3569.github.io/jiyu-keycap-studio/assets/og/pos-card-2.jpg',
+    imageWidth: 1200,
+    imageHeight: 630,
+    button: '현황판 열기',
+    label: '사이트 공유'
   });
 })();
 </script>
@@ -2182,7 +2062,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201094200';
+  const BUILD = '20261201123000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
