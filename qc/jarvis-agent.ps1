@@ -240,8 +240,8 @@ function JvDiffPct($a, $b) {
   if ($null -eq $a -or $null -eq $b) { return 0 }
   if ($a.Width -ne $b.Width -or $a.Height -ne $b.Height) { return 100 }
   $n = 0; $ch = 0
-  for ($yy = 0; $yy -lt $a.Height; $yy += 4) {
-    for ($xx = 0; $xx -lt $a.Width; $xx += 4) {
+  for ($yy = 0; $yy -lt $a.Height; $yy += 8) {
+    for ($xx = 0; $xx -lt $a.Width; $xx += 8) {
       $c1 = $a.GetPixel($xx, $yy); $c2 = $b.GetPixel($xx, $yy)
       $dd = [Math]::Abs($c1.R - $c2.R) + [Math]::Abs($c1.G - $c2.G) + [Math]::Abs($c1.B - $c2.B)
       $n++
@@ -454,7 +454,7 @@ function JvFind($a) {
   if ($a -and $a.title) { $title = [string]$a.title }
   $text = ''
   if ($a -and $a.text) { $text = [string]$a.text }
-  $max = 40
+  $max = 20
   if ($a -and $a.max) { $max = [int]$a.max }
   $withButtons = ($a -and $a.buttons)
   $win = JvFindWinDeep $title
@@ -476,9 +476,19 @@ function JvFind($a) {
     $clean += @{ i = $i; src = $it.src; type = $it.type; text = $it.text; cls = $it.cls; hwnd = $it.hwnd
                  rect = $it.rect; center = $it.center; patterns = @($it.patterns) }
   }
-  return @{ ok = $true; window = @{ title = $win.text; hwnd = [string]$win.h; cls = $win.cls
-                                   rect = @($win.rect.x, $win.rect.y, $win.rect.w, $win.rect.h) }
-           count = $clean.Count; controls = $clean; popups = @($pc.popups) }
+  $obj = @{ ok = $true; window = @{ title = $win.text; hwnd = [string]$win.h; cls = $win.cls
+                                    rect = @($win.rect.x, $win.rect.y, $win.rect.w, $win.rect.h) }
+            count = $clean.Count; controls = $clean; popups = @($pc.popups) }
+  # 응답은 8,000자에서 잘린다 — 넘치면 뒤쪽 컨트롤을 덜어 내고 truncated 로 알린다
+  $js = $obj | ConvertTo-Json -Depth 6 -Compress
+  while ($js.Length -gt 7000 -and $clean.Count -gt 1) {
+    $clean = $clean[0..($clean.Count - 2)]
+    $obj.controls = $clean
+    $obj.count = $clean.Count
+    $obj.truncated = $true
+    $js = $obj | ConvertTo-Json -Depth 6 -Compress
+  }
+  return $obj
 }
 
 # ── 누르기 ───────────────────────────────────────────────
