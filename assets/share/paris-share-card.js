@@ -16,8 +16,8 @@
                                             SDK 불러오기·초기화, uploadImage,
                                             sendDefault(feed 그림 카드 / text 글).
    ④ mount    ParisShareCard.mount(el,d)   버튼을 만들어 꽂고, 누르면 ①②③ 을
-                                            순서대로 시도한다(공유 시트 → 카톡
-                                            그림 카드 → 글+링크 → 그림 화면).
+                                            순서대로 시도한다(카톡 그림 카드 →
+                                            공유 시트 → 글+링크 → 그림 화면).
    (카카오 SDK 도 kakao.min.js 한 파일 안에 Share·Template·Auth 를 나눠 넣는다.
     빌드가 없는 이 사이트에서는 파일을 쪼개는 대신 한 파일 안에서 이렇게 나눈다.
     단위를 갈아 끼울 때는 이 파일 하나만 바꾸면 되고, 공개 API 는 그대로다.)
@@ -53,8 +53,8 @@
      footerNote    꼬리 한 줄
      badge         {name,title,code,phone,photo} 발행자 명함 — 사번(code) 하나만 쓴다(2026-12-01)
      link          카톡 버튼이 열 주소
-     message       카톡 글 템플릿 본문
-     buttonTitle   카톡 버튼 이름 ('견적서 보기')
+     message       글+링크 폴백 때 쓸 본문
+     buttonTitle   글+링크 폴백 버튼 이름 (그림 카드에는 버튼을 싣지 않는다)
      fileName      내려받을 이름 (확장자 없이)
      buttons[]     기본 [카톡 공유]. {id,label,kind:'kakao'|'back'|'image'|'copy'|'fn'}
      status        안내 글을 쓸 요소(없으면 모듈이 만든다)
@@ -819,40 +819,38 @@
       })['catch'](rej);
     });
   }
-  /* 그림 카드(feed) — 그림의 실제 가로·세로를 반드시 같이 넘긴다.
-     카톡은 이 값으로 카드 비율을 정하고, 없으면 1:1로 보고 가운데를 잘라 낸다. */
+  /* 그림 카드(feed) — 그림만 간다(2026-12-01 사장님 지시).
+     제목·본문·버튼을 넘기지 않는다: 카드 위아래에 글줄이 붙지 않고 그림 한 장만 보이게.
+     (카카오 기본 템플릿은 content.link 가 필수라 '자세히 보기' 버튼 한 줄과
+      맨 아래 출처 줄은 카카오가 붙인다 — 앱에서 지울 수 있는 값이 아니다.
+      버튼까지 없애려면 메시지 템플릿(커스텀) + sendCustom 이어야 한다.)
+     그림의 실제 가로·세로는 반드시 같이 넘긴다 — 카톡은 이 값으로 카드 비율을 정하고,
+     없으면 1:1로 보고 가운데를 잘라 낸다. */
   function sendFeed(o, w, h, d) {
     var link = { mobileWebUrl: d.link, webUrl: d.link };
     var payload = {
       objectType: 'feed',
       content: {
-        title: d.cardTitle || ((d.docTitle || '문서') + ' · ' + (d.brand || 'PARIS STUDIO')),
-        description: d.cardDesc || d.message || '',
         imageUrl: o.url,
         imageWidth: Math.round(w || o.width || CARD_W),
         imageHeight: Math.round(h || o.height || CARD_H),
         link: link
-      },
-      buttons: [{ title: d.buttonTitle || '자세히 보기', link: link }]
+      }
     };
-    log('kakao-feed', { imageUrl: payload.content.imageUrl, imageWidth: payload.content.imageWidth, imageHeight: payload.content.imageHeight, description: payload.content.description });
+    log('kakao-feed', { imageUrl: payload.content.imageUrl, imageWidth: payload.content.imageWidth, imageHeight: payload.content.imageHeight });
     root.Kakao.Share.sendDefault(payload);
   }
-  /* 명함 한 장을 따로 보낸다 — 견적서 카드에 작게 합치지 않고 크게 한 장 */
+  /* 명함도 같은 규칙 — 그림 한 장만. 견적서 카드에 합치지 않고 따로 보낸다 */
   function sendBadgeFeed(o, w, h, d) {
     var link = { mobileWebUrl: d.badgeLink || d.link, webUrl: d.badgeLink || d.link };
-    var b = d.badge || {};
     var payload = {
       objectType: 'feed',
       content: {
-        title: (((b.name || '') + ' ' + (b.title || '')).trim() || '명함') + ' · PARIS STUDIO',
-        description: '연락처와 사번이 담긴 명함입니다.' + (b.phone ? ' ' + b.phone : ''),
         imageUrl: o.url,
         imageWidth: Math.round(w || o.width || BADGE_W),
         imageHeight: Math.round(h || o.height || BADGE_H),
         link: link
-      },
-      buttons: [{ title: '명함 보기', link: link }]
+      }
     };
     log('kakao-badge', { imageUrl: payload.content.imageUrl, w: payload.content.imageWidth, h: payload.content.imageHeight });
     root.Kakao.Share.sendDefault(payload);
@@ -1018,7 +1016,10 @@
       return pr;
     }
 
-    /* 순서 — ① 공유 시트(사진 그대로) ② 카톡 그림 카드 ③ 글+링크 ④ 그림 화면 */
+    /* 순서 — ① 카톡 그림 카드(SDK, 그림만) ② SDK 가 없거나 막혔을 때만 공유 시트
+              ③ 글+링크 ④ 그림 화면
+       (2026-12-01 사장님 규칙: 공유 시트를 먼저 거치면 글 밑에 주소와 미리보기 카드가
+        따로 붙는다 — SDK 가 되는 곳에서는 SDK 로만 보내고, 시트는 폴백으로만 쓴다.) */
     async function shareFrom(b) {
       var p = current();
       setLabel(b, '만드는 중…'); b.disabled = true;
@@ -1026,12 +1027,28 @@
       try {
         await ensureFont(p.fontUrl);
         var cardBlob = null, a4blob = null;
+        var ok = await new Promise(function (res) { loadKakao(res, p.kakao); });
 
-        /* ① 휴대폰 공유 시트 — 사진 파일이 그대로 들어간다(카톡에서는 '사진'으로 전송).
+        /* ① 카톡 그림 카드 — 3:4 로 그려 올리고, 그림 크기를 같이 넘겨 잘리지 않게.
+           카드에는 제목·본문·버튼을 싣지 않는다(그림 한 장). */
+        if (ok) {
+          cardBlob = await makeImage('card', p)['catch'](function () { return null; });
+          if (cardBlob) {
+            try {
+              var o = await upload(cardBlob, p.fileName || 'paris-doc');
+              var w = o.width || Math.round(CARD_W * CARD_SCALE), h = o.height || Math.round(CARD_H * CARD_SCALE);
+              root.__lastKakaoImg = { url: o.url, width: w, height: h };
+              sendFeed(o, w, h, p);
+              var _t = p.docTitle || '문서';
+              var _j = (function (w) { var c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return '를'; return ((c - 0xAC00) % 28) ? '을' : '를'; })(_t);
+              msg(_t + _j + ' 보냅니다. 보낼 분을 고르세요.' + (p.badge && p.docTitle !== '명함' ? ' 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : ''), 9000); return;
+            } catch (e) { /* 업로드·발송이 막히면 아래 폴백으로 */ }
+          }
+        }
+
+        /* ② SDK 가 없거나 막혔을 때만 — 휴대폰 공유 시트로 사진 파일 그대로.
            아이폰·아이패드는 늘 되고, 안드로이드도 카톡 밖 브라우저(크롬)에서는 된다.
-           안드로이드 카톡 인앱은 안드로이드 웹뷰라 navigator.share 가 없다(카카오 데브톡 확인).
-           그래도 '있다고 하면 먼저 시도'한다 — 되는 기기에서는 순수 사진이 먼저 가고,
-           막히면(없거나 canShare=false) 아래 ② 카톡 그림 카드로 떨어진다. */
+           안드로이드 카톡 인앱은 웹뷰라 navigator.share 자체가 없다. */
         var wantFile = (dev.ios || dev.android) && !!(navigator.canShare || navigator.share);
         if (wantFile) {
           a4blob = await makeImage('a4', p)['catch'](function () { return null; });
@@ -1043,7 +1060,7 @@
             }
             var can = navigator.canShare ? navigator.canShare({ files: files }) : false;
             if (!can && files.length > 1) { files = [files[0]]; can = navigator.canShare && navigator.canShare({ files: files }); }
-            /* canShare 가 없는데 share 만 있는 웹뷰도 있다 — 그때는 한 번 시도해 보고 막히면 카드로 */
+            /* canShare 가 없는데 share 만 있는 웹뷰도 있다 — 한 번 시도해 보고 막히면 다음으로 */
             if (!can && !navigator.canShare && navigator.share) can = true;
             if (can) {
               try {
@@ -1057,25 +1074,8 @@
           }
         }
 
-        /* ② 카톡 그림 카드 — 3:4 로 그려 올리고, 그림 크기를 같이 넘겨 잘리지 않게 */
-        var ok = await new Promise(function (res) { loadKakao(res, p.kakao); });
+        /* ③ SDK 는 있는데 그림을 못 올렸을 때 — 글+링크로 마무리 */
         if (ok) {
-          cardBlob = await makeImage('card', p)['catch'](function () { return null; });
-          if (!cardBlob && a4blob) cardBlob = await IMG.cutA4(a4blob);   /* 카드가 안 되면 A4를 3:4 안에 통째로 */
-          if (cardBlob) {
-            try {
-              var o = await upload(cardBlob, p.fileName || 'paris-doc');
-              var w = o.width || Math.round(CARD_W * CARD_SCALE), h = o.height || Math.round(CARD_H * CARD_SCALE);
-              root.__lastKakaoImg = { url: o.url, width: w, height: h };
-              sendFeed(o, w, h, p);
-              var _t = p.docTitle || '문서';
-              var _j = (function (w) { var c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return '를'; return ((c - 0xAC00) % 28) ? '을' : '를'; })(_t);
-              msg(_t + _j + ' 보냅니다. 보낼 분을 고르세요.' + (p.badge && p.docTitle !== '명함' ? ' 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : ''), 9000); return;
-            } catch (e) {
-              try { sendText(p); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e2) {}
-            }
-          }
-          /* 그림을 아예 못 만들면 글+링크 */
           try { sendText(p); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e3) {}
         }
 
