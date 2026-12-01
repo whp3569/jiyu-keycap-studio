@@ -86,6 +86,16 @@ ctrl.clearCache(); ctrl.refresh();
   템플릿 등록·검수가 필요해 계정 작업이다(사장님 확인 뒤에). 그림은 `${IMAGE_URL}` 사용자 인자로 넘긴다.
 - 또는 사진 파일 그대로 보내기(공유 시트) — 버튼도 출처 줄도 없는 진짜 사진 한 장.
 
+커스텀 템플릿을 등록한 뒤에는 이 한 줄이면 된다(모듈 `kakao` 층에 추가):
+
+```js
+function sendCustom(id, args) {
+  root.Kakao.Share.sendCustom({ templateId: id, templateArgs: args });
+}
+// 템플릿: 피드 A형 · 이미지 = ${IMAGE_URL} · 제목/본문 삭제 · 버튼 '사용 안 함'
+// 보낼 때: sendCustom(12345, { '${IMAGE_URL}': o.url })
+```
+
 
 ## 5. 다른 페이지로 옮기는 순서 (다음 작업용)
 
