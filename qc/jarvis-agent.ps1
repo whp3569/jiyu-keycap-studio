@@ -383,10 +383,14 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
     try { $p.Kill() } catch { }
   }
   [void]$p.WaitForExit(5000)
+  # 자식이 뒤에 다른 프로세스를 남기면 출력 파이프가 닫히지 않아 ReadToEnd 가 영영 끝나지 않는다(실측).
+  # 5초까지만 기다리고, 못 받은 몫은 비워 둔 채로 결과를 돌려준다.
   $out = ''
   $err = ''
-  try { $out = $oTask.Result } catch { }
-  try { $err = $eTask.Result } catch { }
+  $lost = $false
+  try { if ($oTask.Wait(5000)) { $out = $oTask.Result } else { $lost = $true } } catch { }
+  try { if ($eTask.Wait(5000)) { $err = $eTask.Result } else { $lost = $true } } catch { }
+  if ($lost) { $err = $err + "`r`n(출력을 다 받지 못했습니다 — 이 명령이 뒤에 살아 있는 프로세스를 남겼습니다)" }
   $code2 = -1
   try { $code2 = $p.ExitCode } catch { }
   Remove-Item $tmp -Force -ErrorAction SilentlyContinue
@@ -1148,6 +1152,7 @@ function Start-Agent {
   $lastPoll = [DateTime]::MinValue
   $lastTunnelStep = Get-Date
   $tunnelLastUp = Get-Date
+  $burstUntil = Get-Date
   $pollSec = $interval
 
   while ($true) {
@@ -1211,6 +1216,8 @@ function Start-Agent {
       if ($pollSec -lt 2) { $pollSec = 2 }
     } elseif ((($now - $tunnelLastUp).TotalMinutes) -lt 3) {
       $pollSec = $interval
+    } elseif ($now -lt $burstUntil) {
+      $pollSec = $interval          # 방금 명령을 처리했다 — 30초는 촘촘히 본다
     } else {
       $pollSec = [double]$script:Cfg.local.fallbackSec
       if ($pollSec -lt 1) { $pollSec = 1 }
@@ -1222,6 +1229,7 @@ function Start-Agent {
         if ($r -and $r.cmd) {
           Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 명령 ' + $r.cmd.kind + ' (' + $r.cmd.id + ')') Yellow
           Invoke-Command2 $r.cmd
+          $burstUntil = (Get-Date).AddSeconds(30)
           if ($Once) { return }
           continue
         }
