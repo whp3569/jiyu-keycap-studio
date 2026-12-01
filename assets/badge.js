@@ -100,7 +100,7 @@
     fitText(q('[data-bd="role"]', root), cfg.title);
     fitText(q('[data-bd="co"]', root), cfg.company || 'PARIS STUDIO · 파리(PARIS)');
     fitText(q('[data-bd="intro"]', root), cfg.intro);
-    fitText(q('[data-bd="empno"]', root), cfg.emp_no || '');
+    fitText(q('[data-bd="empno"]', root), cfg.code || cfg.emp_no || '');
     fitText(q('[data-bd="valid"]', root), cfg.valid || '2026');
     fitText(q('[data-bd="bc-name"]', root), cfg.name);
     fitText(q('[data-bd="bc-role"]', root), (cfg.title || '') + (cfg.company ? ' · ' + cfg.company.split('·')[0].trim() : ''));
@@ -274,7 +274,7 @@
     g.fillText('사번', ix + 46, iy + ih - 104);
     g.fillText('유효', ix + 46, iy + ih - 66);
     g.fillStyle = '#4A3A44'; g.font = '800 24px -apple-system, sans-serif';
-    g.fillText(cfg.emp_no || '—', ix + 96, iy + ih - 102);
+    g.fillText(cfg.code || cfg.emp_no || '—', ix + 96, iy + ih - 102);
     g.fillText(cfg.valid || '2026', ix + 96, iy + ih - 64);
     if (matrix) {
       var qs = 168, qx = ix + iw - 46 - qs, qy = iy + ih - 150 - qs + 6;

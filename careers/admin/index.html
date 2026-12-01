@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF4EA">
+<meta name="theme-color" content="#FAFAFA">
 <title>지원서 관리 · PARIS STUDIO</title>
 <link rel="icon" href="../../icons/favicon-32.png">
 <link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/shell.css">
 <style>
-:root{--ap-cream:#FBF4EA;--ap-paper:#FFFDF8;--ap-rose:#B4577A;--ap-deep:#8F4162;--ap-ink:#33242C;
+:root{--ap-cream:#FAFAFA;--ap-paper:#FFFFFF;--ap-rose:#B4577A;--ap-deep:#8F4162;--ap-ink:#33242C;
   --ap-ink2:#4A3A44;--ap-dim:#7A6470;--ap-line:rgba(180,87,122,.18);--ap-line2:rgba(180,87,122,.32);
   --ap-disp:"Jua",-apple-system,sans-serif;
   --ap-body:"NanumGothic","Nanum Gothic",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -68,7 +68,7 @@ p{margin:0}
 .safariNote p{margin-top:6px;line-height:1.7}
 .wide{width:100%}
 input[type=email],input[type=search],input[type=datetime-local],select,textarea{font:inherit;font-size:14px;color:var(--ap-ink);
-  border:1px solid #E7DAD2;border-radius:8px;background:#FFFDF8;padding:0 12px;min-height:44px;width:100%}
+  border:1px solid #E7DAD2;border-radius:8px;background:#FFFFFF;padding:0 12px;min-height:44px;width:100%}
 textarea{padding:12px;line-height:1.6;resize:vertical}
 .msg{font-size:12.5px;font-weight:700;color:#B4364A;min-height:20px;margin-top:8px}
 .msg.ok{color:#2F6B52}
@@ -138,6 +138,33 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
 .issued a.ln{display:block;font-size:11.5px;color:#2F5B4A;word-break:break-all;text-decoration:underline;margin-top:6px}
 .issued .acts{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:10px}
 .issued .acts .btn{width:100%;padding:0 8px;font-size:11.5px;background:#fff}
+
+/* v8 (2026-12-01) — 카톡에서 열면 목록부터. 제목은 한 줄, 입력칸은 직함·상태 둘만. */
+.pbar{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ap-deep)}
+.pbar b{font-weight:800}
+.pbar span{font-size:11.5px;color:var(--ap-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.priv{margin:0 0 6px;font-size:11px;color:var(--ap-dim);line-height:1.5}
+.card.tight{padding:12px}
+.item{padding:14px}
+.person{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-top:6px}
+.person b{font-size:17px;font-weight:800;line-height:1.3}
+.person span{font-size:12px;color:var(--ap-dim);word-break:break-all}
+.ctl{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:10px}
+.ctl>div{min-width:0}
+.ctl label{display:block;font-size:11px;font-weight:800;color:#6B5A76;margin-bottom:4px;line-height:1.35}
+.ctl select{min-height:44px}
+.codebox{margin-top:10px;border:1px solid #CFE3D6;background:#F4FAF6;border-radius:12px;padding:12px}
+.codebox .t{font-size:11px;font-weight:800;color:#2F5B4A;letter-spacing:.04em}
+.codebox .code{font-family:var(--ap-disp);font-size:30px;line-height:1.15;color:#2F5B4A;letter-spacing:.04em;margin:2px 0 0}
+.codebox .code small{font-family:var(--ap-body);font-size:12px;font-weight:800;color:#4A6B5C;margin-left:8px;letter-spacing:0}
+.codebox .ln{display:block;font-size:11.5px;color:#2F5B4A;word-break:break-all;text-decoration:underline;margin-top:4px}
+.codebox .acts{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin-top:8px}
+.codebox .acts .btn{width:100%;padding:0 6px;font-size:11.5px;background:#fff}
+.more{margin-top:10px;border-top:1px solid var(--ap-line);padding-top:4px}
+.more>summary{min-height:40px;display:flex;align-items:center;font-size:12px;font-weight:800;color:#6B5A76;cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary:before{content:"\25BE";margin-right:6px;color:var(--ap-deep);font-size:10px}
+.more[open]>summary:before{content:"\25B4"}
 </style>
 </head>
 <body>
@@ -193,12 +220,9 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
   </div>
 
   <div id="panel" hidden>
-    <h1>지원서 관리</h1>
-    <p class="sub" id="who"></p>
-    <div class="warnbar">개인정보 — 외부 공유 금지
-      <span>문자 발송은 연결 전 · 메일 초안만 열 수 있습니다</span>
-      <button class="btn sm" id="logout" style="margin-left:auto">로그아웃</button>
-    </div>
+    <div class="pbar"><b>지원서 관리</b><span id="who"></span>
+      <button class="btn sm" id="logout" style="margin-left:auto">로그아웃</button></div>
+    <p class="priv">개인정보 — 외부 공유 금지 · 합격으로 바꾸면 사번이 나오고 안내 메일이 바로 나갑니다</p>
 
     <div class="card tight">
       <div class="tabs" id="tabs"></div>
@@ -230,10 +254,9 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
     if (DATA && DATA.rows && DATA.rows.length) render();
   });
   var DATA = { rows: [], tab: 'all', q: '', loading: false };
-  /* v7 — 승인 화면이 쓰는 직함 목록(data/sales.config.json 의 tiers[].titles)과 다음 사번 번호. */
-  var SALES = { tiers: [] }, NEXT_NO = 0;
-  fetch('../../data/sales.config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.tiers) { SALES = j; if (DATA.rows.length) render(); } }).catch(function () {});
+  var FLASH = {};                       /* 카드마다 한 줄 알림 — 다시 그려도 남긴다 */
+  function flash(token, text, ok) { if (!text) delete FLASH[token]; else FLASH[token] = { text: text, ok: !!ok }; }
+  /* 직함 셋(팀장·이사·본부장)과 사번 규칙은 assets/apply-store.js 한 곳에 있다(AP.issueTitles). */
 
   function show(id) { ['loading', 'login', 'denied', 'panel'].forEach(function (k) { $(k).hidden = k !== id; }); }
   function msg(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
@@ -319,107 +342,93 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
         : '<p class="log">이사님께 보낼 메일 초안입니다 — 받는 분 주소를 직접 넣어 보냅니다</p>') +
       '<p class="log" style="margin-top:6px">전화는 대표가 직접 겁니다(자동 발신 없음). 이사님 휴대폰 번호는 개인정보라 공개 파일에서 빼 두었습니다</p>';
   }
-  function titlesHTML() {
-    var out = '';
-    (SALES.tiers || []).forEach(function (t) {
-      (t.titles || []).forEach(function (nm) {
-        out += '<option value="' + AP.esc(t.id) + '|' + AP.esc(nm) + '"' +
-          (t.id === 'staff' ? ' selected' : '') + '>' + AP.esc(nm) + '</option>';
-      });
+  function titlesHTML(sel) {
+    var h = '<option value="">직함 선택</option>';
+    (AP.issueTitles || []).forEach(function (t) {
+      h += '<option value="' + AP.esc(t.title) + '"' + (t.title === sel ? ' selected' : '') + '>' + AP.esc(t.title) + '</option>';
     });
-    return out || '<option value="staff|영업사원" selected>영업사원</option>';
+    return h;
   }
-  /* 발급이 끝난 카드 — 사번·명함·견적서 주소와 문구 복사만 남긴다. */
-  function issuedHTML(r) {
+  /* 발급된 사번 — 코드 하나가 곧 사번이다. 크게 보여 주고, 메일 다시 보내기·복사를 둔다. */
+  function codeBoxHTML(r) {
     var url = AP.staffURL(r.staffCode), q = AP.quoteURL(r.staffCode);
-    return '<div class="issued">' +
-      '<p class="t">사번 발급됨</p>' +
-      '<p class="no">' + AP.esc(r.empNo || '') + '<small>' + AP.esc(r.staffCode) + '</small></p>' +
+    return '<div class="codebox">' +
+      '<p class="t">사번</p>' +
+      '<p class="code">' + AP.esc(r.staffCode) + (r._staffTitle ? '<small>' + AP.esc(r._staffTitle) + '</small>' : '') + '</p>' +
       '<a class="ln" href="' + AP.esc(url) + '" target="_blank" rel="noopener">명함 ' + AP.esc(url) + '</a>' +
       '<a class="ln" href="' + AP.esc(q) + '" target="_blank" rel="noopener">견적서 ' + AP.esc(q) + '</a>' +
       '<div class="acts">' +
+        '<button class="btn sm" type="button" data-act="mail-again">안내 메일 다시 보내기</button>' +
         '<button class="btn sm" type="button" data-act="copy-note">안내 문구 복사</button>' +
         '<button class="btn sm" type="button" data-act="copy-card">명함 주소 복사</button>' +
         '<button class="btn sm" type="button" data-act="copy-quote">견적서 주소 복사</button>' +
-        '<a class="btn sm" href="' + AP.esc(url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">명함 열어 보기</a>' +
       '</div>' +
-      '<p class="msg" data-act="iss-msg"></p>' +
-    '</div>';
-  }
-  function issueHTML(r) {
-    var code = AP.staffCodeFrom(r.phone, 4);
-    var emp = NEXT_NO ? ('PS-' + ('000' + NEXT_NO).slice(-4)) : '';
-    return '<div class="issue">' +
-      '<p class="t"><i></i>합격 · 사번 발급</p>' +
-      '<p class="log">누르면 상태가 <b>합격</b>으로 바뀌고 사번과 명함 주소가 바로 만들어집니다. ' +
-        (r.photo ? '지원서 사진이 명함에 그대로 들어갑니다.' : '사진이 없어 <b>사진 없는 명함</b>으로 나갑니다 — 빈 칸 없이 깔끔하게.') + '</p>' +
-      '<div class="f2">' +
-        '<div><label class="m">직함</label><select data-act="iss-title" aria-label="직함">' + titlesHTML() + '</select></div>' +
-        '<div><label class="m">영업 코드</label><input data-act="iss-code" maxlength="8" value="' + AP.esc(code) + '" aria-label="영업 코드"></div>' +
-      '</div>' +
-      '<div class="f2">' +
-        '<div><label class="m">사번</label><input data-act="iss-emp" maxlength="10" value="' + AP.esc(emp) + '" placeholder="자동" aria-label="사번"></div>' +
-        '<div></div>' +
-      '</div>' +
-      '<button class="btn pri go" type="button" data-act="iss-go">합격 처리하고 사번 발급</button>' +
-      '<p class="msg" data-act="iss-msg"></p>' +
     '</div>';
   }
   function cardHTML(r) {
     var st = r.status || 'new';
     var hasMail = !!r.email;
+    var f = FLASH[r._id];
     var opts = AP.STATUS.map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === st ? ' selected' : '') + '>' + s.label + '</option>';
     }).join('');
     return '<article class="item" data-token="' + AP.esc(r._id) + '">' +
       '<div class="ihead">' +
-        (r.photo ? '<img class="shot" src="' + AP.esc(r.photo) + '" alt="지원서 사진">' : '') +
+        /* 사진은 배경을 딴 컷아웃(photo_cut)이 있으면 그것부터 — 없으면 원본(읽기만 한다) */
+        ((r.photo_cut || r.photo) ? '<img class="shot" src="' + AP.esc(r.photo_cut || r.photo) + '" alt="지원서 사진">' : '') +
         '<div><span class="badge ' + tone(st) + '">' + AP.esc(AP.statusLabel(st)) + '</span>' +
-        (r.wantAccount ? ' <span class="badge acct">계정 신청</span>' : '') +
-        '<div class="nm" style="margin-top:8px">' + AP.esc(r.name || '(이름 없음)') + '</div></div>' +
-        '<div class="when">' + AP.esc(fullWhen(r.atMs)) + '</div></div>' +
-      '<dl class="kv">' +
-        '<div><dt>연락처</dt><dd>' + AP.esc(r.phone || '-') + '</dd></div>' +
-        '<div><dt>이메일</dt><dd>' + AP.esc(r.email || '없음') + '</dd></div>' +
-        '<div><dt>지역</dt><dd>' + AP.esc(r.area || '-') + '</dd></div>' +
-        '<div><dt>소개</dt><dd>' + AP.esc(r.intro || '-') + '</dd></div>' +
-        '<div><dt>면접일</dt><dd>' + (r.interviewAt ? AP.esc(AP.fmtWhen(r.interviewAt)) : '정하지 않음') + '</dd></div>' +
-      '</dl>' +
-      '<p class="log">' + decisionHTML(r) + '</p>' +
-      '<div class="fld"><label for="st-' + AP.esc(r._id) + '">상태</label>' +
-        '<div class="row two"><select id="st-' + AP.esc(r._id) + '" data-act="status">' + opts + '</select>' +
-        '<div style="display:flex;align-items:center;font-size:11.5px;color:var(--ap-dim)">바꾸면 바로 저장됩니다</div></div></div>' +
-      '<div class="fld"><label for="iv-' + AP.esc(r._id) + '">면접 일정 (날짜·시간)</label>' +
-        '<div class="row two"><input type="datetime-local" id="iv-' + AP.esc(r._id) + '" data-act="iv" value="' + AP.esc(dtLocal(r.interviewAt)) + '">' +
-        '<button class="btn sm" type="button" data-act="ivsave">일정 저장</button></div></div>' +
-      '<div class="fld"><label for="mm-' + AP.esc(r._id) + '">메모 (최대 1,000자)</label>' +
-        '<textarea id="mm-' + AP.esc(r._id) + '" data-act="memo" maxlength="1000" rows="2" placeholder="통화 내용·가능 시간 등">' + AP.esc(r.memo || '') + '</textarea>' +
-        '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="memosave">메모 저장</button></div></div>' +
-      (r.staffCode ? issuedHTML(r) : issueHTML(r)) +
-      '<div class="mailbox"><p class="t">메일 보내기 · 문자는 연결 전</p>' +
-        '<p class="log">자동 발송 아님 — 문구를 만들어 메일 앱 초안으로 열거나 복사해 보냅니다.</p>' +
-        '<div class="row two" style="margin-top:8px">' +
-          '<select data-act="mailkind" aria-label="메일 종류">' +
-            '<option value="pass">합격 안내</option><option value="interview">면접 안내</option><option value="hold">보류 안내</option>' +
-          '</select>' +
-          '<button class="btn sm" type="button" data-act="mailprev">문구 보기</button></div>' +
-        '<textarea data-act="mailtext" readonly placeholder="문구 보기를 누르면 여기에 초안이 나옵니다" aria-label="메일 문구"></textarea>' +
-        '<div class="mailacts">' +
-          '<button class="btn sm" type="button" data-act="mailopen"' + (hasMail ? '' : ' disabled title="이메일이 없습니다"') + '>메일 초안 열기</button>' +
-          '<button class="btn sm" type="button" data-act="mailcopy">문구 복사</button>' +
-          '<button class="btn sm full" type="button" data-act="maillog"' + (hasMail ? '' : ' disabled') + '>보냈다면 기록 남기기</button>' +
-        '</div>' +
-        '<p class="msg" data-act="mailmsg"></p>' + mailLogHTML(r) +
-        (hasMail ? '' : '<p class="log">이메일이 없어 메일을 보낼 수 없어요. 연락처로 전화해 주세요.</p>') +
+        '<div class="person"><b>' + AP.esc(r.name || '(이름 없음)') + '</b>' +
+        '<span>' + AP.esc(r.phone || '-') + (hasMail ? ' · ' + AP.esc(r.email) : ' · 메일 없음') + '</span></div></div>' +
+        '<div class="when">' + AP.esc(when(r.atMs)) + '</div></div>' +
+      '<div class="ctl">' +
+        '<div><label for="tt-' + AP.esc(r._id) + '">직함</label>' +
+          '<select id="tt-' + AP.esc(r._id) + '" data-act="iss-title" aria-label="직함">' + titlesHTML(r._staffTitle) + '</select></div>' +
+        '<div><label for="st-' + AP.esc(r._id) + '">상태 — 합격으로 바꾸면 사번이 자동으로 나옵니다</label>' +
+          '<select id="st-' + AP.esc(r._id) + '" data-act="status">' + opts + '</select></div>' +
       '</div>' +
-      '<div class="mailbox"><p class="t">이사님께 전달 (메일·전화)</p>' +
-        '<p class="log">자동 발송 아님 — 초안을 열어 대표가 직접 보냅니다.</p>' + managerHTML(r) + '</div>' +
-      '<div class="danger" data-act="delbox" hidden><p>정말 지울까요? 되돌릴 수 없습니다.</p>' +
-        '<div class="row two"><button class="btn sm" type="button" data-act="delcancel">취소</button>' +
-        '<button class="btn sm del" type="button" data-act="delgo">삭제</button></div></div>' +
-      '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="delopen">지원서 삭제</button></div>' +
+      '<p class="msg' + (f && f.ok ? ' ok' : '') + '" data-act="card-msg">' + AP.esc(f ? f.text : '') + '</p>' +
+      (r.staffCode ? codeBoxHTML(r) : '') +
+      (st === 'pass' && !r.staffCode
+        ? '<div class="row" style="margin-top:6px"><button class="btn pri" type="button" data-act="iss-retry">사번 다시 발급</button></div>' +
+          '<p class="log">합격은 그대로 두고 사번만 다시 만듭니다. 직함을 골라 주세요.</p>'
+        : '') +
+      '<details class="more"><summary>자세히 — 면접·메모·메일 문구·삭제</summary>' +
+        '<dl class="kv">' +
+          '<div><dt>지역</dt><dd>' + AP.esc(r.area || '-') + '</dd></div>' +
+          '<div><dt>소개</dt><dd>' + AP.esc(r.intro || '-') + '</dd></div>' +
+          '<div><dt>접수</dt><dd>' + AP.esc(fullWhen(r.atMs)) + '</dd></div>' +
+          '<div><dt>1차 판정</dt><dd>' + decisionHTML(r) + '</dd></div>' +
+        '</dl>' +
+        '<div class="fld"><label for="iv-' + AP.esc(r._id) + '">면접 일정</label>' +
+          '<div class="row two"><input type="datetime-local" id="iv-' + AP.esc(r._id) + '" data-act="iv" value="' + AP.esc(dtLocal(r.interviewAt)) + '">' +
+          '<button class="btn sm" type="button" data-act="ivsave">일정 저장</button></div></div>' +
+        '<div class="fld"><label for="mm-' + AP.esc(r._id) + '">메모</label>' +
+          '<textarea id="mm-' + AP.esc(r._id) + '" data-act="memo" maxlength="1000" rows="2" placeholder="통화 내용·가능 시간">' + AP.esc(r.memo || '') + '</textarea>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-act="memosave">메모 저장</button></div></div>' +
+        '<div class="mailbox"><p class="t">메일 문구 (면접·보류 안내용)</p>' +
+          '<p class="log">사번 안내는 합격할 때 자동으로 나갑니다. 아래는 다른 안내를 보낼 때만 씁니다.</p>' +
+          '<div class="row two" style="margin-top:6px">' +
+            '<select data-act="mailkind" aria-label="메일 종류">' +
+              '<option value="interview">면접 안내</option><option value="hold">보류 안내</option><option value="pass">합격 안내</option>' +
+            '</select>' +
+            '<button class="btn sm" type="button" data-act="mailprev">문구 보기</button></div>' +
+          '<textarea data-act="mailtext" readonly placeholder="문구 보기를 누르면 여기에 나옵니다" aria-label="메일 문구"></textarea>' +
+          '<div class="mailacts">' +
+            '<button class="btn sm" type="button" data-act="mailopen"' + (hasMail ? '' : ' disabled title="이메일이 없습니다"') + '>메일 앱으로 열기</button>' +
+            '<button class="btn sm" type="button" data-act="mailcopy">문구 복사</button>' +
+            '<button class="btn sm full" type="button" data-act="maillog"' + (hasMail ? '' : ' disabled') + '>보냈다면 기록</button>' +
+          '</div>' +
+          '<p class="msg" data-act="mailmsg"></p>' + mailLogHTML(r) +
+        '</div>' +
+        '<div class="mailbox"><p class="t">이사님께 전달</p>' + managerHTML(r) + '</div>' +
+        '<div class="danger" data-act="delbox" hidden><p>정말 지울까요? 되돌릴 수 없습니다.</p>' +
+          '<div class="row two"><button class="btn sm" type="button" data-act="delcancel">취소</button>' +
+          '<button class="btn sm del" type="button" data-act="delgo">삭제</button></div></div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-act="delopen">지원서 삭제</button></div>' +
+      '</details>' +
     '</article>';
   }
+
   function rowOf(el) {
     var t = el.closest('[data-token]');
     return t ? t.getAttribute('data-token') : '';
@@ -439,6 +448,39 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
     return ok;
   }
 
+  /* 합격으로 바꾸는 그 동작에서 사번 발급까지 끝낸다(2026-12-01). 직함이 없으면 발급하지 않는다.
+     발급이 실패해도 승인 상태는 그대로 두고 카드에 '사번 다시 발급'을 남긴다. */
+  function approve(r, sel) {
+    var token = r._id, prev = r.status || 'new';
+    var tt = $('tt-' + token);
+    var title = String((tt && tt.value) || '').trim();
+    if (!title) {
+      if (sel) sel.value = prev;
+      flash(token, '직함을 골라 주세요. (팀장·이사·본부장)');
+      render();
+      return;
+    }
+    if (sel) sel.disabled = true;
+    AP.setStatus(token, 'pass').then(function () {
+      r.status = 'pass';
+      return AP.staffIssue(token, r, { title: title });
+    }).then(function (res) {
+      r.staffCode = res.code; r.empNo = res.code; r._staffTitle = title;
+      var line = res.code + (res.existing ? ' — 이미 있던 사번입니다' : ' 발급 완료');
+      flash(token, line + ' · 안내 메일 보내는 중…', true);
+      render();
+      return AP.staffNotify(res.code).then(function (m) {
+        if (m && m.ok) flash(token, line + (m.duplicate ? ' · 안내 메일은 이미 나갔습니다' : ' · 안내 메일 보냄') + (m.to ? ' (' + m.to + ')' : ''), true);
+        else flash(token, line + ' · 사번은 나왔지만 메일을 보내지 못했어요 — "안내 메일 다시 보내기"를 눌러 주세요' + (m && m.error ? ' (' + m.error + ')' : ''), false);
+        render();
+      });
+    })['catch'](function (e) {
+      r.status = 'pass';
+      flash(token, '사번 발급 실패 — ' + ((e && e.message) || '알 수 없는 오류') + '. 직함을 확인하고 "사번 다시 발급"을 눌러 주세요.');
+      render();
+    });
+  }
+
   function bind() {
     [].forEach.call($('tabs').querySelectorAll('button'), function (b) {
       b.onclick = function () { DATA.tab = b.getAttribute('data-tab'); render(); };
@@ -449,10 +491,28 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
       if (act === 'status') {
         el.onchange = function () {
           var r = find(token); if (!r) return;
+          if (el.value === 'pass') { approve(r, el); return; }
+          var prev = r.status || 'new';
           el.disabled = true;
           AP.setStatus(token, el.value).then(function () {
-            r.status = el.value; render();
-          }).catch(function (e) { el.disabled = false; alert('상태를 바꾸지 못했어요: ' + (e && e.message)); });
+            r.status = el.value;
+            flash(token, el.value === 'fail' ? '불합격으로 두었습니다 — 사번은 만들지 않습니다.'
+              : (el.value === 'hold' ? '보류로 두었습니다 — 사번은 만들지 않습니다.' : ''));
+            render();
+          }).catch(function (e) { el.disabled = false; el.value = prev; alert('상태를 바꾸지 못했어요: ' + (e && e.message)); });
+        };
+      } else if (act === 'iss-retry') {
+        el.onclick = function () { var r = find(token); if (r) approve(r, null); };
+      } else if (act === 'mail-again') {
+        el.onclick = function () {
+          var r = find(token); if (!r || !r.staffCode) return;
+          el.disabled = true; el.textContent = '보내는 중…';
+          AP.staffNotify(r.staffCode).then(function (m) {
+            if (m && m.ok) flash(token, m.duplicate ? ('안내 메일은 이미 나갔습니다' + (m.to ? ' (' + m.to + ')' : ''))
+              : ('안내 메일 보냄' + (m.to ? ' (' + m.to + ')' : '')), true);
+            else flash(token, '메일을 보내지 못했어요' + (m && m.error ? ' — ' + m.error : ''), false);
+            render();
+          });
         };
       } else if (act === 'ivsave') {
         el.onclick = function () {
@@ -520,27 +580,6 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
             setMsg(box, '기록을 남겼어요.', true);
           }).catch(function (e) { el.disabled = false; setMsg(box, '기록을 남기지 못했어요: ' + (e && e.message)); });
         };
-      } else if (act === 'iss-go') {
-        el.onclick = function () {
-          var r = find(token); if (!r) return;
-          var box = el.closest('.issue'); if (!box) return;
-          var sel = box.querySelector('[data-act="iss-title"]');
-          var tv = String((sel && sel.value) || 'staff|영업사원').split('|');
-          var code = (box.querySelector('[data-act="iss-code"]').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-          var emp = (box.querySelector('[data-act="iss-emp"]').value || '').trim().slice(0, 10);
-          var m = box.querySelector('[data-act="iss-msg"]');
-          if (!/^[A-Z0-9]{4,8}$/.test(code)) { msg(m, '영업 코드는 영문·숫자 4~8자로 적어 주세요.'); return; }
-          el.disabled = true; el.textContent = '발급 중…';
-          AP.staffIssue(token, r, { title: tv[1] || '영업사원', tier: tv[0] || 'staff', code: code, empNo: emp })
-            .then(function (res) {
-              r.status = 'pass'; r.staffCode = res.code; r.empNo = res.emp_no;
-              AP.staffNextSeq().then(function (n) { NEXT_NO = n; }).catch(function () {})
-                .then(function () { render(); });
-            })['catch'](function (e) {
-              el.disabled = false; el.textContent = '합격 처리하고 사번 발급';
-              msg(m, '발급하지 못했어요: ' + ((e && e.message) || '알 수 없는 오류'));
-            });
-        };
       } else if (act === 'copy-note' || act === 'copy-card' || act === 'copy-quote') {
         el.onclick = function () {
           var r = find(token); if (!r || !r.staffCode) return;
@@ -588,7 +627,6 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
       }
       DATA.rows = r.docs || [];
       render();
-      AP.staffNextSeq().then(function (n) { NEXT_NO = n; render(); }).catch(function () {});
     }).catch(function () {
       DATA.loading = false;
       $('count').textContent = '불러오지 못했어요.';

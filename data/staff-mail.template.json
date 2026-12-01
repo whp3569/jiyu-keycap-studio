@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-01",
+  "note": "사번 안내 메일 문구의 원본. {{name}} {{title}} {{code}} {{card}} {{quote}} {{addr}} {{sender}} {{phone}} 만 채워 넣는다. 사이트(assets/apply-store.js 의 STAFF_MAIL)와 창구(work/contract-mailer/Code.gs 의 STAFF_MAIL)가 같은 문구를 쓴다 — 문구를 고치면 이 파일과 그 두 곳을 함께 고친다. 과한 이모지·감탄 부호·기계적 목록은 쓰지 않는다.",
+  "subject": "[PARIS STUDIO] {{name}} 님 사번 안내 ({{code}})",
+  "body": "{{name}} 님, 안녕하세요.\nPARIS STUDIO {{sender}}입니다.\n\n사번이 나와 안내드립니다.\n\n  이름  {{name}}\n  직함  {{title}}\n  사번  {{code}}\n\n사원증과 명함은 아래 주소에서 바로 열립니다.\n{{card}}\n\n견적서에 사번({{code}})을 넣으면 가족·지인 할인이 자동으로 적용됩니다.\n{{quote}}\n\n회사 주소: {{addr}}\n문의는 이 메일에 회신해 주세요.\n\n{{sender}}\nPARIS STUDIO\n{{phone}}",
+  "example": {
+    "subject": "[PARIS STUDIO] 손문희 님 사번 안내 (SMHEE)",
+    "body": "손문희 님, 안녕하세요.\nPARIS STUDIO 박현욱입니다.\n\n사번이 나와 안내드립니다.\n\n  이름  손문희\n  직함  마케팅 기획이사\n  사번  SMHEE\n\n사원증과 명함은 아래 주소에서 바로 열립니다.\nhttps://whp3569.github.io/jiyu-keycap-studio/s/?c=SMHEE\n\n견적서에 사번(SMHEE)을 넣으면 가족·지인 할인이 자동으로 적용됩니다.\nhttps://whp3569.github.io/jiyu-keycap-studio/quote/?staff=SMHEE\n\n회사 주소: 서울 양천구 목동중앙북로 33-20, 1층 2호\n문의는 이 메일에 회신해 주세요.\n\n박현욱\nPARIS STUDIO\n010-8182-3375"
+  }
+}

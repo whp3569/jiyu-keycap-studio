@@ -595,8 +595,7 @@
     if (kind === 'pass') {
       var extra = '';
       if (app && app.staffCode) {
-        extra = '\n· 사번: ' + (app.empNo || '') + '\n' +
-          '· 영업 코드: ' + app.staffCode + '\n' +
+        extra = '\n· 사번: ' + app.staffCode + '\n' +
           '· 내 명함: ' + (location.origin + ROOT + 's/?c=' + encodeURIComponent(app.staffCode)) + '\n' +
           '· 견적서(내 명함 자동): ' + (location.origin + ROOT + 'quote/?staff=' + encodeURIComponent(app.staffCode)) + '\n';
       }
@@ -634,6 +633,37 @@
      승인 → 사번 발급 → 명함. 사번 코드는 문서 이름이기도 해서 명함 화면이
      staff/{CODE} 한 장만읽는다(목록은 막혀 있다). 폰토·빈 값은 규칙이 막는다. */
   function pad4(n) { return ('000' + Math.max(0, Number(n) || 0)).slice(-4); }
+  function pad3(n) { return ('00' + Math.max(0, Number(n) || 0)).slice(-3); }
+  /* 직함은 이 셋 중에서만 고른다(2026-12-01 사용자 확정). 직함이 코드 규칙과 할인 등급을 정한다. */
+  var ISSUE_TITLES = [
+    { title: '팀장', tier: 'leader' },
+    { title: '이사', tier: 'exec' },
+    { title: '본부장', tier: 'exec' }
+  ];
+  function issueTier(title) {
+    for (var i = 0; i < ISSUE_TITLES.length; i++) if (ISSUE_TITLES[i].title === title) return ISSUE_TITLES[i].tier;
+    return '';
+  }
+  /* 이름 → 이니셜 (성 1자 + 이름 음절 첫자). ㅇ 으로 시작하는 음절은 모음 첫 글자를 쓴다(이→I, 안→A). */
+  var CHO = ['G', 'K', 'N', 'D', 'T', 'R', 'M', 'B', 'P', 'S', 'S', '', 'J', 'J', 'CH', 'K', 'T', 'P', 'H'];
+  var VOW = ['A', 'E', 'YA', 'YE', 'EO', 'E', 'YEO', 'YE', 'O', 'WA', 'WAE', 'OE', 'YO', 'U', 'WEO', 'WE', 'WI', 'YU', 'EU', 'UI', 'I'];
+  function hangulInitial(ch) {
+    var c = ch.charCodeAt(0);
+    if (c < 0xAC00 || c > 0xD7A3) return '';
+    var i = c - 0xAC00;
+    var L = CHO[Math.floor(i / 588)];
+    return L || String(VOW[Math.floor((i % 588) / 28)] || '').charAt(0);
+  }
+  function initialsOf(name) {
+    var s = String(name || '').replace(/\s+/g, '');
+    var out = '';
+    for (var i = 0; i < s.length && out.length < 4; i++) {
+      var ch = s.charAt(i), L = hangulInitial(ch);
+      if (!L && /[A-Za-z]/.test(ch)) L = ch.toUpperCase();
+      out += L || '';
+    }
+    return out.replace(/[^A-Z]/g, '');
+  }
   function staffCodeFrom(phone, n) {
     var d = String(phone || '').replace(/[^0-9]/g, '');
     if (d.length < 4) d = '0000' + d;
@@ -672,20 +702,65 @@
   }
   function staffURL(code) { return location.origin + ROOT + 's/?c=' + encodeURIComponent(code); }
   function quoteURL(code) { return location.origin + ROOT + 'quote/?staff=' + encodeURIComponent(code); }
+  /* 이니셜 코드가 이미 있으면 뒤에 2, 3 … 을 붙인다. 내 문서(appToken 이 같음)면 그대로 쓴다. */
+  function freeCode(base, token) {
+    function step(k) {
+      var code = base + (k > 1 ? String(k) : '');
+      if (code.length > 8) return Promise.reject(new Error('이니셜 코드가 너무 깁니다.'));
+      return staffGet(code).then(function (d) {
+        if (!d || (token && String(d.appToken || '') === String(token))) return code;
+        return step(k + 1);
+      });
+    }
+    return step(1);
+  }
+  /* 일반 사원 코드 — P + 세 자리 순번(P003 …). 순번은 staffSeq.last 를 잇는다. */
+  function pCode(n, tries) {
+    var code = 'P' + pad3(n);
+    return staffGet(code).then(function (d) {
+      if (!d) return code;
+      if (tries > 5) return Promise.reject(new Error('사원 코드를 만들지 못했습니다.'));
+      return pCode(n + 1, tries + 1);
+    });
+  }
+  /* P 코드를 쓰면 다음 순번을 적어 둔다(이니셜 코드는 순번을 쓰지 않는다). */
+  function staffSeqNote(code, now) {
+    var m = /^P(\d{3,})$/.exec(String(code || ''));
+    if (!m) return Promise.resolve(null);
+    return patchDoc('staffSeq/seq', { schema: 1, last: Number(m[1]), updatedAt: now.toISOString() }, true).catch(function () { return null; });
+  }
   function staffIssue(token, app, opt) {
     opt = opt || {};
     if (!isOperator()) return Promise.reject(new Error('운영자만 발급할 수 있습니다.'));
     var name = String((app && app.name) || '').trim();
     if (!name) return Promise.reject(new Error('이름이 없는 지원서입니다.'));
+    var title = String(opt.title || '').trim().slice(0, 20);
+    var tier = issueTier(title) || (title && opt.tier ? String(opt.tier).slice(0, 20) : '');
+    if (!tier) return Promise.reject(new Error('직함을 골라 주세요. (팀장·이사·본부장)'));
     var phone = String(opt.phone || (app && app.phone) || '').trim();
-    var title = String(opt.title || '영업사원').slice(0, 20);
-    var tier = String(opt.tier || 'staff').slice(0, 20);
-    var seqP = opt.empNo ? Promise.resolve(opt.empNo) : staffNextSeq().then(function (n) { return 'PS-' + pad4(n); });
-    return Promise.all([seqP, opt.code ? Promise.resolve(String(opt.code).toUpperCase()) : staffFreeCode(phone)]).then(function (r) {
-      var emp = r[0], code = r[1];
+    /* 이미 사번이 있으면 새로 만들지 않는다 — 한 사람에게 두 번 발급하지 않는다. */
+    var mine = String((app && app.staffCode) || '').trim().toUpperCase();
+    if (mine) {
+      return staffGet(mine).then(function (d) {
+        if (d) return { ok: true, existing: true, code: d.code, staff: d, url: staffURL(d.code), quote: quoteURL(d.code) };
+        return issueNew(token, app, name, title, tier, phone, opt);
+      });
+    }
+    return issueNew(token, app, name, title, tier, phone, opt);
+  }
+  function issueNew(token, app, name, title, tier, phone, opt) {
+    var base = initialsOf(name);
+    var codeP;
+    if (opt.code) codeP = Promise.resolve(String(opt.code).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+    else if (base.length >= 2 && issueTier(title)) codeP = freeCode(base, token);
+    else codeP = staffNextSeq().then(function (n) {
+      if (n > 999) return Promise.reject(new Error('일반 사원 코드가 999번을 넘었습니다. 자리수를 늘릴지 정해 주세요.'));
+      return pCode(n, 1);
+    });
+    return codeP.then(function (code) {
       var now = new Date();
       var rec = {
-        schema: 1, code: code, emp_no: emp, name: name, title: title, tier: tier,
+        schema: 1, code: code, emp_no: code, name: name, title: title, tier: tier,
         photo: photoData((app && app.photo) || ''),
         phone: phone, email: String((app && app.email) || '').toLowerCase(),
         address: cfgAddr(), intro: '',
@@ -694,35 +769,93 @@
       };
       return staffGet(code).then(function (dup) {
         if (dup && !opt.overwrite) {
-          return { ok: true, existing: true, code: code, emp_no: dup.emp_no, staff: dup,
-            url: staffURL(code), quote: quoteURL(code) };
+          return { ok: true, existing: true, code: dup.code, staff: dup, url: staffURL(dup.code), quote: quoteURL(dup.code) };
         }
         return putDocAuth('staff/' + code, rec, true).then(function () {
-          var num = Number(String(emp).replace(/[^0-9]/g, '')) || 0;
-          if (!num) return null;
-          return patchDoc('staffSeq/seq', { schema: 1, last: num, updatedAt: now.toISOString() }, true).catch(function () { return null; });
+          return staffSeqNote(code, now);
         }).then(function () {
           return patchDoc('applications/' + encodeURIComponent(token),
-            { status: 'pass', staffCode: code, empNo: emp, staffAt: now.toISOString() }, true);
+            { status: 'pass', staffCode: code, empNo: code, staffAt: now.toISOString() }, true);
         }).then(function () {
-          return { ok: true, existing: false, code: code, emp_no: emp, staff: rec,
-            url: staffURL(code), quote: quoteURL(code) };
+          return { ok: true, existing: false, code: code, staff: rec, url: staffURL(code), quote: quoteURL(code) };
         });
       });
     });
   }
-  /* 지원자에게 보낼 합격 안내 — 사번·명함·견적서 주소까지 한 번에 */
+  /* ---------- 사번 안내 메일 ----------
+     문구 원본은 data/staff-mail.template.json. 창구(work/contract-mailer/Code.gs)도 같은 문구를 쓴다.
+     사이트는 문구를 미리 보여 주기만 하고, 실제 발송은 창구가 Firestore staff/{code} 의 주소로 한다. */
+  var STAFF_MAIL = {
+    subject: '[PARIS STUDIO] {{name}} 님 사번 안내 ({{code}})',
+    body: '{{name}} 님, 안녕하세요.\nPARIS STUDIO {{sender}}입니다.\n\n' +
+      '사번이 나와 안내드립니다.\n\n' +
+      '  이름  {{name}}\n  직함  {{title}}\n  사번  {{code}}\n\n' +
+      '사원증과 명함은 아래 주소에서 바로 열립니다.\n{{card}}\n\n' +
+      '견적서에 사번({{code}})을 넣으면 가족·지인 할인이 자동으로 적용됩니다.\n{{quote}}\n\n' +
+      '회사 주소: {{addr}}\n문의는 이 메일에 회신해 주세요.\n\n' +
+      '{{sender}}\nPARIS STUDIO\n{{phone}}'
+  };
+  function fillMail(t, v) {
+    return String(t).replace(/\{\{(\w+)\}\}/g, function (m, k) { return (v && v[k] != null) ? String(v[k]) : ''; });
+  }
+  function staffMail(code) {
+    return staffGet(code).then(function (s) {
+      if (!s) return null;
+      var v = {
+        name: s.name || '', title: s.title || '', code: s.code || '',
+        card: staffURL(s.code), quote: quoteURL(s.code),
+        addr: s.address || cfgAddr(), sender: '박현욱', phone: cfgPhone()
+      };
+      return { to: String(s.email || ''), subject: fillMail(STAFF_MAIL.subject, v), body: fillMail(STAFF_MAIL.body, v) };
+    });
+  }
+  function hmacHex(key, msg) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+    var e = new TextEncoder();
+    return crypto.subtle.importKey('raw', e.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, e.encode(msg)); })
+      .then(function (buf) { return hex(buf); })
+      .catch(function () { return ''; });
+  }
+  /* 창구에 사번 안내 메일을 부탁한다. 창구는 staff/{code} 의 주소로만 보낸다(임의 주소 발송 차단). */
+  function staffNotify(code) {
+    var c = String(code || '').trim().toUpperCase();
+    if (!c) return Promise.resolve({ ok: false, error: '사번이 없습니다.' });
+    return Promise.all([
+      loadJSON(ROOT + 'data/careers.config.json'),
+      loadJSON(ROOT + 'data/contract.config.json')
+    ]).then(function (arr) {
+      var cfg = arr[0] || {}, cc = arr[1] || {}, n = cfg.notify || {}, send = cc.send || {};
+      var key = send.key || '', endpoint = n.endpoint || send.endpoint || '';
+      if (!key || !endpoint) return { ok: false, error: '발송 창구 주소가 설정되어 있지 않습니다.' };
+      var at = new Date().toISOString();
+      return hmacHex(key, at + '|staff-notify||' + c).then(function (sig) {
+        if (!sig) return { ok: false, error: '서명을 만들지 못했습니다.' };
+        return fetch(endpoint, {
+          method: 'POST',
+          /* 서명 대상은 at|action|doc_no|token 넷 — 사번은 token 자리에 넣는다(창구 규격). */
+          body: JSON.stringify({ key: key, action: 'staff-notify', token: c, code: c, at: at, sig: sig })
+        }).then(function (res) {
+          return res.json().catch(function () { return null; });
+        }).then(function (j) {
+          if (!j) return { ok: false, error: '창구 응답을 읽지 못했습니다.' };
+          return j;
+        }).catch(function (e) {
+          return { ok: false, error: '발송 창구에 닿지 못했습니다. (' + ((e && e.message) || '') + ')' };
+        });
+      });
+    }).catch(function (e) {
+      return { ok: false, error: (e && e.message) || '발송 창구에 닿지 못했습니다.' };
+    });
+  }
+  /* 복사용 안내 문구 — 보낸 메일과 같은 문구 */
   function passNote(app, r) {
-    var name = String((app && app.name) || '지원자');
-    return name + ' 님, 안녕하세요. PARIS STUDIO입니다.\n\n' +
-      '함께해 주시기로 해서 기쁩니다. 사번과 명함이 바로 발급됐습니다.\n' +
-      '· 사번: ' + (r.emp_no || '') + '\n' +
-      '· 영업 코드: ' + (r.code || '') + '\n' +
-      '· 내 명함: ' + (r.url || '') + '\n' +
-      '· 견적서(내 명함 자동): ' + (r.quote || '') + '\n\n' +
-      '견적서를 보낼 때 위 주소로 열면 내 사번·명함이 그대로 들어가고, 카톡으로 보낼 때 명함도 같이 나갑니다.\n' +
-      '명함에 쓸 사진을 바꾸고 싶으시면 이 메일에 사진 한 장만 보내 주세요.\n\n' +
-      '문의: ' + cfgPhone() + '\nPARIS STUDIO';
+    var v = {
+      name: (app && app.name) || '', title: (r && r.title) || '', code: (r && r.code) || '',
+      card: (r && r.url) || '', quote: (r && r.quote) || '',
+      addr: (app && app.address) || cfgAddr(), sender: '박현욱', phone: cfgPhone()
+    };
+    return fillMail(STAFF_MAIL.body, v);
   }
 
   window.ParisApply = {
@@ -735,7 +868,8 @@
     save: save, get: get, list: list, mine: mine,
     staffGet: staffGet, staffNextSeq: staffNextSeq, staffFreeCode: staffFreeCode,
     staffIssue: staffIssue, staffURL: staffURL, quoteURL: quoteURL, passNote: passNote,
-    staffCodeFrom: staffCodeFrom,
+    staffCodeFrom: staffCodeFrom, initialsOf: initialsOf, issueTitles: ISSUE_TITLES,
+    staffMail: staffMail, staffNotify: staffNotify,
     setStatus: setStatus, setInterview: setInterview, setMemo: setMemo, logMail: logMail, remove: remove,
     mailFor: mailFor, mailToURL: mailToURL, fmtWhen: fmtWhen,
     statusURL: statusURL, reviewDays: reviewDays, cfgPhone: cfgPhone, cfgMail: cfgMail,

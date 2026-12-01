@@ -364,9 +364,10 @@ service cloud.firestore {
           'email', 'address', 'intro', 'active', 'valid', 'atMs', 'appToken', 'updatedAt'
         ])
         && d.schema == 1
-        && d.code is string && d.code.size() >= 4 && d.code.size() <= 8
+        /* v8 (2026-12-01) — 사번은 코드 하나. 이니셜 코드(KMS)는 3자도 흔해서 2자까지 받는다. */
+        && d.code is string && d.code.size() >= 2 && d.code.size() <= 8
         && d.code == d.code.upper()
-        && d.emp_no is string && d.emp_no.size() >= 4 && d.emp_no.size() <= 12
+        && d.emp_no is string && d.emp_no.size() >= 2 && d.emp_no.size() <= 12
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 20
         && d.tier is string && d.tier.size() <= 20

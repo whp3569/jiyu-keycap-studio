@@ -51,7 +51,7 @@
      info[]        {label, value} 회색 상자 안 줄
      memo          안내 글 (카드에서는 세 줄까지만, 넘으면 …)
      footerNote    꼬리 한 줄
-     badge         {name,title,emp_no,code,phone,photo} 발행자 명함
+     badge         {name,title,code,phone,photo} 발행자 명함 — 사번(code) 하나만 쓴다(2026-12-01)
      link          카톡 버튼이 열 주소
      message       카톡 글 템플릿 본문
      buttonTitle   카톡 버튼 이름 ('견적서 보기')
@@ -233,6 +233,8 @@
      카드 꼬리·A4 아래·PDF·/s/ 명함 저장이 같은 그림을 쓴다.
      기준: 과한 장식 없이 여백과 타이포 위계로, 포인트는 로즈 한 색만.
      (네이버·카카오 사원증처럼 흰 바탕 + 헤어라인 + 이름 크게 + 연락처 작게) */
+  function isLogoMark(path) { return /\.svg(\?|#|$)/i.test(String(path || '')); }
+
   function badgeCanvas(s, W, H) {
     W = Math.round(W || 900); H = Math.round(H || 470);
     var cv = document.createElement('canvas');
@@ -241,52 +243,36 @@
     var K = H / 470;                          /* 세로 기준으로 모든 치수를 맞춘다 */
     var M = Math.round(46 * K);
 
-    /* 바탕 — 아주 옅은 종이빛, 위에서 아래로만 살짝 */
-    var gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, '#FBF8F3');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#E7E1D8'; g.lineWidth = Math.max(1, 1.2 * K);
-    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, W - g.lineWidth, H - g.lineWidth);
-    /* 왼쪽 로즈 헤어라인 — 유일한 포인트 */
+    /* 바탕 — 흰 종이. 색은 로즈 한 곳(왼쪽 띠·워드마크 밑줄)에만. */
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#8F4162'; g.fillRect(0, 0, Math.max(4, Math.round(6 * K)), H);
 
     var right = W - M;
     var hasPhoto = !!(s && s._img);
-    /* 엠블럼 — 직원별 선화 초상(SH·HP). 없으면 로고 글자만. */
+    /* 마크 — 사번별 로고(SVG) 또는 초상 엠블럼(JPG). 없으면 워드마크만. */
     var markD = (s && s._mark) ? Math.round(78 * K) : 0;
     var photoW = hasPhoto ? Math.round(178 * K) : 0;
     var contentRight = hasPhoto ? right - photoW - Math.round(34 * K) : right;
 
-    /* 워드마크 — 로고(assets/logo-paris-serif.svg)와 같은 세리프 조판을 캔버스로 */
     var wmX = M;
     if (markD) {
-      var mr = markD / 2, mcx = M + mr, mcy = M - 2 * K + mr;
-      g.save();
-      g.beginPath(); g.arc(mcx, mcy, mr, 0, Math.PI * 2); g.clip();
-      g.fillStyle = '#FFFFFF'; g.fillRect(M, mcy - mr, markD, markD);
-      g.drawImage(s._mark, M, mcy - mr, markD, markD);
-      g.restore();
-      g.beginPath(); g.arc(mcx, mcy, mr, 0, Math.PI * 2);
-      g.strokeStyle = '#E2D8CE'; g.lineWidth = Math.max(1, 1.1 * K); g.stroke();
+      drawMark(g, s._mark, M, Math.round(44 * K), markD, !!(s && s._markLogo), K);
       wmX = M + markD + Math.round(18 * K);
     }
     var wmF = Math.max(13, Math.round(27 * K));
-    g.fillStyle = '#2A2027';
+    g.fillStyle = '#1C1720';
     g.font = '700 ' + wmF + 'px Georgia, "Times New Roman", serif';
     var wmW = spaced(g, 'PARIS STUDIO', wmX, M + wmF, Math.max(2, 6.5 * K));
     g.fillStyle = '#B4577A'; g.fillRect(wmX + 1, M + wmF + 7 * K, Math.max(18, 58 * K), Math.max(1, 1.2 * K));
     g.fillStyle = '#8F4162'; g.font = 'italic 400 ' + Math.max(9, Math.round(14 * K)) + 'px Georgia, serif';
     g.fillText('maison de café', wmX + wmW + 10 * K, M + wmF + 6 * K);
 
-    /* 오른쪽 위 — 사번 배지 */
+    /* 오른쪽 위 — 사번 코드는 선 없이 글자만 */
     var pillF = Math.max(9, Math.round(15 * K));
     g.font = '700 ' + pillF + 'px ' + FONT;
-    var pillTxt = (s && s.code) ? s.code : (s && s.emp_no) ? s.emp_no : 'PARIS';
-    var pillW = g.measureText(pillTxt).width + 26 * K;
-    g.strokeStyle = '#DCCFC6'; g.lineWidth = Math.max(1, 1.2 * K);
-    rr(g, H > W ? right - pillW : right - pillW, M - 3 * K, pillW, 30 * K, 999); g.stroke();
-    g.fillStyle = '#8F4162'; g.textAlign = 'center';
-    g.fillText(pillTxt, right - pillW / 2, M + 18 * K);
+    g.textAlign = 'right';
+    g.fillStyle = '#8F4162';
+    g.fillText((s && s.code) ? s.code : '', right, M + Math.round(15 * K));
     g.textAlign = 'left';
 
     /* 이름 · 직함 · 소속 */
@@ -300,13 +286,12 @@
 
     g.fillStyle = '#8F4162';
     g.font = '700 ' + roleF + 'px ' + FONT;
-    var role = (s && s.title) || '';
-    g.fillText(cut(g, role, contentRight - M), M, nameY + Math.round(roleF * 1.7));
+    g.fillText(cut(g, (s && s.title) || '', contentRight - M), M, nameY + Math.round(roleF * 1.7));
     g.fillStyle = '#7A7480';
     g.font = '400 ' + coF + 'px ' + FONT;
     g.fillText(cut(g, 'PARIS STUDIO · 파리(PARIS)', contentRight - M), M, nameY + Math.round(roleF * 1.7 + coF * 2));
 
-    /* 사진 — 있으면 오른쪽 위에 조용히 */
+    /* 사진 — 테두리 없이. 사진 바탕이 아주 옅은 회색이라 흰 카드에서 조용히 구분된다. */
     if (hasPhoto) {
       var ph = Math.round(232 * K), pw = Math.round(photoW), px = right - pw, py = Math.round(96 * K);
       rr(g, px, py, pw, ph, Math.round(8 * K)); g.save(); g.clip();
@@ -315,20 +300,18 @@
       else { sw = s._img.width; sh = sw / r2; sx = 0; sy = (s._img.height - sh) * 0.16; }
       g.drawImage(s._img, sx, sy, sw, sh, px, py, pw, ph);
       g.restore();
-      g.strokeStyle = '#E7E1D8'; g.lineWidth = Math.max(1, 1.2 * K);
-      rr(g, px, py, pw, ph, Math.round(8 * K)); g.stroke();
     } else {
       /* 사진이 없을 때 — 큰 세리프 P 를 아주 옅게. 빈 칸이 아니라 여백으로 보이게 */
-      g.fillStyle = '#F3EEE6';
+      g.fillStyle = '#F4F3F1';
       g.font = '700 ' + Math.round(210 * K) + 'px Georgia, "Times New Roman", serif';
       g.textAlign = 'right';
       g.fillText('P', right, H * 0.62);
       g.textAlign = 'left';
     }
 
-    /* 아래 — 헤어라인, 연락처 */
+    /* 아래 — 헤어라인 하나, 연락처 */
     var lineY = H - Math.round(112 * K);
-    g.fillStyle = '#EDE7DE'; g.fillRect(M, lineY, W - M * 2, Math.max(1, 1.2 * K));
+    g.fillStyle = '#EDEAE4'; g.fillRect(M, lineY, W - M * 2, Math.max(1, 1.2 * K));
     var metaF = Math.max(9, Math.round(14 * K));
     var smallF = Math.max(8, Math.round(12 * K));
     var y1 = lineY + Math.round(34 * K);
@@ -339,13 +322,25 @@
       g.fillText(cut(g, s.email, W * 0.46), M + Math.round(W * 0.30), y1);
     }
     g.fillStyle = '#8F4162'; g.textAlign = 'right'; g.font = '700 ' + smallF + 'px ' + FONT;
-    var tag = [];
-    if (s && s.emp_no) tag.push('사번 ' + s.emp_no);
-    g.fillText(tag.join(' · '), right, y1);
+    g.fillText((s && s.code) ? s.code : '', right, y1);
     g.textAlign = 'left';
     g.fillStyle = '#7A7480'; g.font = '400 ' + smallF + 'px ' + FONT;
     g.fillText(cut(g, (s && s.address) || '서울 양천구 목동중앙북로 33-20, 1층 2호', W - M * 2), M, lineY + Math.round(64 * K));
     return cv;
+  }
+
+  /* 마크 한 칸 — SVG 로고는 그대로(자체 테두리·여백 포함), 초상 JPG 는 원형으로 잘라
+     흰 바탕 + 가는 테두리를 둘러 명함의 다른 요소와 톤을 맞춘다. */
+  function drawMark(g, img, x, y, d, isLogo, K) {
+    if (isLogo) { g.drawImage(img, x, y, d, d); return; }
+    var r = d / 2, cx = x + r, cy = y + r;
+    g.save();
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+    g.fillStyle = '#FFFFFF'; g.fillRect(x, y, d, d);
+    g.drawImage(img, x, y, d, d);
+    g.restore();
+    g.beginPath(); g.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+    g.strokeStyle = '#E2D8CE'; g.lineWidth = Math.max(1, 1.1 * (K || 1)); g.stroke();
   }
 
   function prettyPhone(s) {
@@ -406,8 +401,7 @@
       g.fillText(cut(g, b.title || '', 400), bx, rowY + 56);
       setFont(g, 14, 400, DIM);
       var bits = [];
-      if (b.emp_no) bits.push('사번 ' + b.emp_no);
-      if (b.code) bits.push(b.code);
+      if (b.code || b.emp_no) bits.push('사번 ' + (b.code || b.emp_no));
       g.fillText(cut(g, bits.join(' · '), 400), bx, rowY + 78);
       if (b.phone) {
         setFont(g, 17, 700, INK); g.textAlign = 'right';
@@ -663,8 +657,7 @@
     if (d.badge) {
       var b1 = d.badge, tag = [];
       if (b1.name) tag.push(b1.name + (b1.title ? ' ' + b1.title : ''));
-      if (b1.emp_no) tag.push('사번 ' + b1.emp_no);
-      if (b1.code) tag.push(b1.code);
+      if (b1.code || b1.emp_no) tag.push('사번 ' + (b1.code || b1.emp_no));
       if (b1.phone) tag.push(prettyPhone(b1.phone));
       setFont(g, 11, 400, '#5b6270');
       g.fillText(cut(g, '발행자  ' + tag.join(' · '), CW), M, A4_H - 118);
@@ -684,7 +677,7 @@
       var biw = CW, bih = biw * (470 / 900);
       if (fy - 40 - bih > y + 10) {
         setFont(g, 9.5, 400, DIM);
-        g.fillText('발행자 명함 — 이 견적서는 사번 ' + ((d.badge.emp_no || '') + (d.badge.code ? '·' + d.badge.code : '')) + ' 로 발행했습니다.',
+        g.fillText('발행자 명함 — 이 견적서는 사번 ' + (d.badge.code || d.badge.emp_no || '') + ' 로 발행했습니다.',
           M, fy - 26 - bih - 10);
         g.drawImage(bc, M, fy - 24 - bih, biw, bih);
         g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(M, fy - 24 - bih, biw, bih);
@@ -700,6 +693,7 @@
       var b = Object.assign({}, d.badge);
       if (b.photo && !b._img) b._img = await loadImage(b.photo, true);
       if (b.mark && !b._mark) b._mark = await loadImage(b.mark, false);
+      b._markLogo = isLogoMark(b.mark);
       d.badge = b;
     }
     return d;
@@ -740,6 +734,7 @@
       var s = Object.assign({}, staff || {});
       if (s.photo && !s._img) s._img = await loadImage(s.photo, true);
       if (s.mark && !s._mark) s._mark = await loadImage(s.mark, false);
+      s._markLogo = isLogoMark(s.mark);
       return blobOf(badgeCanvas(s, BADGE_W, BADGE_H), 'image/jpeg', 0.94);
     },
     badgeDataUrl: function (staff, w, h) {
@@ -749,6 +744,12 @@
         try { img.src = s.photo; } catch (e) {}
         if (img.complete && img.naturalWidth) s._img = img;
       }
+      if (s.mark && !s._mark) {
+        var mk = new Image(); mk.crossOrigin = 'anonymous';
+        try { mk.src = s.mark; } catch (e) {}
+        if (mk.complete && mk.naturalWidth) s._mark = mk;
+      }
+      s._markLogo = isLogoMark(s.mark);
       return dataUrlOf(badgeCanvas(s, w || 1200, h || 240));
     },
     cutA4: function (blob) {           /* A4 그림을 3:4 안에 통째로 넣는다(자르지 않음) */
@@ -1072,7 +1073,7 @@
               var w = o.width || Math.round(CARD_W * CARD_SCALE), h = o.height || Math.round(CARD_H * CARD_SCALE);
               root.__lastKakaoImg = { url: o.url, width: w, height: h };
               sendFeed(o, w, h, p);
-              msg(p.badge ? '견적서를 보냅니다. 보낼 분을 고르세요. 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : '카카오톡에서 보낼 분을 고르세요.', 9000); return;
+              msg((p.docTitle || '문서') + '를 보냅니다. 보낼 분을 고르세요.' + (p.badge && p.docTitle !== '명함' ? ' 명함은 ‘명함 보내기’로 따로 보낼 수 있어요.' : ''), 9000); return;
             } catch (e) {
               try { sendText(p); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e2) {}
             }

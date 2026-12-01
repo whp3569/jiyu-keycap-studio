@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF4EA">
+<meta name="theme-color" content="#FAFAFA">
 <title>내 지원 확인 · PARIS STUDIO</title>
 <link rel="icon" href="../../icons/favicon-32.png">
 <link rel="stylesheet" href="../../assets/fonts.css">
 <link rel="stylesheet" href="../../assets/shell.css">
 <style>
-:root{--ap-cream:#FBF4EA;--ap-paper:#FFFDF8;--ap-rose:#B4577A;--ap-deep:#8F4162;--ap-ink:#33242C;
+:root{--ap-cream:#FAFAFA;--ap-paper:#FFFFFF;--ap-rose:#B4577A;--ap-deep:#8F4162;--ap-ink:#33242C;
   --ap-ink2:#4A3A44;--ap-dim:#7A6470;--ap-line:rgba(180,87,122,.18);--ap-line2:rgba(180,87,122,.32);
   --ap-disp:"Jua",-apple-system,sans-serif;
   --ap-body:"NanumGothic","Nanum Gothic",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none !important}
 body{margin:0;background:var(--ap-cream);color:var(--ap-ink);font-family:var(--ap-body);font-size:15px;line-height:1.7;
   letter-spacing:-.2px;word-break:keep-all;-webkit-text-size-adjust:100%;
-  background-image:radial-gradient(720px 420px at 88% -10%, rgba(255,236,214,.7), transparent 62%)}
+}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
 .top{display:flex;align-items:center;gap:8px;min-height:56px;font-size:12px;font-weight:800;color:var(--ap-deep)}
@@ -128,7 +128,7 @@ p{margin:0}
     <div class="issued" id="issued" hidden>
       <p class="t">사번이 나왔습니다</p>
       <p class="no" id="issNo"></p>
-      <p class="sub" id="issNote" style="font-size:12px;margin-top:6px">이 사번으로 견적서를 발행하면 명함이 자동으로 들어갑니다.</p>
+      <p class="sub" id="issNote" style="font-size:12px;margin-top:6px">이 사번을 견적서에 넣으면 명함과 할인이 자동으로 들어갑니다.</p>
       <div class="acts2" style="margin-top:10px">
         <a class="btn pri" id="issCard" href="#" target="_blank" rel="noopener">내 명함 보기</a>
         <a class="btn" id="issQuote" href="#" target="_blank" rel="noopener">견적서에 명함 넣기</a>
@@ -205,10 +205,7 @@ p{margin:0}
       $('issued').hidden = false;
       var no = $('issNo');
       no.textContent = '';
-      no.appendChild(document.createTextNode(d.empNo || ''));
-      var sm = document.createElement('small');
-      sm.textContent = d.staffCode;
-      no.appendChild(sm);
+      no.appendChild(document.createTextNode(d.staffCode || d.empNo || ''));
       $('issCard').href = '../../s/?c=' + encodeURIComponent(d.staffCode);
       $('issQuote').href = '../../quote/?staff=' + encodeURIComponent(d.staffCode);
     } else {
