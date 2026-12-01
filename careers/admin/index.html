@@ -51,6 +51,21 @@ p{margin:0}
 .gbtn.busy .spin{display:inline-block}
 .gbtn.busy .gm{display:none}
 @keyframes pgs{to{transform:rotate(360deg)}}
+/* 로그인 — 카톡 인앱에서도 되는 이메일·비밀번호(2026-12-01) */
+#pwBox .fld label{font-size:12px;font-weight:800;color:#6B5A76;margin-bottom:5px}
+#pwEmail,#pwPass{font-size:16px;min-height:48px;background:#fff;padding:0 12px;border:1px solid #E7DAD2;
+  border-radius:8px;color:var(--ap-ink);width:100%;font-family:inherit;-webkit-appearance:none;appearance:none}
+#pwEmail:focus,#pwPass:focus{outline:2px solid rgba(180,87,122,.45);outline-offset:1px;border-color:var(--ap-line2)}
+.orline{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--ap-dim);font-size:11.5px;font-weight:700}
+.orline:before,.orline:after{content:"";flex:1;height:1px;background:var(--ap-line)}
+.linkish{background:none;border:0;padding:6px 2px;min-height:40px;font:inherit;font-size:12.5px;font-weight:800;
+  color:var(--ap-deep);text-decoration:underline;cursor:pointer}
+.safariNote{margin-top:14px;border-top:1px solid var(--ap-line);padding-top:10px;font-size:12px;color:var(--ap-dim)}
+.safariNote summary{min-height:40px;display:flex;align-items:center;font-weight:800;color:#6B5A76;cursor:pointer;list-style:none}
+.safariNote summary::-webkit-details-marker{display:none}
+.safariNote summary:before{content:"＋";margin-right:6px;font-weight:800;color:var(--ap-deep)}
+.safariNote[open] summary:before{content:"－"}
+.safariNote p{margin-top:6px;line-height:1.7}
 .wide{width:100%}
 input[type=email],input[type=search],input[type=datetime-local],select,textarea{font:inherit;font-size:14px;color:var(--ap-ink);
   border:1px solid #E7DAD2;border-radius:8px;background:#FFFDF8;padding:0 12px;min-height:44px;width:100%}
@@ -135,14 +150,39 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
 
   <div id="login" class="card" hidden>
     <h1>지원서 관리</h1>
-    <p class="sub" style="margin-bottom:14px">운영자 구글 계정(whp3569@gmail.com)으로 로그인해 주세요.</p>
+    <p class="sub" id="loginSub" style="margin-bottom:14px">운영자 계정으로 들어와 주세요.</p>
+
+    <!-- 카톡 안에서도 되는 길 — 이메일·비밀번호(팝업·리디렉션 없음) -->
+    <div id="pwBox">
+      <div class="fld">
+        <label for="pwEmail">이메일</label>
+        <input id="pwEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="운영자 이메일">
+      </div>
+      <div class="fld">
+        <label for="pwPass">비밀번호</label>
+        <input id="pwPass" type="password" autocomplete="current-password" placeholder="비밀번호">
+      </div>
+      <button class="btn pri wide" type="button" id="pwGo" style="margin-top:12px">들어가기</button>
+      <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+      <p class="sub" style="font-size:12px;margin-top:2px">한 번 들어가면 이 카톡 창에서는 다시 묻지 않아요. 비밀번호는 저장하지 않습니다.</p>
+      <p style="margin-top:10px"><button class="linkish" type="button" id="pwForgot">비밀번호를 잊었어요 — 메일로 새로 정하기</button></p>
+    </div>
+
+    <div class="orline" id="orLine"><span>또는</span></div>
+    <div id="otherBox">
     <button class="gbtn" type="button" id="google">
       <span class="gm" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
       <span class="spin" aria-hidden="true"></span>
       <span id="gbLabel">Google로 계속하기</span>
     </button>
     <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
-    <p class="sub" style="font-size:12px;margin-top:6px">이메일 링크는 오늘 발송 한도에 걸릴 수 있어, 구글 계정 창으로 바로 들어갑니다.</p>
+    <p class="sub" style="font-size:12px;margin-top:6px" id="googleHint">구글 계정 창으로 들어갑니다. 사파리·크롬에서는 이 길이 가장 빠릅니다.</p>
+    </div>
+
+    <details id="safariNote" class="safariNote">
+      <summary>카톡 안에서 구글 계정으로 들어가야 할 때</summary>
+      <p>구글은 카톡 안 창(임베디드 브라우저)에서의 구글 로그인을 막습니다. 어쩔 수 없이 구글로 들어가야 하면 오른쪽 위 <b>∨(메뉴) → ‘Safari로 열기’</b>로 이 화면을 연 뒤 구글 단추를 눌러 주세요. 보통은 위의 이메일·비밀번호로 카톡 안에서 끝납니다.</p>
+    </details>
   </div>
 
   <div id="denied" class="card" hidden>
@@ -175,7 +215,7 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
 
   <p class="foot">PARIS STUDIO · <a href="../../privacy/">개인정보처리방침</a> · <a href="../">지원서 화면</a></p>
 </div>
-<script src="../../assets/apply-store.js?v=1.5"></script>
+<script src="../../assets/apply-store.js?v=1.6"></script>
 <script src="../../assets/careers-decision.js"></script>
 <script>
 (function () {
@@ -581,9 +621,74 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
     load();
   }
 
+  /* ── 카톡 인앱에서도 되는 로그인 (2026-12-01) ────────────────────────────
+     카톡·인스타 같은 앱 안 창에서는 구글 인증 화면이 정책상 막힌다(disallowed_useragent).
+     팝업도 뜨지 않는다. 그래서 앱 안에서는 이메일·비밀번호를 첫 화면에 두고,
+     구글 단추는 일반 브라우저에서만 첫 화면에 올린다. 'Safari로 열기'는 접힌 안내로만.
+     비밀번호는 이 화면 밖으로 나가지 않는다(서버로만 가고 저장하지 않음). */
+  var OPLABEL = '운영자 이메일로 들어와 주세요.';
+  function arrangeLogin() {
+    var inApp = AP.auth.isInApp();
+    try { $('pwEmail').value = $('pwEmail').value || OP; } catch (e) {}
+    if (!inApp) {
+      /* 일반 브라우저: 구글 단추를 맨 위로 — 이메일·비밀번호는 '또는' 아래 */
+      try { $('login').insertBefore($('orLine'), $('pwBox')); $('login').insertBefore($('otherBox'), $('orLine')); } catch (e) {}
+    }
+    if (inApp) {
+      /* 앱 안: 비밀번호 길을 맨 위에, 구글은 '또는' 아래에 두되 앱 안에서는 안 된다고 알린다 */
+      $('loginSub').textContent = OPLABEL;
+      $('safariNote').hidden = false;
+      $('googleHint').textContent = '앱 안 창에서는 구글 로그인이 막혀 있어요. 여기서는 위의 이메일·비밀번호를 눌러 주세요.';
+    } else {
+      /* 일반 브라우저: 구글 먼저, 이메일·비밀번호는 '또는' 아래(둘 다 첫 화면) */
+      $('loginSub').textContent = '운영자 계정으로 들어와 주세요.';
+      $('safariNote').hidden = true;
+    }
+  }
+  async function doPasswordLogin() {
+    var b = $('pwGo'), em = String($('pwEmail').value || '').trim(), pw = String($('pwPass').value || '');
+    if (b.disabled) return;
+    if (!em || !pw) { msg($('pwMsg'), '이메일과 비밀번호를 둘 다 넣어 주세요.'); return; }
+    b.disabled = true; b.textContent = '들어가는 중…'; msg($('pwMsg'), '');
+    try {
+      await AP.auth.signInPassword(em, pw);
+      $('pwPass').value = '';
+      var u = AP.auth.user();
+      if (!u) { msg($('pwMsg'), '로그인을 마치지 못했어요. 다시 눌러 주세요.'); return; }
+      await AP.auth.refresh().catch(function () { return null; });
+      enter(AP.auth.user() || u);
+    } catch (e) {
+      msg($('pwMsg'), (e && e.message) || '로그인을 마치지 못했어요.');
+    } finally {
+      b.disabled = false; b.textContent = '들어가기';
+    }
+  }
+  $('pwGo').addEventListener('click', doPasswordLogin);
+  $('pwPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doPasswordLogin(); } });
+  $('pwEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pwPass').focus(); } });
+  $('pwForgot').addEventListener('click', async function () {
+    var em = String($('pwEmail').value || '').trim() || OP;
+    var b = $('pwForgot');
+    if (b.disabled) return;
+    b.disabled = true; msg($('pwMsg'), '');
+    try {
+      await AP.auth.sendPasswordReset(em);
+      msg($('pwMsg'), em + ' 로 재설정 메일을 보냈어요. 메일의 링크로 새 비밀번호를 정한 뒤, 여기로 돌아와 넣어 주세요.', true);
+    } catch (e) {
+      msg($('pwMsg'), (e && e.message) || '메일을 보내지 못했어요.');
+    } finally {
+      b.disabled = false;
+    }
+  });
+
   $('google').addEventListener('click', async function () {
     var b = $('google');
     if (b.disabled) return;
+    /* 카톡 안 창에서는 구글 인증 화면이 정책상 막힌다 — 돌려도 안 되니 그 자리에서 알려 준다 */
+    if (AP.auth.isInApp()) {
+      msg($('authMsg'), '카톡 안 창에서는 구글 로그인이 막혀 있어요. 위의 이메일·비밀번호로 들어와 주세요.');
+      return;
+    }
     b.disabled = true; b.classList.add('busy');
     $('gbLabel').textContent = '구글 창을 여는 중이에요…';
     msg($('authMsg'), '');
@@ -615,7 +720,8 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
   (async function () {
     show('loading');
     await AP.init();
-    AP.auth.preload();                       /* 구글 SDK 미리 받아 둔다 — 누르면 바로 창 */
+    arrangeLogin();
+    if (!AP.auth.isInApp()) AP.auth.preload();   /* 구글 SDK 미리 받아 둔다 — 일반 브라우저에서만 */
     AP.auth.onChange(function (u) { if (u && $('panel').hidden) enter(u); });
     var u0 = AP.auth.user();
     if (!u0) { show('login'); return; }

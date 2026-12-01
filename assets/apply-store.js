@@ -262,6 +262,55 @@
       });
     });
   }
+  /* ---------- 이메일·비밀번호 (2026-12-01) ----------
+     카카오톡 인앱 브라우저에서는 구글 로그인 창이 아예 막힌다(구글 정책: 임베디드 웹뷰 금지).
+     이메일·비밀번호는 팝업·리디렉션이 없어 웹뷰에서도 그대로 된다 — 운영자 화면의 기본 수단.
+     비밀번호는 이 함수 안에서 Firebase 로만 넘기고 저장·기록하지 않는다. */
+  function loginError(msg) {
+    var m = String(msg || '');
+    if (/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS|MISSING_PASSWORD|INVALID_EMAIL/.test(m)) return '이메일이나 비밀번호가 맞지 않아요.';
+    if (/TOO_MANY_ATTEMPTS/.test(m)) return '시도가 너무 많아요. 잠시 뒤 다시 해 주세요.';
+    if (/USER_DISABLED/.test(m)) return '이 계정은 지금 잠겨 있어요.';
+    if (/PASSWORD_LOGIN_DISABLED|OPERATION_NOT_ALLOWED/.test(m)) return '이메일·비밀번호 로그인이 아직 꺼져 있어요.';
+    if (/RESET_PASSWORD_EXCEED_LIMIT/.test(m)) return '오늘은 재설정 메일을 더 보낼 수 없어요. 내일 다시 해 주세요.';
+    if (/UNAUTHORIZED_DOMAIN|UNAUTHORIZED_CONTINUE/.test(m)) return '지금 주소에서는 재설정 메일을 보낼 수 없어요.';
+    if (/NETWORK|Failed to fetch|timeout/i.test(m)) return '인터넷 연결을 확인해 주세요.';
+    return '로그인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  }
+  function signInPassword(email, pw) {
+    return init().then(function () {
+      if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+      return fetch(itURL('signInWithPassword'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: String(email || '').trim(), password: String(pw || ''), returnSecureToken: true })
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (j) {
+        if (!res.ok || !j || !j.idToken) throw new Error(loginError((j && j.error && j.error.message) || ('HTTP ' + res.status)));
+        writeAuth({ kind: 'password', uid: j.localId || '', email: String(j.email || email).toLowerCase(),
+          idToken: j.idToken, refreshToken: j.refreshToken || '',
+          exp: Date.now() + (Number(j.expiresIn) || 3600) * 1000 });
+        fireAuth();
+        return STORE.user;
+      });
+    });
+  }
+  function sendPasswordReset(email) {
+    return init().then(function () {
+      if (!STORE.fb) throw new Error('로그인 연결이 아직 없어요.');
+      return fetch(itURL('sendOobCode'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: String(email || '').trim(),
+          continueUrl: location.origin + ROOT + 'careers/admin/' })
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (j) {
+        if (!res.ok) throw new Error(loginError((j && j.error && j.error.message) || ('HTTP ' + res.status)));
+        return j && j.email ? String(j.email) : String(email || '');
+      });
+    });
+  }
+
   function refresh() {
     var u = STORE.user;
     if (!u) return Promise.resolve(null);
@@ -681,7 +730,8 @@
     STATUS: STATUS, MAIL_KIND: MAIL_KIND,
     statusLabel: statusLabel, statusPlan: statusPlan,
     auth: { sendLink: sendLink, completeLink: completeLink, logout: logout, user: user, refresh: refresh, isOperator: isOperator, authError: authError,
-      signInGoogle: signInGoogle, preload: preload, onChange: onChange },
+      signInGoogle: signInGoogle, preload: preload, onChange: onChange,
+      signInPassword: signInPassword, sendPasswordReset: sendPasswordReset, loginError: loginError, isInApp: isInApp },
     save: save, get: get, list: list, mine: mine,
     staffGet: staffGet, staffNextSeq: staffNextSeq, staffFreeCode: staffFreeCode,
     staffIssue: staffIssue, staffURL: staffURL, quoteURL: quoteURL, passNote: passNote,
