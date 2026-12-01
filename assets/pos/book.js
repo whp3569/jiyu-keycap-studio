@@ -96,6 +96,45 @@ function msOfTrade(t) {
   return ((Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3] || 0)) * 1000;
 }
 
+/* ── 2-b. 1분봉 → 가격대별 체결 물량 (야후 대체 경로) ─────────
+ *
+ * 나스닥이 체결 내역을 안 줄 때(휴장·데이마켓)는 야후 1분봉만 남는다.
+ * 봉 하나에는 그 1분 동안 체결된 수량(v)과 그 분의 **마지막 체결가(c)** 만 있다.
+ * 그래서 봉의 종가를 그 봉의 가격으로 보고 묶는다 — 같은 1분 안에서 가격이 여러 번
+ * 바뀐 경우는 한 가격대로 모이므로 **근사값**이다(0·지어낸 값은 만들지 않는다).
+ *
+ * bucketsFromBars(bars, opts) → bucketTrades 와 같은 모양 + { barsN, from, to, approx:'close' }
+ *   bars: [{ t: 초(또는 ms), v: 거래량, c: 종가 }]  ← 프록시 yahoo.bars
+ *   opts.price : 기준선(현재가). 눈금(tick)을 정하는 데만 쓴다. 없으면 마지막 봉 종가.
+ *   opts.windowMin : 마지막 몇 분만 볼지(없으면 받은 봉 전부)
+ * 값을 못 받으면 0으로 채우지 않고 { empty:true, levels:[] } 를 돌려준다.
+ */
+export function bucketsFromBars(bars, opts) {
+  const o = opts || {};
+  const list = (Array.isArray(bars) ? bars : []).filter((b) => {
+    if (!b) return false;
+    const v = Number(b.v), c = Number(b.c);
+    return isFinite(v) && v > 0 && isFinite(c) && c > 0;
+  });
+  if (!list.length) return { empty: true, levels: [], total: 0, barsN: 0, from: null, to: null, approx: 'close' };
+  const last = list[list.length - 1];
+  const price = Number(o.price) > 0 ? Number(o.price) : Number(last.c);
+  /* 봉 시각 t 는 초(1796049000)로 온다. ms 로 넘겨 창(windowMin) 계산이 맞게 한다. */
+  const trades = list.map((b) => {
+    const sec = Number(b.t);
+    const ms = (isFinite(sec) && sec > 0) ? (sec > 1e11 ? sec : sec * 1000) : null;
+    return { p: Number(b.c), sz: Number(b.v), tms: ms };
+  });
+  const hasWin = o.windowMin != null && o.windowMin !== '';
+  const r = bucketTrades(trades, price, hasWin ? { windowMin: o.windowMin } : {});
+  return Object.assign({}, r, {
+    barsN: list.length,
+    from: isFinite(Number(list[0].t)) ? (Number(list[0].t) > 1e11 ? Number(list[0].t) : Number(list[0].t) * 1000) : null,
+    to: isFinite(Number(last.t)) ? (Number(last.t) > 1e11 ? Number(last.t) : Number(last.t) * 1000) : null,
+    approx: 'close',
+  });
+}
+
 /* ── 3. 자동 측정 임계값 ─────────────────────────────────────
  *
  * 목적: "몇 주 이상이면 세력일 가능성이 높다"의 그 '몇 주'를 종목마다 자동으로 정한다.

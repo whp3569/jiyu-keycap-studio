@@ -163,6 +163,15 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .posbox button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:10px;background:#EAECF0;
   color:#14181F;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
 .posbox button:disabled{opacity:.55}
+/* 맨 아래 입력 칸 모음 — 기준가·매수단가를 한 상자에(2026-12-01 14:28 사장님 지시).
+   칸·저장 버튼은 그대로 쓰고 상자만 싸준다. */
+.inbox{margin:14px 0 2px;padding:10px;border:1px solid #D5DCE6;border-radius:14px;background:#F8FAFC}
+.inbox-h{font-size:10.5px;color:#98A2B3;font-weight:800;margin:0 0 7px;letter-spacing:-.2px}
+.inbox .refbox{border:0;background:transparent;padding:0;margin:0 0 6px}
+.inbox .posbox{margin:8px 0 0}
+.inbox .posbox input{background:#fff}
+/* 물량 블록 아래 한 줄 — 어느 세션 값인지(야후 대체값)·근거를 굵게 구분한다 */
+#lotsnote b{color:#5A6472;font-weight:800}
 #pnl.up{color:var(--up)}#pnl.dn{color:var(--down)}#pnl:empty{display:none}
 .mnote{font-size:11.5px;color:#0E9384;margin:6px 0 0}
 /* 기준가 직접 입력 — 큰 숫자 바로 아래, 늘 보이는 자리(2026-12-01 사장님 지시: RETO 기준가를 직접 넣기 쉽게).
@@ -397,16 +406,8 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <p class="pbline hide" id="pbline"></p>
     <p class="sub" id="sub">불러오는 중</p>
 
-    <!-- 기준가 직접 입력 — 큰 숫자 바로 아래, 스크롤 없이 보이는 자리(2026-12-01 사장님 지시: RETO 기준가를 쉽게).
-         값을 넣고 저장(엔터) 한 번이면 끝난다. 아래 한 줄이 지금 기준가가 무엇으로 계산됐는지 밝힌다. -->
-    <div class="refbox" id="refbox">
-      <label for="refin">기준가</label>
-      <input id="refin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="직접 넣기">
-      <button id="refsave" type="button">저장</button>
-    </div>
+    <!-- 큰 숫자 바로 아래에는 근거 한 줄만 — 기준가 입력 칸은 맨 아래 입력 모음으로 옮겼다(2026-12-01 14:28 사장님 지시). -->
     <p class="refhint" id="refhint"></p>
-    <p class="note hide" id="refmsg"></p>
-    <button id="auto" class="auto hide" type="button">계산값으로 되돌리기</button>
 
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
@@ -420,14 +421,6 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <div class="cell"><p class="k" id="buyk">매수단가</p><p class="v" id="buyv">—</p></div>
     </div>
 
-    <div class="posbox">
-      <label for="buyin">매수단가</label>
-      <input id="buyin" type="text" inputmode="decimal" autocomplete="off" placeholder="단가">
-      <label for="shin">수량</label>
-      <input id="shin" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-      <button id="possave" type="button">저장</button>
-    </div>
-    <p class="note hide" id="posmsg"></p>
     <div class="lv">
       <div class="up"><span>뚫을자리</span><b id="upv">—</b><span id="uppct"></span><i class="lvt" id="l10"></i></div>
       <div class="dn"><span>지킬자리</span><b id="dnv">—</b><span id="dnpct"></span><i class="lvt" id="l10d"></i></div>
@@ -437,17 +430,9 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <p class="note" id="pnl"></p>
     <p class="note" id="refnote"></p>
 
-    <div id="logbox">
-      <p id="logsum" class="loghead">기록 · 불러준 값</p>
-      <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
-        <tbody id="logbody"></tbody></table>
-      <button id="more" class="auto hide" type="button">더 보기</button>
-      <p class="note" id="logstats" style="margin:8px 0 0"></p>
-      <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
-    </div>
-
     <!-- 세력 물량 측정기 — 물량이 몰린 가격을 보여 준다(매매 신호가 아니라 '자리' 표시).
-         제목 옆 체크로 끄고 켠다(기본 켜짐). 왼쪽 풀다운 = 자동 측정/직접 선택, 오른쪽 = 기준 주수. -->
+         제목 옆 체크로 끄고 켠다(기본 켜짐). 왼쪽 풀다운 = 자동 측정/직접 선택, 오른쪽 = 기준 주수.
+         2026-12-01 14:27 사장님 지시로 최근 기록 표 **위**로 올렸다(내용·높이·동작은 그대로). -->
     <div class="lots" id="lotsbox">
       <div class="lots-h">
         <label class="lots-t" for="lotson"><input type="checkbox" id="lotson" checked><span>세력 물량 측정기</span></label>
@@ -474,12 +459,44 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="lots-legal" id="lotslegal"></p>
     </div>
 
+    <div id="logbox">
+      <p id="logsum" class="loghead">기록 · 불러준 값</p>
+      <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
+        <tbody id="logbody"></tbody></table>
+      <button id="more" class="auto hide" type="button">더 보기</button>
+      <p class="note" id="logstats" style="margin:8px 0 0"></p>
+      <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
+    </div>
+
+    <!-- 세력 물량 측정기 블록은 위(최근 기록 표 바로 위)로 올렸다 — 2026-12-01 14:27 사장님 지시 -->
+
     <div class="man">
       <label for="manin">현재가</label>
       <input id="manin" type="text" inputmode="decimal" autocomplete="off" placeholder="불러준 값">
       <button id="manok" type="button">기록</button>
     </div>
     <p class="mnote hide" id="mnote"></p>
+
+    <!-- 맨 아래 입력 칸 모음 — 기준가·매수단가를 한자리에(2026-12-01 14:28 사장님 지시).
+         값·저장 버튼·저장 경로(Firestore pospub·pos, 이 기기 localStorage)·ps_pend_ref_v1 이어 저장은 그대로다. -->
+    <div class="inbox" id="inbox">
+      <p class="inbox-h">직접 넣는 값</p>
+      <div class="refbox" id="refbox">
+        <label for="refin">기준가</label>
+        <input id="refin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="직접 넣기">
+        <button id="refsave" type="button">저장</button>
+      </div>
+      <p class="note hide" id="refmsg"></p>
+      <button id="auto" class="auto hide" type="button">계산값으로 되돌리기</button>
+      <div class="posbox">
+        <label for="buyin">매수단가</label>
+        <input id="buyin" type="text" inputmode="decimal" autocomplete="off" placeholder="단가">
+        <label for="shin">수량</label>
+        <input id="shin" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <button id="possave" type="button">저장</button>
+      </div>
+      <p class="note hide" id="posmsg"></p>
+    </div>
 
     </div><!-- /stockview -->
 
@@ -509,7 +526,7 @@ import { createLevels } from '../assets/pos/levels.js';
 import { createSignal } from '../assets/pos/signal.js';
 import { createPubDocs } from '../assets/pos/pubdocs.js';
 import { DISCLAIMER } from '../assets/ps/legal.js';
-import { autoThreshold } from '../assets/pos/book.js';
+import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js';
 import { mount as shareMount } from '../assets/ps/share.js';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
@@ -2124,7 +2141,7 @@ const FEAT_KEY = 'pos.seg.features.v1';
 function lotFeatures(k) {
   const b = S.book[k] || null;
   const q0 = cur(k) || {};
-  const rows = (b && b.rows) ? b.rows : [];
+  const rows = lotRowsFrom(k);
   let upP = 0, dnPs = [];
   try { const r0 = L.computeLevels(k, q0); upP = r0.up ? r0.up.p : 0; dnPs = r0.dns.map((x) => x.p); } catch (e) {}
   const sums = (a) => a.reduce((n, r) => n + r.size, 0);
@@ -2176,10 +2193,64 @@ function bookNorm(it) {
      why 예: '오늘 체적 10,261,108주 × 1% · 지금 흐름 1.25배' — 사장님이 왜 이 기준인지 알 수 있게. */
   const auto = (it && it.auto) || null;
   const why = String((auto && auto.why) || '');
+  /* 야후 1분봉 — 나스닥 체결이 비었을 때(휴장·데이마켓) 같은 블록을 채우는 재료.
+     프록시는 pq=book 에 yahoo{bars, day} 를 함께 내려준다(2026-12-01 확인). 없으면 화면이 계산하지 않는다. */
+  const yh = (it && it.yahoo) || null;
+  const yBars = (yh && Array.isArray(yh.bars) && yh.bars.length) ? yh.bars
+    : ((it && Array.isArray(it.bars) && it.bars.length) ? it.bars : []);
+  const yDay = (yh && yh.day) || (it && it.barsDay) || '';
+  const nq = (it && it.nasdaq) || null;
   return { rows: rows, at: (it && it.at) || '', rt: !!(it && it.rt), session: (it && it.session) || '',
            bars: (it && Array.isArray(it.bars)) ? it.bars : [],
-           autoV: Number(auto && auto.v) || 0, why: why, raw: it || null };
+           autoV: Number(auto && auto.v) || 0, why: why, raw: it || null,
+           /* 나스닥 체결이 살아 있었는지 — 살아 있으면 나스닥 값, 비면 야후 봉으로 채운다 */
+           nqOk: !!(nq && nq.ok), nqWhy: String((nq && nq.why) || ''),
+           yBars: yBars, yDay: yDay, yOk: !!(yh ? yh.ok !== false : yBars.length) };
 }
+/* 이 종목의 물량 줄 — ① 나스닥 체결(above/below)이 있으면 그대로, ② 비었으면 야후 1분봉으로 계산.
+   야후 봉에는 가격별 체결이 없으므로 book.js bucketsFromBars 가 봉의 종가를 그 봉의 가격으로 본다(근사).
+   위 = 매도(파랑·왼쪽) · 아래 = 매수(빨강·오른쪽) — 기준선은 화면 가운데의 현재가. */
+function lotRowsFrom(k) {
+  const b = S.book[k];
+  if (!b) return [];
+  if (b.rows && b.rows.length) return b.rows;
+  if (!(b.yBars && b.yBars.length)) return [];
+  const q0 = cur(k) || {};
+  const barClose = Number(b.yBars[b.yBars.length - 1].c) || 0;
+  const nowP = Number(q0.price) || barClose;
+  if (!(nowP > 0)) return [];
+  let bk = null;
+  try { bk = bucketsFromBars(b.yBars, { price: nowP }); } catch (e) { bk = null; }
+  if (!bk || bk.empty || !bk.levels.length) return [];
+  return bk.levels.map((l) => ({ p: l.p, size: l.sz, side: (Number(l.p) > nowP ? 'sell' : 'buy') }));
+}
+/* 지금 블록이 어느 세션 값인지 — 야후 봉일 때만 글자로 밝힌다(나스닥 실시간이 아니라는 사실이 한눈에).
+   예: head '야후 1분봉 · 11-30 직전 세션' / sub '09:30~15:59 ET · 봉 종가 기준'
+   나스닥 체결이 살아 있으면(rows 가 있으면) null — 그때는 야후 라벨을 쓰지 않는다. */
+function lotSrc(b) {
+  if (!b || !(b.yBars && b.yBars.length)) return null;
+  if (b.rows && b.rows.length) return null;
+  const from = b.yBars[0].t, to = b.yBars[b.yBars.length - 1].t;
+  const same = !!b.yDay && b.yDay === etTodayStr();
+  const f = etHHMM(from), t = etHHMM(to);
+  return {
+    head: '야후 1분봉 · ' + (mdOf(b.yDay) || etDayOf(to)) + ' ' + (same ? '오늘' : '직전') + ' 세션',
+    sub: (f ? f + '~' : '') + t + ' ET · 봉 종가 기준',
+  };
+}
+/* 봉 시각 t 는 초(1796049000)로 온다. ms 로 바꿔 ET 벽시계를 읽는다. */
+function barMs(t) { const n = Number(t); return (isFinite(n) && n > 0) ? (n > 1e11 ? n : n * 1000) : 0; }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function etHHMM(t) {
+  const ms = barMs(t);
+  if (!ms) return '';
+  const w = etWallOf(ms);
+  return pad2(Math.floor(w.min / 60)) + ':' + pad2(w.min % 60);
+}
+function etDayOf(t) { const ms = barMs(t); if (!ms) return ''; const w = etWallOf(ms); return pad2(w.mo) + '-' + pad2(w.d); }
+function etTodayStr() { const w = etWallOf(Date.now()); return w.y + '-' + pad2(w.mo) + '-' + pad2(w.d); }
+/* '2026-11-30' → '11-30' */
+function mdOf(day) { const m = String(day || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + '-' + m[3] : ''; }
 /* 프록시에서 물량 받기 — 없거나 실패하면 false(화면은 직전 값을 그대로 둔다) */
 async function loadBook() {
   const base = S.priceProxy;
@@ -2194,12 +2265,16 @@ async function loadBook() {
     const r = await fetch(u, { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
     if (!r.ok) return false;
     const j = await r.json();
-    if (!j || !j.ok || !j.list) return false;   /* 프록시에 pq=book 이 없으면 여기서 멈춘다 — 값을 지어내지 않는다 */
+    if (!j || !j.list) return false;   /* 프록시에 pq=book 이 없으면 여기서 멈춘다 — 값을 지어내지 않는다 */
     let got = 0;
     ks.forEach((k) => {
       const it = j.list[T[k].sym];
-      if (!it || it.ok === false) return;
-      S.book[k] = bookNorm(it); got++;
+      if (!it) return;
+      const nb = bookNorm(it);
+      /* 나스닥이 닫 있으면(it.ok:false·above/below 빈 배열) 야후 1분봉만 남는다 — 그것도 없을 때만 건너뛴다.
+         건너뛴 종목은 직전 값을 그대로 둔다(0으로 채우지 않는다). */
+      if (!nb.rows.length && !nb.yBars.length) return;
+      S.book[k] = nb; got++;
     });
     return got > 0;
   } catch (e) { return false; } finally { clearTimeout(to); }
@@ -2219,7 +2294,8 @@ function paintLots() {
   if (!lotCfg.on) { setText(noteEl, ''); return; }
 
   const b = S.book[k] || null;
-  const rows = (b && b.rows) ? b.rows : [];
+  const rows = lotRowsFrom(k);          /* 나스닥 체결 → 없으면 야후 1분봉(가격대별 근사) */
+  const ySrc = lotSrc(b);
   const q0 = cur(k) || {};
   const nowP = Number(q0.price) || 0;
 
@@ -2326,13 +2402,20 @@ function paintLots() {
   if (noteEl) {
     const parts = [];
     if (!rows.length) parts.push('체결 물량 자료가 아직 없어요 · 미국 장중(4시~20시)에 채워져요');
-    parts.push('지금 물량이 몰린 위치(당일 가격대별 체결 물량)');
+    if (ySrc) {
+      /* 야후 봉으로 채운 블록 — 어느 세션 값인지, 나스닥 실시간이 아니라는 사실을 같이 적는다 */
+      parts.push('<b>' + ySrc.head + '</b>');
+      parts.push(ySrc.sub);
+      parts.push('나스닥 실시간 아님');
+    } else {
+      parts.push('지금 물량이 몰린 위치(당일 가격대별 체결 물량)');
+    }
     if (lotCfg.mode === 'auto' && autoApprox) parts.push('기준은 지금 물량 분포로 낸 근사값');
     if (lotCfg.mode === 'auto' && autoPrev) parts.push('직전 계산값 유지');
-    const at0 = (b && b.at) ? Date.parse(b.at) : 0;
+    const at0 = (b && b.at && !ySrc) ? Date.parse(b.at) : 0;
     if (at0) parts.push(kstHHMM(at0) + ' 기준');
     parts.push('⚡ = 뚫을·지킬자리와 겹침');
-    setText(noteEl, parts.join(' · '));
+    setHTML(noteEl, parts.join(' · '));
   }
 }
 
@@ -2479,14 +2562,14 @@ function paint() {
     const calcTxt = refInfo.calc > 0 ? num(refInfo.calc, decOf(refInfo.calc)) : '';
     const calcSrcTxt = refInfo.calcSrc ? ' (' + refInfo.calcSrc + ')' : '';
     if (refInfo.manual && ref) {
-      setHTML(refHint, '직접 넣은 값 <b>' + num(ref, decOf(ref)) + '</b> 이 기준가예요'
+      setHTML(refHint, '직접 넣은 기준가 <b>' + num(ref, decOf(ref)) + '</b>'
         + (calcTxt ? ' · 계산값 ' + calcTxt + calcSrcTxt : '')
-        + ' · 오른쪽 위 <b>계산값으로 되돌리기</b>를 누르면 계산값으로 돌아가요.');
+        + ' · 맨 아래에서 바꿀 수 있어요');
     } else if (ref) {
       setHTML(refHint, '지금 기준가 <b>' + num(ref, decOf(ref)) + '</b>' + calcSrcTxt
-        + ' · 옆 칸에 직접 넣고 <b>저장</b>하면 그 값으로 판단해요.');
+        + ' · 맨 아래에서 바꿀 수 있어요');
     } else {
-      setText(refHint, tickDone ? '기준가가 없어요 · 왼쪽 칸에 넣고 저장해 주세요.' : '기준가를 불러오는 중…');
+      setText(refHint, tickDone ? '기준가가 없어요 · 맨 아래 ‘직접 넣는 값’에 넣고 저장해 주세요' : '기준가를 불러오는 중…');
     }
   }
 

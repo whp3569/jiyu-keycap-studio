@@ -126,6 +126,7 @@ const rows = BK.rows({ price: b.price, levels: [...b.above, ...b.below] }, auto.
 | `autoThreshold(bars)` | `{ m1, windowMin?, vd?, prev?, hits? }` | `{ v, why, src:'minute'|'prev'|'none', win, kw, rvol, k, vd, m, barsN }` — `v` 는 임계값(주) |
 | `groupBars(bars, windowMin)` | 1분봉 배열, 창(분) | `[{ t, v, c, n }]` — 2·3·5분 봉은 1분봉 합산으로 만든다 |
 | `bucketTrades(trades, price, opts?)` | `[{p,sz,t|tms}]`, 기준가, `{windowMin?}` | `{ empty, levels:[{p,sz,n,share}], total, price, tick, win:{min,n,from,to} }` |
+| `bucketsFromBars(bars, opts?)` | `[{t,v,c}]`(야후 1분봉), `{price?, windowMin?}` | `bucketTrades` 와 같은 모양 + `{ barsN, from, to, approx:'close' }` |
 | `pickRows(levels, threshold, mode, levelList?)` | 물량 배열, 임계값, `'auto'|'fixed'`, `{up,dns}` | **항상 길이 3 배열**, 못 채운 칸은 `null`. 칸 = `{ p, sz, share, m:'up'|'dns'|null, d, mode }` |
 | `rows(book, threshold, mode, levelList?)` | 위를 한 번에 | `{ sell:[3], buy:[3], filled }` |
 | `nearLevel(price, levels, tolPct=0.5)` | 체결 가격, `{up, dns}` | `{ hit:'up'|'dns'|null, distPct, levelPrice }` |
@@ -136,6 +137,17 @@ const rows = BK.rows({ price: b.price, levels: [...b.above, ...b.below] }, auto.
 - **창을 안 주면**(`windowMin` 없음) 받은 체결 목록 전체를 묶는다 — 기존 호출 결과 그대로(회귀 없음).
   값을 주면 **1분도 그 창으로 자른다**(1분·2분·3분은 체결량이 다르다).
 - 네트워크·DOM 없음. 창을 바꾸려고 다시 부르지 않는다 — 1분봉만 받아 두고 `groupBars` 로 합산한다.
+
+### 3-0. 나스닥 체결이 빈 시간(데이마켓·휴장) — 야후 1분봉으로 채우기 (2026-12-01 14:26 사장님 지시)
+
+- 조건: `pq=book` 의 `nasdaq.ok:false` 이거나 `above`·`below` 가 모두 빈 배열일 때.
+- 재료: 같은 응답의 `yahoo.bars`(`[{t(초), v, c}]`). **야후 1분봉에는 가격별 체결이 없다** — 봉 하나는
+  그 1분 동안 체결된 수량(`v`)과 그 분의 마지막 체결가(`c`)뿐이다. 그래서 `bucketsFromBars` 는
+  **봉의 종가를 그 봉의 가격으로 보고** 묶는다(같은 1분 안 가격 변화는 한 가격대로 모이는 **근사값**).
+- 화면은 그 결과를 나스닥 값과 **같은 블록 구조**로 쓴다(가운데 현재가 기준선 · 위 매도/아래 매수 · 자동 3칸).
+- **어느 세션 값인지 블록 아래에 밝힌다**: `야후 1분봉 · 11-30 직전 세션 · 09:30~15:59 ET · 봉 종가 기준 · 나스닥 실시간 아님`.
+  (일자·시각은 `yahoo.day` 와 첫·마지막 봉 시각에서 계산한다.)
+- 나스닥 실시간 체결이 들어오면 그 값이 우선이고 야후 라벨은 사라진다.
 
 ### 3-1. 화면 규칙 (사장님 확정)
 - 칸은 **3개 고정**. `sell` 3칸 · `buy` 3칸. 모자라면 **빈 칸**(`null`), `없음`·`0`·최대값 대체 금지.
