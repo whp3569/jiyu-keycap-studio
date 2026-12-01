@@ -68,6 +68,11 @@ function Get-WindowRect($p) {
   return @{ x = $r.Left; y = $r.Top; w = ($r.Right - $r.Left); h = ($r.Bottom - $r.Top) }
 }
 
+function Get-FullRect {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  return @{ x = $b.X; y = $b.Y; w = $b.Width; h = $b.Height }
+}
+
 function Capture-Region([int]$x, [int]$y, [int]$w, [int]$h) {
   $bmp = New-Object System.Drawing.Bitmap($w, $h)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -238,31 +243,26 @@ function Invoke-SelfTest {
   Step '2/5' 'HTS 창 찾기'
   $w = Find-HtsWindow $cfg
   if (-not $w.proc) {
-    Say ("   ✗ 창 제목에 '{0}' 가 들어간 창이 없습니다." -f $cfg.hts.windowTitleLike) Red
-    Say '   지금 열려 있는 창 제목(앞 12개):' Yellow
+    Say ("   – 창 제목에 '{0}' 가 들어간 창이 없어 전체 화면을 대상으로 잡습니다." -f $cfg.hts.windowTitleLike) Yellow
+    Say '   지금 열려 있는 창 제목(앞 12개):' DarkGray
     $w.titles | Select-Object -First 12 | ForEach-Object { Say ("     · {0}" -f $_) 'DarkGray' }
-    Say ('   → 카이로스 HTS 의 미국주식 현재가 창을 띄우고, 그 창 제목의 일부를 config.json 의 hts.windowTitleLike 에 적어 주세요.') Yellow
-    $fail += 'HTS 창 못 찾음'
+    Say '   → HTS 를 화면 한가운데에 두고 다음 단계로 넘어갑니다.' Yellow
   } else {
     Say ("   ✓ {0}" -f $w.proc.MainWindowTitle) Green
   }
 
   Step '3/5' '화면 캡처'
   $bmp = $null
-  if ($w.proc) {
-    $r = Get-WindowRect $w.proc
-    Say ("   창 위치 {0},{1} 크기 {2}x{3}" -f $r.x, $r.y, $r.w, $r.h) 'DarkGray'
-    $bmp = Capture-Region $r.x $r.y $r.w $r.h
-    $out = Join-Path $PSScriptRoot 'selftest.png'
-    try { $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png); Say ("   ✓ 캡처 저장: {0}" -f $out) Green }
-    catch { Say ("   ✗ 캡처 저장 실패: {0}" -f $_.Exception.Message) Red }
-    if (Test-BlackFrame $bmp) {
-      Say '   ✗ 캡처가 온통 검습니다 — HTS 가 관리자 권한으로 떠 있으면 이렇게 됩니다.' Red
-      Say '   → HTS 를 닫고 관리자 권한 없이 다시 실행한 뒤 점검을 다시 돌려 주세요.' Yellow
-      $fail += '캡처가 검게 나옴'
-    }
-  } else {
-    Say '   – 창을 못 찾아 건너뜁니다' 'DarkGray'
+  $r = if ($w.proc) { Get-WindowRect $w.proc } else { Get-FullRect }
+  Say ("   대상 위치 {0},{1} 크기 {2}x{3}" -f $r.x, $r.y, $r.w, $r.h) 'DarkGray'
+  $bmp = Capture-Region $r.x $r.y $r.w $r.h
+  $out = Join-Path $PSScriptRoot 'selftest.png'
+  try { $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png); Say ("   ✓ 캡처 저장: {0}" -f $out) Green }
+  catch { Say ("   ✗ 캡처 저장 실패: {0}" -f $_.Exception.Message) Red }
+  if (Test-BlackFrame $bmp) {
+    Say '   ✗ 캡처가 온통 검습니다 — HTS 가 관리자 권한으로 떠 있으면 이렇게 됩니다.' Red
+    Say '   → HTS 를 닫고 관리자 권한 없이 다시 실행한 뒤 점검을 다시 돌려 주세요.' Yellow
+    $fail += '캡처가 검게 나옴'
   }
 
   Step '4/5' '12칸 숫자 읽기'
@@ -316,8 +316,8 @@ function Invoke-Calibrate {
   Say '' ; Say '=== 보정(1회) ===' Cyan
   $cfg = Read-Config
   $w = Find-HtsWindow $cfg
-  if (-not $w.proc) { Say ("HTS 창을 찾지 못했습니다(제목에 '{0}')." -f $cfg.hts.windowTitleLike) Red; return }
-  $r = Get-WindowRect $w.proc
+  $r = if ($w.proc) { Get-WindowRect $w.proc } else { Get-FullRect }
+  Say ("대상 위치 {0},{1} 크기 {2}x{3}" -f $r.x, $r.y, $r.w, $r.h) 'DarkGray'
   $bmp = Capture-Region $r.x $r.y $r.w $r.h
   $out = Join-Path $PSScriptRoot 'calibrate.png'
   $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -353,8 +353,7 @@ try {
     try {
       if ($Source -eq 'api') { throw 'api 백엔드는 미래에셋 OpenAPI 확인 뒤 연결합니다(-Source hts 로 쓰세요).' }
       $w = Find-HtsWindow $cfg
-      if (-not $w.proc) { throw 'HTS 창이 없습니다(닫혔거나 제목이 바뀌었습니다).' }
-      $r = Get-WindowRect $w.proc
+      $r = if ($w.proc) { Get-WindowRect $w.proc } else { Get-FullRect }
       $bmp = Capture-Region $r.x $r.y $r.w $r.h
       $v = Read-BookHts $bmp $cfg
       $bmp.Dispose()
