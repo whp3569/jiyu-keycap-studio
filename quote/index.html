@@ -574,10 +574,17 @@ body.view .kbtn.main { display: none; }
      그래서 카톡 안에서는 (1) 카카오 SDK 글 템플릿(받을 사람 목록이 뜼다)으로 보내고
      (2) 이미지는 화면에 띄워 길게 눌러 저장하게 한다. 다운로드는 시도하지 않는다. */
   var INAPP = /KAKAOTALK|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
-  /* 기기별로 버튼은 하나씩만 — 아이폰은 공유 시트로 사진 그대로, 안드로이드는 화면에 띄워 저장 */
-  var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
-  var IS_ANDROID = /Android/i.test(navigator.userAgent);
+  /* 기기 다섯 갈래 — 아이폰 · 아이패드 · 갤럭시(안드로이드) · 맥 · PC
+     아이패드·맥은 둘 다 'MacIntel' 로 오므로 터치 개수로 가른다(아이패드만 터치가 여러 개). */
+  var UA = navigator.userAgent || '';
+  var TOUCH = navigator.maxTouchPoints || 0;
+  var MACLIKE = /Macintosh|Mac OS X/i.test(UA) && !/iPhone|iPad|iPod/i.test(UA);
+  var IS_IPAD = /iPad/i.test(UA) || (MACLIKE && TOUCH > 1);
+  var IS_IPHONE = !IS_IPAD && /iPhone|iPod/i.test(UA);
+  var IS_IOS = IS_IPHONE || IS_IPAD;
+  var IS_ANDROID = /Android/i.test(UA);
+  var IS_ANDROID_TABLET = IS_ANDROID && !/Mobile/i.test(UA);
+  var IS_MAC = !IS_IPAD && MACLIKE && TOUCH < 2;
   var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';
   var KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
   function kakaoReady() {
@@ -623,6 +630,12 @@ body.view .kbtn.main { display: none; }
       + '<rect x="2.6" y="4.2" width="18.8" height="12.4" rx="1.9"/>'
       + '<path d="M2.6 13.6h18.8"/>'
       + '<path d="M12 16.6v3.1M8.4 20.2h7.2"/></svg>';
+    var TABLET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="4.2" y="2.2" width="15.6" height="19.6" rx="2.4"/>'
+      + '<path d="M10.6 19.4h2.8"/></svg>';
+    var LAPTOP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+      + '<rect x="4.4" y="4.6" width="15.2" height="10.6" rx="1.6"/>'
+      + '<path d="M2.4 18.2h19.2l-1.3-2.2H3.7z"/></svg>';
     function tag(btn, svg, name) {
       if (!btn) return;
       if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; return; }
@@ -632,14 +645,25 @@ body.view .kbtn.main { display: none; }
       btn.insertBefore(s, btn.firstChild);
       btn.setAttribute('title', name);
     }
-    if (IS_IOS) {
+    if (IS_IPHONE) {
       k.textContent = '아이폰 전용 · 카톡으로 사진 보내기';
       tag(k, IPHONE_ICON, '아이폰 전용');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
+    } else if (IS_IPAD) {
+      k.textContent = '아이패드 전용 · 카톡으로 사진 보내기';
+      tag(k, TABLET_ICON, '아이패드 전용');
+      if (img) img.hidden = true;
+    } else if (IS_ANDROID_TABLET) {
+      k.textContent = '안드로이드 태블릿 · 견적서 사진 보내기';
+      tag(k, TABLET_ICON, '안드로이드 태블릿');
+      if (img) img.hidden = true;
     } else if (IS_ANDROID) {
       k.textContent = '갤럭시 전용 · 견적서 사진 보내기';
       tag(k, GALAXY_ICON, '갤럭시 전용');
       if (img) img.hidden = true;        /* 본 버튼이 카카오 그림 카드로 보낸다 */
+    } else if (IS_MAC) {
+      k.textContent = '맥 · 견적서 보내기';
+      tag(k, LAPTOP_ICON, '맥');
     } else {
       k.textContent = 'PC · 견적서 보내기';
       tag(k, PC_ICON, 'PC');
