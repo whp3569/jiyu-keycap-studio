@@ -383,7 +383,7 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
       '<div class="ctl">' +
         '<div><label for="tt-' + AP.esc(r._id) + '">직함</label>' +
           '<select id="tt-' + AP.esc(r._id) + '" data-act="iss-title" aria-label="직함">' + titlesHTML(r._staffTitle) + '</select></div>' +
-        '<div><label for="st-' + AP.esc(r._id) + '">상태 — 합격으로 바꾸면 사번이 자동으로 나옵니다</label>' +
+        '<div><label for="st-' + AP.esc(r._id) + '">상태 · 합격이면 사번 자동</label>' +
           '<select id="st-' + AP.esc(r._id) + '" data-act="status">' + opts + '</select></div>' +
       '</div>' +
       '<p class="msg' + (f && f.ok ? ' ok' : '') + '" data-act="card-msg">' + AP.esc(f ? f.text : '') + '</p>' +
