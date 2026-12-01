@@ -58,18 +58,23 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .tabs button.on.on{background:#fff;box-shadow:inset 0 0 0 3px currentColor;font-weight:900}
 .tabs button.on.on::after{content:'';position:absolute;left:5px;right:5px;bottom:-5px;height:4px;border-radius:2px;background:currentColor}
 .top .out{flex:0 0 auto;white-space:nowrap;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px}
-.price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:#98A2B3}
+.price{font-size:58px;font-weight:800;letter-spacing:-3px;line-height:1;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:var(--up)}
 .price small{font-size:24px;font-weight:700;letter-spacing:-1px;margin-right:2px;color:var(--dim)}
 .prow{display:flex;align-items:flex-start;gap:8px}
 .pcol{flex:1 1 auto;min-width:0}
 .pw{display:inline-flex;flex-direction:column;align-items:flex-end;max-width:100%}
 .prow .price{min-width:0}
-/* 2분 안에 갱신된 값만 검정, 넘으면 회색 — 기본이 검정이라 차이가 안 보이던 문제(2026-12-01) */
-.price.fresh{color:var(--ink)}   /* 1분 안 = 검정 */
-.price.mid{color:#0E9F6E}     /* 1~2분 사이 = 초록 */
-/* 색 자리 바꿈(2026-12-01 사장님 지시): 1분 안 = 기본 검정, 1~2분 = 초록, 2분 넘으면 회색 */
-/* 원본 호가가 AUTO_FRESH_MS(3분)보다 낡으면 숫자를 회색으로 낮춘다. */
-.price.stale{color:#98A2B3}
+/* 큰 숫자와 같은 줄, 아래 라인(baseline)에 맞춰 살짝 띄운 라벨 — 무엇을 보고 있는지(성격·출처).
+   작은 회색 글씨, 배경·테두리 없음. 숫자 색(빨강/파랑)은 따라가지 않는다(2026-12-01 사장님 지시). */
+.ptop{display:flex;align-items:flex-end;gap:11px;min-width:0;max-width:100%}
+.pmeta{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-bottom:5px;
+  flex:0 0 auto;color:#98A2B3;font-size:12px;line-height:1.2;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.pmeta b{color:#6B7583;font-weight:800}
+.pmeta span{color:#98A2B3;font-weight:600}
+.pmeta.hide{display:none}
+/* 큰 숫자 = 매수(기본 빨강) · 매도로 보여 줄 때만 파랑. 신선도는 색이 아니라 '이전 값' 문구로 알린다. */
+.price.sell{color:var(--down)}
+.prow .price.sell small{color:var(--down);opacity:.55}
 /* 오늘 고점 대비 눌림 — 1분마다 갱신되는 값으로 바로 보여 준다(2026-12-01) */
 .pbline{margin:0 0 6px;font-size:15px;line-height:1.3;font-weight:600;color:#6B7583;letter-spacing:-.2px}
 .pbline b{font-weight:700;color:#1D4ED8}
@@ -154,23 +159,23 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 #logbox th:nth-child(6){width:16%}
 #logbox .rj,#logbox .nr{margin:2px 0 0;display:block;padding:1px 0;font-size:8.5px}
 .posbox{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.posbox label{font-size:11.5px;color:var(--dim);flex:0 0 auto}
+.posbox label{font-size:11.5px;color:var(--dim);flex:0 0 auto;white-space:nowrap}
 .posbox input{min-width:0;flex:1 1 0;height:36px;border:1px solid var(--line);border-radius:10px;
   background:#F7F8FA;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:center;
   padding:0 6px;font-variant-numeric:tabular-nums}
 .posbox #shin{flex:0 1 62px}
 .posbox button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:10px;background:#EAECF0;
-  color:#14181F;font:inherit;font-size:12.5px;font-weight:800}
+  color:#14181F;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
 .posbox button:disabled{opacity:.55}
 #pnl.up{color:var(--up)}#pnl.dn{color:var(--down)}#pnl:empty{display:none}
 .mnote{font-size:11.5px;color:#0E9384;margin:6px 0 0}
 .refbox{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
 .refbox label{font-size:12px;color:var(--dim);flex:0 0 auto}
-.refbox input{flex:1 1 auto;min-width:0;height:38px;border:1px solid var(--line);border-radius:11px;
+.refbox input{flex:1 1 0;min-width:0;height:38px;border:1px solid var(--line);border-radius:11px;
   background:#F7F8FA;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:center;
   padding:0 8px;font-variant-numeric:tabular-nums}
 .refbox button{height:38px;padding:0 13px;border:0;border-radius:11px;background:#EAECF0;color:#14181F;
-  font:inherit;font-size:13px;font-weight:800}
+  font:inherit;font-size:13px;font-weight:800;white-space:nowrap}
 .auto{background:none;border:0;color:#6B7583;font:inherit;font-size:11px;text-decoration:underline;padding:8px 0 0}
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 #logbox{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
@@ -294,7 +299,10 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <div class="prow">
       <div class="pcol">
         <div class="pw">
-          <div class="price" id="price"><small>$</small>—</div>
+          <div class="ptop">
+            <div class="price" id="price"><small>$</small>—</div>
+            <div class="pmeta" id="pmeta"><b id="pmeta1">—</b><span id="pmeta2"></span></div>
+          </div>
           <p class="spareline" id="spareline">우회 <b id="spareval">…</b></p>
         </div>
       </div>
@@ -349,7 +357,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     </div>
 
     <div class="refbox">
-      <label for="refin">기준가</label>
+      <label for="refin">기본</label>
       <input id="refin" type="text" inputmode="decimal" autocomplete="off" placeholder="1.59">
       <button id="refsave" type="button">저장</button>
     </div>
@@ -589,9 +597,32 @@ function paintTabs() {
    · 선택된 탭(class="on")과 화면 내용은 그대로 — 버튼 요소만 옮기고 상태는 건드리지 않는다
    · 점수가 같은·모르는 종목은 지금 순서 유지(안정 정렬), 값이 하나도 없으면(로그인 전·기준가 없음) 손대지 않는다
    · 순서가 실제로 달라졌을 때만 DOM 을 만진다(같은 순서로 다시 붙이면 깜빡임) */
-/* 기준가: 서버 기록 → 없으면 그 종목 시세의 전일 종가(신규 종목용, 2026-12-01)
-   계산은 assets/pos/levels.js — 화면이 이미 고른 '지금 값'(cur)을 넘겨 전일 종가를 그대로 쓴다. */
-function refOf(k) { return L.refOf(k, cur(k)); }
+/* 기준가 — 화면이 계산한 값이 먼저다(2026-12-01 사장님 지시: '기준가도 우리가 계산이잖아. 저장 아니고').
+   순서: ① 사용자가 직접 넣은 값(man·manual) → ② 10거래일 종가 평균(avg.json, 서버가 계산) →
+          ③ 정규장 종가(프록시가 준 값) → ④ 전일 종가. 모두 받은 값만 쓴다(지어내지 않는다).
+   저장된 기준가(pospub/ref)는 화면 계산에 쓰지 않고 비교용으로만 남긴다 — 아래 줄에 '저장 x'로 보인다.
+   어느 것으로 계산했는지는 S.refSrc[k] 에 남겨 화면 아래 줄에 밝힌다. */
+function refOf(k) {
+  const p = S.pubs[k] || {};
+  const q = S.quotes[k] || cur(k) || null;
+  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
+  S.refSrc = S.refSrc || {};
+  S.refSaved = S.refSaved || {};
+  S.refSaved[k] = (p.ref > 0) ? p.ref : 0;
+  /* 사용자가 직접 넣은 기준가 — 'manual' 모드일 때만. 자동 모드에 남아 있는 옛 man 기록은 무시한다
+     (mode=auto 인데 man 값이 남아 있어 엉뚱한 값이 기준가로 쓰이던 문제, 2026-12-01) */
+  const manual = (p.mode === 'manual')
+    ? ((p.ref > 0) ? p.ref : ((p.man && p.man.p > 0) ? p.man.p : 0))
+    : 0;
+  if (manual > 0) { S.refSrc[k] = '직접 입력'; return manual; }
+  if (av && av.ref > 0) { S.refSrc[k] = '계산 · 10거래일 종가 평균' + (av.last ? ' (' + av.last.slice(5) + '까지)' : ''); return av.ref; }
+  const reg = q ? Number(q.regular) : 0;
+  if (reg > 0) { S.refSrc[k] = '계산 · 정규장 종가'; return reg; }
+  const pc = q ? Number(q.prevClose) : 0;
+  if (pc > 0) { S.refSrc[k] = '계산 · 전일 종가'; return pc; }
+  S.refSrc[k] = '';
+  return null;
+}
 /* 서버 자리 목록이 없는 종목(오늘 새로 넣은 RETO 등)의 뚫을·지킬 자리를 시세와 avg.json 에서 만든다.
    위: 오늘 고가 → 10일 고가 → 오늘 고점, 아래: 전일 종가 → 10일 저가 → 10일 종가 평균.
    자리 목록이 비어 '—'로 남던 칸과 기록 표의 뚫을 칸이 같이 차게 하는 것이 목적(2026-12-01). */
@@ -796,7 +827,7 @@ function parsePub(fields) {
       bs: dbl(af.bs || {}), as: dbl(af.as || {}), feed: (af.feed || {}).stringValue || '',
       at: (af.at || {}).stringValue || '', iso: (af.iso || {}).stringValue || '',
       q: (af.q || {}).stringValue || '', last: dbl(af.last || {}),
-      lastat: (af.lastat || {}).stringValue || '' } : null;
+      lastat: (af.lastat || {}).stringValue || '', lastiso: (af.lastiso || {}).stringValue || '' } : null;
     return { ref: dbl(f.ref), mode: (f.mode || {}).stringValue || '', at: (f.at || {}).stringValue || '',
       buy: dbl(f.buy), shares: dbl(f.shares), history: hist, levels: levels, man: man, log: lg, auto: auto,
       lv10at: (f.lv10at || {}).stringValue || '' };
@@ -932,7 +963,8 @@ async function quotesYahoo() {
       prevClose: (Number(j.prevClose) > 0) ? Number(j.prevClose) : ((prev && prev.prevClose > 0) ? prev.prevClose : null),
       at: new Date().toISOString(), gotAt: Date.now(), yahoo: true,
       delayed: isStale, stale: isStale, staleMin: staleMinV,
-      staleAt: j.staleAt ? Date.parse(j.staleAt) : null, srcTag: j.src || ''
+      staleAt: j.staleAt ? Date.parse(j.staleAt) : null, srcTag: j.src || '',
+      mkt: j.market || ''
     };
     ok++;
   });
@@ -966,7 +998,8 @@ async function quotesNasdaq() {
         date: p.lastTradeTimestamp || '', high: prev.high != null ? prev.high : null,
         low: prev.low != null ? prev.low : null,
         prevClose: (prev.prevClose > 0) ? prev.prevClose : null,
-        at: new Date().toISOString(), gotAt: Date.now(), yahoo: false, nasdaq: true, delayed: false
+        at: new Date().toISOString(), gotAt: Date.now(), yahoo: false, nasdaq: true, delayed: false,
+        srcTag: 'nasdaq', mkt: st.indexOf('pre') >= 0 ? 'pre' : st.indexOf('after') >= 0 ? 'after' : st.indexOf('closed') >= 0 ? 'closed' : 'regular'
       };
       ok++;
     } catch (e) {}
@@ -1171,6 +1204,8 @@ function hhmmNow() {
 /* 새로고침 — 버튼을 잠그지 않는다. 손가락이 닿으면 늘 반응하고, 연달아 누를 때만 0.7초 안에서 한 번으로 묶는다.
    (2026-12-01 사장님 지시: '계속 눌리게'. 예전엔 최대 12초 disabled 라 두 번째 누름이 죽어 있었다.) */
 let RF_TAP = 0, RF_RUN = 0;
+/* 새로고침이 도는 동안에는 화면을 다시 그리지 않는다 — 새 값을 다 받은 뒤 한 번에 그린다(paint 참고) */
+let RF_HOLD = 0;
 
 /* ── 새로고침 제한 (2026-12-01 사장님 지시) ───────────────────────────────
    시세 창구(?pq=rlimit)가 기기 표식별로 최근 60초 횟수를 세어 6번을 넘으면 잠그라고 알려 준다.
@@ -1262,9 +1297,23 @@ async function hardRefresh() {
   note.textContent = '불러오는 중';
   note.classList.remove('hide');
   quotesAt = 0; spareAt = 0; forceNext = true;   /* 15초 캐시 무시하고 새로 받기 */
+  /* 같은 분 안의 옛 계산을 버린다 — 시그널 메모·자리 기억·우회 값 캐시를 모두 비운다(2026-12-01 사장님 지시) */
+  try { SIG_MEMO.clear(); } catch (e) {}
+  try { S.lastRows = {}; } catch (e) {}
+  try { S.spare = {}; } catch (e) {}
+  /* 기기에 저장한 옛 사본을 버리고 서버에서 반드시 다시 받는다 — 새로고침이 '진짜 새로 고치는' 버튼이 되게(2026-12-01 사장님 지시).
+     서버에서 못 받았을 때만 옛 값으로 돌아가고, 그 사실을 아래 한 줄로 밝힌다(지어내지 않는다). */
+  const oldPubs = S.pubs;
+  S.pubs = {};
+  let pubsOk = false;
+  RF_HOLD++;
   try {
-    await Promise.race([Promise.all([tick(), loadAvg(), loadFx()]), new Promise(r => setTimeout(r, 12000))]);
-  } catch (e) {}
+    try { pubsOk = await readPubs(Object.keys(T)); } catch (e) { pubsOk = false; }
+    if (!pubsOk) S.pubs = oldPubs || {};
+    try {
+      await Promise.race([Promise.all([tick(), loadAvg(), loadFx()]), new Promise(r => setTimeout(r, 12000))]);
+    } catch (e) {}
+  } finally { RF_HOLD = Math.max(0, RF_HOLD - 1); }
   if (run !== RF_RUN) return;                    /* 그사이 또 눌렀으면 새 쪽이 마무리한다 */
   /* 새로고침이 화면을 바꾸지 않게 한다: 보고 있던 화면으로 돌린다 */
   if (wasView && user) show('view');
@@ -1272,7 +1321,12 @@ async function hardRefresh() {
   b.classList.remove('busy');
   hitCountSoon();
   hitCount(true);      /* 새로고침도 방문으로 센다 — 30초 안이면 위 함수가 알아서 한 번으로 막는다 */
-  note.textContent = '새로고침 · ' + hhmmNow() + ' 갱신';
+  /* 값·기록 표·세션 표기를 한 번에 다시 그린다 */
+  try { paint(); } catch (e) {}
+  try { loadTabLogs(); } catch (e) {}
+  note.textContent = pubsOk
+    ? '새로고침 · ' + hhmmNow() + ' 갱신'
+    : '서버에서 못 받아 옛 값 · ' + hhmmNow();
   note.classList.remove('hide');
 }
 
@@ -1464,14 +1518,19 @@ function dayLabel(dstr) {
 }
 function logKey(k) { return 'pos-log-' + k.toUpperCase(); }
 function logRow(k) {
-  const q = cur(k), pub = S.pubs[k];
-  if (!q || !pub || !pub.ref) return;
+  const q = cur(k), pub = S.pubs[k] || null;
+  if (!q || !(q.price > 0)) return;
+  /* 기준가 — 서버 기록(pospub/{ticker})이 없어도 기록을 쌓는다(2026-12-01 사장님 지시).
+     순서: 서버 기준가 → 이 기기의 직전 기준가 → 전일 종가(refOf()). 값을 지어내지 않고 받은 값만 쓴다. */
+  const ref = (pub && pub.ref > 0) ? pub.ref
+    : (refOf(k) || (S.quotes[k] && S.quotes[k].prevClose) || 0);
+  if (!(ref > 0)) return;
   /* 자동 시세일 때도 기록을 쌓는다(2026-11-30 사용자 지적) — 값은 큰 숫자와 같은 체결가. */
   const d = new Date();
   const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  const pct = (q.price / pub.ref - 1) * 100;
-  const lv = (pub.levels && pub.levels.length) ? pub.levels : synthLevels(k, q);
+  const pct = (q.price / ref - 1) * 100;
+  const lv = (pub && pub.levels && pub.levels.length) ? pub.levels : synthLevels(k, q);
   const upL = lv.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0];
   const dnL = lv.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2);
   let rows = [];
@@ -1485,7 +1544,7 @@ function logRow(k) {
   let br = null;
   const lastLv = last ? (last.near || last.rej) : null;
   if (lastLv && q.price > lastLv * 1.002) br = lastLv;
-  rows.push({ d: day, t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100,
+  rows.push({ d: day, t, p: q.price, ref: ref, pct: Math.round(pct * 100) / 100,
               src: q.src || 'auto', ss: q.ss || autoSess(q.sess),
               up: upL ? upL.p : null, dn: dnL.map(x => x.p),
               near: nearLv, rej: rej, br: br });
@@ -1542,41 +1601,156 @@ function loadTabLogs() {
 
 
 
-/* 세션: KST 기준. 데이 09:00~17:00 · 프리 17:00~23:30 · 정규 23:30~06:00 · 애프터 06:00~09:00
-   (미국 서머타임이 끝나면 정규장이 23:30→22:30 로 한 시간 당겨진다. 그때 이 두 줄만 고치면 된다.) */
-/* 프록시가 알려 주는 세션(market) → 화면 표기 */
-const SESS_KO = { overnight: '데이마켓', pre: '프리마켓', regular: '정규장', after: '애프터마켓', closed: '장 마감' };
+/* ── 미국장 세션 — 경계는 나스닥 공식 거래시간(미국 동부 ET) 그대로, 표시는 한국 시간 ──
+   장 시작 전(프리마켓)  04:00~09:30 ET   나스닥 확장시간(nasdaq.com/market-activity)
+   정규장                09:30~16:00 ET   나스닥 정규장
+   장 마감 후(애프터)    16:00~20:00 ET   나스닥 확장시간
+   데이마켓(오버나이트)  20:00~04:00 ET   블루오션 야간 세션(docs.alpaca.markets 24/5 Trading)
+   → 2026-12-01 공식 문서로 확인. 서머타임은 날짜로 판단한다(하드코딩 아님):
+     기기의 미국 동부 시각(Intl America/New_York)을 읽어 지금 오프셋(표준시 300분·서머타임 240분)을 구하고,
+     그 오프셋으로 각 경계의 한국 시각을 계산한다. 3월 둘째 일요일~11월 첫째 일요일은 서머타임이라 1시간 당겨진다. */
+const SESS_ET = { pre: 4 * 60, regular: 9 * 60 + 30, after: 16 * 60, overnight: 20 * 60 };
+const SESS_START = [['pre', '장 시작 전'], ['regular', '정규장'], ['after', '장 마감 후'], ['overnight', '데이마켓']];
+/* 프록시·앱스크립트가 알려 주는 세션(market) → 화면 표기. '데이마켓'은 사장님이 쓰는 이름 그대로 둔다. */
+const SESS_KO = { overnight: '데이마켓', pre: '장 시작 전', regular: '정규장', after: '장 마감 후', closed: '장 마감' };
+const SESS_SHORT = { overnight: '데이', pre: '프리', regular: '정규', after: '애프터', closed: '마감' };
 
-/* 야후 값 한 줄: '정규장 종가 · 오버나이트 · 갱신 HH:MM(+지연)'
-   시각은 체결 시각이 아니라 조회(갱신) 시각이다 — 야후는 체결 시각을 주지 않는다. */
-function yLine(y) {
-  if (!y) return '';
-  const reg = (y.regular != null) ? dec4(y.regular) : null;
-  const full = (y.fullday != null) ? dec4(y.fullday) : null;
-  const last = (y.last != null) ? dec4(y.last) : null;
-  const g = y.gotAt ? kstHHMM(y.gotAt) : '';
-  let s2 = reg ? '정규장 종가 <b>' + reg + '</b>' : '정규장 종가 —';
-  if (full) s2 += ' · 오버나이트 <b>' + full + '</b>';
-  /* 마지막 체결가와 그 체결 시각 — 소수 둘째 자리 반올림으로 '늦은 값'처럼 보이던 문제를 없앤다 */
-  if (last) s2 += '<br>마지막 체결 <b>' + last + '</b>' + (y.lastAt ? ' · ' + kstHHMM(y.lastAt) + ' 체결' : '');
-  if (y.sess) s2 += ' · ' + y.sess;
-  if (g) s2 += ' · 갱신 ' + g;
-  if (y.delayed) s2 += y.stale
-    ? ' · <span class="old">이전 값' + (y.staleMin != null ? ' · ' + y.staleMin + '분 전' : '') + '</span>'
-    : ' · <span class="old">지연</span>';
-  return s2;
+/* 미국 동부 벽시계 — {y, mo, d, min(0~1439), dow(1=월~7=일)} */
+function etWallOf(t) {
+  const d = new Date(t);
+  try {
+    const p = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short'
+    }).formatToParts(d);
+    const g = {};
+    for (const x of p) g[x.type] = x.value;
+    const map = { Sun: 7, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { y: Number(g.year), mo: Number(g.month), d: Number(g.day),
+      min: (Number(g.hour) % 24) * 60 + Number(g.minute), dow: map[g.weekday] || 1 };
+  } catch (e) {
+    /* Intl 이 시간대를 못 쓰는 기기 — 미국 동부는 11월~3월 표준시(UTC−5)로 계산한다 */
+    const u = new Date(d.getTime() - 5 * 3600 * 1000);
+    const wd = u.getUTCDay();
+    return { y: u.getUTCFullYear(), mo: u.getUTCMonth() + 1, d: u.getUTCDate(),
+      min: u.getUTCHours() * 60 + u.getUTCMinutes(), dow: wd === 0 ? 7 : wd };
+  }
+}
+/* ET 벽시계(연·월·일·분) → 그 순간의 밀리초. 서머타임 오프셋은 두 번 계산해 맞춘다. */
+function etWallMs(y, mo, d, min) {
+  let off = 300;
+  let ms = 0;
+  for (let i = 0; i < 2; i++) {
+    ms = Date.UTC(y, mo - 1, d, 0, 0, 0) + min * 60000 + off * 60000;
+    const w = etWallOf(ms);
+    const u = new Date(ms);
+    off = (((u.getUTCHours() * 60 + u.getUTCMinutes()) - w.min) % 1440 + 1440) % 1440;
+  }
+  return ms;
+}
+/* 그 ET 시각에 어느 장이 열려 있나 — 프록시(Netlify 함수)의 판정과 같은 규칙 */
+function sessKeyAtET(w) {
+  const m = w.min;
+  if (w.dow === 6) return 'closed';
+  if (w.dow === 7) return m >= SESS_ET.overnight ? 'overnight' : 'closed';
+  if (m < SESS_ET.pre) return 'overnight';
+  if (m < SESS_ET.regular) return 'pre';
+  if (m < SESS_ET.after) return 'regular';
+  if (m < SESS_ET.overnight) return 'after';
+  return w.dow === 5 ? 'closed' : 'overnight';
+}
+/* 지금 세션 */
+function sessNow(d0) { return sessKeyAtET(etWallOf((d0 || new Date()).getTime())); }
+
+/* KST 시각 표기 — '오전 10시' '오후 6시 30분' (24시간 표기는 쓰지 않는다) */
+function koHM(ms) {
+  let h = 0, mi = 0;
+  try {
+    const p = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+    const g = {};
+    for (const x of p) g[x.type] = x.value;
+    h = Number(g.hour) % 24; mi = Number(g.minute);
+  } catch (e) {
+    const u = new Date(ms + 9 * 3600 * 1000);
+    h = u.getUTCHours(); mi = u.getUTCMinutes();
+  }
+  return (h < 12 ? '오전 ' : '오후 ') + (h % 12 === 0 ? 12 : h % 12) + '시' + (mi ? ' ' + mi + '분' : '');
+}
+/* ms → '오후 1시 8분' (한국 시간). DatetimeFormatter 가 못 읽는 값은 빈 글자 */
+function koT(t) {
+  const ms = (typeof t === 'number') ? t : qTime(t);
+  return ms ? koHM(ms) : '';
+}
+/* 세션 하나의 한국 시간 구간 — '오전 10시~오후 6시'. 같은 오전/오후면 뒤쪽을 줄인다. */
+function sessRange(key, w) {
+  const B = { pre: [SESS_ET.pre, SESS_ET.regular, 0], regular: [SESS_ET.regular, SESS_ET.after, 0],
+    after: [SESS_ET.after, SESS_ET.overnight, 0], overnight: [SESS_ET.overnight, SESS_ET.pre, 1] };
+  const b = B[key];
+  if (!b) return '';
+  const a = koHM(etWallMs(w.y, w.mo, w.d, b[0]));
+  const z = koHM(etWallMs(w.y, w.mo, w.d + b[2], b[1]));
+  const apA = a.slice(0, 2), apZ = z.slice(0, 2);
+  return (apA === apZ) ? a + '~' + z.slice(3) : a + '~' + z;
+}
+/* 지금 세션 → '데이마켓 (오전 10시~오후 6시)' */
+function sessLabelNow(key) {
+  const k = key || sessNow();
+  const w = etWallOf(Date.now());
+  const name = SESS_KO[k] || '장 마감';
+  const r = sessRange(k, w);
+  return { key: k, name: name, range: r, text: name + (r ? ' (' + r + ')' : '') };
+}
+/* 다음 세션 — '다음 장 시작 전 · 오후 6시부터' (오늘 아니면 날짜를 붙인다) */
+function nextSessText() {
+  const now = Date.now();
+  const w0 = etWallOf(now);
+  const todayK = todayKst();
+  for (let add = 0; add <= 4; add++) {
+    for (const [key, name] of SESS_START) {
+      const ms = etWallMs(w0.y, w0.mo, w0.d + add, SESS_ET[key]);
+      if (ms <= now + 30000) continue;
+      const w = etWallOf(ms);
+      if (sessKeyAtET(w) !== key) continue;          /* 주말·휴장처럼 실제로 열지 않는 구간은 건너뛴다 */
+      const day = (() => {
+        try {
+          const p = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(ms));
+          const g = {}; for (const x of p) g[x.type] = x.value;
+          const iso = (() => { const u = new Date(ms + 9 * 3600 * 1000); return u.getUTCFullYear() + '-' + String(u.getUTCMonth() + 1).padStart(2, '0') + '-' + String(u.getUTCDate()).padStart(2, '0'); })();
+          if (iso === todayK) return '';
+          return Number(g.month) + '월 ' + Number(g.day) + '일 ';
+        } catch (e) { return ''; }
+      })();
+      return '다음 <b>' + name + '</b> ' + day + koHM(ms) + '부터';
+    }
+  }
+  return '';
 }
 
-function sessOf(date) {
-  const h = date.getHours(), m = date.getMinutes();
-  const t = h * 60 + m;
-  if (t >= 540 && t < 1020) return '데이';
-  if (t >= 1020 && t < 1410) return '프리';
-  if (t >= 1410 || t < 360) return '정규';
-  return '애프터';
+/* 값의 출처 — 실제로 받은 경로에서만 적는다. 모르면 빈 글자(지어내지 않는다). */
+function srcNameOf(q) {
+  if (!q) return '';
+  if (q.src === 'live') return '알파카';
+  if (q.src === 'manual') return '';
+  const t = String(q.srcTag || '').toLowerCase();
+  if (t === 'yahoo') return '야후';
+  if (t === 'nasdaq') return '나스닥';
+  return '';
 }
+/* 값의 성격 — 호가(bid/ask)인지 체결(last)인지 (숫자 옆 라벨이 이 값을 글자로 밝힌다) */
+function kindOf(q) {
+  if (!q) return '';
+  if (q.src === 'live') return '호가';
+  if (q.src === 'manual') return '직접 입력';
+  return '체결';
+}
+
+function sessOf(date) { return SESS_SHORT[sessKeyAtET(etWallOf((date || new Date()).getTime()))] || '마감'; }
 function sessLabel(r) { return r.sess && r.sess !== '장 마감' ? r.sess : '—'; }
-function autoSess(s) { return s === '프리마켓' ? '프리' : s === '정규장' ? '정규' : s === '애프터마켓' ? '애프터' : '마감'; }
+function autoSess(s) {
+  const m = { '데이마켓': '데이', '장 시작 전': '프리', '정규장': '정규', '장 마감 후': '애프터', '장 마감': '마감',
+    '프리마켓': '프리', '애프터마켓': '애프터', '데이': '데이', '프리': '프리', '정규': '정규', '애프터': '애프터', '마감': '마감' };
+  return m[s] || '마감';
+}
 /* 호가 자체가 10분 넘게 안 움직였는지(장이 쉬는 시간 등) — 값이 멈춘 상태를 화면에 밝힌다. */
 function quoteStale(q) {
   if (!q || !q.q) return false;
@@ -1685,17 +1859,26 @@ function cur(k) {
   /* 자동 매수호가(1분 트리거가 쓴 값) — 최근 3분 이내이고, 직접 입력값보다 새로우면 그것을 쓴다. */
   const autoAt = tOf(pa);
   if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
-    /* 큰 숫자는 마지막 체결가(auto.last) — 10분 안에 적힌 것만 믿고, 없으면 매수호가. */
-    /* 큰 숫자 = 사용자가 다른 앱에서 보는 그 값 — 야후 최신가(오버나이트·프리마켓 포함).
-       없을 때만 자동으로 적어 둔 체결가, 그것도 없으면 매수호가. */
-    const lastAt = pa.lastiso ? new Date(pa.lastiso).getTime() : 0;
-    const freshLast = pa.last && lastAt && (Date.now() - lastAt) <= 10 * 60 * 1000;
-    const yLive = (q && q.price && (q.yahoo || q.nasdaq)) ? q.price : null;   /* 나스닥 값도 최신가로 인정(2026-12-01) */
-    /* 나스닥 마지막 체결이 신선하면 그 값을 쓴다 — 큰 숫자와 '체결' 줄이 어긋나던 문제(2026-11-30) */
-    const main = freshLast ? pa.last : (yLive != null ? yLive : pa.bid);
-    return { price: main, bid: pa.bid, last: (yLive != null || freshLast) ? main : null,
+    /* 큰 숫자 = 가장 최근에 실제로 체결된 값. 서버가 적어 둔 마지막 체결(auto.last, 알파카)과
+       프록시가 준 마지막 체결(야후·나스닥) 중 **체결 시각이 더 새로운 쪽**을 쓴다 — 값은 지어내지 않는다.
+       (예전에는 auto.lastiso 를 읽지 않아 알파카 체결을 못 쓰고, 야후의 09:59 체결에 화면이 멈춰 있었다 — 2026-12-01) */
+    const toMs = (s) => { const t = new Date(String(s || '').replace(/(\.\d{3})\d+/, '$1')).getTime(); return isNaN(t) ? 0 : t; };
+    const aTrade = (pa.last != null && pa.last > 0) ? pa.last : null;
+    const aTradeAt = pa.lastat ? toMs(pa.lastat) : (pa.lastiso ? toMs(pa.lastiso) : 0);
+    const yLive = (q && q.price && (q.yahoo || q.nasdaq)) ? q.price : null;
+    const yTradeAt = (q && q.lastAt) || 0;
+    const qsrc = (q && q.srcTag) || '';
+    let main, bigkind, bigsrc;
+    if (aTrade != null && aTradeAt >= yTradeAt) { main = aTrade; bigkind = '체결가'; bigsrc = '알파카'; }
+    else if (yLive != null) { main = yLive; bigkind = '체결가'; bigsrc = qsrc === 'nasdaq' ? '나스닥' : qsrc === 'yahoo' ? '야후' : ''; }
+    else if (aTrade != null) { main = aTrade; bigkind = '체결가'; bigsrc = '알파카'; }
+    else { main = pa.bid; bigkind = '매수 1호가'; bigsrc = '알파카'; }
+    return { price: main, bid: pa.bid, last: main,
              ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
+             bigkind: bigkind, bigsrc: bigsrc,
+             tlast: (aTrade != null && main === aTrade) ? aTrade : null,
+             tlastat: (aTrade != null && main === aTrade) ? (pa.lastat || '') : '', qsrc: qsrc,
              src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
   }
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
@@ -1818,82 +2001,107 @@ function paintPullback(k, p) {
 }
 
 function paint() {
+  /* 새로고침이 도는 동안에는 그리지 않는다 — 새 값을 다 받은 뒤 한 번에 다시 그리기 위해서다(2026-12-01 사장님 지시). */
+  if (RF_HOLD) return;
   sortTabs();
   try { paintTabs(); } catch (e) {}
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
-  const ref = pub.ref > 0 ? pub.ref : refOf(k);   /* 서버 기록 없는 신규 종목은 전일 종가 기준 */
+  const ref = refOf(k);   /* 계산 기준가 우선 — 저장값은 비교용(2026-12-01 사장님 지시) */
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     const dec = decOf(q.price);
-    /* 원본 호가 시각(auto.q)이 3분 넘게 낡았는지 — 서버가 쓴 시각(iso)이 아니라 호가 자체의 나이 */
+    /* 원본 호가 시각(auto.q) — 호가 줄에만 쓴다. 큰 숫자 색은 '값을 받은 시각'으로 정한다. */
+    /* 알파카 호가는 야간에 몇 분씩 안 움직일 수 있다 — 10분을 넘을 때만 '낡음'이라 밝힌다 */
     const qt = q.src === 'live' ? qTime(q.q) : 0;
-    const stale = !!qt && (Date.now() - qt) > AUTO_FRESH_MS;
+    const quoteOld = !!qt && (Date.now() - qt) > 10 * 60 * 1000;
     /* 큰 숫자와 '체결' 줄이 같은 값을 가리키게 한다(2026-11-30) */
     const bigP = (q.last != null && q.last > 0) ? q.last : q.price;
     setHTML($('price'), '<small>$</small>' + dec4(bigP));
     try { paintPullback(k, bigP); } catch (e) {}
-    /* 실시간(빨강) = 마지막 체결이 1분 이내. 넘으면 기본색으로 식힌다. */
-    /* 마지막으로 값이 온 시각 — 서버 기록(q.iso)과 나스닥 마지막 체결 중 새것. 호가 시각(q.q)은 쓰지 않는다(2026-12-01). */
-    const srcAt = q.src === 'live'
-      ? Math.max(qTime(q.iso), (S.quotes[k] || {}).lastAt || 0)
-      : (q.lastAt || 0);
-    const ageMin2 = srcAt ? (Date.now() - srcAt) / 60000 : 999;
-    const liveSrc = q.src === 'live' || q.srcTag === 'nasdaq';
-    /* 색 자리: 1분 안 = 검정(기본), 1~2분 = 초록, 2분 넘으면 회색 (2026-12-01 사장님 지시) */
-    $('price').classList.remove('live');
-    $('price').classList.toggle('fresh', ageMin2 <= 1);   /* 1분 안 = 검정 */
-    $('price').classList.toggle('mid', ageMin2 > 1 && ageMin2 <= 2);   /* 1~2분 = 초록 */
-    /* 회색은 값이 낡았을 때만. 호가 시각이 낡았다고 큰 숫자까지 회색으로 칠하지 않는다(2026-12-01 사장님 지시).
-       서버 기록 시각(q.iso)이 2분 안이면 방금 온 값이므로 검은색. */
-    const arrivedAt = srcAt;
-    /* 검은색/회색은 이것 하나로 정한다 — 서버가 기록한 시각과 지금의 차이(2026-12-01 사장님 지시).
-       3분 안이면 지금 값이라 검은색, 넘으면 회색. */
-    const valueFresh = !!arrivedAt && (Date.now() - arrivedAt) <= AUTO_FRESH_MS;
-    $('price').classList.toggle('stale', q.src === 'live' ? !valueFresh : !!q.delayed);
+    /* ── 큰 숫자 = 매수(빨강) · 매도로 보여 줄 때만 파란색 (2026-12-01 사장님 확정).
+       신선도(낡음)는 색으로 표시하지 않는다 — 값이 오래된 것은 '이전 값' 문구로만 알린다.
+       색은 숫자 하나에만 늘 같으므로, 무엇을 보는 중인지는 숫자 옆 라벨(--> pmeta)이 글자로 밝힌다. */
+    let bigKind, bigSrc;
     if (q.src === 'live') {
-      /* 호가 색: 매수호가(현재가)는 빨강, 매도호가는 파랑. */
-      /* 어디서 받은 호가인지 줄 앞에 밝힌다 — 나스닥 / 야후 (2026-11-30 사장님 지시) */
-      const srcName = /yahoo/i.test(q.q || '') ? '야후' : (/nasdaq/i.test(q.q || '') ? '나스닥' : '');
-      let line = (srcName ? srcName + ' ' : '')
-        + '매수 1호가 <b class="bq">' + num(q.bid || q.price, dec) + '</b>'
-        + (q.ask ? ' · 매도 1호가 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>' : '');
-      if (qt) {
-        line += '<br>호가 ' + kstHHMM(qt) + ' · ' + agoText(qt)
-          + (stale ? ' · <span class="old">낡음</span>' : '');
-        if (stale && q.at) line += '<br><span class="srv">서버는 ' + q.at + '에 기록했어요</span>';
-      } else if (q.at) {
-        line += '<br>자동 ' + q.at + ' 갱신';
-      }
-      const yq = S.quotes[k];
-      if (yq && yq.yahoo) line += '<br>' + yLine(yq);
-      setHTML($('sub'), line);
+      /* cur() 가 '어느 값을 큰 숫자로 골랐는지'를 함께 돌려준다 — 그 값을 그대로 적는다 */
+      bigKind = q.bigkind || '매수 1호가';
+      bigSrc = q.bigsrc || '알파카';
+    } else if (q.src === 'manual') { bigKind = '직접 입력'; bigSrc = ''; }
+    else { bigKind = '체결가'; bigSrc = srcNameOf(q); }
+    $('price').classList.remove('live', 'fresh', 'mid', 'stale');       /* 색은 매수/매도 하나로만 */
+    $('price').classList.toggle('sell', bigKind === '매도 1호가');       /* 지금은 매도로 보여 주는 경우가 없다 */
+    const pm = $('pmeta'), pm1 = $('pmeta1'), pm2 = $('pmeta2');
+    if (pm && pm1 && pm2) {
+      pm1.textContent = bigKind;
+      pm2.textContent = bigSrc || '';
+      pm.classList.toggle('hide', !bigKind);
+    }
+    /* 지금 장 — 프록시가 준 세션(market)을 우선 쓰고, 없으면 화면이 직접 계산한다 */
+    const sk = q.mkt || (q.src === 'live' ? sessNow() : '');
+    const sessTxt = sessLabelNow(sk);
+    const sessHtml = '<b>' + sessTxt.name + '</b>' + (sessTxt.range ? ' · ' + sessTxt.range : '');
+    const nextTxt = nextSessText();
+    const quoted2 = q.gotAt || qTime(q.iso) || 0;
+    const oldHtml = q.delayed
+      ? '<span class="old">이전 값' + (q.staleMin != null ? ' · ' + q.staleMin + '분 전' : '') + '</span> · '
+      : '';
+    if (q.src === 'live') {
+      /* 호가 줄 색: 매수는 빨강(.bq), 매도는 파랑(.aq) — 큰 숫자와 같은 뜻을 글자로도 밝힌다 */
+      const L = [];
+      L.push(oldHtml + sessHtml);
+      const qs = [];
+      qs.push('매수 1호가 <b class="bq">' + num(q.bid || q.price, dec) + '</b>');
+      if (q.ask) qs.push('매도 1호가 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>');
+      if (q.tlast != null && q.tlast > 0) qs.push('체결 <b>' + dec4(q.tlast) + '</b>');
+      L.push(qs.join(' · '));
+      const t2 = [];
+      if (quoted2) t2.push(koT(quoted2) + ' 갱신');
+      if (quoteOld) t2.push('<span class="old">호가 ' + koT(qt) + ' · 낡음</span>');
+      if (nextTxt) t2.push(nextTxt);
+      if (t2.length) L.push(t2.join(' · '));
+      setHTML($('sub'), L.join('<br>'));
     } else if (q.yahoo) {
-      setHTML($('sub'), yLine(q));
-      $('price').classList.toggle('stale', !!q.delayed);
+      /* 야후·나스닥 — 받은 값(체결·종가)만 적고, 언제 받았는지 밝힌다(출처는 숫자 옆 라벨에) */
+      const L = [];
+      L.push(oldHtml + sessHtml);
+      if (q.last != null) {
+        L.push('마지막 체결 <b>' + dec4(q.last) + '</b>' + (q.lastAt ? ' · ' + koT(q.lastAt) : '')
+          + (q.regular != null ? ' · 정규장 종가 <b>' + dec4(q.regular) + '</b>' : ''));
+      } else if (q.regular != null) {
+        L.push('정규장 종가 <b>' + dec4(q.regular) + '</b>');
+      }
+      const t2 = [];
+      if (q.gotAt) t2.push(koT(q.gotAt) + ' 갱신');
+      if (nextTxt) t2.push(nextTxt);
+      if (t2.length) L.push(t2.join(' · '));
+      setHTML($('sub'), L.join('<br>'));
     } else {
       setText($('sub'), q.src === 'manual'
-        ? '직접 입력 · ' + (q.ss || '') + ' ' + q.at + ' 기록'
-        : q.sess + (q.date ? ' · ' + q.date : '') + ' · ' + (q.at || hhmm) + ' 갱신 · 몇 분 늦을 수 있어요');
+        ? '직접 입력 · ' + sessTxt.text + ' · ' + (q.at || '') + ' 기록'
+        : sessTxt.text + (q.date ? ' · ' + q.date : '') + ' · ' + koT(q.at) + ' 갱신 · 몇 분 늦을 수 있어요');
     }
     /* 우회 값은 큰 숫자 바로 밑 전용 칸(#spareline)에만 쓴다(2026-11-30 사장님 지시) */
-    /* 1분 안에 들어온 값이면 검은색, 그보다 오래됐으면 회색 — 신선도를 색으로 보여 준다 */
+    /* 1분 안에 들어온 값이면 진하게, 그보다 오래되면 흐리게 — 색이 아니라 글자 색만 낮춘다.
+       10분 넘은 값도 회색으로 낮추지 않고 '이전 값'은 위 줄에서만 밝힌다(2026-12-01 사장님 지시). */
     const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
     $('sub').style.color = freshAge <= 60 * 1000 ? 'var(--ink)' : 'var(--dim)';
-    /* 10분 넘은 값은 지금 값처럼 보이지 않게 '이전 값'이라고 밝힌다 */
-    const shownAt = srcAt || q.gotAt || q.lastAt || qTime(q.iso) || 0;
-    if (shownAt && (Date.now() - shownAt) > 10 * 60 * 1000) {
-      $('price').classList.add('stale');
-      setHTML($('sub'), '<span class="old">이전 값</span> · ' + $('sub').innerHTML);
-    }
   } else {
     setHTML($('price'), '<small>$</small>—');
-    $('price').classList.remove('live', 'stale', 'fresh', 'mid');
+    $('price').classList.remove('live', 'stale', 'fresh', 'mid', 'sell');
+    const pm0 = $('pmeta'); if (pm0) pm0.classList.add('hide');
     setText($('sub'), tickDone ? '시세를 못 받았어요' : '시세를 불러오는 중…');
   }
   setText($('refv'), ref ? num(ref, ref < 1 ? 3 : 2) : '미정');
-  if (document.activeElement !== $('refin')) $('refin').value = ref ? num(ref, ref < 1 ? 3 : 2) : '';
+  /* 아래 입력칸은 '기본(저장) 기준가' — 위 계산에는 쓰지 않고 비교·복구용으로만 남긴다(2026-12-01 사장님 지시).
+     값이 없으면 지금 계산값을 흐린 안내(placeholder)로만 보여 준다 — 저장값을 지어내지 않는다. */
+  if (document.activeElement !== $('refin')) {
+    const saved = (S.refSaved && S.refSaved[k]) || 0;
+    /* 저장값 그대로만 보여 준다 — 계산값을 아래 칸에 흘리지 않는다(2026-12-01 사장님 지시). */
+    $('refin').value = saved > 0 ? num(saved, saved < 1 ? 3 : 2) : '';
+    $('refin').placeholder = saved > 0 ? '' : '저장값 없음';
+  }
   $('auto').classList.toggle('hide', pub.mode !== 'manual');
   /* 화면 문구는 쉬운 말로: '11월 30일 오전 9시 10분' (24시간 표기는 쓰지 않는다) */
   const atTxt = (() => {
@@ -1911,10 +2119,11 @@ function paint() {
     }
     return out;
   })();
+  /* 화면 위 기준가의 근거만 짧게 — 저장값은 위쪽에 붙이지 않는다(아래 기본값 자리에만 남는다) */
+  const savedRef = (S.refSaved && S.refSaved[k]) || 0;
+  const basis = (S.refSrc && S.refSrc[k]) || '';
   setText($('refnote'), !ref ? (tickDone ? '기준가를 넣어 주세요.' : '기준가를 불러오는 중…')
-    : pub.refPrev ? '새 값을 못 받아서 예전 기준가를 쓰고 있어요'
-    : pub.mode === 'manual' ? '직접 넣은 기준가예요 · 자동 계산은 멈춤'
-    : (atTxt ? '기준가는 최근 10거래일 종가 평균 · ' + atTxt : '기준가는 최근 10거래일 종가 평균이에요'));
+    : basis + (atTxt ? ' · ' + atTxt : ''));
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
@@ -2169,7 +2378,7 @@ import { mount } from '../assets/ps/share.js';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201140000';
+  const BUILD = '20261201131929';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
