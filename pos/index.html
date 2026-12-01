@@ -67,6 +67,26 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .pmeta b{color:#6B7583;font-weight:800}
 .pmeta span{color:#98A2B3;font-weight:600}
 .pmeta.hide{display:none}
+/* 데이마켓 표시 — 큰 숫자가 나스닥 실시간 피드가 아니라는 사실을 숫자 옆에 붙여 둔다 */
+.pmeta .pnq{display:block;font-style:normal;font-size:9px;color:#B0B7C1;font-weight:700;letter-spacing:-.2px;margin-top:1px;white-space:nowrap}
+.pmeta .pnq.hide{display:none}
+/* 최근 5분 체결량 — 프록시 vol5m·volByMin·volSession/volAt 그대로(2026-12-01 계약).
+   데이마켓에서는 라이브가 아니라 직전 세션 값이므로 오른쪽 회색 라벨로 세션을 밝힌다. 없는 칸은 — (0 금지). */
+.vb{margin:0 0 9px}
+.vb.hide{display:none}
+.vb-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px}
+.vb-5m{font-size:12px;font-weight:800;color:#333B47;letter-spacing:-.2px;white-space:nowrap}
+.vb-5m b{font-variant-numeric:tabular-nums;font-weight:900}
+.vb-at{font-size:9.5px;color:#98A2B3;font-weight:700;white-space:nowrap;letter-spacing:-.2px}
+.vb-at .old{color:#D92D20;font-weight:800}
+.vb-min{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.vb-c{background:#F7F8FA;border:1px solid #EAECF0;border-radius:9px;padding:4px 1px;text-align:center;min-width:0}
+.vb-c i{display:block;font-style:normal;font-size:8.5px;color:#98A2B3;font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-c b{display:block;font-size:10.5px;font-weight:800;color:#333B47;font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-c.none{background:#FBFCFD}
+.vb-c.none b{color:#C3CBD7}
+.vb-tape{font-size:9px;color:#98A2B3;margin:4px 0 0;line-height:1.4;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-tape:empty{display:none}
 /* 큰 숫자 = 매수(기본 빨강) · 매도로 보여 줄 때만 파랑. 신선도는 색이 아니라 '이전 값' 문구로 알린다. */
 .price.sell{color:var(--down)}
 .prow .price.sell small{color:var(--down);opacity:.55}
@@ -193,7 +213,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 #refmsg.bad{color:var(--up)}
 /* ── 세력 물량 측정기 ── 제목 옆 체크로 끄고 켠다(기본 켜짐).
    세로 방향: 가운데 가로 기준선 = 현재가. 위 = 매도(파랑, 왼쪽으로 뻗는다), 아래 = 매수(빨강, 오른쪽으로).
-   칸은 자동 측정에서 3칸 고정 — 모자라면 빈 칸으로 두고 블록 높이는 늘 같다(0도 '없음'도 쓰지 않는다). */
+   칸은 자동 측정에서 **위 3칸 · 아래 3칸** 고정 — 모자라면 빈 칸으로 두고 블록 높이는 늘 같다(0도 '없음'도 쓰지 않는다). */
 .lots{margin:12px 0 0;border-top:1px solid var(--line);padding:9px 0 0}
 .lots-h{display:flex;align-items:center;gap:8px;margin:0 0 3px;flex-wrap:nowrap}
 .lots-t{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#333B47;
@@ -210,9 +230,11 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .lots-legal{font-size:9px;color:#B0B7C1;margin:5px 0 0;line-height:1.4;text-align:center;letter-spacing:-.2px}
 .lots-why{font-size:9.5px;color:#98A2B3;margin:0 0 3px;line-height:1.4;text-align:right;letter-spacing:-.2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 높이 고정 — 3칸(22px×3) + 기준선(19px). 직접 선택으로 줄이 늘면 안에서만 스크롤한다. */
-.lots-body{position:relative;display:flex;flex-direction:column;justify-content:center;
-  height:85px;padding:1px 0;overflow:auto;-webkit-overflow-scrolling:touch}
+/* 높이 고정 — 6칸(24px×6) + 기준선(19px+여백) + 상하 여백. 직접 선택으로 줄이 늘면 안에서만 스크롤한다.
+   2026-12-01 14:41 사장님 확정: 자동 측정은 **위 3칸 · 아래 3칸** = 6칸. 높이는 칸 수에 맞춘 상수.
+   (칸 높이를 바꾸면 --lotrow 만 바꾸면 높이가 따라온다 — 내용이 늘어도 블록이 커지지 않는다.) */
+.lots-body{--lotrow:24px;position:relative;display:flex;flex-direction:column;justify-content:center;
+  height:calc(var(--lotrow)*6 + 24px);padding:1px 0;overflow:auto;-webkit-overflow-scrolling:touch}
 #lotsell,#lotsbuy{flex:0 0 auto;width:100%}
 .lots-body::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#E4E7EC}
 .lot-row{display:grid;grid-template-columns:1fr 66px 1fr;align-items:center;gap:3px;height:22px}
@@ -403,7 +425,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         <div class="pw">
           <div class="ptop">
             <div class="price" id="price"><small>$</small>—</div>
-            <div class="pmeta" id="pmeta"><b id="pmeta1">—</b><span id="pmeta2"></span></div>
+            <div class="pmeta" id="pmeta"><b id="pmeta1">—</b><span id="pmeta2"></span><i class="pnq hide" id="pnq">나스닥 실시간 아님</i></div>
           </div>
         </div>
       </div>
@@ -417,6 +439,14 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     </div>
     <p class="pbline hide" id="pbline"></p>
     <p class="sub" id="sub">불러오는 중</p>
+
+    <!-- 최근 5분 체결량 — 프록시 pq=book 의 vol5m·volByMin·volSession/volAt 을 그대로 쓴다(2026-12-01 14:5x 계약).
+         데이마켓에서는 지금 체결이 아니라 직전 세션 값이므로 회색 라벨로 세션을 밝힌다. 값 없는 칸은 —(0 금지). -->
+    <div class="vb hide" id="volbox">
+      <p class="vb-h"><span class="vb-5m" id="vol5mlab"></span><span class="vb-at" id="volatlab"></span></p>
+      <div class="vb-min" id="volby"></div>
+      <p class="vb-tape" id="voltape"></p>
+    </div>
 
     <!-- 큰 숫자 바로 아래에는 근거 한 줄만 — 기준가 입력 칸은 맨 아래 입력 모음으로 옮겼다(2026-12-01 14:28 사장님 지시). -->
     <p class="refhint" id="refhint"></p>
@@ -1229,7 +1259,7 @@ async function tick() {
   const qsP = quotesSoon().then(() => { paintSoon(); });
   /* 읽기가 실패하면 null/직전 값이 온다 — 그대로 덮으면 기준가가 '미정'으로 되돌아간다(2026-12-01) */
   const pubsP = readPubs(Object.keys(T));
-  const bookP = loadBook().then(() => { try { paintLots(); lotSaveFeatures(sel); } catch (e) {} });
+  const bookP = loadBook().then(() => { try { paintLots(); paintVol(sel); lotSaveFeatures(sel); } catch (e) {} });
   const work = Promise.all([qsP, pubsP, bookP]);
   const lr = lastRefs();
   for (const k of Object.keys(T)) {
@@ -2240,7 +2270,15 @@ function bookNorm(it) {
            autoV: Number(auto && auto.v) || 0, why: why, raw: it || null,
            /* 나스닥 체결이 살아 있었는지 — 살아 있으면 나스닥 값, 비면 야후 봉으로 채운다 */
            nqOk: !!(nq && nq.ok), nqWhy: String((nq && nq.why) || ''),
-           yBars: yBars, yDay: yDay, yOk: !!(yh ? yh.ok !== false : yBars.length) };
+           yBars: yBars, yDay: yDay, yOk: !!(yh ? yh.ok !== false : yBars.length),
+           /* 최근 5분 체결량·체결 목록 — 프록시 계약 그대로(2026-12-01 14:5x). 없으면 null/[] 로 둔다. */
+           vol5m: (it && it.vol5m != null && isFinite(Number(it.vol5m))) ? Number(it.vol5m) : null,
+           volByMin: (it && Array.isArray(it.volByMin)) ? it.volByMin : [],
+           volSession: (it && it.volSession) || '', volAt: (it && it.volAt) || '',
+           volStale: !!(it && it.volStale), volWhy: (it && it.volWhy) || '', na: (it && it.na) || '',
+           tradesLast: (it && Array.isArray(it.tradesLast)) ? it.tradesLast : [],
+           tradesN: (it && isFinite(Number(it.tradesN))) ? Number(it.tradesN) : null,
+           tradesSum: (it && it.tradesSum != null && isFinite(Number(it.tradesSum))) ? Number(it.tradesSum) : null };
 }
 /* 이 종목의 물량 줄 — ① 나스닥 체결(above/below)이 있으면 그대로, ② 비었으면 야후 1분봉으로 계산.
    야후 봉에는 가격별 체결이 없으므로 book.js bucketsFromBars 가 봉의 종가를 그 봉의 가격으로 본다(근사).
@@ -2286,7 +2324,6 @@ function etDayOf(t) { const ms = barMs(t); if (!ms) return ''; const w = etWallO
 function etTodayStr() { const w = etWallOf(Date.now()); return w.y + '-' + pad2(w.mo) + '-' + pad2(w.d); }
 /* '2026-11-30' → '11-30' */
 function mdOf(day) { const m = String(day || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + '-' + m[3] : ''; }
-
 /* ── 우회칸 재료 — 같은 응답에 실려 오는 '다른 쪽' 두 갈래를 그대로 꺼 둔다(서버를 더 부르지 않는다).
    · 나스닥 체결 목록(above·below) — 장중 04:00~20:00 ET 에만 값이 있다
    · 야후 1분봉(t 시각·v 체적·c 종가) — 데이마켓에도 온다
@@ -2317,6 +2354,68 @@ function spareYahooRows(yb, price) {
       .sort((a, b) => b.size - a.size).slice(0, 80);      /* 3칸을 고르는 데 필요한 만큼만 */
   } catch (e) { return []; }
 }
+
+/* '2026-11-30' + '2026-12-01T05:59:00+09:00' → '11-30 15:59 ET 기준' (그 시각을 ET 벽시계로 바꿔 적는다) */
+function volLabel(b) {
+  if (!b || !b.volAt) return '';
+  const ms = Date.parse(b.volAt);
+  if (!ms) return '';
+  const w = etWallOf(ms);
+  const day = mdOf(b.volSession) || (pad2(w.mo) + '-' + pad2(w.d));
+  return day + ' ' + pad2(Math.floor(w.min / 60)) + ':' + pad2(w.min % 60) + ' ET 기준';
+}
+/* 최근 5분 체결량 줄 — 프록시 vol5m·volByMin·volSession/volAt 을 그대로 옮긴다.
+   값이 없는 칸은 —(0 금지). 셋(5분·칸·세션 라벨)이 다 없으면 블록 자체를 숨긴다. */
+function paintVol(k) {
+  const box = $('volbox');
+  if (!box) return;
+  const b = S.book[k] || null;
+  const v5 = (b && b.vol5m != null && b.vol5m > 0) ? b.vol5m : null;
+  const by = (b && b.volByMin && b.volByMin.length) ? b.volByMin : [];
+  if (v5 == null && !by.length) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const lab = $('vol5mlab');
+  if (lab) lab.innerHTML = '최근 5분 <b>' + (v5 == null ? '—' : Math.round(v5).toLocaleString('ko-KR') + '주') + '</b>';
+  const at = $('volatlab');
+  if (at) {
+    const t = volLabel(b);
+    at.innerHTML = (b && b.volStale ? '<span class="old">이전 값</span> · ' : '') + (t || '');
+  }
+  const byEl = $('volby');
+  if (byEl) {
+    const cells = [];
+    for (let i = 0; i < 5; i++) {
+      const c = by[i] || null;
+      const ok = c && c.v != null && isFinite(Number(c.v)) && Number(c.v) > 0;
+      const name = (c && c.label) ? String(c.label) : (i + 1) + '분 전';
+      cells.push('<div class="vb-c' + (ok ? '' : ' none') + '"><i>' + name + '</i><b>'
+        + (ok ? Math.round(Number(c.v)).toLocaleString('ko-KR') : '—') + '</b></div>');
+    }
+    byEl.innerHTML = cells.join('');
+  }
+  /* 체결 목록 — tradesLast(최근 200건)·tradesN·tradesSum. 테이프가 비면 사유(volWhy·na)를 적는다. */
+  const tap = $('voltape');
+  if (tap) {
+    const last = (b && b.tradesLast) ? b.tradesLast : [];
+    const n = (b && b.tradesN != null) ? b.tradesN : null;
+    const sum = (b && b.tradesSum != null && b.tradesSum > 0) ? b.tradesSum : null;
+    if ((n != null && n > 0) || last.length) {
+      const bits = ['체결 ' + (n != null ? Math.round(n).toLocaleString('ko-KR') : last.length.toLocaleString('ko-KR')) + '건'];
+      if (sum != null) bits.push('합계 ' + Math.round(sum).toLocaleString('ko-KR') + '주');
+      const tail = last.slice(0, 6).map((x) => {
+        const p = Number(x && x.p), sz = Number(x && x.sz);
+        return (isFinite(p) ? num(p, decOf(p)) : '—') + ' ×' + (isFinite(sz) ? Math.round(sz).toLocaleString('ko-KR') : '—');
+      }).filter(Boolean);
+      if (tail.length) bits.push('최근 ' + tail.join(' / '));
+      setText(tap, bits.join(' · '));
+    } else {
+      const why = String((b && (b.volWhy || b.na)) || '');
+      const ko = why === 'closed' ? '휴장(장 시간 아님)' : why;
+      setText(tap, why ? '체결 목록 없음 · 사유 ' + ko : '');
+    }
+  }
+}
+
 /* 프록시에서 물량 받기 — 없거나 실패하면 false(화면은 직전 값을 그대로 둔다) */
 async function loadBook() {
   const base = S.priceProxy;
@@ -2350,7 +2449,7 @@ async function loadBook() {
 }
 /* 블록 그리기 — 탭·시세가 바뀔 때마다 paint() 가 부른다.
    위 = 매도(파랑, 왼쪽으로 뻗는다) · 가운데 가로선 = 현재가 · 아래 = 매수(빨강, 오른쪽으로 뻗는다).
-   기준선에 가까운 가격이 기준선 바로 옆에 온다. 자동 측정은 3칸 고정 — 모자라면 빈 칸(0도 '없음'도 쓰지 않는다). */
+   기준선에 가까운 가격이 기준선 바로 옆에 온다. 자동 측정은 위 3칸 · 아래 3칸 고정 — 모자라면 빈 칸(0도 '없음'도 쓰지 않는다). */
 function paintLots() {
   const box = $('lotsbody');
   if (!box) return;
@@ -2387,8 +2486,18 @@ function paintLots() {
   if (autoMin > 0) { LOT_LAST[k] = autoMin; try { localStorage.setItem('ps_lotmin_' + k, String(autoMin)); } catch (e) {} }
 
   const min = lotCfg.mode === 'direct' ? lotCfg.min : autoMin;
-  const cap = lotCfg.mode === 'direct' ? 0 : 3;
-  const res = (min > 0) ? L.filterLots(rows, min, cap) : { rows: [], min: 0, top: 0, n: 0 };
+  /* 자동 측정 = **위 3칸 · 아래 3칸 따로** (2026-12-01 14:41 사장님 확정 "위 3칸, 아래 3칸").
+     예전에는 위·아래를 합쳐 큰 순서 3칸이었다 → 한쪽이 비면 반대쪽만 차는 일이 있었다.
+     직접 선택(1,000·500·200·100)은 지금처럼 그 값 이상 전부(블록 안 스크롤).
+     모자란 칸은 빈 칸으로 둔다 — 0·'없음'·회색 대체값은 쓰지 않는다. */
+  let res;
+  if (!(min > 0)) res = { rows: [], min: 0, top: 0, n: 0 };
+  else if (lotCfg.mode === 'direct') res = L.filterLots(rows, min, 0);
+  else {
+    const a = L.filterLots(rows.filter((r) => r.side === 'sell'), min, 3);
+    const c = L.filterLots(rows.filter((r) => r.side === 'buy'), min, 3);
+    res = { rows: a.rows.concat(c.rows), min: min, top: Math.max(a.top, c.top), n: a.rows.length + c.rows.length };
+  }
 
   /* 두 번째 풀다운 — 자동일 때는 흐리게 두고 계산값을 그대로 적는다('자동 · 728주 이상'). */
   if (minEl) {
@@ -2418,11 +2527,11 @@ function paintLots() {
   }
   /* 기준선은 늘 있다 — 현재가를 적는다(값이 없으면 '현재가'만). */
   if (baseEl) baseEl.innerHTML = '<span>' + (nowP > 0 ? '<i>현재가</i>' + num(nowP, decOf(nowP)) : '현재가') + '</span>';
-  /* 자동 측정은 높이 고정, 직접 선택은 줄이 늘면 블록 안에서 스크롤 */
+  /* 자동 측정은 높이 고정(CSS: 6칸 + 기준선), 직접 선택은 줄이 늘면 블록 안에서 스크롤 */
   try {
     const direct = lotCfg.mode === 'direct';
-    box.style.height = direct ? '' : '85px';
-    box.style.maxHeight = direct ? '200px' : '85px';
+    box.style.height = '';                 /* 높이는 CSS 상수(6칸)가 정한다 — 내용이 늘어도 안 커진다 */
+    box.style.maxHeight = direct ? '200px' : '';
   } catch (e) {}
 
   const mx = res.rows.reduce((m, r) => Math.max(m, r.size), 0) || 1;
@@ -2459,14 +2568,18 @@ function paintLots() {
   /* 위(매도): 낮은 가격이 아래 = 기준선에 가까운 것이 마지막 줄 · 아래(매수): 기준선에 가까운 것이 첫 줄 */
   const sells = res.rows.filter((r) => r.side === 'sell').sort((a, c) => a.p - c.p);
   const buys = res.rows.filter((r) => r.side === 'buy').sort((a, c) => c.p - a.p);
-  /* 모자란 칸은 빈 칸으로 — 자동 측정은 위·아래 합쳐 3칸이 되게 빈 줄을 채운다(값 없음, 0 없음) */
+  /* 모자란 칸은 빈 칸으로 — 자동 측정은 위 3칸·아래 3칸을 각각 채운다(값 없음, 0 없음).
+     위(매도)는 빈 칸을 **위에** 붙여 기준선에 가까운 행이 기준선 옆에 남게 하고,
+     아래(매수)는 빈 칸을 **아래에** 붙인다. */
+  const emptyRow = '<div class="lot-row empty"></div>';
   let sellHtml = sells.map(rowHtml).join('');
+  let buyHtml = buys.map(rowHtml).join('');
   if (lotCfg.mode === 'auto') {
-    const pad = Math.max(0, 3 - (sells.length + buys.length));
-    if (pad) sellHtml = new Array(pad).fill('<div class="lot-row empty"></div>').join('') + sellHtml;
+    sellHtml = emptyRow.repeat(Math.max(0, 3 - sells.length)) + sellHtml;
+    buyHtml = buyHtml + emptyRow.repeat(Math.max(0, 3 - buys.length));
   }
   if (sellEl) sellEl.innerHTML = sellHtml;
-  if (buyEl) buyEl.innerHTML = buys.map(rowHtml).join('');
+  if (buyEl) buyEl.innerHTML = buyHtml;
 
   if (noteEl) {
     const parts = [];
@@ -2670,6 +2783,7 @@ function paint() {
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
   try { paintLots(); } catch (e) { console.warn('lots paint failed', e); }
+  try { paintVol(k); } catch (e) { console.warn('vol paint failed', e); }
   /* 기준가 — 종목 무관 공용 모듈(assets/pos/levels.js)이 계산한다. 계산이 우선, 저장값은 비교용. */
   const refInfo = L.computeRef(k, q || S.quotes[k]);
   const ref = refInfo.ref || null;
@@ -2708,6 +2822,9 @@ function paint() {
     }
     /* 지금 장 — 프록시가 준 세션(market)을 우선 쓰고, 없으면 화면이 직접 계산한다 */
     const sk = q.mkt || (q.src === 'live' ? sessNow() : '');
+    /* 데이마켓(오버나이트)에서는 이 숫자가 나스닥 실시간 피드가 아니다 — 큰 숫자 옆에 적어 둔다 */
+    const pnq = $('pnq');
+    if (pnq) pnq.classList.toggle('hide', sk !== 'overnight');
     const sessTxt = sessLabelNow(sk);
     const sessHtml = '<b>' + sessTxt.name + '</b>' + (sessTxt.range ? ' · ' + sessTxt.range : '');
     const nextTxt = nextSessText();
