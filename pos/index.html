@@ -2224,8 +2224,8 @@ function paintLots() {
   const bars = (b && b.bars && b.bars.length) ? b.bars : [];
   let autoMin = 0, autoPrev = false, autoApprox = false;
   try { autoMin = bars.length ? L.computeAutoThreshold(bars, { bars: 20, mult: 3 }) : 0; } catch (e) { autoMin = 0; }
-  if (!autoMin && LOT_LAST[k]) { autoMin = LOT_LAST[k]; autoPrev = true; }
   if (!autoMin && rows.length) { autoMin = L.autoLotMin(rows, 3); autoApprox = true; }
+  if (!autoMin && LOT_LAST[k]) { autoMin = LOT_LAST[k]; autoPrev = true; }
   if (autoMin > 0) { LOT_LAST[k] = autoMin; try { localStorage.setItem('ps_lotmin_' + k, String(autoMin)); } catch (e) {} }
 
   const min = lotCfg.mode === 'direct' ? lotCfg.min : autoMin;
@@ -2271,7 +2271,7 @@ function paintLots() {
   /* 뚫을자리(up)·지킬자리(dns)와 ±0.5% 안이면 그 줄에 ⚡배지 + 진하게 — '물량이 자리에 몰려 있다'를 한눈에. */
   let upP = 0, dnPs = [];
   try {
-    const r0 = L.computeLevels(k, q0);
+    const r0 = L.computeLevels(k, Object.assign({}, S.quotes[k] || {}, { price: nowP || (S.quotes[k] || {}).price }));
     upP = r0.up ? r0.up.p : 0;
     dnPs = r0.dns.map((x) => x.p);
   } catch (e) { upP = 0; dnPs = []; }
