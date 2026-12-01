@@ -263,6 +263,18 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .lot-p b{color:#B54708;font-size:9px}
 .lot-none{font-size:11px;color:#6B7583;margin:4px 0 2px;text-align:center;line-height:1.45}
 .lots-note{font-size:9.5px;color:#98A2B3;margin:3px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+/* ── 우회 비교칸 ── 측정기 바로 아래에 같은 모양으로 붙는다. 같은 시점 값을 눈으로 비교하는 자리.
+   측정기와 같은 부품(.lots-body·.lot-row·.lot-base)을 그대로 쓰고, 구분선만 점선으로 둔다. */
+.lots-spare{margin-top:8px;border-top:1px dashed #D7DDE6;padding-top:8px}
+.lots-sub{font-size:9.5px;color:#98A2B3;margin:0 0 3px;line-height:1.4;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lots-cmp{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:-.2px;padding:2px 7px;border-radius:999px;
+  background:#F2F4F7;color:#5A6472;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lots-cmp.same{background:#ECFDF3;color:#027A48}
+.lots-cmp.diff{background:#FFF6E5;color:#B54708}
+.lots-spare.collapsed .lots-sub{display:none}
+/* 안내 줄이 한 줄·두 줄로 바뀌어도 블록 높이가 흔들리지 않게 두 줄 분량을 미리 잡아 둔다 */
+#sparenote{min-height:28px}
 .refg{display:inline-flex;align-items:center;height:30px;padding:0 11px;margin-left:6px;vertical-align:middle;
   border:1px solid #DADCE0;border-radius:999px;background:#fff;color:#1F2937;
   font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap}
@@ -459,6 +471,24 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="lots-legal" id="lotslegal"></p>
     </div>
 
+    <!-- 우회 비교칸 — 바로 위 측정기와 **같은 구조·같은 기준 주수**로 '다른 쪽'에서 받은 값을 나란히 그린다.
+         값은 프록시 ?pq=book 한 응답에 이미 실려 오는 것(나스닥 체결 · 야후 1분봉)을 다시 계산만 하므로
+         서버를 더 부르지 않는다. 제목 옆 체크로 접고 편다(기본 켜짐) — 접어도 법적 안내 한 줄은 남긴다. -->
+    <div class="lots lots-spare" id="sparebox">
+      <div class="lots-h">
+        <label class="lots-t" for="spareon"><input type="checkbox" id="spareon" checked><span>우회</span></label>
+        <span class="lots-cmp" id="sparecmp" aria-live="polite"></span>
+      </div>
+      <p class="lots-sub" id="sparesub">다른 쪽에서 받은 같은 값</p>
+      <div class="lots-body" id="sparebody">
+        <div id="sparesell"></div>
+        <div class="lot-base" id="sparebase"></div>
+        <div id="sparebuy"></div>
+      </div>
+      <p class="lots-note" id="sparenote"></p>
+      <p class="lots-legal" id="sparelegal"></p>
+    </div>
+
     <div id="logbox">
       <p id="logsum" class="loghead">기록 · 불러준 값</p>
       <table><thead><tr><th>시각</th><th>세션</th><th>현재가</th><th>기준가 대비</th><th>뚫을</th><th>지킬</th></tr></thead>
@@ -468,7 +498,8 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
     </div>
 
-    <!-- 세력 물량 측정기 블록은 위(최근 기록 표 바로 위)로 올렸다 — 2026-12-01 14:27 사장님 지시 -->
+    <!-- 세력 물량 측정기 블록은 위(최근 기록 표 바로 위)로 올렸다 — 2026-12-01 14:27 사장님 지시
+         그 아래 우회 비교칸이 붙는다 — 2026-12-01 14:2x 사장님 지시('밑에 우회칸도 하나 만들어줘') -->
 
     <div class="man">
       <label for="manin">현재가</label>
@@ -562,7 +593,7 @@ let fb = null, user = null, token = '', sel = 'brai', timer = null;
 let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
-  localPos: {}, spareProxy: '', book: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
+  localPos: {}, spareProxy: '', book: {}, spareBook: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
   priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec',
   priceFallback: '',
   /* 조회수는 앱스크립트(?pq=hit)에만 있다 — 시세 프록시를 바꿔도 이 주소는 그대로 둔다 */
@@ -694,9 +725,12 @@ function setSel(t, push) {
   loadManualAll();
   loadLocalPos();
   lotLoadCfg();
+  spareLoad();
   try { setText($('lotslegal'), DISCLAIMER); } catch (e) {}
+  try { setText($('sparelegal'), DISCLAIMER); } catch (e) {}
   for (const kk of Object.keys(T)) { try { const v = Number(localStorage.getItem('ps_lotmin_' + kk)); if (v > 0) LOT_LAST[kk] = v; } catch (e) {} }
   on('lotson', 'change', (e) => { lotCfg.on = !!e.target.checked; lotSaveCfg(); paintLots(); });
+  on('spareon', 'change', (e) => { lotCfg.spare = !!e.target.checked; lotSaveCfg(); paintSpare(); });
   on('lotmode', 'change', () => {
     lotCfg.mode = ($('lotmode').value === 'direct') ? 'direct' : 'auto';
     lotSaveCfg(); paintLots();
@@ -2099,19 +2133,20 @@ function paintPullback(k, p) {
    기기 저장: 켜짐/측정방식/기준 주수(ps_lots_v1) — 새로고침해도 그대로. */
 const LOT_KEY = 'ps_lots_v1';
 const LOT_LAST = {};                      /* 종목별 마지막 자동 기준 — 봉이 없으면 '이전 값'으로 쓴다 */
-const lotCfg = { on: true, mode: 'auto', min: 1000 };
+const lotCfg = { on: true, spare: true, mode: 'auto', min: 1000 };
 function lotLoadCfg() {
   try {
     const o = JSON.parse(localStorage.getItem(LOT_KEY) || 'null');
     if (!o || typeof o !== 'object') return;
     if (o.on === false) lotCfg.on = false;
+    if (o.spare === false) lotCfg.spare = false;      /* 우회 비교칸 접기 — 기본 켜짐 */
     if (o.mode === 'direct') lotCfg.mode = 'direct';
     const m = Number(o.min);
     if (m === 1000 || m === 500 || m === 200 || m === 100) lotCfg.min = m;
   } catch (e) {}
 }
 function lotSaveCfg() {
-  try { localStorage.setItem(LOT_KEY, JSON.stringify({ on: lotCfg.on, mode: lotCfg.mode, min: lotCfg.min })); } catch (e) {}
+  try { localStorage.setItem(LOT_KEY, JSON.stringify({ on: lotCfg.on, spare: lotCfg.spare, mode: lotCfg.mode, min: lotCfg.min })); } catch (e) {}
 }
 /* 겹침 기록 — 체결 물량이 뚫을/지킬자리와 겹친 순간을 기기에 쌓아 둔다(나중에 정확도 근거로 쓸 재료).
    키를 따로 둔다(pos.seg.hits.v1) — 서버로 옮길 때 이 배열만 넘기면 된다. 같은 줄은 5분에 한 번만. */
@@ -2251,6 +2286,37 @@ function etDayOf(t) { const ms = barMs(t); if (!ms) return ''; const w = etWallO
 function etTodayStr() { const w = etWallOf(Date.now()); return w.y + '-' + pad2(w.mo) + '-' + pad2(w.d); }
 /* '2026-11-30' → '11-30' */
 function mdOf(day) { const m = String(day || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + '-' + m[3] : ''; }
+
+/* ── 우회칸 재료 — 같은 응답에 실려 오는 '다른 쪽' 두 갈래를 그대로 꺼 둔다(서버를 더 부르지 않는다).
+   · 나스닥 체결 목록(above·below) — 장중 04:00~20:00 ET 에만 값이 있다
+   · 야후 1분봉(t 시각·v 체적·c 종가) — 데이마켓에도 온다
+   봉은 그대로 들고 있다가 그릴 때 현재가로 계산한다 — 측정기와 **같은 눈금**(book.js bucketsFromBars)을
+   쓰게 하려는 것이다(두 칸을 맞대어 보는 자리라 눈금이 다르면 비교가 안 된다). */
+function spareNorm(it) {
+  const y = (it && it.yahoo) || null;
+  const n = (it && it.nasdaq) || null;
+  const pick = (arr) => (Array.isArray(arr) ? arr : []).map((x) => ({
+    p: Number(x && (x.p != null ? x.p : x.price)) || 0,
+    size: Number(x && (x.sz != null ? x.sz : (x.size != null ? x.size : x.qty))) || 0
+  })).filter((x) => x.p > 0 && x.size > 0);
+  const yBars = (y && Array.isArray(y.bars) && y.bars.length) ? y.bars
+    : ((it && Array.isArray(it.bars)) ? it.bars : []);
+  return {
+    at: String((it && it.at) || ''),
+    yahoo: { bars: yBars, day: String((y && y.day) || (it && it.barsDay) || ''), lastAt: String((y && y.lastAt) || '') },
+    nasdaq: { rows: pick(n && n.above).concat(pick(n && n.below)), ok: !!(n && n.ok), why: String((n && n.why) || '') }
+  };
+}
+/* 야후 봉 → 가격대별 체적. 측정기와 같은 함수(book.js bucketsFromBars)를 그대로 쓴다. */
+function spareYahooRows(yb, price) {
+  try {
+    const bk = bucketsFromBars((yb && yb.bars) || [], { price: Number(price) || 0 });
+    if (!bk || bk.empty || !Array.isArray(bk.levels)) return [];
+    return bk.levels.map((l) => ({ p: Number(l.p), size: Number(l.sz) }))
+      .filter((r) => r.p > 0 && r.size > 0)
+      .sort((a, b) => b.size - a.size).slice(0, 80);      /* 3칸을 고르는 데 필요한 만큼만 */
+  } catch (e) { return []; }
+}
 /* 프록시에서 물량 받기 — 없거나 실패하면 false(화면은 직전 값을 그대로 둔다) */
 async function loadBook() {
   const base = S.priceProxy;
@@ -2266,11 +2332,14 @@ async function loadBook() {
     if (!r.ok) return false;
     const j = await r.json();
     if (!j || !j.list) return false;   /* 프록시에 pq=book 이 없으면 여기서 멈춘다 — 값을 지어내지 않는다 */
+    /* 모든 종목이 비면 프록시는 ok:false 로 준다(why:'closed') — 우회칸에 쓸 '다른 쪽' 재료는 그때도 실려 온다 */
     let got = 0;
     ks.forEach((k) => {
       const it = j.list[T[k].sym];
       if (!it) return;
       const nb = bookNorm(it);
+      /* 우회칸 재료 — 측정기가 무엇을 쓰든 '다른 쪽'을 그릴 수 있게 같은 응답에서 함께 꺼둔다 */
+      try { S.spareBook[k] = spareNorm(it); } catch (e) {}
       /* 나스닥이 닫 있으면(it.ok:false·above/below 빈 배열) 야후 1분봉만 남는다 — 그것도 없을 때만 건너뛴다.
          건너뛴 종목은 직전 값을 그대로 둔다(0으로 채우지 않는다). */
       if (!nb.rows.length && !nb.yBars.length) return;
@@ -2291,7 +2360,7 @@ function paintLots() {
   if (onEl) onEl.checked = lotCfg.on;
   if (root) root.classList.toggle('collapsed', !lotCfg.on);
   if (modeEl && document.activeElement !== modeEl) modeEl.value = lotCfg.mode;
-  if (!lotCfg.on) { setText(noteEl, ''); return; }
+  if (!lotCfg.on) { setText(noteEl, ''); try { paintSpare(); } catch (e) {} return; }
 
   const b = S.book[k] || null;
   const rows = lotRowsFrom(k);          /* 나스닥 체결 → 없으면 야후 1분봉(가격대별 근사) */
@@ -2416,6 +2485,180 @@ function paintLots() {
     if (at0) parts.push(kstHHMM(at0) + ' 기준');
     parts.push('⚡ = 뚫을·지킬자리와 겹침');
     setHTML(noteEl, parts.join(' · '));
+  }
+  /* 바로 아래 우회칸도 같은 기준·같은 시점으로 다시 그린다(놓치면 두 블록이 어긋난다) */
+  try { paintSpare(); } catch (e) { console.warn('spare paint failed', e); }
+}
+
+/* ════ 우회 비교칸 ══════════════════════════════════════════════════════════
+   무엇: 바로 위 측정기와 **같은 구조(3칸·가운데 현재가 기준선)·같은 기준 주수**로, 측정기가 지금
+        쓰지 않은 '다른 쪽'에서 받은 값을 나란히 그린다 — 두 소스가 같은 값을 주는지 눈으로 비교한다.
+   소스: 프록시 ?pq=book 한 응답에 이미 실려 오는 두 갈래.
+        · 나스닥 체결(above·below) — 장중 04:00~20:00 ET 에만 값이 있다
+        · 야후 1분봉(종가·체적) — 데이마켓에도 온다
+        화면은 서버를 더 부르지 않는다(받은 것을 다시 계산만 한다 — 예전 '우회' 줄처럼 30초마다
+        서버를 더 부르던 부담을 만들지 않는다).
+   어느 쪽이 우회인가: 나스닥 체결이 있으면 그게 측정기이고 우회는 야후 분봉,
+        나스닥이 비면(데이마켓·개장 전) 측정기는 야후로 채우므로 우회는 나스닥이다.
+   실패: 빈 칸 + '우회 값 없음'. 직전 성공값이 있으면 '이전 값'으로 쓰고 그렇게 밝힌다.
+   접기: 제목 옆 체크(기본 켜짐) — 접어도 법적 안내 한 줄은 남긴다. 높이는 측정기와 같이 85px 고정. */
+const SPARE_KEY = 'ps_spare_v1';
+const SPARE_LAST = {};                    /* 종목별 마지막 성공값 — 실패하면 '이전 값'으로 쓴다 */
+function spareLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SPARE_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    Object.keys(o).forEach((k) => { const v = o[k]; if (v && Array.isArray(v.rows) && v.rows.length) SPARE_LAST[k] = v; });
+  } catch (e) {}
+}
+function spareSave(k, o) {
+  try {
+    const old = SPARE_LAST[k] || {};
+    const t0 = Number(old.savedAt) || 0;
+    if (t0 && Date.now() - t0 < 300000 && old.src === o.src && old.day === o.day) return;   /* 5분에 한 번만 적는다 */
+    SPARE_LAST[k] = { src: o.src, rows: o.rows.slice(0, 60), day: o.day, at: o.at, savedAt: Date.now() };
+    const all = {};
+    Object.keys(SPARE_LAST).forEach((x) => { all[x] = SPARE_LAST[x]; });
+    localStorage.setItem(SPARE_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+/* 미국 동부 날짜(YYYY-MM-DD) — '이전 세션 값'인지 밝힐 때 쓴다 */
+function spareEtDay(ms) {
+  try {
+    const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  } catch (e) {}
+  return new Date(ms - 5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+/* 가격대 목록 → 화면 칸 — 측정기와 **똑같은 규칙**(같은 기준 주수, 위·아래 합쳐 3칸, 못 채우면 빈 칸) */
+function lotCells(list, nowP, min) {
+  const wr = [];
+  (Array.isArray(list) ? list : []).forEach((r) => {
+    const p = Number(r && r.p), size = Number(r && r.size);
+    if (!(p > 0) || !(size > 0) || !(nowP > 0) || p === nowP) return;
+    wr.push({ p: p, size: size, side: p > nowP ? 'sell' : 'buy' });
+  });
+  let th = Number(min) || 0;
+  if (!(th > 0) && wr.length) th = L.autoLotMin(wr, 3);     /* 기준을 모를 때만: 지금 물량 상위 3번째 값 */
+  const res = (th > 0) ? L.filterLots(wr, th, 3) : { rows: [], min: 0 };
+  const sells = res.rows.filter((x) => x.side === 'sell').sort((a, b) => a.p - b.p);
+  const buys = res.rows.filter((x) => x.side === 'buy').sort((a, b) => b.p - a.p);
+  return { sells: sells, buys: buys, min: th };
+}
+function spareMin(k) {
+  if (lotCfg.mode === 'direct') return Number(lotCfg.min) || 0;
+  return Number(LOT_LAST[k]) || 0;      /* 측정기가 방금 계산해 둔 자동 기준 */
+}
+function paintSpare() {
+  const root = $('sparebox');
+  if (!root) return;
+  const k = sel, q0 = cur(k) || {}, nowP = Number(q0.price) || 0;
+  const onEl = $('spareon');
+  if (onEl) onEl.checked = lotCfg.spare;
+  root.classList.toggle('collapsed', !lotCfg.spare);
+  const sellEl = $('sparesell'), buyEl = $('sparebuy'), baseEl = $('sparebase');
+  const noteEl = $('sparenote'), cmpEl = $('sparecmp'), subEl = $('sparesub');
+  try { const box = $('sparebody'); if (box) { box.style.height = '85px'; box.style.maxHeight = '85px'; } } catch (e) {}
+  if (baseEl) baseEl.innerHTML = '<span>' + (nowP > 0 ? '<i>현재가</i>' + num(nowP, decOf(nowP)) : '현재가') + '</span>';
+
+  const sb = S.spareBook[k] || null;
+  const nq = (sb && sb.nasdaq) || null, yh = (sb && sb.yahoo) || null;
+  const nqRows = (nq && nq.rows) || [], yhRows = spareYahooRows(yh, nowP);
+  /* 나스닥 체결이 있으면 그것이 측정기의 주 소스 → 우회는 야후. 없으면 반대. */
+  const otherIsNq = !nqRows.length;
+  const srcName = otherIsNq ? '나스닥 체결' : '야후 1분봉';
+  const min = spareMin(k);
+  let rows = otherIsNq ? nqRows : yhRows;
+  let day = otherIsNq ? '' : String((yh && yh.day) || '');
+  let lastAt = otherIsNq ? '' : String((yh && yh.lastAt) || '');
+  let why = otherIsNq ? String((nq && nq.why) || '') : '';
+  let prev = false, prevAt = 0;
+  if (!rows.length) {
+    const lp = SPARE_LAST[k];
+    if (lp && Array.isArray(lp.rows) && lp.rows.length && lp.src === srcName) {
+      rows = lp.rows; day = lp.day || day; lastAt = lp.at || lastAt;
+      prevAt = Number(lp.savedAt) || 0; prev = true;
+    }
+  }
+  if (rows.length && !prev) spareSave(k, { src: srcName, rows: rows, day: day, at: lastAt });
+
+  const cells = lotCells(rows, nowP, min);
+  const mainCells = lotCells(lotRowsFrom(k), nowP, min);   /* 측정기가 지금 그리는 그 줄 */
+  const all = cells.sells.concat(cells.buys);
+  const mx = all.reduce((m, r) => Math.max(m, r.size), 0) || 1;
+
+  /* 뚫을·지킬자리 겹침 — 측정기와 같은 배지(같은 자리 위에 물량이 있는지는 같은 잣대) */
+  let upP = 0, dnPs = [];
+  try {
+    const r0 = L.computeLevels(k, Object.assign({}, q0, { price: nowP || q0.price }));
+    upP = r0.up ? r0.up.p : 0; dnPs = r0.dns.map((x) => x.p);
+  } catch (e) { upP = 0; dnPs = []; }
+  const nearOf = (p) => {
+    if (upP > 0 && Math.abs(p / upP - 1) <= 0.005) return 'up';
+    const dn = dnPs.filter((x) => x > 0 && Math.abs(p / x - 1) <= 0.005)[0];
+    return dn ? 'dn' : '';
+  };
+  const rowHtml = (r) => {
+    const w = Math.max(4, Math.round(r.size / mx * 100));
+    const sz = Math.round(r.size).toLocaleString('ko-KR');
+    const pTxt = num(r.p, decOf(r.p));
+    const hit = nearOf(r.p);
+    const badge = hit ? '<em class="lot-tag ' + hit + '">⚡' + (hit === 'up' ? '뚫을' : '지킬') + '</em>' : '';
+    const left = r.side === 'sell'
+      ? '<span class="lot-sz sell">' + sz + '</span>' + badge + '<span class="lot-bw"><i class="lot-bar sell" style="width:' + w + '%"></i></span>'
+      : '';
+    const right = r.side === 'buy'
+      ? '<span class="lot-bw"><i class="lot-bar buy" style="width:' + w + '%"></i></span>' + badge + '<span class="lot-sz buy">' + sz + '</span>'
+      : '';
+    return '<div class="lot-row' + (hit ? ' hit' : '') + '"><div class="lot-half l">' + left + '</div>'
+      + '<div class="lot-p">' + pTxt + '</div>'
+      + '<div class="lot-half r">' + right + '</div></div>';
+  };
+  /* 모자란 칸은 빈 칸 — 측정기와 같이 위·아래 합쳐 3칸이 되게 채운다(0도 '없음'도 쓰지 않는다) */
+  let sellHtml = cells.sells.map(rowHtml).join('');
+  const pad = (lotCfg.mode === 'direct') ? 0 : Math.max(0, 3 - (cells.sells.length + cells.buys.length));
+  if (pad) sellHtml = new Array(pad).fill('<div class="lot-row empty"></div>').join('') + sellHtml;
+  if (sellEl) sellEl.innerHTML = sellHtml;
+  if (buyEl) buyEl.innerHTML = cells.buys.map(rowHtml).join('');
+
+  /* 두 칸 비교 — 같은 자리(매도 1·2·3 · 매수 1·2·3)를 하나씩 맞대어 본다. 판단·점수는 쓰지 않는다. */
+  const A = cells.sells.concat(cells.buys), B = mainCells.sells.concat(mainCells.buys);
+  /* '같음'의 잣대는 가격대다 — 단타가 보는 것은 '물량이 어느 가격에 몰렸나'다. 물량 숫자 자체는
+     두 소스의 창(나스닥은 최근 체결, 야후는 분봉)이 달라 늘 다르므로, 그 차이는 Δ로 따로 적는다. */
+  const sameP = (a, b) => Math.abs(a - b) <= Math.max(0.00005, (a >= 1 ? 0.01 : 0.0001) * 0.5);
+  let diff = 0, maxD = 0;
+  for (let i = 0; i < 6; i++) {
+    const a = A[i] || null, b = B[i] || null;
+    if (!a && !b) continue;
+    if (!a || !b) { diff++; continue; }   /* 한쪽만 있으면 '차이'로만 세고 Δ는 두 칸이 다 있을 때만 */
+    if (!sameP(a.p, b.p)) diff++;
+    maxD = Math.max(maxD, Math.abs(Math.round(a.size) - Math.round(b.size)));
+  }
+  if (cmpEl) {
+    const empty = !A.length, mainEmpty = !B.length;
+    cmpEl.className = 'lots-cmp' + (!empty && !mainEmpty && diff === 0 ? ' same' : (!empty && diff ? ' diff' : ''));
+    setText(cmpEl, (empty && mainEmpty) ? '둘 다 값 없음'
+      : empty ? '우회 값 없음'
+      : mainEmpty ? '측정기 빈 칸'
+      : (diff === 0 ? '같음' : '차이 ' + diff + '칸'));
+  }
+  if (subEl) {
+    const t = '다른 쪽(' + srcName + ')에서 받은 같은 값' + (maxD > 0 ? ' · 물량 차이 최대 ' + maxD.toLocaleString('ko-KR') + '주' : '');
+    setText(subEl, t);
+    subEl.title = t;
+  }
+
+  if (noteEl) {
+    const parts = [];
+    if (prev) parts.push('이전 값' + (prevAt ? ' ' + kstHHMM(prevAt) : ''));
+    if (!rows.length) parts.push('우회 값 없음');
+    parts.push(srcName);
+    if (day) parts.push(String(day).slice(5).replace('-', '/') + ' 장' + (day !== spareEtDay(Date.now()) ? ' · 이전 세션' : ''));
+    if (lastAt) { const t0 = Date.parse(lastAt); if (t0) parts.push(kstHHMM(t0) + ' 마지막 체결'); }
+    if (otherIsNq && !rows.length) parts.push(why === 'closed' ? '장 마감(04시~20시 ET 에 채워져요)' : '지금은 값이 없어요');
+    if (cells.min > 0) parts.push('기준 ' + Math.round(cells.min).toLocaleString('ko-KR') + '주 이상');
+    parts.push('⚡ = 뚫을·지킬자리와 겹침');
+    setText(noteEl, parts.join(' · '));
   }
 }
 
