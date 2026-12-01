@@ -73,6 +73,11 @@ textarea{min-height:0;resize:none;overflow:hidden;line-height:1.75;font-size:12.
   font-size:9.5px;line-height:1.85;letter-spacing:-.1px;color:var(--faint)}
 .disc b{display:block;font-size:10px;font-weight:800;letter-spacing:.1px;color:var(--ink2);margin:0 0 3px}
 
+/* 발행자 명함 — 견적서 아래에 한 장. 사진이 있으면 사진, 없으면 이름 글자로만 깔끔하게. */
+.bdstrip{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.bdstrip img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.bdstrip[hidden]{display:none}
+
 /* ---- actions: four equals ---- */
 .acts{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s3) 0 var(--s1)}
 .acts>*{flex:1 1 46%;min-width:0}
@@ -111,6 +116,17 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .howto li b{display:inline;font-weight:800;color:var(--ink)}
 
 /* ---- footer ---- */
+.empid{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 var(--s3);
+  font-size:11px;letter-spacing:-.2px;color:var(--dim)}
+.empid b{font-weight:800;color:var(--ink2)}
+.empid button{appearance:none;border:1px solid var(--line2);background:#fff;color:var(--dim);
+  font:inherit;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer;min-height:32px}
+.empbox{display:flex;gap:6px;margin:0 0 var(--s3);justify-content:center;flex-wrap:wrap}
+.empbox[hidden]{display:none}
+.empbox input{flex:0 1 130px;height:40px;font-size:16px;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.empbox button{height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:#fff;
+  font:inherit;font-size:12px;font-weight:800;color:var(--ink2);cursor:pointer}
+.empbox button.pri{background:var(--ink);border-color:var(--ink);color:#fff}
 .foot{border-top:1px solid var(--line);margin:var(--s2) 0 0;padding:var(--s3) 0 0;text-align:center}
 .foot .b{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--ink2);margin:0}
 .foot .m{font-size:10.5px;letter-spacing:-.1px;color:var(--faint);line-height:1.8;margin:5px 0 0}
@@ -191,6 +207,7 @@ body.view .kbtn.main { display: none; }
     <p class="vatline" id="codeout"></p>
     <p class="note" id="noteout"></p>
     <p class="note">부가세 포함 금액입니다. 결제 조건은 계약 시 협의하며, 견적 유효 기간은 발행일로부터 30일입니다.</p>
+    <div class="bdstrip" id="bdstrip" hidden><img id="bdimg" alt="발행자 명함"></div>
     <div class="disc">
       <b>책임 한계 안내</b>
       본 현황판은 시세와 호가를 보여 주는 정보 제공 도구이며, 매매 신호는 참고 자료입니다.
@@ -212,6 +229,12 @@ body.view .kbtn.main { display: none; }
     <a class="sub" id="hqhelp" href="hq/">카톡 화질 설정</a>
   </div>
   <p class="copied" id="copied"></p>
+  <p class="empid" id="empid" hidden></p>
+  <div class="empbox" id="empbox" hidden>
+    <input id="empInput" maxlength="8" placeholder="P3375" aria-label="발행자 사번 코드" autocomplete="off" autocapitalize="characters">
+    <button class="pri" id="empSave" type="button">넣기</button>
+    <button id="empCancel" type="button">취소</button>
+  </div>
   <div class="vimg" id="vimg" hidden>
     <div class="vbox">
       <p class="vt">견적서 이미지</p>
@@ -254,6 +277,140 @@ body.view .kbtn.main { display: none; }
   var picked = { pos: 1 };
   var $ = function (id) { return document.getElementById(id); };
   var won = function (n) { return n.toLocaleString('ko-KR') + ' 원'; };
+
+  /* ── 발행자 명함 (v7, 2026-12-01) ──────────────────────────────
+     주소의 ?staff=CODE 로 그 사람 사번을 받아 견적서에 명함을 붙인다.
+     (?c= 는 원래 '받는 분' 이름이라 그것과 겹치지 않도록 staff 로 둔다.)
+     한 번 넣으면 이 기기에 기억해 다음부터 저절로 붙는다. */
+  var STAFF_KEY = 'paris-quote-staff';
+  var STAFF = null;
+  function staffParam() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var v = String(q.get('staff') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (v) { try { localStorage.setItem(STAFF_KEY, v); } catch (e) {} return v; }
+      return String(localStorage.getItem(STAFF_KEY) || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    } catch (e) { return ''; }
+  }
+  var PKEY = { id: 'paris-studio-points', key: '' };
+  function decVal(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('booleanValue' in v) return !!v.booleanValue;
+    if ('nullValue' in v) return null;
+    return null;
+  }
+  function loadStaff(code) {
+    if (!code) return Promise.resolve(null);
+    return fetch('../data/account.config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.firebase && j.firebase.apiKey) { PKEY.id = j.firebase.projectId; PKEY.key = j.firebase.apiKey; }
+        if (!PKEY.key) return null;
+        var url = 'https://firestore.googleapis.com/v1/projects/' + PKEY.id +
+          '/databases/(default)/documents/staff/' + encodeURIComponent(code) + '?key=' + encodeURIComponent(PKEY.key);
+        return fetch(url).then(function (res) {
+          if (!res.ok) return null;
+          return res.json().then(function (doc) {
+            var o = {}, f = (doc && doc.fields) || {};
+            Object.keys(f).forEach(function (k) { o[k] = decVal(f[k]); });
+            return o.code ? o : null;
+          });
+        });
+      })['catch'](function () { return null; });
+  }
+  function prettyPhone(s) {
+    var d = String(s || '').replace(/[^0-9]/g, '');
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return s || '';
+  }
+  function loadImg(src) {
+    return new Promise(function (res) {
+      if (!src) return res(null);
+      var i = new Image();
+      i.onload = function () { res(i); };
+      i.onerror = function () { res(null); };
+      i.src = src;
+    });
+  }
+  function rr(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+  }
+  function fitText(g, t, maxW) {
+    var s = String(t || '');
+    if (g.measureText(s).width <= maxW) return s;
+    while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+    return s + '…';
+  }
+  /* 명함 한 장을 캔버스로 — 견적서 아래, 카톡 카드, 아이폰 사진, PDF가 같은 그림을 쓴다. */
+  function badgeCanvas(s, W, H) {
+    W = Math.round(W || 900); H = Math.round(H || 560);
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var p = Math.round(Math.min(W, H) * 0.10);
+    g.fillStyle = '#FFFDF8'; g.fillRect(0, 0, W, H);
+    var gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#FFFBF4'); gr.addColorStop(1, '#F8ECF1');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(180,87,122,.22)'; g.lineWidth = Math.max(1, W * 0.0022);
+    g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, W - g.lineWidth, H - g.lineWidth);
+    g.fillStyle = '#B4577A'; g.fillRect(0, 0, Math.max(4, Math.round(W * 0.008)), H);
+
+    var x = p;
+    if (s && s._img) {
+      var ph = H - p * 2, pw = Math.min(W * 0.30, ph * 0.78);
+      rr(g, x, p, pw, ph, Math.min(16, pw * 0.09));
+      g.save(); g.clip();
+      var ir = s._img.width / s._img.height, r2 = pw / ph, sw, sh, sx, sy;
+      if (ir > r2) { sh = s._img.height; sw = sh * r2; sx = (s._img.width - sw) / 2; sy = 0; }
+      else { sw = s._img.width; sh = sw / r2; sx = 0; sy = (s._img.height - sh) * 0.22; }
+      g.drawImage(s._img, sx, sy, sw, sh, x, p, pw, ph);
+      g.restore();
+      g.strokeStyle = 'rgba(180,87,122,.25)'; g.lineWidth = Math.max(1, W * 0.0022);
+      rr(g, x, p, pw, ph, Math.min(16, pw * 0.09)); g.stroke();
+      x += pw + Math.round(W * 0.045);
+    }
+
+    var right = W - p, fam = '-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    var nameF = Math.max(14, Math.round(H * 0.155));
+    var roleF = Math.max(9, Math.round(H * 0.062));
+    var metaF = Math.max(8, Math.round(H * 0.055));
+    var wmF = Math.max(8, Math.round(H * 0.048));
+
+    g.fillStyle = '#33242C'; g.textBaseline = 'alphabetic';
+    g.font = '700 ' + wmF + 'px Georgia, "Times New Roman", serif';
+    var wm = 'PARIS STUDIO', ls = Math.max(1, H * 0.010), cx = x;
+    for (var i = 0; i < wm.length; i++) { g.fillText(wm[i], cx, p + wmF); cx += g.measureText(wm[i]).width + ls; }
+
+    var nameY = p + wmF + nameF + Math.round(H * 0.055);
+    g.fillStyle = '#33242C'; g.font = '800 ' + nameF + 'px ' + fam;
+    g.fillText(fitText(g, (s && s.name) || '', right - x), x, nameY);
+    g.fillStyle = '#8F4162'; g.font = '800 ' + roleF + 'px ' + fam;
+    g.fillText(fitText(g, ((s && s.title) || '') + ' · PARIS STUDIO', right - x), x, nameY + Math.round(roleF * 1.75));
+
+    var metaY = H - p;
+    g.fillStyle = '#4A3A44'; g.font = '700 ' + metaF + 'px ' + fam;
+    var bits = [];
+    if (s && s.emp_no) bits.push('사번 ' + s.emp_no);
+    if (s && s.code) bits.push(s.code);
+    g.fillText(fitText(g, bits.join(' · '), (right - x) * 0.62), x, metaY);
+    if (s && s.phone) {
+      g.fillStyle = '#8F4162'; g.font = '800 ' + Math.round(metaF * 1.1) + 'px ' + fam;
+      g.textAlign = 'right';
+      g.fillText(prettyPhone(s.phone), right, metaY);
+      g.textAlign = 'left';
+    }
+    return cv;
+  }
+  window.__badgeCanvas = badgeCanvas;
 
   function renderChips() {
     var box = $('chips');
@@ -318,12 +475,37 @@ body.view .kbtn.main { display: none; }
     }
     line('받는 분', who || '받는 분 성함', who ? '' : 'ph');
     line('보내는 분', from + ' · 010-5595-1463');
+    if (STAFF) line('발행 사번', (STAFF.emp_no || '') + (STAFF.code ? ' · ' + STAFF.code : ''));
     line('제작 담당', '박현욱 본부장 · 010-8182-3375');
     line('사업자', '339-67-00629');
     line('주소', '서울 양천구 목동중앙북로 33-20, 1층 2호');
     line('계좌번호', '카카오뱅크 3333-32-6329804 · 박현욱');
     line('입금 안내', '입금 후 손문희 이사님께 문자로 알려 주세요 (010-5595-1463)');
     $('noteout').textContent = $('memo').value.trim();
+    paintBadge();
+  }
+
+  /* 명함 두 모양 — 견적서 아래(가로 카드) · 카톡 카드(얇은 줄). */
+  function paintBadge() {
+    var wrap = $('bdstrip'), img = $('bdimg');
+    if (!wrap || !img) return;
+    if (!STAFF) { wrap.hidden = true; return; }
+    if (!STAFF._card) { try { STAFF._card = badgeCanvas(STAFF, 900, 470).toDataURL('image/jpeg', 0.94); } catch (e) { STAFF._card = ''; } }
+    wrap.hidden = false;
+    if (STAFF._card) img.src = STAFF._card;
+  }
+  function badgeDataUrl(s, w, h) {
+    try { return badgeCanvas(s, w, h).toDataURL('image/jpeg', 0.94); } catch (e) { return ''; }
+  }
+  function badgeFile(s, name) {
+    return new Promise(function (res) {
+      try {
+        badgeCanvas(s, 900, 540).toBlob(function (b) {
+          if (!b) return res(null);
+          try { res(new File([b], name, { type: 'image/jpeg' })); } catch (e) { res(null); }
+        }, 'image/jpeg', 0.94);
+      } catch (e) { res(null); }
+    });
   }
 
   var DEFAULT_MEMO = $('memo').value;
@@ -334,6 +516,7 @@ body.view .kbtn.main { display: none; }
     var memo = $('memo').value.trim();
     var ids = ITEMS.filter(function (x) { return picked[x.id]; }).map(function (x) { return x.id; });
     if (who) q.push('c=' + encodeURIComponent(who));
+    if (STAFF && STAFF.code) q.push('staff=' + encodeURIComponent(STAFF.code));
     if (memo && memo !== DEFAULT_MEMO.trim()) q.push('m=' + encodeURIComponent(memo));
     if (ids.length !== ITEMS.length) q.push('i=' + (ids.join(',') || 'none'));
     var search = q.length ? '?' + q.join('&') : '';
@@ -497,6 +680,16 @@ body.view .kbtn.main { display: none; }
     RT('영업 문의 손문희 이사', PW - M, 277.5, { size: 7.6 });
     RT('010-5595-1463', PW - M, 283, { size: 7.6, color: DIM });
 
+    /* ── 발행자 명함 (있을 때만) — 두 번째 페이지에 한 장. */
+    if (STAFF) {
+      try {
+        var bcimg = badgeCanvas(STAFF, 900, 540).toDataURL('image/jpeg', 0.94);
+        doc.addPage();
+        doc.image(bcimg, mm(M), mm(24), { width: mm(CW) });
+        T('발행자 명함 — 이 견적서는 사번 ' + (STAFF.emp_no || '') + '·' + (STAFF.code || '') + ' 로 발행했습니다.', M, 24 + CW * 0.6 + 8, { size: 7.6, color: DIM, width: CW });
+      } catch (e) {}
+    }
+
     var chunks = [];
     return await new Promise(function (res) {
       doc.on('data', function (c) { chunks.push(c); });
@@ -645,6 +838,8 @@ body.view .kbtn.main { display: none; }
       '.psc-memo{margin-top:26px;padding-top:20px;border-top:1px solid #eef1f5}',
       '.psc-memo b{display:block;font-size:17px;font-weight:700;margin-bottom:9px}',
       '.psc-memo p{margin:0;font-size:16.5px;line-height:25px;color:#4a5260;letter-spacing:-.2px;max-height:75px;overflow:hidden}',
+      '.psc-badge{margin-top:18px;border-top:1px solid #eef1f5;padding-top:14px}',
+      '.psc-badge img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e6e9ee}',
       '.psc-foot{position:absolute;left:0;bottom:0;width:100%;height:150px;padding:20px 56px 0;border-top:1px solid #dfe3ea;background:#f7f9fb}',
       '.psc-foot .row{display:flex;align-items:baseline;justify-content:space-between}',
       '.psc-foot .row b{font-size:22px;font-weight:700;letter-spacing:1.6px}',
@@ -694,6 +889,7 @@ body.view .kbtn.main { display: none; }
       + '<div><span>사업자</span>339-67-00629 · 서울 양천구 목동중앙북로 33-20, 1층 2호</div>'
       + '</div>'
       + (memo ? '<div class="psc-memo"><b>안내</b><p>' + esc(memo) + '</p></div>' : '')
+      + (STAFF ? '<div class="psc-badge"><img src="' + (STAFF._strip || '') + '" alt="발행자 명함"></div>' : '')
       + '</div>'
       + '<div class="psc-foot">'
       + '<div class="row"><b>PARIS STUDIO</b><span>박현욱 본부장 010-8182-3375 · ' + esc(from) + ' 010-5595-1463</span></div>'
@@ -801,37 +997,51 @@ body.view .kbtn.main { display: none; }
       + '<path d="M2.4 18.2h19.2l-1.3-2.2H3.7z"/></svg>';
     function tag(btn, svg, name) {
       if (!btn) return;
-      if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; return; }
+      if (btn.querySelector('.dev')) { btn.querySelector('.dev').innerHTML = svg; btn.setAttribute('data-label', btn.textContent.trim()); return; }
       var s = document.createElement('span');
       s.className = 'dev'; s.setAttribute('aria-hidden', 'true');
       s.innerHTML = svg;
       btn.insertBefore(s, btn.firstChild);
       btn.setAttribute('title', name);
+      btn.setAttribute('data-label', btn.textContent.trim());
     }
     if (IS_IPHONE) {
-      k.textContent = '아이폰 공유';
+      k.textContent = '카톡 공유';
       tag(k, IPHONE_ICON, '아이폰 전용');
       if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
     } else if (IS_IPAD) {
-      k.textContent = '아이패드 공유';
+      k.textContent = '카톡 공유';
       tag(k, TABLET_ICON, '아이패드 전용');
       if (img) img.hidden = true;
     } else if (IS_ANDROID_TABLET) {
-      k.textContent = '안드로이드 공유';
+      k.textContent = '카톡 공유';
       tag(k, TABLET_ICON, '안드로이드 태블릿');
       if (img) img.hidden = true;
     } else if (IS_ANDROID) {
-      k.textContent = '갤럭시 공유';
+      k.textContent = '카톡 공유';
       tag(k, GALAXY_ICON, '갤럭시 전용');
       if (img) img.hidden = true;        /* 본 버튼이 카카오 그림 카드로 보낸다 */
     } else if (IS_MAC) {
-      k.textContent = '맥 공유';
+      k.textContent = '카톡 공유';
       tag(k, LAPTOP_ICON, '맥');
     } else {
-      k.textContent = 'PC 공유';
+      k.textContent = '카톡 공유';
       tag(k, PC_ICON, 'PC');
     }
+    /* 기기별 문구와 아이콘을 기억해 둔다 — 발행 중 잠시 바꿨다가 그대로 돌린다(아이콘이 사라지던 버그). */
+    if (k) {
+      k._psIcon = k.querySelector('.dev') ? k.querySelector('.dev').outerHTML : '';
+      k._psLabel = k.textContent.trim();
+    }
   })();
+  /* 카톡 버튼 문구 바꾸기 — 아이콘은 그대로 두고 글자만. txt 를 빼면 원래 기기별 문구로 돌아간다. */
+  function kLabel(txt) {
+    var b = $('kshare');
+    if (!b) return;
+    var icon = b._psIcon || (b.querySelector('.dev') ? b.querySelector('.dev').outerHTML : '');
+    var text = (txt == null) ? (b._psLabel || '카카오톡 보내기') : txt;
+    if (icon) b.innerHTML = icon + text; else b.textContent = text;
+  }
 
   function msg(t, ms) {
     $('copied').textContent = t || '';
@@ -859,12 +1069,14 @@ body.view .kbtn.main { display: none; }
   function kakaoQuote() {
     var url = docUrl();
     var link = { mobileWebUrl: url, webUrl: url };
-    window.Kakao.Share.sendDefault({
+    var payload = {
       objectType: 'text',
       text: quoteLine(),
       link: link,
       buttons: [{ title: '견적서 보기', link: link }]
-    });
+    };
+    try { (window.__psShareLog = window.__psShareLog || []).push({ kind: 'kakao-text', text: payload.text }); } catch (e) {}
+    window.Kakao.Share.sendDefault(payload);
   }
   /* 견적서 그림을 카카오 서버에 올려 주소를 받는다(uploadImage).
      그러면 그림 파일이 그대로 카톡 안에 뜨는 카드로 갈 수 있다 — 글+링크가 아니라. */
@@ -888,12 +1100,12 @@ body.view .kbtn.main { display: none; }
     var who = $('who').value.trim();
     if (who && !/님$/.test(who)) who += '님';
     var sum = $('sum').textContent;
-    window.Kakao.Share.sendDefault({
+    var payload = {
       objectType: 'feed',
       content: {
         title: '견적서 · PARIS STUDIO',
         description: (who ? who + ' 요청하신 견적서입니다.' : '요청하신 견적서입니다.')
-          + (sum && sum !== '—' ? ' 합계 ' + sum : ''),
+          + (sum && sum !== '—' ? ' 합계 ' + sum : '') + (STAFF ? ' · ' + (STAFF.name || '') + ' ' + (STAFF.title || '') : ''),
         imageUrl: o.url,
         /* 그림의 실제 가로·세로를 반드시 같이 넘긴다 — 카톡은 이 값으로 카드 비율을 정하고,
            없으면 1:1로 보고 가운데를 잘라 낸다 */
@@ -902,7 +1114,15 @@ body.view .kbtn.main { display: none; }
         link: link
       },
       buttons: [{ title: '견적서 보기', link: link }]
-    });
+    };
+    try {
+      (window.__psShareLog = window.__psShareLog || []).push({
+        kind: 'kakao-feed', imageUrl: payload.content.imageUrl,
+        imageWidth: payload.content.imageWidth, imageHeight: payload.content.imageHeight,
+        description: payload.content.description
+      });
+    } catch (e) {}
+    window.Kakao.Share.sendDefault(payload);
   }
   /* 그림 카톡으로 보내기 — 되는 길을 차례로 시도한다(올려서 그림 카드 → 글+링크) */
   function sendToKakao(blob) {
@@ -1011,19 +1231,25 @@ body.view .kbtn.main { display: none; }
     /* 아이폰·갤럭시 갈래: 사진 파일을 공유 시트로 넘길 수 있으면 그 길이 먼저다 —
        카톡을 고르면 사진 그대로 들어간다. 그게 안 되는 기기(갤럭시 카톡 인앱 등)만
        바이터 첨부는 막혀 있으므로 카카오 글 템플릿으로 보낸다. */
-    btn.disabled = true; btn.textContent = '견적서 만드는 중…';
+    btn.disabled = true; kLabel('견적서 만드는 중…');
     msg('견적서를 만드는 중이에요…', 20000);
     var blob = null, pdf = null;
     try { pdf = await buildPdf(); } catch (e) { pdf = null; }
     if (pdf) { try { blob = await pdfToJpeg(pdf); } catch (e) { blob = null; } }
     if (!blob) { try { blob = await buildImage(); } catch (e) { blob = null; } }
-    btn.disabled = false; btn.textContent = '카카오톡 보내기';
+    btn.disabled = false; kLabel(null);
     if (!blob) { msg('이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
     var f = null;
     try { f = new File([blob], quoteName() + '.jpg', { type: 'image/jpeg' }); } catch (e) { f = null; }
-    if (canShareFiles(f)) {
+    /* 사번이 걸려 있으면 명함도 함께 — 아이폰은 사진 두 장, 갤럭시·PC는 카드에 명함이 합성되어 나간다. */
+    var bf = null;
+    if (STAFF) { try { bf = await badgeFile(STAFF, (STAFF.code || 'badge') + '-myeongham.jpg'); } catch (e) { bf = null; } }
+    var files = bf ? [f, bf] : [f];
+    if (canShareFiles(f) && files.length > 1 && (!navigator.canShare || !navigator.canShare({ files: files }))) files = [f];
+    if (files.length === 1 ? canShareFiles(f) : (navigator.canShare && navigator.canShare({ files: files }))) {
       try {
-        await navigator.share({ files: [f], text: quoteLine() });
+        await navigator.share(files.length > 1 ? { files: files, text: quoteLine() } : { files: [f], text: quoteLine() });
+        try { (window.__psShareLog = window.__psShareLog || []).push({ kind: 'share', files: files.length }); } catch (e4) {}
         msg('');
         return;
       } catch (e) {
@@ -1085,6 +1311,84 @@ body.view .kbtn.main { display: none; }
     if (el) el.textContent = 'QUOTATION · ' + t.getFullYear() + '. ' + (t.getMonth() + 1) + '. ' + t.getDate() + '.';
   })();
   load(); renderChips(); render(); grow($('memo'));
+
+  /* ── 발행자 사번 — 주소로 받거나, 직접 한 번 넣어 기억시킨다 ────────── */
+  function paintEmp() {
+    var el = $('empid');
+    if (!el) return;
+    el.innerHTML = '';
+    if (STAFF) {
+      var t = document.createElement('span');
+      t.appendChild(document.createTextNode('발행자 사번 '));
+      var b = document.createElement('b');
+      b.textContent = (STAFF.emp_no || '') + (STAFF.code ? ' · ' + STAFF.code : '');
+      t.appendChild(b);
+      el.appendChild(t);
+      var c = document.createElement('button');
+      c.type = 'button'; c.textContent = '바꾸기';
+      c.addEventListener('click', function () { openEmp(); });
+      el.appendChild(c);
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = '빼기';
+      x.addEventListener('click', function () {
+        try { localStorage.removeItem(STAFF_KEY); } catch (e) {}
+        STAFF = null; paintEmp();
+        try { history.replaceState(null, '', location.pathname + '?' + new URLSearchParams(location.search)); } catch (e) {}
+        render();
+      });
+      el.appendChild(x);
+    } else {
+      var o = document.createElement('button');
+      o.type = 'button'; o.textContent = '발행자 사번 넣기';
+      o.addEventListener('click', function () { openEmp(); });
+      el.appendChild(o);
+    }
+    el.hidden = false;
+  }
+  function openEmp() {
+    var box = $('empbox');
+    if (!box) return;
+    box.hidden = false;
+    var i = $('empInput');
+    i.value = STAFF ? STAFF.code : '';
+    try { i.focus(); } catch (e) {}
+  }
+  function closeEmp() { if ($('empbox')) $('empbox').hidden = true; }
+  if ($('empSave')) $('empSave').addEventListener('click', function () {
+    var v = String($('empInput').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length < 4) { msg('사번 코드는 영문·숫자 4자 이상입니다.'); return; }
+    try { localStorage.setItem(STAFF_KEY, v); } catch (e) {}
+    closeEmp();
+    msg('명함을 불러오는 중이에요…', 8000);
+    loadStaff(v).then(function (s) {
+      if (!s) { msg('그 사번의 명함을 찾지 못했어요. 코드를 확인해 주세요.', 8000); return; }
+      applyStaff(s);
+      msg('', 10);
+    });
+  });
+  if ($('empCancel')) $('empCancel').addEventListener('click', closeEmp);
+  if ($('empInput')) $('empInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('empSave').click(); } });
+
+  function applyStaff(s) {
+    return loadImg(s.photo).then(function (img) {
+      s._img = img;
+      s._card = ''; s._strip = '';
+      STAFF = s;
+      try { s._strip = badgeDataUrl(s, 1200, 240); } catch (e) {}
+      paintEmp();
+      render();
+      try { sync(); } catch (e) {}
+      return s;
+    });
+  }
+  (function initStaff() {
+    var c = staffParam();
+    if (!c) { paintEmp(); return; }
+    loadStaff(c).then(function (s) {
+      if (!s) { paintEmp(); return; }
+      applyStaff(s);
+    });
+  })();
 })();
 </script>
 </body>
