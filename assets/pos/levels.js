@@ -1,79 +1,110 @@
 /* ============================================================================
-   현황판 — 자리(뚫을·지킬) 계산 (assets/pos/levels.js)
+   현황판 — 자리(뚫을·지킬) 계산  (assets/pos/levels.js)
    ----------------------------------------------------------------------------
-   책임: '기준가'와 '자리 목록'을 숫자로만 만든다. 화면·저장소·네트워크를 모른다.
-   경계: 서버(pospub/{ticker})가 자리 목록을 주면 그것을 쓴다. 비었을 때만 여기서 만든다.
-        (오늘 새로 넣은 종목은 서버 목록이 아직 없다)
+   책임: 어떤 종목이든 **같은 규칙**으로 '기준가'와 '자리 목록'을 숫자로 만든다.
+        종목 이름으로 갈라지는 분기(RETO·BRAI …)는 이 파일에 없다(2026-12-01 사장님 지시).
+   경계: 화면·저장소·네트워크를 모른다. 받은 값만 쓴다.
 
-   만드는 순서(서버 PosLevels 와 같은 정의):
-     위 = 오늘 고가 → 10일 고가 → 오늘 고점
-     아래 = 전일 종가 → 10일 저가 → 10일 평균
-   같은 자리는 한 번만, 지금 값과 같은 자리는 넣지 않는다.
+   입력은 **있는 만큼** 쓴다(전부 없어도 멈추지 않는다):
+     quotes  현재가·오늘 고가·저가·전일 종가·정규장 종가
+     avg     pos/avg.json — 10일 고가(h10)·저가(l10)·평균(ref)·전일 종가(pc)·오늘 고점(hi)
+   자리 만드는 순서(위 → 아래):
+     위 = 오늘 고가 → 10일 고가 → 오늘 고점 → 현재가×(1+임계값)
+     아래 = 전일 종가 → 10일 저가 → 10일 평균 → 현재가×(1−임계값)
+   위·아래가 하나도 없으면 **현재가 기준 ±0.5%·±1%** 자리를 만든다(calc 표시).
+   현재가마저 없으면 빈 목록과 함께 ok:false 를 돌려준다 — 화면은 0 + '데이터 없음'으로 그린다.
    ========================================================================== */
 
 export function createLevels(ctx) {
   const c = ctx || {};
   const T = c.T || {};
-  const pubs = c.pubs || (() => ({}));
   const quotes = c.quotes || (() => ({}));
   const avg = c.avg || (() => null);
+  const threshold = c.threshold || (() => 2);        /* 신호 임계값 T(%) — 마지막 대체 자리에만 쓴다 */
+
   const symOf = (k) => (T[k] && T[k].sym) || '';
-  const avgOf = (k) => { const a = avg(); const s = symOf(k); return (a && a[s]) || null; };
+  const num = (v) => { const n = Number(v); return isFinite(n) && n > 0 ? n : 0; };
+  const avgOf = (k) => {
+    const a = avg();
+    const s = symOf(k);
+    return (a && a[s]) || null;
+  };
+  const qOf = (k) => (quotes() || {})[k] || {};
 
-  /* 기준가: 서버 기록 → 없으면 그 종목 시세의 전일 종가(신규 종목용)
-     qOnce 를 주면 그 값을 먼저 본다 — 화면이 이미 고른 '지금 값'(cur)을 그대로 쓰기 위해서다. */
-  function refOf(k, qOnce) {
-    const p = (pubs() || {})[k] || {};
-    if (p.ref > 0) return p.ref;
-    const q = qOnce || (quotes() || {})[k] || null;
-    const pc = q ? Number(q.prevClose) : 0;
-    if (pc > 0) return pc;
-    const av = avgOf(k);
-    return (av && av.ref > 0) ? av.ref : null;
-  }
-
-  /* 서버 자리 목록이 없는 종목의 뚫을·지킬 자리를 시세와 avg.json 에서 만든다 */
-  function synthLevels(k, q) {
-    const av = avgOf(k);
-    const p = q ? Number(q.price) : 0;
-    if (!(p > 0)) return [];
-    const out = [];
-    const add = (v, l) => {
-      const n = Number(v);
-      if (!(n > 0) || n === p) return;
-      if (out.some((x) => Math.abs(x.p - n) < Math.max(0.0001, n * 0.0005))) return;
-      out.push({ p: n, l: l || '', k: n > p ? 'up' : 'dn' });
+  /* ── 자리 하나 ── 같은 값이 두 번 들어가지 않게, 현재가와 같은 값은 넣지 않는다 */
+  function makeAdder(out, p) {
+    return (v, l, opt) => {
+      const n = num(v);
+      if (!n) return;
+      if (n === p) return;
+      if (out.some((x) => Math.abs(x.p - n) < Math.max(0.00005, n * 0.0002))) return;
+      out.push({ p: n, l: l || '', k: n > p ? 'up' : 'dn', calc: !!(opt && opt.calc) });
     };
-    add(Number(q.high), '오늘 고가');
-    add(av && av.h10, '10일 고가');
-    add(av && av.hi, '오늘 고점');
-    add(Number(q.prevClose), '전일 종가');
-    add(av && av.pc, '전일 종가');
-    add(av && av.l10, '10일 저가');
-    add(av && av.ref, '10일 평균');
-    return out;
   }
 
-  /* 화면에 쓸 자리 한 쌍 — 목록이 없으면 표에 남은 마지막 줄 → 시세·avg 로 채운다 */
+  /* ── 자리 목록 (종목 무관) ── 있는 값만 쓴다. 현재가만 있어도 만든다. */
+  function computeLevels(k, qIn) {
+    const q = qIn || qOf(k);
+    const av = avgOf(k) || {};
+    const p = num(q.price) || num(q.bid) || num(q.regular) || num(q.last);
+    const out = [];
+    if (!p) return { ok: false, price: 0, levels: [], up: null, dns: [] };
+    const add = makeAdder(out, p);
+    const tPct = Math.max(0.2, Number(threshold()) || 2);
+    /* 위 */
+    add(q.high, '오늘 고가');
+    add(av.h10, '10일 고가');
+    add(av.hi, '오늘 고점');
+    /* 아래 */
+    add(q.prevClose, '전일 종가');
+    add(av.pc, '전일 종가');
+    add(av.l10, '10일 저가');
+    add(av.ref, '10일 평균');
+    /* 오늘 정규장 종가(있으면) — 프리·애프터에서 기준선으로 쓴다 */
+    add(q.regular, '정규장 종가');
+    /* 10일선(이동평균) — avg.ref 와 같은 값이면 겹치지 않게 add 가 걸러 낸다 */
+    add(av.ma10 || av.ref, '10일선');
+    let up = out.filter((x) => x.p > p).sort((a, b) => a.p - b.p)[0] || null;
+    let dns = out.filter((x) => x.p < p).sort((a, b) => b.p - a.p).slice(0, 2);
+    /* 위·아래가 비면 현재가 기준 밴드로 채운다 — 칸을 비워 두지 않는다(2026-12-01 사장님 지시).
+       값은 받은 데이터가 아니라 '현재가에서 계산한 자리'임을 calc 로 밝힌다. */
+    if (!up) { up = { p: p * (1 + tPct / 100), l: '현재가 +' + tPct + '%', calc: true }; out.push(up); }
+    if (!dns.length) {
+      dns = [{ p: p * (1 - tPct / 100), l: '현재가 −' + tPct + '%', calc: true }];
+      out.push(dns[0]);
+    }
+    return { ok: true, price: p, levels: out, up: up, dns: dns };
+  }
+
+  /* ── 기준가 ── 계산값 우선. 저장값은 비교용으로만 돌려준다.
+     순서: 직접 입력(manual) → 10거래일 종가 평균 → 정규장 종가 → 전일 종가 */
+  function computeRef(k, qIn) {
+    const p = (c.pubs ? (c.pubs() || {})[k] || {} : {});
+    const q = qIn || qOf(k);
+    const av = avgOf(k) || {};
+    const manual = (p.mode === 'manual')
+      ? (num(p.ref) || num(p.man && p.man.p)) : 0;
+    const src = manual > 0 ? '직접 입력'
+      : (num(av.ref) ? '계산 · 10거래일 종가 평균' + (av.last ? ' (' + String(av.last).slice(5) + '까지)' : '')
+      : (num(q.regular) ? '계산 · 정규장 종가'
+      : (num(q.prevClose) ? '계산 · 전일 종가' : '')));
+    const val = manual > 0 ? manual
+      : (num(av.ref) || num(q.regular) || num(q.prevClose) || 0);
+    return { ref: val, src: src, saved: num(p.ref) };
+  }
+
+  /* 예전 이름 유지 — 화면 여러 곳이 쓴다 */
+  function refOf(k, qOnce) { return computeRef(k, qOnce).ref || null; }
+  function synthLevels(k, q) { return computeLevels(k, q).levels; }
   function pick(k, price, fallbackRow) {
-    const p = (pubs() || {})[k] || {};
-    let levels = (p.levels && p.levels.length) ? p.levels : synthLevels(k, { price, high: (quotes() || {})[k] && (quotes() || {})[k].high, prevClose: (quotes() || {})[k] && (quotes() || {})[k].prevClose });
-    let up = levels.filter((l) => l.p > price).sort((a, b) => a.p - b.p)[0] || null;
-    let dns = levels.filter((l) => l.p < price).sort((a, b) => b.p - a.p).slice(0, 2);
-    if (!up && !dns.length && fallbackRow) {
-      if (fallbackRow.up && fallbackRow.up > price) up = { p: Number(fallbackRow.up), l: '' };
-      dns = (fallbackRow.dn || []).filter((x) => x && x < price).sort((a, b) => b - a).slice(0, 2).map((x) => ({ p: Number(x), l: '' }));
+    const r = computeLevels(k, Object.assign({}, qOf(k), { price: price }));
+    if (r.ok) return { levels: r.levels, up: r.up, dns: r.dns };
+    if (fallbackRow && (fallbackRow.up || (fallbackRow.dn || []).length)) {
+      return { levels: [], up: fallbackRow.up ? { p: Number(fallbackRow.up), l: '' } : null,
+               dns: (fallbackRow.dn || []).filter(Boolean).map((x) => ({ p: Number(x), l: '' })) };
     }
-    if (!up && !dns.length) {
-      const av = avgOf(k);
-      const q = (quotes() || {})[k] || {};
-      const qh = Number(q.high) || Number(av && av.hi) || 0;
-      const pc = Number(q.prevClose) || Number(av && av.pc) || 0;
-      if (qh > price) up = { p: qh, l: '' };
-      if (pc > 0 && pc < price) dns = [{ p: pc, l: '' }];
-    }
-    return { levels, up, dns };
+    return { levels: [], up: null, dns: [] };
   }
 
-  return { refOf, synthLevels, pick, symOf, avgOf };
+  return { refOf, synthLevels, pick, computeLevels, computeRef, symOf, avgOf };
 }

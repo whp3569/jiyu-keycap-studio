@@ -444,7 +444,7 @@ const SIGOBS = {};   /* 이 기기에서 본 신호 표본(적중률 실측용) 
 S.lastSig = {};
 
 /* ── 모듈 연결 ── 값은 페이지가, 계산은 모듈이. 모듈은 전역을 읽지 않고 여기서 받은 것만 본다. */
-const L = createLevels({ T, pubs: () => S.pubs, quotes: () => S.quotes, avg: () => AVG });
+const L = createLevels({ T, pubs: () => S.pubs, quotes: () => S.quotes, avg: () => AVG, threshold: () => S.sigT });
 const SIG = createSignal({ threshold: () => S.sigT, edge: () => S.sigEdge, defaultT: 2.0, staleMin: 10 });
 const PUB = createPubDocs({ project: PROJECT });
 /* 부팅 첫 읽기부터 쓰는 문서 이름·기기 저장 키 — var 로 아래에 두어 첫 요청 주소가 'undefined' 로 나가던 것을 바로잡았다. */
@@ -604,29 +604,14 @@ function paintTabs() {
    저장된 기준가(pospub/ref)는 화면 계산에 쓰지 않고 비교용으로만 남긴다 — 아래 줄에 '저장 x'로 보인다.
    어느 것으로 계산했는지는 S.refSrc[k] 에 남겨 화면 아래 줄에 밝힌다. */
 function refOf(k) {
-  const p = S.pubs[k] || {};
-  const q = S.quotes[k] || cur(k) || null;
-  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
+  const r = L.computeRef(k, S.quotes[k] || cur(k));
   S.refSrc = S.refSrc || {};
   S.refSaved = S.refSaved || {};
-  S.refSaved[k] = (p.ref > 0) ? p.ref : 0;
-  /* 사용자가 직접 넣은 기준가 — 'manual' 모드일 때만. 자동 모드에 남아 있는 옛 man 기록은 무시한다
-     (mode=auto 인데 man 값이 남아 있어 엉뚱한 값이 기준가로 쓰이던 문제, 2026-12-01) */
-  const manual = (p.mode === 'manual')
-    ? ((p.ref > 0) ? p.ref : ((p.man && p.man.p > 0) ? p.man.p : 0))
-    : 0;
-  if (manual > 0) { S.refSrc[k] = '직접 입력'; return manual; }
-  if (av && av.ref > 0) { S.refSrc[k] = '계산 · 10거래일 종가 평균' + (av.last ? ' (' + av.last.slice(5) + '까지)' : ''); return av.ref; }
-  const reg = q ? Number(q.regular) : 0;
-  if (reg > 0) { S.refSrc[k] = '계산 · 정규장 종가'; return reg; }
-  const pc = q ? Number(q.prevClose) : 0;
-  if (pc > 0) { S.refSrc[k] = '계산 · 전일 종가'; return pc; }
-  S.refSrc[k] = '';
-  return null;
+  S.refSrc[k] = r.src;
+  S.refSaved[k] = r.saved;
+  return r.ref || null;
 }
-/* 서버 자리 목록이 없는 종목(오늘 새로 넣은 RETO 등)의 뚫을·지킬 자리를 시세와 avg.json 에서 만든다.
-   위: 오늘 고가 → 10일 고가 → 오늘 고점, 아래: 전일 종가 → 10일 저가 → 10일 종가 평균.
-   자리 목록이 비어 '—'로 남던 칸과 기록 표의 뚫을 칸이 같이 차게 하는 것이 목적(2026-12-01). */
+/* 자리 목록 — 종목 무관 공용 모듈(assets/pos/levels.js)이 계산한다. 서버 목록이 없어도 멈추지 않는다. */
 function synthLevels(k, q) { return L.synthLevels(k, q); }
 function tabDev(k) {
   const sg = sigOf(k, cur(k), refOf(k));
@@ -1571,6 +1556,23 @@ function loadTabLogs() {
       });
   }
   const body = $('logbody');
+  /* 빈 칸을 남기지 않는다 — 기준가 대비·자리는 값이 있으면 지금 규칙으로 채운다(지어내지 않고 같은 식으로 계산).
+     서버 기록 중 기준가가 없던 시점의 줄은 pct 가 비어 있다. */
+  const curRef = refOf(sel);
+  rows = rows.map((r) => {
+    const o = Object.assign({}, r);
+    if ((o.pct === null || o.pct === undefined) && curRef > 0 && o.p > 0) {
+      o.pct = Math.round((o.p / curRef - 1) * 10000) / 100;
+    }
+    if ((!o.up || !(o.dn || []).length) && o.p > 0) {
+      try {
+        const pk = L.pick(sel, o.p, null);
+        if (!o.up && pk.up) o.up = pk.up.p;
+        if (!(o.dn || []).length && pk.dns.length) o.dn = pk.dns.map((x) => x.p);
+      } catch (e) {}
+    }
+    return o;
+  });
   const shown = (S.logAll ? rows.slice(-60) : rows.slice(-20)).slice();
   $('more').classList.toggle('hide', rows.length <= 20);
   $('more').textContent = S.logAll ? '접기' : '이전 기록 더 보기 (' + rows.length + '줄)';
@@ -1578,9 +1580,9 @@ function loadTabLogs() {
   let prevDay = '';
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
-    const ssTxt = (r.ss || sessLabel(r)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, buyP < 1 ? 3 : 2) + ')</i>' : '');
-    const upTxt = r.up ? dec4(r.up) : '—';
-    const dnTxt = (r.dn || []).map(x => dec4(x)).join(' ') || '—';
+    const ssTxt = (['데이','프리','정규','애프터','마감'].indexOf(r.ss) >= 0 ? r.ss : autoSess(r.ss)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, decOf(buyP)) + ')</i>' : '');
+    const upTxt = r.up ? dec4(r.up) : '없음';
+    const dnTxt = (r.dn || []).map(x => dec4(x)).join(' ') || '없음';
     /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘·돌파 표지는 뚫을 쪽 값에 붙는다. */
     const mk = r.br ? '<i class="br">돌파</i>' : r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
     /* 날짜가 바뀌는 자리에 날짜 줄을 넣는다 — 어제 기록과 오늘 기록이 섞여 보이지 않게(2026-12-01) */
@@ -1589,7 +1591,7 @@ function loadTabLogs() {
     if (rd !== prevDay) { sep = '<tr class="dayrow"><td colspan="6">' + dayLabel(rd) + '</td></tr>'; prevDay = rd; }
     return sep + `<tr${r.br ? ' class="brrow"' : r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${ssTxt}</td>`
       + `<td class="p">${dec4(r.p)}</td>`
-      + `<td class="${c}">${(r.pct === null || r.pct === undefined) ? '—' : (r.pct > 0 ? '+' : '') + num(r.pct) + '%'}</td>`
+      + `<td class="${c}">${(r.pct === null || r.pct === undefined) ? '없음' : (r.pct > 0 ? '+' : '') + num(r.pct) + '%'}</td>`
       + `<td class="s">${upTxt}${mk}</td><td class="b">${dnTxt}</td></tr>`;
   }).join('');
   S.lastRows = S.lastRows || {}; S.lastRows[sel] = rows.length ? rows[rows.length - 1] : null;
@@ -1863,26 +1865,23 @@ function cur(k) {
   /* 자동 매수호가(1분 트리거가 쓴 값) — 최근 3분 이내이고, 직접 입력값보다 새로우면 그것을 쓴다. */
   const autoAt = tOf(pa);
   if (pa && pa.bid && autoAt && (Date.now() - autoAt) <= AUTO_FRESH_MS && (!m || autoAt >= tOf(m))) {
-    /* 큰 숫자 = 가장 최근에 실제로 체결된 값. 서버가 적어 둔 마지막 체결(auto.last, 알파카)과
-       프록시가 준 마지막 체결(야후·나스닥) 중 **체결 시각이 더 새로운 쪽**을 쓴다 — 값은 지어내지 않는다.
-       (예전에는 auto.lastiso 를 읽지 않아 알파카 체결을 못 쓰고, 야후의 09:59 체결에 화면이 멈춰 있었다 — 2026-12-01) */
+    /* 큰 숫자 = **매수 1호가**(알파카가 준 지금 살 수 있는 호가). 사장님 정의다(2026-12-01).
+       마지막 체결은 sub 줄에 따로 보여 준다 — 둘은 다를 수 있다.
+       호가가 없을 때만 프록시의 마지막 체결 → 매수호가 순서로 내려간다. */
     const toMs = (s) => { const t = new Date(String(s || '').replace(/(\.\d{3})\d+/, '$1')).getTime(); return isNaN(t) ? 0 : t; };
     const aTrade = (pa.last != null && pa.last > 0) ? pa.last : null;
     const aTradeAt = pa.lastat ? toMs(pa.lastat) : (pa.lastiso ? toMs(pa.lastiso) : 0);
     const yLive = (q && q.price && (q.yahoo || q.nasdaq)) ? q.price : null;
-    const yTradeAt = (q && q.lastAt) || 0;
     const qsrc = (q && q.srcTag) || '';
     let main, bigkind, bigsrc;
-    if (aTrade != null && aTradeAt >= yTradeAt) { main = aTrade; bigkind = '체결가'; bigsrc = '알파카'; }
+    if (pa.bid > 0) { main = pa.bid; bigkind = '매수 1호가'; bigsrc = '알파카'; }
     else if (yLive != null) { main = yLive; bigkind = '체결가'; bigsrc = qsrc === 'nasdaq' ? '나스닥' : qsrc === 'yahoo' ? '야후' : ''; }
-    else if (aTrade != null) { main = aTrade; bigkind = '체결가'; bigsrc = '알파카'; }
-    else { main = pa.bid; bigkind = '매수 1호가'; bigsrc = '알파카'; }
+    else { main = aTrade; bigkind = '체결가'; bigsrc = '알파카'; }
     return { price: main, bid: pa.bid, last: main,
              ask: pa.ask, bs: pa.bs, as: pa.as, feed: pa.feed, sess: '자동', date: '',
              high: q ? q.high : null, low: q ? q.low : null,
              bigkind: bigkind, bigsrc: bigsrc,
-             tlast: (aTrade != null && main === aTrade) ? aTrade : null,
-             tlastat: (aTrade != null && main === aTrade) ? (pa.lastat || '') : '', qsrc: qsrc,
+             tlast: aTrade, tlastat: (aTrade != null && pa.lastat) ? pa.lastat : '', qsrc: qsrc,
              src: 'live', at: pa.at, iso: pa.iso, q: pa.q, ss: sessOf(new Date(pa.iso || Date.now())) };
   }
   if (!m) return q ? Object.assign({ src: 'auto', ss: autoSess(q.sess) }, q) : null;
@@ -1913,8 +1912,8 @@ function crossText(k, prevP, p) {
   if (!prevP || !p || prevP === p) return '';
   const hits = [];
   for (const l of levels) {
-    if (prevP < l.p && p >= l.p) hits.push('[' + T[k].sym + '] ' + num(p, p < 1 ? 3 : 2) + ' · ' + num(l.p, l.p < 1 ? 3 : 2) + ' 돌파');
-    else if (prevP >= l.p && p < l.p) hits.push('[' + T[k].sym + '] ' + num(p, p < 1 ? 3 : 2) + ' · ' + num(l.p, l.p < 1 ? 3 : 2) + ' 깨짐');
+    if (prevP < l.p && p >= l.p) hits.push('[' + T[k].sym + '] ' + num(p, decOf(p)) + ' · ' + num(l.p, decOf(l.p)) + ' 돌파');
+    else if (prevP >= l.p && p < l.p) hits.push('[' + T[k].sym + '] ' + num(p, decOf(p)) + ' · ' + num(l.p, decOf(l.p)) + ' 깨짐');
   }
   return hits.slice(0, 2).join(' / ');
 }
@@ -1950,7 +1949,7 @@ function saveManualNow() {
   el.value = '';
   const msg = crossText(sel, before, v);
   const note = $('mnote');
-  note.textContent = msg || ('[' + T[sel].sym + '] ' + num(v, v < 1 ? 3 : 2) + ' · ' + m.ss + ' ' + m.at + ' 기록');
+  note.textContent = msg || ('[' + T[sel].sym + '] ' + num(v, decOf(v)) + ' · ' + m.ss + ' ' + m.at + ' 기록');
   note.classList.remove('hide');
   logRow(sel);
   paint();
@@ -2011,7 +2010,12 @@ function paint() {
   try { paintTabs(); } catch (e) {}
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
-  const ref = refOf(k);   /* 계산 기준가 우선 — 저장값은 비교용(2026-12-01 사장님 지시) */
+  /* 기준가 — 종목 무관 공용 모듈(assets/pos/levels.js)이 계산한다. 계산이 우선, 저장값은 비교용. */
+  const refInfo = L.computeRef(k, q || S.quotes[k]);
+  const ref = refInfo.ref || null;
+  S.refSrc = S.refSrc || {}; S.refSaved = S.refSaved || {};
+  S.refSrc[k] = refInfo.src;
+  S.refSaved[k] = refInfo.saved;
   if (q) {
     const d = new Date();
     const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -2057,7 +2061,7 @@ function paint() {
       L.push(oldHtml + sessHtml);
       const qs = [];
       qs.push('매수 1호가 <b class="bq">' + num(q.bid || q.price, dec) + '</b>');
-      if (q.ask) qs.push('매도 1호가 <b class="aq">' + num(q.ask, q.ask < 1 ? 3 : 2) + '</b>');
+      if (q.ask) qs.push('매도 1호가 <b class="aq">' + num(q.ask, decOf(q.ask)) + '</b>');
       if (q.tlast != null && q.tlast > 0) qs.push('체결 <b>' + dec4(q.tlast) + '</b>');
       L.push(qs.join(' · '));
       const t2 = [];
@@ -2098,16 +2102,16 @@ function paint() {
     setText($('sub'), tickDone ? '시세를 못 받았어요' : '시세를 불러오는 중…');
   }
   /* 위 기준가 = 계산값 하나만. 저장값은 **화면에 보이는 숫자가 다를 때만** 옆에 작은 회색으로(같으면 숨김) */
-  const refTxt = ref ? num(ref, ref < 1 ? 3 : 2) : '미정';
+  const refTxt = ref ? num(ref, decOf(ref)) : '미정';
   const savedNum = (S.refSaved && S.refSaved[k]) || 0;
-  const savedTxt = savedNum > 0 ? num(savedNum, savedNum < 1 ? 3 : 2) : '';
-  setHTML($('refv'), refTxt + ((savedTxt && savedTxt !== refTxt) ? '<span class="sv">저장 ' + savedTxt + '</span>' : ''));
+  const savedTxt = savedNum > 0 ? num(savedNum, decOf(savedNum)) : '';
+  setHTML($('refv'), (ref ? refTxt : '데이터 없음') + ((ref && savedTxt && savedTxt !== refTxt) ? '<span class="sv">저장 ' + savedTxt + '</span>' : ''));
   /* 아래 입력칸은 '기본(저장) 기준가' — 위 계산에는 쓰지 않고 비교·복구용으로만 남긴다(2026-12-01 사장님 지시).
      값이 없으면 지금 계산값을 흐린 안내(placeholder)로만 보여 준다 — 저장값을 지어내지 않는다. */
   if (document.activeElement !== $('refin')) {
     const saved = (S.refSaved && S.refSaved[k]) || 0;
     /* 저장값 그대로만 보여 준다 — 계산값을 아래 칸에 흘리지 않는다(2026-12-01 사장님 지시). */
-    $('refin').value = saved > 0 ? num(saved, saved < 1 ? 3 : 2) : '';
+    $('refin').value = saved > 0 ? num(saved, decOf(saved)) : '';
     $('refin').placeholder = saved > 0 ? '' : '저장값 없음';
   }
   $('auto').classList.toggle('hide', pub.mode !== 'manual');
@@ -2179,7 +2183,7 @@ function paint() {
     sigObserve(k, sg);
     const obs = sigStats(k);
     const gTxt = num(sg.g, 1), fTxt = num(sg.f, 2), cTxt = num(sg.costFrac, 2);
-    setHTML($('calc'), '<div>중간가 ' + num(sg.mid, sg.mid < 1 ? 4 : 3) + ' · 기준가 ' + num(ref, ref < 1 ? 3 : 2)
+    setHTML($('calc'), '<div>중간가 ' + num(sg.mid, decOf(sg.mid)) + ' · 기준가 ' + num(ref, decOf(ref))
       + ' → 괴리 ' + sgn(sg.d) + '% (임계값의 '
       + num(Math.abs(sg.d) / sg.T, 2) + '배)'
       + '\n임계값 = ' + num(sg.T0, 1) + '% (스프레드가 커도 안 키움) · 스프레드 ' + num(sg.spread, 1) + '%'
@@ -2198,10 +2202,11 @@ function paint() {
 
   /* 자리 한 쌍 — 모듈(assets/pos/levels.js)이 서버 목록 → 표에 남은 마지막 줄 → 시세·avg.json 순으로 고른다 */
   const picked = q ? L.pick(k, q.price, (S.lastRows || {})[k]) : { levels: [], up: null, dns: [] };
-  const levels = (pub.levels && pub.levels.length) ? pub.levels : (q ? L.synthLevels(k, q) : []);
+  /* 자리 목록도 공용 모듈이 계산한다(서버 목록은 같은 규칙의 기록·해시). 목록이 비어도 현재가로 채운다. */
+  const levels = (q ? L.computeLevels(k, Object.assign({}, S.quotes[k] || {}, { price: q.price })).levels : []);
   const up = picked.up, dns = picked.dns;
   const dec = (v) => dec4(v);   /* 뚫을자리·지킬자리도 현재가와 같은 자리수(1달러 미만 4자리) */
-  setText($('upv'), up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '—');
+  setText($('upv'), up ? dec(up.p) + (up.l ? ' · ' + up.l : '') : '데이터 없음');
   /* '10일선' 자리가 보이는 칸에 마지막 자동 계산 시각을 아주 작게 붙인다(PosLevels.gs).
      뚫을자리면 라벨에 '10일선'이 이미 있으니 시각만, 지킬자리면 어느 값인지 함께 적는다. */
   const ma10 = levels.filter(l => /^10\s*일/.test(l.l || ''))[0] || null;
@@ -2212,16 +2217,16 @@ function paint() {
   setText($('l10'), (up && ma10 && up === ma10) ? when0 : '');
   setText($('l10d'), (ma10 && when0 && dns.indexOf(ma10) >= 0 && up !== ma10) ? '10일선 · ' + when0 : '');
   setText($('uppct'), up && q ? '+' + num((up.p / q.price - 1) * 100) + '%' : '');
-  setText($('dnv'), dns.length ? dns.map(x => dec(x.p)).join(' / ') : '—');
+  setText($('dnv'), dns.length ? dns.map(x => dec(x.p)).join(' / ') : '데이터 없음');
   setText($('dnpct'), dns.length && q ? num((dns[0].p / q.price - 1) * 100) + '%' : '');
 
   setText($('hi'), (q && Number(q.high) > 0 && Number(q.low) > 0)
-    ? '오늘 고 ' + num(q.high, q.price < 1 ? 3 : 2) + ' · 저 ' + num(q.low, q.price < 1 ? 3 : 2) : '');
+    ? '오늘 고 ' + num(q.high, decOf(q.high)) + ' · 저 ' + num(q.low, decOf(q.low)) : '');
 
   const pv = posVals(k);
   if (pv.buy) {
     setText($('buyk'), '매수단가');
-    setText($('buyv'), num(pv.buy, pv.buy < 1 ? 3 : 2) + (pv.shares ? ' × ' + pv.shares : ''));
+    setText($('buyv'), num(pv.buy, decOf(pv.buy)) + (pv.shares ? ' × ' + pv.shares : ''));
     $('buyv').className = 'v';
   } else {
     setText($('buyk'), '보유');
@@ -2244,7 +2249,7 @@ function paint() {
   } else {
     $('pnl').className = 'note'; $('pnl').textContent = '';
   }
-  if (document.activeElement !== $('buyin')) $('buyin').value = pv.buy ? num(pv.buy, pv.buy < 1 ? 3 : 2) : '';
+  if (document.activeElement !== $('buyin')) $('buyin').value = pv.buy ? num(pv.buy, decOf(pv.buy)) : '';
   if (document.activeElement !== $('shin')) $('shin').value = pv.shares > 0 ? String(pv.shares) : '';
 }
 
@@ -2386,7 +2391,7 @@ import { mount } from '../assets/ps/share.js';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201132916';
+  const BUILD = '20261201134525';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
