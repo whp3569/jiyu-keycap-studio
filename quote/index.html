@@ -117,6 +117,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .foot a{color:var(--dim);font-weight:700;text-decoration:none}
 
 @media (min-width:480px){ main{padding-top:var(--s5)} }
+/* 넓은 화면에서 공유 단추가 메모 칸 위로 떠 겹치던 문제 — 문서 위 한 줄로 내린다. */
+@media (min-width:521px){ .docwrap .ps-share-bar.float{position:static;justify-content:flex-end;margin:0 0 10px} }
 
 @media print{
   body{display:block;background:#fff}
