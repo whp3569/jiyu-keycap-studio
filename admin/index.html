@@ -781,6 +781,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
       });
       ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (k) { $('p-' + k).classList.toggle('on', k === b.dataset.tab); });
       if (b.dataset.tab === 'sec') secLoad();
+      if (b.dataset.tab === 'add') preview();   /* 숨은 동안 그린 QR은 크기가 0 — 탭을 열 때 다시 그린다 */
     });
   });
 
@@ -791,6 +792,7 @@ h1.ad{font-family:var(--bd-serif);font-weight:400;font-size:25px;margin:10px 0 2
     });
     ['wait', 'issued', 'add', 'contract', 'voice', 'requests', 'sec'].forEach(function (n) { $('p-' + n).classList.toggle('on', n === k); });
     if (k === 'sec') secLoad();
+    if (k === 'add') preview();   /* 숨은 동안 그린 QR은 크기가 0 — 탭을 열 때 다시 그린다 */
   }
 
   /* ---------- ① 대기 ---------- */
