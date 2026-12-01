@@ -46,7 +46,10 @@
 .bd-meta b{display:block;font-size:13px;color:#2A2027;letter-spacing:0}
 .bd-qr-box{margin-left:auto;background:#fff;border:0;border-radius:0;padding:0;line-height:0;box-shadow:none}
 .bd-qr{display:block;width:78px;height:78px;image-rendering:pixelated;opacity:.92}
-/* 명함 한 장 — 사원증과 같은 톤, 선 최소 */
+/* 명함은 공유와 똑같은 그림 한 장 — 화면과 보낸 그림이 어긋나지 않는다. */
+.bd-bcimg{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #ECECEE;
+  box-shadow:0 16px 34px -32px rgba(20,18,22,.5);background:#fff}
+/* 명함 한 장 — 사원증과 같은 톤, 선 최소(옛 마크업 대비) */
 .bd-bc{background:#fff;border:1px solid #ECECEE;border-radius:14px;padding:18px 18px 16px;
   box-shadow:0 16px 34px -32px rgba(20,18,22,.5)}
 .bd-bc::before{background:#8F4162;width:3px}
@@ -114,22 +117,7 @@
       </article>
 
       <div class="bd-bcwrap">
-        <article class="bd-bc" aria-label="명함">
-          <div class="bd-bc-l">
-            <img class="bd-mark bd-mark-sm" data-bd="mark" alt="" hidden width="26" height="26">
-            <img class="bd-bc-logo" data-bd="bc-logo" src="../assets/logo-paris-serif.svg" alt="PARIS STUDIO" width="83" height="18">
-            <div>
-              <div class="bd-bc-name" data-bd="bc-name"></div>
-              <div class="bd-bc-role" data-bd="bc-role"></div>
-            </div>
-          </div>
-          <div class="bd-bc-r">
-            <div class="bd-bc-line em" data-bd="bc-phone"></div>
-            <div class="bd-bc-line" data-bd="bc-mail"></div>
-            <div class="bd-bc-line" data-bd="bc-addr"></div>
-            <div class="bd-qr-box"><canvas class="bd-qr" data-bd="bc-qr" width="54" height="54" role="img" aria-label="명함 QR 코드"></canvas></div>
-          </div>
-        </article>
+        <img class="bd-bcimg" id="bcimg" alt="손문희 명함" hidden>
       </div>
     </div>
 
@@ -290,6 +278,13 @@
     $('app').hidden = false;
     $('lookup').hidden = true;
     mountShare(s);
+    /* 화면의 명함 = 보내는 명함 그림. 한 번 만들어 두고 그대로 보여 준다. */
+    if (window.ParisShareCard) {
+      ParisShareCard.image.badge(s).then(function (bl) {
+        var im = $('bcimg'); if (!im || !bl) return;
+        try { im.src = URL.createObjectURL(bl); im.hidden = false; } catch (e) {}
+      })['catch'](function () {});
+    }
     document.documentElement.setAttribute('data-badge-ready', '1');
   }
 
