@@ -30,35 +30,70 @@ export function snapDown(price, tick) {
 
 /* ── 2. 가격대별 체결 물량 ──────────────────────────────────── */
 /**
- * bucketTrades(trades, price, opts) → { levels, total, price, tick, n }
- *   trades: [{ p, sz }, ...]  체결 목록(프록시 ?pq=book 의 trades)
+ * bucketTrades(trades, price, opts) → { levels, total, price, tick, n, win }
+ *   trades: [{ p, sz, t | tms }, ...]  체결 목록(프록시 ?pq=price·?pq=book 의 trades)
  *   price : 기준선(현재가). 이 값보다 위=매도 쪽, 아래=매수 쪽.
  *   levels: [{ p, sz, n }] 체결 물량 큰 순. n = 그 가격대 체결 건수.
+ *   opts.windowMin : 계산 창(분). 기본 1. 2·3·5 를 넣으면 마지막 그 분 동안의 체결만 묶는다.
+ *     (창이 다르면 체결량 합계가 달라진다 — 1분 창과 3분 창은 같은 목록이라도 다른 값이다.)
  *
  * 값을 못 받으면 0으로 채우지 않고 { empty:true, levels:[] } 를 돌려준다.
  */
 export function bucketTrades(trades, price, opts) {
   const o = opts || {};
-  const list = Array.isArray(trades) ? trades : [];
   const tick = o.tick || tickFor(price);
+  const winMin = normWin(o.windowMin);
+  const all = (Array.isArray(trades) ? trades : []).filter((t) => {
+    if (!t) return false;
+    const p = Number(t.p), sz = Number(t.sz);
+    return isFinite(p) && p > 0 && isFinite(sz) && sz > 0;
+  });
+  /* 창을 **지정했을 때만** 그 창으로 자른다(1분도 포함). 지정이 없으면 받은 목록 그대로 —
+     기존 호출(bucketTrades(trades, price))의 결과가 바뀌지 않게 한다. */
+  const hasWin = o.windowMin != null && o.windowMin !== '';
+  const list = hasWin ? windowOf(all, winMin) : all;
   const map = new Map();
   let total = 0;
   for (let i = 0; i < list.length; i++) {
     const t = list[i];
-    if (!t) continue;
-    const p = Number(t.p), sz = Number(t.sz);
-    if (!isFinite(p) || p <= 0 || !isFinite(sz) || sz <= 0) continue;
-    const b = snapDown(p, tick);
+    const b = snapDown(Number(t.p), tick);
+    const sz = Number(t.sz);
     const cur = map.get(b) || { p: b, sz: 0, n: 0 };
     cur.sz += sz;
     cur.n += 1;
     map.set(b, cur);
     total += sz;
   }
-  if (!map.size || total <= 0) return { empty: true, levels: [], total: 0, price: num(price), tick };
+  const win = { min: hasWin ? winMin : null, n: list.length, from: list.length ? (list[0].t ?? null) : null,
+    to: list.length ? (list[list.length - 1].t ?? null) : null };
+  if (!map.size || total <= 0) return { empty: true, levels: [], total: 0, price: num(price), tick, win };
   const levels = [...map.values()].sort((a, b) => b.sz - a.sz || b.p - a.p);
   levels.forEach((l) => { l.share = l.sz / total; });
-  return { empty: false, levels, total, price: num(price), tick };
+  return { empty: false, levels, total, price: num(price), tick, win };
+}
+
+/** 창(분) 정리 — 1·2·3·5·10·15 만 받고 나머지는 1. */
+export function normWin(v) {
+  const n = Number(v);
+  return [1, 2, 3, 5, 10, 15].indexOf(n) >= 0 ? n : 1;
+}
+
+/** 마지막 winMin 분의 체결만. tms(자정부터 ms)가 있으면 그걸, 없으면 t 문자열을 읽는다. */
+function windowOf(trades, winMin) {
+  const withMs = trades.map((t) => ({ t, ms: msOfTrade(t) })).filter((x) => x.ms != null);
+  if (!withMs.length) return trades;
+  const mx = withMs.reduce((m, x) => Math.max(m, x.ms), 0);
+  const cut = mx - winMin * 60000;
+  const kept = withMs.filter((x) => x.ms >= cut).map((x) => x.t);
+  return kept.length ? kept : [withMs[withMs.length - 1].t];
+}
+function msOfTrade(t) {
+  if (t == null) return null;
+  if (isFinite(Number(t.tms)) && Number(t.tms) > 0) return Number(t.tms);
+  const s = String(t.t || '');
+  const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return null;
+  return ((Number(m[1]) * 60 + Number(m[2])) * 60 + Number(m[3] || 0)) * 1000;
 }
 
 /* ── 3. 자동 측정 임계값 ─────────────────────────────────────
@@ -86,28 +121,30 @@ export function bucketTrades(trades, price, opts) {
  *   · 최근 가중: Vd 는 '오늘 지금까지 실제로 체결된 양'이라 그 자체가 최근 값이다.
  *     장기 평균(20일 단순평균)을 쓰면 RETO 처럼 하루 만에 체제가 바뀐 종목(20일 중앙값 7.9만 주
  *     → 최근 이틀 1,600만·3,100만 주)에서 이미 죽은 값을 오늘 잣대로 쓰게 된다.
- *     그래서 분봉이 모자랄 때 쓰는 일봉 대체값은 지수가중 평균(반감기 5일)이다.
+ *   · 창(windowMin): 체적은 1분·2분·3분 창마다 다르다(사장님 2026-12-01).
+ *     1분봉만 받아 두고 groupBars 로 2·3·5분 봉을 합산해 같은 식을 돌린다.
+ *     창이 w 면 임계값에 'w분 봉 중앙값 / 1분 봉 중앙값' 배수(kw)를 곱한다.
+ *     w = 1 이면 kw = 1 이므로 기존 값과 같다.
  *   · 세션 보정: rvol = V1m / Vmed (V1m = 최근 30분 지수가중 1분 평균, Vmed = 오늘 1분봉 중앙값)을
  *     함께 돌려준다. '지금이 오늘 평소보다 몇 배 뜨거운가'를 화면이 쓸 수 있고,
  *     why 문장에도 붙는다. 개장·마감처럼 물량이 몰리는 시간대의 판단 근거가 된다.
  *
- * 데이터가 모자라면(활성 분 10개 미만) 일봉으로 같은 1%를 적용한다: auto = P × D1w
- *   D1w = 일봉 체적의 지수가중 평균(최근 20개, 반감기 5일).
- * 그래도 없으면 직전 계산값(prev)을 그대로 쓰고 why 에 '이전 값'을 남긴다.
+ * 일봉(d1) 의존 경로는 제거했다(사장님 2026-12-01 "1분봉 한 종류만").
+ * 1분봉이 모자라면(활성 분 10개 미만) 직전 계산값(prev)을 그대로 쓰고 why 에 '이전 값'을 남긴다.
  * 0 이나 1,000 같은 임의값은 절대 만들지 않는다.
  *
  * self-calibration(자리만): calib() 는 지금 항상 1.0. 겹침 기록이 쌓였을 때 어떻게
  *   움직일지는 docs/pos-book.md 6절에 적어 두었다. 데이터 없이 학습시키면 그냥 틀린 값이다.
  */
 export const AUTO_SHARE = 0.01;     /* 하루 체적의 1% — 위 주석의 근거 */
-export const AUTO_HALFLIFE = 5;     /* 일봉 대체값 반감기(일) */
+export const AUTO_HALFLIFE = 5;     /* 지수가중 반감기(봉) */
 export const AUTO_WINDOW = 30;      /* rvol 을 낼 최근 분봉 수 */
 export const AUTO_MIN_MINUTES = 10; /* 분봉 경로를 쓰려면 활성 분이 최소 이만큼 */
 
 export function autoThreshold(bars) {
   const b = bars || {};
+  const winMin = normWin(b.windowMin);
   const m1 = Array.isArray(b.m1) ? b.m1.filter((x) => x && isFinite(Number(x.v)) && Number(x.v) > 0) : [];
-  const d1 = Array.isArray(b.d1) ? b.d1.map(Number).filter((v) => isFinite(v) && v > 0) : [];
   const prev = isFinite(Number(b.prev)) && Number(b.prev) > 0 ? Number(b.prev) : null;
   const k = calib(b.hits);
 
@@ -115,30 +152,50 @@ export function autoThreshold(bars) {
     /* 분봉 배열이 최근 30개만 와도 되도록, 프록시가 준 세션 전체 체적(vd)을 우선 쓴다. */
     const vdIn = Number(b.vd);
     const vd = (isFinite(vdIn) && vdIn > 0) ? vdIn : m1.reduce((s, x) => s + Number(x.v), 0);
-    const vols = m1.slice(-AUTO_WINDOW).map((x) => Number(x.v));
-    const v1m = ewma(vols, AUTO_HALFLIFE);
-    const vmed = median(vols);
-    const rvol = vmed > 0 ? v1m / vmed : null;
-    const v = Math.max(1, Math.round(AUTO_SHARE * vd * k));
+    const vols1 = m1.map((x) => Number(x.v));
+    const buckets = groupBars(m1, winMin);
+    const volsW = buckets.map((x) => Number(x.v));
+    const med1 = median(vols1), medW = median(volsW);
+    /* 창이 길어지면 봉 하나의 체적이 그만큼 커진다 → 임계값도 같은 배수(kw)로 키운다.
+       창이 1이면 kw = 1 이므로 기존 값과 완전히 같다. */
+    const kw = (winMin > 1 && med1 > 0 && medW > 0) ? medW / med1 : 1;
+    const lastN = vols1.slice(-AUTO_WINDOW * winMin);
+    const vmed = median(lastN);
+    const rvol = vmed > 0 ? ewma(lastN, AUTO_HALFLIFE) / vmed : null;
+    const v = Math.max(1, Math.round(AUTO_SHARE * vd * kw * k));
     return {
-      v, k, src: 'minute', rvol, vd, m: m1.length, v1m: Math.round(v1m),
+      v, k, kw, win: winMin, src: 'minute', rvol, vd, m: buckets.length, barsN: m1.length,
+      v1m: Math.round(ewma(volsW.slice(-AUTO_WINDOW), AUTO_HALFLIFE)),
       why: `오늘 체적 ${fmt(vd)}주 × ${pct(AUTO_SHARE)}` +
+        (winMin > 1 ? ` × ${winMin}분 봉배수 ${kw.toFixed(2)}` : '') +
         (k !== 1 ? ` × 보정 ${k}` : '') + (rvol ? ` · 지금 흐름 ${rvol.toFixed(2)}배` : ''),
     };
   }
 
-  if (d1.length >= 5) {
-    const d1w = ewma(d1.slice(-20), AUTO_HALFLIFE);
-    const v = Math.max(1, Math.round(AUTO_SHARE * d1w * k));
-    return {
-      v, k, src: 'daily', rvol: null, vd: d1w, m: 0,
-      why: `일봉 ${Math.min(d1.length, 20)}개 가중평균 ${fmt(d1w)}주 × ${pct(AUTO_SHARE)}` +
-        (k !== 1 ? ` × 보정 ${k}` : '') + ' (분봉 없음)',
-    };
-  }
+  if (prev) return { v: prev, k, kw: 1, win: winMin, src: 'prev', rvol: null, vd: null, m: 0, barsN: m1.length,
+    why: `${fmt(prev)}주 · 이전 값(1분봉이 모자람)` };
+  return { v: null, k, kw: 1, win: winMin, src: 'none', rvol: null, vd: null, m: 0, barsN: m1.length, why: '1분봉 없음' };
+}
 
-  if (prev) return { v: prev, k, src: 'prev', rvol: null, vd: null, m: 0, why: `${fmt(prev)}주 · 이전 값(새 봉 없음)` };
-  return { v: null, k, src: 'none', rvol: null, vd: null, m: 0, why: '분봉·일봉 없음' };
+/**
+ * groupBars(bars, windowMin) → [{ t, v, c, n }]
+ *   1분봉을 windowMin 분 봉으로 합산한다(네트워크 없음, 순수 계산).
+ *   창이 1이면 그대로 돌려준다. 2·3·5분은 1분봉을 더해서 만들 뿐 따로 받지 않는다.
+ */
+export function groupBars(bars, windowMin) {
+  const w = normWin(windowMin);
+  const list = Array.isArray(bars) ? bars : [];
+  if (w === 1) return list.map((b) => ({ t: b.t, v: Number(b.v), c: b.c, n: 1 }));
+  const span = w * 60;
+  const out = [];
+  let cur = null;
+  for (let i = 0; i < list.length; i++) {
+    const b = list[i];
+    const key = Math.floor(Number(b.t) / span);
+    if (!cur || cur.key !== key) { cur = { key, t: b.t, v: 0, c: b.c, n: 0 }; out.push(cur); }
+    cur.v += Number(b.v); cur.c = b.c; cur.n += 1;
+  }
+  return out.map((x) => ({ t: x.t, v: x.v, c: x.c, n: x.n }));
 }
 
 /**

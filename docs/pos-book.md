@@ -20,75 +20,122 @@
 - 라벨은 **`체결 물량`** 으로 통일한다(사장님 2026-12-01). 잔량 줄을 따로 그리지 않는다.
 - 값이 없으면 0 을 만들지 않는다. 칸은 **빈 칸**이다.
 
-## 2. 프록시 — `GET /api/price?pq=book&syms=RETO,BRAI,SLS,AIXI[&pages=3]`
+## 2. 프록시 — 한 번에 받기 `GET /api/price?pq=price&syms=RETO,BRAI,SLS,AIXI[&w=1|2|3|5][&book=0]`
 
-배포: `https://ps-price-spare.netlify.app/api/price?pq=book&...` (Netlify Function, 소스 `work/ps-quote/netlify-spare/netlify/functions/price.js`)
+배포: `https://ps-price-spare.netlify.app/api/price?...` (Netlify Function, 소스 `work/ps-quote/netlify-spare/netlify/functions/price.js`)
+
+**2026-12-01부터 주가와 물량 재료를 한 호출로 같이 준다**(사장님: "주가 갖고 올 때 같이 갖고 오면").
+기존 `pq=price` 필드(`ok·src·via·market·regular·fullday·last·lastAt·prevClose·stale·staleAt·staleMin`)는
+**하나도 바꾸지 않고**, 종목마다 `yahoo`·`nasdaq` 두 블록을 나란히 더한다(중복 허용 — 같은 시간대 값이
+양쪽에 겹쳐 와도 지우지 않는다. 어느 쪽을 쓸지는 화면이 고른다).
 
 ```jsonc
 {
-  "ok": true,                       // 한 종목이라도 값이 있으면 true
-  "at": "2026-12-01T05:10:00.000Z",
-  "session": "overnight",           // overnight | pre | regular | after | closed
-  "et": "00:10 ET",
-  "src": "nasdaq",
+  "ok": true,
+  "at": "2026-12-01T05:20:00.000Z",
+  "session": "overnight",          // overnight | pre | regular | after | closed
+  "et": "00:20 ET",
+  "win": 1,                        // 계산 창(분). 기본 1. ?w= 로 2·3·5
+  "interval": "1m",
   "list": {
     "BRAI": {
-      "ok": true,
-      "sym": "BRAI",
-      "at": "2026-12-01T05:10:00.000Z",
-      "price": 1.4246,              // 기준선(마지막 체결가). 없으면 null
-      "above": [ { "p": 2.0, "sz": 219729, "n": 12, "share": 0.02141 } ],  // 현재가 위(매도 쪽), 물량 큰 순 40개
-      "below": [ { "p": 1.36, "sz": 108249, "n": 5, "share": 0.01055 } ],  // 현재가 아래(매수 쪽)
-      "total": 10261108,            // 창 안의 체결 물량 합(주)
-      "trades": [ { "t": "15:58:21", "p": 1.42, "sz": 100 } ],  // 화면 표시용 최근 8체결(최신 먼저)
-      "win": { "n": 2000, "from": "15:52:01", "to": "15:58:21", "total": 213402, "pages": 1 },
-      "bars": [ { "t": 1796049000, "v": 75178 } ],   // 분봉 체적 최근 30개(체적 0 은 뺀다)
-      "barsDay": "2026-11-30",      // 그 분봉이 어느 세션 것인지
-      "barsN": 375,                 // 그 세션의 활성 분 수
-      "vd": 10261108,               // 그 세션 전체 체적 합(자동 측정의 기준)
-      "d1": [ 16109980, 2846061 ],  // 일봉 체적 최근 20개(오래된→최신)
-      "auto": { "v": 102611, "src": "minute", "rvol": 1.25,
-                "why": "오늘 체적 10,261,108주 × 1% · 지금 흐름 1.25배" },  // 4절 공식을 서버에서도 같은 값으로 미리 계산
-      "stale": false, "why": null
+      // ── 기존 필드 그대로(줄이지 않는다) ──
+      "ok": true, "stale": false, "staleAt": null, "staleMin": 0,
+      "src": "yahoo", "via": "chart", "market": "overnight",
+      "last": 1.4246, "regular": 1.34, "fullday": 1.4246,
+      "lastAt": "2026-12-01T00:59:38.000Z", "prevClose": 1.59,
+
+      // ── 더해진 것(같은 값을 위에도 한 번 더 — 기존 화면 호환) ──
+      "bars": [ { "t": 1796072280, "v": 67525, "c": 1.3302, "src": "yahoo" } ],  // 1분봉, 체적 있는 봉만, 뒤에서 최대 1,000개
+      "barsN": 375,                 // 실제로 담은 봉 수(1,000개 상한)
+      "vd": 10261108,               // 오늘 세션 1분봉 체적 합
+      "auto": { "v": 102611, "src": "minute", "win": 1, "k": 1, "kw": 1,
+                "rvol": 1.25, "vd": 10261108, "m": 375, "barsN": 375,
+                "why": "오늘 체적 10,261,108주 × 1% · 지금 흐름 1.25배" },
+
+      // ── 소스별 블록(각자 src·session·stale) ──
+      "yahoo": {
+        "src": "yahoo", "session": "overnight", "ok": true, "stale": false,
+        "interval": "1m", "win": 1,
+        "last": 1.4246, "lastAt": "2026-12-01T00:59:38.000Z",
+        "day": "2026-11-30",        // 이 봉들이 어느 세션 것인지(미 동부 날짜)
+        "bars": [ /* 위와 같은 배열 */ ], "barsN": 375, "barsAll": 695,
+        "vd": 10261108, "auto": { /* 위와 같은 값 */ }, "why": null
+      },
+      "nasdaq": {
+        "src": "nasdaq", "session": "overnight", "ok": false, "stale": false, "winMin": 1,
+        "price": null,               // 04:00~20:00 ET 이면 마지막 체결가
+        "above": [], "below": [],    // 가격대별 체결 물량(물량 큰 순 최대 40개씩)
+        "total": null,
+        "trades": [ { "t": "15:58:21", "p": 1.42, "sz": 100 } ],   // 최근 8체결(최신 먼저)
+        "win": null,                 // { min, scope:'all'|'3min', n, total, pages, from, to }
+        "windows": { "1": { "min": 1, "n": 34, "total": 51200, "top": { "p": 1.34, "sz": 12000 } },
+                     "2": { }, "3": { }, "5": { } },   // 같은 체결을 창별로 나눈 합계(추가 요청 없음)
+        "why": "closed"              // ok:false 일 때만
+      },
+      "bookOk": true                 // yahoo·nasdaq 중 하나라도 값이 있으면 true
     }
   }
 }
 ```
 
-- **실패**: `{ "ok": false, "why": "closed|http|parse" }`. (이 `why` 는 실패 사유이고, 기준의 근거 한 줄은 `auto.why` 다.) 직전 성공값이 있으면 그 값을 `stale:true` + `staleAt` 으로 내려 준다.
-- 캐시: 체결 15초 · 분봉 60초 · 일봉 600초. 화면은 30초 주기 그대로 읽으면 된다.
-- 지금(데이마켓·주말)은 **`ok:false, why:"closed"`** 가 정상이다 — 나스닥 타임앤세일이 04:00~20:00 ET 에만 값을 준다.
+- **`?book=0`** 이면 물량 재료를 빼고 주가만 준다(예전과 같은 빠른 응답). 화면의 5초 시세 갱신은 이걸 쓰고,
+  30초 물량 갱신만 기본(합쳐 받기)을 쓰면 호출이 늘지 않는다.
+- **`?w=` / `?win=`** 계산 창(분). `1·2·3·5·10·15` 만 받고 나머지는 1. **값을 줬을 때만** 그 창으로 자른다(1분 포함).
+  안 주면 받아 둔 체결 창 전체(`win.scope:'all'`)로 계산한다 — 기존 `pq=book` 결과가 바뀌지 않게.
+- **1분봉만 받는다**: `interval=1m&range=1d`. 5m·15m·일봉은 부르지 않는다(2·3·5분 창은 1분봉 합산).
+- **심볼당 요청 1회**: 야후 chart 1회(60초 캐시, 같은 요청이 겹치면 같은 응답을 같이 기다린다) +
+  나스닥 체결 1회(15초 캐시). 4종목이면 최대 4+4회.
+- **실패**: 그 소스의 직전 성공값 + `stale:true` + `staleAt`. 소스를 조용히 갈아타지 않는다(사장님 2026-11-30).
+  직전 값도 없으면 `ok:false` + `why:"closed|http"` — 0 을 만들지 않는다.
 
-### 2-1. 검증한 것 (2026-12-01 14:0x KST)
-| 확인 | 결과 |
+### 2-1. `pq=book` (기존 경로 — 그대로 동작)
+`GET /api/price?pq=book&syms=RETO,BRAI,SLS,AIXI[&pages=3][&w=1|2|3|5]`
+
+`ok·sym·at·price·above·below·total·trades·win·bars·barsDay·barsN·vd·auto·stale·why` 는 예전 그대로.
+더해진 것: `winMin`, `interval`, `yahoo`, `nasdaq`(위와 같은 블록). **`d1`(일봉)은 없앴다** — 1분봉 한 종류만 쓰기로 했다.
+
+### 2-2. 검증한 것 (2026-12-01 14:2x~14:4x KST = 00:2x ET 데이마켓)
+
+| 확인 | 결과(숫자) |
 |---|---|
-| `pq=book` 200 · 구조 | ✅ 위 JSON 그대로 (`ok:false, why:"closed"`, `bars`·`d1`·`vd`·`auto` 정상) |
-| `auto` 값 = `book.js` 값 | ✅ 4종목 모두 일치(RETO 303,123 · BRAI 102,611 · SLS 69,603 · AIXI 412) |
-| `pq=price` 회귀 | ✅ 기존 응답 그대로(BRAI 1.4246 등) |
-| 분봉 출처 | 야후 1분봉 `range=5d` → **체적이 있는 마지막 세션**만 사용(RETO 273분 · BRAI 375분 · SLS 389분 · AIXI 31분) |
-| 일봉 출처 | 나스닥 chart API(전체 시장 체적) 최근 20개 |
-| 체결(prints) 실값 | ❌ **오늘 확인 불가** — 00:10 ET 는 나스닥이 `totalRecords:0, rows:[]` |
+| 야후 20:00 ET 이후 1분봉 | **RETO·BRAI·SLS·AIXI·AAPL·NVDA 모두 0개.** 마지막 봉 11-30 19:59 ET |
+| 조합을 바꿔도 같은가 | `range=1d`·`2d`·`5d` × `1m`·`5m`·`15m`, `period1/period2` 지정 — **전부 0개** |
+| 20:00 이후 봉의 체적 | 봉 자체가 없다(19:50~19:59 봉의 `volume`도 0) |
+| 나스닥 실시간 체결 | `totalRecords:0, rows:[]` (RETO·BRAI·AAPL·NVDA) — 04:00~20:00 ET 밖 |
+| 대체 소스 1: CNBC `exthrs=1` | `ExtendedMktQuote` 가 `POST_MKT`(20:00 ET 종료) — RETO 10.54 · 909,629주. **데이마켓 없음** |
+| 대체 소스 2: stockanalysis.com | `es:"After-hours"`, `ep:10.6`, 시각 `7:59 PM EST` — 20:00 이후 없음 |
+| 대체 소스 3: TradingView scanner | `postmarket_price:null`, `postmarket_volume` = 애프터마켓 값(16:00~20:00) — 데이마켓 없음 |
+| 합친 뒤 `pq=price` | 4종목 **137KB · 2.2~3.4초**(콜드/웜) — 기존 `pq=price` 응답에 두 블록 추가 |
+| `auto` 회귀 | w=1: RETO 303,169 · BRAI 102,611 · SLS 69,599 · AIXI 412 (문서 값과 같은 식) |
+| 창별 차이 | BRAI 같은 1분봉으로 w=1 **102,611** → w=3 **319,500**(kw 3.11) · w=5 **627,486** |
 
 ## 3. 계산 모듈 — `assets/pos/book.js` (순수 함수만, 네트워크·DOM 없음)
 
 ```js
 import * as BK from '../assets/pos/book.js';
 
-const auto = BK.autoThreshold({ m1: b.bars, d1: b.d1, vd: b.vd, prev: lastAuto, hits: hits });
+const win = 1;                                     // 화면이 고른 창(분). 기본 1
+const auto = BK.autoThreshold({ m1: b.bars, vd: b.vd, windowMin: win, prev: lastAuto, hits: hits });
 const rows = BK.rows({ price: b.price, levels: [...b.above, ...b.below] }, auto.v, 'auto', levels);
 // rows = { sell: [cell|null, cell|null, cell|null], buy: [ ... ], filled: 4 }
 ```
 
 | 함수 | 인자 | 돌려주는 값 |
 |---|---|---|
-| `autoThreshold(bars)` | `{ m1, d1, vd?, prev?, hits? }` | `{ v, why, src:'minute'|'daily'|'prev'|'none', rvol, k, vd, m }` — `v` 는 임계값(주) |
-| `bucketTrades(trades, price)` | `[{p,sz}]`, 기준가 | `{ empty, levels:[{p,sz,n,share}], total, price, tick }` |
+| `autoThreshold(bars)` | `{ m1, windowMin?, vd?, prev?, hits? }` | `{ v, why, src:'minute'|'prev'|'none', win, kw, rvol, k, vd, m, barsN }` — `v` 는 임계값(주) |
+| `groupBars(bars, windowMin)` | 1분봉 배열, 창(분) | `[{ t, v, c, n }]` — 2·3·5분 봉은 1분봉 합산으로 만든다 |
+| `bucketTrades(trades, price, opts?)` | `[{p,sz,t|tms}]`, 기준가, `{windowMin?}` | `{ empty, levels:[{p,sz,n,share}], total, price, tick, win:{min,n,from,to} }` |
 | `pickRows(levels, threshold, mode, levelList?)` | 물량 배열, 임계값, `'auto'|'fixed'`, `{up,dns}` | **항상 길이 3 배열**, 못 채운 칸은 `null`. 칸 = `{ p, sz, share, m:'up'|'dns'|null, d, mode }` |
 | `rows(book, threshold, mode, levelList?)` | 위를 한 번에 | `{ sell:[3], buy:[3], filled }` |
 | `nearLevel(price, levels, tolPct=0.5)` | 체결 가격, `{up, dns}` | `{ hit:'up'|'dns'|null, distPct, levelPrice }` |
 | `features(book)` | `{ price, levels, auto, rows, rvol }` | 5절의 벡터. 값이 없으면 `null`(0 아님) |
 | `hitRecord(sym, cell, price, levels, at?)` | 겹친 칸 | 저장용 레코드(6절) 또는 `null` |
 | `calib(hits)` | 겹침 기록 | 보정 계수 — **지금은 항상 1.0** |
+
+- **창을 안 주면**(`windowMin` 없음) 받은 체결 목록 전체를 묶는다 — 기존 호출 결과 그대로(회귀 없음).
+  값을 주면 **1분도 그 창으로 자른다**(1분·2분·3분은 체결량이 다르다).
+- 네트워크·DOM 없음. 창을 바꾸려고 다시 부르지 않는다 — 1분봉만 받아 두고 `groupBars` 로 합산한다.
 
 ### 3-1. 화면 규칙 (사장님 확정)
 - 칸은 **3개 고정**. `sell` 3칸 · `buy` 3칸. 모자라면 **빈 칸**(`null`), `없음`·`0`·최대값 대체 금지.
@@ -101,12 +148,24 @@ const rows = BK.rows({ price: b.price, levels: [...b.above, ...b.below] }, auto.
 
 ```
 Vd   = 오늘(지금 세션) 1분봉 체적의 합 — 실제로 체결된 양
-m    = 체결이 있던 1분봉 개수(활성 분)
+m    = 체적이 있는 1분봉 개수(활성 분).  w분 창이면 w분 봉 개수
 P    = 0.01        ← 한 가격대에 하루 체적의 1%가 쌓이면 세력 규모로 본다
-auto = round(P × Vd)
-대체: 활성 분 10개 미만이면 auto = P × D1w   (D1w = 일봉 20개의 지수가중 평균, 반감기 5일)
-      그것도 없으면 직전 계산값 + why '이전 값'
+kw   = w분 봉 중앙값 / 1분 봉 중앙값      (w = 1 이면 1)
+auto = round(P × Vd × kw)
+대체: 활성 분 10개 미만이면 직전 계산값 + why '이전 값' (일봉 대체는 없앴다)
 ```
+
+**창(windowMin) — 같은 데이터, 다른 값** (BRAI, 11-30 세션 1분봉 375개 · Vd 10,261,108주)
+
+| 창 | 봉 수 | kw | `auto.v` | why |
+|---|---|---|---|---|
+| 1분 (기본) | 375 | 1 | **102,611** | 오늘 체적 10,261,108주 × 1% |
+| 2분 | 195 | 2.13 | **218,586** | … × 2분 봉배수 2.13 |
+| 3분 | 130 | 3.11 | **319,500** | … × 3분 봉배수 3.11 |
+| 5분 | 78 | 6.12 | **627,486** | … × 5분 봉배수 6.12 |
+
+체결량 쪽도 같다: 같은 체결 목록으로 `bucketTrades(trades, price, {windowMin:1})` → 11,900주 / `{windowMin:3}` → 23,400주 /
+`{windowMin:5}` → 34,500주 (창을 지정하지 않으면 받은 목록 전체 = 183,000주, 기존 동작 그대로).
 
 **왜 1%(P)인가**
 - 가격대 하나의 체적은 '그날 전체 체적 중 그 가격에서만 체결된 몫'이다. 비중으로 재야 ADV 4만 주 종목과 3,000만 주 종목에 같은 잣대가 된다.
@@ -221,7 +280,17 @@ auto = round(P × Vd)
 
 ## 8. 남은 것·한계
 
-1. **체결(prints) 실값 미검증** — 04:00~20:00 ET 에만 나스닥이 준다. 오늘 18:00 KST(04:00 ET) 이후 `?pq=book` 1회로 `above/below` 실제 값·키 이름을 확인해야 한다(파서는 `nlsPrice/nlsSize` 등 여러 이름을 견디게 해 두었다).
-2. **창(window) 한계** — `win.n`(기본 2,000×pages) 만큼의 최근 체결만 묶는다. 하루 전체가 아니다. 화면에 `win.from~to` 를 작게 표시하는 편이 정직하다.
-3. **분봉 프로파일 대체** — 체결이 없을 때(데이마켓)는 빈 칸이 정상. 1분봉 고저에 체적을 나눈 추정 프로파일을 옵션으로 붙일 수 있으나, 라벨을 `추정`으로 달아야 해서 이번엔 넣지 않았다.
-4. **유료 L2**(Databento MBP-10 등)를 붙이면 다단계 잔량까지 가능하다 — 비용·계약은 사장님 판단.
+1. **데이마켓(20:00~04:00 ET)에는 물량이 없다 — 소스 한계지 고장이 아니다.**
+   이 시간대에는 나스닥 타임앤세일이 `totalRecords:0`(04:00~20:00 ET 만 값)이고,
+   야후 chart 는 20:00 이후 봉을 **아예 주지 않는다**(RETO·BRAI·SLS·AIXI·AAPL·NVDA 모두 0개,
+   `range`·`interval`·`period1/period2` 를 바꿔도 같다). CNBC(`exthrs=1`)·stockanalysis·TradingView 도
+   애프터마켓(16:00~20:00)까지만 준다. 그래서 이 시간대에는 **가격만** 오고(직전 세션 마지막 봉),
+   `nasdaq.ok:false, why:"closed"` · `bars` 는 직전 세션 것이다. 화면은 그 사실을 그대로 보여 줘야 한다.
+   → `yahoo.day`(어느 세션 봉인지)와 `nasdaq.why` 를 함께 읽으면 된다.
+2. **체결(prints) 실값 검증은 아직** — 04:00 ET 이후 `?pq=price` 1회로 `nasdaq.above/below` 실값을 확인해야 한다
+   (파서는 `nlsPrice/nlsSize` 등 여러 이름을 견디게 해 두었다. `windows` 합계도 그때 같이 검증).
+3. **창(window) 한계** — `win.n`(기본 2,000×pages) 만큼의 최근 체결만 묶는다. 하루 전체가 아니다.
+   화면에 `win.from~to` 를 작게 표시하는 편이 정직하다.
+4. **1분봉 상한 1,000개** — 하루 04:00~20:00 은 960분이라 상한 안에 들어간다. `barsN` 으로 몇 개로 계산했는지 남긴다.
+5. **화면 창 선택 UI 는 아직 없다** — 함수·계약만 준비됐다(`windowMin`, `?w=`). 사장님 확인 뒤 화면 담당이 붙인다.
+6. **유료 L2**(Databento MBP-10 등)를 붙이면 다단계 잔량·데이마켓 체결까지 가능하다 — 비용·계약은 사장님 판단.
