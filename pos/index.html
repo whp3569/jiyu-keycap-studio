@@ -38,11 +38,6 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .cbar i{display:block;height:100%;width:0;background:var(--down);transition:width .4s}
 .cbar i.warn{background:var(--up)}
 .credit b{color:#333B47;font-weight:700}
-.spare{font-size:10px;color:inherit;letter-spacing:0}
-.spareline{margin:-4px 0 2px;font-size:15px;line-height:1.3;color:#33415c;font-weight:600;text-align:right}
-.spareline b{font-weight:700;color:#111827}
-.spareline b.mid{color:#0E9F6E}    /* 우회 값 1~2분 = 초록 */
-.spareline b.old{color:#98A2B3}    /* 2분 넘으면 회색 */
 .credit .tmp{color:var(--up);font-weight:700}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .tabs{display:flex;gap:5px;flex:1;min-width:0;padding:2px 4px 6px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
@@ -105,7 +100,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .rf.lock{opacity:.5;filter:grayscale(.5);box-shadow:none;cursor:default;pointer-events:none}
 .rf.lock:active{transform:none}
 .rfl.lock{color:#98A1AE}
-.sub{font-size:15px;line-height:1.35;font-weight:600;color:var(--ink);margin:0 0 10px}   /* 크기·두께를 우회 줄과 통일(2026-12-01 사장님 지시) */
+.sub{font-size:15px;line-height:1.35;font-weight:600;color:var(--ink);margin:0 0 10px}
 #refnote{line-height:1.35}
 .sig{border-radius:18px;padding:14px 16px 12px;margin:0 0 10px;background:var(--card);border:1px solid var(--line)}
 .sig.buy{border-color:#F5C9C5;background:#FEF3F2}
@@ -170,13 +165,95 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .posbox button:disabled{opacity:.55}
 #pnl.up{color:var(--up)}#pnl.dn{color:var(--down)}#pnl:empty{display:none}
 .mnote{font-size:11.5px;color:#0E9384;margin:6px 0 0}
-.refbox{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
-.refbox label{font-size:12px;color:var(--dim);flex:0 0 auto}
-.refbox input{flex:1 1 0;min-width:0;height:38px;border:1px solid var(--line);border-radius:11px;
-  background:#F7F8FA;color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:center;
+/* 기준가 직접 입력 — 큰 숫자 바로 아래, 늘 보이는 자리(2026-12-01 사장님 지시: RETO 기준가를 직접 넣기 쉽게).
+   칸과 저장 버튼을 한 상자로 묶어 '여기에 넣고 누르면 끝'이 되게 한다. */
+.refbox{display:flex;align-items:center;gap:7px;margin:0 0 6px;padding:9px 10px;
+  border:1px solid #D5DCE6;border-radius:14px;background:#F8FAFC}
+.refbox label{font-size:12.5px;color:#333B47;font-weight:800;flex:0 0 auto;letter-spacing:-.2px}
+.refbox input{flex:1 1 0;min-width:0;height:40px;border:1px solid #C3CBD7;border-radius:11px;
+  background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:800;text-align:center;
   padding:0 8px;font-variant-numeric:tabular-nums}
-.refbox button{height:38px;padding:0 13px;border:0;border-radius:11px;background:#EAECF0;color:#14181F;
-  font:inherit;font-size:13px;font-weight:800;white-space:nowrap}
+.refbox input:focus{outline:2px solid #1D4ED8;outline-offset:1px;border-color:#1D4ED8}
+.refbox button{flex:0 0 auto;height:40px;padding:0 15px;border:0;border-radius:11px;background:#1F2937;color:#fff;
+  font:inherit;font-size:13px;font-weight:800;white-space:nowrap;transition:background .12s ease}
+.refbox button:active{background:#0F1620}
+.refbox button:disabled{opacity:.55}
+.refbox button.ok{background:#0E9384}
+.refhint{font-size:11px;line-height:1.45;color:#6B7583;margin:0 0 8px;letter-spacing:-.2px}
+.refhint b{color:#333B47;font-weight:800}
+#refmsg.bad{color:var(--up)}
+/* ── 세력 물량 측정기 ── 제목 옆 체크로 끄고 켠다(기본 켜짐).
+   세로 방향: 가운데 가로 기준선 = 현재가. 위 = 매도(파랑, 왼쪽으로 뻗는다), 아래 = 매수(빨강, 오른쪽으로).
+   칸은 자동 측정에서 3칸 고정 — 모자라면 빈 칸으로 두고 블록 높이는 늘 같다(0도 '없음'도 쓰지 않는다). */
+.lots{margin:12px 0 0;border-top:1px solid var(--line);padding:9px 0 0}
+.lots-h{display:flex;align-items:center;gap:8px;margin:0 0 3px;flex-wrap:nowrap}
+.lots-t{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#333B47;
+  letter-spacing:-.2px;flex:1 1 auto;min-width:0;cursor:pointer}
+.lots-t input{width:15px;height:15px;margin:0;accent-color:#1F2937;flex:0 0 auto}
+.lots-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lots-sel{display:inline-flex;gap:5px;flex:0 0 auto}
+.lots-sel select{height:30px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#14181F;
+  font:inherit;font-size:11.5px;font-weight:800;padding:0 3px;font-variant-numeric:tabular-nums}
+.lots-sel select:disabled{opacity:.55;background:#F2F4F7;color:#98A2B3}
+.lots.collapsed .lots-body,.lots.collapsed .lots-note,.lots.collapsed .lots-why{display:none}
+.lots-why{font-size:9.5px;color:#98A2B3;margin:0 0 3px;line-height:1.4;text-align:right;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 높이 고정 — 3칸(22px×3) + 기준선(19px). 직접 선택으로 줄이 늘면 안에서만 스크롤한다. */
+.lots-body{position:relative;display:flex;flex-direction:column;justify-content:center;
+  height:85px;padding:1px 0;overflow:auto;-webkit-overflow-scrolling:touch}
+#lotsell,#lotsbuy{flex:0 0 auto;width:100%}
+.lots-body::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#E4E7EC}
+.lot-row{display:grid;grid-template-columns:1fr 66px 1fr;align-items:center;gap:3px;height:22px}
+.lot-row.empty{border-bottom:1px dashed #EEF1F5}
+.lot-half{display:flex;align-items:center;gap:3px;min-width:0}
+.lot-bw{flex:1 1 auto;display:flex;min-width:0;align-items:center}
+.lot-half.l .lot-bw{justify-content:flex-end}
+.lot-half.r .lot-bw{justify-content:flex-start}
+.lot-bar{height:10px;border-radius:3px;min-width:3px}
+.lot-bar.sell{background:var(--down)}
+.lot-bar.buy{background:var(--up)}
+.lot-sz{font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+.lot-sz.sell{color:var(--down)}
+.lot-sz.buy{color:var(--up)}
+.lot-p{text-align:center;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:#14181F;
+  line-height:1.1;background:#fff;position:relative;z-index:1;white-space:nowrap}
+.lot-tag{font-style:normal;font-size:8.5px;font-weight:800;line-height:1;padding:2px 4px;border-radius:5px;
+  white-space:nowrap;flex:0 0 auto;letter-spacing:-.2px}
+.lot-tag.up{color:#1D4ED8;background:#EEF3FE;border:1px solid #C6D2F5}
+.lot-tag.dn{color:#D92D20;background:#FEF3F2;border:1px solid #F5C9C5}
+/* 자리와 겹친 줄 — 조금 더 진하게(막대 두껍게·배경 옅게·글씨 굵게) */
+.lot-row.hit{background:#FAFCFF}
+.lot-row.hit .lot-bar{height:13px}
+.lot-row.hit .lot-sz{font-weight:900}
+/* 현재가 기준선 — 이 줄을 사이에 두고 위가 매도, 아래가 매수 */
+.lot-base{position:relative;flex:0 0 auto;height:19px;display:flex;align-items:center;justify-content:center;margin:1px 0}
+.lot-base::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#98A2B3}
+.lot-base span{position:relative;background:#fff;padding:0 8px;font-size:10.5px;font-weight:800;
+  color:#14181F;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lot-base span i{font-style:normal;color:#98A2B3;font-size:9px;font-weight:700;margin-right:3px}
+.lots-note{font-size:9.5px;color:#98A2B3;margin:3px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+.lots-body{position:relative;padding:2px 0 1px;max-height:200px;overflow:auto;-webkit-overflow-scrolling:touch}
+.lots-body::before{content:'';position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:#DCE1E8}
+.lot-row{display:grid;grid-template-columns:1fr 74px 1fr;align-items:center;gap:3px;height:24px}
+.lot-half{display:flex;align-items:center;gap:4px;min-width:0}
+.lot-bw{flex:1 1 auto;display:flex;min-width:0;align-items:center}
+.lot-half.l .lot-bw{justify-content:flex-end}
+.lot-half.r .lot-bw{justify-content:flex-start}
+.lot-bar{height:11px;border-radius:3px;min-width:3px}
+.lot-bar.sell{background:var(--down)}
+.lot-bar.buy{background:var(--up)}
+.lot-sz{font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+.lot-sz.sell{color:var(--down)}
+.lot-sz.buy{color:var(--up)}
+.lot-p{text-align:center;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;color:#14181F;
+  line-height:1.05;background:#fff;position:relative;z-index:1}
+.lot-p i{display:block;font-style:normal;font-size:8px;color:#98A2B3;font-weight:700;letter-spacing:-.2px}
+.lot-p b{color:#B54708;font-size:9px}
+.lot-none{font-size:11px;color:#6B7583;margin:4px 0 2px;text-align:center;line-height:1.45}
+.lots-note{font-size:9.5px;color:#98A2B3;margin:3px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+.refg{display:inline-flex;align-items:center;height:30px;padding:0 11px;margin-left:6px;vertical-align:middle;
+  border:1px solid #DADCE0;border-radius:999px;background:#fff;color:#1F2937;
+  font:inherit;font-size:11.5px;font-weight:800;white-space:nowrap}
 .auto{background:none;border:0;color:#6B7583;font:inherit;font-size:11px;text-decoration:underline;padding:8px 0 0}
 details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 #logbox{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
@@ -304,7 +381,6 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
             <div class="price" id="price"><small>$</small>—</div>
             <div class="pmeta" id="pmeta"><b id="pmeta1">—</b><span id="pmeta2"></span></div>
           </div>
-          <p class="spareline" id="spareline">우회 <b id="spareval">…</b></p>
         </div>
       </div>
       <div class="rfwrap">
@@ -317,6 +393,17 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     </div>
     <p class="pbline hide" id="pbline"></p>
     <p class="sub" id="sub">불러오는 중</p>
+
+    <!-- 기준가 직접 입력 — 큰 숫자 바로 아래, 스크롤 없이 보이는 자리(2026-12-01 사장님 지시: RETO 기준가를 쉽게).
+         값을 넣고 저장(엔터) 한 번이면 끝난다. 아래 한 줄이 지금 기준가가 무엇으로 계산됐는지 밝힌다. -->
+    <div class="refbox" id="refbox">
+      <label for="refin">기준가</label>
+      <input id="refin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="직접 넣기">
+      <button id="refsave" type="button">저장</button>
+    </div>
+    <p class="refhint" id="refhint"></p>
+    <p class="note hide" id="refmsg"></p>
+    <button id="auto" class="auto hide" type="button">계산값으로 되돌리기</button>
 
     <div class="sig" id="sig">
       <p class="call" id="call">—</p>
@@ -338,7 +425,6 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <button id="possave" type="button">저장</button>
     </div>
     <p class="note hide" id="posmsg"></p>
-
     <div class="lv">
       <div class="up"><span>뚫을자리</span><b id="upv">—</b><span id="uppct"></span><i class="lvt" id="l10"></i></div>
       <div class="dn"><span>지킬자리</span><b id="dnv">—</b><span id="dnpct"></span><i class="lvt" id="l10d"></i></div>
@@ -357,13 +443,32 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="note" id="logstat" style="margin:3px 0 0">데이 · 프리 · 정규 · 애프터 = 그 값이 잡힌 세션</p>
     </div>
 
-    <div class="refbox">
-      <label for="refin">기본</label>
-      <input id="refin" type="text" inputmode="decimal" autocomplete="off" placeholder="1.59">
-      <button id="refsave" type="button">저장</button>
+    <!-- 세력 물량 측정기 — 물량이 몰린 가격을 보여 준다(매매 신호가 아니라 '자리' 표시).
+         제목 옆 체크로 끄고 켠다(기본 켜짐). 왼쪽 풀다운 = 자동 측정/직접 선택, 오른쪽 = 기준 주수. -->
+    <div class="lots" id="lotsbox">
+      <div class="lots-h">
+        <label class="lots-t" for="lotson"><input type="checkbox" id="lotson" checked><span>세력 물량 측정기</span></label>
+        <span class="lots-sel">
+          <select id="lotmode" aria-label="측정 방식">
+            <option value="auto">자동 측정</option>
+            <option value="direct">직접 선택</option>
+          </select>
+          <select id="lotmin" aria-label="기준 주수" disabled>
+            <option value="1000">1,000</option>
+            <option value="500">500</option>
+            <option value="200">200</option>
+            <option value="100">100</option>
+          </select>
+        </span>
+      </div>
+      <p class="lots-why" id="lotswhy"></p>
+      <div class="lots-body" id="lotsbody">
+        <div id="lotsell"></div>
+        <div class="lot-base" id="lotbase"></div>
+        <div id="lotsbuy"></div>
+      </div>
+      <p class="lots-note" id="lotsnote"></p>
     </div>
-    <p class="note hide" id="refmsg"></p>
-    <button id="auto" class="auto hide" type="button">자동(2주 평균)으로 되돌리기</button>
 
     <div class="man">
       <label for="manin">현재가</label>
@@ -434,7 +539,7 @@ let fb = null, user = null, token = '', sel = 'brai', timer = null;
 let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
-  localPos: {}, spareProxy: '', spare: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
+  localPos: {}, spareProxy: '', book: {}, refreshSec: 60, logAll: false, calcOpen: false, isOwner: false,
   priceProxy: 'https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec',
   priceFallback: '',
   /* 조회수는 앱스크립트(?pq=hit)에만 있다 — 시세 프록시를 바꿔도 이 주소는 그대로 둔다 */
@@ -476,8 +581,6 @@ function setSel(t, push) {
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
   paint();
-  /* 탭을 바꾸면 그 종목의 우회 값을 새로 받아 와 아래에 붙인다(2026-11-30) */
-  if (!isEn) { try { paintSpare(); } catch (e) {} spareSoon().then(() => paint()); }
 }
 
 (async function boot() {
@@ -546,9 +649,7 @@ function setSel(t, push) {
     /* 설정 파일은 price 아래에 모여 있다 — 그 안의 우회 주소를 읽는다(2026-11-30) */
     const pcfg = (c && c.price) || {};
     const sp = c && (c.spareProxy || c.spare_proxy || pcfg.spareProxy || pcfg.spare_proxy);
-    if (sp) S.spareProxy = String(sp);
-    /* 우회 주소를 읽은 즉시 한 번 받아 둔다 — 첫 화면부터 보이게(2026-11-30) */
-    if (S.spareProxy) { try { spareSoon().then(function(){ try { paint(); } catch (e) {} }); } catch (e) {} }
+    if (sp) S.spareProxy = String(sp);   /* 새로고침 제한 확인(rfServerCheckBase)이 이 주소를 후보로 쓴다 */
     if (c && c.sig && c.sig.t) for (const k in c.sig.t) {
       const v = Number(c.sig.t[k]);
       if (T[k] && v > 0) S.sigT[k] = v;
@@ -569,10 +670,26 @@ function setSel(t, push) {
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
+  lotLoadCfg();
+  for (const kk of Object.keys(T)) { try { const v = Number(localStorage.getItem('ps_lotmin_' + kk)); if (v > 0) LOT_LAST[kk] = v; } catch (e) {} }
+  on('lotson', 'change', (e) => { lotCfg.on = !!e.target.checked; lotSaveCfg(); paintLots(); });
+  on('lotmode', 'change', () => {
+    lotCfg.mode = ($('lotmode').value === 'direct') ? 'direct' : 'auto';
+    lotSaveCfg(); paintLots();
+  });
+  on('lotmin', 'change', () => {
+    const v = Number($('lotmin').value);
+    if (v > 0) { lotCfg.min = v; lotCfg.mode = 'direct'; }
+    lotSaveCfg(); paintLots();
+  });
   if (location.hash && location.hash.length > 1) userPicked = true;
   setSel((location.hash || '#brai').slice(1), false);
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
+  /* 기준가 직접 입력 — 버튼을 누르거나 엔터로 한 번에 저장한다(2026-12-01 사장님 지시: '한 번에 되게'). */
+  on('refsave', 'click', () => { try { saveRef(false); } catch (e) {} });
+  on('auto', 'click', () => { try { saveRef(true); } catch (e) {} });
+  on('refin', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); try { saveRef(false); } catch (e2) {} } });
   kickQuotes();                 /* 시세도 로그인과 무관하게 미리 받아 둔다 */
   await authP;
 })();
@@ -670,7 +787,6 @@ async function loadAuth() {
     try { Promise.resolve(authM.signOut(auth)).catch(() => {}); } catch (e) {}
   });
   /* '사이트 공유'(id=siteshare)는 아래 별도 스크립트에서 처리한다. 여기 있던 옛 sharebtn 처리는 id가 바뀌어 null 참조로 아래 버튼 연결까지 끊고 있어 제거했다. */
-  on('refsave', 'click', () => saveRef(false));
   on('possave', 'click', savePos);
   on('sig', 'click', (e) => {
     const t = e.target;
@@ -688,7 +804,6 @@ async function loadAuth() {
   on('manok', 'click', saveManualNow);
   on('more', 'click', () => { S.logAll = !S.logAll; loadTabLogs(); });
   on('manin', 'keydown', (e) => { if (e.key === 'Enter') saveManualNow(); });
-  on('auto', 'click', () => saveRef(true));
 }
 
 function on(id, ev, fn) { const el = $(id); if (el) el.addEventListener(ev, fn); }
@@ -783,6 +898,7 @@ async function onUser() {
   /* 이 기기에만 있던 매수단가·수량을 구글에도 올린다(운영자 로그인일 때만).
      비밀번호로 들어온 보기 계정에서는 아무것도 쓰지 않는다. */
   if (isOwner) syncLocalPos();
+  if (isOwner) { try { await flushPendingRef(); } catch (e) {} }
   if (!timer) timer = setInterval(tick, Math.max(30, S.refreshSec) * 1000);
 }
 
@@ -1013,63 +1129,10 @@ function kickQuotes() {
   return quotesP;
 }
 /* 방금 받았으면 다시 부르지 않는다(열 때 두 번 부르던 것 방지) */
-/* 예비 우회 서버 값 — 지금 쓰는 프록시와 나란히 놓고 비교하려고 받아 둔다.
-   실패·미설정이면 아무것도 안 그리고, 값을 지어내지 않는다. */
-let spareP = null, spareAt = 0;
-/* 우회 값 글자 만들기 — 받아 둔 값이 있으면 늘 같은 형식으로 그린다 */
-function spareText(sym) {
-  const sp = S.spare[sym];
-  if (!sp || sp.last == null || !isFinite(sp.last)) return '';
-  const q0 = S.quotes[sym] || {};
-  const base = (q0.last != null && q0.last > 0) ? q0.last : q0.price;
-  return num(sp.last, decOf(sp.last))
-    + (sp.at ? ' · ' + kstHHMM(sp.at) : '')
-    + (sp.stale ? ' · 이전 값' : '');
-}
-/* 받은 값이 없어도 마지막으로 본 값을 남긴다 — 칸이 비거나 '없음'으로 깜빡이지 않게 */
-function paintSpare() {
-  const el = document.getElementById('spareval');
-  if (!el) return;
-  let t = '';
-  try { t = spareText(sel); } catch (e) {}
-  if (!t) { try { t = localStorage.getItem('ps_spare_' + sel) || ''; } catch (e) {} }
-  el.textContent = t || '…';
-  /* 큰 숫자와 같은 색 규칙 — 1분 안 검정, 1~2분 초록, 넘으면 회색(2026-12-01 사장님 지시) */
-  try {
-    const sp = S.spare[sel];
-    const age = (sp && sp.at) ? (Date.now() - sp.at) / 60000 : 999;
-    el.classList.toggle('mid', age > 1 && age <= 2);
-    el.classList.toggle('old', age > 2);
-  } catch (e) {}
-}
-
-function spareSoon() {
-  if (!S.spareProxy) return Promise.resolve();
-  if (spareP) return spareP;
-  if (spareAt && Date.now() - spareAt < 15000) { paintSpare(); return Promise.resolve(); }
-  const sym = sel;
-  const base = S.spareProxy;
-  const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=price&syms=' + encodeURIComponent(T[sym].sym);
-  spareP = fetch(u, { cache: 'no-store' })
-    .then(r => r.ok ? r.json() : null)
-    .then(j => {
-      const it = j && j.ok && j.list ? j.list[T[sym].sym] : null;
-      if (it && it.ok && it.last != null && isFinite(Number(it.last))) {
-        S.spare[sym] = { last: Number(it.last), at: it.lastAt ? Date.parse(it.lastAt) : null,
-          stale: !!it.stale, src: it.src || '' };
-      } else if (S.spare[sym]) {
-        S.spare[sym].stale = true;   /* 못 받으면 지우지 않고 '이전 값'으로 남긴다 */
-      }
-      try {
-        const t = spareText(sym);
-        if (t) localStorage.setItem('ps_spare_' + sym, t);
-      } catch (e) {}
-      if (sym === sel) paintSpare();
-    })
-    .catch(() => {})
-    .then(() => { spareP = null; spareAt = Date.now(); });
-  return spareP;
-}
+/* 예전에는 여기서 '우회'(예비 앱스크립트) 값을 따로 받아 큰 숫자 아래에 나란히 그렸다.
+   그 줄은 두 서버 값이 같은지만 눈으로 보는 비교용이었고, 네 탭 중 셋이 빈칸(…)으로 보였다
+   — 사장님이 싫어하는 빈칸이고, 이 값을 쓰는 곳도 없었다(실제 대체는 price.fallback 이 조용히 한다).
+   2026-12-01: 줄·수집·저장을 모두 없애고, 그 자리에 '기준가 직접 입력'을 놓았다. */
 
 /* 원화 환산용 실시간 환율 — 프록시의 야후 경로로 달러/원을 받아 둔다(실패하면 이전 값 유지). */
 let fxRate = 0, fxAt = 0, fxP = null;
@@ -1108,7 +1171,8 @@ async function tick() {
   const qsP = quotesSoon().then(() => { paintSoon(); });
   /* 읽기가 실패하면 null/직전 값이 온다 — 그대로 덮으면 기준가가 '미정'으로 되돌아간다(2026-12-01) */
   const pubsP = readPubs(Object.keys(T));
-  const work = Promise.all([qsP, spareSoon().then(() => { paintSoon(); }), pubsP]);
+  const bookP = loadBook().then(() => { try { paintLots(); lotSaveFeatures(sel); } catch (e) {} });
+  const work = Promise.all([qsP, pubsP, bookP]);
   const lr = lastRefs();
   for (const k of Object.keys(T)) {
     const pub = S.pubs[k] || {};
@@ -1282,11 +1346,10 @@ async function hardRefresh() {
   const note = $('mnote');
   note.textContent = '불러오는 중';
   note.classList.remove('hide');
-  quotesAt = 0; spareAt = 0; forceNext = true;   /* 15초 캐시 무시하고 새로 받기 */
-  /* 같은 분 안의 옛 계산을 버린다 — 시그널 메모·자리 기억·우회 값 캐시를 모두 비운다(2026-12-01 사장님 지시) */
+  quotesAt = 0; forceNext = true;   /* 15초 캐시 무시하고 새로 받기 */
+  /* 같은 분 안의 옛 계산을 버린다 — 시그널 메모·자리 기억을 비우고 새로 계산한다(2026-12-01 사장님 지시) */
   try { SIG_MEMO.clear(); } catch (e) {}
   try { S.lastRows = {}; } catch (e) {}
-  try { S.spare = {}; } catch (e) {}
   /* 기기에 저장한 옛 사본을 버리고 서버에서 반드시 다시 받는다 — 새로고침이 '진짜 새로 고치는' 버튼이 되게(2026-12-01 사장님 지시).
      서버에서 못 받았을 때만 옛 값으로 돌아가고, 그 사실을 아래 한 줄로 밝힌다(지어내지 않는다). */
   const oldPubs = S.pubs;
@@ -2003,6 +2066,252 @@ function paintPullback(k, p) {
   }
 }
 
+/* ════ 세력 물량 측정기 ════════════════════════════════════════════════════
+   무엇: 그 종목의 '가격대별 체결 물량'을 골라 큰 것부터 보여 준다. 매매 신호가 아니라
+        뚫을자리·지킬자리와 함께 보는 '자리 표시'다.
+   소스: 시세 프록시의 ?pq=book — [{p 가격, sz 수량}] (자료 계약은 📊 조사 태스크 문서).
+        프록시가 아직 안 주면 블록은 빈 칸 + 현재가 기준선만 둔다 — 0이나 지어낸 값을 넣지 않는다.
+   계산: 기준 거르기·자동 임계는 assets/pos/levels.js(filterLots · computeAutoThreshold)가 한다.
+   기기 저장: 켜짐/측정방식/기준 주수(ps_lots_v1) — 새로고침해도 그대로. */
+const LOT_KEY = 'ps_lots_v1';
+const LOT_LAST = {};                      /* 종목별 마지막 자동 기준 — 봉이 없으면 '이전 값'으로 쓴다 */
+const lotCfg = { on: true, mode: 'auto', min: 1000 };
+function lotLoadCfg() {
+  try {
+    const o = JSON.parse(localStorage.getItem(LOT_KEY) || 'null');
+    if (!o || typeof o !== 'object') return;
+    if (o.on === false) lotCfg.on = false;
+    if (o.mode === 'direct') lotCfg.mode = 'direct';
+    const m = Number(o.min);
+    if (m === 1000 || m === 500 || m === 200 || m === 100) lotCfg.min = m;
+  } catch (e) {}
+}
+function lotSaveCfg() {
+  try { localStorage.setItem(LOT_KEY, JSON.stringify({ on: lotCfg.on, mode: lotCfg.mode, min: lotCfg.min })); } catch (e) {}
+}
+/* 겹침 기록 — 체결 물량이 뚫을/지킬자리와 겹친 순간을 기기에 쌓아 둔다(나중에 정확도 근거로 쓸 재료).
+   키를 따로 둔다(pos.seg.hits.v1) — 서버로 옮길 때 이 배열만 넘기면 된다. 같은 줄은 5분에 한 번만. */
+const HITS_KEY = 'pos.seg.hits.v1';
+/* 저장 시각 — KST ISO(예: 2026-12-01T14:09:00+09:00). 기기 시간대와 무관하게 같은 표기로 남긴다. */
+function kstIso(d0) {
+  const t = (d0 ? new Date(d0) : new Date()).getTime() + 9 * 3600 * 1000;
+  return new Date(t).toISOString().replace('Z', '+09:00');
+}
+function lotHitLog(k, r, which, lvlp, nowP) {
+  try {
+    const key = k + '|' + r.p + '|' + which + '|' + Math.round(Date.now() / 300000);
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(HITS_KEY) || '[]') || []; } catch (e) { arr = []; }
+    if (arr.some((x) => x && x.key === key)) return;
+    arr.unshift({ key: key, sym: (T[k] && T[k].sym) || k, t: kstIso(),   /* 저장 시각은 KST ISO 로 통일 */
+      p: r.p, sz: Math.round(r.size), side: r.side, lvl: which, lvlp: Number(lvlp) || 0,
+      cur: Number(nowP) || 0 });
+    try { localStorage.setItem(HITS_KEY, JSON.stringify(arr.slice(0, 500))); } catch (e) {}   /* 단타용 — 500건만 */
+  } catch (e) {}
+}
+/* 세력 물량 특징 벡터 — 나중에 '확률·정확도' 계산의 입력으로 쓰려고 매 주기 한 줄씩 쌓아 둔다.
+   지금 화면에는 확률·점수·매수/매도 추천을 만들지 않는다(사장님 2026-12-01 14:10: "나중에").
+   저장은 30초 주기 한 번(같은 분은 한 번만), 실패는 조용히 넘긴다 — 화면 성능에 영향 없음.
+   ※ 📈-세력-물량-자동-기준-프록시 가 features(bookData)를 넘기면 이 객체를 그 결과로 채우면 된다. */
+const FEAT_KEY = 'pos.seg.features.v1';
+function lotFeatures(k) {
+  const b = S.book[k] || null;
+  const q0 = cur(k) || {};
+  const rows = (b && b.rows) ? b.rows : [];
+  let upP = 0, dnPs = [];
+  try { const r0 = L.computeLevels(k, q0); upP = r0.up ? r0.up.p : 0; dnPs = r0.dns.map((x) => x.p); } catch (e) {}
+  const sums = (a) => a.reduce((n, r) => n + r.size, 0);
+  const maxs = (a) => a.reduce((n, r) => Math.max(n, r.size), 0);
+  const sells = rows.filter((r) => r.side === 'sell'), buys = rows.filter((r) => r.side === 'buy');
+  return {
+    sym: (T[k] && T[k].sym) || k, t: kstIso(),
+    price: Number(q0.price) || 0, bid: Number(q0.bid) || 0, ask: Number(q0.ask) || 0,
+    ref: L.computeRef(k, q0).ref || 0, up: upP, dn: dnPs.slice(0, 2),
+    lots: rows.length, lotMax: maxs(rows), lotSum: sums(rows),
+    sellN: sells.length, buyN: buys.length, sellSum: sums(sells), buySum: sums(buys),
+    sellMax: maxs(sells), buyMax: maxs(buys),
+    mode: lotCfg.mode, min: Number(lotCfg.mode === 'direct' ? lotCfg.min : (LOT_LAST[k] || 0)) || 0,
+    rt: !!(b && b.rt), session: (b && b.session) || '', srcAt: (b && b.at) || ''
+  };
+}
+function lotSaveFeatures(k) {
+  try {
+    const f = lotFeatures(k);
+    if (!(f.price > 0)) return;
+    const bucket = Math.round(Date.now() / 60000);
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(FEAT_KEY) || '[]') || []; } catch (e) { arr = []; }
+    if (arr.length && arr[0] && arr[0].sym === f.sym && arr[0].bucket === bucket) return;
+    f.bucket = bucket;
+    arr.unshift(f);
+    localStorage.setItem(FEAT_KEY, JSON.stringify(arr.slice(0, 1000)));
+  } catch (e) {}
+}
+
+/* 프록시 한 종목 응답 → 우리 모양 {rows, at, rt, session, bars} */
+function bookNorm(it) {
+  const rows = [];
+  const push = (x, side) => {
+    const p = Number(x && (x.p != null ? x.p : x.price)) || 0;
+    const sz = Number(x && (x.sz != null ? x.sz : (x.size != null ? x.size : x.qty))) || 0;
+    if (p > 0 && sz > 0) rows.push({ p: p, size: sz, side: side });
+  };
+  (Array.isArray(it && it.above) ? it.above : []).forEach((x) => push(x, 'sell'));
+  (Array.isArray(it && it.below) ? it.below : []).forEach((x) => push(x, 'buy'));
+  (Array.isArray(it && it.levels) ? it.levels : []).forEach((x) => {
+    const side = (x && (x.side === 'buy' || x.k === 'buy' || x.side === 'bid')) ? 'buy' : 'sell';
+    push(x, side);
+  });
+  /* auto.why — '왜 이 기준인지' 한 줄(예: '최근 30분 평균 273주 × 3'). 프록시가 주면 그대로 쓴다. */
+  const why = (it && (it.autoWhy || it.why || (it.auto && it.auto.why))) || '';
+  return { rows: rows, at: (it && it.at) || '', rt: !!(it && it.rt), session: (it && it.session) || '',
+           bars: (it && Array.isArray(it.bars)) ? it.bars : [], why: String(why) };
+}
+/* 프록시에서 물량 받기 — 없거나 실패하면 false(화면은 직전 값을 그대로 둔다) */
+async function loadBook() {
+  const base = S.priceProxy;
+  if (!base) return false;
+  const ks = Object.keys(T);
+  const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'pq=book&syms=' +
+    encodeURIComponent(ks.map((k) => T[k].sym).join(',')) + '&min=1';
+  let ctl = null;
+  try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (e) { ctl = null; }
+  const to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 12000);
+  try {
+    const r = await fetch(u, { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    if (!r.ok) return false;
+    const j = await r.json();
+    if (!j || !j.ok || !j.list) return false;   /* 프록시에 pq=book 이 없으면 여기서 멈춘다 — 값을 지어내지 않는다 */
+    let got = 0;
+    ks.forEach((k) => {
+      const it = j.list[T[k].sym];
+      if (!it || it.ok === false) return;
+      S.book[k] = bookNorm(it); got++;
+    });
+    return got > 0;
+  } catch (e) { return false; } finally { clearTimeout(to); }
+}
+/* 블록 그리기 — 탭·시세가 바뀔 때마다 paint() 가 부른다.
+   위 = 매도(파랑, 왼쪽으로 뻗는다) · 가운데 가로선 = 현재가 · 아래 = 매수(빨강, 오른쪽으로 뻗는다).
+   기준선에 가까운 가격이 기준선 바로 옆에 온다. 자동 측정은 3칸 고정 — 모자라면 빈 칸(0도 '없음'도 쓰지 않는다). */
+function paintLots() {
+  const box = $('lotsbody');
+  if (!box) return;
+  const k = sel;
+  const root = $('lotsbox'), modeEl = $('lotmode'), minEl = $('lotmin'), onEl = $('lotson'), noteEl = $('lotsnote');
+  const sellEl = $('lotsell'), buyEl = $('lotsbuy'), baseEl = $('lotbase');
+  if (onEl) onEl.checked = lotCfg.on;
+  if (root) root.classList.toggle('collapsed', !lotCfg.on);
+  if (modeEl && document.activeElement !== modeEl) modeEl.value = lotCfg.mode;
+  if (!lotCfg.on) { setText(noteEl, ''); return; }
+
+  const b = S.book[k] || null;
+  const rows = (b && b.rows) ? b.rows : [];
+  const q0 = cur(k) || {};
+  const nowP = Number(q0.price) || 0;
+
+  /* 자동 기준 — ① 거래량 봉이 있으면 computeAutoThreshold ② 없으면 이 종목의 직전 계산값('이전 값')
+     ③ 그것도 없으면 지금 물량 분포의 3번째 값(근사 — 0·1,000 으로 메우지 않는다). */
+  const bars = (b && b.bars && b.bars.length) ? b.bars : [];
+  let autoMin = 0, autoPrev = false, autoApprox = false;
+  try { autoMin = bars.length ? L.computeAutoThreshold(bars, { bars: 20, mult: 3 }) : 0; } catch (e) { autoMin = 0; }
+  if (!autoMin && LOT_LAST[k]) { autoMin = LOT_LAST[k]; autoPrev = true; }
+  if (!autoMin && rows.length) { autoMin = L.autoLotMin(rows, 3); autoApprox = true; }
+  if (autoMin > 0) { LOT_LAST[k] = autoMin; try { localStorage.setItem('ps_lotmin_' + k, String(autoMin)); } catch (e) {} }
+
+  const min = lotCfg.mode === 'direct' ? lotCfg.min : autoMin;
+  const cap = lotCfg.mode === 'direct' ? 0 : 3;
+  const res = (min > 0) ? L.filterLots(rows, min, cap) : { rows: [], min: 0, top: 0, n: 0 };
+
+  /* 두 번째 풀다운 — 자동일 때는 흐리게 두고 계산값을 그대로 적는다('자동 · 728주 이상'). */
+  if (minEl) {
+    if (lotCfg.mode === 'direct') {
+      const ao = minEl.querySelector('option[value="auto"]');
+      if (ao) ao.remove();
+      minEl.disabled = false;
+      minEl.value = String(lotCfg.min);
+    } else {
+      minEl.disabled = true;
+      let ao = minEl.querySelector('option[value="auto"]');
+      if (!ao) { ao = document.createElement('option'); ao.value = 'auto'; minEl.insertBefore(ao, minEl.firstChild); }
+      ao.textContent = autoMin > 0
+        ? '자동 · ' + Math.round(autoMin).toLocaleString('ko-KR') + '주 이상' + (autoPrev ? ' (이전 값)' : '')
+        : '자동 · 계산 중';
+      minEl.value = 'auto';
+    }
+  }
+
+  /* 자동일 때 '왜 이 기준인지' 한 줄 — 프록시의 auto.why 를 그대로, 없으면 우리 계산을 그대로 적는다. */
+  const whyEl = $('lotswhy');
+  if (whyEl) {
+    if (lotCfg.mode === 'direct') setText(whyEl, '직접 고른 기준 ' + Number(lotCfg.min).toLocaleString('ko-KR') + '주');
+    else if (autoMin > 0) setText(whyEl, (b && b.why) ? String(b.why)
+      : (autoApprox ? '지금 물량 상위 3번째 값' : (autoPrev ? '직전 계산값 유지' : '거래량으로 계산')));
+    else setText(whyEl, '기준 계산 중');
+  }
+  /* 기준선은 늘 있다 — 현재가를 적는다(값이 없으면 '현재가'만). */
+  if (baseEl) baseEl.innerHTML = '<span>' + (nowP > 0 ? '<i>현재가</i>' + num(nowP, decOf(nowP)) : '현재가') + '</span>';
+  /* 자동 측정은 높이 고정, 직접 선택은 줄이 늘면 블록 안에서 스크롤 */
+  try {
+    const direct = lotCfg.mode === 'direct';
+    box.style.height = direct ? '' : '85px';
+    box.style.maxHeight = direct ? '200px' : '85px';
+  } catch (e) {}
+
+  const mx = res.rows.reduce((m, r) => Math.max(m, r.size), 0) || 1;
+  /* 뚫을자리(up)·지킬자리(dns)와 ±0.5% 안이면 그 줄에 ⚡배지 + 진하게 — '물량이 자리에 몰려 있다'를 한눈에. */
+  let upP = 0, dnPs = [];
+  try {
+    const r0 = L.computeLevels(k, q0);
+    upP = r0.up ? r0.up.p : 0;
+    dnPs = r0.dns.map((x) => x.p);
+  } catch (e) { upP = 0; dnPs = []; }
+  const nearOf = (p) => {
+    if (upP > 0 && Math.abs(p / upP - 1) <= 0.005) return { which: '뚫을', lvlp: upP };
+    const dn = dnPs.filter((x) => x > 0 && Math.abs(p / x - 1) <= 0.005)[0];
+    if (dn) return { which: '지킬', lvlp: dn };
+    return null;
+  };
+  const rowHtml = (r) => {
+    const w = Math.max(4, Math.round(r.size / mx * 100));
+    const sz = Math.round(r.size).toLocaleString('ko-KR');
+    const pTxt = num(r.p, decOf(r.p));
+    const hit = nearOf(r.p);
+    if (hit) lotHitLog(k, r, hit.which, hit.lvlp, nowP);
+    const badge = hit ? '<em class="lot-tag ' + (hit.which === '뚫을' ? 'up' : 'dn') + '">⚡' + hit.which + '</em>' : '';
+    const left = r.side === 'sell'
+      ? '<span class="lot-sz sell">' + sz + '</span>' + badge + '<span class="lot-bw"><i class="lot-bar sell" style="width:' + w + '%"></i></span>'
+      : '';
+    const right = r.side === 'buy'
+      ? '<span class="lot-bw"><i class="lot-bar buy" style="width:' + w + '%"></i></span>' + badge + '<span class="lot-sz buy">' + sz + '</span>'
+      : '';
+    return '<div class="lot-row' + (hit ? ' hit' : '') + '"><div class="lot-half l">' + left + '</div>'
+      + '<div class="lot-p">' + pTxt + '</div>'
+      + '<div class="lot-half r">' + right + '</div></div>';
+  };
+  /* 위(매도): 낮은 가격이 아래 = 기준선에 가까운 것이 마지막 줄 · 아래(매수): 기준선에 가까운 것이 첫 줄 */
+  const sells = res.rows.filter((r) => r.side === 'sell').sort((a, c) => a.p - c.p);
+  const buys = res.rows.filter((r) => r.side === 'buy').sort((a, c) => c.p - a.p);
+  /* 모자란 칸은 빈 칸으로 — 자동 측정은 위·아래 합쳐 3칸이 되게 빈 줄을 채운다(값 없음, 0 없음) */
+  let sellHtml = sells.map(rowHtml).join('');
+  if (lotCfg.mode === 'auto') {
+    const pad = Math.max(0, 3 - (sells.length + buys.length));
+    if (pad) sellHtml = new Array(pad).fill('<div class="lot-row empty"></div>').join('') + sellHtml;
+  }
+  if (sellEl) sellEl.innerHTML = sellHtml;
+  if (buyEl) buyEl.innerHTML = buys.map(rowHtml).join('');
+
+  if (noteEl) {
+    const parts = ['지금 물량이 몰린 위치(당일 가격대별 체결 물량)'];
+    if (lotCfg.mode === 'auto' && autoApprox) parts.push('기준은 지금 물량 분포로 낸 근사값');
+    if (lotCfg.mode === 'auto' && autoPrev) parts.push('직전 계산값 유지');
+    const at0 = (b && b.at) ? Date.parse(b.at) : 0;
+    if (at0) parts.push(kstHHMM(at0) + ' 기준');
+    parts.push('⚡ = 뚫을·지킬자리와 겹침');
+    setText(noteEl, parts.join(' · '));
+  }
+}
+
 function paint() {
   /* 새로고침이 도는 동안에는 그리지 않는다 — 새 값을 다 받은 뒤 한 번에 다시 그리기 위해서다(2026-12-01 사장님 지시). */
   if (RF_HOLD) return;
@@ -2010,6 +2319,7 @@ function paint() {
   try { paintTabs(); } catch (e) {}
   if (sel === 'eng') return;
   const k = sel, q = cur(k), pub = S.pubs[k] || {};
+  try { paintLots(); } catch (e) { console.warn('lots paint failed', e); }
   /* 기준가 — 종목 무관 공용 모듈(assets/pos/levels.js)이 계산한다. 계산이 우선, 저장값은 비교용. */
   const refInfo = L.computeRef(k, q || S.quotes[k]);
   const ref = refInfo.ref || null;
@@ -2090,7 +2400,7 @@ function paint() {
         ? '직접 입력 · ' + sessTxt.text + ' · ' + (q.at || '') + ' 기록'
         : sessTxt.text + (q.date ? ' · ' + q.date : '') + ' · ' + koT(q.at) + ' 갱신 · 몇 분 늦을 수 있어요');
     }
-    /* 우회 값은 큰 숫자 바로 밑 전용 칸(#spareline)에만 쓴다(2026-11-30 사장님 지시) */
+    /* 큰 숫자·아래 줄과 같은 색 규칙을 따른다 — 색은 숫자 하나에만 늘 같다(2026-11-30 사장님 지시) */
     /* 1분 안에 들어온 값이면 진하게, 그보다 오래되면 흐리게 — 색이 아니라 글자 색만 낮춘다.
        10분 넘은 값도 회색으로 낮추지 않고 '이전 값'은 위 줄에서만 밝힌다(2026-12-01 사장님 지시). */
     const freshAge = q.gotAt ? (Date.now() - q.gotAt) : Infinity;
@@ -2138,6 +2448,23 @@ function paint() {
      기준가 날짜로 쓰지 않는다(2026-12-01: 서버가 매분 at 을 갱신한다). */
   setText($('refnote'), !ref ? (tickDone ? '기준가를 넣어 주세요.' : '기준가를 불러오는 중…')
     : basis);
+  /* 입력칸 바로 아래 한 줄 — 지금 기준가가 무엇인지, 직접 넣은 값인지 늘 글자로 밝힌다(빈칸 없음).
+     RETO 처럼 계산값(10일 평균)이 현재가와 크게 벌어진 종목은 여기서 바로 알 수 있어야 한다. */
+  const refHint = $('refhint');
+  if (refHint) {
+    const calcTxt = refInfo.calc > 0 ? num(refInfo.calc, decOf(refInfo.calc)) : '';
+    const calcSrcTxt = refInfo.calcSrc ? ' (' + refInfo.calcSrc + ')' : '';
+    if (refInfo.manual && ref) {
+      setHTML(refHint, '직접 넣은 값 <b>' + num(ref, decOf(ref)) + '</b> 이 기준가예요'
+        + (calcTxt ? ' · 계산값 ' + calcTxt + calcSrcTxt : '')
+        + ' · 오른쪽 위 <b>계산값으로 되돌리기</b>를 누르면 계산값으로 돌아가요.');
+    } else if (ref) {
+      setHTML(refHint, '지금 기준가 <b>' + num(ref, decOf(ref)) + '</b>' + calcSrcTxt
+        + ' · 옆 칸에 직접 넣고 <b>저장</b>하면 그 값으로 판단해요.');
+    } else {
+      setText(refHint, tickDone ? '기준가가 없어요 · 왼쪽 칸에 넣고 저장해 주세요.' : '기준가를 불러오는 중…');
+    }
+  }
 
   const sig = $('sig');
   sig.classList.remove('buy', 'sell');
@@ -2255,7 +2582,11 @@ function paint() {
   if (document.activeElement !== $('shin')) $('shin').value = pv.shares > 0 ? String(pv.shares) : '';
 }
 
-/* ── 기준가 직접 입력 ── */
+/* ── 기준가 직접 입력 ──
+   한 번에 끝나게 만든다: 값을 넣고 저장(또는 엔터) → 서버(pospub)에 저장 → 화면이 그 값으로 다시 계산한다.
+   저장 권한은 운영자(구글 로그인)에게만 있다(Firestore 규칙 isOperator). 비밀번호 입구(보기 계정)에서는
+   넣은 값을 기기에 남겨 두고 '구글 로그인으로 저장' 한 번이면 이어서 저장한다 — 값을 다시 넣게 만들지 않는다. */
+const PEND_REF = 'ps_pend_ref_v1';
 function toVal(v) {
   return {
     fields: {
@@ -2276,7 +2607,17 @@ async function saveRef(toAuto) {
   let v = pub.ref;
   if (!toAuto) {
     v = Number(String($('refin').value).replace(/[^0-9.]/g, ''));
-    if (!v || v <= 0) { $('refin').value = pub.ref ? num(pub.ref) : ''; return; }
+    if (!v || v <= 0) {
+      $('refin').value = pub.ref ? num(pub.ref, decOf(pub.ref)) : '';
+      refMsg('기준가를 숫자로 넣고 저장을 눌러 주세요.');
+      return;
+    }
+    /* 보기 계정으로 들어온 경우 — 저장할 권한이 없다. 값을 기기에 남기고 구글 로그인 한 번으로 잇는다. */
+    if (!S.isOwner) {
+      try { localStorage.setItem(PEND_REF, T[sel].sym + '|' + v); } catch (e) {}
+      refMsg(num(v, decOf(v)) + ' 로 저장하려면 운영자 구글 로그인이 필요해요.', true);
+      return;
+    }
   }
   /* 저장 시각은 refat 에 남긴다. 서버 시각 칸 at 은 **서버만 쓰는 칸**이라 저장이 건드리지 않는다
      (전에는 ko-KR 로케일 문자열을 at 에 넣어 화면 파서가 못 읽고 빈칸이 됐다 — 2026-12-01) */
@@ -2302,21 +2643,52 @@ async function saveRef(toAuto) {
   btn.disabled = false;
   if (ok) S.pubs[sel] = Object.assign({}, pub, doc);
   $('refsave').textContent = ok ? '저장됨' : '실패';
-  setTimeout(() => { $('refsave').textContent = '저장'; }, 1300);
-  if (!ok) {
-    refMsg(code === 403
-      ? '공유 비밀번호 입구로는 저장할 수 없어요. 구글 로그인(운영자)으로 들어오면 저장돼요.'
-      : '저장 실패' + (code ? ' (' + code + ')' : '') + ' · 잠시 뒤 다시 해 주세요.');
+  $('refsave').classList.toggle('ok', ok);
+  setTimeout(() => { $('refsave').textContent = '저장'; $('refsave').classList.remove('ok'); }, 1400);
+  if (ok) {
+    refMsg('기준가 ' + num(v, decOf(v)) + ' 저장했어요 · 이 값으로 화면을 다시 계산합니다.');
+  } else if (code === 403) {
+    try { localStorage.setItem(PEND_REF, T[sel].sym + '|' + v); } catch (e) {}
+    refMsg('공유 비밀번호 입구로는 저장할 수 없어요. 운영자 구글 로그인 한 번이면 저장돼요.', true);
+  } else {
+    refMsg('저장 실패' + (code ? ' (' + code + ')' : '') + ' · 잠시 뒤 다시 해 주세요.');
   }
   paint();
   loadTabLogs();
 }
 
-function refMsg(t) {
+/* 기준가 칸 아래 한 줄 — withLogin 이면 '구글 로그인으로 저장' 버튼을 함께 붙인다. */
+function refMsg(t, withLogin) {
   const el = $('refmsg');
   if (!el) return;
   el.textContent = t || '';
   el.classList.toggle('hide', !t);
+  if (t && withLogin) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'refg'; b.textContent = '구글 로그인으로 저장';
+    b.addEventListener('click', () => { try { signIn(); } catch (e) {} });
+    el.appendChild(document.createTextNode(' '));
+    el.appendChild(b);
+  }
+}
+
+/* 구글 로그인으로 운영자가 되면, 아까 넣어 둔 기준가를 이어서 저장한다(값을 다시 넣지 않게). */
+async function flushPendingRef() {
+  if (!S.isOwner) return;
+  let raw = '';
+  try { raw = localStorage.getItem(PEND_REF) || ''; } catch (e) {}
+  if (!raw) return;
+  try { localStorage.removeItem(PEND_REF); } catch (e) {}
+  const parts = raw.split('|');
+  const sym = parts[0], v = Number(parts[1]);
+  if (!(v > 0)) return;
+  const k = Object.keys(T).filter(kk => T[kk].sym === sym)[0];
+  if (!k) return;
+  try {
+    if (sel !== k) setSel(k, false);
+    $('refin').value = num(v, decOf(v));
+    await saveRef(false);
+  } catch (e) {}
 }
 
 /* ── 매수단가·수량 저장: 이 기기(localStorage) + 운영자 로그인일 때 Firestore pos/{ticker} ── */
