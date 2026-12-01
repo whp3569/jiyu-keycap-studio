@@ -751,6 +751,11 @@ function Invoke-Api([string]$op, [hashtable]$q) {
 # ══════════ 3. 화면 ══════════
 function Get-ScreenRect([int]$mon) {
   if ($mon -eq 0) { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen }
+  elseif ($mon -ge 1) {
+    $all = [System.Windows.Forms.Screen]::AllScreens
+    $idx = [Math]::Min($mon, $all.Count) - 1
+    $b = $all[$idx].Bounds
+  }
   else { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds }
   return @{ x = $b.X; y = $b.Y; w = $b.Width; h = $b.Height }
 }
