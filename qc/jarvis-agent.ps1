@@ -722,17 +722,26 @@ function Start-Agent {
   Say ('창구 ' + $script:Cfg.endpoint) 'DarkGray'
   Write-Log ('시작 · 간격 ' + $interval + '초')
   $lastBeat = Get-Date
+  $idleSince = Get-Date
   while ($true) {
+    $wait = $interval
     try {
       $r = Invoke-Api 'poll' @{ id = [string]$script:Cfg.agent }
       if ($r -and $r.cmd) {
         Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 명령 ' + $r.cmd.kind + ' (' + $r.cmd.id + ')') Yellow
         Invoke-Command2 $r.cmd
+        $idleSince = Get-Date
         if ($Once) { return }
         continue
       }
+      # 한가하면 확인 간격을 늘린다 — 앱스크립트 하루 실행 한도(90분)를 호가 수집기와 나눠 쓰기 위해서
+      $idleMin = ((Get-Date) - $idleSince).TotalMinutes
+      if ($script:Cfg.idleBackoff -ne $false) {
+        if ($idleMin -ge 15) { $wait = [Math]::Max($interval, 15) }
+        elseif ($idleMin -ge 2) { $wait = [Math]::Max($interval, 8) }
+      }
       if (((Get-Date) - $lastBeat).TotalMinutes -ge 10) {
-        Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 듣는 중…') DarkGray
+        Say ('[' + (Get-Date).ToString('HH:mm:ss') + '] 듣는 중… (' + $wait + '초 간격)') DarkGray
         $lastBeat = Get-Date
       }
     } catch {
@@ -741,7 +750,8 @@ function Start-Agent {
       Start-Sleep -Seconds 8
     }
     if ($Once) { return }
-    Start-Sleep -Seconds $interval
+    if ($wait -ne $interval) { Write-Log ('한가해서 확인 간격 ' + $wait + '초') }
+    Start-Sleep -Seconds $wait
   }
 }
 
