@@ -127,7 +127,9 @@
     var CM = cardMail();
     var mail = q('[data-bd="bc-mail"]', root);
     if (mail && CM) { mail.innerHTML = '<a href="mailto:' + CM + '">' + CM + '</a>'; }
-    qa('[data-bd="mail"]', root).forEach(function (n) { n.textContent = CM; });
+    qa('[data-bd="mail"]', root).forEach(function (n) {
+      n.innerHTML = CM ? '<a href="mailto:' + CM + '">' + CM + '</a>' : '';
+    });
 
     renderPhoto(cfg, root);
     var art = q('.bd-id', root);
