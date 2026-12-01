@@ -705,6 +705,17 @@ body.view .kbtn.main { display: none; }
     host.appendChild(card);
     document.body.appendChild(host);
     await new Promise(function (r) { setTimeout(r, 180); });
+    /* 안내가 세 줄을 넘으면 문장 중간에서 칼리는 대신 '…' 로 끝낸다 */
+    var memoP = card.querySelector('.psc-memo p');
+    if (memoP && memoP.scrollHeight > memoP.clientHeight + 1) {
+      var full = memoP.textContent, lo = 0, hi = full.length;
+      while (lo < hi) {
+        var mid = Math.ceil((lo + hi) / 2);
+        memoP.textContent = full.slice(0, mid).replace(/\s+$/, '') + '…';
+        if (memoP.scrollHeight <= memoP.clientHeight + 1) lo = mid; else hi = mid - 1;
+      }
+      memoP.textContent = full.slice(0, lo).replace(/[\s,·]+$/, '') + '…';
+    }
     var cv;
     try {
       cv = await window.html2canvas(card, {
