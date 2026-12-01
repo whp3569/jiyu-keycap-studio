@@ -218,11 +218,14 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .wtbl td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
 .wtbl td.en{font-weight:700;letter-spacing:-.2px}
 .wtbl td.say{color:#6B7583;font-size:11.5px}
-.rj,.nr{font-style:normal;display:inline-block;margin:2px 0 0 3px;padding:1px 5px;border-radius:6px;font-size:9px;font-weight:800}
+.rj,.nr,.br{font-style:normal;display:inline-block;margin:2px 0 0 3px;padding:1px 5px;border-radius:6px;font-size:9px;font-weight:800}
 .rj{color:#B42318;background:#FEF3F2;border:1px solid #F5C9C5}
 .nr{color:#5A6472;background:#F2F4F7;border:1px solid #E4E7EC}
+.br{color:#036F3E;background:#ECFDF3;border:1px solid #A6F4C5}
 i.mb{color:#8b9099;font-style:normal;font-size:11px}
 tr.rejrow td{background:#FFF8F7}
+tr.brrow td{background:#F6FEF9}
+tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;padding:3px 6px}
 </style>
 </head>
 <body>
@@ -564,6 +567,29 @@ function refOf(k) {
   const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;   /* 마지막으로 avg.json 의 10일 종가 평균 */
   return (av && av.ref > 0) ? av.ref : null;
 }
+/* 서버 자리 목록이 없는 종목(오늘 새로 넣은 RETO 등)의 뚫을·지킬 자리를 시세와 avg.json 에서 만든다.
+   위: 오늘 고가 → 10일 고가 → 오늘 고점, 아래: 전일 종가 → 10일 저가 → 10일 종가 평균.
+   자리 목록이 비어 '—'로 남던 칸과 기록 표의 뚫을 칸이 같이 차게 하는 것이 목적(2026-12-01). */
+function synthLevels(k, q) {
+  const av = (AVG && AVG[(T[k] && T[k].sym) || '']) || null;
+  const p = q ? Number(q.price) : 0;
+  if (!(p > 0)) return [];
+  const out = [];
+  const add = (v, l) => {
+    const n = Number(v);
+    if (!(n > 0) || n === p) return;
+    if (out.some(x => Math.abs(x.p - n) < Math.max(0.0001, n * 0.0005))) return;
+    out.push({ p: n, l: l || '', k: n > p ? 'up' : 'dn' });
+  };
+  add(Number(q.high), '오늘 고가');
+  add(av && av.h10, '10일 고가');
+  add(av && av.hi, '오늘 고점');
+  add(Number(q.prevClose), '전일 종가');
+  add(av && av.pc, '전일 종가');
+  add(av && av.l10, '10일 저가');
+  add(av && av.ref, '10일 평균');
+  return out;
+}
 function tabDev(k) {
   const sg = sigOf(k, cur(k), refOf(k));
   if (!sg) return null;                        /* 매도호가가 없어 점수를 못 내면 표시하지 않는다 */
@@ -866,7 +892,7 @@ async function quotesYahoo() {
       lastAt: j.lastAt ? Date.parse(j.lastAt) : null,
       sess: SESS_KO[j.market] || ((full != null && reg != null && full !== reg) ? '애프터마켓' : '정규장'),
       date: '', high: prev ? prev.high : null, low: prev ? prev.low : null,
-      prevClose: (prev && prev.prevClose > 0) ? prev.prevClose : null,
+      prevClose: (Number(j.prevClose) > 0) ? Number(j.prevClose) : ((prev && prev.prevClose > 0) ? prev.prevClose : null),
       at: new Date().toISOString(), gotAt: Date.now(), yahoo: true,
       delayed: isStale, stale: isStale, staleMin: staleMinV,
       staleAt: j.staleAt ? Date.parse(j.staleAt) : null, srcTag: j.src || ''
@@ -1292,28 +1318,53 @@ function paintHits() {
 }
 
 /* ── 기록 (탭별, 이 기기에만) ── */
+function todayISO(d0) {
+  const d = d0 || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* 기록에 날짜(d)가 없는 옛 줄 — 지금보다 뒤 시각이면 어제로 본다. 날짜를 안 붙이면
+   어제 13:22 줄이 오늘 09:34 줄보다 '최신'으로 올라오는 문제가 있었다(2026-12-01). */
+function rowDate(r) {
+  if (r && r.d) return r.d;
+  const now = new Date();
+  const hm = String((r && r.t) || '00:00');
+  const nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  return hm > nowHM ? todayISO(new Date(now.getTime() - 86400000)) : todayISO(now);
+}
+function dayLabel(dstr) {
+  const m = String(dstr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return dstr || '';
+  const t = todayISO();
+  const label = Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  return dstr === t ? label + ' (오늘)' : label;
+}
 function logKey(k) { return 'pos-log-' + k.toUpperCase(); }
 function logRow(k) {
   const q = cur(k), pub = S.pubs[k];
   if (!q || !pub || !pub.ref) return;
   /* 자동 시세일 때도 기록을 쌓는다(2026-11-30 사용자 지적) — 값은 큰 숫자와 같은 체결가. */
   const d = new Date();
+  const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const pct = (q.price / pub.ref - 1) * 100;
-  const lv = pub.levels || [];
+  const lv = (pub.levels && pub.levels.length) ? pub.levels : synthLevels(k, q);
   const upL = lv.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0];
   const dnL = lv.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2);
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(k)) || '[]'); } catch (e) {}
   const last = rows[rows.length - 1];
-  if (last && last.t === t && last.p === q.price) return;
+  if (last && last.t === t && last.p === q.price && (!last.d || last.d === day)) return;
   const nearLv = (upL && q.price < upL.p && q.price >= upL.p * 0.995) ? upL.p : null;
   let rej = null;
   if (last && last.near && q.price < last.near * 0.995) rej = last.near;
-  rows.push({ t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100,
+  /* 닿았던 자리를 위로 넘어서면 '돌파' — 근접·막힘만 있고 뚫린 경우가 없어 붙였다(2026-12-01) */
+  let br = null;
+  const lastLv = last ? (last.near || last.rej) : null;
+  if (lastLv && q.price > lastLv * 1.002) br = lastLv;
+  rows.push({ d: day, t, p: q.price, ref: pub.ref, pct: Math.round(pct * 100) / 100,
               src: q.src || 'auto', ss: q.ss || autoSess(q.sess),
               up: upL ? upL.p : null, dn: dnL.map(x => x.p),
-              near: nearLv, rej: rej });
+              near: nearLv, rej: rej, br: br });
   if (rows.length > 240) rows = rows.slice(-240);
   try { localStorage.setItem(logKey(k), JSON.stringify(rows)); } catch (e) {}
 }
@@ -1327,28 +1378,36 @@ function loadTabLogs() {
   if (plog.length) {
     const seen = new Set(plog.map(r => r.t + '|' + r.p));
     rows = plog.slice().reverse().concat(rows.filter(r => !seen.has(r.t + '|' + r.p)))
-      .sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+      .sort((a, b) => {
+        const ka = rowDate(a) + ' ' + a.t, kb = rowDate(b) + ' ' + b.t;   /* 날짜까지 넣어야 어제 기록이 오늘 위로 올라오지 않는다(2026-12-01) */
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
   }
   const body = $('logbody');
-  const shown = S.logAll ? rows.slice(-60) : rows.slice(-20);
+  const shown = (S.logAll ? rows.slice(-60) : rows.slice(-20)).slice();
   $('more').classList.toggle('hide', rows.length <= 20);
   $('more').textContent = S.logAll ? '접기' : '이전 기록 더 보기 (' + rows.length + '줄)';
   const buyP = ((S.pubs[sel] || {}).buy) || null;
+  let prevDay = '';
   body.innerHTML = shown.reverse().map(r => {
     const c = r.pct > 0 ? 's' : r.pct < 0 ? 'b' : '';
     const ssTxt = (r.ss || sessLabel(r)) + (buyP ? ' <i class="mb">(매수가 ' + num(buyP, buyP < 1 ? 3 : 2) + ')</i>' : '');
     const upTxt = r.up ? dec4(r.up) : '—';
     const dnTxt = (r.dn || []).map(x => dec4(x)).join(' ') || '—';
-    /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘 표지는 뚫을 쪽 값에 붙는다. */
-    const mk = r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
-    return `<tr${r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${ssTxt}</td>`
+    /* 뚫을·지킬을 두 칸으로 나눴다. 근접·막힘·돌파 표지는 뚫을 쪽 값에 붙는다. */
+    const mk = r.br ? '<i class="br">돌파</i>' : r.rej ? '<i class="rj">막힘</i>' : r.near ? '<i class="nr">근접</i>' : '';
+    /* 날짜가 바뀌는 자리에 날짜 줄을 넣는다 — 어제 기록과 오늘 기록이 섞여 보이지 않게(2026-12-01) */
+    const rd = rowDate(r);
+    let sep = '';
+    if (rd !== prevDay) { sep = '<tr class="dayrow"><td colspan="6">' + dayLabel(rd) + '</td></tr>'; prevDay = rd; }
+    return sep + `<tr${r.br ? ' class="brrow"' : r.rej ? ' class="rejrow"' : ''}><td>${r.t}</td><td>${ssTxt}</td>`
       + `<td class="p">${dec4(r.p)}</td>`
       + `<td class="${c}">${r.pct > 0 ? '+' : ''}${num(r.pct)}%</td>`
       + `<td class="s">${upTxt}${mk}</td><td class="b">${dnTxt}</td></tr>`;
   }).join('');
   S.lastRows = S.lastRows || {}; S.lastRows[sel] = rows.length ? rows[rows.length - 1] : null;
-  const today = new Date().toISOString().slice(0, 10);
-  const stats = rows.filter(r => r.t);
+  const today = todayISO();
+  const stats = rows.filter(r => r.t && rowDate(r) === today);   /* '오늘' 줄은 오늘 기록만 센다(2026-12-01) */
   if (stats.length) {
     const hi = stats.reduce((a, b) => b.pct > a.pct ? b : a);
     const lo = stats.reduce((a, b) => b.pct < a.pct ? b : a);
@@ -1836,7 +1895,7 @@ function paint() {
     $('calc').classList.toggle('on', S.calcOpen);
   }
 
-  const levels = pub.levels || [];
+  let levels = (pub.levels && pub.levels.length) ? pub.levels : synthLevels(k, q);
   let up = q ? levels.filter(l => l.p > q.price).sort((a, b) => a.p - b.p)[0] : null;
   let dns = q ? levels.filter(l => l.p < q.price).sort((a, b) => b.p - a.p).slice(0, 2) : [];
   /* 자리 목록을 못 받았을 때 — 표에 남은 마지막 줄의 뚫을·지킬을 그대로 보여 준다(빈 칸 방지) */
@@ -2123,7 +2182,7 @@ function posMsg(t, bad) {
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201093800';
+  const BUILD = '20261201094200';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

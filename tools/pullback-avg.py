@@ -61,11 +61,16 @@ def main():
         hi = round(b[-1]["h"], 4) if b else None
         lo = round(b[-1]["l"], 4) if b else None
         pc = round(b[-2]["c"], 4) if len(b) >= 2 and b[-2].get("c") else None
+        # 최근 10거래일 고가·저가 — 자리 목록이 없는 종목의 뚫을·지킬 자리를 만들 때 쓴다(2026-12-01)
+        hi10 = round(max(x["h"] for x in tail), 4)
+        lo10 = round(min(x["l"] for x in tail), 4)
         res["sym"][s] = {
             "ref": ref,
             "hi": hi,
             "lo": lo,
             "pc": pc,
+            "h10": hi10,
+            "l10": lo10,
             "avg": round(statistics.mean(drops), 2),
             "med": round(statistics.median(drops), 2),
             "n": len(drops),
