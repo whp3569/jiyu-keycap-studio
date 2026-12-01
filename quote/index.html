@@ -217,6 +217,7 @@ body.view .kbtn.main { display: none; }
       <p class="vd" id="vdesc">사진을 <b>길게 눌러</b> ‘사진에 저장’을 고른 뒤 카카오톡에 첨부해 주세요.</p>
       <div class="vrow">
         <button class="main" id="vclose" type="button">닫기</button>
+        <button id="vkakao" type="button">카톡 글+링크</button>
         <button id="vcopy" type="button">링크 복사</button>
       </div>
     </div>
@@ -571,6 +572,10 @@ body.view .kbtn.main { display: none; }
      그래서 카톡 안에서는 (1) 카카오 SDK 글 템플릿(받을 사람 목록이 뜼다)으로 보내고
      (2) 이미지는 화면에 띄워 길게 눌러 저장하게 한다. 다운로드는 시도하지 않는다. */
   var INAPP = /KAKAOTALK|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+  /* 기기별로 버튼은 하나씩만 — 아이폰은 공유 시트로 사진 그대로, 안드로이드는 화면에 띄워 저장 */
+  var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  var IS_ANDROID = /Android/i.test(navigator.userAgent);
   var KAKAO_KEY = '44690e699bc89fb784b41b60d02aeb84';
   var KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
   function kakaoReady() {
@@ -597,6 +602,16 @@ body.view .kbtn.main { display: none; }
   }
   loadKakao(function () {});
   if (INAPP) { try { $('print').style.display = 'none'; } catch (e) {} }
+  (function deviceButtons() {
+    var k = $('kshare'), img = $('imgsave');
+    if (IS_IOS) {
+      k.textContent = '카톡으로 사진 보내기';
+      if (img) img.hidden = true;        /* 공유 시트가 사진을 보낸다 — 따로 필요 없다 */
+    } else if (IS_ANDROID) {
+      k.textContent = '견적서 사진 보내기';
+      if (img) img.hidden = true;        /* 본 버튼이 같은 화면을 띄운다 */
+    }
+  })();
 
   function msg(t, ms) {
     $('copied').textContent = t || '';
@@ -669,6 +684,13 @@ body.view .kbtn.main { display: none; }
     if (pic.src && pic.src.indexOf('blob:') === 0) { try { URL.revokeObjectURL(pic.src); } catch (e) {} pic.removeAttribute('src'); }
   });
   $('vcopy').addEventListener('click', copyLink);
+  $('vkakao').addEventListener('click', function () {
+    if (kakaoReady()) { try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {} }
+    loadKakao(function (ok) {
+      if (ok) { try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {} }
+      copyLink();
+    });
+  });
 
   async function openImage(note) {
     msg('견적서를 만드는 중이에요…', 20000);
@@ -692,19 +714,33 @@ body.view .kbtn.main { display: none; }
     return blob;
   }
 
-  $('kshare').addEventListener('click', function () {
+  $('kshare').addEventListener('click', async function () {
     var btn = $('kshare');
-    if (kakaoReady()) {
-      try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {}
-    }
-    btn.disabled = true; btn.textContent = '카카오톡에 연결 중…';
-    loadKakao(function (ok) {
-      btn.disabled = false; btn.textContent = '카카오톡 보내기';
-      if (ok) {
-        try { kakaoQuote(); msg('카카오톡에서 보낼 분을 고르세요.'); return; } catch (e) {}
+    /* 아이폰·갤럭시 갈래: 사진 파일을 공유 시트로 넘길 수 있으면 그 길이 먼저다 —
+       카톡을 고르면 사진 그대로 들어간다. 그게 안 되는 기기(갤럭시 카톡 인앱 등)만
+       바이터 첨부는 막혀 있으므로 카카오 글 템플릿으로 보낸다. */
+    btn.disabled = true; btn.textContent = '견적서 만드는 중…';
+    msg('견적서를 만드는 중이에요…', 20000);
+    var blob = null, pdf = null;
+    try { pdf = await buildPdf(); } catch (e) { pdf = null; }
+    if (pdf) { try { blob = await pdfToJpeg(pdf); } catch (e) { blob = null; } }
+    if (!blob) { try { blob = await buildImage(); } catch (e) { blob = null; } }
+    btn.disabled = false; btn.textContent = '카카오톡 보내기';
+    if (!blob) { msg('이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    var f = null;
+    try { f = new File([blob], quoteName() + '.jpg', { type: 'image/jpeg' }); } catch (e) { f = null; }
+    if (canShareFiles(f)) {
+      try {
+        await navigator.share({ files: [f], text: quoteLine() });
+        msg('');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') { msg(''); return; }
       }
-      openImage();
-    });
+    }
+    /* 공유 시트가 막힌 기기(갤럭시 카톡 인앱) — 사진을 화면에 띄워 길게 눌러 저장하게 한다.
+       아래 버튼으로 카톡 글+링크도 바로 보낼 수 있다. */
+    showImage(blob);
   });
 
   $('imgsave').addEventListener('click', function () { openImage(); });
