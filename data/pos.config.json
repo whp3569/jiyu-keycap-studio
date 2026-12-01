@@ -23,5 +23,7 @@
     "proxy": "https://ps-price-spare.netlify.app/api/price",
     "fallback": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec",
     "spareProxy": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
-  }
+  },
+  "live_sec": 1,
+  "note2": "live_sec = 호가 3단(1초 갱신) 간격(초). 1~5. 지표는 누구나, 원본 3단 표는 운영자 로그인에서만 보인다."
 }

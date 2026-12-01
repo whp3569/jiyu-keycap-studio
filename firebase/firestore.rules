@@ -1,5 +1,16 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v7, 2026-12-01)
+/* PARIS STUDIO — Firestore 규칙 (v10, 2026-12-01)
+   v10 — 호가 3단계(현황판 1초 갱신) 자리.
+     설계 문서의 `posbook/pub/{sym}`·`posbook/raw/{sym}` 은 파이어스토어 경로 모양상
+     (컬렉션/문서/컬렉션이 되어 홀수 칸) 쓸 수 없어 **최상위 컬렉션 두 개**로 옮겼다:
+       posbook_pub/{sym}  공개 지표 · posbook_raw/{sym}  원본 3단
+     · posbook_pub: 읽기는 get 하나만 연다(목록은 막아 어떤 종목이 있는지도 모르게). 쓰기는 서버(서비스 계정)만.
+     · posbook_raw: **운영자(isOperator)만** get. 로그인하지 않았거나 비밀번호 보기 계정이면 403 —
+       화면에서 숨기는 것이 아니라 값 자체가 전달되지 않는다. 쓰기도 서버만.
+     · 브라우저·수집기 어느 쪽도 규칙을 통과해 직접 쓸 수 없다(수집기는 넷리파이 함수에 X-Key 로 보내고,
+       함수가 서비스 계정으로 쓴다). 그래서 문서 안에 쓰기 비밀값을 두지 않는다 — 공개 문서에 그 값이
+       실리면 누구나 위조할 수 있기 때문이다.
+   ─────────────────────────────────────────────────────────────
    v7 — 입사지원 → 승인 → 사번 → 명함 파이프라인.
      · applications: 지원서에 photo(줄인 사진 dataURL, 선택) · staffCode · empNo 세 칸을 더한다.
        셋 다 '있으면 검사'로 두어 v6 이전에 접수된 지원서도 상태 변경이 계속 된다.
@@ -357,6 +368,21 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isOperator() && refOk(request.resource.data);
       allow delete: if false;
+    }
+
+    /* ── 호가 3단계 (v10, 2026-12-01) ───────────────────────────
+       위 v10 설명 참조. 문서 경로는 설계의 posbook/pub·posbook/raw 를 컬렉션 두 개로 편 것이다.
+       읽기: pub = 누구나(get) · raw = 운영자만(get). 목록(list)은 둘 다 막는다.
+       쓰기: 둘 다 막는다 — 서비스 계정(넷리파이 함수)만 규칙을 거치지 않고 쓴다. */
+    match /posbook_pub/{sym} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+    match /posbook_raw/{sym} {
+      allow get: if isOperator();
+      allow list: if false;
+      allow create, update, delete: if false;
     }
 
     /* ── 사원 명함 (v7, 2026-12-01) ───────────────────────────────
