@@ -97,7 +97,7 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .rf.busy .spin-ico{animation:rfspin .9s linear infinite;background:#1D4ED8;color:#fff}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 /* 서버가 '너무 자주 눌렀다'고 하면 그때만 잠근다 — 남은 초는 버튼 아래 라벨에 적는다(2026-12-01) */
-.rf.lock{opacity:.5;filter:grayscale(.5);box-shadow:none;cursor:default}
+.rf.lock{opacity:.5;filter:grayscale(.5);box-shadow:none;cursor:default;pointer-events:none}
 .rf.lock:active{transform:none}
 .rfl.lock{color:#98A1AE}
 .sub{font-size:15px;line-height:1.35;font-weight:600;color:var(--ink);margin:0 0 10px}   /* 크기·두께를 우회 줄과 통일(2026-12-01 사장님 지시) */
@@ -2169,7 +2169,7 @@ import { mount } from '../assets/ps/share.js';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261201132500';
+  const BUILD = '20261201134000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
