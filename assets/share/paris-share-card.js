@@ -496,7 +496,7 @@
     setFont(g, 60, 700, INK);
     var amtW = g.measureText(amt).width, amtSize = 62;
     if (amtW > W - M * 2 - 220) { amtSize = Math.max(34, Math.floor(60 * (W - M * 2 - 220) / amtW)); setFont(g, amtSize, 700, INK); }
-    g.textAlign = 'right'; g.fillText(amt, W - M, y + 22); g.textAlign = 'left';
+    g.textAlign = 'right'; g.fillText(amt, W - M - 6, y + 22); g.textAlign = 'left';
     y += 44;
     if (d.totalSub) { setFont(g, 16, 400, DIM); g.fillText(d.totalSub, M, y + 4); }
     y += 30;
