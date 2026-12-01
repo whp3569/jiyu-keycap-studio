@@ -509,6 +509,7 @@ import { createLevels } from '../assets/pos/levels.js';
 import { createSignal } from '../assets/pos/signal.js';
 import { createPubDocs } from '../assets/pos/pubdocs.js';
 import { DISCLAIMER } from '../assets/ps/legal.js';
+import { autoThreshold } from '../assets/pos/book.js';
 import { mount as shareMount } from '../assets/ps/share.js';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
@@ -2171,10 +2172,13 @@ function bookNorm(it) {
     const side = (x && (x.side === 'buy' || x.k === 'buy' || x.side === 'bid')) ? 'buy' : 'sell';
     push(x, side);
   });
-  /* auto.why — '왜 이 기준인지' 한 줄(예: '최근 30분 평균 273주 × 3'). 프록시가 주면 그대로 쓴다. */
-  const why = (it && (it.autoWhy || it.why || (it.auto && it.auto.why))) || '';
+  /* 프록시·book.js 가 계산한 자동 측정값(auto.v)과 그 근거 한 줄(auto.why)을 그대로 쓴다.
+     why 예: '오늘 체적 10,261,108주 × 1% · 지금 흐름 1.25배' — 사장님이 왜 이 기준인지 알 수 있게. */
+  const auto = (it && it.auto) || null;
+  const why = String((auto && auto.why) || '');
   return { rows: rows, at: (it && it.at) || '', rt: !!(it && it.rt), session: (it && it.session) || '',
-           bars: (it && Array.isArray(it.bars)) ? it.bars : [], why: String(why) };
+           bars: (it && Array.isArray(it.bars)) ? it.bars : [],
+           autoV: Number(auto && auto.v) || 0, why: why, raw: it || null };
 }
 /* 프록시에서 물량 받기 — 없거나 실패하면 false(화면은 직전 값을 그대로 둔다) */
 async function loadBook() {
@@ -2222,8 +2226,17 @@ function paintLots() {
   /* 자동 기준 — ① 거래량 봉이 있으면 computeAutoThreshold ② 없으면 이 종목의 직전 계산값('이전 값')
      ③ 그것도 없으면 지금 물량 분포의 3번째 값(근사 — 0·1,000 으로 메우지 않는다). */
   const bars = (b && b.bars && b.bars.length) ? b.bars : [];
-  let autoMin = 0, autoPrev = false, autoApprox = false;
-  try { autoMin = bars.length ? L.computeAutoThreshold(bars, { bars: 20, mult: 3 }) : 0; } catch (e) { autoMin = 0; }
+  let autoMin = 0, autoPrev = false, autoApprox = false, autoWhy = (b && b.why) || '';
+  /* ① 프록시가 계산해 준 값, ② 같은 식을 화면에서 계산(assets/pos/book.js autoThreshold),
+     ③ 직전 값, ④ 지금 물량 분포의 3번째 값(근사). 0·1,000 으로 메우지 않는다. */
+  try { autoMin = (b && b.autoV) ? b.autoV : 0; } catch (e) { autoMin = 0; }
+  if (!autoMin && b && b.raw) {
+    try {
+      const at = autoThreshold({ m1: bars, d1: (b.raw.d1 || []), vd: b.raw.vd, prev: LOT_LAST[k] || null }) || {};
+      autoMin = Number(at.v) || 0;
+      if (!autoWhy && at.why) autoWhy = String(at.why);
+    } catch (e) { autoMin = 0; }
+  }
   if (!autoMin && rows.length) { autoMin = L.autoLotMin(rows, 3); autoApprox = true; }
   if (!autoMin && LOT_LAST[k]) { autoMin = LOT_LAST[k]; autoPrev = true; }
   if (autoMin > 0) { LOT_LAST[k] = autoMin; try { localStorage.setItem('ps_lotmin_' + k, String(autoMin)); } catch (e) {} }
@@ -2254,8 +2267,8 @@ function paintLots() {
   const whyEl = $('lotswhy');
   if (whyEl) {
     if (lotCfg.mode === 'direct') setText(whyEl, '직접 고른 기준 ' + Number(lotCfg.min).toLocaleString('ko-KR') + '주');
-    else if (autoMin > 0) setText(whyEl, (b && b.why) ? String(b.why)
-      : (autoApprox ? '지금 물량 상위 3번째 값' : (autoPrev ? '직전 계산값 유지' : '거래량으로 계산')));
+    else if (autoMin > 0) setText(whyEl, autoWhy
+      || (autoApprox ? '지금 물량 상위 3번째 값' : (autoPrev ? '직전 계산값 유지' : '거래량으로 계산')));
     else setText(whyEl, '기준을 낼 자료가 아직 없어요');
   }
   /* 기준선은 늘 있다 — 현재가를 적는다(값이 없으면 '현재가'만). */
