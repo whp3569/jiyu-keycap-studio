@@ -841,6 +841,7 @@ body.view .kbtn.main { display: none; }
       '.psc-badge{margin-top:18px;border-top:1px solid #eef1f5;padding-top:14px}',
       '.psc-badge img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #e6e9ee}',
       '.psc-foot.staff{height:196px}',
+      '.psc.staff .psc-body{height:872px}',
       '.psc-foot .bdrow{display:flex;align-items:center;gap:16px;height:92px}',
       '.psc-foot .bdrow img.bph{flex:none;width:66px;height:82px;object-fit:cover;object-position:center 22%;border-radius:10px;border:1px solid #dfe3ea;background:#f7f9fb}',
       '.psc-foot .bdrow .btx{flex:1 1 auto;min-width:0}',
@@ -872,7 +873,7 @@ body.view .kbtn.main { display: none; }
     var won2 = function (n) { return n.toLocaleString('ko-KR') + '원'; };
 
     var card = document.createElement('div');
-    card.className = 'psc';
+    card.className = 'psc' + (STAFF ? ' staff' : '');
     card.innerHTML = ''
       + '<div class="psc-head"><div class="l"><b>PARIS STUDIO</b><span>홈페이지·실시간 페이지 제작</span></div>'
       + '<div class="r"><b>QUOTATION</b><span>발행일 ' + esc(ymd) + '</span></div></div>'
@@ -894,6 +895,8 @@ body.view .kbtn.main { display: none; }
       + '<div class="psc-info">'
       + '<div><span>입금 계좌</span>카카오뱅크 3333-32-6329804 · 예금주 박현욱</div>'
       + '<div><span>사업자</span>339-67-00629 · 서울 양천구 목동중앙북로 33-20, 1층 2호</div>'
+      + '</div>'
+      + (memo ? '<div class="psc-memo"><b>안내</b><p>' + esc(memo) + '</p></div>' : '')
       + '</div>'
       + '<div class="psc-foot' + (STAFF ? ' staff' : '') + '">' +
         (STAFF
