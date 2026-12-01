@@ -2511,7 +2511,7 @@ async function loadBook() {
    화면은 1초마다 이 두 칸을 읽는다. 원본은 isOwner 일 때만 **요청을보내고**, 그 밖에는
    주소를 부르지 않는다(서버 규칙이 한 번 더 막는다 — 숨기는 것이 아니라 값이 안 내려온다).
    나머지 시세(30초 tick)와 따로 돌린다 — 1초마다 프록시를 부르면 넷리파이 무료 한도를 넘긴다. */
-const PB = { on: true, pub: null, raw: null, at: 0, html: '', timer: null, sym: '', err: '' };
+const PB = { on: true, pub: null, raw: null, at: 0, html: '', timer: null, sym: '', err: '', miss: 0, tryAt: 0 };
 try { PB.on = localStorage.getItem('ps_lvl3_v1') !== '0'; } catch (e) {}
 const PB_FIELDS = ['spr_c', 'spr_bp', 'imb', 'rb12', 'ra12', 'ratio', 'depth_lv', 'ok', 'at'];
 const pbNum = (f) => (f && f.doubleValue !== undefined) ? Number(f.doubleValue)
@@ -2525,6 +2525,10 @@ async function pbRead() {
   if (!PB.on) return;
   if (sel === 'eng') return;
   if (document.hidden) return;               /* 화면이 가려져 있으면 쉬인다 — 읽기 한도만 축는다 */
+  /* 수집기가 꺼져 있으면 1초씩 두드리지 않는다 — 오래 비었으면 5초·15초로 물러난다(무료 읽기 한도 보호). */
+  const gapMs = PB.miss > 300 ? 15000 : (PB.miss > 30 ? 5000 : 0);
+  if (gapMs && Date.now() - (PB.tryAt || 0) < gapMs) return;
+  PB.tryAt = Date.now();
   const sym = (T[sel] || {}).sym;
   if (!sym) return;
   PB.sym = sym;
@@ -2541,9 +2545,10 @@ async function pbRead() {
   PB.at = Date.now();
   const pubDoc = got[0], rawDoc = got[1];
   if (pubDoc === null) { /* 통신 실패 — 직전 값을 그대로 둔다 */
-    PB.err = '연결이 늦어요';
-  } else if (pubDoc.none) { PB.pub = null; PB.err = ''; }
+    PB.err = '연결이 늦어요'; PB.miss++;
+  } else if (pubDoc.none) { PB.pub = null; PB.err = ''; PB.miss++; }
   else {
+    PB.miss = 0;
     const f = pubDoc.fields || {};
     PB.pub = { spr_c: pbNum(f.spr_c), spr_bp: pbNum(f.spr_bp), imb: pbNum(f.imb), rb12: pbNum(f.rb12),
       ra12: pbNum(f.ra12), ratio: pbNum(f.ratio), depth_lv: pbNum(f.depth_lv),
