@@ -1,5 +1,8 @@
 rules_version = '2';
-/* PARIS STUDIO — Firestore 규칙 (v10, 2026-12-01)
+/* PARIS STUDIO — Firestore 규칙 (v11, 2026-12-01)
+   v11 — 호가 3단 쓰기를 운영자(앱스크립트 창구)에게 열고 모양을 검사한다(pbPubOk·pbRawOk).
+     읽기 범위는 v10 그대로: pub=누구나, raw=운영자만.
+   ─────────────────────────────────────────────────────────────
    v10 — 호가 3단계(현황판 1초 갱신) 자리.
      설계 문서의 `posbook/pub/{sym}`·`posbook/raw/{sym}` 은 파이어스토어 경로 모양상
      (컬렉션/문서/컬렉션이 되어 홀수 칸) 쓸 수 없어 **최상위 컬렉션 두 개**로 옮겼다:
@@ -374,15 +377,50 @@ service cloud.firestore {
        위 v10 설명 참조. 문서 경로는 설계의 posbook/pub·posbook/raw 를 컬렉션 두 개로 편 것이다.
        읽기: pub = 누구나(get) · raw = 운영자만(get). 목록(list)은 둘 다 막는다.
        쓰기: 둘 다 막는다 — 서비스 계정(넷리파이 함수)만 규칙을 거치지 않고 쓴다. */
+    /* ── 호가 3단계 (v10, 2026-12-01 / v11 쓰기 조건) ──────────────────
+       위 v10 설명 참조. 문서 경로는 설계의 posbook/pub·posbook/raw 를 컬렉션 두 개로 편 것이다.
+       읽기: pub = 누구나(get) · raw = 운영자만(get). 목록(list)은 둘 다 막는다.
+       쓰기(v11): 운영자(isOperator)만 — 목동 PC 수집기가 보낸 값을 앱스크립트 창구가
+       소유자 토큰으로 쓴다. 모양을 규칙에서 함께 검사해 원본 칸에 엉뚱한 값이 섞이지 않게 한다.
+       (넷리파이 함수는 서비스 계정이라 규칙을 거치지 않는다 — 둘 다 같은 문서를 쓴다.) */
+    function pbPubOk(d) {
+      return d.keys().hasOnly(['spr_c', 'spr_bp', 'imb', 'rb12', 'ra12', 'ratio', 'depth_lv', 'ok', 'at'])
+        && d.ok is bool
+        && d.at is string && d.at.size() <= 40
+        && d.spr_c is number && d.spr_c >= 0 && d.spr_c < 100000
+        && d.spr_bp is number && d.spr_bp >= 0 && d.spr_bp < 1000000
+        && d.imb is number && d.imb >= -100 && d.imb <= 100
+        && d.rb12 is number && d.rb12 >= 0 && d.rb12 <= 1
+        && d.ra12 is number && d.ra12 >= 0 && d.ra12 <= 1
+        && d.ratio is number && d.ratio >= 0 && d.ratio < 10000
+        && d.depth_lv is number && d.depth_lv >= 0 && d.depth_lv <= 9;
+    }
+    function pbLevelOk(l) {
+      return l is map && l.keys().hasOnly(['p', 'sz'])
+        && l.p is number && l.p > 0 && l.p < 100000
+        && l.sz is number && l.sz >= 1 && l.sz < 1000000000;
+    }
+    function pbRawOk(d) {
+      return d.keys().hasOnly(['bid', 'ask', 'src', 'conf', 'at'])
+        && d.bid is list && d.bid.size() == 3
+        && d.ask is list && d.ask.size() == 3
+        && pbLevelOk(d.bid[0]) && pbLevelOk(d.bid[1]) && pbLevelOk(d.bid[2])
+        && pbLevelOk(d.ask[0]) && pbLevelOk(d.ask[1]) && pbLevelOk(d.ask[2])
+        && d.src is string && d.src.size() <= 8
+        && d.conf is number && d.conf >= 0 && d.conf <= 1
+        && d.at is string && d.at.size() <= 40;
+    }
     match /posbook_pub/{sym} {
       allow get: if true;
       allow list: if false;
-      allow create, update, delete: if false;
+      allow create, update: if isOperator() && pbPubOk(request.resource.data);
+      allow delete: if false;
     }
     match /posbook_raw/{sym} {
       allow get: if isOperator();
       allow list: if false;
-      allow create, update, delete: if false;
+      allow create, update: if isOperator() && pbRawOk(request.resource.data);
+      allow delete: if false;
     }
 
     /* ── 사원 명함 (v7, 2026-12-01) ───────────────────────────────
