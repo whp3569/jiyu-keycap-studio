@@ -23,6 +23,8 @@
 | `assets/contract-store.js` | 계약서 저장(Firestore) | contract · contract/{admin,sign,view,my} · careers · sales |
 | `assets/admin-gate.js` | /admin/ · /sales/ 잠금 | 3쪽 |
 | `assets/paris-core.js` | `data/*.json` 설정 읽기 + 포인트·레벨 폴백 | 2쪽(feedback·status)만 — 나머지는 각자 구현 |
+| `assets/ps/core.js` · `assets/ps/share.js` | **새 표준(2026-12-01)** — 공통(서식·JSON 받기·DOM 쓰기·프레임 합치기) · 공유 버튼을 만들어 화면에 끼우는 `mount` | pos (다른 페이지로 옮겨 가는 중) |
+| `assets/pos/levels.js` · `signal.js` · `pubdocs.js` | 현황판 계산 — 자리(뚫을·지킬) · 매수/매도 우위 점수 · Firestore 공개 문서 묶어 읽기(`:batchGet`) | pos |
 | `assets/sfx.js` · `piano-voice.js` · `audio-unlock.js` | 소리(WebAudio 합성, 음원 파일 없음) | 2~4쪽 |
 | `viewswitch.js` | PC↔모바일 전환 스위치, `window.ViewSwitch` | 15쪽 |
 
@@ -38,7 +40,7 @@
 | `/cafe/index.html` | 마켓 코어 80KB · 홈 제어 42KB · 매뉴얼 · 피아노 카드 · PWA · 보기모드 | **사실상 합본** (아래 3번) |
 | `/shop/index.html` | 마켓 코어 80KB(갈라진 사본) · 보기모드 | 위와 거의 같지만 다른 곳이 있다 |
 | `/board/index.html` | 게시판 마크업·스타일만. 동작은 `assets/kb-board.js` | |
-| `/pos/index.html` | 현황판 42KB — 인증 게이트 + 시세 표시 | 시세 출처는 파일 안 상수 |
+| `/pos/index.html` | 현황판 42KB — 인증 게이트 + 시세 표시. 계산·통신·공유는 `assets/ps`·`assets/pos` 모듈(2026-12-01) | 시세 출처는 파일 안 상수 |
 | `/contract/index.html` | 계약서 작성 96KB | admin/my/sign/view 는 각자 인라인 |
 | `/piano/index.html` · `/cafe/game.html` | 피아노 엔진 117KB / 106KB (곡은 공용 파일) | 두 벌이 따로 자람 |
 | `/admin/index.html` | 관리자 41KB | 잠금은 `assets/admin-gate.js` |
