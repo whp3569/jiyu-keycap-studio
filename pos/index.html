@@ -10,11 +10,11 @@
 <link rel="icon" href="../icons/favicon-32.png">
 <!-- 모듈은 HTML 을 읽는 동안 미리 받아 둔다 — 본문 끝의 스크립트가 실행될 때쯤이면 이미 도착해 있다.
      (폰 LTE 에서 왕복 한 번을 아낀다. modulepreload 를 모르는 브라우저는 그냥 무시하고 예전처럼 받는다.) -->
-<link rel="modulepreload" href="../assets/ps/core.js?v=202612011445">
-<link rel="modulepreload" href="../assets/ps/share.js?v=202612011445">
-<link rel="modulepreload" href="../assets/pos/levels.js?v=202612011445">
-<link rel="modulepreload" href="../assets/pos/signal.js?v=202612011445">
-<link rel="modulepreload" href="../assets/pos/pubdocs.js?v=202612011445">
+<link rel="modulepreload" href="../assets/ps/core.js?v=202612011455">
+<link rel="modulepreload" href="../assets/ps/share.js?v=202612011455">
+<link rel="modulepreload" href="../assets/pos/levels.js?v=202612011455">
+<link rel="modulepreload" href="../assets/pos/signal.js?v=202612011455">
+<link rel="modulepreload" href="../assets/pos/pubdocs.js?v=202612011455">
 <style>
 /* 아이폰은 글자가 16px보다 작은 칸을 누르면 화면을 확대한다 — 확대를 막으려고 16px로 고정 */
 input,select,textarea{font-size:16px}
@@ -582,13 +582,13 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 /* ── 모듈 ── 이 페이지는 '무엇을 보여 줄지'만 정하고, 계산·통신·화면 부품은 모듈이 맡는다.
    공통 assets/ps/core.js · 화면 부품 assets/ps/share.js · 현황판 서비스 assets/pos/*.js
    단위를 카카오 SDK 의 '공통 모듈 + 서비스 모듈(동작/화면)' 구조에 맞춘 근거는 docs/algorithm-optimization.md */
-import { num, decOf, dec4, sgn, isoMs, kstHHMM, agoText, todayKst, setText, setHTML, loadJSON, createFrameQueue } from '../assets/ps/core.js?v=202612011445';
-import { createLevels } from '../assets/pos/levels.js?v=202612011445';
-import { createSignal } from '../assets/pos/signal.js?v=202612011445';
-import { createPubDocs } from '../assets/pos/pubdocs.js?v=202612011445';
-import { DISCLAIMER } from '../assets/ps/legal.js?v=202612011445';
-import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=202612011445';
-import { mount as shareMount } from '../assets/ps/share.js?v=202612011445';
+import { num, decOf, dec4, sgn, isoMs, kstHHMM, agoText, todayKst, setText, setHTML, loadJSON, createFrameQueue } from '../assets/ps/core.js?v=202612011455';
+import { createLevels } from '../assets/pos/levels.js?v=202612011455';
+import { createSignal } from '../assets/pos/signal.js?v=202612011455';
+import { createPubDocs } from '../assets/pos/pubdocs.js?v=202612011455';
+import { DISCLAIMER } from '../assets/ps/legal.js?v=202612011455';
+import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=202612011455';
+import { mount as shareMount } from '../assets/ps/share.js?v=202612011455';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -3209,7 +3209,7 @@ function posMsg(t, bad) {
 /* 사이트 공유 부품(assets/ps/share.js) — 버튼을 만들어 화면에 끼우는 데까지 모듈이 맡는다.
    페이지는 '무엇을 보낼지'(글·주소·카드)만 넘긴다. 보내는 순서도 모듈 안에 있다:
    카카오 SDK 글/피드 템플릿 → 휴대폰 공유 시트 → 링크 복사 → 안내 상자. */
-import { mount } from '../assets/ps/share.js?v=202612011445';
+import { mount } from '../assets/ps/share.js?v=202612011455';
 (function () {
   const b = document.getElementById('siteshare');
   if (!b) return;
@@ -3238,7 +3238,7 @@ import { mount } from '../assets/ps/share.js?v=202612011445';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '202612011445';
+  const BUILD = '202612011455';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
