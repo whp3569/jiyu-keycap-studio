@@ -470,6 +470,14 @@ textarea{padding:12px;line-height:1.6;resize:vertical}
       flash(token, line + ' · 안내 메일 보내는 중…', true);
       render();
       return AP.staffNotify(res.code).then(function (m) {
+        if (m && m.ok && !m.duplicate) {
+          /* 보낸 사실을 지원서에 남긴다 — 다음에 열어도 '언제 어떤 메일이 나갔는지' 보인다. */
+          AP.logMail(token, r, { kind: 'staff', to: r.email }).then(function () {
+            var e = { kind: 'staff', atMs: Date.now(), to: r.email };
+            r.mailLog = (Array.isArray(r.mailLog) ? r.mailLog.slice(-4) : []).concat([e]).slice(-5);
+            render();
+          }).catch(function () {});
+        }
         if (m && m.ok) flash(token, line + (m.duplicate ? ' · 안내 메일은 이미 나갔습니다' : ' · 안내 메일 보냄') + (m.to ? ' (' + m.to + ')' : ''), true);
         else flash(token, line + ' · 사번은 나왔지만 메일을 보내지 못했어요 — "안내 메일 다시 보내기"를 눌러 주세요' + (m && m.error ? ' (' + m.error + ')' : ''), false);
         render();

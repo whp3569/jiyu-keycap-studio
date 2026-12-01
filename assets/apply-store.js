@@ -29,7 +29,7 @@
     { id: 'fail', label: '불합격', tone: 'dim' }
   ];
   var NEXT_STAGE = { new: 0, review: 1, interview: 2, hold: 2, pass: 3, fail: 3 };
-  var MAIL_KIND = { pass: '합격 안내', interview: '면접 안내', hold: '보류 안내' };
+  var MAIL_KIND = { pass: '합격 안내', interview: '면접 안내', hold: '보류 안내', staff: '사번 안내' };
 
   /* ---------- 작은 도구 ---------- */
   function esc(s) {
