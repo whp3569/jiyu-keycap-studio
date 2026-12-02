@@ -462,6 +462,46 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .hrowjump{font-size:9px;color:#98A2B3;font-weight:700;margin:4px 0 0;text-align:right;letter-spacing:-.2px}
 /* 화면 맨 밑 고지 한 줄 — 모든 페이지 같은 문장(assets/ps/legal.js) */
 .flaw{font-size:9px;color:#B0B7C1;margin:7px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+
+/* ── 순위 탭 (2026-12-02) — 서버가 계산한 값만 그린다. 계산식은 이 파일에 없다. ── */
+.rk-head{display:flex;align-items:flex-end;gap:8px;margin:2px 0 8px}
+.rk-title{font-size:15px;font-weight:900;letter-spacing:-.3px}
+.rk-title i{font-style:normal;font-size:9.5px;font-weight:800;color:#98A2B3;margin-left:3px;letter-spacing:0}
+.rk-meta{font-size:9.5px;color:#6B7583;font-weight:700;letter-spacing:-.2px;line-height:1.4;margin-left:auto;text-align:right}
+.rk-meta.old{color:#B42318}
+.rk-rf{flex:0 0 auto;height:26px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#5A6472;
+  font-size:10.5px;font-weight:800;letter-spacing:-.2px}
+.rk-rf.busy{opacity:.5}
+.rk-rows{display:flex;flex-direction:column;gap:6px}
+.rk-row{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px 9px}
+.rk-row.holdrow{background:#FFFBEB;border-color:#F5D98A}
+.rk-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rk-n{flex:0 0 auto;min-width:19px;height:19px;border-radius:6px;background:#14181F;color:#fff;font-size:10px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.rk-s{font-size:13.5px;font-weight:900;letter-spacing:-.2px}
+.rk-sc{font-size:12.5px;font-weight:900;color:#14181F;font-variant-numeric:tabular-nums;margin-left:auto}
+.rk-sc i{font-style:normal;font-size:9px;font-weight:800;color:#98A2B3;margin-left:1px}
+.rk-badge{font-size:8.5px;font-weight:800;border-radius:999px;padding:1px 5px;letter-spacing:-.2px}
+.rk-badge.hold{background:#FEF3C7;color:#92400E}
+.rk-badge.stale{background:#F2F4F7;color:#98A2B3}
+.rk-l1{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:10.5px;color:#6B7583;font-weight:700;
+  letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.rk-l1 b{color:#14181F;font-weight:900}
+.rk-l1 .up{color:var(--up)}.rk-l1 .down{color:var(--down)}
+.rk-l2{margin-top:2px;font-size:10px;color:#6B7583;font-weight:700;letter-spacing:-.2px;line-height:1.5;font-variant-numeric:tabular-nums}
+.rk-l2 b{color:#333B47;font-weight:800}
+.rk-l3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;padding-top:4px;border-top:1px dashed #EDF0F3}
+.rk-d{font-size:9.5px;color:#5A6472;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.rk-d b{color:#14181F;font-weight:900}
+.rk-d.old{color:#B0B7C1}.rk-d.old b{color:#98A2B3}
+.rk-old{font-style:normal;font-size:8.5px;color:#B0B7C1;font-weight:800}
+.rk-wall{font-size:8.5px;font-weight:900;border-radius:999px;padding:1px 5px;letter-spacing:-.2px}
+.rk-wall.ask{background:#FEF3F2;color:#B42318}
+.rk-wall.bid{background:#EEF3FE;color:#1D4ED8}
+.rk-note{font-size:9px;color:#92400E;font-weight:700;margin-top:3px;letter-spacing:-.2px}
+.rk-empty{font-size:11px;color:#98A2B3;text-align:center;padding:18px 0;font-weight:700}
+.rk-err{font-size:9.5px;color:#B42318;font-weight:700;margin:6px 0 0;letter-spacing:-.2px}
+.rk-legal{font-size:8.5px;color:#B0B7C1;line-height:1.45;margin:9px 0 0;text-align:center;letter-spacing:-.2px}
 </style>
 </head>
 <body>
@@ -500,6 +540,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 
     <div class="top">
       <div class="tabs" id="tabs">
+        <button data-t="rank" class="rank-t">순위</button>
         <button data-t="aixi" class="on">AIXI</button>
         <button data-t="brai">BRAI</button>
         <button data-t="sls">SLS</button>
@@ -687,6 +728,19 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 
     </div><!-- /stockview -->
 
+    <!-- 순위 Rank — 계산은 구글 서버(앱스크립트)가 하고, 이 화면은 받은 값만 그린다.
+         계산식·가중치는 서버에만 있다. 값은 5분마다 다시 받는다(2026-12-02 사장님 지시). -->
+    <section id="rankview" class="hide" aria-label="순위">
+      <div class="rk-head">
+        <span class="rk-title">순위 <i>Ranking</i></span>
+        <button id="rkrefresh" class="rk-rf" type="button">새로고침</button>
+        <span class="rk-meta" id="rkmeta">불러오는 중</span>
+      </div>
+      <div class="rk-rows" id="rkrows"></div>
+      <p class="rk-err hide" id="rkerr"></p>
+      <p class="rk-legal" id="rklegal"></p>
+    </section>
+
     <section id="engview" class="hide" aria-label="영어 단어장">
       <h2 class="wtitle">영어 단어장</h2>
       <p class="wnote" id="wupd">불러오는 중</p>
@@ -717,6 +771,7 @@ import { DISCLAIMER } from '../assets/ps/legal.js?v=20261201203011';
 import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201203011';
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
+import { createRank } from '../assets/pos/rank.js?v=20261202120500';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -765,6 +820,10 @@ S.lastSig = {};
 const L = createLevels({ T, pubs: () => S.pubs, quotes: () => S.quotes, avg: () => AVG, threshold: () => S.sigT });
 const SIG = createSignal({ threshold: () => S.sigT, edge: () => S.sigEdge, defaultT: 2.0, staleMin: 10 });
 const PUB = createPubDocs({ project: PROJECT });
+/* 순위 Rank — 구글 앱스크립트(같은 창구)가 5분마다 계산해 둔 값을 받아 그린다.
+   주소는 공개되어도 되는 '결과' 창구다 — 계산식·가중치는 서버(Rank.gs)에만 있다. */
+const RANK_URL = 'https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec?pq=rank';
+const RANK = createRank({ url: RANK_URL, storageKey: 'ps_rank_v1', disclaimer: DISCLAIMER });
 /* 부팅 첫 읽기부터 쓰는 문서 이름·기기 저장 키 — var 로 아래에 두어 첫 요청 주소가 'undefined' 로 나가던 것을 바로잡았다. */
 const HIT_DOC = 'pospub/hits';
 const HIT_KEY = 'ps_hit_v1';
@@ -782,18 +841,20 @@ function ensureTabVisible() {
   else if (br > vr) box.scrollLeft = br - box.clientWidth + 6;
 }
 function setSel(t, push) {
-  sel = (t === 'eng' || T[t]) ? t : 'brai';
+  sel = (t === 'eng' || t === 'rank' || T[t]) ? t : 'brai';
   [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === sel));
   paintTabs();
   ensureTabVisible();
-  const isEn = sel === 'eng';
-  const sv = $('stockview'), ev = $('engview');
-  if (sv) sv.classList.toggle('hide', isEn);
+  const isEn = sel === 'eng', isRk = sel === 'rank';
+  const sv = $('stockview'), ev = $('engview'), rv = $('rankview');
+  if (sv) sv.classList.toggle('hide', isEn || isRk);
   if (ev) ev.classList.toggle('hide', !isEn);
+  if (rv) rv.classList.toggle('hide', !isRk);
   if (isEn) renderWords();
+  try { if (isRk) RANK.show(); else RANK.hide(); } catch (e) {}
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
-  if (PB.timer && !isEn) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
+  if (PB.timer && !isEn && !isRk) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
   paint();
 }
 
@@ -804,6 +865,7 @@ function setSel(t, push) {
      예전에는 pos.config.json 을 다 받은 뒤에 붙여서, 네트워크가 늦으면 탭을 눌러도 화면이 안 바뀌었다. */
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
+  try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }
   try { loadAvg(); setInterval(loadAvg, 300000); } catch (e) {}
   /* 보유 · 손익 설정 — 5분마다 다시 읽는다(설정 파일만 고쳐도 화면이 따라온다) */
   try { loadHoldings(); setInterval(loadHoldings, 300000); } catch (e) {}
@@ -934,7 +996,9 @@ function show(which) { for (const id of ['load', 'bad', 'gate', 'view']) $(id).c
 const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', reto: 'RETO', eng: '\uC601\uC5B4' };
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
-    const t = b.dataset.t, s = t === 'eng' ? null : tabDev(t);
+    const t = b.dataset.t;
+    if (t === 'rank') return;                     /* 순위 탭은 점수 없이 이름만 */
+    const s = t === 'eng' ? null : tabDev(t);
     b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + s.toFixed(2));
     b.classList.remove('buyt', 'sellt', 'engt');
     if (t === 'eng' || s === null || s === 50) b.classList.add('engt');
@@ -978,10 +1042,12 @@ function sortTabs() {
   if (!box || sorting) return;
   const btns = [...box.querySelectorAll('button')];
   const eng = btns.filter(b => b.dataset.t === 'eng')[0] || null;
-  const rows = btns.filter(b => b !== eng).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
+  const rankB = btns.filter(b => b.dataset.t === 'rank')[0] || null;   /* '순위'는 정렬 대상 아님 · 항상 맨 왼쪽 */
+  const rows = btns.filter(b => b !== eng && b !== rankB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
   if (!rows.some(r => r.s !== null)) return;      /* 값이 없으면 기존 순서 그대로 */
-  const want = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
+  const want0 = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
     .sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(r => r.b);
+  const want = rankB ? [rankB].concat(want0) : want0;
   if (eng) want.push(eng);                        /* '영어'는 정렬 대상 아님 · 항상 맨 오른쪽 */
   const now0 = [...box.querySelectorAll('button')];
   if (now0.length === want.length && want.every((b, i) => b === now0[i])) return;   /* 이미 맞음 */
@@ -989,7 +1055,7 @@ function sortTabs() {
   ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
   if (!userPicked) {
-    const first = want.filter(b => b.dataset.t !== 'eng')[0];
+    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank')[0];
     if (first && sel !== first.dataset.t) {
       sorting = true;
       try { setSel(first.dataset.t, false); } finally { sorting = false; }
@@ -1863,7 +1929,7 @@ function logRow(k) {
 }
 
 function loadTabLogs() {
-  if (sel === 'eng') return;
+  if (sel === 'eng' || sel === 'rank') return;   /* 순위 탭은 기록 표를 쓰지 않는다 */
   try { paintSpare(); } catch (e) {}
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(sel)) || '[]'); } catch (e) {}
