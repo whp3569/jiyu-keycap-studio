@@ -263,6 +263,11 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .tgt-one:first-child{border-top:0}
 .tgt-meta{font-size:9.5px;color:#98A2B3;margin:2px 0 0;letter-spacing:-.2px}
 .lvl3-note{font-size:9.5px;color:#98A2B3;margin:4px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+.coll-line{font-size:10px;color:#98A2B3;margin:3px 0 0;line-height:1.4;text-align:center;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.coll-line.on{color:#0F7B4F}
+.coll-line.off{color:var(--up)}
+.lvl3-t.oldvals td.p,.lvl3-t.oldvals td.s{opacity:.42}
+.tgt-one.oldvals .tgt-meta{color:var(--up)}
 .lots-why{font-size:9.5px;color:#98A2B3;margin:0 0 3px;line-height:1.4;text-align:right;letter-spacing:-.2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 높이 고정 — 6칸(24px×6) + 기준선(19px+여백) + 상하 여백. 직접 선택으로 줄이 늘면 안에서만 스크롤한다.
@@ -650,6 +655,8 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         </div>
         <table class="lvl3-t hide" id="lvl3tab" aria-label="호가 1~5단 원본"><tbody id="lvl3body"></tbody></table>
         <p class="lvl3-note" id="lvl3note"></p>
+        <!-- 수집기 상태 줄(2026-12-02) — '수집기 꺼짐 · 마지막 14:38' 한 줄. 실패 알림은 띄우지 않고 여기에만. -->
+        <p class="coll-line" id="collline">—</p>
       </div>
       <p class="lots-legal" id="lvl3legal"></p>
     </div>
@@ -2772,6 +2779,46 @@ async function loadBook() {
    주소를 부르지 않는다(서버 규칙이 한 번 더 막는다 — 숨기는 것이 아니라 값이 안 내려온다).
    나머지 시세(30초 tick)와 따로 돌린다 — 1초마다 프록시를 부르면 넷리파이 무료 한도를 넘긴다. */
 const PB = { on: true, pub: null, raw: null, at: 0, html: '', timer: null, sym: '', err: '', miss: 0, tryAt: 0 };
+/* 수집기 심박(2026-12-02) — posbook_pub/META {hb, syms}. 60초 넘게 멈추면 '이전 값'으로 낮춰 보여 준다. */
+const META = { hb: 0, hbIso: '', syms: '', tryAt: 0 };
+const STALE_MS = 60000;
+async function metaRead() {
+  if (Date.now() - META.tryAt < 5000) return;
+  META.tryAt = Date.now();
+  try {
+    const r = await fetch(fsUrl('posbook_pub/META') + '?mask.fieldPaths=hb&mask.fieldPaths=syms', { cache: 'no-store' });
+    if (!r.ok) { META.hb = 0; META.hbIso = ''; META.syms = ''; return; }
+    const j = await r.json();
+    const f = j.fields || {};
+    META.hbIso = (f.hb && f.hb.stringValue) || '';
+    META.hb = Date.parse(META.hbIso) || 0;
+    META.syms = (f.syms && f.syms.stringValue) || '';
+  } catch (e) {}
+}
+/* '2분 10초 전' / '42초 전' */
+function agoShort(ms) {
+  if (!isFinite(ms) || ms <= 0) return '—';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return s + '초';
+  const m = Math.floor(s / 60);
+  return m + '분' + (s % 60 ? ' ' + (s % 60) + '초' : '');
+}
+/* 상태 줄 하나 — 수집기가 살아 있는지, 마지막이 언제인지 */
+function paintCollLine() {
+  const el = $('collline');
+  if (!el) return;
+  const age = META.hb ? Date.now() - META.hb : Infinity;
+  let t = '', cls = '';
+  if (!META.hb) { t = '수집기 상태 모름 · 아직 심박 없음'; }
+  else if (age <= STALE_MS) {
+    const okSyms = (META.syms || '').split(',').filter((x) => x.indexOf('=ok') > 0).map((x) => x.split('=')[0]).join('·');
+    t = '수집기 켜짐 · 마지막 ' + kstHHMM(META.hbIso) + (okSyms ? ' · ' + okSyms : '');
+    cls = 'on';
+  } else { t = '수집기 꺼짐 · 마지막 ' + kstHHMM(META.hbIso) + ' (' + agoShort(age) + ' 전)'; cls = 'off'; }
+  el.textContent = t;
+  el.classList.toggle('on', cls === 'on');
+  el.classList.toggle('off', cls === 'off');
+}
 try { PB.on = localStorage.getItem('ps_lvl3_v1') !== '0'; } catch (e) {}
 const PB_FIELDS = ['spr_c', 'spr_bp', 'imb', 'rb12', 'ra12', 'ratio', 'depth_lv', 'ok', 'at'];
 const pbNum = (f) => (f && f.doubleValue !== undefined) ? Number(f.doubleValue)
@@ -2804,6 +2851,7 @@ async function pbRead() {
         .then((r) => (r.ok ? r.json() : (r.status === 404 ? { none: true } : null))).catch(() => null)
       : (GATE ? GATE.book(sym).then((b) => (b ? { book: b } : null)).catch(() => null) : Promise.resolve(null)))
     : Promise.resolve(null);
+  try { metaRead(); } catch (e) {}
   const got = await Promise.all([pubP, rawP]);
   if (PB.sym !== sym) return;               /* 그사이 탭을 바꿨으면 늦은 응답은 버린다 */
   PB.at = Date.now();
@@ -2930,6 +2978,8 @@ let TGT_RUN = 0;
 function paintTargets() {
   const box = $('tgtlist');
   if (!box) return;
+  try { metaRead(); } catch (e) {}
+  paintCollLine();
   const canRaw = !!S.isAuthed && (S.isOwner || !!S.demo);
   if (!canRaw) {
     box.innerHTML = '<p class="lvl3-note">수집 호가는 들어온 사람만 볼 수 있습니다.</p>';
@@ -2948,12 +2998,17 @@ function paintTargets() {
         + (t.fixed ? '<span class="tgt-badge fix">보유</span>' : '');
       const tb = tgtTable(b);
       const at = (b && b.at) ? kstHHMM(b.at) : '';
-      /* 몇 분대 값인지 — 호가 시각의 분 구간(1분봉 기준). 없으면 — */
+      const bAt = (b && b.at) ? Date.parse(b.at) : 0;
+      const bAge = bAt ? Math.max(0, Date.now() - bAt) : Infinity;
+      const old = !bAt || bAge > STALE_MS;
+      /* 몇 분대 값인지 — 호가 시각의 분 구간(1분봉 기준). 60초 넘게 새 값이 없으면 '이전 값'. */
       const meta = b
-        ? 'HTS 화면 인식 · ' + (at ? at + '분대' : '—') + (tb.hid ? ' · 기준 미만 ' + tb.hid + '칸 숨김' : '')
+        ? (old
+          ? '이전 값 · ' + agoShort(bAge) + ' 전 수신(' + (at || '—') + ') — 지금 값 아님'
+          : 'HTS 화면 인식 · ' + (at ? at + '분대' : '—') + (tb.hid ? ' · 기준 미만 ' + tb.hid + '칸 숨김' : ''))
         : '값 없음 · 수집기 대기';
-      return '<div class="tgt-one"><div><span class="tgt-sym">' + t.sym + '</span>' + badge + '</div>'
-        + '<table class="lvl3-t">' + tb.html + '</table>'
+      return '<div class="tgt-one' + (old && b ? ' oldvals' : '') + '"><div><span class="tgt-sym">' + t.sym + '</span>' + badge + '</div>'
+        + '<table class="lvl3-t' + (old && b ? ' oldvals' : '') + '">' + tb.html + '</table>'
         + '<p class="tgt-meta">' + meta + '</p></div>';
     });
     box.innerHTML = parts.join('');
@@ -2970,13 +3025,16 @@ function paintLvl3() {
   paintPbline();
   /* 상태 — 한 눈에: 초록=1초 갱신, 빨강=지연, 회색=없음 */
   let stTxt = '—', stCls = '';
-  if (PB.pub && PB.pub.at) {
-    const age = Math.max(0, Date.now() - Date.parse(PB.pub.at));
-    if (PB.pub.ok && age < 3000) { stTxt = '1초 갱신'; stCls = 'live'; }
-    else if (age < 60000) { stTxt = '지연 ' + Math.round(age / 1000) + '초'; stCls = 'stale'; }
-    else { stTxt = '멈춤 ' + Math.round(age / 60000) + '분 전'; stCls = 'stale'; }
-  } else if (PB.err) { stTxt = PB.err; stCls = 'stale'; }
+  const symAt = (PB.pub && PB.pub.at) ? Date.parse(PB.pub.at) : 0;
+  const symAge = symAt ? Math.max(0, Date.now() - symAt) : Infinity;
+  const hbAge = META.hb ? Math.max(0, Date.now() - META.hb) : Infinity;
+  if (hbAge > STALE_MS) { stTxt = '수집기 꺼짐'; stCls = 'stale'; }
+  else if (symAge > STALE_MS) { stTxt = '값 멈춤'; stCls = 'stale'; }
+  else if (PB.pub && PB.pub.ok && symAge < 3000) { stTxt = '1초 갱신'; stCls = 'live'; }
+  else if (symAge < STALE_MS) { stTxt = '지연 ' + Math.round(symAge / 1000) + '초'; stCls = 'stale'; }
+  else if (PB.err) { stTxt = PB.err; stCls = 'stale'; }
   else { stTxt = '수집기 꺼짐'; stCls = ''; }
+  paintCollLine();
   if (st) { st.textContent = stTxt; st.classList.toggle('live', stCls === 'live'); st.classList.toggle('stale', stCls === 'stale'); }
 
   if (!tab || !body || !note) return;
@@ -2996,6 +3054,9 @@ function paintLvl3() {
     setText(note, PB.pub ? '원본 5단 없음 · 수집기가 아직 안 보냄' : '원본 5단 없음 · 수집기 꺼짐');
     return;
   }
+  /* 60초 넘게 새 값이 없으면 숫자를 '지금 값'처럼 보여 주지 않는다 — 흐리게 낮추고 '이전 값 · mm:ss' */
+  const oldVals = !symAt || symAge > STALE_MS;
+  tab.classList.toggle('oldvals', oldVals);
   /* 매도 5→1, 매수 1→5. 단이 모자라면 그 줄은 —(0·직전 값으로 채우지 않는다).
      잔량 기준 미만은 숨긴다(빈 칸은 숨기지 않는다 — 2026-12-02 사장님). */
   const rows = [];
@@ -3028,6 +3089,10 @@ function paintLvl3() {
   const srcTxt = r.src === 'api' ? '미래에셋 API' : (r.src === 'hts' ? 'HTS 화면 인식' : (r.src || ''));
   const conf = (r.conf != null) ? ' · 신뢰도 ' + Math.round(r.conf * 100) + '%' : '';
   const atTxt = r.at ? ' · ' + kstHHMM(r.at) : '';
+  if (oldVals) {
+    setText(note, '이전 값 · ' + agoShort(symAge) + ' 전 수신(' + (r.at ? kstHHMM(r.at) : '—') + ') — 지금 값이 아닙니다');
+    return;
+  }
   setText(note, (srcTxt ? srcTxt : '') + conf + atTxt + minBarTxt(k));
 }
 
