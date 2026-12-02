@@ -8,6 +8,11 @@ function numt(v, n) {
   const s = Number(v).toFixed(n === undefined ? 2 : n);
   return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
 }
+function money(v) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  const n = Number(v);
+  return n.toLocaleString('en-US', { minimumFractionDigits: n < 1 ? 4 : 2, maximumFractionDigits: n < 1 ? 4 : 2 });
+}
 function comma(n) {
   if (n === null || n === undefined || !isFinite(n)) return '—';
   return Number(n).toLocaleString('en-US');
@@ -19,7 +24,7 @@ function esc(s) {
 }
 
 export function createRank(opts) {
-  const url = opts.url;
+  let url = opts.url;
   const key = opts.storageKey || 'ps_rank_v1';
   const disclaimer = opts.disclaimer || '';
   const state = { data: null, at: 0, busy: false, err: '', shown: false };
@@ -66,11 +71,11 @@ export function createRank(opts) {
         ${hold}${staleChip}
       </div>
       <div class="rk-l1">
-        <span>현재 Price <b>$${numt(r.price, r.price < 1 ? 4 : 2)}</b></span>
-        <span>자리 Entry <b>$${numt(r.entry, r.entry < 1 ? 4 : 2)}</b></span>
+        <span>현재 Price <b>$${money(r.price)}</b></span>
+        <span>자리 Entry <b>$${money(r.entry)}</b></span>
         <span class="${dcol}">${distTxt}</span>
       </div>
-      <div class="rk-l2">지정가 Limit <b>$${numt(r.limit, r.limit < 1 ? 4 : 2)}</b> · 1차 T1 <b>$${numt(r.t1, r.t1 < 1 ? 4 : 2)}</b> · 2차 T2 <b>$${numt(r.t2, r.t2 < 1 ? 4 : 2)}</b> · 손절 Stop <b>$${numt(r.stop, r.stop < 1 ? 4 : 2)}</b></div>
+      <div class="rk-l2">지정가 Limit <b>$${money(r.limit)}</b> · 1차 T1 <b>$${money(r.t1)}</b> · 2차 T2 <b>$${money(r.t2)}</b> · 손절 Stop <b>$${money(r.stop)}</b></div>
       <div class="rk-l3">${depth}${wall}</div>
       ${r.note ? `<div class="rk-note">${esc(r.note)}</div>` : ''}
     </div>`;
@@ -132,6 +137,7 @@ export function createRank(opts) {
   }
 
   return {
+    setUrl(u) { if (u) url = u; return this; },
     mount() {
       const btn = $('rkrefresh');
       if (btn) btn.addEventListener('click', () => load(true));

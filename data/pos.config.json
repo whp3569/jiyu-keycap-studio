@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-11-30T21:38:00+09:00",
+  "updated_at": "2026-12-02T12:10:00+09:00",
   "note": "비공개 포지션 화면(/pos/)의 공개 설정. 종목 이름·갱신 간격·신호 임계값만 둔다. 기준가·매수단가·수량 같은 값은 여기 쓰지 않는다 — 기준가는 Firestore pospub/{ticker}, 매수단가·수량은 pos/{ticker} 에 있고 운영자 계정으로 로그인해야 읽힌다.",
   "symbol": "BRAI",
   "refresh_sec": 30,
@@ -25,5 +25,10 @@
     "spareProxy": "https://script.google.com/macros/s/AKfycbyEItMAVKBbZF92yDHe_1MvWZr2z4m00Uo2JO0lJnyGDYMI5kT_kIfmEUGNuAn-MiKDIw/exec"
   },
   "live_sec": 1,
-  "note2": "live_sec = 호가 3단(1초 갱신) 간격(초). 1~5. 지표는 누구나, 원본 3단 표는 운영자 로그인에서만 보인다."
+  "note2": "live_sec = 호가 3단(1초 갱신) 간격(초). 1~5. 지표는 누구나, 원본 3단 표는 운영자 로그인에서만 보인다.",
+  "rank": {
+    "note": "순위 탭 — 구글 앱스크립트(같은 창구)가 계산해 둔 결과 창구. 계산식·가중치는 서버(Rank.gs)에만 있고 사이트에는 없다. 5분마다 새로 받는다.",
+    "endpoint": "https://script.google.com/macros/s/AKfycbyW19suznAUXM2UhXwxsrVxER0uRh27rXr6SOLhuDdIOtrelD3qchqOekm0_mlp8eyk/exec?pq=rank",
+    "refresh_sec": 300
+  }
 }

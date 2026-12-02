@@ -954,6 +954,10 @@ function setSel(t, push) {
     if (c && c.price && c.price.proxy && String(c.price.proxy).indexOf('AKfycbzF3') < 0) S.priceProxy = String(c.price.proxy).trim();
     /* 예비 서버가 죽으면 앱스크립트로 조용히 돌아간다(화면에는 그대로 값이 뜬다) */
     if (c && c.price && c.price.fallback) S.priceFallback = String(c.price.fallback).trim();
+    /* 순위 결과 창구 — 설정 파일이 바뀌면 배포 없이 주소만 갈아 끼운다 */
+    if (c && c.rank && c.rank.endpoint && String(c.rank.endpoint).indexOf('script.google.com') >= 0) {
+      RANK.setUrl(String(c.rank.endpoint).trim());
+    }
   } catch (e) {}
   loadManualAll();
   loadLocalPos();
@@ -1054,7 +1058,7 @@ function sortTabs() {
   for (const b of want) box.appendChild(b);       /* 요소를 옮기기만 한다 — 선택·리스너 그대로 */
   ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
-  if (!userPicked) {
+  if (!userPicked && sel !== 'rank') {              /* 순위 탭을 보고 있으면 자동 선택으로 빼앗지 않는다 */
     const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank')[0];
     if (first && sel !== first.dataset.t) {
       sorting = true;
