@@ -1083,7 +1083,7 @@ function setSel(t, push) {
     lotSaveCfg(); paintLots();
   });
   if (location.hash && location.hash.length > 1) userPicked = true;
-  setSel((location.hash || '#brai').slice(1), false);
+  setSel((location.hash || '#rank').slice(1), false);   /* 첫 화면은 순위(2026-12-02 사장님 지시) */
   /* 기준가 직접 입력 — 버튼을 누르거나 엔터로 한 번에 저장한다(2026-12-01 사장님 지시: '한 번에 되게'). */
   on('refsave', 'click', () => { try { saveRef(false); } catch (e) {} });
   on('auto', 'click', () => { try { saveRef(true); } catch (e) {} });
