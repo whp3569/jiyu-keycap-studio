@@ -523,6 +523,10 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .rk-s{font-size:13.5px;font-weight:900;letter-spacing:-.2px}
 .rk-sc{font-size:12.5px;font-weight:900;color:#14181F;font-variant-numeric:tabular-nums;margin-left:auto}
 .rk-sc i{font-style:normal;font-size:9px;font-weight:800;color:#98A2B3;margin-left:1px}
+/* 점수의 '왜' — 2026-12-03. 기본 점수에서 1분봉 모양(이평·기울기·거래량·수렴)만큼 얼마를 더하고 뺐는지 */
+.rk-adj{margin-top:3px;font-size:9px;color:#5A6472;font-weight:700;letter-spacing:-.2px;line-height:1.45;font-variant-numeric:tabular-nums}
+.rk-adj b{color:#14181F;font-weight:900}
+.rk-adj.up{color:var(--up)}.rk-adj.down{color:var(--down)}
 .rk-badge{font-size:8.5px;font-weight:800;border-radius:999px;padding:1px 5px;letter-spacing:-.2px}
 .rk-badge.hold{background:#FEF3C7;color:#92400E}
 .rk-badge.stale{background:#F2F4F7;color:#98A2B3}
@@ -891,9 +895,13 @@ import { DISCLAIMER } from '../assets/ps/legal.js?v=20261201203011';
 import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201203011';
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
-import { createRank } from '../assets/pos/rank.js?v=20261202162000';
+import { createRank } from '../assets/pos/rank.js?v=20261203011500';
 import { createGate } from '../assets/pos/gate.js?v=20261202152000';
-import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203005200';
+import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203011500';
+/* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
+   계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
+   순위에 없는 종목만 화면에서 같은 식으로 잰다. */
+import { shapeOf as scoreShape, adjustOf as scoreAdjust, fromRow as scoreFromRow, lineText as scoreLine } from '../assets/pos/score.js?v=20261203011500';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -2351,11 +2359,15 @@ const qTime = isoMs;
 /* 순위 점수 — 순위 탭과 같은 알고리즘(서버 계산) 값. 새 알고리즘을 만들지 않는다.
    화면에는 '점수'로만 적는다(추천·신호 같은 말 금지). */
 function rankScoreOf(k) {
+  const hit = rankRowOf(k);
+  return (hit && isFinite(Number(hit.score))) ? Number(hit.score) : null;
+}
+/* 순위 줄 하나 — 점수·가감·왜를 함께 읽으려고 줄 자체를 돌려준다 */
+function rankRowOf(k) {
   try {
     const rows = (RANK && RANK.rows) ? RANK.rows() : [];
     const sym = String((T[k] && T[k].sym) || k || '').toUpperCase();
-    const hit = rows.find((r) => String((r && r.sym) || '').toUpperCase() === sym);
-    return (hit && isFinite(Number(hit.score))) ? Number(hit.score) : null;
+    return rows.find((r) => String((r && r.sym) || '').toUpperCase() === sym) || null;
   } catch (e) { return null; }
 }
 function scoreCallText(k) {
@@ -4012,29 +4024,36 @@ function paint() {
     else if (sg.side === 'buy') sig.classList.add('buy');
     $('call').textContent = scoreCallText(k);
     setText($('pct'), '');
+    /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 얼마나 더하고 뺐는지(2026-12-03).
+       순위에 있는 종목은 서버가 계산한 그 값을 그대로 읽고, 없으면 화면에서 같은 식으로 잰다. */
+    const sRow = rankRowOf(k);
+    const sSc = scoreFromRow(sRow);
+    let sLine = '';
+    if (sSc) sLine = scoreLine(sSc.base, sSc.adj, sSc.why, sSc.score);
+    else {
+      const sh0 = scoreShape(stBars(k), { price: (q && q.price) || 0 });
+      sLine = '모양: ' + scoreAdjust(50, sh0).words.join(' · ');
+    }
     setHTML($('why'), '기준가 ' + sgn(sg.d) + '% · 스프레드 ' + num(sg.spread, 1)
-      + '% · 임계값 ' + num(sg.T, 1) + '% → '
-      + '점수 ' + (rankScoreOf(k) == null ? '—' : Math.round(rankScoreOf(k)) + '점')
+      + '% · ' + sLine
       + (sg.side === 'flat' ? ' · 중립 폭(±' + S.sigDead + '점)' : '')
       + (sg.stale ? ' · 호가 낡음' : '')
       + '<button class="qbtn" type="button" aria-label="계산 자세히">?</button>');
     S.lastSig[k] = { dev: sg.dev, side: sg.side, at: Date.now() };
     sigObserve(k, sg);
     const obs = sigStats(k);
-    const gTxt = num(sg.g, 1), fTxt = num(sg.f, 2), cTxt = num(sg.costFrac, 2);
-    setHTML($('calc'), '<div>중간가 ' + num(sg.mid, decOf(sg.mid)) + ' · 기준가 ' + num(ref, decOf(ref))
-      + ' → 괴리 ' + sgn(sg.d) + '% (임계값의 '
-      + num(Math.abs(sg.d) / sg.T, 2) + '배)'
-      + '\n임계값 = ' + num(sg.T0, 1) + '% (스프레드가 커도 안 키움) · 스프레드 ' + num(sg.spread, 1) + '%'
-      + '\n자리 f = min(1, |' + sgn(sg.d) + '%| ÷ ' + num(sg.T0, 1) + '%) = ' + fTxt
-      + '\n감점 = min(0.5, ' + num(sg.spread, 1) + '% ÷ ' + num(sg.T0, 1) + '%) = ' + cTxt
-      + '\n점수 = 상한 ' + num(sg.E, 1) + ' × ' + fTxt + ' × (1 − ' + cTxt + ') = ' + gTxt
-      + (sg.stale ? ' → 호가가 ' + Math.round(sg.ageMin) + '분 낡아 절반' : '')
-      + '\n점수(순위 알고리즘) = ' + (rankScoreOf(k) == null ? '—' : Math.round(rankScoreOf(k)) + '점')
-      + ' · 기준 대비 괴리와 스프레드로 계산'
-      + (sg.dev === 50 ? '\n점수가 중립 폭(±' + S.sigDead + ') 안이라 중립으로 보여요.' : '')
+    setHTML($('calc'), '<div>점수 = 기본 ' + (sSc ? num(sSc.base, 1) : '—') + ' + 모양 가감 '
+      + (sSc ? sgn(sSc.adj) : '—') + ' = ' + (sSc ? Math.round(sSc.score) + '점' : '—')
+      + '\n· 기본 = 순위 점수(자리 거리·스프레드·지지 겹침·손익비·유동성 + 뉴스) — 순위 서버가 5분마다 계산'
+      + '\n· 모양 가감 = 20이평 위치·기울기(5봉) · 거래량 배수 · 고점저점 수렴 · 자료 부족'
+      + (sSc && sSc.why ? '\n  → ' + sSc.why : '')
+      + '\n중간가 ' + num(sg.mid, decOf(sg.mid)) + ' · 기준가 ' + num(ref, decOf(ref))
+      + ' → 괴리 ' + sgn(sg.d) + '% (참고) · 스프레드 ' + num(sg.spread, 1) + '%'
+      + (sRow && sRow.nw ? '\n뉴스 가점 ' + num(sRow.nw, 1) + '점' : '')
+      + (sRow && sRow.hold ? '\n보류 표시: ' + (sRow.note || '자격 기준') : '')
+      + (sg.stale ? '\n호가가 ' + Math.round(sg.ageMin) + '분 낡았습니다' : '')
       + '\n<b class="rule">규칙에 따른 우위 계산 · 과거 성적 아님</b>'
-      + '\n<b class="rule">상한 4점의 근거</b> 2026-11 1분봉 4종목 22거래일 실측 — 이 자리에서 3분 뒤 같은 방향으로 움직인 비율은 매도 +0~3%p, 매수 0(그날 기본값 대비). 기준가 괴리만으로는 큰 확신을 줄 근거가 없어, 상한을 50점에서 4점으로 낮췄어요.'
+      + '\n<b class="rule">모양 가감의 근거</b> 2026-12-03 장에서 확인한 것 — 물량이 안 받쳐 주는 상승은 다시 밀리는 일이 많았고, 20이평 아래에서 기울기가 꺾인 종목은 자리가 가까워도 더 내려갔습니다. 그래서 점수는 자리만이 아니라 지금 어디로 기우는지를 함께 봅니다.'
       + (obs ? '\n이 기기 관측 ' + obs.n + '건 · 3분 뒤 같은 방향 ' + Math.round(obs.hit / obs.n * 100) + '%' : '')
       + '</div>');
     $('calc').classList.toggle('on', S.calcOpen);
@@ -4280,7 +4299,7 @@ import { mount } from '../assets/ps/share.js?v=20261201203011';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261203005200';
+  const BUILD = '20261203011500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

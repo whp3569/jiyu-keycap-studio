@@ -53,6 +53,22 @@ export function createRank(opts) {
     return (d.sessionKo || d.session || '');
   }
 
+  /* 점수의 '왜' 한 줄 — 기본 점수에서 1분봉 모양(이평·기울기·거래량·수렴·자료 부족)을
+     얼마나 더하고 뺐는지. 서버가 계산한 base·adj·adjw 를 그대로 읽는다(2026-12-03).
+     가감이 없으면 줄을 만들지 않는다 — 빈 줄로 목록을 늘리지 않는다. */
+  function adjHtml(r) {
+    const adj = Number(r.adj);
+    const base = Number(r.base);
+    if (!r.adjw || !isFinite(adj) || Math.abs(adj) < 0.5) return '';
+    const cls = adj > 0 ? ' up' : ' down';
+    const head = isFinite(base)
+      ? `<b>기본 ${Math.round(base)}</b> ${adj > 0 ? '+' : '−'}${Math.abs(Math.round(adj))} → <b>${esc(r.score)}</b>`
+      : `<b>${adj > 0 ? '+' : '−'}${Math.abs(Math.round(adj))}</b> → <b>${esc(r.score)}</b>`;
+    /* '→ -9' 꼬리는 위 숫자와 겹치므로 뺀다 */
+    const why = String(r.adjw).replace(/\s*→\s*[+-]?\d+(\.\d+)?\s*$/, '');
+    return `<div class="rk-adj${cls}">${head} · ${esc(why)}</div>`;
+  }
+
   function rowHtml(r) {
     const hold = r.hold ? '<span class="rk-badge hold">보류 Hold</span>' : '';
     const wall = r.wall ? `<span class="rk-wall ${r.wall === '매도 우위' ? 'ask' : 'bid'}">${esc(r.wall)}</span>` : '';
@@ -76,6 +92,7 @@ export function createRank(opts) {
         <span class="rk-sc">${esc(r.score)}<i>점</i></span>
         ${hold}${staleChip}
       </div>
+      ${adjHtml(r)}
       <div class="rk-l1">
         <span>현재 Price <b>$${money(r.price)}</b></span>
         <span>자리 Entry <b>$${money(r.entry)}</b></span>
