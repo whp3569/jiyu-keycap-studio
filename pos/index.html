@@ -835,10 +835,11 @@ function ensureTabVisible() {
   const box = $('tabs');
   const on = box && box.querySelector('button.on');
   if (!box || !on) return;
-  const bl = on.offsetLeft, br = bl + on.offsetWidth;
-  const vl = box.scrollLeft, vr = vl + box.clientWidth;
-  if (bl < vl) box.scrollLeft = Math.max(0, bl - 4);
-  else if (br > vr) box.scrollLeft = br - box.clientWidth + 6;
+  /* offsetLeft 는 스크롤 상자 기준이 아니라 화면 기준에 가까워 첫 탭에서 어긋났다(2026-12-02).
+     화면 좌표끼리 비교해 필요한 만큼만 민다. */
+  const rb = box.getBoundingClientRect(), ro = on.getBoundingClientRect();
+  if (ro.left < rb.left) box.scrollLeft -= (rb.left - ro.left) + 6;
+  else if (ro.right > rb.right) box.scrollLeft += (ro.right - rb.right) + 6;
 }
 function setSel(t, push) {
   sel = (t === 'eng' || t === 'rank' || T[t]) ? t : 'brai';
