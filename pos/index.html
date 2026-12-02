@@ -2796,6 +2796,7 @@ async function metaRead() {
   } catch (e) {}
 }
 /* '2분 10초 전' / '42초 전' */
+function hbOn() { return !!META.hb && (Date.now() - META.hb) <= STALE_MS; }
 function agoShort(ms) {
   if (!isFinite(ms) || ms <= 0) return '—';
   const s = Math.round(ms / 1000);
@@ -2893,7 +2894,7 @@ function paintPbline() {
   const el = $('lvl3pub');
   if (!el) return;
   const p = PB.pub;
-  if (!p) { setText(el, PB.on ? '지표 없음 · 수집기 꺼짐' : ''); return; }
+  if (!p) { setText(el, PB.on ? (hbOn() ? '지표 없음 · 이 종목은 수집 중 아님' : '지표 없음 · 수집기 꺼짐') : ''); return; }
   const bits = [];
   if (p.spr_c != null) bits.push('스프레드 <b>$' + num(p.spr_c, 4) + '</b>' + (p.spr_bp != null ? ' <i>·</i> ' + Math.round(p.spr_bp) + 'bp' : ''));
   if (p.imb != null) bits.push('불균형 <b>' + (p.imb > 0 ? '+' : '') + num(p.imb, 1) + '%</b>');
@@ -3051,7 +3052,8 @@ function paintLvl3() {
   const bid = (r && r.bid && r.bid.length) ? r.bid : [];
   if (!ask.length || !bid.length) {
     tab.classList.add('hide');
-    setText(note, PB.pub ? '원본 5단 없음 · 수집기가 아직 안 보냄' : '원본 5단 없음 · 수집기 꺼짐');
+    setText(note, PB.pub ? '원본 5단 없음 · 수집기가 아직 안 보냄'
+      : (hbOn() ? '원본 5단 없음 · 이 종목은 창이 없음(수집기는 켜져 있음)' : '원본 5단 없음 · 수집기 꺼짐'));
     return;
   }
   /* 60초 넘게 새 값이 없으면 숫자를 '지금 값'처럼 보여 주지 않는다 — 흐리게 낮추고 '이전 값 · mm:ss' */
