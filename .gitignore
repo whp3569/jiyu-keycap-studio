@@ -1,2 +1,7 @@
 _video/
 scratch/
+rank-src/
+rank-config/
+rank-tools/
+rank-prod/
+rank-src.bak-*/

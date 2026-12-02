@@ -23,8 +23,14 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+const SESS_KO = { regular: '정규', pre: '프리', after: '애프터', overnight: '데이' };
+const PHASE_KO = { open: '개장', mid: '중간', close: '마감' };
+const RES_KO = { t1: '1차', t2: '2차', stop: '손절', nofill: '미체결', none: '변동 없음', lost: '기록 없음', pending: '진행 중' };
+const DIR_KO = { U: '상승', D: '하락', F: '무변' };
+
 export function createRank(opts) {
   let url = opts.url;
+  let ledUrl = opts.ledgerUrl || String(opts.url || '').replace('pq=rank', 'pq=rankledger');
   const key = opts.storageKey || 'ps_rank_v1';
   const disclaimer = opts.disclaimer || '';
   const state = { data: null, at: 0, busy: false, err: '', shown: false };
@@ -81,6 +87,72 @@ export function createRank(opts) {
     </div>`;
   }
 
+  /* ── 판정 vs 결과 — 결과 숫자와 표본 수만 그린다(계산식·가중치는 받지 않는다) ── */
+  function ledBit(h, p) {
+    if (!p) return '';
+    if (!p.shown) return `<i class="rk-led-na">${h}분 표본 부족(${p.n})</i>`;
+    return `<span class="rk-led-h">${h}분 <b>${p.dir === null ? '—' : p.dir + '%'}</b> <i>(${p.n})</i></span>`;
+  }
+  function ledSessBlock(title, obj) {
+    if (!obj || !obj.phases) return '';
+    const phases = Object.keys(obj.phases);
+    if (!phases.length) return '';
+    let out = '';
+    phases.forEach((ph) => {
+      const o = obj.phases[ph];
+      if (!o || !o.P) return;
+      const has = Object.keys(o.P).some((h) => o.P[h] && o.P[h].n);
+      if (!has) return;
+      const conf = Object.keys(o.P).some((h) => o.P[h] && o.P[h].conf);
+      const bits = ['1', '3', '5'].map((h) => ledBit(h, o.P[h])).filter(Boolean).join(' · ');
+      out += `<div class="rk-led-line"><span class="rk-led-tag">${esc(title)}${ph === title ? '' : ' · ' + esc(PHASE_KO[ph] || ph)}</span>${bits}`
+        + `<span class="rk-led-flag ${conf ? 'ok' : ''}">${conf ? '방향이 보인다' : '참고용'}</span></div>`;
+    });
+    return out;
+  }
+  function ledHtml(j) {
+    if (!j || !j.ok) return '';
+    const all = j.all || {};
+    const today = j.today || {};
+    let rows = '';
+    (j.rows || []).slice(0, 12).forEach((r) => {
+      const res = r.k === 'D'
+        ? (RES_KO[r.res] || '진행 중')
+        : ['r1', 'r3', 'r5'].map((k, i) => (r[k] ? `<i>${[1, 3, 5][i]}분 ${DIR_KO[String(r[k]).split(':')[0]] || '—'}</i>` : '')).filter(Boolean).join(' ');
+      rows += `<tr><td>${esc(r.at || '')}</td><td><b>${esc(r.sym)}</b></td>`
+        + `<td>${esc((SESS_KO[r.sess] || r.sess || '') + (r.ph && r.ph !== r.sess ? ' ' + (PHASE_KO[r.ph] || r.ph) : ''))}</td>`
+        + `<td>${esc(r.sc)}</td><td>${r.wall ? esc(r.wall) : '—'}</td><td>${res || '—'}</td></tr>`;
+    });
+    let dline = '';
+    const d = (all.bySess && all.bySess.regular && all.bySess.regular.phases) || {};
+    Object.keys(d).forEach((ph) => {
+      const o = d[ph];
+      if (!o || !o.D || !o.D.samples) return;
+      dline += `<div class="rk-led-line"><span class="rk-led-tag">하루 판정 · ${esc(PHASE_KO[ph] || ph)}</span>`
+        + (o.D.shown
+          ? `<span class="rk-led-h">1차 <b>${o.D.t1}%</b></span><span class="rk-led-h">2차 <b>${o.D.t2}%</b></span><span class="rk-led-h">손절 <b>${o.D.stop}%</b></span><i>(${o.D.n})</i>`
+          : `<i class="rk-led-na">표본 부족(${o.D.n})</i>`)
+        + `</div>`;
+    });
+    const order = ['regular', 'pre', 'after', 'overnight'];
+    let sessHtml = '';
+    order.forEach((k) => { sessHtml += ledSessBlock(SESS_KO[k] || k, (all.bySess || {})[k]); });
+    return `<h3 class="rk-led-h3">판정 vs 결과 <i>일치율 · 표본</i></h3>`
+      + (sessHtml || '<p class="rk-led-empty">아직 쌓인 기록이 없어요.</p>')
+      + dline
+      + (rows ? `<table class="rk-led-t"><thead><tr><th>시각</th><th>종목</th><th>세션</th><th>점수</th><th>호가</th><th>결과</th></tr></thead><tbody>${rows}</tbody></table>` : '')
+      + `<p class="rk-led-foot">누적 기록 ${j.days || 0}거래일 · 기준 ${esc(j.at || '')} · 표본 20건 미만이면 숫자를 내지 않습니다. 세션·구간별 표본 300건과 일치율 55%를 넘고 3세션 이상 쌓이기 전에는 참고용입니다.</p>`;
+  }
+  async function loadLedger() {
+    if (!ledUrl) return;
+    try {
+      const r = await fetch(ledUrl + '&_=' + Date.now(), { cache: 'no-store' });
+      const j = await r.json();
+      const box = $('rkled');
+      if (box && j && j.ok) box.innerHTML = ledHtml(j);
+    } catch (e) { }
+  }
+
   function paint() {
     const box = $('rkrows');
     if (!box) return;
@@ -106,6 +178,7 @@ export function createRank(opts) {
     }
     const leg = $('rklegal');
     if (leg && disclaimer) leg.textContent = disclaimer;
+    loadLedger();
   }
 
   async function load(force) {
@@ -149,6 +222,7 @@ export function createRank(opts) {
       const cached = readLocal();
       if (cached) { state.data = cached; paint(); }
       else load(false);
+      loadLedger();
       if (timer) clearInterval(timer);
       timer = setInterval(() => { if (state.shown) load(false); }, 300000);
       return this;

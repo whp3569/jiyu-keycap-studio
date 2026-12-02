@@ -521,6 +521,22 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .rk-empty{font-size:11px;color:#98A2B3;text-align:center;padding:18px 0;font-weight:700}
 .rk-err{font-size:9.5px;color:#B42318;font-weight:700;margin:6px 0 0;letter-spacing:-.2px}
 .rk-legal{font-size:8.5px;color:#B0B7C1;line-height:1.45;margin:9px 0 0;text-align:center;letter-spacing:-.2px}
+.rk-led{margin:14px 0 0;padding:11px 12px;border:1px solid #E6E9EE;border-radius:12px;background:#FBFCFD}
+.rk-led-h3{margin:0 0 7px;font-size:12px;font-weight:800;color:#1F2937;letter-spacing:-.3px}
+.rk-led-h3 i{font-style:normal;font-weight:600;font-size:9px;color:#98A2B3;margin-left:5px}
+.rk-led-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed #EEF1F5;font-size:10px;color:#374151}
+.rk-led-line:first-of-type{border-top:0}
+.rk-led-tag{font-weight:700;color:#111827;min-width:74px}
+.rk-led-h{color:#4B5563}.rk-led-h b{color:#111827;font-weight:800}.rk-led-h i{font-style:normal;color:#98A2B3}
+.rk-led-na{font-style:normal;color:#98A2B3;font-size:9.5px}
+.rk-led-flag{margin-left:auto;font-size:8.5px;font-weight:700;color:#9CA3AF;border:1px solid #E5E7EB;border-radius:999px;padding:1px 6px}
+.rk-led-flag.ok{color:#065F46;border-color:#A7F3D0;background:#ECFDF5}
+.rk-led-empty{font-size:10px;color:#98A2B3;margin:4px 0}
+.rk-led-t{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:9.5px}
+.rk-led-t th{text-align:left;color:#98A2B3;font-weight:600;padding:3px 4px;border-bottom:1px solid #EEF1F5}
+.rk-led-t td{padding:3px 4px;border-bottom:1px solid #F4F6F8;color:#374151}
+.rk-led-t td i{font-style:normal;color:#6B7280;margin-right:4px}
+.rk-led-foot{margin:7px 0 0;font-size:8.5px;color:#B0B7C1;line-height:1.45;letter-spacing:-.2px}
 /* 교육용 배치 캡처 (2026-12-02) — '교육용 데모'가 켜져 있고 들어온 사람에게만 보인다 */
 .rk-shot{margin:0 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .rk-shot a{display:block}
@@ -799,6 +815,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         <figcaption>카이로스 화면 배치 예시 · 위에서부터 순위 1·2·3위 차트</figcaption>
       </figure>
       <div class="rk-rows" id="rkrows"></div>
+      <div class="rk-led" id="rkled"></div>
       <p class="rk-err hide" id="rkerr"></p>
       <p class="rk-legal" id="rklegal"></p>
     </section>
@@ -833,7 +850,7 @@ import { DISCLAIMER } from '../assets/ps/legal.js?v=20261201203011';
 import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201203011';
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
-import { createRank } from '../assets/pos/rank.js?v=20261202122100';
+import { createRank } from '../assets/pos/rank.js?v=20261202162000';
 import { createGate } from '../assets/pos/gate.js?v=20261202152000';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
