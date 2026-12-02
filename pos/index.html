@@ -2780,7 +2780,7 @@ async function loadBook() {
    나머지 시세(30초 tick)와 따로 돌린다 — 1초마다 프록시를 부르면 넷리파이 무료 한도를 넘긴다. */
 const PB = { on: true, pub: null, raw: null, at: 0, html: '', timer: null, sym: '', err: '', miss: 0, tryAt: 0 };
 /* 수집기 심박(2026-12-02) — posbook_pub/META {hb, syms}. 60초 넘게 멈추면 '이전 값'으로 낮춰 보여 준다. */
-const META = { hb: 0, hbIso: '', syms: '', tryAt: 0 };
+const META = { hb: 0, hbIso: '', syms: '', tryAt: 0, skew: null };
 const STALE_MS = 60000;
 async function metaRead() {
   if (Date.now() - META.tryAt < 5000) return;
@@ -2792,11 +2792,16 @@ async function metaRead() {
     const f = j.fields || {};
     META.hbIso = (f.hb && f.hb.stringValue) || '';
     META.hb = Date.parse(META.hbIso) || 0;
+    /* PC 시계와 이 화면의 시계가 다를 수 있다 — 첫 심박에서 차이를 한 번 재 두고 나이 계산에 쓴다. */
+    if (META.skew === null && META.hb) META.skew = Date.now() - META.hb;
     META.syms = (f.syms && f.syms.stringValue) || '';
   } catch (e) {}
 }
 /* '2분 10초 전' / '42초 전' */
-function hbOn() { return !!META.hb && (Date.now() - META.hb) <= STALE_MS; }
+/* 수집기 시계 기준 경과 시간(ms) — 시계 차이를 빼고 잰다 */
+function hbAge() { return META.hb ? Math.max(0, Date.now() - (META.skew || 0) - META.hb) : Infinity; }
+function ageOf(iso) { const t = Date.parse(iso || ''); return t ? Math.max(0, Date.now() - (META.skew || 0) - t) : Infinity; }
+function hbOn() { return hbAge() <= STALE_MS; }
 function agoShort(ms) {
   if (!isFinite(ms) || ms <= 0) return '—';
   const s = Math.round(ms / 1000);
@@ -2808,7 +2813,7 @@ function agoShort(ms) {
 function paintCollLine() {
   const el = $('collline');
   if (!el) return;
-  const age = META.hb ? Date.now() - META.hb : Infinity;
+  const age = hbAge();
   let t = '', cls = '';
   if (!META.hb) { t = '수집기 상태 모름 · 아직 심박 없음'; }
   else if (age <= STALE_MS) {
@@ -3000,7 +3005,7 @@ function paintTargets() {
       const tb = tgtTable(b);
       const at = (b && b.at) ? kstHHMM(b.at) : '';
       const bAt = (b && b.at) ? Date.parse(b.at) : 0;
-      const bAge = bAt ? Math.max(0, Date.now() - bAt) : Infinity;
+      const bAge = ageOf(b && b.at);
       const old = !bAt || bAge > STALE_MS;
       /* 몇 분대 값인지 — 호가 시각의 분 구간(1분봉 기준). 60초 넘게 새 값이 없으면 '이전 값'. */
       const meta = b
@@ -3027,9 +3032,9 @@ function paintLvl3() {
   /* 상태 — 한 눈에: 초록=1초 갱신, 빨강=지연, 회색=없음 */
   let stTxt = '—', stCls = '';
   const symAt = (PB.pub && PB.pub.at) ? Date.parse(PB.pub.at) : 0;
-  const symAge = symAt ? Math.max(0, Date.now() - symAt) : Infinity;
-  const hbAge = META.hb ? Math.max(0, Date.now() - META.hb) : Infinity;
-  if (hbAge > STALE_MS) { stTxt = '수집기 꺼짐'; stCls = 'stale'; }
+  const symAge = ageOf(PB.pub && PB.pub.at);
+  const hbA = hbAge();
+  if (hbA > STALE_MS) { stTxt = '수집기 꺼짐'; stCls = 'stale'; }
   else if (symAge > STALE_MS) { stTxt = '값 멈춤'; stCls = 'stale'; }
   else if (PB.pub && PB.pub.ok && symAge < 3000) { stTxt = '1초 갱신'; stCls = 'live'; }
   else if (symAge < STALE_MS) { stTxt = '지연 ' + Math.round(symAge / 1000) + '초'; stCls = 'stale'; }
