@@ -2792,8 +2792,9 @@ async function metaRead() {
     const f = j.fields || {};
     META.hbIso = (f.hb && f.hb.stringValue) || '';
     META.hb = Date.parse(META.hbIso) || 0;
-    /* PC 시계와 이 화면의 시계가 다를 수 있다 — 첫 심박에서 차이를 한 번 재 두고 나이 계산에 쓴다. */
-    if (META.skew === null && META.hb) META.skew = Date.now() - META.hb;
+    /* PC 시계가 이 화면보다 앞서 있으면(앞선 시각 = 음수 나이) 그 차이만큼만 보정한다.
+       양수 나이는 그대로 쓴다 — 페이지를 열자마자 '꺼짐'을 바로 알아보기 위해서다. */
+    if (META.skew === null && META.hb) { const raw = Date.now() - META.hb; META.skew = raw < 0 ? raw : 0; }
     META.syms = (f.syms && f.syms.stringValue) || '';
   } catch (e) {}
 }
