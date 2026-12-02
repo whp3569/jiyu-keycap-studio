@@ -112,7 +112,7 @@ export function createRank(opts) {
     if (btn) btn.classList.add('busy');
     try {
       const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
-      const to = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) { } }, 12000);
+      const to = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) { } }, 20000);
       const r = await fetch(url + (force ? '&_=' + Date.now() : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
       clearTimeout(to);
       const j = await r.json();
