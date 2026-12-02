@@ -91,7 +91,10 @@ export function createRank(opts) {
     }
     const meta = $('rkmeta');
     if (meta) {
-      meta.textContent = `기준 ${d.at || '—'} · ${sessionLabel(d)} · 후보 ${d.count || 0}종목`;
+      /* 화면 왼쪽부터 1·2·3위 — 창은 사장님이 직접 놓으므로 '어느 자리에 어느 종목'만 적는다 */
+      const top3 = (d.rows || []).slice(0, 3).map((r) => r.r + '위 ' + r.sym).join(' · ');
+      meta.textContent = `기준 ${d.at || '—'} · ${sessionLabel(d)} · 후보 ${d.count || 0}종목`
+        + (top3 ? ` · 화면 왼쪽부터 ${top3}` : '');
       meta.classList.toggle('old', !!state.err);
     }
     box.innerHTML = (d.rows || []).map(rowHtml).join('') ||
@@ -138,6 +141,8 @@ export function createRank(opts) {
 
   return {
     setUrl(u) { if (u) url = u; return this; },
+    /* 순위 줄 — 다른 화면(수집 대상 목록·점수)이 같은 값을 쓴다. 없으면 빈 배열. */
+    rows() { return (state.data && state.data.rows) ? state.data.rows : []; },
     mount() {
       const btn = $('rkrefresh');
       if (btn) btn.addEventListener('click', () => load(true));
