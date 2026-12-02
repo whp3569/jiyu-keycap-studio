@@ -2894,6 +2894,8 @@ function startPb() {
   PB.timer = setInterval(() => { try { pbRead(); } catch (e) {} }, Math.max(1, Math.min(5, Number(S.pbSec) || 1)) * 1000);
 }
 function stopPb() { if (PB.timer) { clearInterval(PB.timer); PB.timer = null; } PB.pub = null; PB.raw = null; }
+/* 상태 줄은 호가 조회와 따로 5초마다 다시 그린다 — 60초가 지나면 '수집기 꺼짐'/'이전 값'이 반드시 바뀐다. */
+setInterval(() => { try { metaRead(); paintCollLine(); paintLvl3(); } catch (e) {} }, 5000);
 /* 지표 한 줄 — 가린 값만 쓴다. 잔량 합계·가격 원본은 여기 오지 않는다(공개 금지). */
 function paintPbline() {
   const el = $('lvl3pub');
