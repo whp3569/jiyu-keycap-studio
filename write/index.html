@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF4EA">
+<title>함께 쓰기 · 레시피아티스트</title>
+<meta name="description" content="레시피아티스트에 글을 쓰고 싶은 분을 기다립니다. 자취 요리·생활 팁·경비와 돈 관리 — 직접 겪은 이야기를 1인칭으로. 주제를 확인한 뒤에 올립니다.">
+<link rel="canonical" href="https://pariskr.netlify.app/write/">
+<meta property="og:title" content="함께 쓰기 · 레시피아티스트">
+<meta property="og:description" content="글, 들고 오세요. 자취 요리·살림·생활 팁·경비 — 겪은 이야기를 보내 주시면 함께 다듬어 올립니다.">
+<meta property="og:image" content="https://pariskr.netlify.app/og.png">
+<meta property="og:url" content="https://pariskr.netlify.app/write/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/dark.css">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--cream:#FBF4EA;--paper:#FFFDF8;--rose:#B4577A;--rose-d:#8F4162;--blush:#F3DDE4;--ink:#33242C;--ink2:#4A3A44;
+  --dim:#7A6470;--line:rgba(180,87,122,.18);--line2:rgba(180,87,122,.30);
+  --font-d:"Jua",-apple-system,sans-serif;
+  --font-b:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font-b);font-size:15.5px;line-height:1.8;letter-spacing:-.2px;word-break:keep-all;
+  background-image:radial-gradient(760px 460px at 88% -8%, rgba(255,236,214,.75), transparent 62%)}
+a{color:var(--rose-d)}
+h1,h2,h3{margin:0;font-family:inherit;font-weight:800;letter-spacing:-.5px;line-height:1.3}
+p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 20px}
+.top{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px;gap:12px;padding:12px 0;font-size:12px;border-bottom:1px solid var(--line)}
+.top a{font-weight:800;text-decoration:none}
+.top nav{margin-left:auto;display:flex;gap:12px;color:var(--dim);flex-wrap:wrap}
+.top nav a{font-weight:700;color:var(--dim)}
+@media (max-width:700px){
+  .top nav{margin-left:0;width:100%;gap:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{flex:none;padding:5px 0;margin-right:14px}
+  .top nav a:last-child{margin-right:0}
+}
+.hero{padding:24px 0 2px}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--rose-d)}
+h1{font-size:34px;margin:10px 0 10px;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--rose-d)}
+.lead{font-size:14.5px;color:var(--ink2);max-width:46ch}
+.lead b{color:var(--rose-d)}
+.dest{margin-top:14px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;
+  background:#fff;border:1px solid var(--line2);font-size:12px;font-weight:800;color:var(--ink2);text-decoration:none}
+.dest span{font-weight:600;color:var(--dim)}
+section{margin-top:26px}
+h2{font-size:18px;margin-bottom:8px}
+h2 small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--rose);margin-bottom:4px}
+.body{font-size:14.5px;color:var(--ink2)}
+.picks{display:grid;gap:8px;margin-top:12px}
+.pick{display:flex;gap:11px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pick .n{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(180,87,122,.09);
+  color:var(--rose-d);font-size:11.5px;font-weight:800;margin-top:2px}
+.pick b{display:block;font-size:14px;font-weight:800;letter-spacing:-.3px}
+.pick p{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.65}
+.nope{margin-top:12px;background:#FFF7F2;border:1px dashed var(--line2);border-radius:14px;padding:13px 15px}
+.nope b{color:var(--rose-d)}
+.nope p{font-size:13.5px;color:var(--ink2)}
+.nope ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.9}
+.why{margin-top:10px;font-size:13.5px;color:var(--ink2);border-left:2px solid var(--blush);padding-left:12px}
+ul.give{margin:10px 0 0;padding:0;list-style:none}
+ul.give li{position:relative;padding-left:22px;margin-bottom:8px;font-size:14px;color:var(--ink2)}
+ul.give li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+ul.give li b{color:var(--ink);font-weight:800}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px;
+  box-shadow:0 1px 2px rgba(80,40,55,.05),0 18px 34px -34px rgba(80,40,55,.8)}
+.fld{display:block;margin-bottom:11px}
+.fld span{display:block;font-size:11.5px;font-weight:800;color:#6B5A76;margin-bottom:5px}
+.fld span i{font-style:normal;color:var(--rose);font-weight:800;margin-left:3px}
+.fld span em{font-style:normal;color:var(--dim);font-weight:600;margin-left:4px;font-size:10.5px}
+.fld input,.fld textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:#FFFDF8;
+  padding:11px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{outline:2px solid rgba(180,87,122,.35);outline-offset:1px}
+.fld textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 18px;border-radius:12px;
+  font:inherit;font-size:14px;font-weight:800;background:#fff;border:1px solid var(--line2);color:var(--ink2);cursor:pointer}
+.btn.primary{background:linear-gradient(160deg,#C56687,#8F4162);color:#fff;border-color:transparent;width:100%;margin-top:4px}
+.btn.ghost{width:100%;margin-top:8px;font-size:13px}
+.btn:active{transform:translateY(1px)}
+.msg{font-size:12px;color:#B4364A;margin-top:8px;min-height:18px}
+.mailhint{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.65}
+.mailhint b{color:var(--ink2)}
+.sent{display:none;margin-top:12px;background:#F6FBF7;border:1px solid rgba(47,156,119,.35);border-radius:12px;padding:12px 14px}
+.sent.on{display:block}
+.sent b{display:block;font-size:13.5px;color:#1F6F55}
+.sent p{font-size:12.5px;color:var(--ink2);margin-top:4px;line-height:1.7}
+.sent .addr{display:inline-block;margin-top:6px;font-weight:800;color:var(--rose-d);word-break:break-all}
+.privacy-line{font-size:11px;color:var(--dim);line-height:1.7;margin-top:12px;padding-left:2px}
+.foot{margin:30px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dim)}
+.foot a{font-weight:700}
+@media (max-width:520px){h1{font-size:29px}.lead{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="../cafe/">‹ 파리 홈</a>
+    <nav>
+      <a href="../taste/">레시피 화면</a>
+      <a href="https://blog.naver.com/hyunwookpark99" target="_blank" rel="noopener">네이버 블로그</a>
+      <a href="https://recipeartist.tistory.com" target="_blank" rel="noopener">티스토리</a>
+      <a href="../links/">전체 메뉴</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="kick">RECIPE ARTIST · 함께 쓰기</div>
+    <h1>글, <em>들고 오세요</em>.</h1>
+    <p class="lead">레시피아티스트에 글을 쓰고 싶은 분을 기다립니다. <b>내가 겪은 일을 내 말로 쓴 글</b>이면 됩니다. 잘 쓴 글보다, 직접 겪은 글이 낫습니다.</p>
+    <a class="dest" href="mailto:whp3569@gmail.com"><span>보내는 곳</span> whp3569@gmail.com</a>
+  </header>
+
+  <section aria-labelledby="what">
+    <h2 id="what"><small>WHAT WE READ</small>이런 이야기를 찾습니다</h2>
+    <p class="body">블로그에서 다루는 세 갈래 안에서만 받습니다. 이 셋을 벗어난 글은 아쉽지만 받지 않습니다 — 결이 섞이면 읽는 사람이 헷갈리니까요.</p>
+    <div class="picks">
+      <div class="pick"><span class="n">01</span><div><b>자취 요리</b><p>한 그릇으로 끝내는 저녁, 냉장고에 남은 것 정리, 장보기와 손질.</p></div></div>
+      <div class="pick"><span class="n">02</span><div><b>생활 팁 · 살림</b><p>청소, 수납, 빨래, 계절이 바뀔 때 해 두는 일.</p></div></div>
+      <div class="pick"><span class="n">03</span><div><b>경비 · 돈 관리</b><p>고정비 줄이기, 생활비 기록, 구독 정리처럼 매달 반복되는 돈.</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="no">
+    <h2 id="no"><small>WHAT WE PASS</small>이런 글은 받지 않습니다</h2>
+    <div class="nope">
+      <p><b>읽는 사람이 겪어 본 이야기여야 합니다.</b> 아래 세 가지는 받지 않고, 보내 주셔도 답장으로 그 이유를 적어 드립니다.</p>
+      <ul>
+        <li>AI로 찍어낸 글</li>
+        <li>남의 글을 옮기거나 요약만 한 글</li>
+        <li>광고·제휴가 목적인 글</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="give">
+    <h2 id="give"><small>HOW IT WORKS</small>쓰는 분께</h2>
+    <ul class="give">
+      <li><b>필명을 써도 됩니다.</b> 실명을 밝히지 않아도 되고, 글 아래에 걸 이름만 정해 주세요.</li>
+      <li><b>주제와 방향은 함께 정합니다.</b> 처음부터 완성된 원고가 아니어도 됩니다. 어떤 이야기를 하고 싶은지 두어 줄이면 충분합니다.</li>
+      <li><b>원고는 확인한 뒤에 올립니다.</b> 제가 먼저 읽고, 사실과 표현을 같이 다듬은 다음 발행합니다.</li>
+      <li><b>올라가면 이름을 남깁니다.</b> 글 아래에 필명(또는 실명) 한 줄과 블로그·노션 같은 링크를 답니다.</li>
+      <li><b>원고료와 조건은 방향을 정할 때 이야기합니다.</b> 어떤 글인지 먼저 보고, 그 자리에서 서로 정합니다.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="send">
+    <h2 id="send"><small>SEND</small>보내기</h2>
+    <p class="body">아래에 적고 버튼을 누르면 메일 앱이 열립니다. 적은 내용이 그대로 채워지니 확인하고 보내 주세요. 메일 앱이 안 열리면 내용을 복사해 <b>whp3569@gmail.com</b>으로 보내 주셔도 됩니다.</p>
+
+    <form class="card" id="form" novalidate>
+      <label class="fld"><span>이름 또는 필명<i>*</i></span>
+        <input id="fName" maxlength="40" placeholder="글 아래에 걸 이름" autocomplete="name"></label>
+      <label class="fld"><span>연락 이메일<i>*</i><em>답장은 이 주소로만 드립니다</em></span>
+        <input id="fMail" type="email" maxlength="60" placeholder="name@example.com" autocomplete="email" inputmode="email"></label>
+      <label class="fld"><span>쓰고 싶은 주제<i>*</i><em>1~2줄</em></span>
+        <textarea id="fTopic" maxlength="300" placeholder="예: 자취방 냉장고를 반으로 줄인 이야기. 버린 것과 끝까지 쓴 것."></textarea></label>
+      <label class="fld"><span>샘플 글 링크<em>없으면 비워 두세요</em></span>
+        <input id="fLink" maxlength="200" placeholder="블로그·노션 주소" inputmode="url"></label>
+
+      <button class="btn primary" id="fSend" type="submit">메일로 보내기</button>
+      <button class="btn ghost" id="fCopy" type="button">내용 복사</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+      <div class="sent" id="sent">
+        <b>메일 앱이 열렸으면 그대로 보내 주세요.</b>
+        <p>아무 일도 안 일어났다면 아래 주소로 보내 주시면 됩니다.<br><span class="addr">whp3569@gmail.com</span></p>
+        <p>보내 주신 메일은 대표가 직접 읽고 답장을 드립니다.</p>
+      </div>
+
+      <p class="privacy-line">적어 주신 이메일은 답장에만 씁니다. 답장이 끝난 뒤 6개월이 지나면 지웁니다. 이름·이메일·주제 말고 다른 정보는 받지 않습니다. 원치 않으시면 그 자리에서 삭제를 요청하실 수 있습니다.</p>
+    </form>
+  </section>
+
+  <div class="foot">
+    <span>© 2026 파리(PARIS) 목동점</span>
+    <a href="../cafe/">홈</a>
+    <a href="../taste/">오늘 뭐 먹지</a>
+    <a href="../privacy/">개인정보처리방침</a>
+  </div>
+</div>
+
+<script src="../assets/paris-track.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TO = 'whp3569@gmail.com';
+
+  function val(id) { return ($(id).value || '').trim(); }
+
+  function check() {
+    var name = val('fName'), mail = val('fMail'), topic = val('fTopic');
+    if (name.length < 1) { $('msg').textContent = '글 아래에 걸 이름(또는 필명)을 적어 주세요.'; $('fName').focus(); return null; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { $('msg').textContent = '답장받을 이메일 주소를 확인해 주세요.'; $('fMail').focus(); return null; }
+    if (topic.length < 5) { $('msg').textContent = '어떤 이야기를 하고 싶은지 두어 줄만 적어 주세요.'; $('fTopic').focus(); return null; }
+    $('msg').textContent = '';
+    return { name: name, mail: mail, topic: topic, link: val('fLink') };
+  }
+
+  function subject(d) {
+    var t = d.topic.split('\n')[0];
+    if (t.length > 24) t = t.slice(0, 24) + '…';
+    return '[함께 쓰기] ' + d.name + ' — ' + t;
+  }
+
+  function body(d) {
+    var now = new Date();
+    var day = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    return [
+      '함께 쓰기 신청',
+      '',
+      '이름/필명: ' + d.name,
+      '연락 이메일: ' + d.mail,
+      '쓰고 싶은 주제:',
+      d.topic,
+      '샘플 글: ' + (d.link || '-'),
+      '보낸 날: ' + day,
+      '',
+      '— 레시피아티스트 함께 쓰기 페이지에서 보냄'
+    ].join('\n');
+  }
+
+  function plain(d) {
+    return '받는 곳: ' + TO + '\n제목: ' + subject(d) + '\n\n' + body(d);
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = check();
+    if (!d) return;
+    var href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject(d)) + '&body=' + encodeURIComponent(body(d));
+    $('sent').classList.add('on');
+    try { if (window.ParisTrack) ParisTrack.track('write_apply', { page: '/write/' }); } catch (e1) {}
+    try { window.location.href = href; } catch (e2) {}
+  });
+
+  $('fCopy').addEventListener('click', function () {
+    var d = check();
+    if (!d) return;
+    var text = plain(d), ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e3) {}
+    $('sent').classList.add('on');
+    $('fCopy').textContent = ok ? '복사했어요 — 메일에 붙여 넣으세요' : '길게 눌러 복사해 주세요';
+    $('msg').textContent = ok ? '' : '복사가 안 되면 화면의 주소로 직접 보내 주세요.';
+  });
+})();
+</script>
+<div data-site-footer style="margin-top:18px;padding:0 18px 30px;font-size:11px;color:#7A6470;line-height:1.7;max-width:720px;margin-left:auto;margin-right:auto"></div>
+<script src="../assets/site-footer.js"></script>
+<script src="../assets/page-guard.js" defer></script>
+</body>
+</html>
