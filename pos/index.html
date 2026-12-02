@@ -802,7 +802,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
            안 붙이면 그림을 받지도 않는다(인증 안 된 방문자에게 먼저 받아 두지 않는다). -->
       <figure id="rkshot" class="rk-shot hide">
         <a href="../assets/pos/layout-shot.jpg" target="_blank" rel="noopener"><img data-src="../assets/pos/layout-shot.jpg" alt="카이로스 화면 배치 예시" loading="lazy" decoding="async"></a>
-        <figcaption><span>카이로스 화면 배치 예시 · 위에서부터 순위 1·2·3위 차트</span><button id="rkshotrf" class="rk-shot-rf" type="button" aria-label="화면 새로고침" title="화면 새로고침"><img src="../assets/mark-hp-200.jpg" alt="" width="34" height="34"><i class="spin-ico" aria-hidden="true">↻</i></button></figcaption>
+        <figcaption><span>카이로스 화면 배치 예시 · 위에서부터 순위 1·2·3위 차트</span><button id="rkshotrf" class="rk-shot-rf" type="button" aria-label="새로고침" title="새로고침"><img src="../assets/mark-hp-200.jpg" alt="" width="34" height="34"><i class="spin-ico" aria-hidden="true">↻</i></button></figcaption>
       </figure>
       <div class="rk-rows" id="rkrows"></div>
       <p class="rk-err hide" id="rkerr"></p>
@@ -3639,7 +3639,14 @@ function reloadShot() {
 
 document.addEventListener('DOMContentLoaded', function () {
   const b = $('rkshotrf');
-  if (b) b.addEventListener('click', reloadShot);
+  if (b) b.addEventListener('click', function () {
+    if (b.classList.contains('busy')) return;
+    b.classList.add('busy');
+    /* 사이트 전체 새로고침 — 다른 탭의 얼굴 새로고침과 같은 동작(캐시 무시하고 시세·값 전부 새로) */
+    try { hardRefresh(); } catch (e) {}
+    reloadShot();   /* 캡처 그림도 새 주소로 다시 받는다(서버에 새 캡처가 올라왔을 때) */
+    setTimeout(function () { b.classList.remove('busy'); }, 1200);
+  });
   const r = $('rkrefresh');
   if (r) r.addEventListener('click', reloadShot);
 });
