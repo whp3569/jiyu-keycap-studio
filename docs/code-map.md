@@ -25,6 +25,7 @@
 | `assets/paris-core.js` | `data/*.json` 설정 읽기 + 포인트·레벨 폴백 | 2쪽(feedback·status)만 — 나머지는 각자 구현 |
 | `assets/ps/core.js` · `assets/ps/share.js` | **새 표준(2026-12-01)** — 공통(서식·JSON 받기·DOM 쓰기·프레임 합치기) · 공유 버튼을 만들어 화면에 끼우는 `mount` | pos (다른 페이지로 옮겨 가는 중) |
 | `assets/pos/levels.js` · `signal.js` · `pubdocs.js` | 현황판 계산 — 자리(뚫을·지킬) · 매수/매도 우위 점수 · Firestore 공개 문서 묶어 읽기(`:batchGet`) | pos |
+| `assets/pos/statecolor.js` | 현황판 색 상태 — 1분봉만으로 상승 우위·중립·약화·하락 우위 판정(화면 밖 계산·DOM 모름, 2026-12-03) | pos |
 | `assets/sfx.js` · `piano-voice.js` · `audio-unlock.js` | 소리(WebAudio 합성, 음원 파일 없음) | 2~4쪽 |
 | `viewswitch.js` | PC↔모바일 전환 스위치, `window.ViewSwitch` | 15쪽 |
 

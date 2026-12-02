@@ -98,6 +98,29 @@ main{width:100%;max-width:430px;padding:10px 16px calc(14px + env(safe-area-inse
 .pbline.hit{color:#14181F}
 .pbline.hit b{color:#1D4ED8}
 .pbline.hide{display:none}
+/* 색 상태 — 카드 바로 아래 한 줄(2026-12-03). 색은 왼쪽 점에만, 글자는 늘 같은 색 규칙.
+   상승 우위=초록 · 중립=회색 · 약화=주황 · 하락 우위=빨강. 값이 없으면 '자료 적음'(회색). */
+.strow{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:6px 12px;min-height:40px;
+  border:1px solid var(--line);border-radius:12px;background:#FAFBFC;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease}
+.strow:active{transform:scale(.99)}
+.stdot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#C3CBD7}
+.stword{flex:0 0 auto;font-size:14px;font-weight:800;letter-spacing:-.3px;color:#6B7583;white-space:nowrap}
+.stsub{flex:1 1 auto;min-width:0;font-size:11px;font-weight:600;color:#98A2B3;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stmore{flex:0 0 auto;font-size:11px;font-weight:700;color:#98A2B3;letter-spacing:-.2px}
+.strow[data-st="up"]{border-color:#BFE3DC;background:#F1FAF8}
+.strow[data-st="up"] .stdot{background:#0E9384;box-shadow:0 0 0 3px rgba(14,147,132,.16)}
+.strow[data-st="up"] .stword{color:#0B7268}
+.strow[data-st="down"]{border-color:#F3C7C2;background:#FEF4F3}
+.strow[data-st="down"] .stdot{background:#D92D20;box-shadow:0 0 0 3px rgba(217,45,32,.14)}
+.strow[data-st="down"] .stword{color:#B42318}
+.strow[data-st="weak"]{border-color:#F5D6B0;background:#FFF9F0}
+.strow[data-st="weak"] .stdot{background:#DC6803;box-shadow:0 0 0 3px rgba(220,104,3,.14)}
+.strow[data-st="weak"] .stword{color:#B54708}
+.strow[data-st="flat"] .stdot,.strow[data-st="na"] .stdot{box-shadow:0 0 0 3px rgba(152,162,179,.16)}
+.stnote{margin:-2px 0 10px;padding:8px 12px;border-radius:10px;background:#F7F8FA;border:1px solid #EAECF0;
+  font-size:11.5px;line-height:1.5;color:#475467;letter-spacing:-.2px;word-break:keep-all}
 .sub .bq{color:var(--up);font-weight:700}
 .sub .aq{color:var(--down);font-weight:700}
 .sub .old{color:#B54708;font-weight:700}
@@ -646,6 +669,18 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         <span class="rfl">새로고침</span>
       </div>
     </div>
+
+    <!-- 색 상태 (2026-12-03) — 1분봉만으로 '지금 모양'을 네 색으로 나눈다.
+         계산은 assets/pos/statecolor.js 한 곳. 누르면 왜 그 색인지 숫자 한 줄이 열린다.
+         매매 권유가 아니라 사실 서술만 적는다(상승 우위·중립·약화·하락 우위). -->
+    <div class="strow" id="strow" role="button" tabindex="0" aria-expanded="false" aria-label="색 상태 자세히 보기">
+      <i class="stdot" id="stdot" aria-hidden="true"></i>
+      <b class="stword" id="stword">—</b>
+      <span class="stsub" id="stsub"></span>
+      <span class="stmore" id="stmore">왜?</span>
+    </div>
+    <p class="stnote hide" id="stnote"></p>
+
     <p class="pbline hide" id="pbline"></p>
     <p class="sub" id="sub">불러오는 중</p>
 
@@ -858,6 +893,7 @@ import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../as
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261202162000';
 import { createGate } from '../assets/pos/gate.js?v=20261202152000';
+import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203010000';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -967,6 +1003,9 @@ function setSel(t, push) {
   /* 탭 전환은 설정·인증 네트워크를 기다리지 않는다 — DOM 이 뜨자마자 붙인다(2026-12-01 14:45 사장님 지시).
      예전에는 pos.config.json 을 다 받은 뒤에 붙여서, 네트워크가 늦으면 탭을 눌러도 화면이 안 바뀌었다. */
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
+  /* 색 상태 줄 — 누르면 왜 그 색인지 한 줄이 열린다(2026-12-03) */
+  on('strow', 'click', stToggle);
+  on('strow', 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stToggle(); } });
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }
   /* 순위 1·2·3위를 탭으로 — 순위 값을 받으면 20초마다 탭 줄을 맞춘다 */
@@ -3730,6 +3769,52 @@ function mountAdminMenu() {
   }
 }
 
+/* ════ 색 상태 (2026-12-03) ═══════════════════════════════════════════
+   무엇: 카드 아래 한 줄 — 이 종목의 지금 모양을 1분봉으로 네 색으로 나눈다.
+        상승 우위(초록) · 중립(회색) · 약화(주황) · 하락 우위(빨강).
+   계산: assets/pos/statecolor.js 한 곳. 여기서는 받은 1분봉을 넘기고, 돌아온 색을 그린다.
+   재료: 같은 시세 프록시(pq=book)가 함께 주는 1분봉(yBars) — 새 수집·새 종목은 없다.
+   못 받으면: 직전에 계산한 색을 '이전 값'으로 두고, 그것도 없으면 '자료 적음'. 숫자를 지어내지 않는다.
+   누르면 왜 그 색인지 숫자 한 줄(가격·20이평·기울기·거래량·봉 시각)이 열린다. */
+const ST = { open: false, byKey: {} };
+function stBars(k) {
+  const b = S.book && S.book[k];
+  if (!b) return [];
+  if (Array.isArray(b.yBars) && b.yBars.length) return b.yBars;
+  if (Array.isArray(b.bars) && b.bars.length) return b.bars;
+  return [];
+}
+function paintState(k, q) {
+  const row = $('strow');
+  if (!row) return;
+  const bars = stBars(k);
+  let r = null;
+  if (bars.length) {
+    try { r = classifyState(bars, { price: (q && Number(q.price) > 0) ? Number(q.price) : 0, now: Date.now() }); } catch (e) { r = null; }
+    if (r && r.key !== 'na') ST.byKey[k] = r;
+  }
+  if (!r || r.key === 'na') {
+    const prev = ST.byKey[k];
+    /* 직전 색이 있으면 그것을 '이전 값'으로 쓴다 — 값이 없는데 색을 만들지 않는다 */
+    r = prev ? Object.assign({}, prev, { stale: true, why: '이전 값 · ' + String(prev.why || '').replace(/^이전 값 · /, '') }) : r;
+  }
+  if (!r) r = { key: 'na', word: '자료 적음', short: '', why: '아직 1분봉을 받지 못했어요 — 시세가 들어오면 바로 계산합니다.' };
+  row.dataset.st = r.key || 'na';
+  row.setAttribute('aria-expanded', ST.open ? 'true' : 'false');
+  const w = $('stword'); if (w) w.textContent = r.word || '—';
+  const sub = $('stsub'); if (sub) sub.textContent = (r.stale && r.key !== 'na' ? '이전 값 · ' : '') + (r.short || '');
+  const more = $('stmore'); if (more) more.textContent = ST.open ? '접기' : '왜?';
+  const note = $('stnote');
+  if (note) {
+    note.textContent = r.why || '';
+    note.classList.toggle('hide', !ST.open || !r.why);
+  }
+}
+function stToggle() {
+  ST.open = !ST.open;
+  try { paintState(sel, cur(sel)); } catch (e) {}
+}
+
 function paint() {
   /* 새로고침이 도는 동안에는 그리지 않는다 — 새 값을 다 받은 뒤 한 번에 다시 그리기 위해서다(2026-12-01 사장님 지시). */
   if (RF_HOLD) return;
@@ -3836,6 +3921,8 @@ function paint() {
     const pm0 = $('pmeta'); if (pm0) pm0.classList.add('hide');
     setText($('sub'), tickDone ? '시세를 못 받았어요' : '시세를 불러오는 중…');
   }
+  /* 색 상태 — 1분봉으로 지금 모양을 네 색으로(2026-12-03) */
+  try { paintState(k, q); } catch (e) { console.warn('state paint failed', e); }
   /* 위 기준가 = 계산값 하나만. 저장값은 **화면에 보이는 숫자가 다를 때만** 옆에 작은 회색으로(같으면 숨김) */
   const refTxt = ref ? num(ref, decOf(ref)) : '미정';
   const savedNum = (S.refSaved && S.refSaved[k]) || 0;
@@ -4193,7 +4280,7 @@ import { mount } from '../assets/ps/share.js?v=20261201203011';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261202152000';
+  const BUILD = '20261203004500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
