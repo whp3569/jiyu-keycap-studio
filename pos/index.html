@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="../assets/pos/signal.js?v=20261201203011">
 <link rel="modulepreload" href="../assets/pos/pubdocs.js?v=20261201203011">
 <link rel="modulepreload" href="../assets/pos/holdings.js?v=20261201203011">
-<link rel="modulepreload" href="../assets/pos/gate.js?v=20261202143000">
+<link rel="modulepreload" href="../assets/pos/gate.js?v=20261202152000">
 <style>
 /* 아이폰은 글자가 16px보다 작은 칸을 누르면 화면을 확대한다 — 확대를 막으려고 16px로 고정 */
 input,select,textarea{font-size:16px}
@@ -797,7 +797,7 @@ import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261202122100';
-import { createGate } from '../assets/pos/gate.js?v=20261202143000';
+import { createGate } from '../assets/pos/gate.js?v=20261202152000';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -3835,7 +3835,7 @@ import { mount } from '../assets/ps/share.js?v=20261201203011';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261202143000';
+  const BUILD = '20261202152000';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

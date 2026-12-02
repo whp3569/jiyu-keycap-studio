@@ -40,12 +40,17 @@ export function createGate(o) {
   function saveSess(t, e) { try { store.setItem(SESS_KEY, JSON.stringify({ t: String(t), e: Number(e) || 0 })); } catch (x) {} }
   function dropSess() { try { store.removeItem(SESS_KEY); } catch (x) {} }
 
-  /* ── 창구 호출 ── */
+  /* ── 창구 호출 ──
+     6초 안에 답이 없으면 실패로 본다 — 영업 자리에서 버튼이 멈춘 것처럼 보이면 안 된다. */
   async function call(params) {
     const q = new URLSearchParams(Object.assign({ pq: 'auth' }, params)).toString();
-    const r = await fetch(api + (api.indexOf('?') >= 0 ? '&' : '?') + q, { cache: 'no-store' });
-    if (!r.ok) throw new Error('http ' + r.status);
-    return await r.json();
+    const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const t = ac ? setTimeout(() => { try { ac.abort(); } catch (e) {} }, 6000) : 0;
+    try {
+      const r = await fetch(api + (api.indexOf('?') >= 0 ? '&' : '?') + q, { cache: 'no-store', signal: ac ? ac.signal : undefined });
+      if (!r.ok) throw new Error('http ' + r.status);
+      return await r.json();
+    } finally { if (t) clearTimeout(t); }
   }
 
   async function idToken() {
@@ -224,6 +229,7 @@ export function createGate(o) {
         if (pin) { pin.value = ''; pin.focus(); }
       } else {
         say('');
+        if (pin) pin.value = '';     /* 들어간 뒤에는 칸을 비워 둔다(다시 로그아웃했을 때 보이지 않게) */
       }
       if (btn) btn.disabled = false; if (pin) pin.disabled = false;
     }
