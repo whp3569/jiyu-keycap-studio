@@ -893,7 +893,7 @@ import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../as
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261202162000';
 import { createGate } from '../assets/pos/gate.js?v=20261202152000';
-import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203010000';
+import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203005200';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -4280,7 +4280,7 @@ import { mount } from '../assets/ps/share.js?v=20261201203011';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261203004500';
+  const BUILD = '20261203005200';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)

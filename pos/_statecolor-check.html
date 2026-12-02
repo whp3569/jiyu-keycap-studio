@@ -601,7 +601,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
   <p class="sub" id="legal"></p>
 </main>
 <script type="module">
-import { classify } from '../assets/pos/statecolor.js';
+import { classify } from '../assets/pos/statecolor.js?v=20261203005000';
 import { DISCLAIMER } from '../assets/ps/legal.js';
 document.getElementById('legal').textContent = DISCLAIMER;
 
@@ -621,7 +621,19 @@ function mk(a) { var t0 = Math.floor(Date.now() / 1000) - a.length * 60; return 
 var ups = [], dns = [], fls = [];
 for (var i = 0; i < 30; i++) { ups.push(1 + i * 0.01); dns.push(1.5 - i * 0.01); fls.push(10 + (i % 2 ? 0.001 : -0.001)); }
 [ups, dns, fls].forEach(function (arr) {
-  chip(classify(mk(arr), {})).forEach(function (el) { demo.appendChild(el); });
+  var r = classify(mk(arr), {});
+  var pair = chip(r);
+  pair[1].classList.add('hide');
+  demo.appendChild(pair[0]); demo.appendChild(pair[1]);
+  (function (row, note) {
+    var open = false;
+    row.addEventListener('click', function () {
+      open = !open;
+      note.classList.toggle('hide', !open);
+      row.querySelector('.stmore').textContent = open ? '접기' : '왜?';
+      row.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })(pair[0], pair[1]);
 });
 
 (async function () {

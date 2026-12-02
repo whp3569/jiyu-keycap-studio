@@ -129,8 +129,9 @@ export function classify(bars, opts) {
   else if (B <= -0.5 && A <= 0) key = 'down';
   else key = 'flat';
 
-  /* 화면 한 줄 — 왜 그 색인지 숫자로만 적는다(해석·권유 없음) */
-  const side = Math.abs(diffPct) < 0.02 ? '근처' : (diffPct > 0 ? '위' : '아래');
+  /* 화면 한 줄 — 왜 그 색인지 숫자로만 적는다(해석·권유 없음)
+     표시 자리와 같은 자리수로 반올림해 '위/아래'를 정한다 — 1.42 위 1.42 처럼 보이지 않게 */
+  const side = px(price) === px(emaLast) ? '근처' : (diffPct > 0 ? '위' : '아래');
   const bits = [
     '가격 ' + px(price) + ' · 20이평 ' + px(emaLast) + ' ' + side,
     '기울기 ' + sgn(slopePct) + '% (5봉)',
