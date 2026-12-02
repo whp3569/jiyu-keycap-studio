@@ -231,6 +231,8 @@ export function createRank(opts) {
       state.shown = true;
       if (!state.at || Date.now() - state.at > 60000) load(false);
     },
+    /* 새로고침 버튼이 부를 수 있게 밖으로 연다 — 캐시를 건너뛰고 반드시 새로 받는다 */
+    reload() { state.busy = false; return load(true); },
     hide() { state.shown = false; }
   };
 }
