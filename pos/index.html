@@ -2947,9 +2947,10 @@ function paintTargets() {
       const badge = (t.auto ? '<span class="tgt-badge">순위 ' + t.auto + '위</span>' : '')
         + (t.fixed ? '<span class="tgt-badge fix">보유</span>' : '');
       const tb = tgtTable(b);
-      const at = (b && b.at) ? kstHHMM(b.at) : '—';
+      const at = (b && b.at) ? kstHHMM(b.at) : '';
+      /* 몇 분대 값인지 — 호가 시각의 분 구간(1분봉 기준). 없으면 — */
       const meta = b
-        ? 'HTS 화면 인식 · ' + at + (tb.hid ? ' · 기준 미만 ' + tb.hid + '칸 숨김' : '')
+        ? 'HTS 화면 인식 · ' + (at ? at + '분대' : '—') + (tb.hid ? ' · 기준 미만 ' + tb.hid + '칸 숨김' : '')
         : '값 없음 · 수집기 대기';
       return '<div class="tgt-one"><div><span class="tgt-sym">' + t.sym + '</span>' + badge + '</div>'
         + '<table class="lvl3-t">' + tb.html + '</table>'
