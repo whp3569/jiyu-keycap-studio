@@ -1816,6 +1816,11 @@ async function hardRefresh() {
   /* 값·기록 표·세션 표기를 한 번에 다시 그린다 */
   try { paint(); } catch (e) {}
   try { loadTabLogs(); } catch (e) {}
+  /* 순위와 1·2·3위 탭도 같이 새로 — 새로고침 한 번에 화면 전체가 그 순간 값이 되게(2026-12-02 사장님 지시) */
+  try {
+    Promise.resolve(RANK.reload()).then(function () { try { syncRankTabs(); } catch (e) {} });
+  } catch (e) { try { syncRankTabs(); } catch (e2) {} }
+  try { syncRankTabs(); } catch (e) {}
   note.textContent = pubsOk
     ? '새로고침 · ' + hhmmNow() + ' 갱신'
     : '서버에서 못 받아 옛 값 · ' + hhmmNow();
@@ -3684,6 +3689,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* 사이트 전체 새로고침 — 다른 탭의 얼굴 새로고침과 같은 동작(캐시 무시하고 시세·값 전부 새로) */
     try { hardRefresh(); } catch (e) {}
     reloadShot();   /* 캡처 그림도 새 주소로 다시 받는다(서버에 새 캡처가 올라왔을 때) */
+    setTimeout(function () { try { syncRankTabs(); } catch (e) {} }, 2500);
     setTimeout(function () { b.classList.remove('busy'); }, 1200);
   });
   const r = $('rkrefresh');
