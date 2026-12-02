@@ -398,7 +398,7 @@ td.b{color:var(--down)}td.s{color:var(--up)}
 .keyline button{border:1px solid var(--line);background:#fff;color:#5A6472;font:inherit;font-size:10.5px;font-weight:700;
   border-radius:8px;padding:3px 8px}
 .lv .u2{font-style:normal;color:#6B7583;font-size:9.5px;margin-left:3px}
-.foot{width:100%;margin:12px 0 0;padding:12px 2px 0;border-top:1px solid var(--line);text-align:center}
+.foot{width:100%;margin:12px 0 0;padding:12px 2px 56px;border-top:1px solid var(--line);text-align:center}
 .fbrand{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800;
   letter-spacing:.5px;color:#333B47}
 .fbrand img{width:18px;height:18px;border-radius:50%;object-fit:cover;display:block}
@@ -504,6 +504,17 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .hrowjump{font-size:9px;color:#98A2B3;font-weight:700;margin:4px 0 0;text-align:right;letter-spacing:-.2px}
 /* 화면 맨 밑 고지 한 줄 — 모든 페이지 같은 문장(assets/ps/legal.js) */
 .flaw{font-size:9px;color:#B0B7C1;margin:7px 0 0;line-height:1.45;text-align:center;letter-spacing:-.2px}
+/* 마지막 갱신 + 새로고침 — 화면 왼쪽 아래 고정(2026-12-03).
+   고지 한 줄과 겹치지 않게 발(footer) 아래에 자리를 비워 둔다(.foot 여백). */
+.frbar{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);z-index:70;
+  display:flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(16,24,40,.10);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);max-width:calc(100% - 20px)}
+.frbar .rf{width:34px;height:34px;border-width:1px;box-shadow:none}
+.frbar .rf .spin-ico{width:15px;height:15px;font-size:10px;line-height:15px;right:-2px;bottom:-2px}
+.frbar .rfl{font-size:9.5px;font-weight:800;white-space:nowrap}
+.frat{font-size:9.5px;color:#5A6472;font-weight:800;letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:359px){ .frbar .rfl{display:none} }
 
 /* ── 순위 탭 (2026-12-02) — 서버가 계산한 값만 그린다. 계산식은 이 파일에 없다. ── */
 .rk-head{display:flex;align-items:flex-end;gap:8px;margin:2px 0 8px}
@@ -665,13 +676,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
           </div>
         </div>
       </div>
-      <div class="rfwrap">
-        <button id="refresh" class="rf" type="button" aria-label="새로고침" title="새로고침">
-          <img src="../assets/mark-hp-200.jpg" alt="" width="65" height="65">
-          <i class="spin-ico" aria-hidden="true">↻</i>
-        </button>
-        <span class="rfl">새로고침</span>
-      </div>
+      <!-- 새로고침 단추는 화면 왼쪽 아래(.frbar)로 옮겼다 — 마지막 갱신 시각과 함께(2026-12-03 사장님 지시). -->
     </div>
 
     <!-- 색 상태 (2026-12-03) — 1분봉만으로 '지금 모양'을 네 색으로 나눈다.
@@ -879,6 +884,19 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       </p>
       <p class="flaw" id="flaw"></p>
     </footer>
+
+    <!-- 마지막 갱신 시각 + 새로고침 (2026-12-03 사장님 지시) — 화면 왼쪽 아래에 고정한다.
+         시각은 시세를 마지막으로 '받은' 시각(기기 시계). 화면이 1분마다 새 판을 확인하는 것과 별개다.
+         값을 못 받아 '이전 값'이 붙은 줄은 그대로 두고, 이 시각만 옆에 보여 준다.
+         단추는 값 줄에 있던 #refresh 를 그대로 옮겼다 — 잠금(너무 자주 누름) 표시·회전 표시도 그대로 쓴다. -->
+    <div class="frbar" id="frbar" role="group" aria-label="새로고침과 마지막 갱신">
+      <button id="refresh" class="rf frb" type="button" aria-label="새로고침" title="새로고침">
+        <img src="../assets/mark-hp-200.jpg" alt="" width="34" height="34">
+        <i class="spin-ico" aria-hidden="true">↻</i>
+      </button>
+      <span class="rfl" id="frlab">새로고침</span>
+      <span class="frat" id="frat">마지막 갱신 —</span>
+    </div>
   </section>
 </main>
 
@@ -895,13 +913,13 @@ import { DISCLAIMER } from '../assets/ps/legal.js?v=20261201203011';
 import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201203011';
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
-import { createRank } from '../assets/pos/rank.js?v=20261203011500';
+import { createRank } from '../assets/pos/rank.js?v=20261203012500';
 import { createGate } from '../assets/pos/gate.js?v=20261202152000';
-import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203011500';
+import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203012500';
 /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
    계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
    순위에 없는 종목만 화면에서 같은 식으로 잰다. */
-import { shapeOf as scoreShape, adjustOf as scoreAdjust, fromRow as scoreFromRow, lineText as scoreLine } from '../assets/pos/score.js?v=20261203011500';
+import { shapeOf as scoreShape, adjustOf as scoreAdjust, fromRow as scoreFromRow, lineText as scoreLine } from '../assets/pos/score.js?v=20261203012500';
 
 const HASH = '97c08bf6c0ffb61cfe20e9ac999ee822762dea6fe6a1d2f82767ffc97d4f1b5d';
 const OWNER_HASH = 'ed05aa360a68567961fd00925c436a619e0e0fe2f1c6a43643d8e84ebad9d404';
@@ -1306,7 +1324,7 @@ async function loadAuth() {
   on('refresh', 'click', hardRefresh);
   /* 잠금 중에는 버튼이 disabled 라 클릭이 오지 않는다 — 감싼 상자에서 손가락을 받아 남은 초를 알려 준다 */
   try {
-    const w = document.querySelector('.rfwrap');
+    const w = document.getElementById('frbar');
     if (w) w.addEventListener('pointerdown', function () { if (rfLocked()) rfLockNote(); }, { passive: true });
   } catch (e) {}
   on('manok', 'click', saveManualNow);
@@ -1613,20 +1631,39 @@ async function quotesNasdaq() {
    프록시가 세션을 판정해 데이마켓(오버나이트)=야후 / 그 외(프리·정규·애프터·마감)=나스닥 값을 준다.
    CNBC·직접 나스닥 호출은 쓰지 않는다. 실패하면 프록시가 직전 성공값을 stale:true 로 내려 화면은 그 숫자를 '이전 값'으로 표시한다. */
 async function prices() {
-  if (S.priceProxy) { try { await quotesYahoo(); } catch (e) {} }
+  if (S.priceProxy) { try { return await quotesYahoo(); } catch (e) { return false; } }
+  return false;
 }
 
 /* 시세는 공개 값이라 로그인·토큰을 기다릴 이유가 없다.
    화면이 열리기 전에 미리 띄워 두고, tick 은 그 요청을 그대로 기다린다(두 번 부르지 않는다). */
 let quotesP = null, quotesAt = 0;
+/* 마지막으로 시세를 '받은' 시각 — 화면 왼쪽 아래에 보여 준다(2026-12-03).
+   받으려고 시도한 시각이 아니라 값이 실제로 온 시각이라, 실패한 바퀴에는 그대로 둔다. */
+let lastGotAt = 0;
 /* 새로고침 버튼을 누르면 15초 캐시를 건너뛰고 서버에 새로 물어본다 */
 let forceNext = false;
 function kickQuotes() {
   loadFx();                     /* 환율도 같이 받아 둔다 */
   if (!quotesP) {
-    quotesP = prices().catch(() => {}).then(() => { quotesP = null; quotesAt = Date.now(); });
+    quotesP = prices()
+      .then((ok) => { if (ok) { lastGotAt = Date.now(); try { paintFresh(); } catch (e) {} } })
+      .catch(() => {})
+      .then(() => { quotesP = null; quotesAt = Date.now(); });
   }
   return quotesP;
+}
+/* 화면 왼쪽 아래 '마지막 갱신 HH:MM:SS' — 기기 시계 기준.
+   값이 안 바뀌었어도 언제 받았는지가 보이게 한다. 못 받았으면 직전 시각 그대로. */
+function hhmmss(ms) {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, '0');
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function paintFresh() {
+  const el = $('frat');
+  if (!el) return;
+  el.textContent = lastGotAt ? '마지막 갱신 ' + hhmmss(lastGotAt) : '마지막 갱신 —';
+  if (lastGotAt) el.title = '시세를 마지막으로 받은 시각 ' + new Date(lastGotAt).toLocaleString('ko-KR');
 }
 /* 방금 받았으면 다시 부르지 않는다(열 때 두 번 부르던 것 방지) */
 /* 예전에는 여기서 '우회'(예비 앱스크립트) 값을 따로 받아 큰 숫자 아래에 나란히 그렸다.
@@ -3830,6 +3867,7 @@ function stToggle() {
 function paint() {
   /* 새로고침이 도는 동안에는 그리지 않는다 — 새 값을 다 받은 뒤 한 번에 다시 그리기 위해서다(2026-12-01 사장님 지시). */
   if (RF_HOLD) return;
+  try { paintFresh(); } catch (e) {}
   sortTabs();
   try { paintTabs(); } catch (e) {}
   if (sel === 'eng') return;
@@ -4299,7 +4337,7 @@ import { mount } from '../assets/ps/share.js?v=20261201203011';
 /* 화면 코드가 새로 올라갔는지 1분마다 확인한다 — 깃허브가 새로 만든 뒤라야 바뀌어서
    고친 게 늦게 보이던 문제. 바뀌면 주소에 시각을 붙여 새로 연다(조회수처럼 바로 반영). */
 (function () {
-  const BUILD = '20261203011500';
+  const BUILD = '20261203012500';
   function check() {
     fetch('version.json?x=' + Date.now(), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
