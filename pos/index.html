@@ -883,7 +883,8 @@ const PUB = createPubDocs({ project: PROJECT });
 /* 잔량 기준 — 기기에 기억(새로고침해도 유지). 기본 300, 0이면 전부 보임. */
 const L3F = { min: 300, on: true };
 try {
-  const m = Number(localStorage.getItem('ps_l3_min'));
+  const raw = localStorage.getItem('ps_l3_min');
+  const m = (raw === null || raw === '') ? NaN : Number(raw);
   if (isFinite(m) && m >= 0) L3F.min = m;
   if (localStorage.getItem('ps_l3_filt') === '0') L3F.on = false;
 } catch (e) {}
@@ -2984,14 +2985,14 @@ function paintLvl3() {
   const r = canRaw ? PB.raw : null;
   if (!canRaw) {
     tab.classList.add('hide');
-    setText(note, S.isAuthed ? '원본 3단은 지금 운영자만 볼 수 있습니다.' : '원본 3단은 들어온 사람만 볼 수 있습니다.');
+    setText(note, S.isAuthed ? '원본 5단은 지금 운영자만 볼 수 있습니다.' : '원본 5단은 들어온 사람만 볼 수 있습니다.');
     return;
   }
   const ask = (r && r.ask && r.ask.length) ? r.ask : [];
   const bid = (r && r.bid && r.bid.length) ? r.bid : [];
   if (!ask.length || !bid.length) {
     tab.classList.add('hide');
-    setText(note, PB.pub ? '원본 3단 없음 · 수집기가 아직 안 보냄' : '원본 3단 없음 · 수집기 꺼짐');
+    setText(note, PB.pub ? '원본 5단 없음 · 수집기가 아직 안 보냄' : '원본 5단 없음 · 수집기 꺼짐');
     return;
   }
   /* 매도 5→1, 매수 1→5. 단이 모자라면 그 줄은 —(0·직전 값으로 채우지 않는다).
