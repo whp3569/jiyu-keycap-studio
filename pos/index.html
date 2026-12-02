@@ -952,6 +952,8 @@ function setSel(t, push) {
   [...document.querySelectorAll('#tabs button')].forEach(b => b.addEventListener('click', () => { userPicked = true; setSel(b.dataset.t); }));
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }
+  /* 순위 1·2·3위를 탭으로 — 순위 값을 받으면 20초마다 탭 줄을 맞춘다 */
+  try { syncRankTabs(); setInterval(syncRankTabs, 20000); } catch (e) {}
   try { loadAvg(); setInterval(loadAvg, 300000); } catch (e) {}
   /* 보유 · 손익 설정 — 5분마다 다시 읽는다(설정 파일만 고쳐도 화면이 따라온다) */
   try { loadHoldings(); setInterval(loadHoldings, 300000); } catch (e) {}
@@ -1104,6 +1106,43 @@ function paintTabs() {
     if (t === 'eng' || s === null || s === 50) b.classList.add('engt');
     else b.classList.add(s < 50 ? 'buyt' : 'sellt');
   });
+}
+
+/* 순위 1·2·3위를 탭으로 (2026-12-02 사장님 지시) — 순위 값을 받을 때마다 탭 줄을 그 값에 맞춘다. */
+const DYN = {};   /* 지금 탭에 올라와 있는 순위 종목: key(소문자) → 심볼 */
+function syncRankTabs() {
+  let rows = [];
+  try { rows = RANK.rows() || []; } catch (e) { return; }
+  if (!rows.length) return;
+  const want = rows.slice(0, 3).map(r => String(r.sym || '').toUpperCase()).filter(Boolean);
+  /* 순위에서 빠진 종목의 탭은 거둔다 */
+  Object.keys(DYN).forEach(k => {
+    if (want.indexOf(DYN[k]) < 0) {
+      const b = document.querySelector('#tabs button[data-t="' + k + '"]');
+      if (b) b.remove();
+      delete DYN[k]; delete T[k];
+      if (sel === k) setSel('rank', false);
+    }
+  });
+  const tabs = $('tabs');
+  if (!tabs) return;
+  const engBtn = tabs.querySelector('button[data-t="eng"]');
+  want.forEach(sym => {
+    const k = sym.toLowerCase();
+    if (DYN[k]) return;
+    DYN[k] = sym;
+    if (!T[k]) T[k] = { sym: sym };
+    if (SIG_T[k] === undefined) SIG_T[k] = 8.0;
+    LBL[k] = sym;                        /* 탭에는 심볼 그대로(소문자로 보이지 않게) */
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.t = k;
+    b.dataset.dyn = '1';
+    b.textContent = sym;
+    b.addEventListener('click', () => { userPicked = true; setSel(k); });
+    if (engBtn) tabs.insertBefore(b, engBtn); else tabs.appendChild(b);
+  });
+  paintTabs();
 }
 
 /* ── 탭 순서: 매수 우위가 센 종목을 왼쪽부터 ──
