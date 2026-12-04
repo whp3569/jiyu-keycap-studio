@@ -684,6 +684,7 @@
         setTimeout(function () {
           if (self._siMode !== m0) return;
           if (self._siFrames.length < 1) self._siFallbackVga();
+          else { try { localStorage.setItem('jv_h264_noplay', '0'); } catch (e) {} }
         }, 7000);
         return;
       }
