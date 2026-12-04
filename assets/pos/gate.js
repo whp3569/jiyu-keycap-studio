@@ -219,6 +219,27 @@ export function createGate(o) {
   function bindGate() {
     const pin = $('pin'), btn = $('pinbtn'), g = $('gbtn');
     const say = (t) => { const m = $('gmsg'); if (m) m.textContent = t || ''; };
+    /* 2026-12-04 밤: 아이폰 사파리에서 4자리가 '입력되지 않는다'는 말 —
+       type=password 가 숫자 키패드(inputmode)를 무시하거나, 들어온 글자가 숫자가 아니어서
+       아무것도 안 찍힌 것처럼 보이는 경우가 있다. 그래서 칸은 text+inputmode 로 두고(가림은 CSS),
+       ① 가림 속성을 모르는 브라우저는 password 로 되돌리고 ② 숫자만 남긴다. */
+    try {
+      if (pin && pin.type === 'text' && !(window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc'))) pin.type = 'password';
+    } catch (e) {}
+    if (pin) {
+      const only = () => {
+        const v = String(pin.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+        if (v !== pin.value) pin.value = v;
+      };
+      pin.addEventListener('input', only);
+      pin.addEventListener('paste', () => setTimeout(only, 0));
+      pin.addEventListener('focus', () => { try { pin.select(); } catch (e) {} });
+      const box = pin.parentNode;      /* 칸 옆 빈 곳을 눌러도 칸에 커서가 가게 */
+      if (box && box.addEventListener) box.addEventListener('click', (e) => {
+        if (e.target === pin || (e.target && e.target.tagName === 'BUTTON')) return;
+        try { pin.focus(); } catch (x) {}
+      });
+    }
     async function go() {
       const v = String(pin ? pin.value : '').replace(/[^0-9]/g, '');
       if (v.length !== 4) { say('숫자 4자리를 넣어 주세요.'); return; }

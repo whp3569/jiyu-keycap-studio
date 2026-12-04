@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="../assets/pos/signal.js?v=20261201203011">
 <link rel="modulepreload" href="../assets/pos/pubdocs.js?v=20261201203011">
 <link rel="modulepreload" href="../assets/pos/holdings.js?v=20261201203011">
-<link rel="modulepreload" href="../assets/pos/gate.js?v=20261202152000">
+<link rel="modulepreload" href="../assets/pos/gate.js?v=20261204223500">
 <style>
 /* 아이폰은 글자가 16px보다 작은 칸을 누르면 화면을 확대한다 — 확대를 막으려고 16px로 고정 */
 input,select,textarea{font-size:16px}
@@ -376,10 +376,15 @@ th,td{font-size:10.5px;color:var(--dim);text-align:right;padding:2px 0;font-weig
 th:first-child,td:first-child{text-align:left}
 td.p{color:#333B47}
 td.b{color:var(--down)}td.s{color:var(--up)}
-.pin{display:flex;gap:7px;justify-content:center;margin:6px 0 0}
+.pin{display:flex;gap:7px;justify-content:center;margin:6px 0 0;touch-action:manipulation}
+/* 2026-12-04 밤: 사장님이 폰에서 4자리가 '입력되지 않는다'고 함 —
+   type=password 는 아이폰 사파리에서 숫자 키패드(inputmode)를 무시하는 경우가 있어
+   type=text + inputmode=numeric 으로 바꾸고, 글자는 CSS(-webkit-text-security)로 가린다.
+   그 속성을 모르는 브라우저는 gate.js 가 type=password 로 되돌린다(가림 유지). */
 .pin input{width:118px;height:50px;border:1px solid var(--line);border-radius:13px;background:#F7F8FA;color:var(--ink);
   font:inherit;font-size:24px;font-weight:800;letter-spacing:9px;text-align:center;padding:0 0 0 8px;
-  font-variant-numeric:tabular-nums}
+  font-variant-numeric:tabular-nums;-webkit-text-security:disc;text-security:disc;
+  -webkit-user-select:text;user-select:text;touch-action:manipulation}
 .pin button{height:50px;padding:0 16px;border:0;border-radius:13px;background:#EAECF0;color:#14181F;
   font:inherit;font-size:14px;font-weight:800}
 .pin button:disabled{opacity:.55}
@@ -630,6 +635,26 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .bd-acts{display:flex;gap:6px;margin-top:10px}
 .bd-write input,.bd-write textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;margin:0 0 7px;background:#FBFCFD;letter-spacing:-.2px}
 .bd-write textarea{resize:vertical;line-height:1.6;min-height:120px}
+/* ── 베이비 랩 (2026-12-04) — 매매 게시판과 나란한 자리. 내용은 서로 섞지 않는다.
+     카드는 '지금 실제로 열리는 것'만 링크, 나머지는 '준비 중' 배지만. ── */
+.tabs button.labt{color:#4B4560;background:#F2F0F8;border-color:#DFDAEC;letter-spacing:0}
+.lab-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 9px;flex-wrap:wrap}
+.lab-title{font-size:13px;font-weight:900;letter-spacing:-.3px}
+.lab-title i{font-style:normal;font-size:9.5px;font-weight:700;color:#98A2B3;margin-left:5px;letter-spacing:0}
+.lab-sub{font-size:10.5px;font-weight:700;color:#7B8494;letter-spacing:-.2px}
+.lab-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:430px){.lab-cards{grid-template-columns:1fr}}
+.lab-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 11px;text-decoration:none;color:inherit;box-shadow:0 1px 0 rgba(20,24,31,.03);-webkit-tap-highlight-color:transparent;transition:transform .08s ease}
+.lab-card:active{transform:scale(.985)}
+.lab-card.soon{background:#FAFBFC;border-style:dashed;box-shadow:none}
+.lab-top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lab-name{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#14181F}
+.lab-card.soon .lab-name{color:#6B7583}
+.lab-en{font-style:normal;font-size:9px;font-weight:700;color:#A0A8B3;letter-spacing:0}
+.lab-soon{font-style:normal;font-size:8.5px;font-weight:800;color:#8A6D1F;background:#FDF4DC;border:1px solid #F2E2B4;border-radius:999px;padding:1px 6px;letter-spacing:-.2px;margin-left:auto}
+.lab-desc{font-size:10.5px;line-height:1.5;color:#5A6472;letter-spacing:-.2px}
+.lab-card.soon .lab-desc{color:#98A2B3}
+.lab-note{font-size:9.5px;color:#A0A8B3;line-height:1.5;margin:9px 0 0;letter-spacing:-.2px}
 </style>
 </head>
 <body>
@@ -650,7 +675,9 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     </button>
     <p class="or">또는</p>
     <div class="pin">
-      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="비밀번호">
+      <input id="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+        autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"
+        placeholder="••••" aria-label="비밀번호 4자리">
       <button id="pinbtn" type="button">들어가기</button>
     </div>
     <p id="gmsg" class="msg"></p>
@@ -670,6 +697,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <div class="tabs" id="tabs">
         <button data-t="rank" class="rank-t">순위</button>
         <button data-t="board" class="brdt" title="매매 게시판 (Trading Board)">매매 게시판</button>
+        <button data-t="lab" class="labt" title="베이비 랩 (Baby Lab)">베이비 랩</button>
         <button data-t="aixi" class="on">AIXI</button>
         <button data-t="brai">BRAI</button>
         <button data-t="sls">SLS</button>
@@ -916,14 +944,10 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <div class="bd-head">
         <span class="bd-title">매매 게시판 <i>Trading Board</i></span>
         <button id="bdreload" class="bd-btn" type="button">새로고침</button>
-        <button id="bdlout" class="bd-btn hide" type="button">잠그기</button>
       </div>
       <div id="bdlk" class="bd-lock">
-        <p class="bd-note">이 화면은 확인 코드가 있어야 열립니다. 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p>
-        <div class="bd-code">
-          <input id="bdc" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="확인 코드 6자리" aria-label="확인 코드">
-          <button id="bdcok" type="button">열기</button>
-        </div>
+        <p class="bd-note">현황판 로그인으로 열립니다. <b>따로 코드를 넣지 않습니다.</b></p>
+        <button id="bdretry" class="bd-btn" type="button">다시 열기</button>
         <p id="bdmsg" class="bd-msg" role="status"></p>
       </div>
       <div id="bdlist" class="bd-list hide">
@@ -956,6 +980,18 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
         </div>
         <p id="bdwmsg" class="bd-msg" role="status"></p>
       </div>
+    </section>
+
+    <!-- 베이비 랩 (2026-12-04 사장님 지시) — 우리가 만든 것 중 지금 실제로 열리는 것만 카드로.
+         주소가 확인된 것만 링크를 걸고, 아직 배포 안 된 것은 '준비 중' 배지만 단다(없는 주소를 만들지 않는다).
+         카드 그림은 assets/pos/lab.js 가 그린다 — 카메라 주소만 base.json(터널 한 곳)에서 받아 붙인다. -->
+    <section id="labview" class="hide" aria-label="베이비 랩">
+      <div class="lab-head">
+        <span class="lab-title">베이비 랩 <i>Baby Lab</i></span>
+        <span class="lab-sub">만든 것 직접 눌러 보기</span>
+      </div>
+      <div id="labcards" class="lab-cards"></div>
+      <p class="lab-note">주소가 확인된 것만 열립니다. '준비 중'은 아직 주소가 없습니다.</p>
     </section>
 
     <footer class="foot">
@@ -997,8 +1033,9 @@ import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261203012500';
-import { createGate } from '../assets/pos/gate.js?v=20261202152000';
-import { createBoard } from '../assets/pos/board.js?v=20261204173000';   /* 매매 게시판 (2026-12-04) */
+import { createGate } from '../assets/pos/gate.js?v=20261204223500';
+import { createBoard } from '../assets/pos/board.js?v=20261204223500';   /* 매매 게시판 (2026-12-04 v3: 코드 없이 현황판 로그인) */
+import { createLab } from '../assets/pos/lab.js?v=20261204223500';       /* 베이비 랩 (2026-12-04) */
 import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203012500';
 /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
    계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
@@ -1036,7 +1073,8 @@ const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
 let GATE = null;   /* 인증 모듈(assets/pos/gate.js) — 게이트 화면·관리자 메뉴·데모 상태는 이 모듈만 다룬다 */
-let BOARD = null;  /* 매매 게시판(assets/pos/board.js) — 글은 서버에서만, 코드를 넣기 전에는 아무것도 안 온다 */
+let BOARD = null;  /* 매매 게시판(assets/pos/board.js) — 글은 서버에서만, 현황판 로그인 하나로 열린다 */
+let LAB = null;    /* 베이비 랩(assets/pos/lab.js) — 만든 것 카드. 주소 확인된 것만 링크 */
 let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, hq: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
@@ -1095,26 +1133,37 @@ function ensureTabVisible() {
   else if (ro.right > rb.right) box.scrollLeft += (ro.right - rb.right) + 6;
 }
 function setSel(t, push) {
-  sel = (t === 'eng' || t === 'rank' || t === 'board' || T[t]) ? t : 'brai';
+  sel = (t === 'eng' || t === 'rank' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
   [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === sel));
   paintTabs();
   ensureTabVisible();
-  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board';
-  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview');
-  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd);
+  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board', isLb = sel === 'lab';
+  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview'), lv = $('labview');
+  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd || isLb);
   if (ev) ev.classList.toggle('hide', !isEn);
   if (rv) rv.classList.toggle('hide', !isRk);
   if (bv) bv.classList.toggle('hide', !isBd);
+  if (lv) lv.classList.toggle('hide', !isLb);
   if (isBd) {
-    /* 게시판은 이 화면 안에서 연다(새 창 아님). 코드를 넣기 전에는 서버가 아무것도 보내지 않는다. */
-    try { if (!BOARD) BOARD = createBoard(); if (BOARD) BOARD.show(); } catch (e) { console.warn('board', e); }
+    /* 게시판은 이 화면 안에서 연다(새 창 아님). 현황판 로그인 표를 서버가 확인해야 글이 온다. */
+    try {
+      if (!BOARD) BOARD = createBoard({
+        sess: () => { try { const s = GATE && GATE.session && GATE.session(); return (s && s.t) || ''; } catch (e) { return ''; } },
+        fbid: async () => { try { const u = fb && fb.auth && fb.auth.currentUser; return u ? await u.getIdToken() : ''; } catch (e) { return ''; } },
+      });
+      if (BOARD) BOARD.show();
+    } catch (e) { console.warn('board', e); }
+  }
+  if (isLb) {
+    /* 베이비 랩 — 카드는 한 번만 그리고, '매매 게시판' 카드는 이 화면 안에서 탭을 바꾼다 */
+    try { if (!LAB) LAB = createLab({ id: 'labcards', go: (x) => setSel(x) }); } catch (e) { console.warn('lab', e); }
   }
   if (isEn) renderWords();
   try { if (isRk) RANK.show(); else RANK.hide(); } catch (e) {}
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
-  if (PB.timer && !isEn && !isRk && !isBd) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
-  if (!isBd) paint();
+  if (PB.timer && !isEn && !isRk && !isBd && !isLb) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
+  if (!isBd && !isLb) paint();
 }
 
 (async function boot() {
@@ -1275,7 +1324,7 @@ const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', reto: 'RETO'
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
     const t = b.dataset.t;
-    if (t === 'rank' || t === 'board') return;    /* 순위·게시판 탭은 점수 없이 이름만 */
+    if (t === 'rank' || t === 'board' || t === 'lab') return;    /* 순위·게시판·랩 탭은 점수 없이 이름만 */
     const s = t === 'eng' ? null : tabDev(t);
     b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + s.toFixed(2));
     b.classList.remove('buyt', 'sellt', 'engt');
@@ -1359,13 +1408,15 @@ function sortTabs() {
   const eng = btns.filter(b => b.dataset.t === 'eng')[0] || null;
   const rankB = btns.filter(b => b.dataset.t === 'rank')[0] || null;   /* '순위'는 정렬 대상 아님 · 항상 맨 왼쪽 */
   const boardB = btns.filter(b => b.dataset.t === 'board')[0] || null;  /* '매매 게시판'도 정렬 대상 아님 · 순위 바로 옆 */
-  const rows = btns.filter(b => b !== eng && b !== rankB && b !== boardB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
+  const labB = btns.filter(b => b.dataset.t === 'lab')[0] || null;      /* '베이비 랩'도 정렬 대상 아님 · 게시판 바로 옆 */
+  const rows = btns.filter(b => b !== eng && b !== rankB && b !== boardB && b !== labB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
   if (!rows.some(r => r.s !== null)) return;      /* 값이 없으면 기존 순서 그대로 */
   const want0 = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
     .sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(r => r.b);
   const head = [];
   if (rankB) head.push(rankB);
   if (boardB) head.push(boardB);
+  if (labB) head.push(labB);
   const want = head.concat(want0);
   if (eng) want.push(eng);                        /* '영어'는 정렬 대상 아님 · 항상 맨 오른쪽 */
   const now0 = [...box.querySelectorAll('button')];
@@ -1374,7 +1425,7 @@ function sortTabs() {
   ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
   if (!userPicked && sel !== 'rank') {              /* 순위 탭을 보고 있으면 자동 선택으로 빼앗지 않는다 */
-    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank' && b.dataset.t !== 'board')[0];
+    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank' && b.dataset.t !== 'board' && b.dataset.t !== 'lab')[0];
     if (first && sel !== first.dataset.t) {
       sorting = true;
       try { setSel(first.dataset.t, false); } finally { sorting = false; }
@@ -2251,7 +2302,7 @@ function logRow(k) {
 }
 
 function loadTabLogs() {
-  if (sel === 'eng' || sel === 'rank' || sel === 'board') return;   /* 순위·게시판 탭은 기록 표를 쓰지 않는다 */
+  if (sel === 'eng' || sel === 'rank' || sel === 'board' || sel === 'lab') return;   /* 순위·게시판·랩 탭은 기록 표를 쓰지 않는다 */
   try { paintSpare(); } catch (e) {}
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(sel)) || '[]'); } catch (e) {}
