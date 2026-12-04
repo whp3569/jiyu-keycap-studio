@@ -1087,6 +1087,10 @@ function ensureTabVisible() {
   /* offsetLeft 는 스크롤 상자 기준이 아니라 화면 기준에 가까워 첫 탭에서 어긋났다(2026-12-02).
      화면 좌표끼리 비교해 필요한 만큼만 민다. */
   const rb = box.getBoundingClientRect(), ro = on.getBoundingClientRect();
+  /* 고른 탭이 맨 앞에서부터 세어 한 화면에 들어오면 맨 앞으로 되돌린다 —
+     두 번째 탭(매매 게시판)을 골랐을 때 '순위'가 밖으로 밀려 안 보이던 것을 막는다(2026-12-04). */
+  const start = ro.right - rb.left + box.scrollLeft;   /* 이 탭의 오른쪽 끝이 내용 맨 앞에서 얼마나 떨어져 있는가 */
+  if (start <= rb.width) { box.scrollLeft = 0; return; }
   if (ro.left < rb.left) box.scrollLeft -= (rb.left - ro.left) + 6;
   else if (ro.right > rb.right) box.scrollLeft += (ro.right - rb.right) + 6;
 }
