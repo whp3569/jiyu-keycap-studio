@@ -48,7 +48,7 @@ const CARDS = [
   },
   {
     /* 22:57 — 화면 공유·원격 화면. 주소에 토큰이 필요해 지금은 준비 중(위 LINKS.remote 설명). */
-    k: 'remote', name: 'JB AI 리모트', en: 'Remote',
+    k: 'remote', name: 'JB AI · 리모트', en: 'Remote',
     desc: '베이비 서버 화면 보기 — 원격 화면.',
     href: LINKS.remote, soon: !LINKS.remote,
   },
