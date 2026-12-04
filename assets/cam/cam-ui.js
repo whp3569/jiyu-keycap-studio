@@ -284,7 +284,10 @@
       ];
       this._siSig = ''; this._siNotice = '';
       this._siMode = null; this._siPrev = 'jpeg-vga';
-      try { this._siMode = localStorage.getItem('jv_codec'); } catch (e) {}
+      try {
+        this._siMode = localStorage.getItem('jv_codec');
+        if (this._siMode && localStorage.getItem('jv_codec_src') !== 'user') this._siMode = null;
+      } catch (e) {}
       if (!this._siMode) this._siMode = this._siDefault();
       if (this._siMode.indexOf('jpeg') === 0) this._siPrev = this._siMode;
       this._siMark();
@@ -499,9 +502,26 @@
     _siTxt(el, v) { if (el) el.textContent = v; }
     _siMb(n) { return (n === null || n === undefined) ? '—' : (n >= 1024 ? (n / 1024).toFixed(2) + ' GB' : n.toFixed(1) + ' MB'); }
     _siDisk(d) { return d ? (d.name + ' ' + Math.round(d.used_gb) + '/' + Math.round(d.total_gb) + 'GB · 여유 ' + Math.round(d.free_pct) + '%') : '—'; }
-    _siDefault() {
-      try { return localStorage.getItem('jv_h264_noplay') === '1' ? 'jpeg-vga' : 'h264-orig'; } catch (e) { return 'h264-orig'; }
+    /* CAMDEF 2026-12-04 : the iPhone kept opening on JPEG because the HLS playlist
+       had no EXT-X-MAP and the automatic fallback was remembered forever.  A mode
+       the viewer picked is kept; an automatic fallback lasts 10 minutes; a browser
+       that cannot play HLS itself (desktop Chrome) opens on JPEG HD. */
+    _siNative() {
+      var v = this._vid;
+      try { return !!(v && v.canPlayType && (v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL'))); } catch (e) { return false; }
     }
+    _siFailAge() {
+      try {
+        var at = Number(localStorage.getItem('jv_h264_noplay_at') || 0);
+        if (localStorage.getItem('jv_h264_noplay') !== '1' || !at) return Infinity;
+        return Date.now() - at;
+      } catch (e) { return Infinity; }
+    }
+    _siDefault() {
+      if (this._siFailAge() < 600000) return 'jpeg-vga';
+      return this._siNative() ? 'h264-orig' : 'jpeg-hd';
+    }
+    _siUser(k) { try { localStorage.setItem('jv_codec', k); localStorage.setItem('jv_codec_src', 'user'); } catch (e) {} }
     _siCfg(id) { for (var i = 0; i < this._siModes.length; i++) if (this._siModes[i].id === id) return this._siModes[i]; return null; }
     _siEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     _siBind() {
@@ -509,7 +529,7 @@
       this._si.modes.querySelectorAll('button').forEach(function (b) {
         b.onclick = function () {
           self._siNotice = ''; self._siHot = (window.performance || Date).now();
-          self._siApply(b.getAttribute('data-codec'));
+          self._siApply(b.getAttribute('data-codec'), true);
         };
       });
     }
@@ -519,11 +539,14 @@
       var sig = JSON.stringify(list);
       if (sig === this._siSig) return;
       this._siSig = sig; this._siModes = list;
+      var recId = this._siNative() ? 'h264-orig' : 'jpeg-hd';
       var h = '';
       for (var i = 0; i < list.length; i++) {
-        var m = list[i], off = (m.enabled === false);
+        var m = list[i], off = (m.enabled === false), badge = m.badge;
+        if (m.id === recId) badge = '추천';
+        else if (badge === '추천') badge = '';
         h += '<button type="button" data-codec="' + this._siEsc(m.id) + '"' + (off ? ' class="off" data-off="1"' : '')
-          + '>' + this._siEsc(m.label) + (m.badge ? ' <span class="bdg' + (m.badge === '추천' ? ' rec' : '') + '">(' + this._siEsc(m.badge) + ')</span>' : '')
+          + '>' + this._siEsc(m.label) + (badge ? ' <span class="bdg' + (badge === '추천' ? ' rec' : '') + '">(' + this._siEsc(badge) + ')</span>' : '')
           + '</button>';
       }
       this._si.modes.innerHTML = h;
@@ -544,20 +567,19 @@
     }
     /* H.264 would not play here: back to the JPEG stream, say so in one line,
        and leave the camera on VGA for the next viewer. */
-    _siFallbackVga() {
-      var self = this, base = baseOf(this);
+    _siFallbackVga(kind) {
       try { this._vid.pause(); this._vid.removeAttribute('src'); this._vid.load(); } catch (e) {}
       this._vid.classList.remove('on');
       this._img.style.display = '';
-      this._siMode = this._siPrev || 'jpeg-vga';
-      try { localStorage.setItem('jv_codec', this._siMode); localStorage.setItem('jv_h264_noplay', '1'); localStorage.setItem('jv_h264_noplay_at', String(Date.now())); } catch (e) {}
-      this._siNotice = 'H.264 원본은 이 기기에서 재생되지 않았습니다 · JPEG VGA로 되돌렸습니다';
+      var back = (this._siPrev && this._siPrev.indexOf('jpeg') === 0) ? this._siPrev : 'jpeg-vga';
+      this._siMode = back;
+      try { localStorage.setItem('jv_h264_noplay', '1'); localStorage.setItem('jv_h264_noplay_at', String(Date.now())); } catch (e) {}
+      var name = (back === 'jpeg-hd') ? 'JPEG HD' : 'JPEG VGA';
+      this._siNotice = (kind === 'server')
+        ? ('H.264 영상을 서버가 만들지 못하고 있습니다 · ' + name + '로 보는 중')
+        : ('H.264 원본은 이 기기에서 재생되지 않았습니다 · ' + name + '로 되돌렸습니다');
       this._siHot = (window.performance || Date).now();
       this._siMark(); this._siRankPaint(); this._siDrive(); this.pull();
-      this.headers().then(function (hd) {
-        hd['Content-Type'] = 'application/json';
-        return fetch(base + '/cam/codec', { method: 'POST', headers: hd, body: JSON.stringify({ mode: 'jpeg-vga' }) });
-      }).catch(function () {});
     }
     _siMark() {
       var self = this;
@@ -656,7 +678,7 @@
           .catch(function () {});
       }
     }
-    _siApply(m) {
+    _siApply(m, byUser) {
       var self = this, base = baseOf(this);
       var LAB = { 'jpeg-vga': 'JPEG VGA', 'jpeg-hd': 'JPEG HD', 'h264-orig': 'H.264 원본', 'h264-900': 'H.264 900k' };
       var cf = this._siCfg(m);
@@ -666,30 +688,50 @@
       }
       var reset = function () { self._siFrames = []; self._siFirst = 0; self._siReady = 0; self._siClick = (window.performance || Date).now(); };
       if (m === 'h264-orig' || m === 'h264-900') {
+        if (!this._siNative()) {
+          this._siNotice = '이 브라우저는 H.264를 직접 재생하지 못합니다 · 아이폰 사파리에서 열면 15fps로 나옵니다';
+          this._siMark(); return;
+        }
         var h = (this._siInfo && this._siInfo.h264) || {};
         var key = (m === 'h264-900') ? 'hls900' : 'hls';
         if (!h.ok) {            /* server down: stay on the JPEG view and say so */
           this._siNotice = 'H.264 서버가 지금 꺼져 있습니다 · JPEG로 보는 중';
           this._siMode = this._siPrev || 'jpeg-vga';
-          try { localStorage.setItem('jv_codec', this._siMode); } catch (e) {}
           this._siMark(); this._siDrive(); this.pull(); return;
         }
         if (!h[key]) {
           this._si.probe.textContent = LAB[m] + ' · 연결 안 됨 · ' + (h.why900 && m === 'h264-900' ? h.why900 : (h.why || '주소가 아직 없습니다'));
           this._siMark(); return;
         }
-        this._siMode = m; try { localStorage.setItem('jv_codec', m); } catch (e) {}
+        this._siMode = m; if (byUser) this._siUser(m);
         this._img.style.display = 'none';
         this._vid.classList.add('on');
+        this._vid.playsInline = true;
+        this._vid.setAttribute('playsinline', '');
+        try { this._vid.disableRemotePlayback = true; } catch (e) {}
         this._vid.src = h[key] + (h[key].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
         var p = this._vid.play(); if (p && p.catch) p.catch(function () {});
         reset(); this._siMark();
-        var m0 = m;
-        setTimeout(function () {
-          if (self._siMode !== m0) return;
-          if (self._siFrames.length < 1) self._siFallbackVga();
-          else { try { localStorage.setItem('jv_h264_noplay', '0'); } catch (e) {} }
-        }, 7000);
+        /* first frame: a decode error is the device's answer at once; no frame while
+           the server is producing = this device cannot play it; no frame and the
+           server has nothing = say that, not the phone's fault (up to 30 s). */
+        var m0 = m, t0 = (window.performance || Date).now(), done = false, iv = 0;
+        var stop = function () { if (done) return true; done = true; clearInterval(iv); try { self._vid.removeEventListener('error', onErr); } catch (e) {} return false; };
+        var onErr = function () { if (self._siMode === m0 && !stop()) self._siFallbackVga('device'); };
+        try { this._vid.addEventListener('error', onErr); } catch (e) {}
+        iv = setInterval(function () {
+          if (self._siMode !== m0) { stop(); return; }
+          if (self._siFrames.length > 0) {
+            try { localStorage.setItem('jv_h264_noplay', '0'); localStorage.setItem('jv_h264_noplay_at', '0'); } catch (e) {}
+            stop(); return;
+          }
+          var el = ((window.performance || Date).now() - t0) / 1000;
+          if (el > 3) self._siFetch();
+          var lv = (self._siInfo && self._siInfo.h264 && self._siInfo.h264.live) || {};
+          var age = (typeof lv.age === 'number') ? lv.age : null;
+          if (el > 8 && age !== null && age < 5) { if (!stop()) self._siFallbackVga('device'); }
+          else if (el > 30) { if (!stop()) self._siFallbackVga('server'); }
+        }, 1000);
         return;
       }
       this.headers().then(function (hd) {
@@ -699,7 +741,7 @@
         .then(function (o) {
           if (!o.r.ok) { self._si.probe.textContent = LAB[m] + ' · ' + (o.d.why || '바꿀 수 없습니다'); self._siMark(); return; }
           self._siMode = m; self._siPrev = m;
-          try { localStorage.setItem('jv_codec', m); } catch (e) {}
+          if (byUser) self._siUser(m);
           try { self._vid.pause(); self._vid.removeAttribute('src'); self._vid.load(); } catch (e) {}
           self._vid.classList.remove('on');
           self._img.style.display = '';
