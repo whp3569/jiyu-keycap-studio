@@ -73,12 +73,7 @@
     + ':host(.imm) .line{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483001;background:#0f1115cc;border:1px solid #ffffff1f;border-radius:999px;padding:4px 7px;color:#cfd5df}'
     + ':host(.imm) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}'
     + ':host(.imm) .note{display:none}'
-    + ':host(.land) .stage{aspect-ratio:auto;height:min(52vh,320px)}'
-    + ':host(.land) .padwrap{position:absolute;right:6px;bottom:6px;margin:0;z-index:3}'
-    + ':host(.land) .pad{width:min(46vh,34vw,150px);background:radial-gradient(120% 120% at 50% 20%,#0f131ae6 0%,#0b0d11e6 70%);border-color:#ffffff26}'
-    + ':host(.land) .pb{color:#dfe6f2;background:linear-gradient(160deg,#232a36d9 0%,#161b23d9 100%)}'
-    + ':host(.land) .line{position:absolute;left:6px;bottom:6px;background:#0f1115c9;border-radius:999px;padding:4px 7px;color:#cfd5df}'
-    + ':host(.land) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}';
+    + ':host(.imm) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}';
 
   function baseOf(el) {
     var b = el.getAttribute('data-base') || '';
