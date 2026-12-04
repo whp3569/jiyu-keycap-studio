@@ -4517,7 +4517,7 @@ body.tools-open .foot{padding-bottom:8px}
     .then(function(j){
       if (!j || !j.base) return;
       BASE = String(j.base).replace(/\/+$/, '');
-      document.querySelectorAll('#toolsPanel jv-cam, #toolsPanel jv-nav').forEach(function(el){ el.setAttribute('data-base', BASE); });
+      document.querySelectorAll('#toolsPanel jv-cam, #toolsPanel jv-ptz, #toolsPanel jv-nav').forEach(function(el){ el.setAttribute('data-base', BASE); });
       if (panel.classList.contains('open') && frame.getAttribute('src') !== 'about:blank') frame.src = BASE + '/nav';
     })
     .catch(function(){});
