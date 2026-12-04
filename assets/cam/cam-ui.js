@@ -536,8 +536,11 @@
       if (this._siNotice) { el.textContent = this._siNotice; el.className = 'sirank warn'; return; }
       el.className = 'sirank';
       var c = this._siCfg(this._siMode) || {};
+      var facts = c.facts || '';
+      /* once H.264 actually plays on this device, the '사파리 확인 필요' caveat no longer applies */
+      if (this._siMode.indexOf('h264') === 0 && this._siFrames.length > 0) facts = facts.replace(/ ?·? ?사파리 재생 확인 필요/, '');
       el.textContent = (c.rank ? c.rank + '순위 · ' : '') + (c.label || this._siMode)
-        + (c.badge ? ' (' + c.badge + ')' : '') + (c.facts ? ' · ' + c.facts : '');
+        + (c.badge ? ' (' + c.badge + ')' : '') + (facts ? ' · ' + facts : '');
     }
     /* H.264 would not play here: back to the JPEG stream, say so in one line,
        and leave the camera on VGA for the next viewer. */
@@ -620,6 +623,7 @@
       else if (this._siInfo && this._siInfo.deliver && this._siInfo.deliver.age !== null && this._siInfo.deliver.age !== undefined) lat = (this._siInfo.deliver.age + 0.4).toFixed(1) + '초';
       this._si.probe.textContent = LAB[this._siMode] + ' · ' + fps + 'fps · 첫 화면 '
         + (this._siReady ? (this._siReady / 1000).toFixed(1) + '초' : '—') + ' · 0.4초↑ 간격 ' + st + '회(최대 ' + mx + ') · 지연 ≈' + lat;
+      this._siRankPaint();
     }
     _siDrive() {
       var self = this;
