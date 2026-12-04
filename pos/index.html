@@ -662,13 +662,14 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .db-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px;flex-wrap:wrap}
 .db-title{font-size:13px;font-weight:900;letter-spacing:-.3px}
 .db-title i{font-style:normal;font-size:9.5px;font-weight:700;color:#98A2B3;margin-left:5px;letter-spacing:0}
-.db-head .db-btn{margin-left:auto}
+.db-head .db-btn{margin-left:0}
+.db-head #dbjump{margin-left:auto}
 .db-btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#333B47;font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;text-decoration:none;display:inline-flex;align-items:center}
 .db-sub{font-size:10.5px;line-height:1.55;color:#5A6472;margin:0 0 6px;letter-spacing:-.2px}
 .db-stat{font-size:10.5px;font-weight:800;color:#0E9384;margin:0 0 7px;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .db-stat.bad{color:#B42318}
 .db-stat button{height:24px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#F7F8FA;color:#333B47;font:inherit;font-size:10px;font-weight:800;letter-spacing:-.2px}
-.db-frame{border:1px solid #22303C;border-radius:12px;overflow:hidden;background:#0b0d10;height:min(76vh,720px);min-height:380px}
+.db-frame{border:1px solid #22303C;border-radius:12px;overflow:hidden;background:#0b0d10;height:min(58vh,560px);min-height:340px}
 .db-frame iframe{display:block;width:100%;height:100%;border:0}
 .db-note{font-size:9.5px;color:#A0A8B3;line-height:1.5;margin:8px 0 0;letter-spacing:-.2px}
 .db-note a{color:#5A6472;font-weight:700}
@@ -961,6 +962,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <div class="db-head">
         <span class="db-title">JB AI DB <i>JBAIDB</i></span>
         <a id="dblink" class="db-btn" href="#" target="_blank" rel="noopener">새 창</a>
+        <button id="dbjump" class="db-btn" type="button" aria-label="게시판으로 내려가기">게시판 ↓</button>
       </div>
       <p class="db-sub">자비스 자체 기술로 개발한 JBAIDB — 베이비 서버 안에서 영상 · 프레임 · 샘플 · 원장을 쌓습니다. 영상과 수치는 베이비 서버 밖으로 내보내지 않습니다.</p>
       <p id="dbstat" class="db-stat" role="status">연결 확인 중…</p>
@@ -1222,6 +1224,9 @@ function setSel(t, push) {
   /* 색 상태 줄 — 누르면 왜 그 색인지 한 줄이 열린다(2026-12-03) */
   on('strow', 'click', stToggle);
   on('strow', 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stToggle(); } });
+  /* JB AI DB 탭에서 게시판으로 내려가기 — 아이폰은 DB 화면(iframe)이 스크롤을 먹어
+     그 아래 게시판까지 손가락으로 내리기 어렵다. 단추 하나로 바로 데려간다(2026-12-04). */
+  on('dbjump', 'click', () => { const b = $('boardview'); if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { b.scrollIntoView(); } } });
   /* 게시판은 더 이상 혼자 선 화면이 아니라 JB AI DB 탭 안쪽이다(2026-12-04 22:54) — 따로 열 단추가 없다. */
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }
