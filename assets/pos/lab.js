@@ -16,7 +16,7 @@ const CAM_FALLBACK = 'https://lotus-fares-bath-freedom.trycloudflare.com';
 const CARDS = [
   {
     k: 'cam', name: '카메라 라이브', en: 'Camera Live',
-    desc: '집 카메라 실시간 영상과 방향 버튼.',
+    desc: '차 안 카메라의 실시간 영상과 방향 버튼.',
     href: CAM_FALLBACK + '/ptz/' + CAM_KEY, cam: true,
   },
   {
