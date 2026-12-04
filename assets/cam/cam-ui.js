@@ -490,6 +490,14 @@
       var codec = c.known ? c.label : '코덱 알 수 없음';
       var free = (d.disk && d.disk[0]) ? (' · 여유 ' + Math.round(d.disk[0].free_pct) + '%') : '';
       this._siTxt(this._si.bar, codec + ' · ' + (del.quality || 'VGA') + ' JPEG' + free);
+      if (!this._siBooted) {                     /* first answer wins: follow the server's mode */
+        this._siBooted = true;
+        if (this._siMode.indexOf('h264') !== 0) {
+          this._siMode = (del.quality === 'HD') ? 'jpeg-hd' : 'jpeg-vga';
+          this._siPrev = this._siMode;
+          this._siMark();
+        }
+      }
       this._siTxt(this._si.a, this._siDisk((d.disk || [])[0]));
       this._siTxt(this._si.b, (b.ok && b.disk && b.disk[0]) ? (this._siDisk(b.disk[0]) + (b.at ? ' · ' + b.at : '') + (b.stale ? ' (값 지연)' : '')) : ('연결 안 됨' + (b.why ? ' (' + b.why + ')' : '')));
       this._siTxt(this._si.c, c.known ? (c.label + (c.avc ? ' · ' + c.avc : '') + (c.width ? ' · ' + c.width + '×' + c.height + ' ' + c.fps + 'fps 원본' : '')) : '알 수 없음');
