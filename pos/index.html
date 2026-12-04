@@ -1354,11 +1354,15 @@ function sortTabs() {
   const btns = [...box.querySelectorAll('button')];
   const eng = btns.filter(b => b.dataset.t === 'eng')[0] || null;
   const rankB = btns.filter(b => b.dataset.t === 'rank')[0] || null;   /* '순위'는 정렬 대상 아님 · 항상 맨 왼쪽 */
-  const rows = btns.filter(b => b !== eng && b !== rankB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
+  const boardB = btns.filter(b => b.dataset.t === 'board')[0] || null;  /* '매매 게시판'도 정렬 대상 아님 · 순위 바로 옆 */
+  const rows = btns.filter(b => b !== eng && b !== rankB && b !== boardB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
   if (!rows.some(r => r.s !== null)) return;      /* 값이 없으면 기존 순서 그대로 */
   const want0 = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
     .sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(r => r.b);
-  const want = rankB ? [rankB].concat(want0) : want0;
+  const head = [];
+  if (rankB) head.push(rankB);
+  if (boardB) head.push(boardB);
+  const want = head.concat(want0);
   if (eng) want.push(eng);                        /* '영어'는 정렬 대상 아님 · 항상 맨 오른쪽 */
   const now0 = [...box.querySelectorAll('button')];
   if (now0.length === want.length && want.every((b, i) => b === now0[i])) return;   /* 이미 맞음 */
@@ -1366,7 +1370,7 @@ function sortTabs() {
   ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
   if (!userPicked && sel !== 'rank') {              /* 순위 탭을 보고 있으면 자동 선택으로 빼앗지 않는다 */
-    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank')[0];
+    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank' && b.dataset.t !== 'board')[0];
     if (first && sel !== first.dataset.t) {
       sorting = true;
       try { setSel(first.dataset.t, false); } finally { sorting = false; }
