@@ -83,6 +83,18 @@
     + '.simodes button{flex:0 0 auto;border:1px solid #c9ced6;background:#fff;color:#1a1a1a;border-radius:999px;'
     + 'min-height:24px;padding:0 8px;font-size:10px;font-weight:700;white-space:nowrap}'
     + '.simodes button.on{background:#1b3f86;border-color:#2b4f96;color:#fff}'
+    + '.simodes button .bdg{font-weight:800;opacity:.85}'
+    + '.simodes button .bdg.rec{color:#1c7a45}'
+    + '.simodes button.on .bdg.rec{color:#bfffd6}'
+    + '.simodes button.off{opacity:.45;border-style:dashed;color:#6b7280}'
+    + '.sirank{font-size:10px;color:#6b7280;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.sirank.warn{color:#b45309}'
+    + '.sibox .rk{display:flex;gap:8px;align-items:baseline;border-top:1px solid #eef0f3;padding:6px 0}'
+    + '.sibox .rk:first-of-type{border-top:0}'
+    + '.sibox .rk .rn{flex:0 0 14px;font-size:10.5px;font-weight:800;color:#1c7a45}'
+    + '.sibox .rk .rt{font-size:11.5px;font-weight:700;min-width:0}'
+    + '.sibox .rk .rt em{font-style:normal;color:#1c7a45;font-weight:800}'
+    + '.sibox .rk .rs{display:block;font-size:10px;color:#8b93a1;font-weight:400;line-height:1.4;margin-top:2px}'
     + '.siprobe{font-size:10px;color:#6b7280;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.sis{display:none;position:fixed;inset:0;z-index:2147483002;background:#0b0d11b3}'
     + '.sis.on{display:block}'
@@ -96,7 +108,7 @@
     + '.sibox .k{flex:0 0 82px;font-size:11px;color:#8b93a1}'
     + '.sibox .v{font-size:11.5px;font-weight:700;word-break:break-word}'
     + '.sibox .n{font-size:10px;color:#8b93a1;line-height:1.45;margin-top:6px}'
-    + ':host(.imm) .sibar,:host(.imm) .simodes,:host(.imm) .siprobe{display:none}'
+    + ':host(.imm) .sibar,:host(.imm) .simodes,:host(.imm) .siprobe,:host(.imm) .sirank{display:none}'
     + '.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}'
     + '.stage video.on{display:block}';
 
@@ -185,10 +197,11 @@
         + '<div class="hd"><span class="who"></span>'
         + '<button type="button" class="fsb">전체 화면</button></div>'
         + '<div class="sibar"><span class="t">코덱·용량 확인 중…</span><button type="button" class="simore">ⓘ 상세</button></div>'
-        + '<div class="simodes"><button type="button" data-codec="jpeg-vga">JPEG VGA</button>'
-        + '<button type="button" data-codec="jpeg-hd">JPEG HD</button>'
-        + '<button type="button" data-codec="h264-orig">H.264 원본</button>'
-        + '<button type="button" data-codec="h264-900">H.264 900k</button></div>'
+        + '<div class="simodes"><button type="button" data-codec="h264-orig" title="1080p 15fps · 회선 94MB/h(실측) · 재인코딩 없음">H.264 원본 <span class="bdg rec">(추천)</span></button>'
+        + '<button type="button" data-codec="jpeg-vga" title="640×360 2fps · 받는 양 111~127MB/h(실측) · 어디서나 재생">JPEG VGA</button>'
+        + '<button type="button" data-codec="jpeg-hd" title="1280×720 2fps · 받는 양 281~362MB/h(실측)">JPEG HD</button>'
+        + '<button type="button" data-codec="h264-900" class="off" data-off="1" title="서버 재인코딩 기능이 아직 없습니다">H.264 900k <span class="bdg">(준비 중)</span></button></div>'
+        + '<div class="sirank">1순위 · H.264 원본 (추천) · 1080p 15fps · 회선 94MB/h 실측</div>'
         + '<div class="siprobe">방식을 눌러 이 기기에서 잰 값을 보세요</div>'
         + '<div class="view"><div class="stage"><img alt="차 안 카메라"><video playsinline muted autoplay></video>'
         + '<div class="ph">연결 대기</div><div class="qbadge">VGA · 69MB/h</div></div>'
@@ -211,6 +224,11 @@
         + '<div class="sec">서버 저장 공간</div>'
         + '<div class="r"><span class="k">자비스 서버</span><span class="v sia">—</span></div>'
         + '<div class="r"><span class="k">베이비 서버</span><span class="v sib">—</span></div>'
+        + '<div class="sec">화질 순위 (내 판단)</div>'
+        + '<div class="rk"><span class="rn">1</span><span class="rt">H.264 원본 <em>(추천)</em><span class="rs">1080p 15fps · 회선 94MB/h(실측) · 지연 0.4초 · 재인코딩 없음 · 아이폰 사파리 재생 확인 필요</span></span></div>'
+        + '<div class="rk"><span class="rn">2</span><span class="rt">JPEG VGA<span class="rs">640×360 2fps · 받는 양 111~127MB/h(실측) · 지연 약 0.9초 · 어디서나 재생</span></span></div>'
+        + '<div class="rk"><span class="rn">3</span><span class="rt">JPEG HD<span class="rs">1280×720 2fps · 받는 양 281~362MB/h(실측, VGA의 3~4배) · 지연 약 2.6초</span></span></div>'
+        + '<div class="rk"><span class="rn">4</span><span class="rt">H.264 900k (준비 중)<span class="rs">서버 재인코딩 기능이 아직 없음 · 지금은 켤 수 없음</span></span></div>'
         + '<div class="sec">지금 스트림</div>'
         + '<div class="r"><span class="k">코덱</span><span class="v sic">—</span></div>'
         + '<div class="r"><span class="k">해상도 · fps</span><span class="v sid">—</span></div>'
@@ -244,6 +262,7 @@
       this._si = { bar: root.querySelector('.sibar .t'), more: root.querySelector('.simore'),
         sheet: root.querySelector('.sis'), close: root.querySelector('.six'),
         modes: root.querySelector('.simodes'), probe: root.querySelector('.siprobe'),
+        rank: root.querySelector('.sirank'),
         a: root.querySelector('.sia'), b: root.querySelector('.sib'), c: root.querySelector('.sic'),
         d: root.querySelector('.sid'), e: root.querySelector('.sie'), f: root.querySelector('.sif'),
         g: root.querySelector('.sig'), h: root.querySelector('.sih'), i: root.querySelector('.sii'),
@@ -254,16 +273,25 @@
       /* STATCHIP : the small line, the sheet and the codec row (measured values only) */
       this._siInfo = null; this._siFrames = []; this._siFirst = 0; this._siReady = 0;
       this._siHot = -1e9; this._siClick = (window.performance || Date).now();
-      this._siMode = 'jpeg-vga'; this._siPrev = 'jpeg-vga';
-      try { this._siMode = localStorage.getItem('jv_codec') || 'jpeg-vga'; } catch (e) {}
+      /* CODECRANK : ranking + ready state come from cam/codec-status.json via /cam/info;
+         this list is only the first paint before that answer. */
+      this._siModes = [
+        { id: 'h264-orig', label: 'H.264 원본', badge: '추천', enabled: true, rank: 1, facts: '1080p 15fps · 회선 94MB/h · 사파리 확인 필요' },
+        { id: 'jpeg-vga', label: 'JPEG VGA', enabled: true, rank: 2, facts: '640×360 2fps · 111~127MB/h' },
+        { id: 'jpeg-hd', label: 'JPEG HD', enabled: true, rank: 3, facts: '1280×720 2fps · 281~362MB/h' },
+        { id: 'h264-900', label: 'H.264 900k', badge: '준비 중', enabled: false, rank: 4,
+          why: '아직 서버에 이 화질을 만드는 기능이 없습니다', facts: '서버 재인코딩 아직 없음' }
+      ];
+      this._siSig = ''; this._siNotice = '';
+      this._siMode = null; this._siPrev = 'jpeg-vga';
+      try { this._siMode = localStorage.getItem('jv_codec'); } catch (e) {}
+      if (!this._siMode) this._siMode = this._siDefault();
       if (this._siMode.indexOf('jpeg') === 0) this._siPrev = this._siMode;
       this._siMark();
       this._si.more.onclick = function () { self._siShow(self._si.sheet.className.indexOf('on') < 0); };
       this._si.close.onclick = function () { self._siShow(false); };
       this._si.sheet.onclick = function (ev) { if (ev.target === self._si.sheet) self._siShow(false); };
-      this._si.modes.querySelectorAll('button').forEach(function (b) {
-        b.onclick = function () { self._siHot = (window.performance || Date).now(); self._siApply(b.getAttribute('data-codec')); };
-      });
+      this._siBind();
       this._img.addEventListener('load', function () { if (self._siMode.indexOf('jpeg') === 0) self._siFrame(); });
       this._siTimer = setInterval(function () { self._siFetch(); }, 10000);
       this._siProbeTimer = setInterval(function () { self._siProbe(); }, 1000);
@@ -471,12 +499,70 @@
     _siTxt(el, v) { if (el) el.textContent = v; }
     _siMb(n) { return (n === null || n === undefined) ? '—' : (n >= 1024 ? (n / 1024).toFixed(2) + ' GB' : n.toFixed(1) + ' MB'); }
     _siDisk(d) { return d ? (d.name + ' ' + Math.round(d.used_gb) + '/' + Math.round(d.total_gb) + 'GB · 여유 ' + Math.round(d.free_pct) + '%') : '—'; }
+    _siDefault() {
+      try { return localStorage.getItem('jv_h264_noplay') === '1' ? 'jpeg-vga' : 'h264-orig'; } catch (e) { return 'h264-orig'; }
+    }
+    _siCfg(id) { for (var i = 0; i < this._siModes.length; i++) if (this._siModes[i].id === id) return this._siModes[i]; return null; }
+    _siEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    _siBind() {
+      var self = this;
+      this._si.modes.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () {
+          self._siNotice = ''; self._siHot = (window.performance || Date).now();
+          self._siApply(b.getAttribute('data-codec'));
+        };
+      });
+    }
+    /* order, labels and ready state all come from the served config */
+    _siApplyModes(list) {
+      if (!list || !list.length) return;
+      var sig = JSON.stringify(list);
+      if (sig === this._siSig) return;
+      this._siSig = sig; this._siModes = list;
+      var h = '';
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i], off = (m.enabled === false);
+        h += '<button type="button" data-codec="' + this._siEsc(m.id) + '"' + (off ? ' class="off" data-off="1"' : '')
+          + '>' + this._siEsc(m.label) + (m.badge ? ' <span class="bdg' + (m.badge === '추천' ? ' rec' : '') + '">(' + this._siEsc(m.badge) + ')</span>' : '')
+          + '</button>';
+      }
+      this._si.modes.innerHTML = h;
+      this._siBind();
+      this._siMark();
+    }
+    /* one line under the row: the selected mode's rank + reason, or a notice */
+    _siRankPaint() {
+      var el = this._si && this._si.rank; if (!el || !this._siMode) return;
+      if (this._siNotice) { el.textContent = this._siNotice; el.className = 'sirank warn'; return; }
+      el.className = 'sirank';
+      var c = this._siCfg(this._siMode) || {};
+      el.textContent = (c.rank ? c.rank + '순위 · ' : '') + (c.label || this._siMode)
+        + (c.badge ? ' (' + c.badge + ')' : '') + (c.facts ? ' · ' + c.facts : '');
+    }
+    /* H.264 would not play here: back to the JPEG stream, say so in one line,
+       and leave the camera on VGA for the next viewer. */
+    _siFallbackVga() {
+      var self = this, base = baseOf(this);
+      try { this._vid.pause(); this._vid.removeAttribute('src'); this._vid.load(); } catch (e) {}
+      this._vid.classList.remove('on');
+      this._img.style.display = '';
+      this._siMode = this._siPrev || 'jpeg-vga';
+      try { localStorage.setItem('jv_codec', this._siMode); localStorage.setItem('jv_h264_noplay', '1'); localStorage.setItem('jv_h264_noplay_at', String(Date.now())); } catch (e) {}
+      this._siNotice = 'H.264 원본은 이 기기에서 재생되지 않았습니다 · JPEG VGA로 되돌렸습니다';
+      this._siHot = (window.performance || Date).now();
+      this._siMark(); this._siRankPaint(); this._siDrive(); this.pull();
+      this.headers().then(function (hd) {
+        hd['Content-Type'] = 'application/json';
+        return fetch(base + '/cam/codec', { method: 'POST', headers: hd, body: JSON.stringify({ mode: 'jpeg-vga' }) });
+      }).catch(function () {});
+    }
     _siMark() {
       var self = this;
       if (!this._si || !this._si.modes) return;
       this._si.modes.querySelectorAll('button').forEach(function (b) {
         b.classList.toggle('on', b.getAttribute('data-codec') === self._siMode);
       });
+      this._siRankPaint();
     }
     _siFrame() {
       var t = (window.performance || Date).now();
@@ -486,17 +572,16 @@
     }
     _siPaint(d) {
       this._siInfo = d;
+      if (d && d.modes) this._siApplyModes(d.modes);
       var c = d.codec || {}, del = d.deliver || {}, t = d.traffic || {}, b = d.baby || {};
       var codec = c.known ? c.label : '코덱 알 수 없음';
       var free = (d.disk && d.disk[0]) ? (' · 여유 ' + Math.round(d.disk[0].free_pct) + '%') : '';
       this._siTxt(this._si.bar, codec + ' · ' + (del.quality || 'VGA') + ' JPEG' + free);
-      if (!this._siBooted) {                     /* first answer wins: follow the server's mode */
+      if (!this._siBooted) {                     /* first answer: saved choice, else rank 1 */
         this._siBooted = true;
-        if (this._siMode.indexOf('h264') !== 0) {
-          this._siMode = (del.quality === 'HD') ? 'jpeg-hd' : 'jpeg-vga';
-          this._siPrev = this._siMode;
-          this._siMark();
-        }
+        if (this._siMode.indexOf('h264') === 0) this._siApply(this._siMode);
+        else if ((this._siMode === 'jpeg-hd' ? 'HD' : 'VGA') !== (del.quality || 'VGA')) this._siApply(this._siMode);
+        else { this._siPrev = this._siMode; this._siMark(); }
       }
       this._siTxt(this._si.a, this._siDisk((d.disk || [])[0]));
       this._siTxt(this._si.b, (b.ok && b.disk && b.disk[0]) ? (this._siDisk(b.disk[0]) + (b.at ? ' · ' + b.at : '') + (b.stale ? ' (값 지연)' : '')) : ('연결 안 됨' + (b.why ? ' (' + b.why + ')' : '')));
@@ -570,11 +655,22 @@
     _siApply(m) {
       var self = this, base = baseOf(this);
       var LAB = { 'jpeg-vga': 'JPEG VGA', 'jpeg-hd': 'JPEG HD', 'h264-orig': 'H.264 원본', 'h264-900': 'H.264 900k' };
+      var cf = this._siCfg(m);
+      if (cf && cf.enabled === false) {        /* not built on the server yet: say why, change nothing */
+        this._siNotice = cf.why || '아직 서버에 이 화질을 만드는 기능이 없습니다';
+        this._siMark(); return;
+      }
       var reset = function () { self._siFrames = []; self._siFirst = 0; self._siReady = 0; self._siClick = (window.performance || Date).now(); };
       if (m === 'h264-orig' || m === 'h264-900') {
         var h = (this._siInfo && this._siInfo.h264) || {};
         var key = (m === 'h264-900') ? 'hls900' : 'hls';
-        if (!h.ok || !h[key]) {
+        if (!h.ok) {            /* server down: stay on the JPEG view and say so */
+          this._siNotice = 'H.264 서버가 지금 꺼져 있습니다 · JPEG로 보는 중';
+          this._siMode = this._siPrev || 'jpeg-vga';
+          try { localStorage.setItem('jv_codec', this._siMode); } catch (e) {}
+          this._siMark(); this._siDrive(); this.pull(); return;
+        }
+        if (!h[key]) {
           this._si.probe.textContent = LAB[m] + ' · 연결 안 됨 · ' + (h.why900 && m === 'h264-900' ? h.why900 : (h.why || '주소가 아직 없습니다'));
           this._siMark(); return;
         }
@@ -587,12 +683,7 @@
         var m0 = m;
         setTimeout(function () {
           if (self._siMode !== m0) return;
-          if (self._siFrames.length < 1) {
-            self._si.probe.textContent = LAB[m0] + ' · 이 브라우저는 H.264(HLS)를 재생하지 못합니다 · 아이폰 사파리는 됩니다';
-            self._vid.classList.remove('on'); self._img.style.display = '';
-            self._siMode = self._siPrev; try { localStorage.setItem('jv_codec', self._siMode); } catch (e) {}
-            self._siMark(); self.pull();
-          }
+          if (self._siFrames.length < 1) self._siFallbackVga();
         }, 7000);
         return;
       }
