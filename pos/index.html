@@ -608,7 +608,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .bd-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
 .bd-title{font-size:13px;font-weight:900;letter-spacing:-.3px}
 .bd-title i{font-style:normal;font-size:9.5px;font-weight:700;color:#98A2B3;margin-left:5px;letter-spacing:0}
-.bd-head .bd-btn{margin-left:auto}
+.bd-head #bdreload{margin-left:auto}
 .bd-btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#333B47;font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px}
 .bd-btn+.bd-btn{margin-left:4px}
 .bd-primary{background:#14181F;color:#fff;border-color:#14181F}
@@ -635,7 +635,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .bd-acts{display:flex;gap:6px;margin-top:10px}
 .bd-write input,.bd-write textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;margin:0 0 7px;background:#FBFCFD;letter-spacing:-.2px}
 .bd-write textarea{resize:vertical;line-height:1.6;min-height:120px}
-/* ── 베이비 랩 (2026-12-04) — 매매 게시판과 나란한 자리. 내용은 서로 섞지 않는다.
+/* ── 자비스 베이비 · Baby Lab (2026-12-04) — JB AI DB 와 나란한 자리. 내용은 서로 섞지 않는다.
      카드는 '지금 실제로 열리는 것'만 링크, 나머지는 '준비 중' 배지만. ── */
 .tabs button.labt{color:#4B4560;background:#F2F0F8;border-color:#DFDAEC;letter-spacing:0}
 .lab-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 9px;flex-wrap:wrap}
@@ -655,6 +655,24 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .lab-desc{font-size:10.5px;line-height:1.5;color:#5A6472;letter-spacing:-.2px}
 .lab-card.soon .lab-desc{color:#98A2B3}
 .lab-note{font-size:9.5px;color:#A0A8B3;line-height:1.5;margin:9px 0 0;letter-spacing:-.2px}
+/* ── JB AI DB (2026-12-04) — 두 번째 탭. 베이비 서버의 JBAIDB 대시보드를 iframe 으로 그대로 건다.
+     대시보드는 CORS 헤더를 주지 않아 github.io 에서 /api/db 를 직접 못 읽는다 — 수치는 대시보드 안에서 보고,
+     이 화면은 '연결됐는지'만 확인한다(안 되면 '연결 안 됨'과 사유를 한 줄로). ── */
+.tabs button.dbt{color:#1F3A5F;background:#EDF4FB;border-color:#D3E3F3;letter-spacing:0}
+.db-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px;flex-wrap:wrap}
+.db-title{font-size:13px;font-weight:900;letter-spacing:-.3px}
+.db-title i{font-style:normal;font-size:9.5px;font-weight:700;color:#98A2B3;margin-left:5px;letter-spacing:0}
+.db-head .db-btn{margin-left:auto}
+.db-btn{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#333B47;font:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;text-decoration:none;display:inline-flex;align-items:center}
+.db-sub{font-size:10.5px;line-height:1.55;color:#5A6472;margin:0 0 6px;letter-spacing:-.2px}
+.db-stat{font-size:10.5px;font-weight:800;color:#0E9384;margin:0 0 7px;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.db-stat.bad{color:#B42318}
+.db-stat button{height:24px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#F7F8FA;color:#333B47;font:inherit;font-size:10px;font-weight:800;letter-spacing:-.2px}
+.db-frame{border:1px solid #22303C;border-radius:12px;overflow:hidden;background:#0b0d10;height:min(76vh,720px);min-height:380px}
+.db-frame iframe{display:block;width:100%;height:100%;border:0}
+.db-note{font-size:9.5px;color:#A0A8B3;line-height:1.5;margin:8px 0 0;letter-spacing:-.2px}
+.db-note a{color:#5A6472;font-weight:700}
+.db-board{border-top:1px solid #E6E9EE;margin-top:16px;padding-top:12px}
 </style>
 </head>
 <body>
@@ -696,8 +714,8 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <div class="top">
       <div class="tabs" id="tabs">
         <button data-t="rank" class="rank-t">순위</button>
-        <button data-t="board" class="brdt" title="JV AI 매매 게시판 (Trading Board)">JV AI 게시판</button>
-        <button data-t="lab" class="labt" title="베이비 랩 (Baby Lab)">베이비 랩</button>
+        <button data-t="db" class="dbt" title="JB AI DB — JBAIDB (자비스 베이비 AI 데이터베이스)">JB AI DB</button>
+        <button data-t="lab" class="labt" title="자비스 베이비 (Baby Lab)">자비스 베이비</button>
         <button data-t="aixi" class="on">AIXI</button>
         <button data-t="brai">BRAI</button>
         <button data-t="sls">SLS</button>
@@ -937,57 +955,73 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="wnote" id="wupd">불러오는 중</p>
       <div id="wbody"></div>
     </section>
-    <!-- 매매 게시판 (2026-12-04) — 탭을 누르면 같은 화면 안에서 열린다.
-         코드를 넣기 전에는 목록·본문·쓰기가 모두 서버 403이라 이 화면에는 빈 틀만 있다.
-         글은 서버 board/posts.json 에만 저장되고 이 사이트(깃허브)에는 올리지 않는다. -->
-    <section id="boardview" class="hide" aria-label="JV AI 매매 게시판">
-      <div class="bd-head">
-        <span class="bd-title">JV AI · 매매 게시판 <i>Trading Board</i></span>
-        <button id="bdreload" class="bd-btn" type="button">새로고침</button>
+    <!-- JB AI DB (2026-12-04 사장님 지시) — 두 번째 탭. 우리가 만든 DB(JBAIDB)의 현황 화면을 그대로 건다.
+         주소는 assets/pos/jbaidb.json 한 곳, 그리기와 연결 확인은 assets/pos/jbaidb.js 가 한다. -->
+    <section id="dbview" class="hide" aria-label="JB AI DB">
+      <div class="db-head">
+        <span class="db-title">JB AI DB <i>JBAIDB</i></span>
+        <a id="dblink" class="db-btn" href="#" target="_blank" rel="noopener">새 창</a>
       </div>
-      <div id="bdlk" class="bd-lock">
-        <p class="bd-note">현황판 로그인으로 열립니다. <b>따로 코드를 넣지 않습니다.</b><br>글은 현황판 서버에 저장됩니다. 자체 DB(JBAIDB) 연동은 준비 중입니다.</p>
-        <button id="bdretry" class="bd-btn" type="button">다시 열기</button>
-        <p id="bdmsg" class="bd-msg" role="status"></p>
+      <p class="db-sub">자비스 자체 기술로 개발한 JBAIDB — 베이비 서버 안에서 영상 · 프레임 · 샘플 · 원장을 쌓습니다. 영상과 수치는 베이비 서버 밖으로 내보내지 않습니다.</p>
+      <p id="dbstat" class="db-stat" role="status">연결 확인 중…</p>
+      <div id="dbbox" class="db-frame hide">
+        <iframe id="dbframe" title="JBAIDB 현황 화면" loading="lazy" referrerpolicy="no-referrer"></iframe>
       </div>
-      <div id="bdlist" class="bd-list hide">
-        <div class="bd-bar">
-          <button id="bdnew" type="button">글쓰기</button>
-          <span id="bdcount" class="bd-count"></span>
+      <p class="db-note">화면이 비어 있거나 느리면 <a id="dblink2" href="#" target="_blank" rel="noopener">새 창에서 열기</a>. 베이비 서버가 꺼져 있으면 열리지 않습니다.
+        <button id="dbretry" class="db-btn" type="button" style="height:22px;padding:0 8px;font-size:9.5px;margin-left:4px">다시 확인</button></p>
+
+      <!-- JB AI 게시판 — 이 탭 안쪽, DB 현황 밑(2026-12-04 22:54 사장님 지시).
+           새로 만들지 않고 기존 board.js/이 틀을 그대로 옮겼다. 현황판 로그인 하나로 열린다.
+           글은 아직 서버 board/posts.json 에 쌓인다 — JBAIDB 적재는 다음 작업이다(화면 문구도 그대로). -->
+      <section id="boardview" class="db-board" aria-label="JB AI 게시판">
+        <div class="bd-head">
+          <span class="bd-title">JB AI · 게시판 <i>Trading Board</i></span>
+          <button id="bdreload" class="bd-btn" type="button">새로고침</button>
         </div>
-        <div id="bdrows"></div>
-        <p id="bdempty" class="bd-empty hide">아직 글이 없습니다. 첫 글을 남겨 보세요.</p>
-      </div>
-      <div id="bdread" class="bd-read hide">
-        <button id="bdback" class="bd-btn" type="button">← 목록</button>
-        <h3 id="bdrt"></h3>
-        <p id="bdrm" class="bd-meta"></p>
-        <div id="bdrb" class="bd-body"></div>
-        <div class="bd-acts">
-          <button id="bdedit" class="bd-btn" type="button">수정</button>
-          <button id="bddel" class="bd-btn bd-danger" type="button">삭제</button>
+        <div id="bdlk" class="bd-lock">
+          <p class="bd-note">현황판 로그인으로 열립니다. <b>따로 코드를 넣지 않습니다.</b><br>글은 현황판 서버에 저장됩니다. 자체 DB(JBAIDB) 연동은 준비 중입니다.</p>
+          <button id="bdretry" class="bd-btn" type="button">다시 열기</button>
+          <p id="bdmsg" class="bd-msg" role="status"></p>
         </div>
-      </div>
-      <div id="bdwrite" class="bd-write hide">
-        <button id="bdwback" class="bd-btn" type="button">← 뒤로</button>
-        <div style="height:8px"></div>
-        <input id="bdwname" type="text" maxlength="24" autocomplete="off" placeholder="이름">
-        <input id="bdwtitle" type="text" maxlength="120" autocomplete="off" placeholder="제목">
-        <textarea id="bdwbody" rows="8" maxlength="20000" placeholder="내용"></textarea>
-        <div class="bd-acts">
-          <button id="bdwsave" class="bd-btn bd-primary" type="button">저장</button>
-          <button id="bdwcancel" class="bd-btn" type="button">취소</button>
+        <div id="bdlist" class="bd-list hide">
+          <div class="bd-bar">
+            <button id="bdnew" type="button">글쓰기</button>
+            <span id="bdcount" class="bd-count"></span>
+          </div>
+          <div id="bdrows"></div>
+          <p id="bdempty" class="bd-empty hide">아직 글이 없습니다. 첫 글을 남겨 보세요.</p>
         </div>
-        <p id="bdwmsg" class="bd-msg" role="status"></p>
-      </div>
+        <div id="bdread" class="bd-read hide">
+          <button id="bdback" class="bd-btn" type="button">← 목록</button>
+          <h3 id="bdrt"></h3>
+          <p id="bdrm" class="bd-meta"></p>
+          <div id="bdrb" class="bd-body"></div>
+          <div class="bd-acts">
+            <button id="bdedit" class="bd-btn" type="button">수정</button>
+            <button id="bddel" class="bd-btn bd-danger" type="button">삭제</button>
+          </div>
+        </div>
+        <div id="bdwrite" class="bd-write hide">
+          <button id="bdwback" class="bd-btn" type="button">← 뒤로</button>
+          <div style="height:8px"></div>
+          <input id="bdwname" type="text" maxlength="24" autocomplete="off" placeholder="이름">
+          <input id="bdwtitle" type="text" maxlength="120" autocomplete="off" placeholder="제목">
+          <textarea id="bdwbody" rows="8" maxlength="20000" placeholder="내용"></textarea>
+          <div class="bd-acts">
+            <button id="bdwsave" class="bd-btn bd-primary" type="button">저장</button>
+            <button id="bdwcancel" class="bd-btn" type="button">취소</button>
+          </div>
+          <p id="bdwmsg" class="bd-msg" role="status"></p>
+        </div>
+      </section>
     </section>
 
-    <!-- 베이비 랩 (2026-12-04 사장님 지시) — 우리가 만든 것 중 지금 실제로 열리는 것만 카드로.
+    <!-- 자비스 베이비 / Baby Lab (2026-12-04 사장님 지시) — 우리가 만든 것 중 지금 실제로 열리는 것만 카드로.
          주소가 확인된 것만 링크를 걸고, 아직 배포 안 된 것은 '준비 중' 배지만 단다(없는 주소를 만들지 않는다).
          카드 그림은 assets/pos/lab.js 가 그린다 — 카메라 주소만 base.json(터널 한 곳)에서 받아 붙인다. -->
-    <section id="labview" class="hide" aria-label="베이비 랩">
+    <section id="labview" class="hide" aria-label="자비스 베이비">
       <div class="lab-head">
-        <span class="lab-title">베이비 랩 <i>Baby Lab</i></span>
+        <span class="lab-title">자비스 베이비 <i>Baby Lab</i></span>
         <span class="lab-sub">만든 것 직접 눌러 보기</span>
       </div>
       <div id="labcards" class="lab-cards"></div>
@@ -1035,7 +1069,8 @@ import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261203012500';
 import { createGate } from '../assets/pos/gate.js?v=20261204223500';
 import { createBoard } from '../assets/pos/board.js?v=20261204223500';   /* 매매 게시판 (2026-12-04 v3: 코드 없이 현황판 로그인) */
-import { createLab } from '../assets/pos/lab.js?v=20261204224300';       /* 베이비 랩 (2026-12-04) */
+import { createLab } from '../assets/pos/lab.js?v=20261204230600';       /* 자비스 베이비 · Baby Lab (2026-12-04) */
+import { createJbaidb } from '../assets/pos/jbaidb.js?v=20261204230600';  /* JB AI DB 탭 — JBAIDB 대시보드 (2026-12-04) */
 import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203012500';
 /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
    계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
@@ -1074,7 +1109,8 @@ const dbl = (f) => f ? Number(f.doubleValue ?? f.integerValue) : null;
 let fb = null, user = null, token = '', sel = 'brai', timer = null;
 let GATE = null;   /* 인증 모듈(assets/pos/gate.js) — 게이트 화면·관리자 메뉴·데모 상태는 이 모듈만 다룬다 */
 let BOARD = null;  /* 매매 게시판(assets/pos/board.js) — 글은 서버에서만, 현황판 로그인 하나로 열린다 */
-let LAB = null;    /* 베이비 랩(assets/pos/lab.js) — 만든 것 카드. 주소 확인된 것만 링크 */
+let LAB = null;    /* 자비스 베이비 · Baby Lab(assets/pos/lab.js) — 만든 것 카드. 주소 확인된 것만 링크 */
+let DBV = null;    /* JB AI DB 탭(assets/pos/jbaidb.js) — JBAIDB 대시보드 iframe + 연결 확인 */
 let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, hq: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
@@ -1133,18 +1169,21 @@ function ensureTabVisible() {
   else if (ro.right > rb.right) box.scrollLeft += (ro.right - rb.right) + 6;
 }
 function setSel(t, push) {
-  sel = (t === 'eng' || t === 'rank' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
-  [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === sel));
+  sel = (t === 'eng' || t === 'rank' || t === 'db' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
+  /* 탭 줄에 없는 화면(옜 #board 주소)은 그 화면이 들어 있는 탭('JB AI DB')을 켜 둔다 — 지금 어디 있는지 보이게 */
+  const onKey = sel === 'board' ? 'db' : sel;
+  [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === onKey));
   paintTabs();
   ensureTabVisible();
-  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board', isLb = sel === 'lab';
-  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview'), lv = $('labview');
-  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd || isLb);
+  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board', isLb = sel === 'lab', isDb = sel === 'db';
+  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview'), lv = $('labview'), dv = $('dbview');
+  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd || isLb || isDb);
   if (ev) ev.classList.toggle('hide', !isEn);
   if (rv) rv.classList.toggle('hide', !isRk);
-  if (bv) bv.classList.toggle('hide', !isBd);
   if (lv) lv.classList.toggle('hide', !isLb);
-  if (isBd) {
+  /* 게시판은 이제 JB AI DB 탭 안쪽(현황 밑)에 있다 — 탭을 열면 함께 보이고, #board 로 들어와도 같은 탭을 연다 */
+  if (dv) dv.classList.toggle('hide', !(isDb || isBd));
+  if (isBd || isDb) {
     /* 게시판은 이 화면 안에서 연다(새 창 아님). 현황판 로그인 표를 서버가 확인해야 글이 온다. */
     try {
       if (!BOARD) BOARD = createBoard({
@@ -1154,16 +1193,24 @@ function setSel(t, push) {
       if (BOARD) BOARD.show();
     } catch (e) { console.warn('board', e); }
   }
+  if (isBd && bv && bv.scrollIntoView) {
+    /* 옜 #board 주소로 들어온 사람은 게시판 자리로 바로 데려간다(위는 JBAIDB 현황) */
+    try { bv.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
   if (isLb) {
-    /* 베이비 랩 — 카드는 한 번만 그리고, '매매 게시판' 카드는 이 화면 안에서 탭을 바꾼다 */
+    /* 자비스 베이비 — 카드는 한 번만 그린다(LINKS 에 주소를 채우면 그 카드가 열린다) */
     try { if (!LAB) LAB = createLab({ id: 'labcards', go: (x) => setSel(x) }); } catch (e) { console.warn('lab', e); }
+  }
+  if (isDb) {
+    /* JB AI DB — 있는 대시보드를 그대로 건다. 연결 확인은 모듈이 한 번만 하고, '다시 확인'이면 다시 잰다 */
+    try { if (!DBV) DBV = createJbaidb({ frame: 'dbframe', box: 'dbbox', status: 'dbstat', retry: 'dbretry', link: 'dblink', link2: 'dblink2' }); } catch (e) { console.warn('jbaidb', e); }
   }
   if (isEn) renderWords();
   try { if (isRk) RANK.show(); else RANK.hide(); } catch (e) {}
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
-  if (PB.timer && !isEn && !isRk && !isBd && !isLb) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
-  if (!isBd && !isLb) paint();
+  if (PB.timer && !isEn && !isRk && !isBd && !isLb && !isDb) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
+  if (!isBd && !isLb && !isDb) paint();
 }
 
 (async function boot() {
@@ -1175,6 +1222,7 @@ function setSel(t, push) {
   /* 색 상태 줄 — 누르면 왜 그 색인지 한 줄이 열린다(2026-12-03) */
   on('strow', 'click', stToggle);
   on('strow', 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stToggle(); } });
+  /* 게시판은 더 이상 혼자 선 화면이 아니라 JB AI DB 탭 안쪽이다(2026-12-04 22:54) — 따로 열 단추가 없다. */
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }
   /* 순위 1·2·3위를 탭으로 — 순위 값을 받으면 20초마다 탭 줄을 맞춘다 */
@@ -1324,7 +1372,7 @@ const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', reto: 'RETO'
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
     const t = b.dataset.t;
-    if (t === 'rank' || t === 'board' || t === 'lab') return;    /* 순위·게시판·랩 탭은 점수 없이 이름만 */
+    if (t === 'rank' || t === 'db' || t === 'board' || t === 'lab') return;    /* 순위·DB·게시판·랩 탭은 점수 없이 이름만 */
     const s = t === 'eng' ? null : tabDev(t);
     b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + s.toFixed(2));
     b.classList.remove('buyt', 'sellt', 'engt');
@@ -1407,14 +1455,16 @@ function sortTabs() {
   const btns = [...box.querySelectorAll('button')];
   const eng = btns.filter(b => b.dataset.t === 'eng')[0] || null;
   const rankB = btns.filter(b => b.dataset.t === 'rank')[0] || null;   /* '순위'는 정렬 대상 아님 · 항상 맨 왼쪽 */
-  const boardB = btns.filter(b => b.dataset.t === 'board')[0] || null;  /* '매매 게시판'도 정렬 대상 아님 · 순위 바로 옆 */
-  const labB = btns.filter(b => b.dataset.t === 'lab')[0] || null;      /* '베이비 랩'도 정렬 대상 아님 · 게시판 바로 옆 */
-  const rows = btns.filter(b => b !== eng && b !== rankB && b !== boardB && b !== labB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
+  const boardB = null;   /* 게시판은 탭 줄에서 뺐다 — 자비스 베이비 안 카드로 들어간다(2026-12-04 22:47) */
+  const dbB = btns.filter(b => b.dataset.t === 'db')[0] || null;        /* 'JB AI DB'도 정렬 대상 아님 · 순위 바로 옆 */
+  const labB = btns.filter(b => b.dataset.t === 'lab')[0] || null;      /* '자비스 베이비'도 정렬 대상 아님 */
+  const rows = btns.filter(b => b !== eng && b !== rankB && b !== boardB && b !== dbB && b !== labB).map((b, i) => ({ b, i, s: tabBuy(b.dataset.t) }));
   if (!rows.some(r => r.s !== null)) return;      /* 값이 없으면 기존 순서 그대로 */
   const want0 = rows.map(r => ({ b: r.b, i: r.i, s: r.s === null ? 50 : r.s }))
     .sort((a, b) => (a.s - b.s) || (a.i - b.i)).map(r => r.b);
   const head = [];
   if (rankB) head.push(rankB);
+  if (dbB) head.push(dbB);
   if (boardB) head.push(boardB);
   if (labB) head.push(labB);
   const want = head.concat(want0);
@@ -1425,7 +1475,7 @@ function sortTabs() {
   ensureTabVisible();
   /* 아직 직접 고른 적이 없으면 맨 왼쪽(=매수 우위 1위)을 선택해 둔다. 순서와 선택이 따로 놀지 않게. */
   if (!userPicked && sel !== 'rank') {              /* 순위 탭을 보고 있으면 자동 선택으로 빼앗지 않는다 */
-    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank' && b.dataset.t !== 'board' && b.dataset.t !== 'lab')[0];
+    const first = want.filter(b => b.dataset.t !== 'eng' && b.dataset.t !== 'rank' && b.dataset.t !== 'db' && b.dataset.t !== 'board' && b.dataset.t !== 'lab')[0];
     if (first && sel !== first.dataset.t) {
       sorting = true;
       try { setSel(first.dataset.t, false); } finally { sorting = false; }
@@ -2302,7 +2352,7 @@ function logRow(k) {
 }
 
 function loadTabLogs() {
-  if (sel === 'eng' || sel === 'rank' || sel === 'board' || sel === 'lab') return;   /* 순위·게시판·랩 탭은 기록 표를 쓰지 않는다 */
+  if (sel === 'eng' || sel === 'rank' || sel === 'db' || sel === 'board' || sel === 'lab') return;   /* 순위·DB·게시판·랩 탭은 기록 표를 쓰지 않는다 */
   try { paintSpare(); } catch (e) {}
   let rows = [];
   try { rows = JSON.parse(localStorage.getItem(logKey(sel)) || '[]'); } catch (e) {}
