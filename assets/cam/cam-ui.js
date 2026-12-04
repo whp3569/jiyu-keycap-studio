@@ -157,7 +157,7 @@
       this._on = true;
       var root = this.attachShadow({ mode: 'open' });
       root.innerHTML = '<style>' + PCSS + '</style>'
-        + '<div class="hd"><span class="who">카메라 조작</span>'
+        + '<div class="hd"><span class="who"></span>'
         + '<button type="button" class="fsb">전체 화면</button></div>'
         + '<div class="view"><div class="stage"><img alt="차 안 카메라">'
         + '<div class="ph">연결 대기</div><div class="qbadge">VGA · 69MB/h</div></div>'
