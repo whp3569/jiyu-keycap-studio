@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>카메라 라이브 열기</title>
+<style>
+  :root{--bg:#0b0d11;--card:#12161d;--line:#232a34;--ink:#eef1f6;--dim:#8b93a3;--accent:#4c8dff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px}
+  h1{margin:0;font-size:20px;font-weight:700}
+  p{margin:0;color:var(--dim);font-size:14px}
+  a.go{display:block;text-align:center;padding:16px;border-radius:14px;background:var(--accent);
+    color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+  .hint{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>카메라 라이브</h1>
+  <p id="msg">여는 중입니다…</p>
+  <a id="go" class="go" href="#">카메라 열기</a>
+  <p class="hint" id="hint">카카오톡 안에서는 사파리로 넘겨서 엽니다.</p>
+</div>
+<script>
+(function () {
+  /* 카카오톡·인스타 등 인앱 브라우저에서 링크가 깨지는 문제를 피한다.
+     ?u= 로 대상 주소를 받고, 없으면 기본 카메라 주소를 쓴다. */
+  var q = new URLSearchParams(location.search);
+  var target = q.get('u') || 'https://lotus-fares-bath-freedom.trycloudflare.com/ptz/vedp68mi7j';
+  var ua = navigator.userAgent || '';
+  var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  var go = document.getElementById('go');
+  var msg = document.getElementById('msg');
+  var hint = document.getElementById('hint');
+
+  go.href = target;
+  go.textContent = '카메라 열기';
+
+  if (inApp) {
+    var open = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(target);
+    if (/Instagram|FBAN|FBAV/i.test(ua)) {
+      open = 'instagram://extbrowser/?url=' + encodeURIComponent(target);
+    } else if (/NAVER\(inapp/i.test(ua)) {
+      open = 'naversearchapp://inappbrowser?url=' + encodeURIComponent(target);
+    }
+    msg.textContent = '사파리로 넘기는 중입니다. 안 넘어가면 아래 버튼을 눌러 주세요.';
+    hint.textContent = '카카오톡 안 브라우저에서는 영상이 재생되지 않습니다.';
+    go.href = open;
+    try { location.replace(open); } catch (e) {}
+  } else {
+    location.replace(target);
+  }
+})();
+</script>
+</body>
+</html>
