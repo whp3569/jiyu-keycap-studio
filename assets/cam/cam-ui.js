@@ -717,16 +717,20 @@
            server has nothing = say that, not the phone's fault (up to 30 s). */
         /* step over the 120 s relay reconnect seam when a player stops on it */
         (function () {
-          var lastT = -1, stuck = 0, v = self._vid;
+          var lastT = -1, stuck = 0, reloads = 0, v = self._vid;
           var seam = setInterval(function () {
             if (self._siMode !== m0) { clearInterval(seam); return; }
             var t = v.currentTime;
             if (Math.abs(t - lastT) < 0.01) stuck++; else { stuck = 0; lastT = t; }
-            if (stuck < 3) return;
-            stuck = 0;
-            var b = v.buffered, target = null;
-            for (var i = 0; i < b.length; i++) { if (b.start(i) > t + 0.05) { target = b.start(i); break; } }
-            if (target !== null) { try { v.currentTime = target; var q = v.play(); if (q && q.catch) q.catch(function () {}); } catch (e) {} }
+            if (stuck < 4) return;
+            stuck = 0; lastT = -1;
+            if (reloads >= 3) return;
+            reloads++;
+            try {
+              var u = h[key];
+              v.src = u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+              var q = v.play(); if (q && q.catch) q.catch(function () {});
+            } catch (e) {}
           }, 1000);
         })();
         var m0 = m, t0 = (window.performance || Date).now(), done = false, iv = 0;
