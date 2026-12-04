@@ -519,7 +519,7 @@
     }
     _siDefault() {
       if (this._siFailAge() < 600000) return 'jpeg-vga';
-      return this._siNative() ? 'h264-orig' : 'jpeg-hd';
+      return this._siNative() ? 'h264-orig' : 'jpeg-vga';   /* rank 2 on a browser that cannot play H.264 */
     }
     _siUser(k) { try { localStorage.setItem('jv_codec', k); localStorage.setItem('jv_codec_src', 'user'); } catch (e) {} }
     _siCfg(id) { for (var i = 0; i < this._siModes.length; i++) if (this._siModes[i].id === id) return this._siModes[i]; return null; }
@@ -539,7 +539,7 @@
       var sig = JSON.stringify(list);
       if (sig === this._siSig) return;
       this._siSig = sig; this._siModes = list;
-      var recId = this._siNative() ? 'h264-orig' : 'jpeg-hd';
+      var recId = this._siNative() ? 'h264-orig' : 'jpeg-vga';
       var h = '';
       for (var i = 0; i < list.length; i++) {
         var m = list[i], off = (m.enabled === false), badge = m.badge;
