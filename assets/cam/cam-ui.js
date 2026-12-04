@@ -146,8 +146,11 @@
       this._qbtn.onclick = function () { self.setQ(self._qb.textContent === 'HD' ? 'VGA' : 'HD'); };
       this.who = '';
       this.refresh(true);
+      /* the panel sets data-base after it reads base.json; re-read it now and then */
+      var self2 = this;
+      this._timer = setInterval(function () { self2.refresh(false); }, 10000);
     }
-    disconnectedCallback() { this._on = false; }
+    disconnectedCallback() { clearInterval(this._timer); this._on = false; }
 
     headers() {
       return fbToken().then(function (t) {
