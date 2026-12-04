@@ -24,7 +24,7 @@ const LINKS = {
   voice: 'https://bikes-suit-subtle-paris.trycloudflare.com/',
   /* JB AI 리모트 — 원격 화면 뷰어(/app/remote-view.html)는 주소에 ctl 토큰(?t=)이 붙어야 화면이 나온다.
      토큰은 공개 페이지(이 사이트)에 싣지 않는다 — 싣는 순간 PC 화면이 누구에게나 열린다. */
-  remote: '',
+  remote: 'https://www-particular-compounds-making.trycloudflare.com/s/h8hfy93fhi',
 };
 
 const CARDS = [
