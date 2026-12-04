@@ -696,7 +696,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <div class="top">
       <div class="tabs" id="tabs">
         <button data-t="rank" class="rank-t">순위</button>
-        <button data-t="board" class="brdt" title="매매 게시판 (Trading Board)">매매 게시판</button>
+        <button data-t="board" class="brdt" title="JV AI 매매 게시판 (Trading Board)">JV AI 게시판</button>
         <button data-t="lab" class="labt" title="베이비 랩 (Baby Lab)">베이비 랩</button>
         <button data-t="aixi" class="on">AIXI</button>
         <button data-t="brai">BRAI</button>
@@ -940,13 +940,13 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <!-- 매매 게시판 (2026-12-04) — 탭을 누르면 같은 화면 안에서 열린다.
          코드를 넣기 전에는 목록·본문·쓰기가 모두 서버 403이라 이 화면에는 빈 틀만 있다.
          글은 서버 board/posts.json 에만 저장되고 이 사이트(깃허브)에는 올리지 않는다. -->
-    <section id="boardview" class="hide" aria-label="매매 게시판">
+    <section id="boardview" class="hide" aria-label="JV AI 매매 게시판">
       <div class="bd-head">
-        <span class="bd-title">매매 게시판 <i>Trading Board</i></span>
+        <span class="bd-title">JV AI · 매매 게시판 <i>Trading Board</i></span>
         <button id="bdreload" class="bd-btn" type="button">새로고침</button>
       </div>
       <div id="bdlk" class="bd-lock">
-        <p class="bd-note">현황판 로그인으로 열립니다. <b>따로 코드를 넣지 않습니다.</b></p>
+        <p class="bd-note">현황판 로그인으로 열립니다. <b>따로 코드를 넣지 않습니다.</b><br>글은 자비스 자체 DB(JBAIDB)를 쓰는 서버에 저장됩니다.</p>
         <button id="bdretry" class="bd-btn" type="button">다시 열기</button>
         <p id="bdmsg" class="bd-msg" role="status"></p>
       </div>
@@ -1035,7 +1035,7 @@ import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261203012500';
 import { createGate } from '../assets/pos/gate.js?v=20261204223500';
 import { createBoard } from '../assets/pos/board.js?v=20261204223500';   /* 매매 게시판 (2026-12-04 v3: 코드 없이 현황판 로그인) */
-import { createLab } from '../assets/pos/lab.js?v=20261204233600';       /* 베이비 랩 (2026-12-04) */
+import { createLab } from '../assets/pos/lab.js?v=20261204224300';       /* 베이비 랩 (2026-12-04) */
 import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203012500';
 /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
    계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
