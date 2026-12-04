@@ -21,7 +21,7 @@ const LINKS = {
      (말로 찾기 시험 화면. 영상 인식은 아직 없고 움직임·글자로 찾는다.) */
   bai: 'https://www-particular-compounds-making.trycloudflare.com/s/h8hfy93fhi',
   /* JB AI 보이스 — 목소리 합성 페이지. 별도 작업이 베이비 서버에서 주소를 확정 중. */
-  voice: '',
+  voice: 'https://bikes-suit-subtle-paris.trycloudflare.com/',
   /* JB AI 리모트 — 원격 화면 뷰어(/app/remote-view.html)는 주소에 ctl 토큰(?t=)이 붙어야 화면이 나온다.
      토큰은 공개 페이지(이 사이트)에 싣지 않는다 — 싣는 순간 PC 화면이 누구에게나 열린다. */
   remote: '',
