@@ -4,55 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>카메라 라이브 열기</title>
+<title>열기 · JB AI</title>
 <style>
   :root{--bg:#0b0d11;--card:#12161d;--line:#232a34;--ink:#eef1f6;--dim:#8b93a3;--accent:#4c8dff}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-  .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px}
+  .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;max-width:520px;margin:0 auto}
   h1{margin:0;font-size:20px;font-weight:700}
   p{margin:0;color:var(--dim);font-size:14px}
   a.go{display:block;text-align:center;padding:16px;border-radius:14px;background:var(--accent);
     color:#fff;text-decoration:none;font-weight:700;font-size:17px}
   .hint{font-size:13px;color:var(--dim)}
+  .list a{display:block;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;
+    background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+  .list small{display:block;color:var(--dim);font-weight:400;font-size:12px;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>카메라 라이브</h1>
+  <h1 id="title">열기</h1>
   <p id="msg">여는 중입니다…</p>
-  <a id="go" class="go" href="#">카메라 열기</a>
+  <a id="go" class="go" href="#">열기</a>
+  <div class="list" id="list"></div>
   <p class="hint" id="hint">카카오톡 안에서는 사파리로 넘겨서 엽니다.</p>
 </div>
 <script>
 (function () {
-  /* 카카오톡·인스타 등 인앱 브라우저에서 링크가 깨지는 문제를 피한다.
-     ?u= 로 대상 주소를 받고, 없으면 기본 카메라 주소를 쓴다. */
+  /* 대상 표 — 주소는 여기 한 곳에만 둔다. */
+  var TARGETS = {
+    cam:   { name: '카메라 라이브', url: 'https://lotus-fares-bath-freedom.trycloudflare.com/ptz/vedp68mi7j?v=1211',
+             note: '차 안 카메라 — 방향 버튼으로 조작' },
+    pos:   { name: '주식 현황판',   url: 'https://whp3569.github.io/jiyu-keycap-studio/pos/',
+             note: '순위 · JB AI DB · 자비스 베이비' },
+    baby:  { name: '베이비 서버',   url: 'https://appendix-dresses-agreement-endorsed.trycloudflare.com/',
+             note: 'JBAIDB 현황 화면' }
+  };
+
   var q = new URLSearchParams(location.search);
-  var target = q.get('u') || 'https://lotus-fares-bath-freedom.trycloudflare.com/ptz/vedp68mi7j';
+  var key = (q.get('c') || '').toLowerCase();
+  var direct = q.get('u') || '';
   var ua = navigator.userAgent || '';
   var inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+
   var go = document.getElementById('go');
   var msg = document.getElementById('msg');
   var hint = document.getElementById('hint');
+  var list = document.getElementById('list');
+  var title = document.getElementById('title');
 
-  go.href = target;
-  go.textContent = '카메라 열기';
+  function external(u) {
+    if (/Instagram|FBAN|FBAV/i.test(ua)) return 'instagram://extbrowser/?url=' + encodeURIComponent(u);
+    if (/NAVER\(inapp/i.test(ua)) return 'naversearchapp://inappbrowser?url=' + encodeURIComponent(u);
+    return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);
+  }
 
-  if (inApp) {
-    var open = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(target);
-    if (/Instagram|FBAN|FBAV/i.test(ua)) {
-      open = 'instagram://extbrowser/?url=' + encodeURIComponent(target);
-    } else if (/NAVER\(inapp/i.test(ua)) {
-      open = 'naversearchapp://inappbrowser?url=' + encodeURIComponent(target);
+  if (direct) {
+    open_(direct, '열기', '');
+    return;
+  }
+  if (key && TARGETS[key]) {
+    var t = TARGETS[key];
+    open_(t.url, t.name, t.note);
+    return;
+  }
+
+  /* 목록 */
+  title.textContent = 'JB AI · 열기';
+  msg.textContent = '카카오톡에서도 그대로 열립니다.';
+  go.style.display = 'none';
+  Object.keys(TARGETS).forEach(function (k) {
+    var t = TARGETS[k];
+    var a = document.createElement('a');
+    a.href = '?c=' + k;
+    a.innerHTML = t.name + '<small>' + t.note + '</small>';
+    list.appendChild(a);
+  });
+
+  function open_(url, name, note) {
+    document.title = name;
+    title.textContent = name;
+    go.href = inApp ? external(url) : url;
+    go.textContent = name + ' 열기';
+    if (inApp) {
+      msg.textContent = '사파리로 넘기는 중입니다. 안 넘어가면 아래 버튼을 눌러 주세요.';
+      hint.textContent = '카카오톡 안 브라우저에서는 이 화면이 제대로 열리지 않습니다.';
+      try { location.replace(external(url)); } catch (e) {}
+    } else {
+      location.replace(url);
     }
-    msg.textContent = '사파리로 넘기는 중입니다. 안 넘어가면 아래 버튼을 눌러 주세요.';
-    hint.textContent = '카카오톡 안 브라우저에서는 영상이 재생되지 않습니다.';
-    go.href = open;
-    try { location.replace(open); } catch (e) {}
-  } else {
-    location.replace(target);
   }
 })();
 </script>
