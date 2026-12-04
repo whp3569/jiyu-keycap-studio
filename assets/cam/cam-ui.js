@@ -79,7 +79,7 @@
     + '.sibar .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '.sibar button{margin-left:auto;flex:0 0 auto;border:1px solid #c9ced6;background:#fff;color:#1a1a1a;'
     + 'border-radius:999px;min-height:22px;padding:0 8px;font-size:10px;font-weight:700}'
-    + '.simodes{display:flex;gap:4px;margin:0 0 3px;overflow-x:auto;flex-wrap:nowrap}'
+    + '.simodes{display:flex;gap:4px;margin:0 0 3px;overflow-x:auto;flex-wrap:wrap}'
     + '.simodes button{flex:0 0 auto;border:1px solid #c9ced6;background:#fff;color:#1a1a1a;border-radius:999px;'
     + 'min-height:24px;padding:0 8px;font-size:10px;font-weight:700;white-space:nowrap}'
     + '.simodes button.on{background:#1b3f86;border-color:#2b4f96;color:#fff}'
