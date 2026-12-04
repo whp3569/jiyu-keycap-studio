@@ -1071,8 +1071,8 @@ import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261203012500';
 import { createGate } from '../assets/pos/gate.js?v=20261204223500';
 import { createBoard } from '../assets/pos/board.js?v=20261204223500';   /* 매매 게시판 (2026-12-04 v3: 코드 없이 현황판 로그인) */
-import { createLab } from '../assets/pos/lab.js?v=20261204232000';       /* 자비스 베이비 · Baby Lab (2026-12-04) */
-import { createJbaidb } from '../assets/pos/jbaidb.js?v=20261204230600';  /* JB AI DB 탭 — JBAIDB 대시보드 (2026-12-04) */
+import { createLab } from '../assets/pos/lab.js?v=20261204234000';       /* 자비스 베이비 · Baby Lab (2026-12-04) */
+import { createJbaidb } from '../assets/pos/jbaidb.js?v=20261204234000';  /* JB AI DB 탭 — JBAIDB 대시보드 (2026-12-04) */
 import { classify as classifyState } from '../assets/pos/statecolor.js?v=20261203012500';
 /* 점수의 '왜' — 기본(순위) 점수에 1분봉 모양을 어떻게 더하고 뺐는지(2026-12-03).
    계산은 순위 서버가 하고, 이 모듈은 서버가 보낸 base·adj·adjw 를 읽어 한 줄로 만들며
@@ -1170,6 +1170,11 @@ function ensureTabVisible() {
   if (ro.left < rb.left) box.scrollLeft -= (rb.left - ro.left) + 6;
   else if (ro.right > rb.right) box.scrollLeft += (ro.right - rb.right) + 6;
 }
+function dbScrollToBoard() {
+  const b = $('boardview');
+  if (!b || !b.scrollIntoView) return;
+  try { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { b.scrollIntoView(); }
+}
 function setSel(t, push) {
   sel = (t === 'eng' || t === 'rank' || t === 'db' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
   /* 탭 줄에 없는 화면(옜 #board 주소)은 그 화면이 들어 있는 탭('JB AI DB')을 켜 둔다 — 지금 어디 있는지 보이게 */
@@ -1197,7 +1202,7 @@ function setSel(t, push) {
   }
   if (isBd && bv && bv.scrollIntoView) {
     /* 옜 #board 주소로 들어온 사람은 게시판 자리로 바로 데려간다(위는 JBAIDB 현황) */
-    try { bv.scrollIntoView({ block: 'start' }); } catch (e) {}
+    dbScrollToBoard();
   }
   if (isLb) {
     /* 자비스 베이비 — 카드는 한 번만 그린다(LINKS 에 주소를 채우면 그 카드가 열린다) */
@@ -1205,7 +1210,9 @@ function setSel(t, push) {
   }
   if (isDb) {
     /* JB AI DB — 있는 대시보드를 그대로 건다. 연결 확인은 모듈이 한 번만 하고, '다시 확인'이면 다시 잰다 */
-    try { if (!DBV) DBV = createJbaidb({ frame: 'dbframe', box: 'dbbox', status: 'dbstat', retry: 'dbretry', link: 'dblink', link2: 'dblink2' }); } catch (e) { console.warn('jbaidb', e); }
+    try { if (!DBV) DBV = createJbaidb({ frame: 'dbframe', box: 'dbbox', status: 'dbstat', retry: 'dbretry', link: 'dblink', link2: 'dblink2',
+      /* DB 화면이 뜬 뒤 한 번 더 — #board 로 들어온 사람이 게시판에 머물게 */
+      ready: () => { if (sel === 'board') dbScrollToBoard(); } }); } catch (e) { console.warn('jbaidb', e); }
   }
   if (isEn) renderWords();
   try { if (isRk) RANK.show(); else RANK.hide(); } catch (e) {}
@@ -1226,7 +1233,7 @@ function setSel(t, push) {
   on('strow', 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stToggle(); } });
   /* JB AI DB 탭에서 게시판으로 내려가기 — 아이폰은 DB 화면(iframe)이 스크롤을 먹어
      그 아래 게시판까지 손가락으로 내리기 어렵다. 단추 하나로 바로 데려간다(2026-12-04). */
-  on('dbjump', 'click', () => { const b = $('boardview'); if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { b.scrollIntoView(); } } });
+  on('dbjump', 'click', () => dbScrollToBoard());
   /* 게시판은 더 이상 혼자 선 화면이 아니라 JB AI DB 탭 안쪽이다(2026-12-04 22:54) — 따로 열 단추가 없다. */
   window.addEventListener('hashchange', () => setSel(location.hash.slice(1), false));
   try { RANK.mount(); } catch (e) { console.warn('rank mount', e); }

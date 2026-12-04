@@ -100,6 +100,7 @@ export function createJbaidb(o) {
     } finally {
       busy = false;
       if (retry) retry.disabled = false;
+      try { if (o.ready) o.ready(); } catch (e) {}
     }
   }
 
