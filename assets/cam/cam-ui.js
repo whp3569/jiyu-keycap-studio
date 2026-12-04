@@ -73,7 +73,32 @@
     + ':host(.imm) .line{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:2147483001;background:#0f1115cc;border:1px solid #ffffff1f;border-radius:999px;padding:4px 7px;color:#cfd5df}'
     + ':host(.imm) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}'
     + ':host(.imm) .note{display:none}'
-    + ':host(.imm) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}';
+    + ':host(.imm) .line button{background:#1b2029;color:#fff;border-color:#ffffff26}'
+    /* STATCHIP-CSS 2026-12-04 */
+    + '.sibar{display:flex;align-items:center;gap:6px;font-size:10.5px;line-height:1.3;color:#6b7280;margin:0 0 4px}'
+    + '.sibar .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.sibar button{margin-left:auto;flex:0 0 auto;border:1px solid #c9ced6;background:#fff;color:#1a1a1a;'
+    + 'border-radius:999px;min-height:22px;padding:0 8px;font-size:10px;font-weight:700}'
+    + '.simodes{display:flex;gap:4px;margin:0 0 3px;overflow-x:auto;flex-wrap:nowrap}'
+    + '.simodes button{flex:0 0 auto;border:1px solid #c9ced6;background:#fff;color:#1a1a1a;border-radius:999px;'
+    + 'min-height:24px;padding:0 8px;font-size:10px;font-weight:700;white-space:nowrap}'
+    + '.simodes button.on{background:#1b3f86;border-color:#2b4f96;color:#fff}'
+    + '.siprobe{font-size:10px;color:#6b7280;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.sis{display:none;position:fixed;inset:0;z-index:2147483002;background:#0b0d11b3}'
+    + '.sis.on{display:block}'
+    + '.sibox{position:fixed;left:0;right:0;bottom:0;max-height:78vh;overflow-y:auto;background:#fff;color:#1a1a1a;'
+    + 'border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));z-index:2147483003}'
+    + '.sibox h4{margin:0 0 8px;font-size:13px}'
+    + '.sibox .x{float:right;border:1px solid #c9ced6;background:#fff;border-radius:999px;min-height:26px;padding:0 10px;font-size:10.5px;font-weight:700}'
+    + '.sibox .sec{font-size:10.5px;font-weight:800;color:#8b93a1;margin:10px 0 2px}'
+    + '.sibox .r{display:flex;gap:8px;align-items:baseline;border-top:1px solid #eef0f3;padding:5px 0}'
+    + '.sibox .r:first-of-type{border-top:0}'
+    + '.sibox .k{flex:0 0 82px;font-size:11px;color:#8b93a1}'
+    + '.sibox .v{font-size:11.5px;font-weight:700;word-break:break-word}'
+    + '.sibox .n{font-size:10px;color:#8b93a1;line-height:1.45;margin-top:6px}'
+    + ':host(.imm) .sibar,:host(.imm) .simodes,:host(.imm) .siprobe{display:none}'
+    + '.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}'
+    + '.stage video.on{display:block}';
 
   function baseOf(el) {
     var b = el.getAttribute('data-base') || '';
@@ -159,7 +184,13 @@
       root.innerHTML = '<style>' + PCSS + '</style>'
         + '<div class="hd"><span class="who"></span>'
         + '<button type="button" class="fsb">전체 화면</button></div>'
-        + '<div class="view"><div class="stage"><img alt="차 안 카메라">'
+        + '<div class="sibar"><span class="t">코덱·용량 확인 중…</span><button type="button" class="simore">ⓘ 상세</button></div>'
+        + '<div class="simodes"><button type="button" data-codec="jpeg-vga">JPEG VGA</button>'
+        + '<button type="button" data-codec="jpeg-hd">JPEG HD</button>'
+        + '<button type="button" data-codec="h264-orig">H.264 원본</button>'
+        + '<button type="button" data-codec="h264-900">H.264 900k</button></div>'
+        + '<div class="siprobe">방식을 눌러 이 기기에서 잰 값을 보세요</div>'
+        + '<div class="view"><div class="stage"><img alt="차 안 카메라"><video playsinline muted autoplay></video>'
         + '<div class="ph">연결 대기</div><div class="qbadge">VGA · 69MB/h</div></div>'
         + '<div class="padwrap"><div class="pad">'
         + '<button type="button" class="pb up" data-ptz="up" aria-label="위">↑</button>'
@@ -175,7 +206,27 @@
         + '<button type="button" class="lok">열기</button></div>'
         + '</div></div>'
         + '<div class="ib"><button type="button" class="fit">채우기</button>'
-        + '<button type="button" class="exit">나가기</button></div>';
+        + '<button type="button" class="exit">나가기</button></div>'
+        + '<div class="sis"><div class="sibox"><h4>스트림 · 용량 · 트래픽 <button type="button" class="six">닫기</button></h4>'
+        + '<div class="sec">서버 저장 공간</div>'
+        + '<div class="r"><span class="k">자비스 서버</span><span class="v sia">—</span></div>'
+        + '<div class="r"><span class="k">베이비 서버</span><span class="v sib">—</span></div>'
+        + '<div class="sec">지금 스트림</div>'
+        + '<div class="r"><span class="k">코덱</span><span class="v sic">—</span></div>'
+        + '<div class="r"><span class="k">해상도 · fps</span><span class="v sid">—</span></div>'
+        + '<div class="r"><span class="k">비트레이트</span><span class="v sie">—</span></div>'
+        + '<div class="sec">카메라 회선 사용량 (실측 수신 바이트)</div>'
+        + '<div class="r"><span class="k">최근 1시간</span><span class="v sif">—</span></div>'
+        + '<div class="r"><span class="k">오늘 누적</span><span class="v sig">—</span></div>'
+        + '<div class="r"><span class="k">시간당 평균</span><span class="v sih">—</span></div>'
+        + '<div class="r"><span class="k">하루 환산</span><span class="v sii">—</span></div>'
+        + '<div class="sec">시청자 송출 (서버가 밖으로 보낸 바이트)</div>'
+        + '<div class="r"><span class="k">최근 1시간</span><span class="v sij">—</span></div>'
+        + '<div class="r"><span class="k">오늘 누적</span><span class="v sik">—</span></div>'
+        + '<div class="r"><span class="k">시간당 평균</span><span class="v sil">—</span></div>'
+        + '<div class="n siN">—</div>'
+        + '<div class="n">회선 값은 카메라가 클라우드로 올린 스트림을 이 서버가 실제로 받은 바이트입니다(추정 아님). 10초마다 새로 읽습니다.</div>'
+        + '</div></div>';
       this._img = root.querySelector('.stage img');
       this._ph = root.querySelector('.ph');
       this._qbadge = root.querySelector('.qbadge');
@@ -189,7 +240,34 @@
       this._stage = root.querySelector('.stage');
       this._fsb = root.querySelector('.fsb');
       this._fit = root.querySelector('.fit');
+      this._vid = root.querySelector('.stage video');
+      this._si = { bar: root.querySelector('.sibar .t'), more: root.querySelector('.simore'),
+        sheet: root.querySelector('.sis'), close: root.querySelector('.six'),
+        modes: root.querySelector('.simodes'), probe: root.querySelector('.siprobe'),
+        a: root.querySelector('.sia'), b: root.querySelector('.sib'), c: root.querySelector('.sic'),
+        d: root.querySelector('.sid'), e: root.querySelector('.sie'), f: root.querySelector('.sif'),
+        g: root.querySelector('.sig'), h: root.querySelector('.sih'), i: root.querySelector('.sii'),
+        j: root.querySelector('.sij'), k: root.querySelector('.sik'), l: root.querySelector('.sil'),
+        n: root.querySelector('.siN') };
       var self = this;
+
+      /* STATCHIP : the small line, the sheet and the codec row (measured values only) */
+      this._siInfo = null; this._siFrames = []; this._siFirst = 0; this._siReady = 0;
+      this._siHot = -1e9; this._siClick = (window.performance || Date).now();
+      this._siMode = 'jpeg-vga'; this._siPrev = 'jpeg-vga';
+      try { this._siMode = localStorage.getItem('jv_codec') || 'jpeg-vga'; } catch (e) {}
+      if (this._siMode.indexOf('jpeg') === 0) this._siPrev = this._siMode;
+      this._siMark();
+      this._si.more.onclick = function () { self._siShow(self._si.sheet.className.indexOf('on') < 0); };
+      this._si.close.onclick = function () { self._siShow(false); };
+      this._si.sheet.onclick = function (ev) { if (ev.target === self._si.sheet) self._siShow(false); };
+      this._si.modes.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () { self._siHot = (window.performance || Date).now(); self._siApply(b.getAttribute('data-codec')); };
+      });
+      this._img.addEventListener('load', function () { if (self._siMode.indexOf('jpeg') === 0) self._siFrame(); });
+      this._siTimer = setInterval(function () { self._siFetch(); }, 10000);
+      this._siProbeTimer = setInterval(function () { self._siProbe(); }, 1000);
+      this._siFetch();
 
       this._img.addEventListener('load', function () {
         self._img.style.display = 'block';
@@ -388,6 +466,144 @@
       }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d && d.ok) { self.paintQ(d.q, d.mb_h); self._note.textContent = '화질 전환 중… 몇 초 걸립니다'; } })
         .catch(function () {});
+    }
+    /* ---- STATCHIP : numbers, codec test row ---- */
+    _siTxt(el, v) { if (el) el.textContent = v; }
+    _siMb(n) { return (n === null || n === undefined) ? '—' : (n >= 1024 ? (n / 1024).toFixed(2) + ' GB' : n.toFixed(1) + ' MB'); }
+    _siDisk(d) { return d ? (d.name + ' ' + Math.round(d.used_gb) + '/' + Math.round(d.total_gb) + 'GB · 여유 ' + Math.round(d.free_pct) + '%') : '—'; }
+    _siMark() {
+      var self = this;
+      if (!this._si || !this._si.modes) return;
+      this._si.modes.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-codec') === self._siMode);
+      });
+    }
+    _siFrame() {
+      var t = (window.performance || Date).now();
+      this._siFrames.push(t);
+      if (this._siFrames.length > 400) this._siFrames.shift();
+      if (!this._siFirst) { this._siFirst = t; this._siReady = Math.max(1, Math.round(t - this._siClick)); }
+    }
+    _siPaint(d) {
+      this._siInfo = d;
+      var c = d.codec || {}, del = d.deliver || {}, t = d.traffic || {}, b = d.baby || {};
+      var codec = c.known ? c.label : '코덱 알 수 없음';
+      var free = (d.disk && d.disk[0]) ? (' · 여유 ' + Math.round(d.disk[0].free_pct) + '%') : '';
+      this._siTxt(this._si.bar, codec + ' · ' + (del.quality || 'VGA') + ' JPEG' + free);
+      this._siTxt(this._si.a, this._siDisk((d.disk || [])[0]));
+      this._siTxt(this._si.b, (b.ok && b.disk && b.disk[0]) ? (this._siDisk(b.disk[0]) + (b.at ? ' · ' + b.at : '') + (b.stale ? ' (값 지연)' : '')) : ('연결 안 됨' + (b.why ? ' (' + b.why + ')' : '')));
+      this._siTxt(this._si.c, c.known ? (c.label + (c.avc ? ' · ' + c.avc : '') + (c.width ? ' · ' + c.width + '×' + c.height + ' ' + c.fps + 'fps 원본' : '')) : '알 수 없음');
+      this._siTxt(this._si.d, (del.wh ? del.wh[0] + '×' + del.wh[1] : '—') + ' · ' + (del.fps !== null && del.fps !== undefined ? del.fps + 'fps' : '—') + ' · ' + (del.quality || 'VGA') + ' JPEG');
+      this._siTxt(this._si.e, (del.kbps !== null && del.kbps !== undefined ? del.kbps + ' kbps · ' + del.mb_h + ' MB/h' : '—'));
+      this._siTxt(this._si.f, this._siMb(t.in_1h_mb));
+      this._siTxt(this._si.g, this._siMb(t.in_day_mb));
+      this._siTxt(this._si.h, (t.in_rate_mbh !== null && t.in_rate_mbh !== undefined) ? t.in_rate_mbh + ' MB/h' : '—');
+      this._siTxt(this._si.i, (t.in_day_gb !== null && t.in_day_gb !== undefined) ? '약 ' + t.in_day_gb + ' GB (추정)' : '—');
+      this._siTxt(this._si.j, this._siMb(t.out_1h_mb));
+      this._siTxt(this._si.k, this._siMb(t.out_day_mb));
+      this._siTxt(this._si.l, (t.out_rate_mbh !== null && t.out_rate_mbh !== undefined) ? t.out_rate_mbh + ' MB/h' : '—');
+      var nowMb = (del.mb_h !== null && del.mb_h !== undefined) ? del.mb_h : null;
+      var src = (t.in_rate_mbh !== null && t.in_rate_mbh !== undefined) ? t.in_rate_mbh + 'MB/h' : '—';
+      this._siTxt(this._si.n, '비교 · 지금 받는 양 ' + (nowMb !== null ? nowMb + 'MB/h (JPEG ' + (del.quality || 'VGA') + ')' : '—')
+        + ' · 카메라 회선(원본 H.264) ' + src
+        + (nowMb !== null ? ((del.quality === 'HD') ? ' · VGA로 바꾸면 약 ' + (nowMb / 4).toFixed(0) + 'MB/h (1/4 추정)' : ' · HD로 바꾸면 약 ' + (nowMb * 4).toFixed(0) + 'MB/h (4배 추정)') : '')
+        + ' · H.264 원본은 재인코딩 없이 회선 ' + src + ', 화면 15fps');
+    }
+    _siProbe() {
+      if (!this._si || !this._si.probe) return;
+      var now = (window.performance || Date).now();
+      var win = this._siFrames.filter(function (x) { return now - x < 10000; });
+      var fps = '—', mx = '—', st = '—';
+      if (win.length > 1) {
+        var span = (win[win.length - 1] - win[0]) / 1000;
+        fps = ((win.length - 1) / Math.max(0.5, span)).toFixed(1);
+        var m = 0, n = 0;
+        for (var i = 1; i < win.length; i++) { var g = win[i] - win[i - 1]; if (g > m) m = g; if (g > 400) n++; }
+        mx = Math.round(m) + 'ms'; st = String(n);
+      }
+      var LAB = { 'jpeg-vga': 'JPEG VGA', 'jpeg-hd': 'JPEG HD', 'h264-orig': 'H.264 원본', 'h264-900': 'H.264 900k' };
+      var lat = '—';
+      if (this._siMode.indexOf('h264') === 0) lat = (this._siAge !== undefined && this._siAge !== null) ? (this._siAge + 0.6).toFixed(1) + '초' : '측정 중';
+      else if (this._siInfo && this._siInfo.deliver && this._siInfo.deliver.age !== null && this._siInfo.deliver.age !== undefined) lat = (this._siInfo.deliver.age + 0.4).toFixed(1) + '초';
+      this._si.probe.textContent = LAB[this._siMode] + ' · ' + fps + 'fps · 첫 화면 '
+        + (this._siReady ? (this._siReady / 1000).toFixed(1) + '초' : '—') + ' · 0.4초↑ 간격 ' + st + '회(최대 ' + mx + ') · 지연 ≈' + lat;
+    }
+    _siDrive() {
+      var self = this;
+      if (this._siDrv) { clearInterval(this._siDrv); this._siDrv = null; }
+      if (this._siMode.indexOf('jpeg') !== 0) return;
+      this._siDrv = setInterval(function () {
+        var now = (window.performance || Date).now();
+        if (now - self._siHot >= 180000) return;    /* outside a test the 5 s poll runs */
+        self.pull();
+      }, 600);
+    }
+    _siShow(on) {
+      if (!this._si) return;
+      this._si.sheet.classList.toggle('on', on);
+      this._si.more.textContent = on ? '닫기' : 'ⓘ 상세';
+      if (on) this._siFetch();
+    }
+    _siFetch() {
+      var self = this, base = baseOf(this);
+      if (this._siBusy) return;
+      this._siBusy = true;
+      fetch(base + '/cam/info', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.ok) self._siPaint(d); })
+        .catch(function () { if (!self._siInfo) self._siTxt(self._si.bar, '정보 못 읽음'); })
+        .then(function () { self._siBusy = false; });
+      if (this._siMode.indexOf('h264') === 0 && this._siInfo && this._siInfo.h264 && this._siInfo.h264.stats) {
+        fetch(this._siInfo.h264.stats, { cache: 'no-store' }).then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.hls_age !== null && d.hls_age !== undefined) self._siAge = Number(d.hls_age); })
+          .catch(function () {});
+      }
+    }
+    _siApply(m) {
+      var self = this, base = baseOf(this);
+      var LAB = { 'jpeg-vga': 'JPEG VGA', 'jpeg-hd': 'JPEG HD', 'h264-orig': 'H.264 원본', 'h264-900': 'H.264 900k' };
+      var reset = function () { self._siFrames = []; self._siFirst = 0; self._siReady = 0; self._siClick = (window.performance || Date).now(); };
+      if (m === 'h264-orig' || m === 'h264-900') {
+        var h = (this._siInfo && this._siInfo.h264) || {};
+        var key = (m === 'h264-900') ? 'hls900' : 'hls';
+        if (!h.ok || !h[key]) {
+          this._si.probe.textContent = LAB[m] + ' · 연결 안 됨 · ' + (h.why900 && m === 'h264-900' ? h.why900 : (h.why || '주소가 아직 없습니다'));
+          this._siMark(); return;
+        }
+        this._siMode = m; try { localStorage.setItem('jv_codec', m); } catch (e) {}
+        this._img.style.display = 'none';
+        this._vid.classList.add('on');
+        this._vid.src = h[key] + (h[key].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+        var p = this._vid.play(); if (p && p.catch) p.catch(function () {});
+        reset(); this._siMark();
+        var m0 = m;
+        setTimeout(function () {
+          if (self._siMode !== m0) return;
+          if (self._siFrames.length < 1) {
+            self._si.probe.textContent = LAB[m0] + ' · 이 브라우저는 H.264(HLS)를 재생하지 못합니다 · 아이폰 사파리는 됩니다';
+            self._vid.classList.remove('on'); self._img.style.display = '';
+            self._siMode = self._siPrev; try { localStorage.setItem('jv_codec', self._siMode); } catch (e) {}
+            self._siMark(); self.pull();
+          }
+        }, 7000);
+        return;
+      }
+      this.headers().then(function (hd) {
+        hd['Content-Type'] = 'application/json';
+        return fetch(base + '/cam/codec', { method: 'POST', headers: hd, body: JSON.stringify({ mode: m }) });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { r: r, d: d }; }); })
+        .then(function (o) {
+          if (!o.r.ok) { self._si.probe.textContent = LAB[m] + ' · ' + (o.d.why || '바꿀 수 없습니다'); self._siMark(); return; }
+          self._siMode = m; self._siPrev = m;
+          try { localStorage.setItem('jv_codec', m); } catch (e) {}
+          try { self._vid.pause(); self._vid.removeAttribute('src'); self._vid.load(); } catch (e) {}
+          self._vid.classList.remove('on');
+          self._img.style.display = '';
+          self.paintQ(o.d.q || (m === 'jpeg-hd' ? 'HD' : 'VGA'), o.d.mb_h || (m === 'jpeg-hd' ? 407 : 69));
+          self._siHot = (window.performance || Date).now();
+          reset(); self._siMark(); self._siDrive(); self.pull(); self._siFetch();
+        })
+        .catch(function () { self._si.probe.textContent = LAB[m] + ' · 서버에 닿지 않았습니다'; });
     }
     move(dir, quiet) {
       var base = baseOf(this);

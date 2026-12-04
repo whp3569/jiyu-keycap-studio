@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>camui test</title>
+<body style="font:14px system-ui;padding:12px;background:#fff">
+<div id="out">…</div>
+<script>window.__errs=[];window.addEventListener('error',function(e){__errs.push(e.message||String(e))});</script>
+<script src="../assets/cam/cam-ui.js"></script>
+<script>
+var d=document.getElementById('out');
+setTimeout(function(){
+  if(window.__errs.length){ d.textContent='ERR: '+window.__errs.join(' | '); }
+  else { d.textContent='OK defined=' + [!!customElements.get('jv-ptz'),!!customElements.get('jv-cam'),!!customElements.get('jv-nav')].join(','); }
+}, 300);
+</script>
