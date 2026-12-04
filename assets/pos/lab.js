@@ -25,11 +25,6 @@ const CARDS = [
     href: './', self: true,
   },
   {
-    k: 'board', name: '매매 게시판', en: 'Trading Board',
-    desc: '현황판 로그인 그대로 열립니다. 글 남기고 보기.',
-    go: 'board',
-  },
-  {
     k: 'call', name: '웹 링크 1:1 통화 데모', en: 'Link Call',
     desc: '브라우저에서 둘이 바로 통화하는 화면.',
     soon: true,
