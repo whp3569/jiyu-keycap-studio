@@ -1433,7 +1433,7 @@ const LBL = { brai: 'BRAI', sls: 'SLS', crmn: 'CRMN', aixi: 'AIXI', reto: 'RETO'
 function paintTabs() {
   [...document.querySelectorAll('#tabs button')].forEach(b => {
     const t = b.dataset.t;
-    if (t === 'rank' || t === 'db' || t === 'board' || t === 'lab') return;    /* 순위·DB·게시판·랩 탭은 점수 없이 이름만 */
+    if (t === 'rank' || t === 'db' || t === 'board' || t === 'lab' || t === 'pool') return;    /* 순위·수집기·DB·게시판·랩 탭은 점수 없이 이름만 */
     const s = t === 'eng' ? null : tabDev(t);
     b.textContent = (LBL[t] || t) + (s === null ? '' : ' ' + s.toFixed(2));
     b.classList.remove('buyt', 'sellt', 'engt');
