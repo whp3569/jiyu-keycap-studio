@@ -15,6 +15,15 @@ const isNum = (v) => v !== null && v !== undefined && !isNaN(Number(v));
 const fmt = (v, n = 2) => isNum(v) ? Number(v).toFixed(n) : '—';
 const pctTxt = (v, n = 2) => isNum(v) ? (Number(v) > 0 ? '+' : '') + Number(v).toFixed(n) + '%' : '—';
 const intTxt = (v) => isNum(v) ? Math.round(Number(v)).toLocaleString('en-US') : '—';
+/* 거래량은 좁은 칸에 들어가야 해서 k·M 으로 줄인다(1,586,890 → 1.59M). 원래 값은 title 에 둔다. */
+const volTxt = (v) => {
+  if (!isNum(v)) return '—';
+  const n = Number(v);
+  if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+  return String(Math.round(n));
+};
 const secTxt = (s) => {
   if (!isNum(s)) return '—';
   const v = Math.max(0, Math.round(Number(s)));
@@ -46,7 +55,7 @@ export function createPool(o) {
     const d = document.createElement('div');
     d.className = 'pl-card';
     d.innerHTML =
-      '<div class="pl-ch"><b class="pl-sym"></b><i class="pl-grp"></i><span class="pl-badge"></span></div>' +
+      '<div class="pl-ch"><b data-k="sym" class="pl-sym"></b><i data-k="grp" class="pl-grp"></i><span data-k="badge" class="pl-badge"></span></div>' +
       '<div class="pl-g">' +
       '<div class="pl-c"><label>스프레드</label><b data-k="spr"></b></div>' +
       '<div class="pl-c"><label>5단 잔량</label><b data-k="bid"></b><span data-k="ask"></span></div>' +
@@ -74,6 +83,10 @@ export function createPool(o) {
       const bad = !r.ok || (isNum(r.lag) && Number(r.lag) > stale);
       if (!bad) live++;
       e.el.classList.toggle('off', bad);
+      q('sym').textContent = r.sym || '—';
+      q('grp').textContent = r.grp ? r.grp + '번 풀셋' : '';
+      q('grp').classList.toggle('five', r.grp === 5);
+      q('badge').textContent = bad ? '중단' : '수집 중';
       q('spr').textContent = isNum(r.spr) ? fmt(r.spr) + '%' : '—';
       q('spr').className = sprClass(r.spr);
       q('bid').textContent = '매수 ' + intTxt(r.bsz);
@@ -82,7 +95,8 @@ export function createPool(o) {
       q('str').textContent = st === null ? '—' : Math.round(st) + '%';
       q('str').className = st === null ? '' : (st >= 60 ? 'g' : st <= 40 ? 'r' : 'y');
       q('strx').textContent = st === null ? '체결 없음' : (st >= 60 ? '매수 우위' : st <= 40 ? '매도 우위' : '비슷');
-      q('vol').textContent = intTxt(r.b1v) + ' · ' + intTxt(r.v5) + ' · ' + intTxt(r.v15);
+      q('vol').textContent = volTxt(r.b1v) + ' · ' + volTxt(r.v5) + ' · ' + volTxt(r.v15);
+      q('vol').title = intTxt(r.b1v) + ' / ' + intTxt(r.v5) + ' / ' + intTxt(r.v15) + '주 (1·5·15분)';
       const m = isNum(r.mult) ? Number(r.mult) : null;
       q('mult').textContent = m === null ? '평균 대비 —' : '평균 대비 ×' + m.toFixed(2);
       q('mult').className = m === null ? '' : (m >= 2 ? 'g' : m < 0.5 ? 'y' : '');

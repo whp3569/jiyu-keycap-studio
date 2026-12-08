@@ -666,7 +666,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .pl-h.r{background:#FEF3F2;color:#B42318}
 .pl-meta{margin:2px 0 8px;font-size:10.5px;color:#6B7583;line-height:1.45;font-variant-numeric:tabular-nums}
 .pl-card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px 7px;margin:0 0 8px}
-.pl-card.off{background:#F7F8FA;border-color:#E9ECF1}
+.pl-card.off{background:#F2F4F7;border-color:#E4E7EC}
 .pl-ch{display:flex;align-items:baseline;gap:6px;margin:0 0 5px}
 .pl-sym{font-size:15px;font-weight:900;letter-spacing:-.4px}
 .pl-grp{font-style:normal;font-size:9px;color:#98A2B3;font-weight:700}
@@ -1440,6 +1440,8 @@ function paintTabs() {
     if (t === 'eng' || s === null || s === 50) b.classList.add('engt');
     else b.classList.add(s < 50 ? 'buyt' : 'sellt');
   });
+  /* 이름 길이가 점수 표시 때문에 바뀌면 고른 탭이 잘릴 수 있다 — 다시 맞춘다(2026-12-08) */
+  try { ensureTabVisible(); } catch (e) {}
 }
 
 /* 순위 1·2·3위를 탭으로 (2026-12-02 사장님 지시) — 순위 값을 받을 때마다 탭 줄을 그 값에 맞춘다. */
