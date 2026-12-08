@@ -1,0 +1,4 @@
+{
+  "base": "https://cloud-five-amy-turn.trycloudflare.com",
+  "note": "게시판 문(공유 서버). 뷰어·라이브·조작 주소가 아니다. 문 주소가 바뀌면 이 한 줄만 고친다."
+}

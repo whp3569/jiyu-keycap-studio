@@ -1,20 +1,23 @@
-/* 매매 게시판 v3 (2026-12-04) — 현황판 로그인 하나로 연다. 따로 코드를 묻지 않는다.
+/* 매매 게시판 v4 (2026-12-08) — 들어올 때 6자리 코드 한 번.
  *
- *   왜 바꿨나: 현황판에 이미 4자리 비밀번호(또는 구글 로그인) 문이 있는데 게시판이 6자리 코드를
- *   또 물어서 같은 문을 두 번 지나야 했다(사장님 2026-12-04 22:19). 이제 게시판은 그 문 하나만 쓴다.
+ *   왜 바꿨나: 현황판 4자리 비밀번호 한 겹만 지나면 게시판이 바로 열렸다(v3).
+ *   블로그(Tistory) 글에 걸린 공개 주소로 들어온 사람도 그 한 겹만 지나면 게시판을 볼 수 있어서
+ *   게시판에 문을 하나 더 둔다(사장님 2026-12-08 지시: "들어올 때 비밀번호 하나, 한 번만").
  *
- *   들어가는 길(사람이 넣는 값 없음):
- *     1) 현황판이 이미 받아 둔 인증 표를 /board/api/session 에 한 번 보낸다
- *        — 비밀번호로 들어왔으면 세션(x-jv-sess), 구글 로그인이면 파이어베이스 토큰(x-jv-fbid).
- *     2) 서버(jv_board.py)가 현황판 창구(?pq=auth)나 파이어베이스에 직접 물어 확인하고,
- *        맞을 때만 게시판 토큰(30일)을 준다.
- *     3) 읽기는 그 토큰으로. 쓰기(저장·삭제)는 토큰 + 현황판 인증 표를 함께 보내 서버가 한 번 더 확인한다.
+ *   문의 규칙
+ *     - 한 번 맞히면 이 기기에서 30일 동안 다시 묻지 않는다(localStorage).
+ *     - 5번 틀리면 그 IP는 10분 잠긴다(검증은 서버가 한다).
+ *     - 코드는 이 파일에 없다. 서버(공유 서버 /b/verify)가 share-config.json 의 해시와 맞춰 본다.
+ *     - 현황판 owner(구글 로그인)는 이 문을 지나지 않는다.
  *
+ *   그 뒤는 v3와 같다: 현황판 인증 표 → /board/api/session → 게시판 토큰(30일) → 읽기/쓰기.
  *   서버 주소는 assets/cam/base.json 한 곳(터널 주소가 바뀌면 그 파일만 고친다).
  */
 const TOK_KEY = 'jvbd_tok';
 const AID_KEY = 'jvbd_aid';
 const NAME_KEY = 'jvbd_name';
+const DOOR_KEY = 'jvbd_door';      /* {t: 문 토큰, e: 만료(ms)} */
+const DOOR_CFG = '../assets/pos/door.json';
 
 export function createBoard(o) {
   o = o || {};
@@ -134,6 +137,106 @@ export function createBoard(o) {
     try { localStorage.removeItem(TOK_KEY); } catch (e) {}
   }
 
+  /* ------------------------------------------------ 게시판 문 (6자리, 한 번)
+     정적 페이지에는 코드도 해시도 없다. 맞는지는 서버가 판단한다. */
+  let doorP = null;
+  function doorBase() {
+    if (o.door) return Promise.resolve(String(o.door).replace(/\/+$/, ''));
+    if (!doorP) {
+      doorP = (async function () {
+        try {
+          const r = await fetch(DOOR_CFG + '?x=' + Date.now(), { cache: 'no-store' });
+          const j = await r.json();
+          if (j && j.base) return String(j.base).replace(/\/+$/, '');
+        } catch (e) {}
+        return '';
+      })();
+    }
+    return doorP;
+  }
+  function doorRead() {
+    try {
+      const r = JSON.parse(localStorage.getItem(DOOR_KEY) || 'null');
+      if (r && r.t && Number(r.e) > Date.now()) return r;
+    } catch (e) {}
+    return null;
+  }
+  function doorSave(t, days) {
+    try { localStorage.setItem(DOOR_KEY, JSON.stringify({ t: String(t), e: Date.now() + (days || 30) * 864e5 })); } catch (e) {}
+  }
+  function isOwner() {
+    try { return !!(o.owner && o.owner()); } catch (e) { return false; }
+  }
+
+  function showDoor(msg, bad) {
+    show('lock');
+    if (!els.lock) return;
+    els.lock.innerHTML = '';
+    const p = document.createElement('p');
+    p.className = 'bd-note';
+    p.textContent = '이 게시판은 들어올 때 한 번 코드가 필요합니다. 맞히면 이 기기에서는 30일 동안 다시 묻지 않습니다.';
+    const row = document.createElement('div');
+    row.className = 'bd-door';
+    const inp = document.createElement('input');
+    inp.type = 'password';
+    inp.inputMode = 'numeric';
+    inp.maxLength = 6;
+    inp.autocomplete = 'off';
+    inp.placeholder = '6자리 코드';
+    inp.className = 'bd-door-in';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bd-btn bd-primary';
+    btn.textContent = '들어가기';
+    const m = document.createElement('p');
+    m.className = 'bd-msg' + (bad ? ' bad' : '');
+    m.setAttribute('role', 'status');
+    m.textContent = msg || '';
+    row.appendChild(inp);
+    row.appendChild(btn);
+    els.lock.appendChild(p);
+    els.lock.appendChild(row);
+    els.lock.appendChild(m);
+    const go = async function () {
+      const code = String(inp.value || '').replace(/[^0-9]/g, '');
+      if (code.length !== 6) { m.className = 'bd-msg bad'; m.textContent = '6자리를 넣어 주세요.'; return; }
+      btn.disabled = true;
+      m.className = 'bd-msg';
+      m.textContent = '확인 중…';
+      const b = await doorBase();
+      if (!b) { btn.disabled = false; m.className = 'bd-msg bad'; m.textContent = '문 주소를 못 찾았습니다. 잠시 뒤 다시 열어 주세요.'; return; }
+      let r = null, j = null;
+      try {
+        r = await fetch(b + '/b/verify', { method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) });
+        try { j = await r.json(); } catch (e) {}
+      } catch (e) { j = null; }
+      btn.disabled = false;
+      if (r && r.status === 200 && j && j.ok) {
+        doorSave(j.tok, j.days);
+        m.className = 'bd-msg';
+        m.textContent = '들어왔습니다.';
+        try { localStorage.removeItem(TOK_KEY); } catch (e) {}
+        tok = '';
+        started = false;
+        await start(true);
+        return;
+      }
+      if (r && r.status === 429) { m.className = 'bd-msg bad'; m.textContent = '코드를 여러 번 틀렸습니다. 10분 뒤에 다시 해 주세요.'; return; }
+      if (r && r.status === 403) {
+        const left = (j && typeof j.left === 'number') ? j.left : null;
+        m.className = 'bd-msg bad';
+        m.textContent = '코드가 맞지 않습니다.' + (left !== null ? ' (남은 횟수 ' + left + ')' : '');
+        return;
+      }
+      m.className = 'bd-msg bad';
+      m.textContent = '지금은 확인이 안 됩니다. 잠시 뒤 다시 해 주세요.';
+    };
+    btn.addEventListener('click', go);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
+  }
+
   /* 현황판 인증 표 → 게시판 토큰. 사람이 넣는 값은 없다. */
   async function openSession() {
     const p = await proof();
@@ -248,6 +351,8 @@ export function createBoard(o) {
   async function start(force) {
     if (started && !force) return;
     started = true;
+    /* 문: owner 는 지나가고, 나머지는 이 기기에서 한 번 맞히면 30일 유지 */
+    if (!isOwner() && !doorRead()) { showDoor(''); return; }
     if (tok) {
       const r = await api('/board/api/state');
       if (r.status === 200 && r.j.authed) { await loadList(); return; }
