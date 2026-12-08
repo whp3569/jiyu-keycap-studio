@@ -486,5 +486,19 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid && byeOk(request.resource.data);
       allow delete: if false;
     }
+
+    /* ── 풀셋 수집 요약 (2026-12-08) ─────────────────────────────
+       pospool/META 한 칸: 현황판 `/pos/` '수집기' 탭이 10초마다 읽는 요약(적재기가 계산).
+       읽기는 get 하나만 연다(목록은 막아 어떤 문서가 있는지도 모르게). 쓰기는 운영자(앱스크립트 창구)만. */
+    match /pospool/{docId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOperator()
+        && request.resource.data.keys().hasOnly(['schema', 'at', 'at_utc', 'stale', 'interval', 'n', 'json'])
+        && request.resource.data.schema == 1
+        && request.resource.data.json is string
+        && request.resource.data.json.size() < 900000;
+      allow delete: if false;
+    }
   }
 }

@@ -655,6 +655,36 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .lab-desc{font-size:10.5px;line-height:1.5;color:#5A6472;letter-spacing:-.2px}
 .lab-card.soon .lab-desc{color:#98A2B3}
 .lab-note{font-size:9.5px;color:#A0A8B3;line-height:1.5;margin:9px 0 0;letter-spacing:-.2px}
+/* ── 수집기 (2026-12-08) — 풀셋 판독값 카드. 기존 흰 바탕·검은 글씨를 그대로 쓴다. */
+.pool-t{color:#0F766E;background:#ECFDF5;border-color:#BBF7D0}
+.pl-head{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.pl-title{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.pl-title i{font-style:normal;font-size:10px;color:#98A2B3;font-weight:600;margin-left:3px}
+.pl-h{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:#F2F4F7;color:#5A6472;font-variant-numeric:tabular-nums}
+.pl-h.g{background:#ECFDF5;color:#0F766E}
+.pl-h.y{background:#FFFAEB;color:#B54708}
+.pl-h.r{background:#FEF3F2;color:#B42318}
+.pl-meta{margin:2px 0 8px;font-size:10.5px;color:#6B7583;line-height:1.45;font-variant-numeric:tabular-nums}
+.pl-card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px 7px;margin:0 0 8px}
+.pl-card.off{background:#F7F8FA;border-color:#E9ECF1}
+.pl-ch{display:flex;align-items:baseline;gap:6px;margin:0 0 5px}
+.pl-sym{font-size:15px;font-weight:900;letter-spacing:-.4px}
+.pl-grp{font-style:normal;font-size:9px;color:#98A2B3;font-weight:700}
+.pl-grp.five{color:#B54708}
+.pl-badge{margin-left:auto;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:8px;background:#ECFDF5;color:#0F766E}
+.pl-card.off .pl-badge{background:#F2F4F7;color:#98A2B3}
+.pl-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 7px}
+.pl-c{min-width:0}
+.pl-c label{display:block;font-size:8.5px;color:#98A2B3;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-c b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pl-c span{display:block;font-size:8.5px;color:#6B7583;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pl-c b.g{color:#0F766E}.pl-c b.y{color:#B54708}.pl-c b.r{color:#B42318}
+.pl-c span.g{color:#0F766E}.pl-c span.y{color:#B54708}
+.pl-x{margin:5px 0 0;font-size:9px;color:#475467;line-height:1.45;letter-spacing:-.2px}
+.pl-st{margin:3px 0 0;font-size:8.5px;color:#98A2B3;font-variant-numeric:tabular-nums}
+.pl-card.off .pl-sym,.pl-card.off .pl-c b,.pl-card.off .pl-x{color:#98A2B3}
+.pl-note{margin:2px 0 0;font-size:9px;color:#98A2B3;line-height:1.45}
+
 /* ── JB AI DB (2026-12-04) — 두 번째 탭. 베이비 서버의 JBAIDB 대시보드를 iframe 으로 그대로 건다.
      대시보드는 CORS 헤더를 주지 않아 github.io 에서 /api/db 를 직접 못 읽는다 — 수치는 대시보드 안에서 보고,
      이 화면은 '연결됐는지'만 확인한다(안 되면 '연결 안 됨'과 사유를 한 줄로). ── */
@@ -715,6 +745,7 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
     <div class="top">
       <div class="tabs" id="tabs">
         <button data-t="rank" class="rank-t">순위</button>
+        <button data-t="pool" class="pool-t" title="풀셋 수집기 — 5번 풀셋 등에 올린 종목의 판독값을 서버가 계산해 보여 줍니다">수집기</button>
         <button data-t="db" class="dbt" title="JB AI DB — JBAIDB (자비스 베이비 AI 데이터베이스)">JB AI DB</button>
         <button data-t="lab" class="labt" title="자비스 베이비 (Baby Lab)">자비스 베이비</button>
         <button data-t="aixi" class="on">AIXI</button>
@@ -956,6 +987,19 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
       <p class="wnote" id="wupd">불러오는 중</p>
       <div id="wbody"></div>
     </section>
+    <!-- 수집기 (2026-12-08 사장님 지시) — 풀셋에 올린 종목의 판독값을 적재기가 계산해 둔 요약 한 칸(pospool/META)을
+         10초마다 읽어 숫자로 보여 준다. 추천·신호 문구 없음. 수집이 멈추면 줄을 회색으로. -->
+    <section id="poolview" class="hide" aria-label="수집기">
+      <div class="pl-head">
+        <span class="pl-title">풀셋 수집기 <i>Pool · Collector</i></span>
+        <span id="poolhead" class="pl-h">—</span>
+      </div>
+      <p id="poolmeta" class="pl-meta">불러오는 중</p>
+      <div id="poolbody"></div>
+      <p class="pl-note">값은 자비스 베이비 서버가 30초마다 계산해 저장합니다 · 스프레드 색은 0.5% 이내(초록)·1% 초과(빨강) · 거래량 배수는 직전 15분 평균 대비</p>
+      <p class="pl-note">정보 제공용 참고 도구이며 투자 자문이 아닙니다 · 매매 판단과 결과는 사용자 본인에게 있습니다</p>
+    </section>
+
     <!-- JB AI DB (2026-12-04 사장님 지시) — 두 번째 탭. 우리가 만든 DB(JBAIDB)의 현황 화면을 그대로 건다.
          주소는 assets/pos/jbaidb.json 한 곳, 그리기와 연결 확인은 assets/pos/jbaidb.js 가 한다. -->
     <section id="dbview" class="hide" aria-label="JB AI DB">
@@ -1069,6 +1113,7 @@ import { autoThreshold, bucketsFromBars } from '../assets/pos/book.js?v=20261201
 import { compute as computeHoldings, trackHigh, seenHigh, BY_LABEL } from '../assets/pos/holdings.js?v=20261201203011';
 import { mount as shareMount } from '../assets/ps/share.js?v=20261201203011';
 import { createRank } from '../assets/pos/rank.js?v=20261203012500';
+import { createPool } from '../assets/pos/pool.js?v=20261208163000';   /* 풀셋 수집기 탭 (2026-12-08) */
 import { createGate } from '../assets/pos/gate.js?v=20261204223500';
 import { createBoard } from '../assets/pos/board.js?v=20261204223500';   /* 매매 게시판 (2026-12-04 v3: 코드 없이 현황판 로그인) */
 import { createLab } from '../assets/pos/lab.js?v=20261204234000';       /* 자비스 베이비 · Baby Lab (2026-12-04) */
@@ -1113,6 +1158,7 @@ let GATE = null;   /* 인증 모듈(assets/pos/gate.js) — 게이트 화면·�
 let BOARD = null;  /* 매매 게시판(assets/pos/board.js) — 글은 서버에서만, 현황판 로그인 하나로 열린다 */
 let LAB = null;    /* 자비스 베이비 · Baby Lab(assets/pos/lab.js) — 만든 것 카드. 주소 확인된 것만 링크 */
 let DBV = null;    /* JB AI DB 탭(assets/pos/jbaidb.js) — JBAIDB 대시보드 iframe + 연결 확인 */
+let POOL = null;   /* 수집기 탭(assets/pos/pool.js) — 풀셋 판독값 요약(10초 폴링, 값이 같으면 안 그림) */
 let userPicked = false, sorting = false;   /* 사장님이 직접 탭을 고르기 전에는 맨 왼쪽(매수 우위 1위)을 골라 둔다 */
 const S = { quotes: {}, hq: {}, pubs: {}, poss: {}, manual: {}, sigT: Object.assign({}, SIG_T),
   sigEdge: Object.assign({}, SIG_EDGE), sigDead: SIG_DEAD,
@@ -1176,18 +1222,19 @@ function dbScrollToBoard() {
   try { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { b.scrollIntoView(); }
 }
 function setSel(t, push) {
-  sel = (t === 'eng' || t === 'rank' || t === 'db' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
+  sel = (t === 'eng' || t === 'rank' || t === 'pool' || t === 'db' || t === 'board' || t === 'lab' || T[t]) ? t : 'brai';
   /* 탭 줄에 없는 화면(옜 #board 주소)은 그 화면이 들어 있는 탭('JB AI DB')을 켜 둔다 — 지금 어디 있는지 보이게 */
   const onKey = sel === 'board' ? 'db' : sel;
   [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.t === onKey));
   paintTabs();
   ensureTabVisible();
-  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board', isLb = sel === 'lab', isDb = sel === 'db';
-  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview'), lv = $('labview'), dv = $('dbview');
-  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd || isLb || isDb);
+  const isEn = sel === 'eng', isRk = sel === 'rank', isBd = sel === 'board', isLb = sel === 'lab', isDb = sel === 'db', isPl = sel === 'pool';
+  const sv = $('stockview'), ev = $('engview'), rv = $('rankview'), bv = $('boardview'), lv = $('labview'), dv = $('dbview'), pv = $('poolview');
+  if (sv) sv.classList.toggle('hide', isEn || isRk || isBd || isLb || isDb || isPl);
   if (ev) ev.classList.toggle('hide', !isEn);
   if (rv) rv.classList.toggle('hide', !isRk);
   if (lv) lv.classList.toggle('hide', !isLb);
+  if (pv) pv.classList.toggle('hide', !isPl);
   /* 게시판은 이제 JB AI DB 탭 안쪽(현황 밑)에 있다 — 탭을 열면 함께 보이고, #board 로 들어와도 같은 탭을 연다 */
   if (dv) dv.classList.toggle('hide', !(isDb || isBd));
   if (isBd || isDb) {
@@ -1216,11 +1263,12 @@ function setSel(t, push) {
       ready: () => { if (sel === 'board') dbScrollToBoard(); } }); } catch (e) { console.warn('jbaidb', e); }
   }
   if (isEn) renderWords();
+  try { if (isPl) { if (!POOL) POOL = createPool({ body: 'poolbody', meta: 'poolmeta', head: 'poolhead' }); POOL.show(); } else if (POOL) POOL.hide(); } catch (e) { console.warn('pool', e); }
   try { if (isRk) RANK.show(); else RANK.hide(); } catch (e) {}
   if (push !== false) history.replaceState(null, '', '#' + sel);
   loadTabLogs();
-  if (PB.timer && !isEn && !isRk && !isBd && !isLb && !isDb) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
-  if (!isBd && !isLb && !isDb) paint();
+  if (PB.timer && !isEn && !isRk && !isBd && !isLb && !isDb && !isPl) { PB.pub = null; PB.raw = null; PB.html = ''; try { pbRead(); } catch (e) {} }
+  if (!isBd && !isLb && !isDb && !isPl) paint();
 }
 
 (async function boot() {
