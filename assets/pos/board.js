@@ -174,6 +174,7 @@ export function createBoard(o) {
     els.lock.innerHTML = '';
     const p = document.createElement('p');
     p.className = 'bd-note';
+    const note = p;
     p.textContent = '이 게시판은 들어올 때 한 번 코드가 필요합니다. 맞히면 이 기기에서는 30일 동안 다시 묻지 않습니다.';
     const row = document.createElement('div');
     row.className = 'bd-door';
@@ -192,6 +193,7 @@ export function createBoard(o) {
     m.className = 'bd-msg' + (bad ? ' bad' : '');
     m.setAttribute('role', 'status');
     m.textContent = msg || '';
+    els.msg = m;   /* 이후 lockNote()·say() 가 이 자리에 쓴다(문을 만들면서 옛 #bdmsg 를 지우므로) */
     row.appendChild(inp);
     row.appendChild(btn);
     els.lock.appendChild(p);
@@ -214,8 +216,10 @@ export function createBoard(o) {
       btn.disabled = false;
       if (r && r.status === 200 && j && j.ok) {
         doorSave(j.tok, j.days);
+        note.textContent = '들어왔습니다. 목록을 불러오는 중…';
+        row.style.display = 'none';
         m.className = 'bd-msg';
-        m.textContent = '들어왔습니다.';
+        m.textContent = '';
         try { localStorage.removeItem(TOK_KEY); } catch (e) {}
         tok = '';
         started = false;
