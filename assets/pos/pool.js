@@ -65,7 +65,8 @@ export function createPool(o) {
       '<div class="pl-c"><label>이평 5 / 20</label><b data-k="ma"></b><span data-k="slope"></span></div>' +
       '</div>' +
       '<p class="pl-x" data-k="txt"></p>' +
-      '<p class="pl-st"><span data-k="at"></span> · <span data-k="lag"></span> · <span data-k="today"></span></p>';
+      '<p class="pl-st"><span data-k="at"></span> · <span data-k="lag"></span> · <span data-k="today"></span>' +
+      ' <i class="pl-cov" data-k="cov"></i><i class="pl-low hide" data-k="low">정확도 낮음</i></p>';
     box.appendChild(d);
     const q = (k) => d.querySelector('[data-k="' + k + '"]');
     el = { el: d, q: q };
@@ -110,6 +111,10 @@ export function createPool(o) {
       q('at').textContent = r.at ? '저장 ' + String(r.at).slice(11) : '저장 —';
       q('lag').textContent = bad ? '지연 ' + secTxt(r.lag) : (isNum(r.lag) ? '지연 ' + secTxt(r.lag) : '지연 —');
       q('today').textContent = isNum(r.today) ? '오늘 ' + intTxt(r.today) + '건' : '';
+      /* 수집률 — 뺄 구간은 이미 계산에서 빠졌고, 이 수치를 믿을 수 있는지는 이 비율로 판단한다(2026-12-08) */
+      const cv = isNum(r.cov) ? Math.round(Number(r.cov) * 100) : null;
+      q('cov').textContent = cv === null ? '' : '수집 ' + cv + '%' + (isNum(r.ms) && r.ms > 0 ? ' (못 읽음 ' + r.ms + '분)' : '');
+      q('low').classList.toggle('hide', !(cv !== null && cv < 70));
       e.el.style.display = '';
     });
     Object.keys(cards).forEach((k) => {
