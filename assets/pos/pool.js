@@ -113,7 +113,7 @@ export function createPool(o) {
       q('today').textContent = isNum(r.today) ? '오늘 ' + intTxt(r.today) + '건' : '';
       /* 수집률 — 뺄 구간은 이미 계산에서 빠졌고, 이 수치를 믿을 수 있는지는 이 비율로 판단한다(2026-12-08) */
       const cv = isNum(r.cov) ? Math.round(Number(r.cov) * 100) : null;
-      q('cov').textContent = cv === null ? '' : '수집 ' + cv + '%' + (isNum(r.ms) && r.ms > 0 ? ' (못 읽음 ' + r.ms + '분)' : '');
+      q('cov').textContent = cv === null ? '' : '· 수집 ' + cv + '%' + (isNum(r.ms) && r.ms > 0 ? ' (못 읽음 ' + r.ms + '분)' : '');
       q('low').classList.toggle('hide', !(cv !== null && cv < 70));
       e.el.style.display = '';
     });
