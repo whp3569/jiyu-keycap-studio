@@ -140,6 +140,7 @@ export function createBoard(o) {
   /* ------------------------------------------------ 게시판 문 (6자리, 한 번)
      정적 페이지에는 코드도 해시도 없다. 맞는지는 서버가 판단한다. */
   let doorP = null;
+  let doorStP = null;
   function doorBase() {
     if (o.door) return Promise.resolve(String(o.door).replace(/\/+$/, ''));
     if (!doorP) {
@@ -154,28 +155,51 @@ export function createBoard(o) {
     }
     return doorP;
   }
-  function doorRead() {
+  function doorRead(gen) {
     try {
       const r = JSON.parse(localStorage.getItem(DOOR_KEY) || 'null');
-      if (r && r.t && Number(r.e) > Date.now()) return r;
+      if (!r || !r.t || !(Number(r.e) > Date.now())) return null;
+      /* 서버 세대가 바뀌었으면(코드를 바꿨으면) 이 기억은 무효다 */
+      const rg = (r.g == null ? 1 : Number(r.g));
+      if (gen != null && rg !== Number(gen)) return null;
+      return r;
     } catch (e) {}
     return null;
   }
-  function doorSave(t, days) {
-    try { localStorage.setItem(DOOR_KEY, JSON.stringify({ t: String(t), e: Date.now() + (days || 30) * 864e5 })); } catch (e) {}
+  function doorSave(t, days, gen) {
+    try { localStorage.setItem(DOOR_KEY, JSON.stringify({ t: String(t), e: Date.now() + (days || 30) * 864e5, g: (gen == null ? 1 : Number(gen)) })); } catch (e) {}
+  }
+  /* 문 상태는 서버가 준다 — 사이트에 값을 베끼지 않는다(켜짐·유지 일수·세대) */
+  function doorStatus() {
+    if (!doorStP) {
+      doorStP = (async function () {
+        const b = await doorBase();
+        if (!b) return null;
+        try {
+          const c = new AbortController();
+          const t = setTimeout(function () { try { c.abort(); } catch (e) {} }, 1600);
+          const r = await fetch(b + '/b/status', { cache: 'no-store', signal: c.signal });
+          clearTimeout(t);
+          const j = await r.json();
+          return (j && j.ok) ? j : null;
+        } catch (e) { return null; }
+      })();
+    }
+    return doorStP;
   }
   function isOwner() {
     try { return !!(o.owner && o.owner()); } catch (e) { return false; }
   }
 
-  function showDoor(msg, bad) {
+  function showDoor(msg, bad, days) {
+    const keep = (days || 30);
     show('lock');
     if (!els.lock) return;
     els.lock.innerHTML = '';
     const p = document.createElement('p');
     p.className = 'bd-note';
     const note = p;
-    p.textContent = '이 게시판은 들어올 때 한 번 코드가 필요합니다. 맞히면 이 기기에서는 30일 동안 다시 묻지 않습니다.';
+    p.textContent = '이 게시판은 들어올 때 한 번 코드가 필요합니다. 맞히면 이 기기에서는 ' + keep + '일 동안 다시 묻지 않습니다.';
     const row = document.createElement('div');
     row.className = 'bd-door';
     const inp = document.createElement('input');
@@ -215,7 +239,7 @@ export function createBoard(o) {
       } catch (e) { j = null; }
       btn.disabled = false;
       if (r && r.status === 200 && j && j.ok) {
-        doorSave(j.tok, j.days);
+        doorSave(j.tok, j.days, j.gen);
         note.textContent = '들어왔습니다. 목록을 불러오는 중…';
         row.style.display = 'none';
         m.className = 'bd-msg';
@@ -355,8 +379,17 @@ export function createBoard(o) {
   async function start(force) {
     if (started && !force) return;
     started = true;
-    /* 문: owner 는 지나가고, 나머지는 이 기기에서 한 번 맞히면 30일 유지 */
-    if (!isOwner() && !doorRead()) { showDoor(''); return; }
+    /* 문: owner 는 지나가고, 나머지는 이 기기에서 한 번 맞히면 서버가 준 일수만큼 유지.
+       켜짐·일수·세대는 서버(/b/status)가 준다 — 사이트는 값을 베끼지 않는다. */
+    if (!isOwner()) {
+      const st = await doorStatus();
+      if (st && st.enabled === false) {
+        /* 문이 꺼져 있으면 그대로 통과 */
+      } else {
+        const gen = (st && typeof st.gen === 'number') ? st.gen : null;
+        if (!doorRead(gen)) { showDoor('', false, st && st.days); return; }
+      }
+    }
     if (tok) {
       const r = await api('/board/api/state');
       if (r.status === 200 && r.j.authed) { await loadList(); return; }
