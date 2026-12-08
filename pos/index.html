@@ -581,11 +581,11 @@ tr.dayrow td{background:#F7F8FA;color:#6B7583;font-size:10.5px;font-weight:800;p
 .rk-led-t td i{font-style:normal;color:#6B7280;margin-right:4px}
 .rk-led-foot{margin:7px 0 0;font-size:8.5px;color:#B0B7C1;line-height:1.45;letter-spacing:-.2px}
 /* 교육용 배치 캡처 (2026-12-02) — '교육용 데모'가 켜져 있고 들어온 사람에게만 보인다 */
-.rk-shot{margin:0 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.rk-shot{position:relative;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .rk-shot a{display:block}
 .rk-shot img{display:block;width:100%;height:auto}
 .rk-shot figcaption{font-size:9.5px;font-weight:700;color:#6B7583;letter-spacing:-.2px;line-height:1.45;padding:5px 9px 6px;border-top:1px solid #EDF0F3;display:flex;align-items:center;gap:8px}
-.rk-shot-rf{position:relative;margin-left:auto;flex:0 0 auto;width:65px;height:65px;padding:0;border:2px solid #fff;border-radius:50%;overflow:visible;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(20,24,31,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease}
+.rk-shot-rf{position:absolute;right:8px;top:8px;margin-left:0;flex:0 0 auto;z-index:2;width:65px;height:65px;padding:0;border:2px solid #fff;border-radius:50%;overflow:visible;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(20,24,31,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease}
 .rk-shot-rf img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:50%;background:#fff}
 .rk-shot-rf .spin-ico{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#1D4ED8;color:#fff;font-style:normal;font-size:13px;font-weight:800;line-height:22px;text-align:center}
 .rk-shot-rf:active{transform:scale(.92)}
@@ -4053,9 +4053,14 @@ function reloadShot() {
   if (!img || !img.dataset.src) return;
   const btn = $('rkshotrf');
   if (btn) btn.classList.add('busy');
-  img.addEventListener('load', () => { if (btn) btn.classList.remove('busy'); }, { once: true });
-  img.addEventListener('error', () => { if (btn) btn.classList.remove('busy'); }, { once: true });
+  /* 회전은 어떤 경우에도 반드시 멈춘다 — load·error·이미 받은 그림(complete)·6초 타임아웃 중 먼저 오는 쪽 */
+  let done = false;
+  const stop = () => { done = true; if (btn) btn.classList.remove('busy'); };
+  const t = setTimeout(stop, 6000);
+  img.addEventListener('load', () => { clearTimeout(t); stop(); }, { once: true });
+  img.addEventListener('error', () => { clearTimeout(t); stop(); }, { once: true });
   img.src = img.dataset.src + '?v=' + Date.now();
+  if (img.complete && img.naturalWidth) { clearTimeout(t); setTimeout(stop, 60); }
 }
 
 document.addEventListener('DOMContentLoaded', function () {
